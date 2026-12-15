@@ -1,0 +1,4 @@
+  data/alpha.md  (5 件)
+  data/beta.md  (4 件)
+  2 種を書き出した
+  **まだ出していない 1種**: 丙（`gamma.json`）

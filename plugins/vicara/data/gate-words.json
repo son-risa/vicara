@@ -1,0 +1,5 @@
+{
+ "_why": "vicara's own words for two gates taken in from maynae (2026-12-06, decision E): the product words left maynae's lists and come back here. Handed to every conversation through MAYNAE_WORDS_FILE in env-defaults.json. Guarded whole by ledger-watch (anchor group) / maynae から取り込んだ 2 つの門に vicara が足す語（2026-12-06、決め E）。製品の語は maynae の一覧から外し、ここで足し戻す。env-defaults.json の MAYNAE_WORDS_FILE で全部の会話に渡す。ledger-watch の anchor 組が丸ごと守る",
+ "intent_control": ["変異", "mutation", "mutatİon", "mutatıon"],
+ "count_nouns": ["約束", "変異"]
+}

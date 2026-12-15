@@ -1,0 +1,104 @@
+# @ratchet/core
+
+[日本語](README_ja.md)
+
+The TypeScript core of maynae (formerly ratchet; the package name is unchanged until publication): a **generic mutation runner** and the parts it uses (judging, ledger keys, run records). It applies mutations from a target repository's ledger one by one in a throwaway copy, runs the target's own tests, and records whether the targeted check turned red.
+
+## Requirements
+
+- **Running**: Node.js **23.6 or later**. No dependencies. `.ts` files are run directly; Node strips the types.
+- **Development only**: a type checker (`typescript`) and Node's built-in types (`@types/node`), pinned in `devDependencies`.
+
+```sh
+npm ci --prefix packages/core      # once, for type checking only
+npm --prefix packages/core run typecheck
+npm --prefix packages/core test    # node --test test/test_*.ts
+```
+
+The local CI (`plugins/vicara/scripts/ci_local.mts`) and GitHub CI run the same type check as the stage "型の検査（TypeScript）".
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/runner.ts` | Copy the repo, apply one mutation, run the runner, judge. The copy is always removed |
+| `src/target.ts` | Ledger declarations (target / runners / tests / mutations) and how runner output is read; the verdict |
+| `src/line-adapter.ts` | Read line-oriented test output (TAP, ✓/✗ marks) into results |
+| `src/contract-adapter.ts` | Read maynae's contract-test output into results |
+| `src/amate-runners.ts` | Translate amate's ledger (runner table as a list of rows) into generic declarations |
+| `src/requires.ts` | Check what a runner needs on this machine (`requires`) before running |
+| `src/runner-record.ts`, `src/record.ts` | Write and validate run records (`run-record/1`, same shape as the Python harness) |
+| `src/ledger.ts` | Target keys (same formula as the Python harness) and "new since the previous version" |
+| `src/judge.ts`, `src/shadow.ts` | Judging parts and the shadow comparison with the Python harness |
+| `src/deps-map.ts`, `src/content-key.ts` | Dependency map for narrowing; working-tree fingerprint |
+| `bin/` | Entry points (below) |
+| `test/` | One test file per part (`node --test`) |
+
+## The ledger (in the target repository)
+
+Default location: `.ratchet-ledger/` at the target repository's root (`--ledger` to change).
+
+| File | Written by | Contents |
+|---|---|---|
+| `target.json` | hand | `name`, `link_dirs` (directories such as `node_modules` that are linked into the copy instead of copied) |
+| `runners.json` | hand | Per runner: `cmd`, `timeout_s`, `output` (`jsonl` / `ratchet-contract` / `tap` / `marks`), optional `cwd`, `env`, `unset_env`, `check_line`, `done_line`, `absent: "pass"`, `setup`, `requires` |
+| `tests.json` | generated or hand | Check ids → `{ name, runner }` (a check without `name` is a whole test file: `script`) |
+| `mutations.json` | generated or hand | `[{ key, file, find, replace, expect_red: [check ids], exact?, requires?, why, by }]` |
+| `promises.json` | optional | Promises the checks point at |
+
+For ratchet itself, `tests.json` and `mutations.json` are generated from `plugins/vicara/tests/mutations.json` by `bin/ratchet-target.ts`; do not edit them by hand.
+
+**amate's ledger** (`runners.json` is a list of rows and there is no `target.json`, e.g. `deploy/layers/<layer>/ratchet`) is translated at the entry point. No mutation is dropped, so indices match amate's table.
+
+`requires` names and their checks: `python3-http-server`, `gnu-coreutils` (see `src/requires.ts`). If something is missing, the mutation is not run and is recorded as `unjudged` with the reason in `unrunnable`.
+
+## Entry points
+
+```sh
+# Apply mutations (indices into the ledger's mutations.json, from 0)
+node packages/core/bin/run-mutation.ts [--repo <path>] [--ledger <dir>] [--early] [--baseline] <index> [<index> …]
+# … or choose targets instead of indices
+node packages/core/bin/run-mutation.ts [--repo <path>] [--ledger <dir>] (--all | --changed <ref> | -k <text>) [--list] [--early] [--baseline]
+
+# Compare the Python harness's run records with the core's, by target key
+node packages/core/bin/compare-runs.ts            # compare and print differences
+node packages/core/bin/compare-runs.ts --select N # pick N targets spread across runner and result
+
+# Rebuild maynae's own declarations (tests.json / mutations.json); --check exits 1 if they differ
+node packages/core/bin/ratchet-target.ts [--check]
+
+node packages/core/bin/deps-map.ts        # dependency map for narrowing (stdin: FULL_WHEN etc.)
+node packages/core/bin/content-key.ts     # working-tree fingerprint
+node packages/core/bin/judge-records.ts   # re-judge the Python harness's records with the TS parts
+```
+
+`run-mutation.ts` options:
+
+- `--early`: stop a runner as soon as the targeted check turns red (not used for `exact` targets, which must run to completion).
+- `--baseline`: before applying, run each runner once without a mutation. Targets whose checks are not `pass` there are not applied (`unjudged`, reason in `unrunnable`). The summary line also shows lines that failed under names no check declares.
+- `--all`: every target. `-k <text>`: targets whose file or targeted check name contains the text.
+- `--changed <ref>`: targets related to the diff `ref...HEAD`. If the target declares `narrow` in `target.json` (a command that writes the related keys, one per line, to `{{out}}`), its keys are used; otherwise the generic layer picks targets on touched files and targets new since the ledger at `ref`. If the diff, the command or its keys cannot be used, every target is applied and the reason is printed. The number of targets not applied is always printed.
+- `--list`: print the chosen targets (one JSON line each) and stop without applying.
+- Before applying anything, the anchors in `data/anchors.json` are checked with the run's own `--early`: known-answer targets for every verdict (red, not_red, unlanded, died, unjudged, not_exact) and a must-red / never-red pair for every output form (jsonl, ratchet-contract, tap, marks). If the harness gets one wrong, nothing is applied and no record is written (exit code 3). `--no-anchors` skips them, for tests only.
+- `-j <n>` (or `MAYNAE_MUT_JOBS`): apply n targets at once. Each result line is printed as its target finishes; the run record is in index order. Stopping the entry point stops every runner group and removes every copy. Default 1.
+- For the idle check: `--only-keys <file>` (targets whose key is listed, one per line; unknown keys are reported), `--result-json <file>` (key → result), `--base-cache <file>` (measure the baseline, implying `--baseline`, and reuse it while HEAD is the same and the tree is clean; a baseline that is not all pass is never saved).
+- `-k` matches the file (a path from the repo root, so a leading word such as `plugins` matches nearly everything), the targeted check name, or a targeted check id exactly.
+
+## Results
+
+One JSON line per mutation, and a run record in `<state>/runs/generic/` (`<state>` = `MAYNAE_STATE_DIR`, else `ratchet` under `XDG_STATE_HOME`, else `~/.local/state/ratchet`). A running mark `mutation-run-generic-<key>.txt` keeps other runs and local CI from overlapping.
+
+| Result | Meaning |
+|---|---|
+| `red` | The targeted check failed (for `exact` targets: and no other check failed) |
+| `not_red` | The targeted check passed: the mutation was not caught |
+| `not_exact` | The targeted check failed, but other checks failed too (overlap) |
+| `died` | The runner did not run to completion (timeout, crash) |
+| `unlanded` | `find` was not found exactly once: the mutation could not be applied |
+| `unjudged` | The targeted check was not in the output, or the runner could not be run |
+
+Exit code 2 means bad input (unknown index, unreadable ledger).
+
+## Language
+
+Comments are written in English first, then Japanese. Messages for people come from the table in `src/messages.ts` and follow `MAYNAE_LANG` → `LC_ALL`・`LC_MESSAGES`・`LANG` → English (the same rule as the gates). Values machines read stay English: result words, and the reason code `unrunnable_code` (`requires_missing`, `setup_failed`, `baseline_incomplete`, `baseline_not_pass`) next to the human text in `unrunnable`. Tests check message keys and reason codes, not wording. Still Japanese only (on the TODO): declaration problems (`problems()`), run-record validation, amate table translation problems, and setup failure texts.

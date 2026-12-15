@@ -1,0 +1,371 @@
+# PR のたびにスキルの配布可能性を検査する。
+#
+# なぜ CI に置くのか:
+#   「バイナリを置かない」「個人情報を入れない」を文章で書いても実行されない。
+#   実際、案件名や実行者名が入ったまま数か月運用されていた。
+#   検査は必ず実行される場所に置く (ops/skill-ops/docs/00)。
+#
+# いまは「必須」に指定できない:
+#   private リポジトリ × GitHub Free では branch protection / ruleset が使えない。
+#   それでも PR 画面に ✓ / ✗ が出るので、マージ前に目に入る。
+#   Pro に移行したら、このチェックをそのまま必須に指定できる。
+name: check-skills
+
+# ブランチを作れるだけの権限しか無い相手でも、ワークフローを書き換えた
+# ブランチを作れば、そのワークフローは同一リポジトリの PR として動き、
+# GITHUB_TOKEN を手にする。既定が write だと、そこから main を書ける。
+# **リポジトリ既定は read だが、ここでも明示する。** 既定は誰かが変えられる。
+# **試験は日本語の門の文で走らせる**（2026-10-02）。門の文の既定は英語（言語の設定が無い所）だが、契約試験は日本語の文を前提にしている
+env:
+  MAYNAE_LANG: ja
+
+permissions:
+  contents: read
+  # **成果物の一覧を読むだけ**（2026-09-29。下の「同じ中身が PR で緑なら飛ばす」）。書き込みは足さない
+  actions: read
+
+# **同じ枝の古い走行を止める。**（2026-09-13）
+#   実測: 2026-09-04〜09-08 で 53 本 2,132 分を使い、**枠（$の上限）に当たって走行が
+#   立ち上がらなくなった**（3 秒・段 0・`runner_name` 空）。利用者が 60 → 100 に上げた。
+#   いちばん効いたのは #297（変異試験を push から外した回。1 本 40 分 → 1.9 分）だが、
+#   **今日 1 本の PR で 3 走行**した（赤 → 直し → 枠切れの再走）。**古い 1 本は無駄**である。
+#   **効きは小さいはず** —— 1.9 分の走行は、次を押す前に終わっていることが多い。
+#   **それでも入れる**: 押し直しが増える回（今日のような赤の連鎖）でだけ効き、**害が無い**。
+#   `cancel-in-progress` は**枝ごと**。本線には効かせない（`github.ref` が枝名を含む）。
+concurrency:
+  group: check-skills-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # **変異試験は夜に1回だけ回す。**（2026-08-27）
+  #   実測: PR 1本の 17分9秒のうち **16分53秒が「残してある試験」**の段で、
+  #   その中身はほぼ変異試験である（他の段は合計 5秒）。
+  #   今月 **300本以上**回して、private の無料枠（Pro で 3,000分/月）を
+  #   使い切り、**ジョブが起動しなくなった**（#232 が 18秒で落ちた）。
+  #   → **PR では変異を走らせない。**夜と main への push で全件当てる
+  # **main への push からも変異を外した。**（2026-09-09）
+  #   実測（09-04〜09-09 の6日。**該当する98本すべて**。壁時計）:
+  #     pull_request 55本 × 中央値  1.4分 ＝    76分
+  #     push (main)  38本 × 中央値 86.4分 ＝ 3,306分  ← **cron の 6.4倍**
+  #     schedule      5本 × 中央値109.7分 ＝   517分
+  #     合計 3,900分/6日
+  #   **1度目は母集団を切っていた**（`--limit 60`。09-04以降は98本）。
+  #   母集団が尽きたことも確かめた: **09-09 13:20 時点で742本**（`--limit 1000`＝上限に未到達）。
+  #   **14:25 時点では743本**（API の `total_count` とページ送りの実数が一致）。**数は増えるので時刻つきで書く。**
+  #   **壁時計であって課金分ではない** —— 月19,500分は private の枠 3,000分/月の6.5倍だが
+  #   ジョブは止まっていない。`timing` は `user` scope が無く `billable` を引けない。**枠は未確定。**
+  #   **`push` と `schedule` の比 6.4倍は同じ尺なので、判断には使える。**
+  #   → **push の全件は、手元の CI が同じ内容で撮ったものの撮り直し**
+  #     （PR を出す前に `ci_local.mts` で全件を通す運び。打ち切りで 38分）。
+  #   **cron だけが拾うもの**: main に push が無い週と、
+  #     **ubuntu-latest ＋ Python 3.11**（手元は macOS ＋ 3.14）での全件変異。
+  #   **変異が当たるのは、週 1 の cron と `mutations: true` の手動だけ。**
+  # **毎晩 → 週 1 に薄めた。**（2026-09-09、利用者判断）
+  #   枠が実際に尽きた（09-09 13:08 JST に PR の job が起動しなくなった。
+  #   "The job was not started because ... spending limit"）。
+  #   夜の全件は 1 本 110 分で、**毎晩だと月 3,300 分**＝Pro に含まれる 3,000 分/月を
+  #   それだけで超える。**週 1 なら月 約 470 分**（含まれる分の 16%）。
+  #   **落ちるもの**: 「誰も main に push しない日の腐り」の発見が最大 6 日遅れる。
+  #   直近 6 日でその日に当たったのは **09-06 の 1 日**だけだった。
+  #   **通知は仕掛けを足さず、GitHub の既定に載せる。**（2026-09-09、利用者判断）
+  #     一度 `gh issue create` の段を足したが、**issue は PR と番号を共有する**ので
+  #     （`gh api /issues` に PR が同じ列で並ぶことを実物で確認）、**立つたびに番号を 1 つ食い、
+  #     TODO の錨の検査を壊す**（独立レビューが、立つ前に発見。候補 **N-86**）。
+  #     **この repo は issue を 1 件も使っていない。**使っていない仕組みを増やして、
+  #     既に在る仕組みを壊すのは割に合わない。→ **段ごと外した。**
+  #   **代わりに載せる既定**（GitHub の文書で確認）:
+  #     「Notifications for scheduled workflows are sent to the user who initially created
+  #      the workflow」——**cron の綴りを最後に直した人**に届く（#299 の名義）。
+  #     「You can also choose to receive a notification only when a workflow run has failed」
+  #   **前提**: 受け手の設定で GitHub Actions の通知が有効なこと（`/settings/notifications`）。
+  #   **宛先は確かめていない。**文言は「最初に作った workflow の作成者」で、git 上は
+  #     作成 `36453e2`（08-13, 個人の名義）／cron の最終更新 `0b0f407`（RISA）と**別の名義**。
+  #     しかも**押した account** で決まるので git では決まらない（指摘は独立レビュー）。
+  #   **既定が拾えないもの**: 「落ちた」は届くが「**走らなかった**」は届かない
+  #     （09-09 13:08 の枠切れがそれ）。対は Actions の外。
+  # **週 1 の定期走行（schedule）を外した。**（2026-09-26、利用者の判断「期間一律で決めない」）
+  #   変異は **手元の CI（ci_local）が PR ごとに当てる**（差分に関係する的だけ。変異の器か共有の土台を変えたら全件）。
+  #   押すのを止める門（push-guard）が手元の CI の印を求めるので、当てずに押すことはできない。
+  #   実測: 週 1 の走行 15 回（8/28〜9/20）で、**全件でしか捕まらなかったものは 0 件**（落ちた 4 回は当てる前の確認の段）
+  workflow_dispatch:
+    inputs:
+      mutations:
+        # **手動起動から、変異を当てる道を残す。**（2026-08-30。**指摘は独立レビュー**）
+        #   `SKIP_MUTATIONS`（当時の名。いまは `RUN_MUTATIONS`）に `workflow_dispatch` を足したとき、
+        #   **任意の時点で変異を回す道を、同時に畳んでいた**（夜の cron と
+        #   main への push だけになる）。
+        #   同じ便が「main が8回連続で赤く、**60件の変異結果が8回ぶん読めなかった**」
+        #   と書いている。**直した後に確かめる手段を畳むのは向きが逆である。**
+        #   → 既定は false（軽いまま）。**当てたいときだけ true にする**
+        description: '変異試験も当てる（既定は飛ばす）'
+        type: boolean
+        default: false
+
+jobs:
+  # **試験を 3 つの仕事に分けて同時に回す**（2026-12-12）。branch の保護が求める確かめの名前は `check` のままで、下のまとめ役が名乗る
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [contract, reach, rest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # **履歴を全部取る。**
+          #   変異試験は本線との差分で的を絞り、約束カードの origin.commit も履歴を引く。
+          #   既定の浅いクローン（fetch-depth: 1）では比べる版が無い。
+          #   （もとは評価集合〔直したコミットの親を材料にする〕のためだった。2026-08-18、PR #86 で実際に落ちた。
+          #    評価の道具は 2026-11-09 に非公開の評価の repo へ移した）
+          fetch-depth: 0
+
+      # **本線への push で、同じ中身（木の hash）を PR の走行が緑で通していたら、重い段を飛ばす**（2026-09-29、B）。
+      #   9 月の Actions は 28,107 分で予算に届き、09-29 00:0x に組織の CI が起動しなくなった（amate の実測。ratchet は 1%）。
+      #   ratchet は本線への push でも PR と同じジョブが毎回走る（1 回 7〜10 分）。PR の走行が試したのはマージの見込みの中身
+      #   （refs/pull/N/merge）なので、ベースが動いていなければ本線のマージのコミットと**木が同じ**。
+      #   → PR の走行が全部の段を通った最後に、`tested-tree-<木>` の成果物を残す（下）。本線ではそれを**読むだけ**で探す。
+      #   **見つからない・読めない・エラーのときは、全部走らせる**（飛ばす側に倒さない）。飛ばしたら、当てにした走行の番号を出す
+      - name: 同じ中身を PR が緑で通したか（本線への push だけ）
+        id: seen
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          run_id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=tested-tree-$tree&per_page=10" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch != "main")][0].workflow_run.id // empty' 2>/dev/null || true)
+          #   **当てにする走行の出どころを確かめる**（macreview の査読）。成果物の欄だけでは、どの workflow が上げたか・
+          #   緑で終わったか・PR の走行かが分からない。走行の記録を読み、3 つとも合うときだけ当てにする。
+          #   **塞げない形**: PR の途中の版で workflow そのものを書き換え、試験なしで成果物を上げる形。
+          #   公開の repo では fork の PR も走るので、**この repo の中の枝からの PR の走行だけ**を当てにする（2026-12-15、公開に合わせて絞った）。
+          #   書ける人の枝の PR が workflow を書き換える形は残る（書ける人が限られるので受け入れる）
+          if [ -n "$run_id" ]; then
+            ok=$(gh api "repos/${{ github.repository }}/actions/runs/$run_id" \
+              --jq '(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success") and (.head_repository.full_name == .repository.full_name)' 2>/dev/null || true)
+            [ "$ok" = "true" ] || run_id=""
+          fi
+          if [ -n "$run_id" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "::notice::同じ中身（木 $tree）を PR の走行 $run_id が緑で通している。重い段を飛ばす"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+            echo "同じ中身（木 $tree）を緑で通した PR の走行が見つからない。全部走らせる"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # **`.ts` を node で直に走らせるので 23.6 以上が要る**（型を落として走らせる既定。2026-09-28）。
+      #   ubuntu-latest の既定の node は 20 で、`.ts` を読めない
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # **型の検査（packages/core）。**（2026-10-05、オーナーの決め: 型の検査器は開発のときだけ使う）
+      #   走らせるのに依存は要らないが、型の検査には typescript と @types/node が要る（devDependencies、版は package-lock で固定）。
+      #   手元 CI の段「型の検査（TypeScript）」と同じ器を呼ぶ（`ratchet.json`）
+      - name: 型の検査（TypeScript）
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          npm ci --prefix packages/core --no-audit --no-fund
+          node packages/core/node_modules/typescript/bin/tsc -p packages/core
+
+      # **maynae の原本との見比べは、手元 CI の段だけ。**（2026-12-02 に maynae の公開に合わせてここにも足し、2026-12-06 に
+      #   maynae が非公開に戻ったので外した。合言葉なしでは取り出せない。読むだけの token を置くなら戻せる）
+
+      - name: 配布可能性の検査
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          # 終了コード 0=合格 / 1=FAIL / 3=WARN のみ。
+          # **2 は argparse に残してある**（引数の誤り）。
+          # ここを「2=WARN」と書いていたため、--harness を --platform に
+          # 改名した際の argparse エラー(2)が WARN 扱いで通り、
+          # PR #1〜#4 で検査が一度も走っていなかった。
+          # **知らない終了コードは必ず落とす。** 通すのは 0 と 3 だけ
+          set +e
+          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all . --platform qm
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            exit 0
+          fi
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::WARN のみ。マージは止めないが内容を確認すること"
+            exit 0
+          fi
+          if [ "$rc" -eq 1 ]; then
+            echo "::error::配布できない状態の指摘がある (FAIL)"
+          else
+            echo "::error::検査器が想定外の終了コード $rc を返した。呼び出しの誤りを疑うこと"
+          fi
+          exit 1
+
+      - name: 呼び出しの引数
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          # **CI 自身が渡している引数を、スクリプトが受け付けるか。**
+          # 改名で CI を直し忘れると、検査器が起動しないまま合格になる
+          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts \
+            --check-invocations .github/workflows
+
+      - name: 規約と検査器の対応
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          # 規約にあって検査されていない / 検査していて規約に無い を検出する。
+          # 対応は保証できないので、ずれを検出できる状態を保つ
+          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --self-check
+
+      - name: 宣言した実行系すべてで通るか
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          # 「分離できている」は宣言では確かめられない。通していない経路は壊れる。
+          # 実際 Claude Code 経路が KeyError で落ちていた (2026-08-14)
+          node plugins/vicara/skills/ratchet-tools/scripts/check_platforms.mts
+
+      - name: 残してある試験
+        if: steps.seen.outputs.skip != '1'
+        # **変異試験は、差分に関係するものだけ当てる。**（2026-08-22）
+        #   実測: 全37件で **481秒**。CI 1本の8分は、ほぼこれ。
+        #   → PR では `origin/<base>` との差分に関係する変異だけ。
+        #     main への push では**全件**（この変数が空になる）。
+        #   変異の入口（run-mutation.ts）は、差分が取れないときと
+        #   **検査の仕組み自体が変わったときは全件に倒れる。**
+        #   当てなかった件数は必ず印字される（黙って減らさない）。
+        env:
+          MAYNAE_MUT_SINCE: >-
+            ${{ github.event_name == 'pull_request'
+                && format('origin/{0}', github.base_ref) || '' }}
+          # **変異が当たるのは、週 1 の cron と `mutations: true` の手動だけ。**
+          #   （2026-09-09。**PR・手動の既定・main への push で飛ばす**）
+          #   （2026-08-30）**Actions の枠は以前の非公開の repo と `qm` で共有**
+          #   （同一アカウントの私設リポジトリ。3,000分/月が1つの財布）。
+          #   実測: 直近40走行 400.2分のうち **377分（94%）が失敗した走行**で、
+          #   16本の `push failure` は**全部おなじ1件の試験**で落ちていた。
+          #   手動起動を PR と同じ重さにしないと、レビュー1巡ごとに 20分を払う。
+          #   **手動起動は、既定では飛ばす。`mutations: true` を渡せば当たる。**
+          #   **「飛ばす条件」でなく「当てる条件」で書く。**（2026-09-09）
+          #   引き金が増えるたびに否定を足すと、**足し忘れが「黙って当たる」側に倒れる**
+          #   （実際 `push` がそうだった）。当てる側を列挙すれば、既定は飛ばすになる。
+          #   **真の枝を `'1'` にするため `RUN_MUTATIONS` に改名した。**（2026-09-09、独立レビューの提案）
+          #   前の版は真の枝が `'0'` で、**`'0'` が偽に倒れたら黙って「常に飛ばす」**になる。
+          #   引用符つきの `'0'` は GitHub の falsy 一覧（false / 0 / -0 / '' / "" / null）に無いので
+          #   真のはずだが、**走らせて確かめていない。**倒れても気づけない形をやめる。
+          RUN_MUTATIONS: >-
+            ${{ (github.event_name == 'workflow_dispatch'
+                 && inputs.mutations == true) && '1' || '0' }}
+        run: |
+          # **試験は残すだけでなく走らせる** (ops/skill-ops/docs/00)。
+          # 走らない試験は、残していないのと同じ
+          # **PR では変異試験を飛ばす。**（2026-08-27）
+          #   ここだけで 16分53秒（全体 17分9秒）を使っていた。
+          #   差分に絞る配線（MAYNAE_MUT_SINCE）は残してあるが、
+          #   **検査の仕組みが変わると全件に倒れる**設計なので、
+          #   仕組みを触った PR では絞りが効かない。実際 #232 がそうだった。
+          #   → **飛ばした事実は必ず印字する。**黙って減らさない
+          # **当てるはずの回に当たったかを、機械が見る。**（2026-09-09、独立レビューの提案）
+          #   式が偽に倒れると、週 1 の走行が黙って変異を飛ばす。出るのは log の 1 行だけで、
+          #   **週次の log は誰も読まない** → 族 I-13「検査が何も主張していない」に落ちる
+          # **高い側も見る。**（2026-09-09、独立レビューの指摘）
+          #   上の主張が守るのは「**当てるはずなのに当たらない**」＝**安い側**（週 1 が空振り）。
+          #   **実際に枠を焼いたのは逆の向き** —— `push` が 13 日間、黙って全件を当てていた。
+          #   そちらは 09-09 13:08 JST に **job が起動しなくなる**まで誰も気づかなかった。
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] \
+             && [ "$RUN_MUTATIONS" = "1" ]; then
+            echo "::error::当てない回なのに変異を当てる —— 1 回 86〜110 分を払う（$GITHUB_EVENT_NAME）"
+            exit 1
+          fi
+          # **絞られた走行を「全件」と誤認しない。**（註を検査に合わせた。2026-09-09）
+          #   `MAYNAE_MUT_SINCE` は `pull_request` のときだけ絞る。**当てる回に空でなければ、
+          #   全件のつもりで差分ぶんしか当てていない** ＝ 偽の緑。
+          #   （**費用の側は上の 1 つ目が見る。**ここは費用でなく判定を見ている）
+          if [ "$RUN_MUTATIONS" = "1" ] && [ -n "$MAYNAE_MUT_SINCE" ]; then
+            echo "::error::変異を当てる回なのに MAYNAE_MUT_SINCE が空でない（全件にならない）: $MAYNAE_MUT_SINCE"
+            exit 1
+          fi
+          # **3 つの仕事に分けて同時に回す**（2026-12-12）。1 つの段で順に回すと 49 分のうち 48.8 分がこの段だった（#447 の実測）。
+          #   contract＝約束試験の束（と手動の変異）／reach＝到達の試験（中で束をもう一度回す）／rest＝その他すべて。
+          #   回す試験は前と同じ。どの file もちょうど 1 つの仕事が拾う（下の case）
+          part="${{ matrix.part }}"
+          fail=0
+          for t in $(find . \( -path ./.git -o -name node_modules \) -prune -o -name 'test_*.py' -print); do
+            [ "$part" = rest ] || continue
+            echo "── $t"
+            (cd "$(dirname "$t")/.." && python3 "tests/$(basename "$t")") || fail=1
+          done
+          # **契約試験の束ね役**（2026-11-13、P4 段3-6）。test_* の名前でないので上と下の輪は拾わない。ここで名指しで 1 回走らせる
+          #   （もとは上の輪が tests/test_contract.py を拾い、それが束ね役に替わっていた）
+          if [ "$part" = contract ]; then
+            echo "── plugins/vicara/tests/run_contract.mts"
+            node plugins/vicara/tests/run_contract.mts || fail=1
+          fi
+          # **変異試験は TS の入口を直に呼ぶ**（2026-10-08、P3: Python の器 test_mutations.py を消した）。
+          #   本番の既定（並列 4・土台・短い台本・早い打ち切り・錨あり）は `--production` が持ち、MAYNAE_MUT_SINCE があれば差分に絞る
+          if [ "$part" != contract ]; then
+            :
+          elif [ "$RUN_MUTATIONS" = "1" ]; then
+            echo "── 変異試験（packages/core/bin/run-mutation.ts --production）"
+            node packages/core/bin/run-mutation.ts --repo . --production || fail=1
+          else
+            echo "── 変異試験  **飛ばした**（変異は手元の CI が PR ごとに当てる。GitHub では `mutations: true` の手動だけ）"
+          fi
+          # node の試験。**依存を入れずに走るものだけを置く決まり**
+          #   `.ts` も同じ決まりで node が直に走らせる（2026-09-28。packages/core）
+          for t in $(find . \( -path ./.git -o -name node_modules \) -prune -o \( -name 'test_*.js' -o -name 'test_*.ts' \) -print); do
+            case "$t" in
+              */test_reachability.ts) [ "$part" = reach ] || continue ;;
+              *) [ "$part" = rest ] || continue ;;
+            esac
+            echo "── $t"
+            node "$t" || fail=1
+          done
+          # **追跡している `.js` が全数、構文として読めるか。**（2026-09-14）
+          #   上の行は `test_*.js` の 13 本しか走らせない。残り 38 本
+          #   （うち collection が 36 本）は**本線に在るのに誰も開いていなかった**。
+          #   **構文しか見ない。走らせるには依存が要る**ので、そこは上の決まりのまま。
+          #   **手元 CI の段「.js の構文」と同じ器を呼ぶ**（`ratchet.json`）
+          if [ "$part" = rest ]; then node plugins/vicara/scripts/check_js_syntax.mts || fail=1; fi
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::残してある試験が落ちた"
+            exit 1
+          fi
+
+      - name: 生成物が混ざっていないか
+        if: steps.seen.outputs.skip != '1'
+        run: |
+          # __pycache__ は import した瞬間にできる。1つでもあると
+          # 取り込み先によってはスキル全体が落ちる
+          found=$(find . -name '__pycache__' -not -path './.git/*' | head -5)
+          if [ -n "$found" ]; then
+            echo "::error::__pycache__ が含まれている"
+            echo "$found"
+            exit 1
+          fi
+
+  # **まとめ役**（2026-12-12）。branch の保護が求める確かめ `check` はこの仕事。3 つの仕事が全部 success のときだけ緑。
+  #   `if: always()` が要る: 無いと、前の仕事が落ちたときこの仕事は skipped になり、保護は skipped を通ったと読む
+  check:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 3 つの仕事が全部通ったか
+        run: |
+          echo "test: ${{ needs.test.result }}"
+          [ "${{ needs.test.result }}" = success ] || { echo "::error::分けた試験の仕事が通っていない（${{ needs.test.result }}）"; exit 1; }
+      - uses: actions/checkout@v4
+      # **試した中身の印を残す（PR だけ・全部の段が通ったときだけ）**（2026-09-29、B）。本線への push が、これを読んで重い段を飛ばす
+      - name: 試した中身の印を用意する（PR だけ）
+        if: github.event_name == 'pull_request' && success()
+        run: |
+          echo "TESTED_TREE=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+          echo "${{ github.run_id }}" > "$RUNNER_TEMP/tested-tree.txt"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && success()
+        with:
+          name: tested-tree-${{ env.TESTED_TREE }}
+          path: ${{ runner.temp }}/tested-tree.txt
+          retention-days: 14

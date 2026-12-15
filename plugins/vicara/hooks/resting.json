@@ -1,0 +1,67 @@
+{
+  "_since": "2026-12-03",
+  "_why": "No would-stop on this Mac or amate from 2026-11-19 to 12-03 (MAYNAE_OBSERVE_GATES); fixit, verify and track never judged (no declaration file). Taken off registry.json, code and tests kept. To bring one back, move its entries back into registry.json at the same event. / 11-19〜12-03 に 2 台とも止めたはずの回 0。fixit・verify・track は宣言の file が無く判定していない。名簿から外し、コードと試験は残す。戻すときは項目を同じ行事の名簿へ戻す",
+  "PreToolUse": [
+    {
+      "matcher": "Write|Edit|NotebookEdit",
+      "script": "abspath-guard.mts",
+      "role": "判定"
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Write|Edit|NotebookEdit",
+      "script": "track-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Write|Edit|NotebookEdit",
+      "script": "fixit-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "verify-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "abspath-guard.mts",
+      "role": "溜める"
+    }
+  ],
+  "Stop": [
+    {
+      "script": "track-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "recall-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "fixit-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "verify-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "abspath-guard.mts",
+      "role": "判定"
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "script": "recall-guard.mts",
+      "role": "溜める"
+    }
+  ],
+  "SubagentStop": [
+    {
+      "script": "verify-guard.mts",
+      "role": "判定"
+    }
+  ]
+}

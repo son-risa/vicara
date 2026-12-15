@@ -1,0 +1,1491 @@
+{
+ "_why": [
+  "Fields vicara accepts from the maynae-dev gates. Built by send/build_fields.mts; do not edit by hand.",
+  "maynae-dev の門の記録から vicara が受け取る欄。send/build_fields.mts が作る。手で直さない。",
+  "tool: MCP の道具の名は接続の種類が分かるので入れない（other になる）。agent_type: 自分で付けた体の名（作業の題が分かる）は入れない。",
+  "decision・rule の値は、門の宣言と台帳の識別子の形の名前から。識別子の形でない値は入れない。",
+  "D の欄は「見て、わざと外した」ことを示すために載せる。書かない。"
+ ],
+ "fields": {
+  "age_days": {
+   "kind": "B"
+  },
+  "age_h": {
+   "kind": "B"
+  },
+  "age_min": {
+   "kind": "B"
+  },
+  "agent_id": {
+   "kind": "C"
+  },
+  "agent_type": {
+   "kind": "A",
+   "values": [
+    "",
+    "(start)",
+    "(stop)",
+    "Explore",
+    "Plan",
+    "claude-code-guide",
+    "code-reviewer",
+    "fork",
+    "general-purpose",
+    "peer-review:blind-reader",
+    "peer-review:clusterer",
+    "peer-review:gatekeeper",
+    "peer-review:peer",
+    "ratchet:blind-reader",
+    "ratchet:clusterer",
+    "ratchet:drafter",
+    "ratchet:gatekeeper",
+    "ratchet:peer",
+    "ratchet:replicator",
+    "statusline-setup"
+   ]
+  },
+  "ahead": {
+   "kind": "D"
+  },
+  "all": {
+   "kind": "D"
+  },
+  "already": {
+   "kind": "D"
+  },
+  "also_changed": {
+   "kind": "D"
+  },
+  "asked": {
+   "kind": "D"
+  },
+  "at": {
+   "kind": "time"
+  },
+  "axes": {
+   "kind": "D"
+  },
+  "axis": {
+   "kind": "A",
+   "values": [
+    "existence"
+   ]
+  },
+  "bad_lines": {
+   "kind": "B"
+  },
+  "bg_running": {
+   "kind": "B"
+  },
+  "bodies": {
+   "kind": "D"
+  },
+  "branch": {
+   "kind": "D"
+  },
+  "by": {
+   "kind": "A",
+   "values": [
+    "abspath-guard.mts",
+    "abspath-guard.py",
+    "analogy-guard.mts",
+    "analogy-guard.py",
+    "anchor-guard.mts",
+    "anchor-guard.py",
+    "bell-guard.mts",
+    "bell-guard.py",
+    "body-guard.mts",
+    "body-guard.py",
+    "branch-guard.mts",
+    "branch-guard.py",
+    "compact-note.mts",
+    "compact-note.py",
+    "cut-note.mts",
+    "cut-note.py",
+    "defer-guard.mts",
+    "defer-guard.py",
+    "discard-guard.mts",
+    "discard-guard.py",
+    "dispatch.mts",
+    "dispatch.py",
+    "fixit-guard.mts",
+    "fixit-guard.py",
+    "hearsay-guard.mts",
+    "hearsay-guard.py",
+    "heavy-guard.mts",
+    "heavy-guard.py",
+    "idle-note.mts",
+    "idle-note.py",
+    "intent-guard.mts",
+    "intent-guard.py",
+    "lang-guard.mts",
+    "lang-guard.py",
+    "ledger-watch.mts",
+    "ledger-watch.py",
+    "npm-age-guard.mts",
+    "npm-age-guard.py",
+    "payload-guard.mts",
+    "payload-guard.py",
+    "peer-guard.mts",
+    "peer-guard.py",
+    "plain-note.mts",
+    "plain-note.py",
+    "policy-guard.mts",
+    "policy-guard.py",
+    "pr-guard.mts",
+    "pr-guard.py",
+    "progress-guard.mts",
+    "progress-guard.py",
+    "progress-note.mts",
+    "progress-note.py",
+    "promise-guard.mts",
+    "promise-guard.py",
+    "promo-guard.mts",
+    "promo-guard.py",
+    "publish-guard.mts",
+    "publish-guard.py",
+    "push-guard.mts",
+    "push-guard.py",
+    "rc-guard.mts",
+    "rc-guard.py",
+    "recall-guard.mts",
+    "recall-guard.py",
+    "review-recorder.mts",
+    "review-recorder.py",
+    "run-guard.mts",
+    "run-guard.py",
+    "secret-guard.mts",
+    "secret-guard.py",
+    "stall-watch.mts",
+    "stall-watch.py",
+    "token-advice.mts",
+    "token-advice.py",
+    "track-guard.mts",
+    "track-guard.py",
+    "transcript-guard.mts",
+    "transcript-guard.py",
+    "verify-guard.mts",
+    "verify-guard.py"
+   ]
+  },
+  "capped": {
+   "kind": "B"
+  },
+  "chars": {
+   "kind": "D"
+  },
+  "chinese": {
+   "kind": "B"
+  },
+  "cmd": {
+   "kind": "D"
+  },
+  "cost_kt": {
+   "kind": "B"
+  },
+  "count": {
+   "kind": "B"
+  },
+  "crons": {
+   "kind": "B"
+  },
+  "cut": {
+   "kind": "B"
+  },
+  "decision": {
+   "kind": "A",
+   "values": [
+    "abspath_ok",
+    "abspath_ok_at_stop",
+    "abspath_outside",
+    "bell_ok",
+    "bell_tail",
+    "body_main_thread",
+    "body_not_ours",
+    "body_transcript_unbound",
+    "branch_commit_elsewhere",
+    "branch_commit_ok",
+    "branch_new",
+    "branch_not_push",
+    "branch_ok",
+    "crash",
+    "decision_undeclared",
+    "deny",
+    "deny_abs_path",
+    "deny_abs_path_at_stop",
+    "deny_bell_no_letter",
+    "deny_discard_uncommitted",
+    "deny_intent_unprobed",
+    "deny_merged_branch",
+    "deny_missing_flag",
+    "deny_missing_material",
+    "deny_mutation_running",
+    "deny_name",
+    "deny_no_launch",
+    "deny_no_marker",
+    "deny_no_verdict",
+    "deny_off_track",
+    "deny_over_bodies",
+    "deny_partial_test_claim",
+    "deny_payload",
+    "deny_pr_unreviewed",
+    "deny_proxy_metric",
+    "deny_push_ci_running",
+    "deny_push_held",
+    "deny_push_merged_branch",
+    "deny_push_unchecked",
+    "deny_rc_after_pipe",
+    "deny_recall",
+    "deny_run_in_progress",
+    "deny_scope_unstated",
+    "deny_secret",
+    "deny_transcript",
+    "deny_truncated_claim",
+    "deny_unmerged",
+    "deny_unverified_hearsay",
+    "deny_vm_left",
+    "discard_not_destructive",
+    "discard_nothing",
+    "discard_unknown",
+    "dispatch_block",
+    "fixit_asleep",
+    "fixit_no_admit",
+    "gate_recorded",
+    "gate_unparsed",
+    "hearsay_hedged",
+    "hearsay_no_message",
+    "hearsay_ok",
+    "hook_crashed",
+    "idle",
+    "intent_hedged",
+    "intent_no_message",
+    "intent_none",
+    "intent_probed",
+    "note",
+    "observe_pass",
+    "pass",
+    "pass_allow_discard",
+    "pass_allow_intent",
+    "pass_allow_secret",
+    "pass_cheap",
+    "pass_exempt",
+    "pass_gate",
+    "pass_verdict",
+    "payload_ok",
+    "peer_nothing_pending",
+    "pending_bump",
+    "pr_no_repo",
+    "pr_not_create",
+    "pr_reviewed",
+    "push_checked",
+    "push_fast_stamp",
+    "push_held_no_pr",
+    "push_key_unknown",
+    "push_no_ci_mirror",
+    "push_not_applicable",
+    "push_not_merged",
+    "push_not_push",
+    "push_nothing_held",
+    "push_ok",
+    "push_ok_after_runs",
+    "push_on_trunk",
+    "push_undecidable",
+    "rc_escaped",
+    "rc_no_question",
+    "rc_not_applicable",
+    "rc_ok",
+    "recall_asked",
+    "recall_not_affirmed",
+    "recall_not_asked",
+    "recall_ok",
+    "review_recorded",
+    "review_unnamed",
+    "run_guard_not_bash",
+    "run_guard_not_git",
+    "run_guard_ok",
+    "run_guard_other_repo",
+    "secret_ok",
+    "skip",
+    "tool_ok",
+    "track_asleep",
+    "track_ok",
+    "verify_asleep",
+    "verify_no_claim",
+    "verify_no_code",
+    "vm_none"
+   ]
+  },
+  "declared": {
+   "kind": "B"
+  },
+  "deleting": {
+   "kind": "D"
+  },
+  "detail": {
+   "kind": "D"
+  },
+  "dir": {
+   "kind": "D"
+  },
+  "dropped": {
+   "kind": "D"
+  },
+  "edits": {
+   "kind": "D"
+  },
+  "english": {
+   "kind": "B"
+  },
+  "event": {
+   "kind": "A",
+   "values": [
+    "PostToolUse",
+    "PostToolUseFailure",
+    "PreCompact",
+    "PreToolUse",
+    "PreToolUse/body",
+    "PreToolUse/payload",
+    "SessionStart",
+    "Stop",
+    "SubagentStop",
+    "UserPromptSubmit"
+   ]
+  },
+  "file": {
+   "kind": "D"
+  },
+  "files": {
+   "kind": "D"
+  },
+  "first": {
+   "kind": "D"
+  },
+  "follows": {
+   "kind": "D"
+  },
+  "form": {
+   "kind": "A",
+   "values": [
+    "Agent:code-reviewer",
+    "Agent:ratchet:peer",
+    "Skill:code-review",
+    "slash:code-review"
+   ]
+  },
+  "free_gb": {
+   "kind": "D"
+  },
+  "grew": {
+   "kind": "D"
+  },
+  "handoffs": {
+   "kind": "D"
+  },
+  "hard": {
+   "kind": "B"
+  },
+  "hashes": {
+   "kind": "D"
+  },
+  "heads": {
+   "kind": "D"
+  },
+  "hedge": {
+   "kind": "D"
+  },
+  "hit": {
+   "kind": "D"
+  },
+  "hit_at": {
+   "kind": "B"
+  },
+  "hit_ctx": {
+   "kind": "D"
+  },
+  "hits": {
+   "kind": "D"
+  },
+  "hook": {
+   "kind": "A",
+   "values": [
+    "abspath-guard",
+    "analogy-guard",
+    "anchor-guard",
+    "bell-guard",
+    "body-guard",
+    "branch-guard",
+    "compact-note",
+    "cut-note",
+    "defer-guard",
+    "discard-guard",
+    "dispatch",
+    "fixit-guard",
+    "hearsay-guard",
+    "heavy-guard",
+    "idle-note",
+    "intent-guard",
+    "lang-guard",
+    "ledger-watch",
+    "npm-age-guard",
+    "payload-guard",
+    "peer-guard",
+    "plain-note",
+    "policy-guard",
+    "pr-guard",
+    "progress-guard",
+    "progress-note",
+    "promise-guard",
+    "promo-guard",
+    "publish-guard",
+    "push-guard",
+    "rc-guard",
+    "recall-guard",
+    "review-recorder",
+    "run-guard",
+    "secret-guard",
+    "stall-watch",
+    "token-advice",
+    "track-guard",
+    "transcript-guard",
+    "verify-guard"
+   ]
+  },
+  "ja": {
+   "kind": "D"
+  },
+  "judged": {
+   "kind": "B"
+  },
+  "kept": {
+   "kind": "B"
+  },
+  "key": {
+   "kind": "C"
+  },
+  "keys": {
+   "kind": "D"
+  },
+  "kind": {
+   "kind": "A",
+   "values": [
+    "recorder_unreachable"
+   ]
+  },
+  "kinds": {
+   "kind": "D"
+  },
+  "knob": {
+   "kind": "D"
+  },
+  "latin": {
+   "kind": "D"
+  },
+  "left": {
+   "kind": "D"
+  },
+  "len": {
+   "kind": "B"
+  },
+  "letter": {
+   "kind": "D"
+  },
+  "letters": {
+   "kind": "B"
+  },
+  "limit": {
+   "kind": "B"
+  },
+  "line": {
+   "kind": "D"
+  },
+  "lines": {
+   "kind": "B"
+  },
+  "lost": {
+   "kind": "D"
+  },
+  "material": {
+   "kind": "B"
+  },
+  "maynae": {
+   "kind": "C"
+  },
+  "media": {
+   "kind": "D"
+  },
+  "merges_seen": {
+   "kind": "B"
+  },
+  "min_gb": {
+   "kind": "D"
+  },
+  "missing": {
+   "kind": "D"
+  },
+  "mode": {
+   "kind": "A",
+   "values": [
+    "default",
+    "acceptEdits",
+    "bypassPermissions",
+    "plan",
+    "dontAsk",
+    "auto"
+   ]
+  },
+  "moved": {
+   "kind": "B"
+  },
+  "msg_len": {
+   "kind": "B"
+  },
+  "n": {
+   "kind": "D"
+  },
+  "n_flags": {
+   "kind": "B"
+  },
+  "name": {
+   "kind": "D"
+  },
+  "native": {
+   "kind": "A",
+   "values": [
+    "PostToolUseFailure"
+   ]
+  },
+  "notes": {
+   "kind": "B"
+  },
+  "nth": {
+   "kind": "B"
+  },
+  "observe": {
+   "kind": "B"
+  },
+  "open": {
+   "kind": "B"
+  },
+  "out": {
+   "kind": "D"
+  },
+  "own": {
+   "kind": "B"
+  },
+  "owner": {
+   "kind": "D"
+  },
+  "passthru": {
+   "kind": "B"
+  },
+  "path": {
+   "kind": "D"
+  },
+  "paths": {
+   "kind": "D"
+  },
+  "pending": {
+   "kind": "B"
+  },
+  "pid": {
+   "kind": "C"
+  },
+  "plans": {
+   "kind": "D"
+  },
+  "prev": {
+   "kind": "C"
+  },
+  "probes": {
+   "kind": "B"
+  },
+  "promises": {
+   "kind": "D"
+  },
+  "prs": {
+   "kind": "D"
+  },
+  "ran": {
+   "kind": "D"
+  },
+  "reason": {
+   "kind": "D"
+  },
+  "repo": {
+   "kind": "D"
+  },
+  "rows": {
+   "kind": "D"
+  },
+  "rule": {
+   "kind": "A",
+   "values": [
+    "abs_path",
+    "abs_path_at_stop",
+    "advised",
+    "after_pipe",
+    "allow_anchor",
+    "allow_card",
+    "allow_deferred",
+    "allow_deferred_invalid",
+    "allow_discard",
+    "allow_in_quotes",
+    "allow_intent",
+    "allow_lang",
+    "allow_noreview",
+    "allow_npm",
+    "allow_promise",
+    "allow_repair",
+    "allow_round",
+    "allow_secret",
+    "allow_vm",
+    "analogy_clear",
+    "analogy_held",
+    "anchor_edit",
+    "ask_irreversible",
+    "ask_off_form",
+    "ask_permission",
+    "ask_reversible",
+    "asked",
+    "asleep",
+    "axis_split_defaulted",
+    "base_missing",
+    "base_missing_pass",
+    "blind",
+    "block",
+    "card_readonly",
+    "cargo_running",
+    "cd_outside",
+    "cd_unreadable",
+    "cheap",
+    "check_failed",
+    "checked",
+    "chinese",
+    "chinese_midturn",
+    "chinese_observed",
+    "ci_running",
+    "commit_elsewhere",
+    "commit_ok",
+    "commit_on_trunk",
+    "context_failed",
+    "context_full",
+    "context_noted",
+    "context_seen",
+    "context_small",
+    "context_unread",
+    "core_compared",
+    "crashed",
+    "decision_undeclared",
+    "defer_self_fix",
+    "deferred_fresh",
+    "deferred_stale",
+    "deferred_undecidable",
+    "done_reply",
+    "draft",
+    "english",
+    "english_description",
+    "english_midturn",
+    "english_observed",
+    "env_defaults_bad",
+    "escaped",
+    "fast_stamp",
+    "file_clean",
+    "file_found",
+    "fixit",
+    "foreign_material",
+    "foreign_script",
+    "form_ok",
+    "gate_async_pending",
+    "gate_edit",
+    "gate_passed",
+    "gate_recorded",
+    "gate_recorded_async",
+    "gate_sub_ambiguous",
+    "gate_sub_note_failed",
+    "gate_sub_noted",
+    "gate_unparsed",
+    "gate_version",
+    "git_moved",
+    "git_remote_main",
+    "git_union",
+    "guard_broken",
+    "guard_no_trees",
+    "guard_not_bash",
+    "guard_not_git",
+    "guard_ok",
+    "guard_other_repo",
+    "hand_back",
+    "head",
+    "head_missing",
+    "heavy_ok",
+    "hedged",
+    "held",
+    "held_draft_only",
+    "held_no_pr",
+    "hook_crashed",
+    "idle_never_ran",
+    "idle_unread",
+    "in_progress",
+    "injected",
+    "japanese",
+    "key_unknown",
+    "killed_stragglers",
+    "leading_task",
+    "ledger_add",
+    "ledger_shrink",
+    "ledger_unknown",
+    "ledger_unreadable",
+    "lock_busy",
+    "low_disk",
+    "main_thread",
+    "merged_branch",
+    "midturn_held",
+    "missing_flag",
+    "missing_material",
+    "missing_script",
+    "mutation_running",
+    "name",
+    "need_second",
+    "new",
+    "no_admit",
+    "no_check",
+    "no_ci",
+    "no_ci_mirror",
+    "no_claim",
+    "no_code",
+    "no_core",
+    "no_launch",
+    "no_ledger",
+    "no_letter",
+    "no_letters",
+    "no_marker",
+    "no_message",
+    "no_note",
+    "no_pending_dir",
+    "no_promotion",
+    "no_question",
+    "no_record",
+    "no_repo",
+    "no_rows",
+    "no_rules",
+    "no_snapshot",
+    "no_target",
+    "no_text",
+    "no_transcript",
+    "no_turn",
+    "no_usage",
+    "no_verdict",
+    "no_words",
+    "no_write",
+    "none",
+    "not_affirmed",
+    "not_anchor",
+    "not_applicable",
+    "not_applied",
+    "not_asked",
+    "not_bash",
+    "not_bypass",
+    "not_compact",
+    "not_create",
+    "not_cut",
+    "not_destructive",
+    "not_doc",
+    "not_heavy",
+    "not_landing",
+    "not_merged",
+    "not_npm_age",
+    "not_ours",
+    "not_promise",
+    "not_public",
+    "not_push",
+    "not_start",
+    "not_text",
+    "not_transcript",
+    "not_watched",
+    "not_write",
+    "note_failed",
+    "noted",
+    "nothing",
+    "nothing_held",
+    "nothing_pending",
+    "npm_age_bypass",
+    "observe_crashed",
+    "observe_expired",
+    "observe_gate_pass",
+    "observe_gates_bad",
+    "observe_gates_expired",
+    "observe_pass",
+    "observe_undated",
+    "off",
+    "off_form",
+    "off_track",
+    "ok",
+    "ok_after_runs",
+    "ok_at_stop",
+    "ok_running",
+    "ok_waiting",
+    "on_trunk",
+    "other",
+    "other_repo",
+    "outside",
+    "over_bodies",
+    "owner_wait",
+    "partial_test_claim",
+    "payload",
+    "peer_wait",
+    "pending_bump",
+    "pending_cleared",
+    "plain",
+    "plans_noted",
+    "pr_unknown",
+    "presearch_added",
+    "presearch_failed",
+    "presearch_no_keys",
+    "probed",
+    "promise_add",
+    "promise_deferred",
+    "promise_reverted",
+    "promise_unknown",
+    "promise_weaken",
+    "promotion_reviewed",
+    "promotion_unjudged",
+    "promotion_unreviewed",
+    "prompt_noted",
+    "prompt_plain",
+    "proxy_metric",
+    "publish_clean",
+    "publish_problems",
+    "ran",
+    "recall",
+    "relay_truncated",
+    "repair_left",
+    "reply_clean",
+    "reply_empty",
+    "reply_found",
+    "report_unbacked",
+    "rerun_not_pr",
+    "rerun_ok",
+    "rerun_stale",
+    "rerun_unknown",
+    "restored",
+    "review_recorded",
+    "review_unnamed",
+    "reviewed",
+    "rewrote",
+    "round_advice",
+    "round_cause_ci",
+    "round_cause_unverified",
+    "round_continue",
+    "round_core_missing",
+    "round_crash",
+    "round_malformed",
+    "round_no_record",
+    "round_off",
+    "round_other_tree",
+    "round_problems",
+    "runs_unknown",
+    "same_repo",
+    "scope_unstated",
+    "searched",
+    "second_stop",
+    "secret",
+    "self_merged",
+    "setting_failed",
+    "setting_ok",
+    "short",
+    "snapshot",
+    "spawn_failed",
+    "stale",
+    "stop_reentry",
+    "stop_unresolved",
+    "tail",
+    "tail_loose",
+    "task_diff_pasted",
+    "task_no_first",
+    "task_too_long",
+    "timeout",
+    "to_parent",
+    "tool_ok",
+    "touched",
+    "trace_undecidable",
+    "transcript",
+    "transcript_unbound",
+    "transcript_write",
+    "translated",
+    "truncated_claim",
+    "unbacked_report",
+    "unchanged",
+    "unchecked",
+    "uncommitted",
+    "undecidable",
+    "undeclared",
+    "unknown",
+    "unknown_agent",
+    "unparsable",
+    "unprobed",
+    "unreadable",
+    "unreviewed",
+    "unreviewed_not_required",
+    "unseen",
+    "unverified",
+    "unverified_hearsay",
+    "unverified_subagent",
+    "unwatched_change",
+    "user_allowed",
+    "verdict",
+    "vm_baseline",
+    "vm_left",
+    "vm_none",
+    "vm_undecidable",
+    "web_lookups",
+    "words_unreadable",
+    "worktree_gone",
+    "would_stop",
+    "write_failed",
+    "writes_outside",
+    "wrote"
+   ]
+  },
+  "rules": {
+   "kind": "D"
+  },
+  "run": {
+   "kind": "D"
+  },
+  "run_event": {
+   "kind": "D"
+  },
+  "running": {
+   "kind": "D"
+  },
+  "runs": {
+   "kind": "B"
+  },
+  "saw": {
+   "kind": "A",
+   "values": [
+    ""
+   ]
+  },
+  "scope": {
+   "kind": "D"
+  },
+  "script": {
+   "kind": "A",
+   "values": [
+    "abspath-guard.mts",
+    "abspath-guard.py",
+    "analogy-guard.mts",
+    "analogy-guard.py",
+    "anchor-guard.mts",
+    "anchor-guard.py",
+    "bell-guard.mts",
+    "bell-guard.py",
+    "body-guard.mts",
+    "body-guard.py",
+    "branch-guard.mts",
+    "branch-guard.py",
+    "compact-note.mts",
+    "compact-note.py",
+    "cut-note.mts",
+    "cut-note.py",
+    "defer-guard.mts",
+    "defer-guard.py",
+    "discard-guard.mts",
+    "discard-guard.py",
+    "dispatch.mts",
+    "dispatch.py",
+    "fixit-guard.mts",
+    "fixit-guard.py",
+    "hearsay-guard.mts",
+    "hearsay-guard.py",
+    "heavy-guard.mts",
+    "heavy-guard.py",
+    "idle-note.mts",
+    "idle-note.py",
+    "intent-guard.mts",
+    "intent-guard.py",
+    "lang-guard.mts",
+    "lang-guard.py",
+    "ledger-watch.mts",
+    "ledger-watch.py",
+    "npm-age-guard.mts",
+    "npm-age-guard.py",
+    "payload-guard.mts",
+    "payload-guard.py",
+    "peer-guard.mts",
+    "peer-guard.py",
+    "plain-note.mts",
+    "plain-note.py",
+    "policy-guard.mts",
+    "policy-guard.py",
+    "pr-guard.mts",
+    "pr-guard.py",
+    "progress-guard.mts",
+    "progress-guard.py",
+    "progress-note.mts",
+    "progress-note.py",
+    "promise-guard.mts",
+    "promise-guard.py",
+    "promo-guard.mts",
+    "promo-guard.py",
+    "publish-guard.mts",
+    "publish-guard.py",
+    "push-guard.mts",
+    "push-guard.py",
+    "rc-guard.mts",
+    "rc-guard.py",
+    "recall-guard.mts",
+    "recall-guard.py",
+    "review-recorder.mts",
+    "review-recorder.py",
+    "run-guard.mts",
+    "run-guard.py",
+    "secret-guard.mts",
+    "secret-guard.py",
+    "stall-watch.mts",
+    "stall-watch.py",
+    "token-advice.mts",
+    "token-advice.py",
+    "track-guard.mts",
+    "track-guard.py",
+    "transcript-guard.mts",
+    "transcript-guard.py",
+    "verify-guard.mts",
+    "verify-guard.py"
+   ]
+  },
+  "seeded": {
+   "kind": "B"
+  },
+  "seen": {
+   "kind": "B"
+  },
+  "segments": {
+   "kind": "D"
+  },
+  "session": {
+   "kind": "C"
+  },
+  "setting": {
+   "kind": "D"
+  },
+  "sha": {
+   "kind": "C"
+  },
+  "source": {
+   "kind": "A",
+   "values": [
+    "compact",
+    "resume",
+    "startup",
+    "clear"
+   ]
+  },
+  "stage": {
+   "kind": "D"
+  },
+  "stamp_at": {
+   "kind": "time"
+  },
+  "stamp_key": {
+   "kind": "C"
+  },
+  "standing": {
+   "kind": "D"
+  },
+  "stop_active": {
+   "kind": "B"
+  },
+  "stray": {
+   "kind": "B"
+  },
+  "subagent_type": {
+   "kind": "A",
+   "values": [
+    "",
+    "(start)",
+    "(stop)",
+    "Explore",
+    "Plan",
+    "claude-code-guide",
+    "code-reviewer",
+    "fork",
+    "general-purpose",
+    "peer-review:blind-reader",
+    "peer-review:clusterer",
+    "peer-review:gatekeeper",
+    "peer-review:peer",
+    "ratchet:blind-reader",
+    "ratchet:clusterer",
+    "ratchet:drafter",
+    "ratchet:gatekeeper",
+    "ratchet:peer",
+    "ratchet:replicator",
+    "statusline-setup"
+   ]
+  },
+  "tail_cut": {
+   "kind": "B"
+  },
+  "target": {
+   "kind": "D"
+  },
+  "target_cut": {
+   "kind": "B"
+  },
+  "target_len": {
+   "kind": "B"
+  },
+  "task_hash": {
+   "kind": "C"
+  },
+  "tell_only": {
+   "kind": "D"
+  },
+  "texts": {
+   "kind": "B"
+  },
+  "tokens": {
+   "kind": "D"
+  },
+  "tool": {
+   "kind": "A",
+   "values": [
+    "",
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "Glob",
+    "Grep",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "TodoWrite",
+    "Skill",
+    "ToolSearch",
+    "SendMessage",
+    "ListAgents",
+    "Monitor",
+    "TaskStop",
+    "TaskOutput",
+    "TaskList",
+    "AskUserQuestion",
+    "ReadNotifications",
+    "ScheduleWakeup",
+    "PushNotification",
+    "CronCreate",
+    "CronDelete",
+    "CronList",
+    "EnterPlanMode",
+    "ExitPlanMode",
+    "Artifact",
+    "SendUserFile",
+    "SendFeedback",
+    "ReportFindings"
+   ]
+  },
+  "tops": {
+   "kind": "D"
+  },
+  "total": {
+   "kind": "B"
+  },
+  "trigger": {
+   "kind": "D"
+  },
+  "ts": {
+   "kind": "B"
+  },
+  "undeclared": {
+   "kind": "D"
+  },
+  "undeclared_rule": {
+   "kind": "D"
+  },
+  "unseen": {
+   "kind": "D"
+  },
+  "until": {
+   "kind": "D"
+  },
+  "used": {
+   "kind": "A",
+   "values": [
+    "causal"
+   ]
+  },
+  "users": {
+   "kind": "D"
+  },
+  "value": {
+   "kind": "D"
+  },
+  "verdict": {
+   "kind": "A",
+   "values": [
+    "LAUNCH",
+    "NO_LAUNCH"
+   ]
+  },
+  "verdicts": {
+   "kind": "B"
+  },
+  "version": {
+   "kind": "C"
+  },
+  "waited_ms": {
+   "kind": "B"
+  },
+  "what": {
+   "kind": "D"
+  },
+  "where": {
+   "kind": "D"
+  },
+  "who": {
+   "kind": "A",
+   "values": [
+    "gatekeeper",
+    "peer",
+    "replicator",
+    "clusterer",
+    "drafter",
+    "blind-reader"
+   ]
+  },
+  "why": {
+   "kind": "D"
+  },
+  "word": {
+   "kind": "D"
+  },
+  "work_lines": {
+   "kind": "B"
+  },
+  "would_block": {
+   "kind": "A",
+   "values": [
+    "abspath-guard.mts",
+    "abspath-guard.py",
+    "analogy-guard.mts",
+    "analogy-guard.py",
+    "anchor-guard.mts",
+    "anchor-guard.py",
+    "bell-guard.mts",
+    "bell-guard.py",
+    "body-guard.mts",
+    "body-guard.py",
+    "branch-guard.mts",
+    "branch-guard.py",
+    "compact-note.mts",
+    "compact-note.py",
+    "cut-note.mts",
+    "cut-note.py",
+    "defer-guard.mts",
+    "defer-guard.py",
+    "discard-guard.mts",
+    "discard-guard.py",
+    "dispatch.mts",
+    "dispatch.py",
+    "fixit-guard.mts",
+    "fixit-guard.py",
+    "hearsay-guard.mts",
+    "hearsay-guard.py",
+    "heavy-guard.mts",
+    "heavy-guard.py",
+    "idle-note.mts",
+    "idle-note.py",
+    "intent-guard.mts",
+    "intent-guard.py",
+    "lang-guard.mts",
+    "lang-guard.py",
+    "ledger-watch.mts",
+    "ledger-watch.py",
+    "npm-age-guard.mts",
+    "npm-age-guard.py",
+    "payload-guard.mts",
+    "payload-guard.py",
+    "peer-guard.mts",
+    "peer-guard.py",
+    "plain-note.mts",
+    "plain-note.py",
+    "policy-guard.mts",
+    "policy-guard.py",
+    "pr-guard.mts",
+    "pr-guard.py",
+    "progress-guard.mts",
+    "progress-guard.py",
+    "progress-note.mts",
+    "progress-note.py",
+    "promise-guard.mts",
+    "promise-guard.py",
+    "promo-guard.mts",
+    "promo-guard.py",
+    "publish-guard.mts",
+    "publish-guard.py",
+    "push-guard.mts",
+    "push-guard.py",
+    "rc-guard.mts",
+    "rc-guard.py",
+    "recall-guard.mts",
+    "recall-guard.py",
+    "review-recorder.mts",
+    "review-recorder.py",
+    "run-guard.mts",
+    "run-guard.py",
+    "secret-guard.mts",
+    "secret-guard.py",
+    "stall-watch.mts",
+    "stall-watch.py",
+    "token-advice.mts",
+    "token-advice.py",
+    "track-guard.mts",
+    "track-guard.py",
+    "transcript-guard.mts",
+    "transcript-guard.py",
+    "verify-guard.mts",
+    "verify-guard.py"
+   ]
+  },
+  "would_stop": {
+   "kind": "B"
+  },
+  "x_advice": {
+   "kind": "D"
+  },
+  "x_at": {
+   "kind": "time"
+  },
+  "x_author": {
+   "kind": "A",
+   "values": [
+    "author",
+    "other_session",
+    "subagent",
+    "unknown"
+   ]
+  },
+  "x_by": {
+   "kind": "D"
+  },
+  "x_by_all": {
+   "kind": "D"
+  },
+  "x_dir": {
+   "kind": "D"
+  },
+  "x_findings": {
+   "kind": "D"
+  },
+  "x_gate": {
+   "kind": "A",
+   "values": [
+    "create",
+    "merge",
+    "ready"
+   ]
+  },
+  "x_head": {
+   "kind": "D"
+  },
+  "x_hit": {
+   "kind": "A",
+   "values": [
+    "key"
+   ]
+  },
+  "x_n": {
+   "kind": "D"
+  },
+  "x_name": {
+   "kind": "D"
+  },
+  "x_new34": {
+   "kind": "A",
+   "values": [
+    "truncated_claim",
+    "scope_unstated"
+   ]
+  },
+  "x_new4": {
+   "kind": "A",
+   "values": [
+    "truncated_claim",
+    "scope_unstated"
+   ]
+  },
+  "x_notes": {
+   "kind": "B"
+  },
+  "x_old": {
+   "kind": "D"
+  },
+  "x_partial": {
+   "kind": "B"
+  },
+  "x_partial_all": {
+   "kind": "A",
+   "values": [
+    "0",
+    "1"
+   ]
+  },
+  "x_read_prior": {
+   "kind": "B"
+  },
+  "x_repair_ids": {
+   "kind": "D"
+  },
+  "x_repo": {
+   "kind": "D"
+  },
+  "x_round": {
+   "kind": "B"
+  },
+  "x_round_error": {
+   "kind": "A",
+   "values": [
+    ""
+   ]
+  },
+  "x_rule": {
+   "kind": "A",
+   "values": [
+    "scope-x1"
+   ]
+  },
+  "x_same_session": {
+   "kind": "A",
+   "values": [
+    "other",
+    "same"
+   ]
+  },
+  "x_scope": {
+   "kind": "D"
+  },
+  "x_scope_line": {
+   "kind": "D"
+  },
+  "x_word": {
+   "kind": "D"
+  },
+  "x_word_line": {
+   "kind": "D"
+  },
+  "段": {
+   "kind": "B"
+  },
+  "配布": {
+   "kind": "C"
+  },
+  "配布_不明": {
+   "kind": "B"
+  }
+ }
+}

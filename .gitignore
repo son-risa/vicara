@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+node_modules/
+
+# `isolation: "worktree"` の置き場。**本体の作業ツリーの中に作られる。**
+#   放っておくと `git status` に `?? .claude/` が出て、**git add -A が飲み込む**。
+#   qm 側では同じ事故が3回起きている（1回は code-reviewer.md を巻き込み、
+#   「無関係な未追跡ファイル」と分類して削除。3日間その体が存在しなかった）
+.claude/worktrees/
+
+# **宣言は個人のもの。** `track-guard` は「置いた人だけが縛られる」設計で、
+#   リポジトリに入れると**全員が縛られる**（2026-08-25 に一度入れた）
+.ratchet/

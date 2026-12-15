@@ -1,0 +1,201 @@
+[
+ {
+  "v": "red",
+  "names": [
+   "a",
+   "狙いの検査"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "狙いの検査"
+  ],
+  "fin": true
+ },
+ {
+  "v": "not_red",
+  "names": [
+   "a",
+   "狙いの検査",
+   "b"
+  ],
+  "green": true,
+  "coll": [],
+  "drift": [
+   "狙いの検査"
+  ],
+  "fin": true
+ },
+ {
+  "v": "died",
+  "names": [
+   "a"
+  ],
+  "green": true,
+  "coll": [],
+  "drift": [],
+  "fin": false
+ },
+ {
+  "v": "died",
+  "names": [
+   "a"
+  ],
+  "green": true,
+  "coll": [],
+  "drift": [],
+  "fin": false
+ },
+ {
+  "v": "unjudged",
+  "names": [
+   "狙い"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "狙い"
+  ],
+  "fin": false
+ },
+ {
+  "v": "unjudged",
+  "names": [
+   "狙い"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "狙い"
+  ],
+  "fin": false
+ },
+ {
+  "v": "unlanded",
+  "names": [],
+  "green": false,
+  "coll": [],
+  "drift": [],
+  "fin": false
+ },
+ {
+  "v": "red",
+  "names": [
+   "同じ",
+   "c"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "同じ"
+  ],
+  "fin": true
+ },
+ {
+  "v": "red",
+  "names": [
+   "𠮷の検査",
+   "ｚ",
+   "Ａ"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "Ａ",
+   "ｚ",
+   "𠮷の検査"
+  ],
+  "fin": true
+ },
+ {
+  "v": "not_red",
+  "names": [
+   "a",
+   "別"
+  ],
+  "green": false,
+  "coll": [
+   "別"
+  ],
+  "drift": [
+   "別"
+  ],
+  "fin": true
+ },
+ {
+  "v": "red",
+  "names": [
+   "a",
+   "狙い",
+   "c"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "狙い"
+  ],
+  "fin": true
+ },
+ {
+  "v": "not_exact",
+  "names": [
+   "狙い",
+   "別",
+   "c"
+  ],
+  "green": false,
+  "coll": [
+   "別"
+  ],
+  "drift": [
+   "別",
+   "狙い"
+  ],
+  "fin": true
+ },
+ {
+  "v": "red",
+  "names": [
+   "狙い",
+   "別",
+   "c"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "別",
+   "狙い"
+  ],
+  "fin": true
+ },
+ {
+  "v": "red",
+  "names": [
+   "狙い",
+   "別",
+   "c"
+  ],
+  "green": false,
+  "coll": [
+   "別"
+  ],
+  "drift": [
+   "別",
+   "狙い"
+  ],
+  "fin": true
+ },
+ {
+  "v": "died",
+  "names": [
+   "a",
+   "狙い"
+  ],
+  "green": false,
+  "coll": [],
+  "drift": [
+   "狙い"
+  ],
+  "fin": false
+ }
+]

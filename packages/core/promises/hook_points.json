@@ -1,0 +1,482 @@
+{
+ "_why": [
+  "ratchet の強制点の一覧（2026-09-29）。**点は ratchet の言葉で決め、製品ごとの結び付けで実現する**。門の約束と門の関数は点の名前だけを使い、製品の名前を使わない（利用者の方針: qm でも実装できる形で）",
+  "points: 点ごとに、要る力（observe 見る・block 止める・rewrite_input 入力を書き換える・annotate 注記・accumulate 溜める・send_back 差し戻す・record 記録）と、門が受け取る情報（ratchet の言葉）",
+  "bindings.claude_code: 公式のフックの**全種類**を 1 つずつ振り分ける（使う（今）／使う（足す）／使わない）。使わないものは理由、足すものは証拠。一覧は 2026-09-28 に公式の文書（https://code.claude.com/docs/en/hooks.md）から取った",
+  "bindings.qm: 点ごとの状態（ある／口を足せば可能／要調査／実現できない）と根拠のコードの場所。**2026-09-28 に qm の本線を読んだ下書き**。形の正本は qm 側（amate）で、ratchet はこの写しと照らし合わせる",
+  "次の段で足す候補: StopFailure（turn_aborted）・SessionStart（session_start）・PostCompact（compact_after）・UserPromptExpansion（user_input の展開）。1 つずつ証拠をそろえて「使う（足す）」に移す"
+ ],
+ "listed_at": "2026-09-28",
+ "source": "https://code.claude.com/docs/en/hooks.md",
+ "points": [
+  {
+   "id": "before_action",
+   "name": "行為の前",
+   "needs": [
+    "observe",
+    "block",
+    "rewrite_input",
+    "annotate"
+   ],
+   "fields": [
+    "tool_kind",
+    "input"
+   ]
+  },
+  {
+   "id": "after_action_ok",
+   "name": "行為の後・成功",
+   "needs": [
+    "observe",
+    "annotate",
+    "accumulate"
+   ],
+   "fields": [
+    "tool_kind",
+    "input",
+    "output",
+    "interpretation"
+   ]
+  },
+  {
+   "id": "after_action_fail",
+   "name": "行為の後・失敗",
+   "needs": [
+    "observe",
+    "annotate",
+    "accumulate"
+   ],
+   "fields": [
+    "tool_kind",
+    "input",
+    "error",
+    "exit_code",
+    "interrupted"
+   ]
+  },
+  {
+   "id": "after_batch",
+   "name": "行為のまとまりの後",
+   "needs": [
+    "observe",
+    "annotate"
+   ],
+   "fields": []
+  },
+  {
+   "id": "turn_end",
+   "name": "ターンの終わり",
+   "needs": [
+    "observe",
+    "send_back"
+   ],
+   "fields": [
+    "last_message"
+   ]
+  },
+  {
+   "id": "turn_aborted",
+   "name": "ターンの異常終了",
+   "needs": [
+    "observe",
+    "record"
+   ],
+   "fields": [
+    "error_kind"
+   ]
+  },
+  {
+   "id": "user_input",
+   "name": "利用者の発言",
+   "needs": [
+    "observe",
+    "accumulate",
+    "annotate",
+    "block"
+   ],
+   "fields": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "subagent_start",
+   "name": "下請けの始まり",
+   "needs": [
+    "observe",
+    "annotate"
+   ],
+   "fields": [
+    "agent_type"
+   ]
+  },
+  {
+   "id": "subagent_end",
+   "name": "下請けの終わり",
+   "needs": [
+    "observe",
+    "send_back"
+   ],
+   "fields": [
+    "last_message",
+    "agent_type"
+   ]
+  },
+  {
+   "id": "session_start",
+   "name": "セッションの始まり",
+   "needs": [
+    "observe",
+    "annotate"
+   ],
+   "fields": [
+    "source"
+   ]
+  },
+  {
+   "id": "session_end",
+   "name": "セッションの終わり",
+   "needs": [
+    "observe",
+    "record"
+   ],
+   "fields": [
+    "reason"
+   ]
+  },
+  {
+   "id": "compact_before",
+   "name": "要約の前",
+   "needs": [
+    "observe"
+   ],
+   "fields": [
+    "trigger"
+   ]
+  },
+  {
+   "id": "compact_after",
+   "name": "要約の後",
+   "needs": [
+    "observe"
+   ],
+   "fields": [
+    "summary"
+   ]
+  }
+ ],
+ "bindings": {
+  "claude_code": [
+   {
+    "event": "PreToolUse",
+    "point": "before_action",
+    "state": "使う（今）",
+    "why": "門 16 本（止める・注記）",
+    "evidence": "08-17〜"
+   },
+   {
+    "event": "PostToolUse",
+    "point": "after_action_ok",
+    "state": "使う（今）",
+    "why": "門 9 本（溜める・注記）",
+    "evidence": "08-17〜"
+   },
+   {
+    "event": "PostToolUseFailure",
+    "point": "after_action_fail",
+    "state": "使う（足す）",
+    "why": "道具が失敗すると PostToolUse は発火せず、これが発火する。道具の後の門を訳して当てる",
+    "evidence": "実験 2026-09-29（ls で無い置き場・false で発火、error に「Exit code N」と文言）／過去の記録で本当の失敗 約 930 件（08-17 以降、会話の記録 853 本）"
+   },
+   {
+    "event": "PostToolBatch",
+    "point": "after_batch",
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い（N-93 の推測のみ）。発火は確かめた",
+    "evidence": "実験 2026-09-29（道具ごとに発火）"
+   },
+   {
+    "event": "Stop",
+    "point": "turn_end",
+    "state": "使う（今）",
+    "why": "門 10 本（差し戻す）",
+    "evidence": "08-17〜"
+   },
+   {
+    "event": "StopFailure",
+    "point": "turn_aborted",
+    "state": "使わない",
+    "why": "次の段で足す候補（API のエラーでターンが終わると Stop の門 10 本が走らない。I-11・I-23）。止められないので記録だけ",
+    "evidence": "過去の記録で API のエラー 41 件。発火は未確認"
+   },
+   {
+    "event": "UserPromptSubmit",
+    "point": "user_input",
+    "state": "使う（今）",
+    "why": "門 2 本（溜める・数える）",
+    "evidence": "08-17〜"
+   },
+   {
+    "event": "UserPromptExpansion",
+    "point": "user_input",
+    "state": "使わない",
+    "why": "次の段で足す候補（査読の記録を構造化した名前で取る。N-40・N-44）。組み込みの /code-review で発火するかを先に確かめる",
+    "evidence": "過去の記録で /code-review 7 件。発火は未確認"
+   },
+   {
+    "event": "SubagentStart",
+    "point": "subagent_start",
+    "state": "使わない",
+    "why": "止められない。当たる失敗は弱い（T-5・K-29）",
+    "evidence": "—"
+   },
+   {
+    "event": "SubagentStop",
+    "point": "subagent_end",
+    "state": "使う（今）",
+    "why": "門 4 本（差し戻す）",
+    "evidence": "08-20〜"
+   },
+   {
+    "event": "SessionStart",
+    "point": "session_start",
+    "state": "使う（足す）",
+    "why": "条10 の基準（始めに走っていた重い実行系）を会話の始めに置く。いままでは最初の Stop で置いていたので、最初のターンで起こしたものが見えなかった（K-30）。要約の回だけは在る基準を残す",
+    "evidence": "実験 2026-09-29（source: startup で発火）"
+   },
+   {
+    "event": "SessionEnd",
+    "point": "session_end",
+    "state": "使わない",
+    "why": "止められず、既定の時間切れ 1.5 秒。当たる失敗は記録のみ（K-30・N-77・N-96）。配線はある",
+    "evidence": "実験 2026-09-29（reason: other で発火）"
+   },
+   {
+    "event": "PreCompact",
+    "point": "compact_before",
+    "state": "使わない",
+    "why": "止められない。配線はある。要約の後で測る方を先にする",
+    "evidence": "—"
+   },
+   {
+    "event": "PostCompact",
+    "point": "compact_after",
+    "state": "使わない",
+    "why": "次の段で足す候補（要約で落ちた参照を数える。T-7）。まず測るだけ",
+    "evidence": "過去の記録で要約 246 件。発火は未確認"
+   },
+   {
+    "event": "PermissionRequest",
+    "point": null,
+    "state": "使わない",
+    "why": "許可の対話は ratchet の門の外（利用者と製品のあいだ）",
+    "evidence": "—"
+   },
+   {
+    "event": "PermissionDenied",
+    "point": null,
+    "state": "使わない",
+    "why": "自動の判定で断られたときだけ。PreToolUse の門が止めた回では発火しない（N-74 に使えない）",
+    "evidence": "公式の文書 https://code.claude.com/docs/en/hooks.md の PermissionDenied の節（自動の判定で断られたときに発火。PreToolUse のフックが止めた回は対象外）"
+   },
+   {
+    "event": "PreModelSwitch",
+    "point": null,
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い",
+    "evidence": "—"
+   },
+   {
+    "event": "PostModelSwitch",
+    "point": null,
+    "state": "使わない",
+    "why": "弱い候補のみ（N-60: 測った条件に model を残す）",
+    "evidence": "—"
+   },
+   {
+    "event": "InstructionsLoaded",
+    "point": null,
+    "state": "使わない",
+    "why": "記録だけの弱い候補（N-84）",
+    "evidence": "—"
+   },
+   {
+    "event": "ConfigChange",
+    "point": null,
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い（門を外す設定の変更は、まだ起きていない）",
+    "evidence": "—"
+   },
+   {
+    "event": "Notification",
+    "point": null,
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い。配線はある",
+    "evidence": "—"
+   },
+   {
+    "event": "MessageDisplay",
+    "point": null,
+    "state": "使わない",
+    "why": "見るだけで、当たる失敗が無い",
+    "evidence": "—"
+   },
+   {
+    "event": "WorktreeCreate",
+    "point": null,
+    "state": "使わない",
+    "why": "git の既定の作成を置き換える形で、門の置き場に向かない",
+    "evidence": "公式の文書 https://code.claude.com/docs/en/hooks.md の WorktreeCreate の節（既定の作成を置き換える）"
+   },
+   {
+    "event": "WorktreeRemove",
+    "point": null,
+    "state": "使わない",
+    "why": "製品が管理する作業木にしか発火しない（Bash の git は PreToolUse で届く）",
+    "evidence": "—"
+   },
+   {
+    "event": "FileChanged",
+    "point": null,
+    "state": "使わない",
+    "why": "次の段で足す候補（固定の名前でなら使える: .ratchet/track.md・hooks/registry.json・hooks/hooks.json など。他の過程が書いたもの（N-72・N-73）を知らせる）。見張る file は名前を並べて渡す",
+    "evidence": "—"
+   },
+   {
+    "event": "DirectoryAdded",
+    "point": null,
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い",
+    "evidence": "—"
+   },
+   {
+    "event": "CwdChanged",
+    "point": null,
+    "state": "使わない",
+    "why": "弱い候補のみ（N-98）",
+    "evidence": "—"
+   },
+   {
+    "event": "Setup",
+    "point": null,
+    "state": "使わない",
+    "why": "当たる失敗が台帳に無い",
+    "evidence": "—"
+   },
+   {
+    "event": "Elicitation",
+    "point": null,
+    "state": "使わない",
+    "why": "MCP の問い合わせを使っていない",
+    "evidence": "—"
+   },
+   {
+    "event": "ElicitationResult",
+    "point": null,
+    "state": "使わない",
+    "why": "MCP の問い合わせを使っていない",
+    "evidence": "—"
+   },
+   {
+    "event": "TaskCreated",
+    "point": null,
+    "state": "使わない",
+    "why": "チームの仕組みを使っていない",
+    "evidence": "—"
+   },
+   {
+    "event": "TaskCompleted",
+    "point": null,
+    "state": "使わない",
+    "why": "チームの仕組みを使っていない",
+    "evidence": "—"
+   },
+   {
+    "event": "TeammateIdle",
+    "point": null,
+    "state": "使わない",
+    "why": "チームの仕組みを使っていない",
+    "evidence": "—"
+   }
+  ],
+  "qm": [
+   {
+    "point": "before_action",
+    "state": "口を足せば可能",
+    "where": "src/harness/agent-tools.ts（道具の包み。4 つの harness が共通）・src/tools/primitives.ts:536 authorizeExecution（命令の方針）",
+    "note": "止めるのは今の命令の方針と同じ形。入力の書き換えは今は無い"
+   },
+   {
+    "point": "after_action_ok",
+    "state": "口を足せば可能",
+    "where": "src/harness/agent-tools.ts:437 recordResult",
+    "note": "結果の差し替えは、今の LLM の検めがしている"
+   },
+   {
+    "point": "after_action_fail",
+    "state": "口を足せば可能",
+    "where": "src/harness/agent-tools.ts:715 失敗は error の tool_result として recordResult を通る",
+    "note": "成功と 1 つの口で、失敗の印を付けて渡せる"
+   },
+   {
+    "point": "after_batch",
+    "state": "要調査",
+    "where": "src/harness/pi-harness.ts afterToolCall（Pi だけ・道具ごと）",
+    "note": ""
+   },
+   {
+    "point": "turn_end",
+    "state": "口を足せば可能",
+    "where": "src/harness/goal.ts enforceGoal・src/harness/harness-router.ts",
+    "note": "目標で続けさせる仕組みと同じ形"
+   },
+   {
+    "point": "turn_aborted",
+    "state": "要調査",
+    "where": "—",
+    "note": "API のエラーの扱いの所を調べる"
+   },
+   {
+    "point": "user_input",
+    "state": "口を足せば可能",
+    "where": "src/core/orchestrator.ts:870 発言の検め",
+    "note": "止めるのは steer の検めに形がある"
+   },
+   {
+    "point": "subagent_start",
+    "state": "要調査",
+    "where": "delegateWork",
+    "note": ""
+   },
+   {
+    "point": "subagent_end",
+    "state": "要調査",
+    "where": "delegateWork",
+    "note": ""
+   },
+   {
+    "point": "session_start",
+    "state": "要調査",
+    "where": "—",
+    "note": "口が見つかっていない"
+   },
+   {
+    "point": "session_end",
+    "state": "要調査",
+    "where": "—",
+    "note": "口が見つかっていない"
+   },
+   {
+    "point": "compact_before",
+    "state": "口を足せば可能",
+    "where": "src/core/orchestrator/compaction.ts",
+    "note": ""
+   },
+   {
+    "point": "compact_after",
+    "state": "口を足せば可能",
+    "where": "src/core/orchestrator/compaction.ts",
+    "note": ""
+   }
+  ]
+ }
+}

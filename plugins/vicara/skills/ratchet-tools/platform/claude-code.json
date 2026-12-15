@@ -1,0 +1,82 @@
+{
+  "_comment": [
+    "Claude Code で動かす場合の性質。qm.json と同じ形にしてある。",
+    "",
+    "usage_log.unavailable が要点。実測 (2026-08-13):",
+    "  ~/.claude.json の skillUsage は {usageCount, lastUsedAt} しか持たない。",
+    "  トークンは別ファイルにあり、結合キーが無い。",
+    "  つまり成功率とコストは**原理的に出せない**。",
+    "  これを宣言しないと、空欄が『失敗なし』『コスト0』と読まれる",
+    "  (docs/00『実施しなかったと実施して問題なしを区別する』)。"
+  ],
+  "mount_root": "<スキルのディレクトリ>",
+  "runtime": {
+    "provides": {
+      "node": null,
+      "node_path": null,
+      "chromium": null,
+      "python3": true,
+      "display": true
+    },
+    "notes": {
+      "provides": "利用者の環境しだい。ハーネスは何も保証しない。preflight が実行前に確かめる",
+      "display": "画面がある。headed で動かせる"
+    }
+  },
+  "ingest": {
+    "flattens_directories": false,
+    "forbids": {}
+  },
+  "usage_log": {
+    "source": "~/.claude.json の skillUsage",
+    "adapter": "scripts/adapters/claude_code.mts",
+    "available": [
+      "skill",
+      "usage_count",
+      "last_used_at",
+      "record_type"
+    ],
+    "unavailable": [
+      "ts",
+      "outcome",
+      "elapsed_ms",
+      "tokens",
+      "session",
+      "turn"
+    ],
+    "truncation": {
+      "signalled": false,
+      "source_limit": null,
+      "note": "skillUsage は全スキル分が入っており、件数の上限は無い。打ち切りは起きない"
+    },
+    "notes": {
+      "ts": "回数と最終使用日しか無く、1回ごとの時刻は残らない",
+      "tokens": "別ファイルにあるが、skillUsage と結合するキーが無い",
+      "outcome": "成否は記録されない",
+      "未使用スキル": "skillUsage は**一度でも使われたスキルしか持たない**。そのままだと、一度も使われていないスキルが記録に現れず、dead skill が最も見つけたいものを構造的に取りこぼす (実測 2026-08-14)。アダプタがディスク上のスキルとの差分を usage_count=0 で補う。",
+      "coverage": "**供給の全体は分からない。** 組み込みスキルはディスクに無い。プラグイン由来のスキルは、導入済みの一覧を判定する手段が無い — ~/.claude/plugins/marketplaces/ はカタログであって導入ではなく、ここを数えて 27 件すべてを dead にしかけた (2026-08-14)。**ファイルがあることは供給の証拠ではない。**",
+      "出せない項目の訂正": "「ts / session / turn / tokens / outcome が出せない」は **skillUsage から見た話**で、実行系全体の話ではない（2026-08-15 の実測で訂正）。~/.claude/projects に 2,164 ファイル・239MB のトランスクリプトがあり、sessionId / timestamp / tokens(10種) / tool_use / tool_result.is_error / durationMs / cwd / gitBranch が入っている。**skillUsage だけを見て「無い」と結論していた。**",
+      "2つの記録の使い分け": "skillUsage と transcripts は**別のものを数えている**（実測 2026-08-15）。code-review は Skill ツール 1 + スラッシュ起動 23 に対し skillUsage 30。skillUsage は**起動の全部**（スラッシュ / モデルの判断 / 明示指名）、transcripts は **Skill ツール経由の呼び出しだけ**とその経過。「使われたか」は skillUsage、「何が起きたか」は transcripts。**足さない。**",
+      "他の記録": "cc は他にも残す — history.jsonl（入力履歴 1,163件）、file-history（16.5MB、編集の前後）、jobs、sessions、shell-snapshots。**node scripts/cc_logs.mts survey で場所と量を測れる。** ただし cc に改善のための項目は無い（~/.claude.json の83キーは UI 状態と実験配信が過半、スキル関連は skillUsage と agentLastUsed のみ）。**記録は再開と履歴のためにあり、読む仕組みは無い。**"
+    },
+    "record_form": "snapshot",
+    "_record_form": [
+      "**イベント列ではない。** 1行が「これまで N 回・最終 X」を表す。",
+      "したがって観測期間の条件は課さない (その1行が全履歴を含む)。",
+      "dead skill は「最終使用が28日より前か」で判定する。",
+      "形の見分けは record_type=snapshot をデータに載せて行う。ハーネス名で分岐しない。"
+    ],
+    "judgements_expected": {
+      "-": [
+        "dead skill"
+      ]
+    },
+    "_judgements_expected": [
+      "このハーネスの入力で**実施できるはずの判定**。",
+      "check_harnesses.py が実際に回して照合する。",
+      "宣言より少なければ実装の欠落、多ければ宣言の古さ。どちらも検出する。",
+      "経路ごとに項目が違う場合は経路名で分ける。"
+    ]
+  },
+  "platform": "claude-code"
+}

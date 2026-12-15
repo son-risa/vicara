@@ -1,0 +1,216 @@
+{
+ "_why": [
+  "**未決の「確かめ方」の登録簿。**（2026-09-01。独立レビュー【重-3】）",
+  "",
+  "もとは契約試験が `os.walk` でリポジトリ全体を歩き、**任意の `.md`** から",
+  "``確認: `…` → `…` `` を拾って、中身を**そのまま `bash -c` に渡していた**",
+  "（除外は `/.git` と `node_modules` のみ）。つまり木に落ちた markdown は、",
+  "`test_contract.py` を走らせた瞬間に**開発者の権限で実行される**。",
+  "体が書いた報告書でも、`collection/` に取り込んだ README でも同じである。",
+  "",
+  "→ **実行してよいコマンドを、ここに登録する。**文書側は書式を保つが、",
+  "  **実行されるのは登録簿に在るものだけ**になる。",
+  "  文書に期待値を書かせる狙い（`docs/00`「未決には確かめ方を書く」）は保つ。",
+  "",
+  "`doc` はその主張が載る文書。`cmd` は走らせる命令。`expect` は期待する出力。",
+  "**登録簿に無い `確認:` は、契約試験が「未登録」として出す**（黙って飛ばさない）。",
+  "",
+  "**`corpus` —— この条が、外の資料を測っているという印。**（2026-09-21、R1-4）",
+  "  値は `ratchet.json` の `corpus` の鍵。**宣言が無い木では走らせない。**",
+  "  **`doc` の置き場で分かるものは、欄を足さない**（18 件が同じ置き場を指す。族 `I-42`）。",
+  "  **欄が要るのは『doc は木の中だが、命令が読む対象が外』の場合だけ**（いま `V23` の 1 件）。"
+ ],
+ "V1": {
+  "doc": "plugins/vicara/tests/results.md",
+  "cmd": "python3 -c \"import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))['SubagentStop']))\"",
+  "expect": "3"
+ },
+ "V2": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md",
+  "cmd": "grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '",
+  "expect": "0"
+ },
+ "V3": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))\"",
+  "expect": "36"
+ },
+ "V4": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '",
+  "expect": "0"
+ },
+ "V5": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"",
+  "expect": "31"
+ },
+ "V6": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))\"",
+  "expect": "9"
+ },
+ "V7": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/25_summary.md",
+  "cmd": "ls plugins/vicara/evals/arms/handoff.py",
+  "expect": "plugins/vicara/evals/arms/handoff.py",
+  "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）`evals/arms/handoff.py` はこの木に無い（25 の要約の文は残る）。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
+  "corpus": "prereg"
+ },
+ "V8": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/26_prereg_handoff_decay.md",
+  "cmd": "python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'",
+  "expect": "13",
+  "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）事前登録の文書と照合の器はこの木に無い。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
+  "corpus": "prereg"
+ },
+ "V9": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/27_prereg_demand_met.md",
+  "cmd": "python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'",
+  "expect": "13",
+  "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）事前登録の文書と照合の器はこの木に無い。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
+  "corpus": "prereg"
+ },
+ "V10": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/claims.json'));print(len([k for k,v in d.items() if not k.startswith('_') and 'counts' in v]))\"",
+  "expect": "0"
+ },
+ "V11": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md",
+  "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))\"",
+  "expect": "36"
+ },
+ "V12": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('verified','')).strip() for k,v in d.items() if not k.startswith('_')).items()))\"",
+  "expect": "[('−', 1), ('実', 3), ('未', 1), ('測', 31)]"
+ },
+ "V13": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('evidence','')).strip() for k,v in d.items() if not k.startswith('_')).items()))\"",
+  "expect": "[('**×**', 1), ('△', 3), ('○', 32)]"
+ },
+ "V14": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/families.json'));E=('','−','-','—');print(len([k for k,v in d.items() if not k.startswith('_') and all(str(v.get(c,'')).strip() not in E for c in ('fix','bind','show'))]))\"",
+  "expect": "30"
+ },
+ "V15": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md",
+  "cmd": "find plugins/vicara/hooks -maxdepth 1 -name '*.py' | wc -l | tr -d ' '",
+  "expect": "0"
+ },
+ "V16": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md",
+  "cmd": "grep -l '^import _base' plugins/vicara/hooks/*.py | wc -l | tr -d ' '",
+  "expect": "0"
+ },
+ "V17": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))\"",
+  "expect": "93"
+ },
+ "V18": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "printf '族「まだ台帳にも候補にも無い架空の名前」\\n' | node plugins/vicara/scripts/check_consolidation.mts --scan",
+  "expect": "1",
+  "note": "**`2>/dev/null` を外した**（2026-09-12。発見は独立レビュー）—— 故障を入れると **stdout も stderr も空**になり、登録簿に「**実際 ''**」だけが残る **3 件（`V18` `V19` `V21`）**のうちの 1 つだった。**`V27` を直したときと同じ形。**"
+ },
+ "V19": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "printf '族 I-13 の隣に在る。\\n' | node plugins/vicara/scripts/check_consolidation.mts --scan",
+  "expect": "0",
+  "note": "**`2>/dev/null` を外した**（2026-09-12。発見は独立レビュー）—— 故障を入れると **stdout も stderr も空**になり、登録簿に「**実際 ''**」だけが残る **3 件（`V18` `V19` `V21`）**のうちの 1 つだった。**`V27` を直したときと同じ形。**"
+ },
+ "V20": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))\"",
+  "expect": "族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34"
+ },
+ "V21": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "printf '族「検査が何も主」\\n' | node plugins/vicara/scripts/check_consolidation.mts --scan",
+  "expect": "1",
+  "note": "**`2>/dev/null` を外した**（2026-09-12。発見は独立レビュー）—— 故障を入れると **stdout も stderr も空**になり、登録簿に「**実際 ''**」だけが残る **3 件（`V18` `V19` `V21`）**のうちの 1 つだった。**`V27` を直したときと同じ形。**"
+ },
+ "V22": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))\"",
+  "expect": "E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1"
+ },
+ "V23": {
+  "doc": "plugins/vicara/README_ja.md",
+  "cmd": "node plugins/vicara/scripts/fix_anchors.mts --check",
+  "expect": "動いている参照: **0件** / 見た 6件",
+  "note": "**`| tail -1` を外した。**（2026-09-15）`fix_anchors.py --check` は **stdout に 1 行しか出さない**（実測。stderr 0 行）ので、`tail -1` は**いま何も切っていない。****にもかかわらず、器が行を増やした日にだけ効いて、増えた行を黙って捨てる** —— **効いていないように見えて、壊れたときだけ効く濾過器**である。登録簿の照合は**完全一致**なので、外せば**行が増えた時点で赤くなる**。**これは `V28` で学んだのと同じ形**（「理由を捨てるのは、`V28` で直した当のもの」）。 **`expect` の中の `17件` は残す。** これは**台に依らない**（この木の参照の数であって、OS やユーザ名に依らない）ので、`V27`・`V28` で踏んだ「台に依る `expect`」には当たらない。**参照を足した回に赤くなるのは、意図した引き金**（`TODO.md` の錨と同じ形）。 **`corpus: theory` を付けた。**（2026-09-21、R1-4）**`doc` は木の中（`plugins/vicara/README.md`）だが、命令が読む対象は外**である —— `fix_anchors` は理論の文書の錨を引き直す。**ratchet だけの木では「担当外」と出るので、`doc` の頭だけで分けると取り逃す**（族 `N-56`「探し方を 1 つに決めると取り逃す」）。**条は、`doc` の置き場と、命令が読む対象の、両方で外を指しうる。**",
+  "corpus": "theory"
+ },
+ "V24": {
+  "cmd": "node plugins/vicara/scripts/check_wiring.mts | grep -c '^配線が外れた器: 0本\\|^配線が外れた器: 測れない'",
+  "expect": "1",
+  "note": "**宣言した器が、実際に台帳へ行を書いているか。**（2026-09-03。発見は独立レビュー） `pr-guard` が **2026-08-31T08:24 を最後に3日間走っていなかった** ——`installLocation` が**リポジトリの作業ツリーそのもの**を指しており、**そこで `git checkout` すると生きている配線が書き換わる**。その木は `pr-guard.py` の入る前の枝に乗っていた。 **その間に PR #257 が門を通らずに作られ、マージされた。**記録は在ったが、門は読んでいない —— **記録が在ることと、門が働くことは別。** **沈黙は2通りに読める**（族 I-23）ので、器は**ファイルの在否**で切り分ける。 **限界**: 見られるのは「いま配線が正しいか」だけで、**過去に外れていたかは見られない**。 **`head -1` で1行目を取る形は脆かった**（2026-09-03）——この器に「**実体が origin/main と違う**」の警告を足したところ、**その警告行を読んでしまった**。実体を先に進める形（PR の前に qm の膠着を解くなど）は今後も起こるので、**行を名指しで取る**形にした。**警告そのものは残る。** **台帳が無い機械では値が変わる**（2026-09-04）—— CI の機械はフックが一度も走っていないので台帳が無く、**`測れない` を返す**。手元では `0本 / 19本`。**どちらも「外れた器は無い」と言っている**ので、**確かめ方は「そのどちらかであること」を測る。****本数を期待値に入れると、機械によって嘘になる**（族 I-16「手元だけ通る」）。",
+  "doc": "plugins/vicara/docs/00_authoring.md"
+ },
+ "V25": {
+  "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');let t=0;for(const [k,s] of Object.entries(T.kinds())){if((s.columns||[]).includes('name'))for(const i of T.ids(k)){const r=T.load(k)[i];t+=[...('name' in r?T.pyStr(r.name):'')].length}}console.log(t<=4000?'OK':'OVER '+t)\"",
+  "expect": "OK",
+  "doc": "plugins/vicara/data/candidates.json",
+  "note": "**「name を全部読む」が、まだ安い手のままか。**（2026-09-10。発見は独立レビュー） 台帳の切り分けを**正規表現で走査**していたが、**近い族を落とす**（N-56 の 5 件目）。**全部読めば漏れない**ので手を替えたが、**その安さは台帳の大きさに依存する**。 → **上限で見る。**完全一致（V17・V20 の形）にすると**候補を足すたびに赤**になるので、ここは合わない。 **母集団は「`name` 欄を持つ種別」を名簿から引く。種別名を書かない** —— 初版は「候補と族」と綴っていたが、それは**私が選んだ 2 種**で、種別が増えたときに黙って落ちる（**N-56 そのもの**。`kinds.json`「器に `'claim'` と書かない」と同じ形）。 **閾値 4,000 は判断である。** 手が働いたと確かめた唯一の大きさは **1,693 字**（2026-09-10、候補＋族 89 件。そのとき**綴りが落としていた近い族 5 つを全部拾えた** —— N-56 の 5 件目）で、**4,000 はその約 2.4 倍にあたる。倍率を先に決めたのではない。** **「4,000 字で高くなる」は誰も測っていない。**だから超えたときの意味は「全部読むのをやめろ」ではなく、**「この手がまだ安いか、人が測り直せ」の合図**である。**次にこの数を動かすとき**: 手が働いたと確かめた大きさが更新されたとき。 **これは代理である。わざと早めに鳴る。** V25 が見張る母集団（`name` 欄を持つ全種別）は、**この手が実際に読む集合（候補＋族）を含む**。**関係は台帳が伸びても変わらないので、ここに大きさは書かない**（大きさは上の根拠に一度だけ）。種別名を器に書かないための代理なので、**読む側が増えていないのに鳴ることが在りうる** —— それは誤報ではなく設計どおりで、**閾値を上げる理由にはならない**（N-78 の形）。**上げる前に、読む側の大きさを測り直すこと。** **なぜ散文でなく条にしたか**: もとは note に「合計 1,704 文字」と書いていたが、**その数を書いた commit 自身が N-87 の name を 42 字 → 31 字に縮めており**（−11）、**書いた瞬間に 1,693 になっていた**（族 N-84。**測り方の規律を主題にした note の中で起きた**）。**数を散文に置くと、次に台帳が伸びたとき誰も気づかない。**"
+ },
+ "V26": {
+  "cmd": "python3 -B -c \"import io,re;s=io.open('TODO.md',encoding='utf-8').read();m=re.search(r'^本線 .*?(?=^いまの枝)', s, re.M|re.S);n=len(set(re.findall(r'#(\\\\d+)', m.group(0))));print('OK' if n<=8 else 'OVER %d'%n)\"",
+  "expect": "OK",
+  "doc": "TODO.md",
+  "note": "**経緯の一覧が、宣言した上限を守っているか。**（2026-09-10。発見は独立レビュー） この一覧の用途は「**直近に何が着地したか**」で、**古い分は落とす**と決めた。ところが**宣言を書いた回は、宣言だけ入れて古い分を落とさなかった** —— **23 個が残り**、節は 13 行 → **19 行に増えた**。**規則を散文で書いて、隣の data が従わない形**である。 → **上限を条が持つ。散文には数を書かない。**散文は「直近だけを載せる／**上限を超えたら古い順に落とす**」とだけ言う。 **V17・V20 とは性質が違う** —— あちらは**測った値**なので足すたびに赤になるが、こちらは**方針の上限**なので**規則を破ったときだけ赤**になる。上限の形がここでは正しい。 **これは代理である。測っているのは「2 つの見出しの間に `#N` が何個あるか」で、測りたいのは「経緯の一覧が何本か」。****見出しを跨いで中身が動くと、この 2 つは離れる** —— 一覧を「いまの枝」の下へ動かすと、**節の長さは同じまま `#N` が 1 個になり、この条は黙る**（2026-09-11 に複製で実測。発見は独立レビュー）。**下限では救えない** —— 一覧を全部抜いても `本線 #302 まで` の行に `#302` が残るので n=1。**止める指摘ではない**（一覧を動かすのは人が気づく改変）が、**代理だと書いておかないと、次の読み手は「一覧の上限を見ている」と読む。** **わざと早く鳴る側も在る** —— 散文に古い番号（23 個ぶん）を書けば、一覧が伸びていなくても赤になる。**これは設計どおり。** **閾値 8 の根拠**: **読む量を一定にする**ことを選んだ（錨を上げるたびに読み直す節なので、長さが振れないほうが読まれる）。**覆う時間は一定にならない** —— 実測（2026-09-10、`--paginate` で 299 本を数えた）で直近 14 日は**平均 4.4 本/日・中央値 2.5・幅 0〜23**なので、8 本は**中央値なら 3.2 日・平均なら 1.8 日・いちばん忙しい日なら 0.3 日**ぶん。**測って決めた数ではなく判断である。しかも「まだ測っていない」のではなく、「測っても決まらない」** —— V25 の 4,000 は**費用**の上限（全部読むのが高くなる大きさ）で、**測れば決まる**（誰も測っていないだけ）。V26 の 8 は**読む量そのもの**の上限で、**その下に費用関数が無い**。「何本なら読まれるか」に事実の問題は無い。→ **在りもしない測定を探しに行かないこと。**（測れる側は測ってある —— 上の「中央値なら 3.2 日…」は**上限が引き起こすこと**の実測である） **次にこの数を動かすとき**: **節が読まれなくなったとき、または用途が変わったとき。**（V25 は「測り直した大きさが更新されたとき」＝**測定が引き金**。こちらは**判断が引き金**である。ここが 2 つの違いの出どころ）"
+ },
+ "V27": {
+  "cmd": "python3 -B -c \"import os,shutil,subprocess;P=['~/.claude/projects','~/archive/claude-logs/20260821','~/handoff/session-backup-20260903'];here=[x for x in P if os.path.isdir(os.path.expanduser(x))];gone=[x for x in P if x not in here];print('OK') if not here else (print('MOVED '+','.join(gone)) if len(here)<len(P) else None) or (None if not here or len(here)<len(P) else (lambda bad: print('OK' if not bad else 'CHANGED '+','.join(bad)))((['TimeMachine'] if (shutil.which('tmutil') and 'No destinations' not in (lambda r:(r.stdout+r.stderr))(subprocess.run([shutil.which('tmutil'),'destinationinfo'],capture_output=True,text=True))) else [])+[x for x in here if os.path.realpath(os.path.expanduser(x)).startswith(os.path.realpath(os.path.expanduser('~/Library/Mobile Documents'))+os.sep)]))\"",
+  "expect": "OK",
+  "doc": "TODO.md",
+  "note": "**M6 の「届く範囲」が変わっていないか。**（2026-09-11。発見は独立レビュー） 利用者は M6 を **(c) 何もしない**と決めた（会話ログに残る生 ID 68 人 / 18 ファイルをそのまま残す）。その決定には条件が付いている —— **「②（届く範囲）が変わったら見直すこと」**。ところが**その見直しの引き金が、④ が「無い」と名指しした信号に掛かっていた** —— 「②が変わったことに気づく機構は無い」と自分で書いた直後に、「②が変わったら見直せ」と書いていた。→ **今日の時点では選択だが、②が変わった瞬間から、放置と見分けがつかなくなる。** **3 つの引き金のうち 2 つは、db にも生データにも触らずに見られる** ——**Time Machine の控え**と**雲の同期の下に在るか**。（残る「別の機械に写す」は難しい。**この条は見ない**） **`tmutil` は控えが無くても終了コードが 0 を返す。文面で判ずること**（2026-09-11 に踏んだ。終了コードで見て「控えが在る」と誤判した）。 **赤くなったときの一手は、語で分かれる。****`CHANGED` → 条は触らない。M6 の決定を読み直す**（届く範囲が本当に変わった）。**`MOVED` → `P` を直す**（どこへ動いたかを確かめてから）。**決定は変わっていない** —— 置き場が改名・移動しただけで、18 file はこの機械に在り続ける。（**これが「条を緩めて緑にしてはいけない」の、正しい例外である。**`MOVED` のときだけ、条の側を直すのが正しい。2026-09-11、独立レビューの指摘） **★ この条は手元でしか働かない。**（2026-09-11。**発見は独立レビュー。CI で必ず赤になるところだった**） `tmutil` は macOS にしか無く、**CI は `ubuntu-latest`**。素直に書くと `FileNotFoundError` で **python ごと落ち、標準出力が空**になる。実行器は `_r.stdout` しか読まない（stderr は捨てる）ので、**「書いてある 'OK' ／ 実際 ''」とだけ出て、理由が出ない**。**手元は macOS なので緑。CI だけが赤くなる**——**族 I-16「手元だけ通る」そのもの**（`scope` は「配布 × 手元でしか通らない構文」。**裏返しではない** —— 裏返し＝手元だけ落ちる は N-76 として別に在る）。 → **3 つの置き場が 1 つも無ければ「この機械ではない」と読んで `OK`** を返す（使い捨ての走者には無い）。`tmutil` が無い場合も、控えの検査だけを飛ばす。 **これは黙って通しているのではない** —— **問いが成り立たない機械では、問わない**。**この条が守るのは、記録が実際に置いてある機械だけである。** **★ 註と code が食い違っていた。**（2026-09-11。**発見は独立レビュー。同じ日に 2 度目**） 註は「置き場が**1 つも無ければ**この機械ではない」と書いたのに、code は **0〜2 個なら黙って通していた**（`HOME` を差し替えた 4 通りで実測: 0/3・1/3・2/3・3/3 すべて `OK`）。→ **`~/archive/claude-logs/20260821` を改名しただけで、その置き場について黙る。**18 file はこの機械に在り続けるのに。**これは「問いが成り立たない」ではなく「問いの一部を落とした」。** **V26 の対照 D と同じ形であり、N-56（探し方を 1 つに決めると取り逃す）でもある。** **D と違って、宣言では足りない** —— 塞ぐのに要る情報は**すでに変数に在る**（`here` の長さ）。**新しく守る物が増えないなら、塞ぐ。**（試金石は独立レビューの整理） → **0 個 = OK（この機械ではない）／ 1〜2 個 = MOVED（置き場が動いた。**`P` を直す**）／ 3 個 = 本来の検査**。（**上の「赤くなったときの一手」と同じことを言っている。**前の言い方が末尾に残っていて、同じ註が同じ問いに 2 通り答えていた** —— N-84 の 3 度目、**2 度目の直しの中**。2026-09-11、独立レビューの指摘） **式の組み立てについて 1 行**（2026-09-11、独立レビューの親切）: `print(…) if … else (…) or (…)` の連なりは、**`print` が `None` を返すおかげで `None or X` が X を評価する**、という形。**動きは 6 通りの機械で確かめたが、式からは読めない。**次に触る人は、まず 6 通り（0/3・1/3・2/3・3/3・tmutil 無し・雲の下）で当てること。"
+ },
+ "V28": {
+  "doc": "plugins/vicara/scripts/handoff_loader.mts",
+  "cmd": "node -e \"const fs=require('fs'),os=require('os'),path=require('path'),cr=require('crypto');const o='plugins/vicara/scripts/handoff_loader.mts';const d=path.join(os.homedir(),'handoff','handoff.mts');const g=p=>{const t=fs.readFileSync(p,'utf8');const m=/^(?:export )?const LOADER_VERSION = (\\d+)/m.exec(t);return [m?Number(m[1]):null,cr.createHash('sha256').update(t).digest('hex')]};let s;if(!fs.existsSync(o))s='NO-ORIG 原本が無い。この木は印より前';else if(!fs.existsSync(d))s='SKIP 配布先が無い';else{const a=g(o),b=g(d);s=a[1]===b[1]?'OK 一致':(a[0]===null||(b[0]!==null&&b[0]>a[0]))?'AHEAD 配布先が新しい。この木が遅れている。cp しない。着地待ち':(b[0]===null||a[0]>b[0])?'STALE 配布先が古い。cp で直す':'BUMP 印が同じで中身が違う。LOADER_VERSION を +1 して配り直す'}process.stderr.write(s+'\\n');console.log(['STALE','BUMP'].includes(s.split(' ')[0])?s:'OK')\"",
+  "expect": "OK",
+  "note": "**配布先の写しが、原本と一致しているか。**（2026-09-12）**この器は「写しが 9 日間古かった」を防ぐために作られたのに、その器自身が古い写しになった。** 実測: 移行（#291〜#295）で本体を動かしたが `~/handoff/handoff.py` を配り直しておらず、複製の `CANDS` が**遅れ 54 の checkout に残った 328 行版**を当てて走り、**同じ器で 3 者が違う数を出した**（931/334・958/712・959/587）。配り直して **971/724** で揃った。 **★ 向きは `LOADER_VERSION`（file の中の単調な印）で決める。mtime では決まらない** ——**`git worktree add` / `git checkout` は書き出した file の mtime を「いま」にする**。実測（独立レビューが実演し、こちらでも再現）: commit `0348268`（**98 行**、commit の日付 09-09 11:49）を**新しく checkout** すると原本の mtime が **09-12 06:58** になり、配布先（06:47、**120 行**）より新しく見え、`V28` が「**STALE → cp で直す**」＝ **98 行で 120 行を上書きする向き**を答えた。**「新しい」が、内容の新しさと書かれた時刻の 2 つを指していた**（族 `N-41` の形）。 **答えは 5 つ**: **`OK`**（中身が一致）／ **`SKIP`**（配布先が無い。CI の ubuntu には `~/handoff` が無い）／ **`STALE 配布先が古い`** → `cp plugins/vicara/scripts/handoff_loader.py ~/handoff/handoff.py` ／ **`AHEAD 配布先が新しい`** → **`cp` しない。この木が遅れている。着地を待つ** ／ **`BUMP`**（印が同じで中身が違う ＝ **`LOADER_VERSION` を上げ忘れ**）。**原本に印が無い木は `AHEAD`**（印は 2026-09-12 に入れたので、それ以前の木には無い）。 **★ この条の直しの本体は「印を足した」ことではなく、「向きが決まらないときに `cp` を勧めない側へ倒れる」ことである**（2026-09-12。独立レビューが 5 状態を全部作って測り、そう名指した）——**原本にも配布先にも印が無い**（＝向きが本当に決まらない）木で走らせると **`AHEAD`**。**`mtime` の版は、根拠が無いのに `STALE → cp で直す` と断言していた。** **窓が 1 つ在る**: **印が両側に揃うまで、この条は向きを判定できない。**着地するまで他の木は全部 印なし ＝ `AHEAD` になるので、**その間「本当に古い配布」は検出できない**（安全側ではあるが、**`AHEAD` だらけを「全部よい」と読むと、印が揃ったあとの `STALE` を見落とす**）。 **★ stdout は「ここで手を打つ必要があるか」だけを言う**（2026-09-12。**GitHub の CI が赤で教えた**）——登録簿の照合は**完全一致**（`_got != expect`）なので、**`expect: OK` に対して `SKIP` を返すと赤になる**。**手元は `~/handoff` が在って `OK`、GitHub の ubuntu は無くて `SKIP`** ——**族 `I-16`（手元だけ通る）。しかも `V27` で同じ穴を踏み、その先例をこの註に引いておきながら、また踏んだ。** → **`V27` と同じ形に揃えた**: **stdout は `STALE` と `BUMP` のときだけその語を出し、残り（一致・`SKIP`・`NO-ORIG`・`AHEAD`）は `OK`**。**6 つの状態は常に stderr に出す。ただし、登録簿はそれを読まない** ——走らせ手（`test_contract.py:2988-2997`）は **stdout だけ**を読み、**stdout が空のときだけ** stderr の末尾 1 行を添える。この `cmd` は必ず stdout に出すので、**stderr は登録簿からは一度も読まれない**（実測: `merge-generations` で stdout=`OK` / stderr=`NO-ORIG …`。指摘は独立レビュー）。→ **「stderr に出しているから見える」と書かない。見るのは、手で `2>&1` を付けて叩いた人だけ。****手で確かめるときは `2>&1` を付けること。** **`STALE` と `BUMP` だけが「この木で手を打つ」もの**で、`AHEAD` は「この木が遅れている」＝**待てばよい**、`NO-ORIG`・`SKIP` は**することが無い**。 **★ 6 つ目の出口に名前を付けた**（2026-09-12。独立レビューが実演）——もとは `os.path.exists(d)` だけを見て `os.path.exists(o)` を見ておらず、**原本が無い木では `FileNotFoundError` で落ちて rc=1・stdout 空**になっていた（`merge-generations` で実演。実測で 4 件の木が該当）。**5 状態は全部 stdout に出るのに、6 つ目だけ何も出ない** ——`docs/00` と族 `I-23`（**0 件が読めない**）が名指ししている形。**`expect: OK` と突き合わせる側からは「空 ≠ OK」で赤にはなるが、理由が出ない。** **この条を 5 状態にしたときの理屈がそのまま当たる** ——「**『違う』だけでは、直し方が逆を踏む**」／「**『落ちる』だけでは、なぜ落ちたか分からない**」。→ **`NO-ORIG 原本が無い。この木は印より前`** を足した。 **6 つのうち、人が余分に何かするのは `BUMP` だけ**: **`LOADER_VERSION` を +1 して配り直す**（`STALE` の `cp` と揃えて書く）。 **2026-11-16（P4 束 7）に原本を `handoff_loader.mts`、配布先を `~/handoff/handoff.mts` に替え、確かめ方を `node -e` に書き直した**（6 つの出口と stdout・stderr の分け方は変えていない。6 つとも走らせて前と同じ答えを見た）。"
+ },
+ "V29": {
+  "doc": "plugins/vicara/scripts/ci_local.mts",
+  "cmd": "node plugins/vicara/scripts/ci_local.mts --key < /dev/null | grep -cE \"^[0-9a-f]{64}$\"",
+  "expect": "1",
+  "note": "**木の鍵を出す口が、開いたままか。**（2026-09-12）`scripts/handoff.mts compose`（2026-11-16 まで handoff.py）は便に木の鍵を入れるが、**自分では計算しない** —— `content_key` の写しはこの木に**既に4本**在り（`ci_local` `pr-guard` `push-guard` `review-recorder`）、**5本目を作ると5本目だけ直し忘れる**（族 `I-42`）。だから `ci_local.mts --key` に聞く（2026-11-11 に Python の ci_local.py から TS へ移した）。**この口が閉じると、便から鍵が黙って消える** （`compose` は「**出していない**」と書くので、赤くはならない）。**数えるのは行数で、鍵そのものではない** —— 鍵は木ごとに違うので、`expect` に書くと**台に依る**（`V27`・`V28` で 2 度踏んだ形）。 **`2>/dev/null` を外した**（2026-09-12。指摘は独立レビュー）—— **理由を捨てるのは `V28` で直した当のもの**。`grep -c` は必ず 1 行出すので **stdout は空にならず、登録簿は stderr を見ない**（見るのは stdout が空のときだけ）。**捨てると、CI の記録からも理由が消える。**"
+ },
+ "V30": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/41_hook_coverage.md",
+  "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))\"",
+  "expect": "E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1",
+  "note": "**「遊んでいる軸が無い」の唯一の裏づけ。**（2026-09-14）`docs/41` §41.5 は「**7 つで足りる（十分）は測れない**」と断ったうえで、**測れた 2 つ**を挙げる。その 1 つ目が**この行**である —— **7 つとも手筋が 1 件以上ある＝どの軸も遊んでいない**。**`docs/11` §3.2 と同じ cmd を、別の文書から 2 度引いている**（登録簿は `doc` で分けるので重複を許す。既に 3 組ある）。**同じにしたのは意図的** —— **2 つの文書が同じ主張を持つなら、同じ器で確かめないと、片方だけ古くなる。** **`E7:1` が縮んだら、この文書の結論（冗長でない）が偽になる** —— **E7 は 2026-09-01 に昇格したばかりで、手筋が 1 件しか無い。****いちばん薄い軸が、いちばん先に落ちる。**"
+ },
+ "V31": {
+  "doc": "plugins/vicara/evals/unread_fields.py",
+  "cmd": "python3 -B -c \"import sys;sys.path.insert(0,'plugins/vicara/evals');import unread_fields as U;print('%d/%d' % (len(U.material_rows()), sum(len(m['readers']) for m in U.MATERIALS.values())))\"",
+  "expect": "3/3",
+  "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）`evals/unread_fields.py` はこの木に無い。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why` が 2026-09-26 に `evals` を外したときと同じ扱い） ／ もとの註: **表から黙って消える道を塞ぐ。**（2026-09-14。指摘は独立レビュー）`material_rows()` は読み手の file が無いと `continue` で**その material の行を丸ごと落とす**。**`pr-guard.py` の名前が変われば `review/<key>.json` の行が消え、表は短くなるだけで何も言わない**（族 `I-23`「**何も起きなかった に固有の顔が無い**」）。**数ではなく本数を持つのが要点** —— 欄ごとの `0/19` のような数は**フックが増えれば動く**（19 → 21 に増えている）ので登録できない。**`MATERIALS` の (material, 読み手) の組の数は、意図して増やしたときだけ動く。**いま **3 組 ＝ 3 行**。**両辺を印字するのは、壊れ方が 2 つ在るから**（2026-09-14。独立レビュー）——**`2/3` は行が消えた**（`continue` が働いた＝塞ぎたかった当のもの）、**`3/4` は宣言だけ足した**（読み手を置き忘れた）。**真偽値だとどちらも `False`、片辺だけだと後者に黙る。** 登録簿 31 項の `expect` は**数 19 / 綴り 11 / 真偽 1** で、**真偽はこの項だけだった**（独立レビューの実測）。**綴りにして 30 項と形を揃えた。****偽になるのは、読み手の名前が変わった／file が消えた／宣言だけ足した とき**で、**そのどれもが直すべき状態**である。**`0/19` の側は登録しない**（動く数。独立レビューと一致した判断）。",
+  "corpus": "evals"
+ },
+ "V32": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"",
+  "expect": "31",
+  "note": "**R1-1（2026-09-20）。散文の数を器に言わせる。**§1.8 の「族の行 **31行**」は、`families.json` の件数と同じものを人が書いていた。**V5 が同じ数を測っているのに、散文の側は独立に書かれており、変異の的 #47 が桁揃えの空白ごと掴んでいた**（`'族の行            **'`）。→ 確認: を足して、**的を値でなく式に向ける**。 **★ この検査の床について**（2026-09-21。問いは独立レビュー「**兼ねている床ほど、自分の床が要る**」）: **検査は、自分が骨抜きになったことを自分では検出できない。**比較を恒真にする的を 1 件足して `-k` で当てたが、**「この検査は、この変異を主張していない」で失敗した**（巻き添え 37 件）。**構造的に成り立たない形だった。** **床は既に在る** —— **この検査に依存している的のほう**である。 **実測**（殻の作り方に従った写し）: **比較を恒真にしたうえで的 #47 の変異（文書の 31 → 32）を当てると 「1,449 件 / 失敗 0」**。つまり **#47 が「届いたのに赤くならない」になり、変異試験が失敗する**。 → **#47 #48 #86 の 3 件が、まとめてこの検査の床になっている。****兼ねていること自体が床である**、という形。 **★ この床は `MACHINERY` に依存する**（2026-09-21。指摘は独立レビュー）: 「兼ねていること自体が床」は、**`narrow()` が的を絞る巡でも #47 #48 #86 が必ず選ばれる**ことに依る。**`test_mutations.py:97` の `MACHINERY` が `tests/test_contract.py` を含むため、この検査を弱める差分は必ず `return None`（全件当てる）に落ちる。** → **`MACHINERY` からその 1 行が消えた日に、床も消える。** **独立レビューはここを疑って測り、外れを申告した** ——こちらが「当たり前でした」と書いたのは誤りで、**当たり前ではなく、この組が支えている**。"
+ },
+ "V33": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -B -c \"import json,io,re,collections;d=json.load(io.open('plugins/vicara/data/families.json'));c=collections.Counter(re.sub(r'^\\**','',str(v.get('bind','')))[:1] for k,v in d.items() if not k.startswith('_'));print(' '.join(f'{k}{c[k]}' for k in sorted(c)))\"",
+  "expect": "△8 ○23",
+  "note": "**R1-1（2026-09-20）。縛る層の内訳を器に言わせる。**§1.8 の「○ 実装した **23** / △ 手は在るが未実装 **8**」は人が数えていた。**対応する確認: が無く、変異の的 #48 だけが見張っていた**。 **★ 式の穴を 1 つ潰した**: 頭文字をそのまま取ると **`T-8` の `bind` が `**△ …` で始まるため `*` と数え、△ が 7 になる**（○ は 23 のままなので、**○ だけ見ていたら気づかない**。族 `N-101` 検査が実装の主張より狭い）。→ `^\\\\**` を剥がしてから数え、**○ と △ の両方を出す**。 **★ 残る穴 2 つ**（2026-09-21。実測は独立レビュー）: ① **式が読むのは先頭 1 文字だけ。**`bind` を 31 件全数で当てると `*` 以外の揺れは 0 件だが、**○ で始まるのに本文に否定語を含む族が 2 件**（`T-5` に `×`、`T-9` に `できない`。**どちらも註の中の言葉で、いまは誤りではない**）。**ある族の実態が × に落ちたとき、頭文字を ○ のままにすれば式は気づかない。** ② 凡例（:191）は **○ △ × −** の 4 つを定義しているが、**実際に使われているのは ○ と △ だけ**（× 0 件・− 0 件）。**式は × や − を一度も通っていない。** **誰かが初めて `×` を書いた日に `×1` が増えて赤くなる。それは正しい赤だが、「式が壊れた」に見える。** **★ 式の強さは頭文字ではなく、`expect` が `△8 ○23` という 1 本の文字列であることに在る** —— **分布が 1 でも動けば文字列が変わって赤になる。黙って通る道は無い。**"
+ },
+ "V34": {
+  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "cmd": "python3 -c \"import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))\"",
+  "expect": "7",
+  "note": "2026-09-29。本体の載る行事の数。もとは §3.1 に「本体が載るのは **9**」と書き、確認は配線した行事の数（V6）を数えていた。SessionStart に条10 の基準を置いたので 5 → 6。2026-10-19 に PreCompact に compact-note を載せたので 6 → 7"
+ }
+}

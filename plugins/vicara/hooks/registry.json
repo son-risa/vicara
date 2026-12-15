@@ -1,0 +1,288 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Agent",
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "../vendor/maynae/hooks/body-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "../vendor/maynae/hooks/payload-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/branch-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "run-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "SendMessage",
+      "script": "../vendor/maynae/hooks/bell-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "defer-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/discard-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Write|Edit|NotebookEdit",
+      "script": "run-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
+      "script": "../vendor/maynae/hooks/secret-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "../vendor/maynae/hooks/review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Skill",
+      "script": "../vendor/maynae/hooks/review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/pr-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "promo-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "publish-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/cut-note.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "anchor-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "promise-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/npm-age-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "../vendor/maynae/hooks/transcript-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/heavy-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "analogy-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "ledger-watch.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "*",
+      "script": "../vendor/maynae/hooks/lang-guard.mts",
+      "role": "数える"
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Agent",
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch",
+      "script": "../vendor/maynae/hooks/hearsay-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "*",
+      "script": "../vendor/maynae/hooks/intent-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Bash",
+      "script": "../vendor/maynae/hooks/cut-note.mts",
+      "role": "数える",
+      "on_failure": true
+    },
+    {
+      "matcher": "Grep|Glob",
+      "script": "../vendor/maynae/hooks/cut-note.mts",
+      "role": "数える",
+      "on_failure": true
+    },
+    {
+      "matcher": "*",
+      "script": "ledger-watch.mts",
+      "role": "判定",
+      "on_failure": true
+    },
+    {
+      "matcher": "Write|Edit",
+      "script": "../vendor/maynae/hooks/plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "*",
+      "script": "../vendor/maynae/hooks/lang-guard.mts",
+      "role": "数える"
+    }
+  ],
+  "Stop": [
+    {
+      "script": "../vendor/maynae/hooks/lang-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/hearsay-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/intent-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/token-advice.mts",
+      "role": "数える"
+    },
+    {
+      "script": "ledger-watch.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/progress-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "../vendor/maynae/hooks/stall-watch.mts",
+      "role": "数える"
+    },
+    {
+      "script": "policy-guard.mts",
+      "role": "数える"
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "script": "ledger-watch.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": null,
+      "script": "../vendor/maynae/hooks/review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "script": "../vendor/maynae/hooks/progress-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "../vendor/maynae/hooks/plain-note.mts",
+      "role": "数える"
+    }
+  ],
+  "SubagentStop": [
+    {
+      "script": "../vendor/maynae/hooks/hearsay-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/intent-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "溜める"
+    }
+  ],
+  "SessionStart": [
+    {
+      "script": "idle-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "script": "../vendor/maynae/hooks/compact-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "../vendor/maynae/hooks/token-advice.mts",
+      "role": "数える"
+    }
+  ],
+  "SessionEnd": [],
+  "PreCompact": [
+    {
+      "script": "../vendor/maynae/hooks/compact-note.mts",
+      "role": "数える"
+    }
+  ],
+  "Notification": []
+}

@@ -1,0 +1,70 @@
+# vicara
+
+[maynae](https://github.com/son-risa/maynae) を育てて見張るための研究所です。maynae の門・体・作法は、AI エージェントが一度した失敗を繰り返さないようにします。vicara は、その仕組みがいまも効いているかを確かめ、次に作る仕組みを見つけます。maynae は版を固定して取り込み、自分の CI で試します。
+
+1. **記録を集めて、仕組みを入れ替える。** maynae の門・体・作法が働いた記録（監査ログ。機微な情報は送る前に伏せる）を集め、新しい仕組みや直しの候補を挙げます。要らなくなった仕組みは引退させます。新しい門はまず vicara で作って試し、公開すると決めたものを maynae に出します。
+2. **門が腐っていないかを確かめる。** 腐るとは、見た目は緑なのに実は何も守っていない状態です。変異試験で、わざとコードを壊して試験が赤になるかを見ます。同じ考えを AI の振る舞いにも当てます。スキルの作法や体への指示を 1 段落ずつ抜き、同じ場面で走らせて、どの段落がいまも AI の動きを変えているかを見ます。
+3. **ほかのシステムの約束を確かめる。** 各システムの要件と約束をまとめた台帳（置き場はそのシステムの repo の `.vicara/ledger/`）について、約束に結んだ試験がコードの壊れを見逃さないかを、変更のたびに変異試験で確かめます。約束の文そのものが要件に合っているかは、人が判定します。
+
+English: [README.md](README.md)
+
+## 入れ方
+
+```
+claude plugin marketplace add son-risa/vicara
+claude plugin install vicara@vicara
+```
+
+公開する file に出さない語を見張る検査は、語の一覧を `~/.config/vicara/deny-words.txt` から読みます（1 行に 1 語。別の file は `VICARA_DENY_WORDS` で名指す）。一覧が無いときは、その検査を飛ばし、飛ばしたと言います。
+
+## 置き場
+
+```
+plugins/vicara/                      本体の plugin（門・体・試験・データ・スキル）。marketplace と plugin の名前は vicara
+plugins/vicara/vendor/maynae/        取り込んだ maynae の門（版は vicara/oss/maynae-pin.json）
+plugins/vicara/skills/               スキル（ratchet＝リーダーの手順、skill-ops＝理論と運用、作法のスキルなど）
+packages/core/                       TypeScript の部品（判定・台帳・記録・地図・鍵・変異試験の器）
+vicara/                              送り口（send）・公開の名簿（oss）
+docs/design/                         設計の文書
+.claude-plugin/marketplace.json      marketplace の宣言
+.github/workflows/                   GitHub の CI
+ratchet.json                         この木の宣言（CI の段・床・記録の置き場）
+.vicara/ledger/                      vicara 自身の約束と試験の結びの台帳
+TODO.md                              いまの位置と、次にやること
+```
+
+詳しくは [plugins/vicara/README.md](plugins/vicara/README.md)。
+
+名前の移り変わり: ratchet（2026-09）→ maynae（2026-10-11）→ 開発用の repo は vicara（2026-11-09。OSS の maynae と分けた）。`ratchet.json`・skills の `ratchet` など、一部の file と環境変数の名前には旧名が残っています（道の名前は替えない決め）。
+
+この repo は、非公開の開発 repo の写しを、履歴なしで公開したものです（印は `.vicara/public-snapshot`）。履歴が要る試験は、そう言って飛ばします。
+
+## 門
+
+`plugins/vicara/hooks/` の門です。maynae から取り込んだ門の説明は maynae の `docs/gates` にあります。「止める」は、道具の呼び出しかターンを理由つきで差し戻すことです。「知らせるだけ」「数えるだけ」は、伝える・記録するだけで止めません。
+
+- `dispatch` —— 門ではなく受け口。どの行事もこの 1 本に来て、`registry.json` が呼ぶ門を決め、門を並べて 10 秒の持ち時間で走らせる。複数の門が止めたら理由を全部並べる。
+- `analogy-guard` —— Write・Edit の前後で、人が妥当と判じていないたとえ（判定カード）の数を比べる。増えるなら止める。カードの台帳を書く呼び出しも止める。台帳の設定が無ければ寝ている。
+- `anchor-guard` —— 錨の file（変異試験の器を確かめる、答えの決まった的）を書く呼び出しを見る。そのターンの利用者自身の一言の許しが無ければ止める。
+- `defer-guard` —— CI の設定を持つ木への push の前に、main に入った変異試験の持ち越しを見る。最も古いものが判じられないまま長く待っていれば止める。
+- `idle-note` —— 会話の始めに、知らせ先のセッションへ、まだ読まれていない空いている時の点検の便か、点検がまだ一度も回っていないことを知らせる。知らせるだけ。
+- `ledger-watch` —— 守る台帳の指紋を道具の前後で取る。どの門も見ていない・許していない書き換えがあれば、戻すまで止める。
+- `policy-guard` —— ターンの終わりに、方針では AI が持つべき選択・作業・待ちをオーナーに渡した返事を探す。数えるだけ。
+- `promise-guard` —— 約束の台帳への書き換えを見る。約束を足すのは通し、弱める書き換え（消す・引退させる・文を書き換える）は、そのターンの利用者自身の一言の許しが無ければ止める。
+- `promo-guard` —— 査読の候補を決まりへ昇格させる着地の前に、部分でない査読の記録を探す。無ければ止める。
+- `publish-guard` —— 公開の maynae への push・PR の前に、木・commit の文と作者のアドレス・PR の題と本文に、外へ出さない語などが無いかを確かめる。1 つでもあれば止める。
+- `run-guard` —— 測定が走っている間、測っている plugin の木を動かす git の命令（checkout・commit など）を見る。止める。
+
+### 休ませている門
+
+次の 5 本は 2026-12-03 から休ませています（`plugins/vicara/hooks/resting.json`）。2026-11-19〜12-03 に止めるはずの場面が 1 度も無かったためで、コードと試験は残しています。
+
+- `abspath-guard` —— スキルの folder の下への Write・Edit の前に、ホームの絶対パス・ほかのスキルへのパス・意図しない文字体系の混入を見る。あれば止める。
+- `fixit-guard` —— ターンの終わりに、返事が自分の失敗を認めているのに、文書だけを直して機構を触っていないかを見る。そうなら止める。`track-guard` と同じく、作業を宣言した所だけ。
+- `recall-guard` —— ターンの終わりに、利用者が過去の事を思い出すよう求め、返事が記録を挙げずに過去の合意を言い切っていないかを見る。そうなら止める。
+- `track-guard` —— ターンの終わりに、触った file を `.ratchet/track.md` で宣言した作業と比べる。宣言の外を触っていれば止める。
+- `verify-guard` —— ターンの終わりに、コードを変えて効いたと言っているのに、変えた後に何も走らせていないかを見る。そうなら止める。`track-guard` と同じく、作業を宣言した所だけ。
+
+## ライセンス
+
+MIT。[LICENSE](LICENSE) を見てください。

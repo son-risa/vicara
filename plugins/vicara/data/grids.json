@@ -1,0 +1,26 @@
+{
+ "_why": [
+  "**升の宣言。** 分野ごとに、行の種類 × 列の種類 × 升を埋める種類を書く（G4-1、2026-10-10）。",
+  "rows・cols・fill は `kinds.json` の鍵。row_field・col_field は、埋める種類の欄のうち行と列を指す欄。",
+  "checked_field・checked: 確かめたかを言う欄と、確かめたと数える値。中身があっても、どれも確かめていなければ「確かめていない升」。",
+  "na: 当てはまらない升と理由（\"行×列\": \"理由\"）。空いた升から外す。中身のある升を na にすると、器はデータの食い違いとして挙げる。",
+  "row_field・col_field の値は 1 つか、複数の升に当たるなら並び（G4-2）。**両方が並びなら、行と列の全部の組（積）に置く。** (E1,M1) と (E2,M2) だけに当たる項目は、並びでなく項目を分けて書く（G4-2 の査読の軽 2）。",
+  "candidates・cell_field・open_field・open: 候補を持つ種類、候補が升を指す欄（値は \"<升の名>:<行>×<列>\"）、開いている候補の欄と値（G4-2）。開いている候補は、指した升で「待っている候補」として並ぶ。升を指さない候補は「置いていない」に数える。",
+  "**器（`packages/core/bin/ratchet-grid.ts`）は場所を示すだけ。何を足すかは人が決める。** 分野を足すときは、ここに 1 つ足す。器は直さない。"
+ ],
+ "agent": {
+  "label": "AI エージェントの行為（強制点 × 機構。中身は手筋）",
+  "rows": "point",
+  "cols": "mechanism",
+  "fill": "pattern",
+  "row_field": "point",
+  "col_field": "mechanism",
+  "checked_field": "verified",
+  "checked": ["測", "実"],
+  "na": {},
+  "candidates": "candidate",
+  "cell_field": "cell",
+  "open_field": "state",
+  "open": ["candidate"]
+ }
+}

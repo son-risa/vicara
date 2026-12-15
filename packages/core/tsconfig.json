@@ -1,0 +1,16 @@
+{
+  "//": "型の検査だけに使う（開発のときだけ。走らせるのは node が型を落として直接）。npx tsc で検査、出力は作らない",
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src", "bin", "test", "../../plugins/vicara/hooks/*.mts", "../../plugins/vicara/hooks/lib/*.mts"]
+}

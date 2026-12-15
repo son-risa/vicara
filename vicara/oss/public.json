@@ -1,0 +1,47 @@
+{
+ "_why": [
+  "The gates, agents and skills the owner decided may be in the public maynae, by name. check_oss.mts goes red on any plugins/<p>/hooks/<name>.mts, plugins/<p>/agents/<name>.md or plugins/<p>/skills/<name>/ in the maynae tree whose name is not here. A new one is made in vicara first, and gets a row here only when the owner decides it may be public (2026-12-06). Kept in vicara only, never copied to maynae.",
+  "公開の maynae に置いてよいと、オーナーが名前ごとに決めた門・agent・skill。maynae の木の plugins/<p>/hooks/<名>.mts・agents/<名>.md・skills/<名>/ のうち、ここに無い名前があれば check_oss.mts が赤にする。新しいものはまず vicara で作り、オーナーが公開してよいと決めたときだけ行を足す（2026-12-06）。vicara にだけ置き、maynae には写さない。",
+  "First rows (2026-12-06): every gate, agent and skill in maynae at ac208a3, except file-watch (it watches promise ledgers) and the drafter agent (it drafts promise candidates); both leave maynae, and drafter moves to vicara. Decided by the owner through rust-idp's answer to maynae's plan letter ~/handoff/2026-12-06-maynae-流れを逆にする設計と順.md (the owner told maynae to follow rust-idp's answers)."
+ ],
+ "gates": {
+  "bell-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "body-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "branch-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "compact-note": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "cut-note": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "discard-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "dispatch": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "hearsay-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "heavy-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "intent-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "lang-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "list-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "npm-age-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "payload-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "peer-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3; review records are general manners"},
+  "plain-note": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "pr-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "progress-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "progress-note": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "push-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "rc-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "review-recorder": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3; review records are general manners"},
+  "secret-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "stall-watch": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "token-advice": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "transcript-guard": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"}
+ },
+ "agents": {
+  "blind-reader": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "clusterer": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "gatekeeper": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "peer": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "replicator": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"}
+ },
+ "skills": {
+  "plain-writing": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "report-manners": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"},
+  "research-manners": {"decided": "2026-12-06", "by": "the owner", "why": "first rows: was in maynae at ac208a3"}
+ }
+}

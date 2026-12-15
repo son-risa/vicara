@@ -1,0 +1,21 @@
+{
+ "_why": [
+  "Anchor ledger (P1, 2026-10-05, the owner's decision: a ledger plus the owner's word). Every anchor here must stay in packages/core/data/anchors.json with the same answer; anchors may be added freely but must be listed here too. Removing an anchor or changing its answer means editing this ledger in the same change, which a person sees in review, and editing the anchors file needs the owner's 'allow ANCHOR' (a gate, next PR). Checked by plugins/vicara/tests/test_anchors_ledger.ts.",
+  "錨の台帳（P1、2026-10-05、オーナーの決め: 台帳＋オーナーの一言）。ここに在る錨は、packages/core/data/anchors.json に同じ答えのまま在ること。足すのは自由だが、ここにも載せる。錨を外す・答えを変えるには同じ変更でこの台帳を直すことになり、査読で人の目に入る。錨の file の編集にはオーナーの「allow ANCHOR」が要る（門は次の PR）。検査は plugins/vicara/tests/test_anchors_ledger.ts。",
+  "Each row also keeps the anchor content fingerprint (packages/core/src/anchors.ts anchorPrint): changing what decides an anchor answer without changing its id or answer (pointing it at another runner, editing its fake file) is a ledger change as well (ratchetreview review, 10-05) / 各行は錨の中身の指紋（packages/core/src/anchors.ts の anchorPrint）も持つ: id と答えを変えずに答えを決める中身を変える（別の走らせ役に向ける・作り物の file を書き換える）のも、台帳の変更になる（ratchetreview の査読、10-05）"
+ ],
+ "anchors": [
+  {"id": "must-red", "want": "red", "print": "b7965aff151d8c21"},
+  {"id": "never-red", "want": "not_red", "print": "38b0ab17ac58b2a5"},
+  {"id": "unlanded", "want": "unlanded", "print": "dffe50d963788b39"},
+  {"id": "died", "want": "died", "print": "cae7450fd971ebbd"},
+  {"id": "unjudged", "want": "unjudged", "print": "f688a75f97eea869"},
+  {"id": "not-exact", "want": "not_exact", "print": "b8815e846c6a2872"},
+  {"id": "contract-must-red", "want": "red", "print": "73d767dad5da461c"},
+  {"id": "contract-never-red", "want": "not_red", "print": "d156c0a3bf88fd9d"},
+  {"id": "tap-must-red", "want": "red", "print": "306bb41c07fceae8"},
+  {"id": "tap-never-red", "want": "not_red", "print": "05fb65bf033668a9"},
+  {"id": "marks-must-red", "want": "red", "print": "5bbb17df5c79e94b"},
+  {"id": "marks-never-red", "want": "not_red", "print": "983a6263917dc9bd"}
+ ]
+}
