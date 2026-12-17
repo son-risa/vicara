@@ -22,9 +22,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = join(PLUGIN, "hooks");
 const GATE = join(HOOKS, "abspath-guard.mts");
-//   abspath-guard rests in hooks/resting.json since 2026-12-03: its wiring is read from there, so it goes back to the registry whole /
-//   2026-12-03 から abspath-guard は hooks/resting.json で休み中。配線はそこから読み、名簿へ戻すときに欠けがないようにする
-const REG = JSON.parse(readFileSync(join(HOOKS, "resting.json"), "utf-8")) as Record<string, { script: string; role?: string }[]>;
+//   abspath-guard rested in hooks/resting.json from 2026-12-03 and went back to the registry on 2026-12-16 /
+//   2026-12-03 から hooks/resting.json で休み、2026-12-16 に名簿へ戻した
+const REG = JSON.parse(readFileSync(join(HOOKS, "registry.json"), "utf-8")) as Record<string, { script: string; role?: string }[]>;
 
 //   A folder of our own for the state and the ledger. The gate reads them on each call, so set them first
 //   状態と台帳の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
@@ -196,9 +196,9 @@ test("abspath-guard: **触ったかを溜める配線が在る**（PostToolUse /
 });
 
 // ---- abspath-guard: a foreign script in what is handed out / 配布物に、別の文字体系が混ざらない ----
-//   This branch used to be reached only by the positive controls of evals (poscontrol_hooks.py), which moved to a private evals repo (2026-11-10,
+//   This branch used to be reached only by the positive controls of evals (poscontrol_hooks.py), which moved to maynae-evals (2026-11-10,
 //   evals-out: the reachability test read the branch as newly unreached). **Only under a folder holding `SKILL.md`**, so the folder is our own
-//   この枝は evals の陽性対照（poscontrol_hooks.py）だけが通していた。非公開の評価の repo へ移したので、到達の試験が「新しく通らなくなった」と読んだ
+//   この枝は evals の陽性対照（poscontrol_hooks.py）だけが通していた。maynae-evals へ移したので、到達の試験が「新しく通らなくなった」と読んだ
 //   （2026-11-10、evals-out）。**`SKILL.md` を持つ dir の下でしか届かない**ので、自分の dir を作る
 test("abspath-guard: **配布物に、別の文字体系の字（ラテン文字の p に似たキリル文字）が混ざれば止める**（foreign_script）", () => {
   const d = mkdtempSync(join(tmpdir(), "ap-foreign-"));

@@ -534,7 +534,7 @@ test("**約束の一覧: どの約束も、部品・的（か的が無い理由�
   const mods = pmMods();
   const bad = Object.entries(pmCards()).filter(([k, v]) => !mods.has(String(v.module))
     || !(linked.has(k) || (v.no_target ?? "").trim())
-    || !["ratchet", "amate-skills"].includes(String(v.origin?.repo))
+    || !["ratchet", "private-skills"].includes(String(v.origin?.repo))
     || !/^[0-9a-f]{7}$/.test(v.origin?.commit ?? "")
     || !/^20\d\d-\d\d-\d\d$/.test(v.origin?.date ?? "")).map(([k]) => k);
   assert.deepEqual(bad, [], `欠けている約束=${JSON.stringify(bad)}`);

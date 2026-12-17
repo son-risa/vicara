@@ -1,5 +1,5 @@
 // The promise report: from the ledger and the run records, the table of checks × mutations and the three named findings (2026-10-06; step 1 of the
-// plan for what an earlier outline described but ratchet did not yet do).
+// plan for the patent outline's claims that ratchet did not yet do).
 // 約束の報告: 台帳と走行の記録から、検査 × 壊し方の表と 3 種の名指しを作る（2026-10-06。骨子に書いたが ratchet が動かしていなかったことの計画の 1 番）。
 //
 //   dead       a check every mutation aiming at it leaves green (its latest result is not_red), so it asserts nothing
@@ -161,7 +161,7 @@ export function buildPromiseReport(tests: Record<string, unknown>, muts: (Mut & 
   const ids = Object.keys(cards).filter((k) => !k.startsWith("_"));
   const promises: PromiseRow[] = [];
   for (const id of ids) {
-    const c = cards[id] as { state?: string; text?: string; detail?: string; no_target?: string };
+    const c = cards[id] as { state?: string; text?: string; ja?: string; en?: string; detail?: string; no_target?: string };
     const aimed = muts.filter((m) => m.promise === id && m.key && !isEquivalent(m));
     const got = aimed.map((m) => rows.get(m.key as string)?.row).filter((r): r is Row => !!r);
     const red = got.filter((r) => r.result === "red" || r.result === "not_exact").length;
@@ -176,9 +176,12 @@ export function buildPromiseReport(tests: Record<string, unknown>, muts: (Mut & 
       : allNotRed ? "dead" : "unmeasured";
     //   heads: the versions the newest rows were measured on ／ heads: 最新の行を測った版
     const heads = [...new Set(aimed.map((m) => rows.get(m.key as string)).filter((g) => !!g).map((g) => g!.head))];
+    //   The card shows ja first, then text, then en (the ledger standard of 2026-12-16) ／ カードの文は ja・text・en の順に探す（2026-12-16 の台帳の標準）
     //   A card with no text names its requirement detail instead (2026-12-12: req-tools' cards carry only `detail`, RD-n, since #408) /
     //   文の無い札は要件の詳細の番号を出す（req-tools の札は #408 から `detail` だけ）
-    promises.push({ id, state: String(c.state ?? ""), text: String(c.text ?? c.detail ?? ""), targets: aimed.length, recorded: got.length, red, verdict, heads,
+    //   The first field that is not empty (an empty ja must not blank the card; review F3 of 12-16) ／ 空でない最初の欄（空の ja でカードを空にしない。12-16 の査読 F3）
+    const shown = [c.ja, c.text, c.en, c.detail].find((v) => typeof v === "string" && v.trim() !== "");
+    promises.push({ id, state: String(c.state ?? ""), text: String(shown ?? ""), targets: aimed.length, recorded: got.length, red, verdict, heads,
       ...(aimed.length === 0 && typeof c.no_target === "string" ? { no_target: c.no_target } : {}) });
   }
   const pairs = new Map<string, PromisePair>();

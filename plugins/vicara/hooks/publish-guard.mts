@@ -26,47 +26,75 @@
 //         3. PR: --title・--body と --body-file の file の中の出さない語
 //       1 つでも問題があれば止め、file:行 と語だけを並べる（行そのものは出さない）。読む物が無い（repo でない）なら skip の行。
 //
-//   Not bound: a push that names another remote URL directly (`git push https://…`), content changed after the check in the same
-//   command, and the tree is the working tree (as check_oss), not the commit pushed.
-//   縛れていないもの: remote の URL を直に書いた push・同じ命令の中で点検の後に変えた中身。木は作業木を見る（check_oss と同じ）。押す commit ではない。
+//   The public son-risa/vicara (2026-12-16) is checked the same way, but with words and shapes only (it is a copy of vicara, so the
+//   maynae words and the manifest do not fit): the owner's list outside the repo, secret value shapes and the sending machine's real home.
+//   No list → stop (no_list).
+//   Since 2026-12-16 which public repos there are and how each is checked is read from .vicara/publish.json (the sending tree's, then
+//   vicara's; committed content only) through vicara/oss/publish-config.mts. The gate keeps a floor of public names: a floor name with no
+//   row stops (no_config), a config that cannot be read or differs from HEAD stops (bad_config). Both word lists live outside the repo.
+//   公開の son-risa/vicara（2026-12-16）も同じ時に見るが、語と形だけ（vicara の写しなので maynae の語と名簿は合わない）: repo の外のオーナーの一覧
+//   ・秘密の値の形・送る機械の本物の家の道。一覧が無ければ止める（no_list）。
+//   2026-12-16 から、どの公開先が在り、どう確かめるかは .vicara/publish.json（送る木の物、次に vicara の物。commit 済みの中身だけ）から
+//   vicara/oss/publish-config.mts で読む。門は公開の名の床を持つ: 床の名で行が無ければ止め（no_config）、読めない・HEAD と違う設定なら止める
+//   （bad_config）。語の一覧は 2 つとも repo の外。
+//
+//   The destination is the URL the push really sends to (remote names, pushurl, insteadOf, -c, URLs written directly), and gh in every
+//   form that sends words (-R, GH_REPO, gh api, pr edit and comment) (2026-12-16 review 45a2d055).
+//   Not bound: content changed after the check in the same command, a push through a tool other than git and gh, and the tree is
+//   the working tree (as check_oss), not the commit pushed.
+//   行き先は push が本当に送る URL（remote の名前・pushurl・insteadOf・-c・直に書いた URL）と、文を送る gh のどの形（-R・GH_REPO・gh api・
+//   pr edit と comment）でも読む（2026-12-16 の査読 45a2d055）。
+//   縛れていないもの: 同じ命令の中で点検の後に変えた中身・git と gh 以外の道具で送る形。木は作業木を見る（check_oss と同じ）。押す commit ではない。
 //
 // 発見者: 利用者 —— 2026-12-07「公開したのちも vicara を経由して maynae の commit は続いていくでしょうから秘匿情報がもれないようにチェックが必要ですね」
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, isEntry, recorder, run, text, type Payload } from "./lib/gate.mts";
-import { commandHit, originRepo, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin, splitRepo } from "../vendor/maynae/hooks/push-guard.mts";
-import { CD, git, PR_LOOSE, REPO_FLAG, unquoted } from "../vendor/maynae/hooks/pr-guard.mts";
-import type * as OssCheck from "../../../vicara/oss/check_oss.mts";
+import { deny, falsy, isEntry, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
+import { PUSH_LOOSE, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin } from "../vendor/maynae/hooks/push-guard.mts";
+import { CD, git, PR_LOOSE, unquoted } from "../vendor/maynae/hooks/pr-guard.mts";
+import type * as PublishConfig from "../../../vicara/oss/publish-config.mts";
 
 const HOOK = "publish-guard";
-export const PUBLIC_REPO = "son-risa/maynae";
+//   The floor: public names the gate always knows (2026-12-16). Which repo goes where and how it is checked is in each repo's
+//   .vicara/publish.json (vicara/oss/publish-config.mts); a floor name with no row there is stopped (no_config), so deleting a row cannot
+//   open the gate. The public vicara (2026-12-16, the owner: it stays public and every update is checked by the gate before it goes) /
+//   床: 門がいつも知っている公開の名（2026-12-16）。どの repo をどこへ出し、どう確かめるかは各 repo の .vicara/publish.json
+//   （vicara/oss/publish-config.mts）に在る。床の名で行が無ければ止める（no_config）ので、行を消しても門は開かない。公開の vicara（2026-12-16、
+//   オーナー: 公開を続け、更新は毎回門で確かめてから送る）
+export const FLOOR: readonly string[] = ["son-risa/maynae", "son-risa/vicara"];
 const VICARA = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-//   The public check lives in vicara's tree, not in the plugin: read it softly, so a copy of the gates elsewhere still starts; a push
-//   to the public maynae with no check to run is stopped (2026-12-07) /
-//   公開の点検は plugin の外（vicara の木）に在る。静かに読み、門の写しが別の場所でも起動するようにする。点検が無いまま公開の maynae へ出すなら止める
-let oss: typeof OssCheck | null = null;
-try { oss = await import(new URL("../../../vicara/oss/check_oss.mts", import.meta.url).href) as typeof OssCheck; } catch { oss = null; }
+//   The public check and the settings reader live in vicara's tree, not in the plugin: read them softly, so a copy of the gates elsewhere
+//   still starts; a push to a floor name with no check to run is stopped (2026-12-07) /
+//   公開の点検と設定の読み手は plugin の外（vicara の木）に在る。静かに読み、門の写しが別の場所でも起動するようにする。点検が無いまま床の名へ
+//   出すなら止める
+let pc: typeof PublishConfig | null = null;
+try { pc = await import(new URL("../../../vicara/oss/publish-config.mts", import.meta.url).href) as typeof PublishConfig; } catch { pc = null; }
 
 export const DECISIONS = ["crash", "deny", "pass", "skip"] as const;
 export const RULES = [
-  "publish_problems",   // something going out to the public maynae holds a problem / 公開の maynae へ出ていく物に問題がある
+  "publish_problems",   // something going out to a public repo holds a problem / 公開の repo へ出ていく物に問題がある
   "publish_clean",      // checked, nothing found / 確かめて何も無かった
-  "not_public",         // not a push or PR to the public maynae / 公開の maynae への push・PR でない
+  "not_public",         // not a push or PR to a public repo / 公開の repo への push・PR でない
   "no_check",           // the public check could not be read / 公開の点検が読めない
+  "no_list",            // the deny-word list outside the repo is missing / repo の外の語の一覧が無い
+  "no_config",          // a floor name with no row in .vicara/publish.json / 床の名で設定の行が無い
+  "bad_config",         // a .vicara/publish.json that cannot be read, or differs from HEAD / 読めない・HEAD と違う設定
+  "no_hook",            // a push to a public repo from a clone without the pre-push hook / pre-push フックの無い clone から公開へ送る
+  "hook_skip",          // a send that skips the pre-push hook or rewrites where it sends in the command / フックを飛ばす・命令の中で送り先を書き換える送り
+  "setup_in_send",      // a send with a step that changes where it goes, the hook, the config read, the git dir or the word list / 行き先・フック・読む設定・git の dir・語の一覧を変える段のある送り
+  "send_not_alone",     // a send with a step not on the list of steps allowed beside it / 送りと一緒に置ける段の一覧に無い段のある送り
+  "unreadable",         // a push, or a gh call that may go public, in a command that cannot be read / 読めない命令の push・公開へ出るかもしれない gh
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
 ] as const;
 export const record = recorder(HOOK, DECISIONS, RULES);
 
-//   A GitHub noreply address (`123+name@users.noreply.github.com`, `name@users.noreply.github.com`, `noreply@github.com`) /
-//   GitHub の noreply のアドレス
+//   A GitHub noreply address; the check itself lives in publish-config (the export script and the watcher use it too) /
+//   GitHub の noreply のアドレス。点検そのものは publish-config に在る（書き出しの台本と見張りも使う）
 export const NOREPLY = /^(?:\d+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@github\.com$/u;
-
-const isPublic = (cwd: unknown): boolean => originRepo(cwd)[1].toLowerCase() === PUBLIC_REPO;
-//   The manifest; a test names its own with VICARA_OSS_MANIFEST / 名簿。試験は VICARA_OSS_MANIFEST で自分のものを渡す
-const manifestPath = (o: typeof OssCheck): string => process.env.VICARA_OSS_MANIFEST || o.MANIFEST;
 
 /** The values of --title/-t and --body/-b, and the --body-file/-F path, of a `gh pr create` / `gh pr create` の題・本文と本文の file */
 export function prWords(cmd: string): { inline: string[]; files: string[] } {
@@ -78,23 +106,462 @@ export function prWords(cmd: string): { inline: string[]; files: string[] } {
   return { inline, files };
 }
 
-/** Problems in the commits to go out: deny words in messages, non-noreply authors / 出ていく commit の問題 */
-export function commitProblems(top: string, revs: string[]): string[] {
-  if (!oss) return [];
-  const { denyHits } = oss;
-  const out = git(top, "log", "--format=%h%x1f%ae%x1f%ce%x1f%B%x1e", ...revs);
-  if (out === null) return [];
-  const probs: string[] = [];
-  for (const rec of out.split("\x1e")) {
-    const [h, ae, ce, body] = rec.replace(/^\n+/u, "").split("\x1f");
-    if (!h) continue;
-    for (const [who, a] of [["author", ae], ["committer", ce]] as const) {
-      if (a && !NOREPLY.test(a)) probs.push(`commit ${h}: ${who} address is not a GitHub noreply address / ${who === "author" ? "作者" : "committer"} が noreply でない`);
-    }
-    for (const [line, word] of denyHits("", Buffer.from(body ?? "", "utf-8"))) probs.push(`commit ${h} message line ${line}: ${word}`);
-  }
-  return probs;
+/** Problems in the commits to go out: deny words in messages (the hits given; by default the floor's manifest row), non-noreply authors /
+ *  出ていく commit の問題（当て方を渡す。既定は manifest の行） */
+export function commitProblems(top: string, revs: string[], hits?: (b: Buffer) => [number, string][]): string[] {
+  if (!pc) return [];
+  return pc.commitProblems(top, revs, hits ?? ((b: Buffer) => [] as [number, string][]));
 }
+
+// ---- Where things go (2026-12-16 review F1–F3) / 行き先（2026-12-16 の査読 F1〜F3） ----
+//   The destination is the URL a push really sends to, not the origin: a remote's name is read through git's own config (url, pushurl,
+//   insteadOf, and the -c pairs the command adds), and so is any other word in the remote's place, as written and as git expands it.
+//   `bash -c`, `sh -c`, `zsh -c` and `eval` are unwrapped and read the same way (nested too). gh: any subcommand whose repo is public
+//   (-R in every spelling, GH_REPO, `gh api repos/<owner>/<repo>/…`, gh's default repo) has all of its words and the files it names
+//   checked; `gh api graphql` names no repo and is checked against the public vicara's list always. A command that cannot be read is
+//   stopped when it holds a push, or a gh call that may go to a public repo (closed; review 29cb8ac0).
+//   行き先は origin でなく push が本当に送る URL で決める: remote の名前は git の設定（url・pushurl・insteadOf と命令の -c）で解き、remote の場所の
+//   ほかの語も、書いたとおりと git が展開した先の両方で読む。`bash -c`・`sh -c`・`zsh -c`・`eval` はほどいて同じに読む（入れ子も）。gh は、行き先が
+//   公開の repo（-R のどの書き方・GH_REPO・`gh api repos/<owner>/<repo>/…`・gh の既定の repo）なら、サブコマンドを問わず語と名指した file を全部
+//   当てる。`gh api graphql` は repo を名指さないので、いつも公開の vicara の一覧で当てる。読めない命令は、push か、公開へ出るかもしれない gh を
+//   含めば止める（閉じる向き。査読 29cb8ac0）
+
+/** `git [-c k=v]… -C top …` (5 s): stdout trimmed, null on failure / 命令の -c を付けて git を呼ぶ */
+function gitc(top: string, cs: string[], ...a: string[]): string | null {
+  const r = spawnSync("git", [...cs.flatMap((c) => ["-c", c]), "-C", top, ...a], { encoding: "utf-8", timeout: 5000 });
+  return r.status === 0 ? (r.stdout ?? "").trim() : null;
+}
+//   The last two path parts of any URL spelling (https, ssh, git@host:, host: without a user, a path), host not looked at (closed) /
+//   どの綴りの URL でも道の最後の 2 つ（https・ssh・git@host:・user の無い host:・道）。host は見ない（閉じる向き）
+export const repoNameOfUrl = (u: string): string =>
+  u.trim().replace(/\/+$/u, "").replace(/\.git$/u, "").split(/[/:]/u).filter(Boolean).slice(-2).join("/").toLowerCase();
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+/** A public repo's name anywhere in the words (the closed reading): a new pattern on each call / 語のどこかに在る公開の repo の名（閉じる向きの読み）。呼ぶたびに新しく作る */
+export function publicIn(names: readonly string[]): RegExp {
+  return new RegExp(`(?:${names.map(escapeRe).join("|")})(?![A-Za-z0-9_-])`, "iu");
+}
+/** Where to look for settings, in order: the sending tree, then the gate's own vicara (VICARA_PUBLISH_CONFIG names a file instead; tests) /
+ *  設定を探す順: 送る木、次に門の置き場の vicara（VICARA_PUBLISH_CONFIG が在ればその file。試験） */
+export function rootsOf(top: string): PublishConfig.Root[] {
+  const own = process.env.VICARA_PUBLISH_CONFIG ? { root: VICARA, file: process.env.VICARA_PUBLISH_CONFIG } : { root: VICARA };
+  return top ? [{ root: top }, own] : [own];
+}
+type Found = PublishConfig.Target | "no_config" | "bad_config" | "no_check" | null;
+/** The row for a public repo name, seen from a tree; with no reader, a floor name is no_check / 木から見た公開先の行。読み手が無ければ床の名は no_check */
+const seenTargets = new Map<string, Found>();
+function targetOf(name: string, top: string): Found {
+  if (!pc) return FLOOR.includes(repoNameOfUrl(name)) ? "no_check" : null;
+  const k = `${top}\0${repoNameOfUrl(name)}`;
+  if (!seenTargets.has(k)) seenTargets.set(k, pc.targetOf(name, rootsOf(top), FLOOR));
+  return seenTargets.get(k)!;
+}
+export const namesOf = (top: string): string[] => (pc ? pc.publicNames(rootsOf(top), FLOOR) : [...FLOOR]);
+/** Is a URL (any spelling) one of the public names / URL（どの綴りでも）が公開の名のどれかか */
+export const isPublicUrl = (u: string, names: readonly string[]): boolean => { const n = repoNameOfUrl(u); return !!n && names.includes(n); };
+const remotes = (top: string): string[] => (git(top, "remote") || "").split("\n").filter(Boolean);
+
+/** One step's `git … push`: the -c pairs, the -C dir and the remote argument (null: not written) / 1 段の push */
+/** A step whose head is git: its -c pairs, -C dir, subcommand and the words after it / 頭が git の段: -c・-C・サブコマンドとその後の語 */
+//   --git-dir and GIT_DIR move the repo a git step works on, like -C (review e29c3b55 I2); --work-tree and GIT_WORK_TREE move the tree /
+//   --git-dir と GIT_DIR は、-C と同じに git の段が働く repo を変える（査読 e29c3b55 I2）。--work-tree と GIT_WORK_TREE は木を変える
+export function gitStep(seg: string[]): { cs: string[]; dir: string | null; gitDir: string | null; workTree: boolean; sub: string; rest: string[] } | null {
+  const i = headIdx(seg);
+  if (baseName(seg[i]) !== "git") return null;
+  const cs: string[] = [];
+  let dir: string | null = null;
+  let gitDir: string | null = null;
+  let workTree = false;
+  for (const w of seg.slice(0, i)) {
+    const m = /^(GIT_DIR|GIT_WORK_TREE)=([\s\S]*)$/u.exec(w);
+    if (m?.[1] === "GIT_DIR") gitDir = m[2];
+    else if (m) workTree = true;
+  }
+  let j = i + 1;
+  for (; j < seg.length && seg[j].startsWith("-"); j++) {
+    if (seg[j] === "-C") dir = seg[++j] ?? null;
+    else if (seg[j] === "-c") cs.push(seg[++j] ?? "");
+    else if (seg[j] === "--git-dir") gitDir = seg[++j] ?? "";
+    else if (seg[j].startsWith("--git-dir=")) gitDir = seg[j].slice(10);
+    else if (seg[j] === "--work-tree") { workTree = true; j++; }
+    else if (seg[j].startsWith("--work-tree=")) workTree = true;
+    else if (seg[j] === "--namespace") j++;
+  }
+  return { cs, dir, gitDir, workTree, sub: seg[j] ?? "", rest: seg.slice(j + 1) };
+}
+
+export function gitPush(seg: string[]): { cs: string[]; dir: string | null; gitDir: string | null; workTree: boolean; remote: string | null } | null {
+  const g = gitStep(seg);
+  if (!g || g.sub !== "push") return null;
+  const { cs, dir, gitDir, workTree } = g;
+  let remote: string | null = null;
+  const rest = g.rest;
+  for (let k = 0; k < rest.length; k++) {
+    const a = rest[k];
+    if (a === "--") { remote ??= rest[k + 1] ?? null; break; }
+    if (a.startsWith("--repo=")) { remote = a.slice(7); continue; }
+    if (a === "--repo") { remote = rest[++k] ?? null; continue; }
+    if (["-o", "--push-option", "--receive-pack", "--exec"].includes(a)) { k++; continue; }
+    if (a.startsWith("-")) continue;
+    remote ??= a;
+    break;
+  }
+  return { cs, dir, gitDir, workTree, remote };
+}
+
+/** The remote a push with no remote written uses / remote を書かない push の行き先 */
+function defaultRemote(top: string, cs: string[]): string {
+  const b = gitc(top, cs, "symbolic-ref", "--short", "-q", "HEAD") || "";
+  const keys = b ? [`branch.${b}.pushRemote`, "remote.pushDefault", `branch.${b}.remote`] : ["remote.pushDefault"];
+  for (const k of keys) { const v = gitc(top, cs, "config", "--get", k); if (v) return v; }
+  return "origin";
+}
+
+/** Every URL a push may send to, all read (closed): the word as written, git's expansion of it (insteadOf, also for a word that is
+ *  not a remote; the command's -c included), and a remote's push URLs (pushurl, else url) /
+ *  push が送るかもしれない URL を全部（閉じる向き）: 書いたままの語・git の展開（insteadOf。remote でない語にも。命令の -c 込み）・remote の push の URL */
+export function pushUrls(top: string, cs: string[], remote: string | null): string[] {
+  const name = remote ?? defaultRemote(top, cs);
+  const urls = [name, gitc(top, cs, "ls-remote", "--get-url", name) || ""];
+  const got = gitc(top, cs, "remote", "get-url", "--push", "--all", name);
+  if (got) urls.push(...got.split("\n"));
+  //   pushInsteadOf, read like url and pushurl from git's config and the command's -c (review 89872653 H2): git rewrites only the URL it
+  //   sends to, so ls-remote and remote get-url do not show it. Every rule whose prefix starts any URL read so far adds its rewrite /
+  //   pushInsteadOf も url・pushurl と同じに git の設定と命令の -c から読む（査読 89872653 H2）。git は送る URL だけを書き換えるので、ls-remote も
+  //   remote get-url も見せない。ここまでの URL のどれかの頭に合う規則は、書き換えた先も足す
+  const rules = (gitc(top, cs, "config", "--get-regexp", "^url\\..*\\.pushinsteadof$") || "").split("\n")
+    .map((l) => /^url\.([\s\S]+)\.pushinsteadof (.+)$/iu.exec(l)).filter((m): m is RegExpExecArray => m !== null);
+  for (const u of [...urls]) for (const [, base, pre] of rules) if (u.startsWith(pre)) urls.push(base + u.slice(pre.length));
+  return urls.filter(Boolean);
+}
+
+const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
+//   The readable shapes are an allow list (review 89872653 H1): a step's head is read past only these prefixes — assignments, `env`
+//   followed by assignments only, `command`, `exec`, `nohup`, `time` and `timeout <duration>`. Anything else in front (sudo and its flags,
+//   nice, xargs, env -i, do, a loop) makes the head that word, so the git / gh / shell behind it is not read, and a send there counts as
+//   unread / 読める形は許す一覧（査読 89872653 H1）: 段の頭は、代入・代入だけが続く env・command・exec・nohup・time・`timeout <秒>` だけを飛ばして読む。
+//   それ以外（sudo とその旗・nice・xargs・env -i・do・ループ）が前に在れば、その語が頭になり、後ろの git・gh・シェルは読まない（送りは読めない数に入る）
+const PREFIX = new Set(["command", "exec", "nohup", "time"]);
+const ASSIGN = /^[A-Za-z_]\w*=/u;
+export function headIdx(seg: string[]): number {
+  let h = 0;
+  for (;;) {
+    if (h < seg.length && (ASSIGN.test(seg[h]) || PREFIX.has(seg[h]))) h++;
+    else if (seg[h] === "env" && (h + 1 >= seg.length || !seg[h + 1].startsWith("-"))) h++;
+    else if (seg[h] === "timeout" && /^\d+(?:\.\d+)?[smhd]?$/u.test(seg[h + 1] ?? "")) h += 2;
+    else return h;
+  }
+}
+const baseName = (w: string | undefined): string => (w?.split("/").pop() || "").toLowerCase();
+
+/** The steps of a command with `bash -c` / `sh -c` / `zsh -c` / `eval` unwrapped (nested too): the wrapper step and then the steps
+ *  inside, each inner step led by the wrapper's own assignments (`GH_REPO=… bash -c '…'`, review H3). The shell is read only at the
+ *  step's head; its flags may take a value (-o, +o, -O, +O). Subshells are split too. null when any level cannot be read /
+ *  命令の段。包み（bash -c など・eval）の中身もほどいて並べる（入れ子も）。中の段の頭には包みの段の代入を引き継ぐ（査読 H3）。シェルは段の頭だけで読み、
+ *  値を取る旗（-o・+o・-O・+O）も飛ばす。サブシェルの中も割る。どこかが読めなければ null */
+export function flatSteps(cmd: string, depth = 0): string[][] | null {
+  if (depth > 5) return null;
+  const segs = segments(cmd, { newline: true, nested: true });
+  if (segs === null) return null;
+  const out: string[][] = [];
+  for (const seg of segs) {
+    out.push(seg);
+    const h = headIdx(seg);
+    const head = baseName(seg[h]);
+    let inner: string | null = null;
+    if (SHELLS.has(head)) {
+      for (let k = h + 1; k < seg.length && /^[-+]/u.test(seg[k]); k++) {
+        if (/^[-+][oO]$/u.test(seg[k])) { k++; continue; }
+        if (/^-[A-Za-z]*c[A-Za-z]*$/u.test(seg[k])) { inner = seg[k + 1] ?? null; break; }
+      }
+    } else if (head === "eval") inner = seg.slice(h + 1).join(" ");
+    if (inner === null) continue;
+    const sub = flatSteps(inner, depth + 1);
+    if (sub === null) return null;
+    const lead = seg.slice(0, h).filter((w) => ASSIGN.test(w));
+    out.push(...sub.map((s) => [...lead, ...s]));
+  }
+  return out;
+}
+
+//   Sends written anywhere in the command, quotes included, counted wider than they are read: `git` then `push` or `send-pack` later in
+//   the same piece (subtree push and a `-c alias.x=push` count too). More of these than readable sends → unreadable (H1) /
+//   命令のどこかに書いた送り（引用の中も）。読むより広く数える: git の後の同じ切れの中に push か send-pack（subtree の送りも、-c alias.x=push も数える）。
+//   読めた送りより多ければ読めない（H1）
+const SEND_RAW = /(?<![\w.-])git(?![\w.-])[^;&|\n]*?(?<![\w-])(?:push|send-pack)(?![\w-])/gu;
+const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+[A-Za-z]/gu;
+//   A remote or -C word is read only when it is plain (no $, backquote, braces or globs) / remote・-C の語は、素のとき（$・逆引用符・波括弧・glob が無い）だけ読む
+const PLAIN = /^[A-Za-z0-9_.@:/~+%=,-]+$/u;
+//   cd, pushd and popd anywhere (in quotes too) / どこかの cd・pushd・popd（引用の中も）
+const CD_ANY = /(?:^|[\s;&|('"])(?:cd|pushd|popd)(?=[\s;&|)'"]|$)/gu;
+
+/** The commits to read (review F2): from the tip, minus only what the destination's own tracking refs hold, that is the refs of the
+ *  remotes whose own URL (without the command's -c) is the same public repo. None → every commit from the tip. Other remotes do not
+ *  count: a commit on the private remote goes out for the first time /
+ *  読む commit（査読 F2）: 先端から、送る先の追跡 ref に在るものだけを除く（-c を除いた自分の URL が同じ公開の repo の remote の ref）。無ければ全部。
+ *  ほかの remote は数えない（非公開の remote に在る commit も、公開へは初めて出る） */
+export function revsFor(top: string, repo: string, tip: string): string[] {
+  const names = remotes(top)
+    .filter((n) => (git(top, "remote", "get-url", "--all", n) || "").split("\n").some((u) => repoNameOfUrl(u) === repo))
+    .filter((n) => !!git(top, "for-each-ref", "--count=1", `refs/remotes/${n}/`));
+  return names.length ? [tip, "--not", ...names.map((n) => `--remotes=${n}`)] : [tip];
+}
+
+/** One step's gh call: the repo it names (-R in every spelling, the api path, GH_REPO) or that gh's default repo decides, and all of
+ *  its words. Any subcommand (review 29cb8ac0 G3: issue, release, pr review and merge sent words unchecked). `gh api graphql` names no
+ *  repo: graphql is set / 1 段の gh の呼び出し。サブコマンドを問わない。graphql は repo を名指さない */
+export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; repo: string | null; byDefault: boolean; graphql: boolean; args: string[] } | null {
+  const i = headIdx(seg);
+  if (baseName(seg[i]) !== "gh" || i + 1 >= seg.length) return null;
+  const local = { ...env };
+  for (const w of seg.slice(0, i)) { const m = /^([A-Za-z_]\w*)=([\s\S]*)$/u.exec(w); if (m) local[m[1]] = m[2]; }
+  const args = seg.slice(i + 1);
+  const verb = args.slice(0, 2).join(" ");
+  let repo: string | null = null;
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (a === "-R" || a === "--repo") repo = args[++k] ?? null;
+    else if (a.startsWith("--repo=")) repo = a.slice(7);
+    else if (/^-R./u.test(a)) repo = a.slice(2).replace(/^=/u, "");
+  }
+  const no = { verb, byDefault: false, graphql: false, args };
+  if (args[0] === "api") {
+    if (args.includes("graphql")) return { ...no, repo, graphql: true };
+    const path = args.find((a) => /^\/?repos\//u.test(a));
+    if (path) repo = path.replace(/^\/?repos\//u, "").split("/").slice(0, 2).join("/");
+    else if (!repo) return { ...no, repo: publicIn(names).exec(args.join(" "))?.[0] ?? null };
+  }
+  if (repo !== null && !repo.includes("{")) return { ...no, repo };
+  if (local.GH_REPO) return { ...no, repo: local.GH_REPO };
+  return { ...no, repo: null, byDefault: true };
+}
+
+/** gh's default repo in a clone: the remote marked gh-resolved, else upstream, github, origin, else the first / gh の既定の repo */
+function ghDefaultRepo(top: string): string | null {
+  const names = remotes(top);
+  const pick = names.find((n) => !!git(top, "config", "--get", `remote.${n}.gh-resolved`))
+    ?? ["upstream", "github", "origin"].find((n) => names.includes(n)) ?? names[0];
+  return pick ? repoNameOfUrl(git(top, "remote", "get-url", pick) || "") : null;
+}
+
+//   A public name in words or config: a public name, or a public name's owner/ with nothing more of a name (a URL rule's base) /
+//   語や設定の中の公開の名前: 公開の名か、公開の名の owner/ の後に名前の続きが無いもの（URL の書き換えの規則の頭）
+export function touchIn(names: readonly string[]): RegExp {
+  const owners = [...new Set(names.map((n) => n.split("/")[0] + "/"))];
+  return new RegExp(`(?:${[...names, ...owners].map(escapeRe).join("|")})(?![A-Za-z0-9_-])`, "iu");
+}
+const CD_TGT = /(?:^|[\s;&|('"])(?:cd|pushd)\s+([^\s;&|)'"]+)/gu;
+const DIR_WORD = /(?:--git-dir[=\s]+|GIT_DIR=)([^\s;&|)'"]+)/gu;
+
+/** Does a clone (any dir in it, its .git too) have a remote that reaches a public repo, or a public name in its own config /
+ *  clone（中のどの dir でも、.git でも）に公開へ届く remote か、自分の設定の中の公開の名前が在るか */
+function clonePublic(dir: string, names0: readonly string[]): boolean {
+  //   The clone's own config may name more public repos than the cwd's / clone 自身の設定は、cwd のものより多くの公開の名を持ちうる
+  const names = [...new Set([...names0, ...namesOf((git(dir, "rev-parse", "--show-toplevel") || "").trim())])];
+  if (remotes(dir).some((n) => pushUrls(dir, [], n).some((u) => isPublicUrl(u, names)))) return true;
+  return touchIn(names).test(gitc(dir, [], "config", "--list", "--local") || "");
+}
+
+/** Does the command touch a public repo (review e29c3b55 I1): a public name or a URL rewrite rule in it, a public GH_REPO, or a clone it
+ *  names (cwd, -C, --git-dir, GIT_DIR, every cd and pushd) that is public by clonePublic. A clone word that is not plain counts /
+ *  命令が公開の repo に触れるか（査読 e29c3b55 I1）: 命令の中の公開の名前か URL の書き換えの規則・公開の GH_REPO・命令が名指す clone（cwd・-C・
+ *  --git-dir・GIT_DIR・cd と pushd の全部）のどれかが公開。素でない clone の語は触れるとみなす */
+export function touchesPublic(cmd: string, cwd: unknown, steps: string[][], ghEnv: string, names: readonly string[] = FLOOR): boolean {
+  if (touchIn(names).test(cmd) || /insteadof/iu.test(cmd) || isPublicUrl(ghEnv, names)) return true;
+  const words: string[] = [];
+  for (const seg of steps) { const g = gitStep(seg); if (g?.dir != null) words.push(g.dir); if (g?.gitDir != null) words.push(g.gitDir); }
+  for (const re of [CD_TGT, DIR_WORD]) for (const m of cmd.matchAll(re)) words.push(m[1]);
+  const dirs = new Set<string>([String(cwd)]);
+  for (const w of words) {
+    if (!PLAIN.test(w)) return true;
+    dirs.add(w.startsWith("/") ? w : pyJoin(cwd, pyExpanduser(w)));
+  }
+  for (const d of dirs) if (pyIsdir(d) && clonePublic(d, names)) return true;
+  return false;
+}
+
+// ---- One check for the gate and the pre-push hook (2026-12-16) / 門と pre-push フックの点検を 1 つに（2026-12-16） ----
+//   Both call publish-config's checkTarget with the row targetOf finds (vicara/oss/publish-config.mts) / 門もフックも、targetOf が見つけた行で
+//   publish-config の checkTarget を呼ぶ
+
+//   The mark the installer writes into the hook, and the installer / 入れる台本がフックに書く印と、入れる台本
+export const HOOK_MARK = "vicara publish-guard pre-push";
+export const INSTALLER = join(VICARA, "vicara", "oss", "install-pre-push.sh");
+export const installCommand = (top: string): string => `sh ${INSTALLER} ${top}`;
+
+/** Is vicara's pre-push hook in this clone's own hooks folder (core.hooksPath unset, the file executable and marked) /
+ *  この clone の hooks の folder に vicara の pre-push フックが在るか（core.hooksPath が無く、file が実行でき、印が在る） */
+export function hookInstalled(top: string): boolean {
+  if (git(top, "config", "--get", "core.hooksPath")) return false;
+  const common = (git(top, "rev-parse", "--path-format=absolute", "--git-common-dir") || "").trim();
+  if (!common) return false;
+  const f = join(common, "hooks", "pre-push");
+  try {
+    return (statSync(f).mode & 0o111) !== 0 && readFileSync(f, "utf-8").includes(HOOK_MARK);
+  } catch { return false; }
+}
+
+//   Config that decides whether the hook runs or where a send goes / フックが走るか・送り先を決める設定
+const SKIP_KEY = /^(?:core\.hookspath|remote\..+\.pushurl|url\..+|include\..+|includeif\..+)(?:=|$)/iu;
+//   --no-verify and the prefixes git accepts for it, and -n (with other short flags too) / --no-verify と git が受ける略し方、-n（ほかの短い旗と並べても）
+const NO_VERIFY = /^--no-v(?:e(?:r(?:i(?:fy?)?)?)?)?$|^-[A-Za-z]*n[A-Za-z]*$/u;
+const CONFIG_ENV = /(?:^|[^\w])(GIT_CONFIG(?:_\w*)?)=/u;
+
+/** What in a command with a send skips the pre-push hook or rewrites where it sends, or null / 送りを含む命令のうち、フックを飛ばすか送り先を書き換える物 */
+export function hookSkip(cmd: string, steps: string[][], sends: boolean, env: NodeJS.ProcessEnv = process.env): string | null {
+  if (!sends) return null;
+  for (const seg of steps) {
+    const g = gitStep(seg);
+    if (!g || g.sub !== "push") continue;
+    const c = g.cs.find((x) => SKIP_KEY.test(x));
+    if (c !== undefined) return `-c ${c.split("=")[0]}`;
+    for (const a of g.rest) { if (a === "--") break; if (NO_VERIFY.test(a)) return a; }
+  }
+  const m = CONFIG_ENV.exec(cmd);
+  if (m) return m[1];
+  for (const k of ["GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS"]) if (env[k]) return k;
+  return null;
+}
+
+//   The keys that decide where a send goes, whether the hook runs, or which config is read (review ade3f2e8 K1) /
+//   送りの行き先・フックが走るか・読む設定を決める鍵（査読 ade3f2e8 K1）
+const SETUP_KEY = /^(?:remote\.|url\.|core\.hookspath|include\.|includeif\.|branch\..+\.(?:remote|pushremote)$)/iu;
+const REMOTE_EDIT = new Set(["set-url", "add", "rename", "remove", "rm"]);
+//   A write, removal or move in the hooks folder, or the installer, named in the command text (closed: any mention) /
+//   hooks の folder への書き込み・消し・移しと、入れる台本（閉じる向き: 名前が出れば）
+const HOOKS_TOUCH = /\.git\/hooks|hooks\/pre-push|install-pre-push|--git-path\s+['"]?hooks/iu;
+
+/** A step in a command with a send that changes where it goes, the hook, or the config read before it, or null (review ade3f2e8 K1:
+ *  `remote set-url --push`, `config …pushurl`, `config core.hooksPath`, removing .git/hooks/pre-push, in an earlier step, passed) /
+ *  送りを含む命令の中で、行き先・フック・読む設定を変える段。無ければ null（査読 ade3f2e8 K1: 前の段の `remote set-url --push`・`config …pushurl`・
+ *  `config core.hooksPath`・.git/hooks/pre-push の消しが通った） */
+export function setupInSend(cmd: string, steps: string[][], sends: boolean): string | null {
+  if (!sends) return null;
+  for (const seg of steps) {
+    const g = gitStep(seg);
+    if (!g) continue;
+    if (g.sub === "remote" && REMOTE_EDIT.has(g.rest.find((a) => !a.startsWith("-")) ?? "")) return `remote ${g.rest.find((a) => !a.startsWith("-"))}`;
+    if (g.sub === "config") { const k = g.rest.find((a) => SETUP_KEY.test(a)); if (k) return `config ${k.split("=")[0]}`; }
+  }
+  const h = HOOKS_TOUCH.exec(cmd);
+  if (h) return h[0];
+  const w = gitDirWrite(cmd, steps);
+  if (w) return w;
+  const e = LIST_ENV.exec(cmd);
+  return e ? e[0] : null;
+}
+
+//   A word that names the git dir (review 88e553fd L1): a path part ending in .git (.git, x/.git/config, a bare dest.git), the git dir
+//   asked of git, or GIT_DIR. A URL is not a path here / git の dir を名指す語（査読 88e553fd L1）: .git で終わる道の部分（.git・x/.git/config・
+//   bare の dest.git）、git に聞いた git の dir、GIT_DIR。URL は道とみなさない
+const GIT_PATH = /(?:^|[/\s'"=])[^/\s'"=]*\.git(?=$|[/\s'"])|--git-(?:dir|common-dir|path)|\bGIT_DIR\b/u;
+const URL_WORD = /^[A-Za-z][\w+.-]*:\/\/|^[\w.-]+@[\w.-]+:/u;
+//   Steps that only read (closed: a list of what is allowed) / 読むだけの段（閉じる向き: 許す形の一覧）
+const READ_HEADS = new Set(["cat", "less", "more", "head", "tail", "grep", "egrep", "fgrep", "rg", "ls", "wc", "stat", "file", "diff", "cmp",
+  "test", "[", "echo", "printf", "readlink", "realpath", "basename", "dirname", "du", "true", "find", "git"]);
+const READ_GIT = new Set(["push", "log", "status", "show", "diff", "rev-parse", "ls-files", "ls-tree", "cat-file", "for-each-ref", "rev-list",
+  "describe", "blame", "grep", "shortlog"]);
+//   find's actions that write, remove or run / find の、書く・消す・走らせる動き
+const FIND_ACT = /^-(?:delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/u;
+const WRITE_REDIR = /^(?:\d+|&)?>>?\|?$/u;
+
+/** A step in a command with a send that writes, removes, moves or changes the mode of something under the git dir, or null (review
+ *  88e553fd L1: `printf >> .git/config`, `sed -i … .git/config`, `chmod -R a-x .git`, `find .git -name pre-push -delete` passed).
+ *  Every step naming the git dir is stopped except the read-only ones; a write redirection into the git dir is stopped on any step /
+ *  送りを含む命令の中で、git の dir の下を書く・消す・移す・属性を変える段。無ければ null（査読 88e553fd L1: `printf >> .git/config`・
+ *  `sed -i … .git/config`・`chmod -R a-x .git`・`find .git -name pre-push -delete` が通った）。git の dir を名指す段は、読むだけの段を除き全部止める。
+ *  git の dir へ書く向きの付け替えは、どの段でも止める */
+export function gitDirWrite(_cmd: string, steps: string[][]): string | null {
+  const names = (w: string | undefined): boolean => w !== undefined && !URL_WORD.test(w) && GIT_PATH.test(w);
+  for (const seg of steps) {
+    //   `export GIT_DIR=…` and bare assignments are read by the gate as where the send works (I2) / export と素の代入は、門が送りの場所として読む（I2）
+    if (seg.length && seg.every((w) => w === "export" || ASSIGN.test(w))) continue;
+    for (let k = 0; k + 1 < seg.length; k++) if (WRITE_REDIR.test(seg[k]) && names(seg[k + 1])) return `${seg[k]} ${seg[k + 1]}`;
+    const h = headIdx(seg);
+    if (h >= seg.length || !seg.slice(h).some((w) => names(w))) continue;
+    const head = baseName(seg[h]);
+    const g = head === "git" ? gitStep(seg) : null;
+    const reads = READ_HEADS.has(head)
+      && (head !== "git" || (!!g && READ_GIT.has(g.sub)))
+      && (head !== "find" || !seg.some((w) => FIND_ACT.test(w)));
+    if (!reads) return seg.slice(h).find((w) => names(w)) ?? seg[h];
+  }
+  return null;
+}
+
+//   The steps allowed beside a send (review 65a318ca M1, M2: listing the shapes that change things never closes; a variable or a glob
+//   for the git dir, or rewriting the word list, passed). Closed: a list of what is allowed /
+//   送りと一緒に置ける段（査読 65a318ca M1・M2: 変える形を数え上げても閉じない。git の dir を変数・glob で書く形、一覧の file の書き換えが通った）。
+//   閉じる向き: 許す形の一覧
+const ALONE_GIT = new Set(["status", "log", "diff", "show", "rev-parse", "fetch", "add", "commit"]);
+const ALONE_READ = new Set(["cat", "grep", "ls", "echo", "pwd", "tail", "head"]);
+//   The options each git step may carry (review N1: `log --output=.git/config` wrote, `fetch --upload-pack` ran a program). Any other
+//   option stops it; a top-level option before the subcommand stops it too / git の段ごとに許すオプション（査読 N1: `log --output=.git/config` が書き、
+//   `fetch --upload-pack` がプログラムを走らせた）。ほかのオプションは止める。サブコマンドの前のオプションも止める
+const LOG_OPTS = /^(?:-\d+|-n\d*|-p|-s|--oneline|--stat|--shortstat|--numstat|--name-only|--name-status|--graph|--decorate|--no-decorate|--cached|--staged|--no-color|--color|--no-patch|--reverse|--first-parent|--merges|--no-merges|--max-count=\d+|--format=.*|--pretty=.*|--since=.*|--until=.*|--author=.*|--grep=.*)$/u;
+const GIT_OPTS: Record<string, RegExp> = {
+  status: /^(?:-[sbu]+|--short|--branch|--porcelain(?:=v[12])?|--untracked-files(?:=\w+)?)$/u,
+  log: LOG_OPTS, show: LOG_OPTS, diff: LOG_OPTS,
+  "rev-parse": /^(?:--show-toplevel|--abbrev-ref|--verify|-q|--quiet|--short(?:=\d+)?|--is-inside-work-tree|--show-prefix)$/u,
+  fetch: /^(?:-q|--quiet|-p|--prune|--all|--tags|--no-tags|-v)$/u,
+  add: /^(?:-A|--all|-u|--update|-v|--verbose|-N|--intent-to-add)$/u,
+  commit: /^(?:-[aqsnm]+|--amend|--no-edit|--allow-empty|--quiet|--all|--signoff|--no-verify|--message=.*)$/u,
+};
+//   Options that take the next word as their value / 次の語を値に取るオプション
+const GIT_VALUE = /^(?:-n|-[aqsn]*m)$/u;
+/** Are a git step's words after the subcommand only allowed options (values and words after `--` as they are) / サブコマンドの後の語が許すオプションだけか */
+function gitOptsOk(sub: string, words: string[]): boolean {
+  const ok = GIT_OPTS[sub];
+  if (!ok) return false;
+  for (let k = 0; k < words.length; k++) {
+    const w = words[k];
+    if (w === "--") return true;
+    if (!w.startsWith("-")) continue;
+    if (!ok.test(w)) return false;
+    if (GIT_VALUE.test(w)) k++;
+  }
+  return true;
+}
+//   gh subcommands allowed beside a send / 送りと一緒に置ける gh のサブコマンド
+const GH_OK: Record<string, string[]> = { pr: ["create", "view", "checks", "merge", "edit", "list"], run: ["view", "list", "watch"] };
+//   A redirection, a glob, or an expansion in a word / 語の中の付け替え・glob・展開
+const REDIR_WORD = /^(?:\d+|&)?(?:[<>]|>>|>&|<&|<<<?|>\||&>>?)/u;
+const GLOB_CH = /[*?[\]{}]/u;
+const EXPAND = /[$`]/u;
+
+/** The first step in a command with a send that is not allowed beside it, or null: the send itself, `cd <plain path>`, a git step
+ *  that reads or stages with no -c, -C, --git-dir or --work-tree, and cat, grep, ls, echo, pwd with no redirection, glob, assignment
+ *  or $ (review 65a318ca) / 送りを含む命令で、送りと一緒に置けない最初の段。無ければ null: 送りそのもの・`cd <素の道>`・-c・-C・--git-dir・
+ *  --work-tree の無い git の読む・積む段・付け替え・glob・代入・$ の無い cat・grep・ls・echo・pwd（査読 65a318ca） */
+export function sendNotAlone(steps: string[][], sends: boolean): string | null {
+  if (!sends) return null;
+  for (const seg of steps) {
+    if (!seg.length || gitPush(seg)) continue;
+    const plainWords = seg.every((w) => !REDIR_WORD.test(w) && !EXPAND.test(w));
+    if (seg[0] === "cd" && seg.length === 2 && PLAIN.test(seg[1])) continue;
+    if (seg[0] === "git" && plainWords) {
+      const g = gitStep(seg);
+      //   No option before the subcommand (-c, -C, --git-dir, --work-tree, --config-env …): the subcommand is the second word /
+      //   サブコマンドの前のオプション（-c・-C・--git-dir・--work-tree・--config-env …）は無し: サブコマンドは 2 つ目の語
+      if (g && ALONE_GIT.has(g.sub) && seg[1] === g.sub && gitOptsOk(g.sub, seg.slice(2))) continue;
+    }
+    if (ALONE_READ.has(seg[0]) && plainWords && !seg.some((w) => GLOB_CH.test(w) || ASSIGN.test(w))) continue;
+    //   A wrapper only as `bash -c '<text>'` (its inner steps flatSteps lists after it and are checked here too), and gh only for PRs and
+    //   runs, both with no redirection (review N1: `bash x.sh -c`, eval and `gh alias --shell` ran things) /
+    //   包みは `bash -c '<文>'` の形だけ（中の段は flatSteps が後ろに並べ、ここで同じに確かめる）。gh は PR と run だけ。どちらも付け替えが無いとき
+    //   （査読 N1: `bash x.sh -c`・eval・`gh alias --shell` が走らせた）
+    const wraps = SHELLS.has(seg[0]) && seg[1] === "-c" && seg.length === 3;
+    const ghOk = seg[0] === "gh" && Object.hasOwn(GH_OK, seg[1]) && GH_OK[seg[1]].includes(seg[2]);
+    if ((wraps || ghOk) && !seg.some((w) => REDIR_WORD.test(w))) continue;
+    return seg.slice(0, 3).join(" ");
+  }
+  return null;
+}
+
+//   The environment that decides which word list or manifest the pre-push hook reads (review 88e553fd L2): any VICARA_ name not read
+//   as $NAME, and HOME (the default list sits under it). The gate reads its own; the hook runs in the command's environment /
+//   pre-push フックが読む語の一覧・名簿を決める環境変数（査読 88e553fd L2）: $NAME で読む形でない VICARA_ の名前と、HOME（既定の一覧はその下）。
+//   門は自分の環境で読むが、フックは命令の環境で走る
+const LIST_ENV = /(?<![\w${])VICARA_[A-Z_]*(?![\w])|(?<![\w${])HOME=/u;
 
 export function main(d: Payload): void {
   if (d.hook_event_name !== "PreToolUse" || d.tool_name !== "Bash") return;
@@ -108,49 +575,219 @@ export function main(d: Payload): void {
     if (!t.startsWith("/")) t = pyJoin(cwd, t);
     if (pyIsdir(t)) cwd = t;
   }
-  let pr = commandHit(cmd, ["gh", "pr", "create"]);
-  if (pr === null) pr = PR_LOOSE.test(cmd);
-  const roots: { top: string; revs: string[] }[] = [];
-  if (pr) {
-    const rfs = [...cmd.matchAll(REPO_FLAG)].map((m) => splitRepo(m[1])[1].toLowerCase());
-    const toPublic = rfs.length ? rfs.includes(PUBLIC_REPO) : isPublic(cwd);
-    const top = (git(cwd, "rev-parse", "--show-toplevel") || "").trim();
-    if (toPublic && top) roots.push({ top, revs: ["HEAD", "--not", "origin/main"] });
-  } else {
-    const { targets } = pushTargets(cmd, cwd);
-    for (const [dir, branch] of targets ?? []) {
-      const top = (git(dir, "rev-parse", "--show-toplevel") || "").trim();
-      if (top && isPublic(top) && !roots.some((r) => r.top === top)) roots.push({ top, revs: [branch || "HEAD", "--not", "--remotes"] });
+  const topOf = (dir: unknown): string => (git(dir, "rev-parse", "--show-toplevel") || "").trim();
+  const steps = flatSteps(cmd);
+  const roots: { top: string; revs: string[]; t: PublishConfig.Target; push: boolean }[] = [];
+  const addRoot = (top: string, t: PublishConfig.Target, tip: string, push = false): void => {
+    const r = roots.find((x) => x.top === top && x.t.repo === t.repo);
+    if (r) r.push ||= push;
+    else roots.push({ top, revs: revsFor(top, t.repo, tip), t, push });
+  };
+  //   Floor names that cannot be checked: no reader, no row, a config that cannot be read / 確かめられない床の名: 読み手が無い・行が無い・設定が読めない
+  const stops: { rule: "no_check" | "no_config" | "bad_config"; name: string; top: string }[] = [];
+  const found = (f: Found, name: string, top: string): PublishConfig.Target | null => {
+    if (f === null) return null;
+    if (typeof f === "string") { if (!stops.some((x) => x.rule === f && x.name === repoNameOfUrl(name))) stops.push({ rule: f, name: repoNameOfUrl(name), top }); return null; }
+    return f;
+  };
+  //   The public names seen from the cwd's clone (the floor and every readable config's) / cwd の clone から見た公開の名（床と、読めた設定の名の全部）
+  const top0 = topOf(cwd);
+  const names0 = namesOf(top0);
+  // ---- push ----
+  const { targets } = pushTargets(cmd, cwd);
+  const dirOf = (d0: string | null, base: unknown = cwd): string => (d0 === null ? String(base) : d0.startsWith("/") ? d0 : pyJoin(base, pyExpanduser(d0)));
+  //   GIT_DIR and GIT_WORK_TREE set by an earlier step (`export GIT_DIR=…; git …`, or a bare assignment, read closed) reach the git steps
+  //   after it (I2) / 前の段で置いた GIT_DIR・GIT_WORK_TREE（export も、素の代入も閉じる向きに）は、後ろの git の段に効く（I2）
+  const exported: Record<string, string> = {};
+  const pushes: NonNullable<ReturnType<typeof gitPush>>[] = [];
+  for (const seg of steps ?? []) {
+    if (seg.length && seg.every((w) => w === "export" || ASSIGN.test(w))) {
+      for (const w of seg) { const m = /^(GIT_DIR|GIT_WORK_TREE)=([\s\S]*)$/u.exec(w); if (m) exported[m[1]] = m[2]; }
+      continue;
     }
+    const p = gitPush(seg);
+    if (p) pushes.push({ ...p, gitDir: p.gitDir ?? exported.GIT_DIR ?? null, workTree: p.workTree || "GIT_WORK_TREE" in exported });
   }
-  if (!roots.length) { record(d, "skip", "not_public"); return; }
-  if (!oss) {
-    record(d, "deny", "no_check", { x_gate: pr ? "pr" : "push" });
-    deny(text("publish-guard.no_check", { repo: PUBLIC_REPO, path: join(VICARA, "vicara", "oss", "check_oss.mts") }));
+  //   The clone a push works on: --git-dir / GIT_DIR (a repo's .git, against -C) like -C; any other git dir or a moved work tree → null /
+  //   送りが働く clone: --git-dir・GIT_DIR（repo の .git。-C から見て）も -C と同じに読む。それ以外の git dir と、木を動かした形は null
+  const pushTop = (p: (typeof pushes)[number]): string | null => {
+    if (p.workTree) return null;
+    if (p.gitDir === null) return topOf(dirOf(p.dir));
+    if (!PLAIN.test(p.gitDir)) return null;
+    const gd = dirOf(p.gitDir.replace(/\/+$/u, ""), dirOf(p.dir));
+    return baseName(gd) === ".git" ? topOf(dirname(gd)) : null;
+  };
+  //   A git step whose subcommand is an alias that sends or runs a shell (from the command's -c or the config) cannot be read (H1) /
+  //   サブコマンドが、送るかシェルを走らせる alias（命令の -c か設定）の git の段は読めない（H1）
+  const aliasSend = (steps ?? []).map(gitStep).some((g) => {
+    if (!g || !g.sub || g.sub === "push" || g.sub.startsWith("-")) return false;
+    const key = `alias.${g.sub.toLowerCase()}=`;
+    const c = g.cs.find((x) => x.toLowerCase().startsWith(key));
+    const v = c !== undefined ? c.slice(key.length) : git(dirOf(g.dir), "config", "--get", `alias.${g.sub}`);
+    return !!v && /^\s*!|(?<![\w-])(?:push|send-pack)(?![\w-])/u.test(v);
+  });
+  //   Sends are read closed (review 89872653 H1): every send written in the command must be a readable step, with a plain remote, -C and
+  //   git dir word. One unread send stops the whole command, whatever the readable ones go to /
+  //   送りは閉じる向きに読む（査読 89872653 H1）: 命令に書いた送りは全部、読める段で、remote・-C・git dir の語が素でなければならない。読めない送りが
+  //   1 つでも在れば、読めた送りの行き先も問わず、命令ごと止める
+  const rawSends = (cmd.match(SEND_RAW) ?? []).length;
+  const plainWords = pushes.every((p) => (p.remote === null || PLAIN.test(p.remote)) && (p.dir === null || PLAIN.test(p.dir)) && (p.gitDir === null || pushTop(p) !== null) && !p.workTree);
+  const countsUnread = steps === null
+    ? !!targets?.length || PUSH_LOOSE.test(cmd) || rawSends > 0
+    : rawSends > pushes.length || (!!targets?.length && !pushes.length) || aliasSend;
+  //   Where a command with a send runs is read from one leading cd only: a second cd, pushd, popd or a cd in a subshell or a wrapper
+  //   cannot be read (H4) / 送りを含む命令の場所は、頭の cd 1 つだけから読む。2 つ目の cd・pushd・popd・サブシェルや包みの中の cd は読めない（H4）
+  const rawGh = (cmd.match(GH_RAW) ?? []).length;
+  const cds = (cmd.match(CD_ANY) ?? []).length;
+  const cdShape = (rawSends > 0 || rawGh > 0 || pushes.length > 0) && (cds > 1 || (cds === 1 && !/^\s*cd\s/u.test(cmd)));
+  //   The counts above stop a command only when it touches a public repo (review e29c3b55 I1): a public name or a URL rewrite rule in
+  //   the command, a public GH_REPO, or any clone the command names (cwd, -C, --git-dir, GIT_DIR, every cd and pushd) that has a remote
+  //   reaching a public repo or a public name in its config. A clone word that cannot be read counts as touching (closed). Without any,
+  //   a grep, a commit message or a second cd in a private clone passes uncounted /
+  //   上の数えで止めるのは、命令が公開の repo に触れるときだけ（査読 e29c3b55 I1）: 命令に公開の名前か URL の書き換えの規則が在る・GH_REPO が公開・
+  //   命令が名指す clone（cwd・-C・--git-dir・GIT_DIR・cd と pushd の行き先の全部）のどれかに、公開へ届く remote か設定の中の公開の名前が在る。
+  //   読めない clone の語は触れるとみなす（閉じる向き）。どれも無ければ、非公開の clone の grep・commit の文・2 つ目の cd は数えずに通す
+  const ghEnv = process.env.GH_REPO ?? "";
+  let touched: boolean | null = null;
+  const touches = (): boolean => (touched ??= touchesPublic(cmd, cwd, steps ?? [], ghEnv, names0));
+  const pushUnread = !plainWords || (countsUnread && touches());
+  const cdUnread = cdShape && touches();
+  const tips = new Map<string, string>();
+  for (const [dir, branch] of targets ?? []) { const top = topOf(dir); if (top && branch) tips.set(top, branch); }
+  for (const p of pushes) {
+    const top = pushTop(p);
+    if (!top) continue;
+    for (const u of pushUrls(top, p.cs, p.remote)) { const t = found(targetOf(u, top), u, top); if (t) addRoot(top, t, tips.get(top) || "HEAD", true); }
+  }
+  // ---- gh ----
+  const env: Record<string, string> = process.env.GH_REPO ? { GH_REPO: process.env.GH_REPO } : {};
+  const ghTargets = new Map<string, PublishConfig.Target>();
+  const texts: { label: string; b: Buffer }[] = [];
+  let readGh = 0;
+  let stdinBody = false;
+  for (const seg of steps ?? []) {
+    if (seg.length && seg.every((w) => w === "export" || /^[A-Za-z_]\w*=/u.test(w))) {
+      for (const w of seg) { const m = /^GH_REPO=([\s\S]*)$/u.exec(w); if (m) env.GH_REPO = m[1]; }
+      continue;
+    }
+    const g = ghCall(seg, env, names0);
+    if (!g) continue;
+    readGh++;
+    //   graphql names no repo: every public name is applied (closed) / graphql は repo を名指さないので、公開の名を全部当てる（閉じる向き）
+    const asked = g.graphql ? names0 : g.byDefault ? (top0 ? [ghDefaultRepo(top0) ?? ""] : []) : g.repo ? [g.repo] : [];
+    const ts = asked.filter(Boolean).map((n) => found(targetOf(n, top0), n, top0)).filter((t): t is PublishConfig.Target => t !== null);
+    for (const t of ts) {
+      ghTargets.set(t.repo, t);
+      if (g.verb === "pr create" && top0) addRoot(top0, t, "HEAD");
+    }
+    if (!ts.length) continue;
+    //   All the words, and every file a word names (--body-file, -F, --notes-file, --input, key=@file) / 語を全部と、語が名指す file を全部
+    texts.push({ label: `gh ${g.verb}`, b: Buffer.from(g.args.join("\n"), "utf-8") });
+    g.args.forEach((a, k) => {
+      const f0 = ["--body-file", "-F", "--notes-file", "--input"].includes(a) ? g.args[k + 1]
+        : /^(?:--body-file|--notes-file|--input)=(.+)$/u.exec(a)?.[1] ?? /^[^=\s]+=@(.+)$/u.exec(a)?.[1];
+      //   A body read from standard input (`-`) cannot be read here (review 89872653 H3) / 標準入力から読む本文（-）はここで読めない（査読 H3）
+      if (f0 === "-") { stdinBody = true; return; }
+      const f = f0 ? (f0.startsWith("/") ? f0 : join(String(cwd), pyExpanduser(f0))) : null;
+      if (f && existsSync(f) && statSync(f).isFile()) texts.push({ label: `gh ${g.verb} file ${f0}`, b: readFileSync(f) });
+    });
+  }
+  //   A gh call the steps did not read (the command cannot be read, or gh is written somewhere no step has it at the head): stopped
+  //   when a public name shows, GH_REPO or gh's default repo is public (closed) / 段で読めない gh（命令が読めない・頭でない所に gh が在る）は、
+  //   公開の名前が見えるか、GH_REPO か gh の既定の repo が公開なら止める（閉じる向き）
+  const ghMissed = steps === null ? /(?:^|[^\w-])gh(?:\s|$)/u.test(cmd) : rawGh > readGh;
+  const ghUnread = stdinBody || (ghMissed && touches());
+  //   A send that skips the pre-push hook, or rewrites where it sends inside the command, is stopped whatever the destination (review
+  //   e0f810c5 J2): the hook is where a send's real destination is judged, so these shapes would leave nothing to judge it /
+  //   pre-push フックを飛ばす送りと、命令の中で送り先を書き換える送りは、行き先を問わず止める（査読 e0f810c5 J2）。本当の行き先はフックで判じるので、
+  //   この形では判じる所が残らない
+  const skip = hookSkip(cmd, steps ?? [], rawSends > 0 || pushes.length > 0, process.env);
+  if (skip) {
+    record(d, "deny", "hook_skip", { x_gate: "push" });
+    deny(text("publish-guard.hook_skip", { what: skip }));
     return;
   }
-  const { check, denyHits, format, loadPublic } = oss;
-  const probs: string[] = [];
-  for (const { top, revs } of roots) {
-    const man = JSON.parse(readFileSync(manifestPath(oss), "utf-8"));
-    probs.push(...check(top, man, VICARA, loadPublic()).map(format));
-    probs.push(...commitProblems(top, revs));
+  const setup = setupInSend(cmd, steps ?? [], rawSends > 0 || pushes.length > 0);
+  if (setup) {
+    record(d, "deny", "setup_in_send", { x_gate: "push" });
+    deny(text("publish-guard.setup_in_send", { what: setup }));
+    return;
   }
-  if (pr) {
-    const { inline, files } = prWords(cmd);
-    inline.forEach((s, i) => { for (const [, word] of denyHits("", Buffer.from(s, "utf-8"))) probs.push(`PR title/body ${i + 1}: ${word}`); });
-    for (const f0 of files) {
-      const f = f0.startsWith("/") ? f0 : join(String(cwd), pyExpanduser(f0));
-      if (!existsSync(f)) continue;
-      for (const [line, word] of denyHits(f, readFileSync(f))) probs.push(`PR body file line ${line}: ${word}`);
+  if (pushUnread || ghUnread || cdUnread) {
+    record(d, "deny", "unreadable", { x_gate: pushUnread || (cdUnread && rawSends > 0) ? "push" : "pr" });
+    deny(text("publish-guard.unreadable", {}));
+    return;
+  }
+  const any = roots.length > 0 || ghTargets.size > 0 || stops.length > 0;
+  const gate = ghTargets.size || stops.length && !roots.length ? "pr" : "push";
+  //   A send to a public repo, or to one that cannot surely be told private, stands alone (review 65a318ca: a step written with a variable
+  //   or a glob changed the setup of a private clone without the hook). Surely private (review N2: `npm test &&` and `| tail -3` were
+  //   stopped on private sends): no public destination read, the command touches no public repo, and no word holds $, a backquote or a
+  //   glob. A public destination's problems are told first /
+  //   公開へ送るか、非公開と確かに判じられない送りは単独で（査読 65a318ca: 変数や glob で書いた段が、フックの無い非公開の clone の設定を変えた）。
+  //   確かに非公開（査読 N2: 非公開への送りの `npm test &&`・`| tail -3` が止まった）: 公開の行き先を読まず、命令が公開に触れず、$・逆引用符・glob の
+  //   語が無い。公開の行き先の問題は先に言う
+  const lone = sendNotAlone(steps ?? [], pushes.length > 0);
+  const notAlone = (): void => { record(d, "deny", "send_not_alone", { x_gate: "push" }); deny(text("publish-guard.send_not_alone", { what: lone })); };
+  const unsure = (): boolean => touches() || (steps ?? []).some((seg) => seg.some((w) => EXPAND.test(w) || GLOB_CH.test(w)));
+  if (!any && lone && unsure()) { notAlone(); return; }
+  if (!any) { record(d, "skip", "not_public"); return; }
+  const repo = [...new Set([...roots.map((r) => r.t.repo), ...ghTargets.keys(), ...stops.map((x) => x.name)])].join("・");
+  const noCheck = stops.find((x) => x.rule === "no_check");
+  if (!pc || noCheck) {
+    record(d, "deny", "no_check", { x_gate: gate });
+    deny(text("publish-guard.no_check", { repo, path: join(VICARA, "vicara", "oss", "publish-config.mts") }));
+    return;
+  }
+  const bad = stops.find((x) => x.rule === "bad_config");
+  if (bad) {
+    record(d, "deny", "bad_config", { x_gate: gate });
+    deny(text("publish-guard.bad_config", { repo: bad.name, why: pc.targetError(bad.name, rootsOf(bad.top), FLOOR) ?? pc.configError(rootsOf(bad.top)) ?? "" }));
+    return;
+  }
+  const none = stops.find((x) => x.rule === "no_config");
+  if (none) {
+    record(d, "deny", "no_config", { x_gate: gate });
+    deny(text("publish-guard.no_config", { repo: none.name, path: join(none.top || VICARA, pc.CONFIG_PATH) }));
+    return;
+  }
+  //   Each row's word list lives outside the repo: with none, or an empty one, nothing goes out (fail closed) /
+  //   行ごとの語の一覧は repo の外にしか無い。一覧が無い・空なら出さない（閉じる向き）
+  const words = new Map<string, string[]>();
+  for (const t of [...roots.map((r) => r.t), ...ghTargets.values()]) {
+    if (words.has(t.root + "\0" + t.repo)) continue;
+    const w = pc.targetWords(t);
+    if ("missing" in w) {
+      record(d, "deny", "no_list", { x_gate: gate });
+      deny(text("publish-guard.no_list", { repo: t.repo, path: w.missing }));
+      return;
     }
+    words.set(t.root + "\0" + t.repo, w.words);
+  }
+  const wordsOf = (t: PublishConfig.Target): string[] => words.get(t.root + "\0" + t.repo)!;
+  const probs: string[] = [];
+  for (const { top, revs, t } of roots) probs.push(...pc.checkTarget(top, t, revs, wordsOf(t)));
+  for (const t of ghTargets.values()) {
+    const hits = pc.targetHits(t, wordsOf(t));
+    for (const x of texts) for (const [line, word] of hits(x.b)) probs.push(`${x.label} line ${line}: ${word}`);
   }
   if (probs.length) {
-    record(d, "deny", "publish_problems", { x_n: probs.length, x_gate: pr ? "pr" : "push" });
-    deny(text("publish-guard.publish_problems", { repo: PUBLIC_REPO, problems: probs.slice(0, 30).map((p) => "  - " + p).join("\n"), n: probs.length }));
+    record(d, "deny", "publish_problems", { x_n: probs.length, x_gate: gate });
+    deny(text("publish-guard.publish_problems", { repo, problems: probs.slice(0, 30).map((p) => "  - " + p).join("\n"), n: probs.length }));
     return;
   }
-  record(d, "pass", "publish_clean", { x_gate: pr ? "pr" : "push" });
+  if (lone) { notAlone(); return; }
+  //   The floor (2026-12-16, the owner): where a push really goes is judged by git's pre-push hook, which sees the URL git uses and the
+  //   refs it sends whatever the command looked like (--git-dir, GIT_DIR, aliases). A push from a clone to a public repo without that
+  //   hook is stopped, with how to install it / 床（2026-12-16、オーナー）: 本当の行き先は git の pre-push フックで判じる（命令の形を問わず、git が使う URL と
+  //   送る ref を見る）。そのフックが無い clone から公開の repo へ送るなら、入れ方を添えて止める
+  const bare = [...new Set(roots.filter((r) => r.push).map((r) => r.top))].filter((t) => !hookInstalled(t));
+  if (bare.length) {
+    record(d, "deny", "no_hook", { x_gate: "push" });
+    deny(text("publish-guard.no_hook", { repo, clones: bare.map((t) => "  - " + t).join("\n"), install: bare.map(installCommand).join("\n") }));
+    return;
+  }
+  record(d, "pass", "publish_clean", { x_gate: gate });
 }
 
 if (isEntry(import.meta.url)) await run(HOOK, main);

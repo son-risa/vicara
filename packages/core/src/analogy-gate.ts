@@ -11,7 +11,7 @@
 // Not seen in this first edition: Bash writes (the gate cannot know the text before it is written) and NotebookEdit. The record and the
 // deny message name card ids only, never the analogy's text (the cards can hold material not yet filed).
 // 最初の版で見ないもの: Bash の書き込み（門は書く前に中身を知れない）と NotebookEdit。記録と止めた文には、カードの id だけを書き、
-// たとえの文は書かない（カードは公開前の材料を含みうる）。
+// たとえの文は書かない（カードは出願前の材料を含みうる）。
 //
 // The ledger is read-only for the AI (G8-4c, 10-14: this gate applies decided cards; collecting answers happens elsewhere). Any call that writes
 // the ledger is stopped, with no word to pass it: a person edits the ledger by hand. The gate's own files are guarded with ALLOW_WORD.
@@ -105,7 +105,7 @@ export function judgeWrite(tool: string, input: Rec, before: string | null, ledg
   if (tool !== "Write" && tool !== "Edit") return { decision: "allow", rule: "analogy_not_write" };
   //   No ledger: asleep, but say so, for the denominator ／ 台帳の設定が無い: 寝る。ただし寝たことを残す（分母のため）
   if (ledger === null) return { decision: "allow", rule: "analogy_no_ledger" };
-  //   Set but unreadable: tell every time, do not block (10-13, the owner) ／ 設定があるのに読めない: 毎回知らせる。止めない（10-13、オーナー）
+  //   Set but unreadable: tell every time, do not block (10-13, owner) ／ 設定があるのに読めない: 毎回知らせる。止めない（10-13、オーナーさん）
   if (ledger instanceof Error) return { decision: "notify", rule: "analogy_ledger_unreadable" };
   const cards: Rec[] = [];
   for (const l of ledger.split(/\r?\n/)) {
@@ -247,8 +247,8 @@ export function judge(tool: string, input: Rec, transcript: string[], read: (p: 
   return { decision: "pass", rule: "analogy_clear", short: v.short, unmatched: v.unmatched, faulty: v.faulty, ledger: version, ...extra };
 }
 
-// ---- G8-4d: the user's not-to-use list (10-14, the owner: a user of ① may decide only "not to use") ----
-// ---- G8-4d: 使わないと決める置き場（10-14、オーナーの決め: ①の客が決められるのは「使わない」だけ） ----
+// ---- G8-4d: the user's not-to-use list (10-14, owner: a customer of ① may decide only "not to use") ----
+// ---- G8-4d: 使わないと決める置き場（10-14、オーナーさんの決め: ①の顧客が決められるのは「使わない」だけ） ----
 
 /** The not-to-use list, read: card ids named, the user's own analogies (id `N<line>`), and lines the gate cannot use (neither or both of the two)
  *  読んだ置き場: 名指したカードの id・使う人自身のたとえ（id は `N<行>`）・門が使えない行（2 つのどちらも無い、または両方ある） */
@@ -279,9 +279,9 @@ export function parseNoUse(text: string): NoUse | null {
 interface NoUseRead { list: NoUse | null; text: string | null; unreadable: boolean }
 
 /** Read the list at `path` ("" when unset). Set but missing or unreadable: the gate goes on with the ledger alone and tells (it only ever holds
- *  back, so without it the gate is no looser than the ledger; 10-14, the owner)
+ *  back, so without it the gate is no looser than the ledger; 10-14, owner)
  *  置き場を読む（設定が無ければ ""）。設定があるのに無い・読めないときは、台帳だけで判じて知らせる（止める向きにしか働かないので、
- *  無くても台帳より甘くはならない。10-14、オーナー） */
+ *  無くても台帳より甘くはならない。10-14、オーナーさん） */
 function readNoUse(read: (p: string) => string | null, path: string): NoUseRead {
   if (!path) return { list: null, text: null, unreadable: false };
   let text: string | null;

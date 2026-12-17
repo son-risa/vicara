@@ -22,7 +22,7 @@ test("正しい宣言は食い違い 0 / a valid declaration has no problems", (
 
 test("台帳の既定の置き場は .ratchet-ledger（track-guard の個人の .ratchet と分ける）、宣言で差し替えられる", () => {
   assert.equal(LEDGER_DIR_DEFAULT, ".ratchet-ledger");
-  assert.deepEqual(problems({ ...good, target: { name: "amate", ledger_dir: "deploy/layers/example/ratchet" } }), []);
+  assert.deepEqual(problems({ ...good, target: { name: "amate", ledger_dir: "deploy/layers/sonrisa/ratchet" } }), []);
   assert.ok(problems({ ...good, target: { name: "x", ledger_dir: "/abs" } }).includes(msg("decl.ledger_dir_path")));
   assert.ok(problems({ ...good, target: { name: "x", ledger_dir: "../../etc" } }).includes(msg("decl.ledger_dir_path")));
 });

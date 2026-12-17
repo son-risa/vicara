@@ -45,7 +45,6 @@ export const TABLE: Row[] = [
   {"files": ["packages/core/test/test_idle.ts"], "umb": "**空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）**", "timeout": 300},
   {"files": ["packages/core/test/test_report.ts"], "umb": "**約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す**", "each": "test_report.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_fixit.ts"], "umb": "**fixit-guard の試験（TypeScript）が通る**（失敗を認めたのに文書しか直していないターンを止める門）", "each": "test_gate_fixit.ts", "timeout": 300},
-  {"files": ["plugins/vicara/tests/test_gate_recall.ts"], "umb": "**recall-guard の試験（TypeScript）が通る**（記録を引かずに過去の合意を肯定したら止める門）", "each": "test_gate_recall.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_bell_vicara.ts"], "umb": "**bell-guard の試験（TypeScript）が通る**（長い中身を、便の置き場を示さずに送ったら止める門）", "each": "test_gate_bell_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_handoff_letters.ts"], "umb": "**便の器（handoff.mts）の試験（TypeScript）が通る**（便を書く・送る文を組む・読了を導出する・呼び出し器）", "each": "test_handoff_letters.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_defer.ts"], "umb": "**defer-guard の試験（TypeScript）が通る**（持ち越した変異試験が古いままの押しを止める門。2026-12-04 に push-guard から切り出した）", "each": "test_gate_defer.ts", "timeout": 300},
@@ -63,15 +62,17 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_model_review.ts"], "umb": "**新しいモデルの門の測り直しの器の試験（TypeScript）が通る**（14 日たったモデルを 1 回、2 台で測る）", "each": "test_model_review.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_replay.ts"], "umb": "**会話の記録で門を流し直す器の試験（TypeScript）が通る**（いまの門に当て、モデルで分け、組み立てられない回を数え、本物の台帳に書かない）", "each": "test_gate_replay.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_abspath.ts"], "umb": "**abspath-guard の試験（TypeScript）が通る**（配布物に、この機械でしか通らないパスを書く前と終了点で止める門）", "each": "test_gate_abspath.ts", "timeout": 300},
-  {"files": ["plugins/vicara/tests/test_gate_verify.ts"], "umb": "**verify-guard の試験（TypeScript）が通る**（直して「効く」と書いたのに走らせていなければ止める門）", "each": "test_gate_verify.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_track.ts"], "umb": "**track-guard の試験（TypeScript）が通る**（宣言の外を触ったら・事前登録が無いまま結果を書いたら止める門）", "each": "test_gate_track.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_branch_vicara.ts"], "umb": "**branch-guard の試験（TypeScript）が通る**（マージ済みの枝に押す・本流の上で commit するのを止める門）", "each": "test_gate_branch_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_anchor.ts"], "umb": "**anchor-guard の試験（TypeScript）が通る**（錨の file を書く呼び出しを、そのターンの利用者自身の発言に allow ANCHOR があるときだけ通す門の口）", "each": "test_gate_anchor.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_lang_vicara.ts"], "umb": "**lang-guard の試験（TypeScript）が通る**（MAYNAE_REPLY_LANG=ja のとき、英語ばかりの返事を止める門）", "each": "test_gate_lang_vicara.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_gate_push_vicara.ts"], "umb": "**push-guard の命令の読み方の試験（TypeScript）が通る**（heredoc の本文と引用の中の文字列は push と読まず、本物の push は止まったまま。門は取り込んだ maynae の file）", "each": "test_gate_push_vicara.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_pr_vicara.ts"], "umb": "**test_gate_pr.ts が通る**（PR を作る前に、HEAD の査読の記録を確かめる門。門は取り込んだ maynae の file）", "each": "test_gate_pr_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_promo.ts"], "umb": "**promo-guard の試験（TypeScript）が通る**（候補を昇格させる着地に、判定者の査読の記録を求める門。2026-12-05 に pr-guard から切り出した）", "each": "test_gate_promo.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_publish.ts"], "umb": "**publish-guard の試験（TypeScript）が通る**（公開の maynae への push・PR の前に、木・commit の文と作者・PR の文を点検して止める）", "each": "test_gate_publish.ts", "timeout": 180},
+  {"files": ["plugins/vicara/tests/test_gate_idle-note.ts"], "umb": "**idle-note の試験（TypeScript）が通る**（会話の始めに、知らせ先のセッションへ、まだ読まれていない空いている時の点検の便を知らせる門。止めない）", "each": "test_gate_idle-note.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_policy.ts"], "umb": "**policy-guard の試験（TypeScript）が通る**（返事の終わりに、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡したかを数える門。止めない）", "each": "test_gate_policy.ts", "timeout": 120},
+  {"files": ["plugins/vicara/tests/test_gate_progress-judge.ts"], "umb": "**progress-judge の試験（TypeScript）が通る**（進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く門。止めない）", "each": "test_gate_progress-judge.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_peer_vicara.ts"], "umb": "**test_gate_peer.ts が通る**（査読役の起動を、門番の判定に結ぶ門）", "each": "test_gate_peer_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_wiring.ts"], "umb": "**配線・受け口・フック全般の試験（TypeScript）が通る**（門を横断する配線と、すべての門が落ちずに動き、落ちたら閉じること）", "each": "test_wiring.ts", "timeout": 600},
   {"files": ["plugins/vicara/tests/test_decisions.ts"], "umb": "**決定名と台帳の語彙の試験（TypeScript）が通る**（台帳の行が時刻・hook 欄・決定名の約束を守ること）", "each": "test_decisions.ts", "timeout": 300},
@@ -104,6 +105,7 @@ export const TABLE: Row[] = [
   {"files": ["packages/core/test/test_system_drift.ts"], "umb": "**別のシステムの台帳のずれの照合（TypeScript）: check-drift.sh の (a) 的の find と (c) 台帳の指し先を同じ答えで照らし、読めないものは通さない**", "each": "test_system_drift.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_words.ts"], "umb": "**vicara の語の file: env-defaults.json の MAYNAE_WORDS_FILE から入り、repo の外でも約束・変異・mutation を 2 つの門の語に数える（入口 dispatch.mts を通す）**", "each": "test_gate_words.ts", "timeout": 300},
   {"files": ["vicara/oss/tests/test_oss_check.ts"], "umb": "**公開の maynae の点検: 名簿・写し・出さない語に加え、公開を決めていない名前の門・agent・skill を赤にする**", "each": "test_oss_check.ts", "timeout": 120},
+  {"files": ["vicara/oss/tests/test_export.ts"], "umb": "**公開の写しの書き出しと見張り: 写しに一覧の語と外す道を入れず、門と同じ点検を commit の前と push の前に当て、当たれば止める**", "each": "test_export.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_npm_age_vicara.ts"], "umb": "**npm の 7 日待ちの門（TypeScript、口も TS）: 待ちを外す・短くする形を止め、利用者の allow NPM だけで通し、振り分け役が .mts の門を node で起こす**", "each": "test_gate_npm_age_vicara.ts", "timeout": 300},
   {"files": ["packages/core/test/test_anchor_gate.ts"], "umb": "**錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "timeout": 300},
   {"files": ["packages/core/test/test_promise_gate.ts"], "umb": "**約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "each": "test_promise_gate.ts", "timeout": 300},
@@ -389,6 +391,15 @@ export function someoneElse(name: string, rootDir: string, own: Set<string> = ne
   //   ci-reserve.txt: local CI's reservation (an epoch, not JSON), written by the CI wrapper while this run may be going (2026-11-12)
   //   ci-reserve.txt は手元 CI の予約の印（JSON でない秒の数）。走行中に CI の入口が書く（2026-11-12、段3-5 で比べが丸ごとに広がった）
   if (name === "ci-local.json" || name === "ci-reserve.txt") return true;       // a tool's mark, not a ledger / 道具の印
+  //   ledger-watch's lock (2026-12-15): every live session's ledger-watch rewrites <session or trust/sha>/lock.d/pid on each tool call,
+  //   and a CI run while the parent worked read it as the tests' leak (case A's run). A lock holds a pid, not a ledger row /
+  //   見張りの門の鍵（2026-12-15）: 生きた会話の見張りの門は道具を呼ぶたびに lock.d/pid を書き換え、親が作業中の CI がそれを試験の漏れと読んだ
+  //   （案 A の走行）。鍵は PID を持つだけで台帳の行ではない
+  //   The second red (2026-12-15, stage 3's run): the gate makes the lock in a temporary folder lock.d.new.<pid> and takes a stale one
+  //   through lock.d.steal (ledger-watch.mts), and those two were read as the tests' leak. Any of the three folders holding pid is the gate's /
+  //   2 回目の赤（2026-12-15、段 3 の走行）: 門は鍵を一時の folder lock.d.new.<pid> で作り、古い鍵は lock.d.steal を通して取る
+  //   （ledger-watch.mts）。この 2 つも試験の漏れと読んだ。3 つのどれかの下の pid なら門のもの
+  if (name.startsWith("ledger-watch" + sep) && /[\\/]lock\.d(?:\.new\.\d+|\.steal)?[\\/]pid$/u.test(name)) return true;
   //   The day's usage file (2026-12-12): the running session writes a new one at 00:00 UTC, and a CI that crossed it failed for it.
   //   Someone else's only when every row names a session that is not a test's / その日の使用量の記録（2026-12-12）: 走っている会話が
   //   UTC の 0 時に新しい file を作り、そこをまたいだ CI が落ちた。全部の行が試験でないセッションを名指すときだけ他人のもの

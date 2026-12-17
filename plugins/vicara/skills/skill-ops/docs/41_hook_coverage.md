@@ -394,7 +394,7 @@ verify_asleep 21,813+3,233 / idle 18,221 / observe_pass 2,363 / fixit_asleep 420
 **Here, the very file used as evidence had stepped into the same trap** (2026-09-14. Found by the independent review):
 
 ```
-Of the 7 tools on `PostToolUse`, **2 have the role 「判定」 (judge)** (`fixit-guard` / `verify-guard`)
+Of the 7 tools on `PostToolUse`, **2 have the role 「判定」 (judge)** (`fixit-guard` / `verify-guard`; verify-guard was deleted on 2026-12-16)
 Yet `PostToolUse` is **not in `CLOSE_ON`** → **no form for stopping**
 The 46,899 ledger lines also have 0 words of judgment
 ```
@@ -413,7 +413,7 @@ The 46,899 ledger lines also have 0 words of judgment
 
 ```
 `registry.json` has **2** tools. Roles **{accumulate 1, count 1}**. **judge 0** (role values in `registry.json` stay Japanese: 判定 = judge, 溜める = accumulate, 数える = count)
-  `recall-guard`     **accumulate**  pass 49 / recall_asked 41 (judging is on the `Stop` side. 1 `deny_recall`)
+  `recall-guard`     **accumulate**  pass 49 / recall_asked 41 (judging is on the `Stop` side. 1 `deny_recall`. Deleted on 2026-12-16)
   `review-recorder`  **count**       review_recorded 1
 (The ledger also shows observe_pass 36 from `dispatch`, but
  **`dispatch` is the dispatcher, not an entry in the registry** —— corrected by the independent review on 2026-09-14.
@@ -572,12 +572,12 @@ real files and corrected it, and we checked it too). **The distribution is new. 
 **Search range**: **all 9** `review-recorder.py` under `~/` (excluding `.git` and `.Trash`)
 
 **Version 1 (writes `rule`): 7**
-  `~/.claude/plugins/local/amate-skills` (the distribution. Updated 09-10. HEAD `7aff451` [main])
+  `~/.claude/plugins/local/private-skills` (the distribution. Updated 09-10. HEAD `7aff451` [main])
   6 worktrees (actions-nightly / codereview / collector-skill / gate-followups /
                candidates-0909 / qm-unread)
 **Version 0 (does not write `rule`. `def record(d, decision, extra)` has no `rule` argument): 2**
-  `~/projects/amate-skills` (**08-30**. Branch `handoff-count-unregistered-readers`. 2 uncommitted)
-  `~/projects/amate-skills-wt/merge-generations` (**08-30**. HEAD `106bc50`)
+  `~/projects/private-skills` (**08-30**. Branch `handoff-count-unregistered-readers`. 2 uncommitted)
+  `~/projects/private-skills-wt/merge-generations` (**08-30**. HEAD `106bc50`)
 ```
 
 **It does not come from the distribution.** `review-recorder` started writing `rule` in **`ac47562` (2026-09-01)**,

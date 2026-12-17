@@ -1,6 +1,6 @@
-// The standing allow's lines from before the transcript's tail (2026-11-22, the owner: an allow typed at 10:06 fell 4.35 MB back and silently
+// The standing allow's lines from before the transcript's tail (2026-11-22, owner: an allow typed at 10:06 fell 4.35 MB back and silently
 // stopped being read after about 6 hours).
-// 会話の記録の末尾より前にある、期限つきの許しの行（2026-11-22、オーナー: 10:06 に打った許しが 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった）。
+// 会話の記録の末尾より前にある、期限つきの許しの行（2026-11-22、オーナーさん: 10:06 に打った許しが 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった）。
 //
 //   The part before the tail is scanned once, a little at a time: an index keeps how far it was read and where the candidate lines are.
 //   **The index holds offsets only.** Every call reads the bytes at each offset from the transcript again and keeps only a whole line that

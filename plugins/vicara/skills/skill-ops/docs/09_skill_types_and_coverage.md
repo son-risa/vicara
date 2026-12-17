@@ -5,7 +5,7 @@ what is supported now and what is blank. Do not read it mixed with the settled c
 
 There is 1 reason to write it down: **this organization existed only in spoken exchanges.**
 As far as `grep` showed, "affordance" (アフォーダンス) and "fluency" (流暢) were not written
-anywhere in `amate-skills` (2026-08-16). If it is lost, we will have the same discussion again.
+anywhere in `private-skills` (2026-08-16). If it is lost, we will have the same discussion again.
 
 ---
 

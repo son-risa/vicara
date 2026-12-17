@@ -5,8 +5,8 @@
 `$SKILL_OPS_DATA/usage.jsonl` (append-only):
 
 ```jsonl
-{"ts":"2026-08-09T10:30:00Z","skill":"review-collector","trigger":"公開レビューからの評判収集","args_summary":"chain=チェーン店D,max=100","elapsed_sec":null,"outcome":"started"}
-{"ts":"2026-08-09T10:35:12Z","skill":"review-collector","trigger":"公開レビューからの評判収集","args_summary":"chain=チェーン店D,max=100","elapsed_sec":312,"outcome":"completed","sub_docs_read":["00_ToS_compliance.md","04_performance.md"]}
+{"ts":"2026-08-09T10:30:00Z","skill":"review-collector","trigger":"公開データの集計","args_summary":"chain=取引先D,max=100","elapsed_sec":null,"outcome":"started"}
+{"ts":"2026-08-09T10:35:12Z","skill":"review-collector","trigger":"公開データの集計","args_summary":"chain=取引先D,max=100","elapsed_sec":312,"outcome":"completed","sub_docs_read":["00_ToS_compliance.md","04_performance.md"]}
 ```
 
 ## Fields

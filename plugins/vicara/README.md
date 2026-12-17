@@ -24,7 +24,7 @@ data/          Canonical ledgers: families, patterns, enforcement points, mechan
 scripts/       Local CI (ci_local.mts), idle-time checking (mutation_idle.mts), deferred targets
                (mutation_defer.mts), and more
 evals/         Ledger readers the tests use (ledger_names.mts, ledger_read.mts, rules.json).
-               The evaluation tools and pre-registrations moved to a private repo on 2026-11-09
+               The evaluation tools and pre-registrations moved to son-risa/maynae-evals (private) on 2026-11-09
 docs/          Authoring rules, incident map, plan, requirements
 skills/        ratchet (the leader's procedure), skill-ops (theory), ratchet-tools (distribution checker)
 ```

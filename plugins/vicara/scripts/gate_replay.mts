@@ -36,6 +36,10 @@
 //              hooked records on this Mac, 11-25) / Stop フックが live で無かったターン。Stop フックの行が 1 つも無い記録のターン全部と、行が途中から
 //              始まる記録の最初の行より前のターン（フックを後から入れた。多くは門ができる前）。門が走っていないので「組み立てられない」と分ける。
 //              フックのある記録の最初のターンの途中の一言はここでは 1 ターンに読む（この Mac のフックのある 42 本で 0、11-25）
+//   **It stays on this machine's own conversation records** (2026-12-15): gate_rate and scorecard read the collected audit logs by default,
+//   but this tool hands the gates the message text again, and no message text leaves a machine (the masked logs hold none). Run it on each
+//   machine and bring back the --out file / **この機械の会話の記録を読むまま**（2026-12-15）: gate_rate と scorecard は集めた監査ログを既定で
+//   読むが、この道具は門に本文を渡し直す。本文は機械の外へ出ない（隠した記録には無い）。各機械で走らせ、--out の file を持ち帰る
 //   No message text goes out: only counts, and for each stop the session id and line number (the sampled text is scorecard.mts's job)
 //   本文は出さない。数と、止めた回の会話の id と行の番号だけ（本文が要る見本は scorecard.mts）
 //

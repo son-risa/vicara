@@ -131,10 +131,10 @@ const GK = "git" + " checkout main";
 
 // ---- **Writes during a mutation run are not stopped** (2026-11-20, Exit Zero 3 E part 2). The run takes one copy of the tree at its start
 //   and reads nothing else (PRM-254), and on this Mac all 30 sampled stops of the mutation face were false, so the face went (PRM-99, 178,
-//   180, 181 and 214 retired with the owner's allow PROMISE). Its checks went with it; the mark's judgment (mutationPick) stays for ci_local's
+//   180, 181 and 214 retired with owner's allow PROMISE). Its checks went with it; the mark's judgment (mutationPick) stays for ci_local's
 //   overlap guard and is checked directly below
 // ---- **変異試験の走行中の書き込みは止めない**（2026-11-20、Exit Zero 3 の E の 2 本目）。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない
-//   （PRM-254）。この Mac で変異の面の止めを 30 件抜いて判じると、すべて空振りだったので、面を外した（PRM-99・178・180・181・214 はオーナーの
+//   （PRM-254）。この Mac で変異の面の止めを 30 件抜いて判じると、すべて空振りだったので、面を外した（PRM-99・178・180・181・214 はオーナーさんの
 //   allow PROMISE で引退）。その検査も一緒に外した。印の判定（mutationPick）は ci_local の重なりの番人のために残し、下で直に確かめる
 test("run-guard: 変異試験の走行中でも、走行中の木への書き込みと版の移動は止めない（走行は走り始めの写しで走る）", async () => {
   marks(live(REPO));

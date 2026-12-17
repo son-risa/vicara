@@ -298,7 +298,8 @@
    "promise_add",
    "ledger_add",
    "deny_ledger_shrink",
-   "deny_ledger_unknown"
+   "deny_ledger_unknown",
+   "promise_upstream_removed"
   ],
   "analogy-guard/人が妥当と判じていないたとえを書き込ませない": [
    "deny_analogy_held",
@@ -335,12 +336,6 @@
    "intent_hedged",
    "pass_allow_intent"
   ],
-  "recall-guard/過去の合意を、記録を引かずに肯定しない": [
-   "deny_recall",
-   "recall_asked",
-   "recall_not_affirmed",
-   "recall_ok"
-  ],
   "secret-guard/秘密の在る場所を読ませない・書かせない": [
    "deny_secret",
    "secret_ok",
@@ -350,13 +345,6 @@
    "deny_off_track",
    "track_ok",
    "track_asleep"
-  ],
-  "verify-guard/直して「効く」と書くなら、走らせる": [
-   "deny_unverified",
-   "verify_ok",
-   "verify_ran",
-   "verify_asleep",
-   "verify_unverified_subagent"
   ],
   "cut-note/切った結果に、全体の行数と見ていない範囲を添える": [
    "cut_rewrote",
@@ -390,7 +378,7 @@
   "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる": [
    "deny_progress_off_form",
    "progress_form_ok",
-   "progress_done_reply",
+   "progress_no_work",
    "progress_no_turn",
    "progress_check_failed"
   ],
@@ -404,6 +392,7 @@
    "watch_git_union",
    "watch_git_remote_main",
    "watch_core_compared",
+   "watch_publish_tightened",
    "deny_watch_promise_reverted",
    "watch_restored",
    "watch_worktree_gone",
@@ -431,6 +420,7 @@
   "pr-guard/着地の前にレビューを終える": [
    "deny_pr_other_repo",
    "deny_pr_unreviewed",
+   "deny_pr_author_record",
    "deny_pr_cd_unreadable",
    "pass_allow_noreview",
    "pr_allow_in_quotes",
@@ -442,6 +432,14 @@
   "publish-guard/公開の maynae へ出す物を出ていく前に点検する": [
    "deny_publish_problems",
    "deny_publish_no_check",
+   "deny_publish_no_list",
+   "deny_publish_no_hook",
+   "deny_publish_hook_skip",
+   "deny_publish_setup_in_send",
+   "deny_publish_send_not_alone",
+   "deny_publish_unreadable",
+   "deny_publish_no_config",
+   "deny_publish_bad_config",
    "publish_clean"
   ],
   "promo-guard/昇格は判定者の記録を要する": [
@@ -467,6 +465,20 @@
    "policy_peer_wait",
    "policy_plain",
    "policy_check_failed"
+  ],
+  "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く": [
+   "pjudge_rule_yes",
+   "pjudge_rule_no",
+   "pjudge_clf_yes",
+   "pjudge_clf_no",
+   "pjudge_haiku_cache",
+   "pjudge_haiku_asked",
+   "pjudge_haiku_yes",
+   "pjudge_haiku_no",
+   "pjudge_haiku_timeout",
+   "pjudge_haiku_failed",
+   "pjudge_no_claude",
+   "pjudge_judge_failed"
   ]
  },
  "管轄外": {
@@ -537,18 +549,16 @@
    "rc_no_question",
    "rc_not_applicable",
    "stall_not_applicable",
-   "recall_not_asked",
    "run_guard_no_trees",
    "run_guard_not_bash",
    "run_guard_not_git",
    "run_guard_other_repo",
    "secret_no_target",
    "secret_not_applicable",
-   "verify_no_claim",
-   "verify_no_code",
-   "verify_no_turn",
    "policy_not_applicable",
-   "policy_second_stop"
+   "policy_second_stop",
+   "pjudge_not_applicable",
+   "pjudge_child"
   ]
  },
  "旧名": {
@@ -628,6 +638,11 @@
     "decision": "pass",
     "条": "promise-guard/約束を人の一言なしに弱めさせない",
     "旧名": "promise_allow"
+   },
+   "promise-guard/upstream_removed": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_upstream_removed"
    },
    "promise-guard/promise_add": {
     "decision": "pass",
@@ -1629,6 +1644,11 @@
     "条": "pr-guard/着地の前にレビューを終える",
     "旧名": "deny_pr_unreviewed"
    },
+   "pr-guard/author_record": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_author_record"
+   },
    "pr-guard/cd_unreadable": {
     "decision": "deny",
     "条": "pr-guard/着地の前にレビューを終える",
@@ -1924,31 +1944,6 @@
     "条": "rc-guard/パイプの後ろで $? を読まない",
     "旧名": "rc_ok"
    },
-   "recall-guard/asked": {
-    "decision": "pass",
-    "条": "recall-guard/過去の合意を、記録を引かずに肯定しない",
-    "旧名": "recall_asked"
-   },
-   "recall-guard/not_affirmed": {
-    "decision": "pass",
-    "条": "recall-guard/過去の合意を、記録を引かずに肯定しない",
-    "旧名": "recall_not_affirmed"
-   },
-   "recall-guard/not_asked": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "recall_not_asked"
-   },
-   "recall-guard/ok": {
-    "decision": "pass",
-    "条": "recall-guard/過去の合意を、記録を引かずに肯定しない",
-    "旧名": "recall_ok"
-   },
-   "recall-guard/recall": {
-    "decision": "deny",
-    "条": "recall-guard/過去の合意を、記録を引かずに肯定しない",
-    "旧名": "deny_recall"
-   },
    "review-recorder/review_recorded": {
     "decision": "note",
     "条": "review-recorder/審査の起動を数える",
@@ -2074,10 +2069,10 @@
     "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
     "旧名": "progress_form_ok"
    },
-   "progress-guard/done_reply": {
+   "progress-guard/no_work": {
     "decision": "pass",
     "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
-    "旧名": "progress_done_reply"
+    "旧名": "progress_no_work"
    },
    "progress-guard/no_turn": {
     "decision": "idle",
@@ -2144,46 +2139,6 @@
     "条": "track-guard/宣言した仕事の外を触らない",
     "旧名": "track_ok"
    },
-   "verify-guard/asleep": {
-    "decision": "idle",
-    "条": "verify-guard/直して「効く」と書くなら、走らせる",
-    "旧名": "verify_asleep"
-   },
-   "verify-guard/no_claim": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "verify_no_claim"
-   },
-   "verify-guard/no_code": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "verify_no_code"
-   },
-   "verify-guard/no_turn": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "verify_no_turn"
-   },
-   "verify-guard/ok": {
-    "decision": "pass",
-    "条": "verify-guard/直して「効く」と書くなら、走らせる",
-    "旧名": "verify_ok"
-   },
-   "verify-guard/ran": {
-    "decision": "pass",
-    "条": "verify-guard/直して「効く」と書くなら、走らせる",
-    "旧名": "verify_ran"
-   },
-   "verify-guard/unverified": {
-    "decision": "deny",
-    "条": "verify-guard/直して「効く」と書くなら、走らせる",
-    "旧名": "deny_unverified"
-   },
-   "verify-guard/unverified_subagent": {
-    "decision": "pass",
-    "条": "verify-guard/直して「効く」と書くなら、走らせる",
-    "旧名": "verify_unverified_subagent"
-   },
    "publish-guard/publish_problems": {
     "decision": "deny",
     "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
@@ -2193,6 +2148,46 @@
     "decision": "deny",
     "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
     "旧名": "deny_publish_no_check"
+   },
+   "publish-guard/no_list": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_list"
+   },
+   "publish-guard/no_hook": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_hook"
+   },
+   "publish-guard/hook_skip": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_hook_skip"
+   },
+   "publish-guard/setup_in_send": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_setup_in_send"
+   },
+   "publish-guard/send_not_alone": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_send_not_alone"
+   },
+   "publish-guard/unreadable": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_unreadable"
+   },
+   "publish-guard/no_config": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_config"
+   },
+   "publish-guard/bad_config": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_bad_config"
    },
    "publish-guard/publish_clean": {
     "decision": "pass",
@@ -2308,6 +2303,11 @@
     "decision": "pass",
     "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
     "旧名": "watch_core_compared"
+   },
+   "ledger-watch/publish_tightened": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_publish_tightened"
    },
    "ledger-watch/promise_reverted": {
     "decision": "deny",
@@ -2453,6 +2453,76 @@
     "decision": "crash",
     "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
     "旧名": "policy_check_failed"
+   },
+   "progress-judge/rule_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_rule_yes"
+   },
+   "progress-judge/rule_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_rule_no"
+   },
+   "progress-judge/clf_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_clf_yes"
+   },
+   "progress-judge/clf_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_clf_no"
+   },
+   "progress-judge/haiku_cache": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_cache"
+   },
+   "progress-judge/haiku_asked": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_asked"
+   },
+   "progress-judge/haiku_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_yes"
+   },
+   "progress-judge/haiku_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_no"
+   },
+   "progress-judge/haiku_timeout": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_timeout"
+   },
+   "progress-judge/haiku_failed": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_failed"
+   },
+   "progress-judge/no_claude": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_no_claude"
+   },
+   "progress-judge/child": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pjudge_child"
+   },
+   "progress-judge/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pjudge_not_applicable"
+   },
+   "progress-judge/judge_failed": {
+    "decision": "crash",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_judge_failed"
    }
   },
   "横断": {

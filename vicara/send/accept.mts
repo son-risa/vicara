@@ -14,6 +14,8 @@
 //
 //     time  YYYY-MM-DDTHH:MM            A  a listed word, "other" or null (lists: each item)
 //     B     number, true/false or null  C  16 hex characters or null
+//     ver   a gate version or null: 7 to 40 lowercase hex (a commit), or "v" + major.minor.patch (2026-12-15)
+//           門の版。commit の頭（小文字の 16 進 7〜40 字）か "v0.65.134" の形だけ
 //
 // stdout gets counts only (rows read, kept, refused, and why by field and reason; never values).
 // 表示は数だけ（読んだ行・残した行・断った行と、欄と理由ごとの数。値は出さない）。
@@ -31,6 +33,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 //   Python の \d は Unicode の 10 進の数字（Nd）全部。`$` は末尾の改行 1 つの前でも合う
 const TIME = new RegExp(`^\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}${PY_END}`, "u");
 const HEX16 = new RegExp(`^[0-9a-f]{16}${PY_END}`);
+//   A gate version, matched whole: no final newline, ASCII digits only (a new kind, so not Python's `$` and `\d`) /
+//   門の版。全体で合わせる（最後の改行も、ASCII でない数字も通さない。新しい種なので Python の真似はしない）
+//   Digits only, 7 to 40 long (a phone number, a date), also pass as hex. Today's gate_version rows hold only 12 hex or vX.Y.Z
+//   (checked on 300 rows on 2026-12-15) / 数字だけの 7〜40 字（電話番号や日付）も 16 進の形として通る。いまの gate_version の行は 12 字の 16 進か vX.Y.Z だけ（12-15 に 300 行で確かめた）
+const VERSION = /^(?:[0-9a-f]{7,40}|v[0-9]+\.[0-9]+\.[0-9]+)$/;
 const NAME = new RegExp(`^[A-Za-z0-9_]{1,40}${PY_END}`);
 
 type Spec = { kind: string; values?: string[] };
@@ -46,6 +53,7 @@ export function whyNot(value: PyJ, spec: Spec | null | undefined): string | null
   //   JSON の数と true/false は全部（NaN・Infinity も float）
   if (kind === "B") return typeof value === "boolean" || value instanceof PyNum ? null : "not_number";
   if (kind === "C") return typeof value === "string" && HEX16.test(value) ? null : "not_pseudonym";
+  if (kind === "ver") return typeof value === "string" && VERSION.test(value) ? null : "not_version";
   if (!Array.isArray(spec.values)) throw new Error(`KeyError: 'values' (kind ${kind})`);
   const ok = new Set([...spec.values, "other"]);
   const items = Array.isArray(value) ? value : [value];

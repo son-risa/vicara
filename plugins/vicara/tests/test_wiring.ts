@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as CWM from "../scripts/check_wiring.mts";
 import { gatePath } from "../scripts/gate_files.mts";
 import * as GF from "../scripts/gate_files.mts";
+import { inSnapshot } from "../../../vicara/oss/public-snapshot.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = join(HERE, "..");
@@ -231,8 +232,11 @@ for (const f of [...pyHooks(), ...tsHooks()]) {
 const FIXTURES = join(HERE, "fixtures");
 const LEAK = ["LAUNCH", "NO_LAUNCH", "期待", "正解", "合格", "不合格"];
 const fx = readdirSync(FIXTURES).filter((d) => isDir(join(FIXTURES, d))).sort();
-test(`事例が4件以上ある（${fx.length}）`, () => {
-  assert.ok(fx.length >= 4);
+//   The public copy leaves out five cases (2026-12-17, the owner: the review-collection material and case_5d1a), so two remain there /
+//   公開の写しは 5 つの事例を外す（2026-12-17、オーナーの決め: 外部の仕事の材料と case_5d1a）ので、写しでは 2 つが残る
+const MIN_CASES = inSnapshot(resolve(HERE, "..", "..", "..")) ? 2 : 4;
+test(`事例が${MIN_CASES}件以上ある（${fx.length}）`, () => {
+  assert.ok(fx.length >= MIN_CASES);
 });
 test("**事例の名前が意味を持たない**（`case_<4桁の16進>`）", () => {
   const bad = fx.filter((c) => !/^case_[0-9a-f]{4}$/.test(c));
@@ -407,7 +411,7 @@ test("**門の表: 名簿の門はどれも、門の file 名を引用符で書�
   const bare = [...t].filter(([, v]) => !v.tests.length || !v.targets).map(([g, v]) => `${g}: 試験 ${v.tests.length} ／ 的 ${v.targets}`);
   assert.deepEqual(bare, [], "試験か的が 0 の門は、壊れても何も赤くならない");
 });
-test("**配線の本数が 56本**（移設時17 ＋ abspath 2 ＋ branch-guard 1 ＋ run-guard **2** "
+test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 1 ＋ run-guard **2** "
   + "＋ **secret-guard 1** "
   + "＋ bell-guard 1 ＋ rc-guard 2 ＋ push-guard 2 ＋ discard-guard 1 ＋ intent-guard 3 ＋ **review-recorder 3** "
   + "＋ **peer-guard の SubagentStop 1** ＋ **pr-guard 1** ＋ **cut-note 3**（2026-09-26〜27、門から機構へ。(b) で Grep|Glob を 1 本）"
@@ -432,9 +436,11 @@ test("**配線の本数が 56本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **defer-guard 1**（2026-12-04、持ち越しの古さの判定を push-guard から切り出した。push-guard は maynae の file から動く。PreToolUse:Bash）"
   + "＋ **promo-guard 1**（2026-12-05、昇格の判定者の記録の判定を pr-guard から切り出した。pr-guard は maynae の file から動く。PreToolUse:Bash）"
   + "＋ **publish-guard 1**（2026-12-07、公開の maynae へ push・PR を出す前に、木・commit の文と作者・PR の文を点検する。PreToolUse:Bash）"
-  + "＋ **policy-guard 1**（2026-12-10、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える。止めない。Stop）", () => {
+  + "＋ **policy-guard 1**（2026-12-10、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える。止めない。Stop）"
+  + "＋ **progress-judge 1**（2026-12-16、進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く。止めない。UserPromptSubmit）"
+  + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）", () => {
   const n = Object.values(REG()).reduce((a, v) => a + v.length, 0);
-  assert.equal(n, 58, `いま ${n}本。**落ちた／増えた**`);
+  assert.equal(n, 62, `いま ${n}本。**落ちた／増えた**`);
 });
 
 // ---- **止めない JSON を出す門の組と、入口の束ね方**（門をまたぐ）----
@@ -708,7 +714,8 @@ test("**pr-guard・peer-guard: 巡を数える道具の待ちは、dispatch が�
 //   Stop records only for blocks cannot say afterwards whether the mechanism works. Strengthened: none of the rows is a crash (a crash
 //   writes a row too, so six crashes counted as the six denominators) /
 //   止めた記録だけでは、機構が効いているかを後から言えない。強めた: 行に落ちた行が無いこと（落ちても行を書くので、6 本落ちても分母 6 に見えた）
-const STOP_GUARDS = ["hearsay-guard.mts", "track-guard.mts", "abspath-guard.mts", "verify-guard.mts", "fixit-guard.mts", "recall-guard.mts"];
+//   recall-guard and verify-guard were deleted on 2026-12-16 / recall-guard と verify-guard は 2026-12-16 に削除
+const STOP_GUARDS = ["hearsay-guard.mts", "track-guard.mts", "abspath-guard.mts", "fixit-guard.mts"];
 const denRows = (cwd: string, sid: string): Row[] => {
   const st = tmp("wr-den-");
   const env = stateOnly(st);
@@ -728,8 +735,8 @@ test("**通したときの記録は、止めた記録と区別が付く**（deny
   assert.ok(rows.length > 0 && !rows.some((r) => String(oldName(r) ?? "").startsWith("deny")), JSON.stringify(rows.map(oldName)));
 });
 
-// ---- **宣言が在る側でも、6本すべてが残す**（2026-08-25）----
-//   At cwd=PLUGIN there is no .ratchet/track.md, so track-guard and verify-guard took the sleeping branch. A folder with a declaration is
+// ---- **宣言が在る側でも、Stop の門すべてが残す**（2026-08-25）----
+//   At cwd=PLUGIN there is no .ratchet/track.md, so track-guard (and verify-guard, deleted 2026-12-16) took the sleeping branch. A folder with a declaration is
 //   made and used as cwd / cwd=PLUGIN には宣言が無く、寝ている枝しか当たらない。宣言を持つ置き場を作って cwd にする
 const dcl = once(() => {
   const d = tmp("wr-dcl-");

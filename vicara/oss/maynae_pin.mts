@@ -31,8 +31,8 @@
 // both sides, so a part they mangle is mangled the same way; a difference inside a mangled part can be missed.
 // コメントは素朴な形で除く（ブロックのコメント、行頭か空白の後の `//`）。両側に同じ形を当てるので、崩れる所は同じに崩れる。崩れた所の中の違いは逃しうる。
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,7 +41,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const PIN = join(ROOT, "vicara", "oss", "maynae-pin.json");
 
 export interface PinFile { maynae: string; vicara: string; code_sha256: string }
-export interface Vendor { commit: string; from: string[]; dir: string; files: Record<string, string>; targets?: Record<string, number>; tests?: Record<string, string[]>; same_name?: Record<string, string> }
+export interface Vendor { commit: string; from: string[]; dir: string; files: Record<string, string>; targets?: Record<string, number>; tests?: Record<string, string[]>; reached?: Record<string, string[]>; same_name?: Record<string, string> }
 /** maynae's mutation-target list, read at the vendor commit / maynae の的の台帳（取り込んだ版で読む） */
 export const MAYNAE_TARGETS = ".vicara/ledger/mutations.json";
 /** maynae's test folder, read at the vendor commit / maynae の試験の folder（取り込んだ版で読む） */
@@ -128,6 +128,88 @@ function cloneTests(clone: string, v: Vendor): Record<string, string[]> | null {
   if (!paths.length) return null;
   return vendorTests(paths.map((p) => [p, showBytes(clone, v.commit, p)?.toString("utf8") ?? ""]), Object.keys(v.files));
 }
+/** The collector vicara's reachability test also uses: with RULE_TEE set it copies every ledger line a node process writes, with
+ *  the writer / vicara の到達の試験と同じ収集器。RULE_TEE が立つと、node の過程が台帳に書く行を書き手つきで写す */
+export const PROBE = join(ROOT, "plugins", "vicara", "tests", "probe", "tee.mjs");
+/** The branches (decision/rule) of each taken-in gate that maynae's own tests reach, from the collector's lines. A line counts only
+ *  when its writer is the gate itself, a broken copy of it, or its test_gate_<gate without -guard>.ts, as in vicara's reachability
+ *  test. vicara took out its copies of the gate-only tests (2026-12-12), so the reachability test counts these branches as reached /
+ *  取り込んだ門ごとに、maynae 自身の試験が通した枝（decision/rule）。収集器の行から読む。書き手が門そのもの・壊した門の写し・
+ *  test_gate_<門から -guard を除く>.ts の行だけ数える（vicara の到達の試験と同じ）。vicara は門だけを試す写しの試験を外した（2026-12-12）ので、
+ *  到達の試験はこの枝を通ったに数える */
+export function vendorReached(tee: string, rels: string[]): Record<string, string[]> {
+  const seen = new Map<string, Set<string>>();
+  for (const raw of tee.split("\n")) {
+    let w: { argv0?: unknown; line?: unknown }, row: { hook?: unknown; decision?: unknown; rule?: unknown };
+    try { w = JSON.parse(raw); row = JSON.parse(String(w.line)); } catch { continue; }
+    const [h, d, r] = [row?.hook, row?.decision, row?.rule];
+    if (!(typeof h === "string" && h && typeof d === "string" && d && typeof r === "string" && r)) continue;
+    const f = h + ".mts";
+    if (![f, "broken_" + f, "test_gate_" + h.replace(/-guard$/u, "") + ".ts"].includes(String(w.argv0))) continue;
+    seen.set(f, (seen.get(f) ?? new Set()).add(`${d}/${r}`));
+  }
+  const out: Record<string, string[]> = {};
+  for (const rel of [...rels].sort()) {
+    const m = /^hooks\/([^/]+\.mts)$/u.exec(rel), got = m ? seen.get(m[1]) : undefined;
+    if (got?.size) out[rel] = [...got].sort();
+  }
+  return out;
+}
+/** The names of the failed tests in node --test's output, for the red line (2026-12-15: the line said only "did not pass", and a red
+ *  that appeared only inside the local CI could not be read) / node --test の出力から落ちた試験の名前を取る（赤の行に添える。12-15:
+ *  「通らなかった」だけでは、手元 CI の中でだけ出た赤を読めなかった） */
+export function failedNames(out: string, status: number | null, signal: string | null = null): string[] {
+  const names = [...new Set(out.split("\n").filter((l) => /^✖ /u.test(l) && !/^✖ failing tests:/u.test(l)).map((l) => l.slice(2).replace(/ \([\d.]+ms\)$/u, "")))];
+  return names.length ? names : [`rc ${status}${signal ? ` ${signal}` : ""}, no failed test named`];
+}
+let lastFailed: string[] = [];
+/** Run maynae's tests at the vendor commit (in a fresh shared clone, not the clone's work tree) with the collector; null when they do
+ *  not pass / 取り込んだ版の maynae の試験を収集器つきで走らせる（新しく作った共有の clone で。clone の作業木は使わない）。通らなければ null */
+function cloneReached(clone: string, v: Vendor): Record<string, string[]> | null {
+  //   The collector's file is kept outside the copy, so the tests see a clean tree / 収集器の file は写しの外に置く（試験が見る木を汚さない）
+  const d = mkdtempSync(join(tmpdir(), "maynae-reach-")), tee = `${d}.jsonl`;
+  lastFailed = ["no copy of maynae at the commit, or no tests in it"];
+  try {
+    //   A repo, not git archive: some of maynae's tests run git in their own tree / git archive でなく repo で（maynae の試験には自分の木で git を呼ぶものがある）
+    if (spawnSync("git", ["clone", "-q", "--shared", "--no-checkout", clone, d], { stdio: "ignore" }).status !== 0) return null;
+    if (spawnSync("git", ["-C", d, "checkout", "-q", "--detach", v.commit], { stdio: "ignore" }).status !== 0) return null;
+    const tests = existsSync(join(d, MAYNAE_TESTS)) ? readdirSync(join(d, MAYNAE_TESTS)).filter((f) => f.endsWith(".ts")).sort() : [];
+    if (!tests.length) return null;
+    const env: NodeJS.ProcessEnv = { ...process.env, RULE_TEE: tee,
+      NODE_OPTIONS: ((process.env.NODE_OPTIONS ?? "") + " --import=" + PROBE).trim() };
+    delete env.NODE_TEST_CONTEXT;
+    //   Local CI holds a slot ticket and passes it down (MAYNAE_SLOT_HELD); maynae's slot tests then read "an ancestor holds one" and their
+    //   overlap tests turn red inside CI only (2026-12-15, stage 3's run) / 手元 CI は枠の札を握って子へ渡す。受け継ぐと maynae の slot の試験が
+    //   「先祖が握っている」と読み、重なりの試験が CI の中でだけ赤になる（2026-12-15、段 3 の走行）
+    delete env.MAYNAE_SLOT_HELD;
+    const r = spawnSync("node", ["--test", ...tests.map((f) => join(MAYNAE_TESTS, f))], { cwd: d, env, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"], timeout: 900_000 });
+    if (r.status !== 0) { lastFailed = failedNames(String(r.stdout ?? ""), r.status, r.signal); return null; }
+    return vendorReached(existsSync(tee) ? readFileSync(tee, "utf8") : "", Object.keys(v.files));
+  } finally { rmSync(d, { recursive: true, force: true }); rmSync(tee, { force: true }); }
+}
+/** maynae's gate registry and promise list, read at the vendor commit / maynae の門の名簿と約束の台帳（取り込んだ版で読む） */
+export const MAYNAE_REGISTRY = "adapters/claude-code/hooks/registry.json";
+export const MAYNAE_PROMISES = ".vicara/ledger/promises.json";
+/** The gate scripts maynae's registry wires (every key but _why) / maynae の名簿が配線する門の script（_why 以外の鍵） */
+export function registryGates(reg: Record<string, unknown>): string[] {
+  return [...new Set(Object.entries(reg).filter(([k]) => k !== "_why")
+    .flatMap(([, v]) => (Array.isArray(v) ? v : []).map((g) => String((g as { script?: unknown })?.script ?? "")).filter(Boolean)))].sort();
+}
+/** The registry gates with no target in maynae's ledger bound to a live promise (moved from maynae's test_requirements_data.ts,
+ *  2026-12-15: maynae does not judge its own gates). A gate wired but left out of the ledger is never broken by a mutation run /
+ *  maynae の台帳で、生きた約束に結んだ的を 1 本も持たない名簿の門（maynae の test_requirements_data.ts から移した。2026-12-15、
+ *  maynae は自分の門を判じない）。配線したのに台帳に載せ忘れた門は、変異試験が一度も壊さない */
+export function bareGates(gates: string[], targets: { file: string; promise?: string }[], promises: Record<string, { state?: string }>): string[] {
+  return gates.filter((s) => !targets.some((t) => t.file === `packages/core/hooks/${s}` && promises[t.promise ?? ""]?.state === "active"));
+}
+function cloneBareGates(clone: string, v: Vendor): string[] {
+  const [reg, mt, pr] = [MAYNAE_REGISTRY, MAYNAE_TARGETS, MAYNAE_PROMISES].map((p) => showBytes(clone, v.commit, p));
+  if (!reg || !mt || !pr) return [`vendor: no ${MAYNAE_REGISTRY}, ${MAYNAE_TARGETS} or ${MAYNAE_PROMISES} at ${v.commit.slice(0, 12)}`];
+  const gates = registryGates(JSON.parse(reg.toString("utf8")));
+  if (gates.length < 20) return [`vendor: only ${gates.length} gates in maynae's ${MAYNAE_REGISTRY} at ${v.commit.slice(0, 12)}`];
+  return bareGates(gates, JSON.parse(mt.toString("utf8")), JSON.parse(pr.toString("utf8")))
+    .map((g) => `vendor: maynae's gate ${g} has no target bound to a live promise at ${v.commit.slice(0, 12)} (add one in maynae's ledger)`);
+}
 /** Test file names that vicara and maynae both have (by base name), minus the ones the pin allows with a reason; an allowed name that
  *  is no longer in both is reported too, so the list only shrinks. P29: a test kept in both places drifts, and a vicara copy hides that
  *  maynae's own test was lost /
@@ -156,6 +238,10 @@ export function checkVendorClone(v: Vendor, clone: string, root: string = ROOT):
   const ts = cloneTests(clone, v);
   if (!ts) out.push(`vendor: no test_gate_*.ts under ${MAYNAE_TESTS}/ at ${v.commit.slice(0, 12)}`);
   else if (JSON.stringify(ts) !== JSON.stringify(v.tests ?? {})) out.push(`vendor.tests are not maynae's own gate tests at ${v.commit.slice(0, 12)} (run --vendor again)`);
+  const rc = cloneReached(clone, v);
+  if (!rc) out.push(`vendor: maynae's tests did not pass at ${v.commit.slice(0, 12)}: ${lastFailed.slice(0, 5).join(" | ")}`);
+  else if (JSON.stringify(rc) !== JSON.stringify(v.reached ?? {})) out.push(`vendor.reached are not the branches maynae's own tests reach at ${v.commit.slice(0, 12)} (run --vendor again)`);
+  out.push(...cloneBareGates(clone, v));
   const ls = (args: string[]): string[] => spawnSync("git", args, { encoding: "utf8" }).stdout?.split("\n").filter(Boolean) ?? [];
   for (const b of sameNameTests(ls(["-C", root, "ls-files"]), ls(["-C", clone, "ls-tree", "-r", "--name-only", v.commit, "--", MAYNAE_TESTS]), v.same_name))
     out.push(`vendor: ${b}`);
@@ -241,6 +327,9 @@ export function main(argv: string[] = process.argv.slice(2)): number {
     const ts = cloneTests(clone, v);
     if (!ts) { console.error(`${MAYNAE_TESTS}/test_gate_*.ts: not found at ${v.commit}`); return 2; }
     v.tests = ts;
+    const rc = cloneReached(clone, v);
+    if (!rc) { console.error(`maynae's tests did not pass at ${v.commit}: ${lastFailed.slice(0, 5).join(" | ")}`); return 2; }
+    v.reached = rc;
     writeFileSync(PIN, JSON.stringify(pin, null, 1) + "\n");
   }
   if (write) {

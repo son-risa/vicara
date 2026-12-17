@@ -4,10 +4,10 @@
 //   Why. An analogy misleads the reader when the part that does not fit bears on the point (D-23). If the AI writes into a document an analogy
 //   that a person has not judged sound in the ledger of judging cards (MAYNAE_CARDS, outside the repo: waiting, not enough, cannot judge),
 //   it reaches the reader before a person chooses. This gate **applies the decided cards**. The ledger is **read-only** for the AI; only a person's
-//   hand changes it (10-14, the owner's decision).
+//   hand changes it (10-14, owner's decision).
 //   なぜ要るか。たとえは、合わない所が論点に効くと読み手を誤らせる（D-23）。判定カードの台帳（`MAYNAE_CARDS`、repo の外）で、人が
 //   妥当と判じていないたとえ（答え待ち・不十分・判断できない）を、AI が文書に書き込めば、人が選ぶ前に読み手へ届く。
-//   この門は**決まったカードを当てる**。台帳は AI にとって**読むだけ**で、直すのは人の手（10-14、オーナーの決め）。
+//   この門は**決まったカードを当てる**。台帳は AI にとって**読むだけ**で、直すのは人の手（10-14、オーナーさんの決め）。
 //
 //   通す     Write・Edit で、止めるたとえの回数が増えないもの（芯が前と後を数える）
 //   止める   Write・Edit で、止めるたとえの回数が増えるもの（カードの id だけを名指す。たとえの文は書かない）
@@ -17,8 +17,8 @@
 //            Claude の文・ほかのセッションの便（cross-session）・自動の知らせ・道具の結果の中の語は数えない
 //   寝る     MAYNAE_CARDS の設定が無いとき（台帳に idle と書く。分母のため）
 //   使わない 使う人が MAYNAE_NOUSE の置き場で「使わない」と決めたカードとたとえも止める（止める向きにしか働かない。
-//            置き場も AI にとって読むだけ。読めない・使えない行があれば、止めずに知らせる。G8-4d、10-14 のオーナーの決め）
-//   知らせる 設定があるのに台帳が読めないとき（止めずに、結果に 1 行添える。10-13、オーナーの決め）
+//            置き場も AI にとって読むだけ。読めない・使えない行があれば、止めずに知らせる。G8-4d、10-14 のオーナーさんの決め）
+//   知らせる 設定があるのに台帳が読めないとき（止めずに、結果に 1 行添える。10-13、オーナーさんの決め）
 //   見ない   Bash の書き込みでたとえが増えること、NotebookEdit でたとえが増えること（最初の版の限界。約束の文に書く）
 //
 //   Every row carries the version of the ledger judged (`ledger`, the first 12 hex of SHA-256) and of maynae (`maynae`).
@@ -34,8 +34,8 @@
 //   失敗方針 —— **閉じる**
 //   芯が在るのに答えられない（node が無い・芯が落ちた・答えが読めない）ときは、**本線と共通の祖先の芯**（`git merge-base HEAD origin/main`
 //   の commit から `git show` で芯とその相対の import を一時の置き場に写したもの）に聞き直す。それも答えられなければ**止める**
-//   （2026-10-20、オーナーの承認。作業木の芯を直している途中で芯が落ちると、門の file を直す Edit まで閉じて止まり、直す手が無くなっていた）。
-//   **HEAD の芯には聞かない**（2026-10-21、査読の指摘・オーナーの決め）: HEAD は手元の commit で差し替えられる（作業木に触れない
+//   （2026-10-20、オーナーさんの承認。作業木の芯を直している途中で芯が落ちると、門の file を直す Edit まで閉じて止まり、直す手が無くなっていた）。
+//   **HEAD の芯には聞かない**（2026-10-21、査読の指摘・オーナーさんの決め）: HEAD は手元の commit で差し替えられる（作業木に触れない
 //   `git hash-object` と `git update-index` の commit は門に見えない）。弱い芯を commit し、門の file でない部品を壊すと、弱い芯が判じていた。
 //   共通の祖先が求められない（origin/main が無いなど）・持ち時間の残りが足りない（FALLBACK_BUDGET 秒を過ぎた）ときは聞き直さずに閉じる
 //   （dispatch は 10 秒で門を切って通す扱いにするので、聞き直しで超えると止めるべき書き込みが通る）。
@@ -43,8 +43,8 @@
 //   芯そのものが無い置き場（入れた plugin で、ほかの repo を触っている）では、門の file 4 本と台帳と置き場への Write・Edit だけを止め、
 //   ほかは**通して**台帳に `core: missing` と書く。
 //
-//   Moved from analogy-guard.py to TS on 2026-10-26 (the second gate of the move, the owner's choice). The judging did not change.
-//   2026-10-26 に analogy-guard.py から TS に移した（門の移し替えの 2 本目、オーナーの決め）。判定は変えていない。
+//   Moved from analogy-guard.py to TS on 2026-10-26 (the second gate of the move, owner's choice). The judging did not change.
+//   2026-10-26 に analogy-guard.py から TS に移した（門の移し替えの 2 本目、オーナーさんの決め）。判定は変えていない。
 //
 // 発見者: 利用者 —— 2026-10-09「人は判定カードだけ」、10-13「MAYNAE_CARDS・知らせるだけ」、10-14「A と B はおすすめで」「台帳は読むだけ」
 // 止めない JSON を出す道具: Write Edit
@@ -278,7 +278,7 @@ async function main(d: Payload): Promise<void> {
   }
   const rule = v.rule;
   //   **The record keeps ids, counts and versions only** (no analogy text: material before filing stays out of the record)
-  //   **記録には id と数と版だけ**（たとえの文は書かない。公開前の材料を記録に残さない）
+  //   **記録には id と数と版だけ**（たとえの文は書かない。出願前の材料を記録に残さない）
   const extra: Record<string, unknown> = { tool };
   if (viaBase) extra.core = "base";
   for (const k of ["file", "cards", "short", "unmatched", "faulty", "ledger", "nouse", "nouse_unused", "nouse_unreadable"]) {

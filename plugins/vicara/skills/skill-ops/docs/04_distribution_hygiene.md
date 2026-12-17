@@ -338,11 +338,11 @@ When documents that are meant to be loaded swell, the reader no longer reaches t
 
 ## ⑦ The mark for things not released as OSS (2026-10-19)
 
-Unpublished things (such as the templates of the migration tactics) are not copied to the public maynae, even when they sit in maynae-dev. Mark them, and the contract test watches for anything leaking across.
+Things before filing (such as the templates of the migration tactics) are not copied to the public maynae, even when they sit in maynae-dev. Mark them, and the contract test watches for anything leaking across.
 
 - Skills: add the 1 line `maynae-private: true` to the frontmatter of SKILL.md.
 - Files other than skills (the core .py and .ts of gates, .json in data, and so on): write `maynae-private: true` in a comment within the first 5 lines (`# maynae-private: true`, `// maynae-private: true`, and for JSON `"_note": "maynae-private: true"`). Mentions in the body or after line 6 are not read as the mark.
-- The contract test (「非公開の印」, "the private mark", in `plugins/vicara/tests/test_docs_and_points.ts`) checks that none of the marked file's name (for a skill, the dir name), the frontmatter name, the sha256, or the mark's text itself appears in the OSS-side tree (by default `~/projects/maynae-oss`, replaced with the environment variable `MAYNAE_OSS_DIR`). On a machine without that tree it prints "not looked at" and passes.
+- The contract test (「出願前の印」, "the pre-filing mark", in `plugins/vicara/tests/test_docs_and_points.ts`) checks that none of the marked file's name (for a skill, the dir name), the frontmatter name, the sha256, or the mark's text itself appears in the OSS-side tree (by default `~/projects/maynae-oss`, replaced with the environment variable `MAYNAE_OSS_DIR`). On a machine without that tree it prints "not looked at" and passes.
 
 ---
 
@@ -360,7 +360,7 @@ Unpublished things (such as the templates of the migration tactics) are not copi
 [ ] environment-dependent text states its scope (and also the environments where it does not apply)
 [ ] benchmarks are separated by environment
 [ ] project-specific measurements, withdrawal history and legal conditions were put in the project's own skill
-[ ] unpublished things carry the maynae-private mark (⑦)
+[ ] things before filing carry the maynae-private mark (⑦)
 ```
 
 The item before last is the key. **Put only the method in a general-purpose skill,

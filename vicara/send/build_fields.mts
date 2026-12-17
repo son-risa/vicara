@@ -54,9 +54,14 @@ const HAND: Record<string, string[]> = {
     "cost_kt", "material", "pending", "english", "chinese", "x_round", "kept", "count", "nth",
     "total", "stray", "seen", "capped", "seeded", "verdicts", "limit", "ts", "age_h", "配布_不明",
     "would_stop", "open", "bg_running", "crons", "work_lines", "bad_lines", "tail_cut", "stop_active",
-    "hard", "waited_ms", "moved"],  // moved: 2026-12-15 push-guard の rerun_stale が書く、main が進んだ commit の数  // 2026-12-15: dispatch の killed_stragglers が強く殺した数・ledger-watch の lock_busy が待った ms（どちらも数）
-  C: ["session", "agent_id", "key", "sha", "task_hash", "stamp_key", "version", "prev",
+    "hard", "waited_ms", "moved",
+    "word_asked", "p", "status",
+    "max"],  // 2026-12-17: vendor の maynae の peer-guard が規則 task_too_long で書く上限の数（4000 など）。秘密を含まない（team-lead の判じ）  // 2026-12-16: progress-guard（maynae 0.34.0）の語の印の答え・progress-judge の分類器の確率・Haiku の呼び出しの終了値（どれも数か真偽）  // moved: 2026-12-15 push-guard の rerun_stale が書く、main が進んだ commit の数  // 2026-12-15: dispatch の killed_stragglers が強く殺した数・ledger-watch の lock_busy が待った ms（どちらも数）
+  C: ["session", "agent_id", "key", "sha", "task_hash", "stamp_key",
     "maynae", "配布", "pid"],
+  //   2026-12-15: dispatch の gate_version の門の版。vicara を公開したので、版（commit の頭か "v" と plugin の版）は誰でも見られる。
+  //   仮名にせず、版の形のときだけ生のまま受け取る（オーナーの決め）/ the gate version is public since vicara went public, so it goes raw
+  ver: ["version", "prev"],
   D: ["cmd", "knob", "left", "target", "path", "word", "letter", "repo", "hit", "asked", "file", "why",
     "dir", "out", "x_dir", "x_repo", "x_advice", "x_findings", "x_repair_ids", "x_word", "x_word_line",
     "x_scope", "x_scope_line", "x_name", "x_by", "x_by_all", "hedge", "line", "branch",
@@ -69,7 +74,10 @@ const HAND: Record<string, string[]> = {
     "standing",  // 2026-11-22: 期限つきの許しの最後の日（allow PROMISE until）。until と同じく送らない
     "what", "free_gb", "min_gb", "unseen",  // 2026-11-25: heavy-guard の命令の文・空きの GB・閾値・見えなかったもの。判じていないので送らない
     "n", "first",  // 2026-12-09: hearsay-guard の web_lookups の回数と最初の検索の文（自由な文）。この日にはじめて台帳に出た。送らない
+    "failed",  // 2026-12-15: dispatch の killed_stragglers が ps の失敗の文を入れる欄。道が混ざりうるので送らない
+    "upstream",  // 2026-12-15: promise-guard の案 A の行（約束@commit:試験）。repo を指せる識別子なので送らない
     "run", "run_event",  // 2026-12-15: push-guard の rerun の枝が書く GitHub の走行の番号（repo を指せる識別子）と走行の種類。この日にはじめて台帳に出た。送らない
+    "advice",  // 2026-12-15: peer-guard の allow_round が査読の回の文を書く。この日にはじめて台帳に出た。自由な文なので送らない
     "follows",  // 2026-12-14: peer-guard の round_continue が続きの元の鍵（ハッシュ）を書いた。この日にはじめて台帳に出た。送らない
     "lost",  // 2026-12-14: promise-guard の ledger_shrink が消えた台帳の位置（$[50] など）を書いた。この日にはじめて台帳に出た。送らない
     "plans",  // 2026-12-11: progress-note が差し込んだ計画の数（maynae 0.31.0）。送ると決めていないので送らない（狭める向き）
@@ -163,6 +171,8 @@ export function main(argv: string[]): number {
     ["x_new4", ["truncated_claim", "scope_unstated"]],
     ["x_new34", ["truncated_claim", "scope_unstated"]],
     ["kind", ["recorder_unreachable"]],
+    //   progress-guard（maynae 0.34.0）がどちらで決めたか（2026-12-16）。語なので A。値は progress-judge の印の by と、待ちきれず fallback で決めた回
+    ["judge_by", ["word", "rule", "clf", "haiku", "haiku_cache", "haiku_timeout", "haiku_failed", "haiku_fallback"]],
     ...Object.entries(FIXED),
   ];
   for (const [n, values] of upd) fields.set(n, { kind: "A", values });

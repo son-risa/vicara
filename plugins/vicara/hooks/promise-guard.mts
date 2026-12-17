@@ -6,9 +6,9 @@
 //   promise-guard.py から移した（門の移し替えの 26 本目、2026-11-04）。判定の中身は今までどおり TS の芯で、node で起こす（錨の門と同じ）。
 //
 //   Why: the promise ledger (.ratchet-ledger/promises.json) is the original of what ratchet keeps. **Adding promises is free; weakening them
-//   needs a person's approval** (2026-10-08, the owner: kinds own・expert・dual and the word `allow PROMISE`). The rule on how the ledger may change
+//   needs a person's approval** (2026-10-08, owner: kinds own・expert・dual and the word `allow PROMISE`). The rule on how the ledger may change
 //   only looks at the retirement records afterwards; there was no gate that stopped a weakening edit.
-//   なぜ要るか: 約束の台帳は、ratchet が守ることの正本。**約束を足すのは自由、弱めるには人の承認が要る**（2026-10-08、オーナーの決め）。
+//   なぜ要るか: 約束の台帳は、ratchet が守ることの正本。**約束を足すのは自由、弱めるには人の承認が要る**（2026-10-08、オーナーさんの決め）。
 //   台帳の変わり方の決まりは、引退の記録の形を**後から**見るだけで、**弱める書き換えを止める門が無かった**。
 //
 //   Passes  a Write/Edit to the ledger that does not weaken a promise (adding, fixing a candidate's text, adding a field); the core compares before and after
@@ -71,7 +71,7 @@ const TIMEOUT_MS = 15_000;
 
 export const DECISIONS = ["crash", "deny", "idle", "note", "pass", "skip"] as const;
 export const RULES = ["allow_promise", "gate_edit", "not_promise", "promise_add", "promise_deferred", "promise_unknown", "promise_weaken",
-  "ledger_add", "ledger_shrink", "ledger_unknown", "undeclared", "decision_undeclared", "hook_crashed"] as const;
+  "ledger_add", "ledger_shrink", "ledger_unknown", "upstream_removed", "undeclared", "decision_undeclared", "hook_crashed"] as const;
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test (undeclared names) / 契約試験が宣言に無い名前を払い出すため
 
 /** The core's entry: the target repo's side (CLAUDE_PROJECT_DIR) first, then three folders up from here (run as a repo tree) /
@@ -123,7 +123,7 @@ export function watchedAfter(cmd: string, cwd: string): boolean {
   });
 }
 
-type Verdict = { decision?: unknown; rule?: unknown; file?: unknown; promises?: unknown; lost?: unknown; standing?: unknown };
+type Verdict = { decision?: unknown; rule?: unknown; file?: unknown; promises?: unknown; lost?: unknown; standing?: unknown; upstream?: unknown };
 
 async function main(d: Record<string, unknown>): Promise<void> {
   const tool = String(d.tool_name ?? "");
@@ -174,6 +174,15 @@ async function main(d: Record<string, unknown>): Promise<void> {
     return;
   }
   if (v.decision === "pass" && rule === "allow_promise") { record(d, "pass", "allow_promise", extra); return; }
+  //   Case A: narrowed because the upstream removed its tests, checked with git (2026-12-15). Recorded with the commit and the tests, and told /
+  //   案 A: 上流が試験を消したので狭めた（git で確かめた、2026-12-15）。commit と試験つきで記録し、知らせる
+  if (v.decision === "pass" && rule === "upstream_removed") {
+    const upstream = Array.isArray(v.upstream) ? v.upstream : [];
+    record(d, "pass", "upstream_removed", { ...extra, upstream });
+    process.stdout.write(JSON.stringify({ systemMessage: text("promise-guard.upstream_pass",
+      { file: v.file ?? null, rows: upstream.join("、") || "-" }) }) + "\n");
+    return;
+  }
   //   **A Bash call that names the ledger is not stopped before it runs** (Exit Zero 3, C / 1b, 2026-11-19): of 57 such stops in 30 days,
   //   about 29 of the 36 with a known command only read the ledger or wrote another file. ledger-watch keeps the ledger before the call,
   //   compares after it with the same core, and puts back a weakening. MAYNAE_PROMISE_BASH_STOP=1 restores the old stop before the call /

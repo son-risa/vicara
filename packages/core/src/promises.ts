@@ -1,4 +1,4 @@
-// The promise card: one shape for every promise (G1 of generalising ratchet beyond code, 2026-10-08)
+// The promise card: one shape for every promise (G1 of generalising ratchet to the patent outline, 2026-10-08)
 // 約束カード: どの約束も 1 つの形で持つ（骨子に合わせた汎化の G1、2026-10-08）
 //
 // The ledger's promises.json is the master. A card has its text, a state, a kind (which decides who approves weakening it), a source,
@@ -12,9 +12,9 @@
 // The rules apply to a ledger that declares `"_schema": 2`. Older ledgers (amate's, CardDemo's before moving) keep the id rule only.
 // 決まりは `"_schema": 2` を宣言した台帳に当てる。古い台帳（amate のもの、移す前の CardDemo）は id の決まりだけのまま。
 //
-// the owner's decisions (10-08): kinds `own` (the person in charge approves, in that turn, with `allow PROMISE`), `expert` (an expert approves
+// owner's decisions (10-08): kinds `own` (the person in charge approves, in that turn, with `allow PROMISE`), `expert` (an expert approves
 // with a reason), `dual` (the author and another person both approve). Adding a promise is free; weakening one needs approval.
-// オーナーの決め（10-08）: 種類は `own`（担当がそのターンの `allow PROMISE` で承認）・`expert`（専門家が理由とともに承認）・
+// オーナーさんの決め（10-08）: 種類は `own`（担当がそのターンの `allow PROMISE` で承認）・`expert`（専門家が理由とともに承認）・
 // `dual`（作った人と別の人の両方が承認）。足すのは自由、弱めるには承認が要る。
 
 import { msg } from "./messages.ts";
@@ -48,6 +48,12 @@ const SPEC = /^D-\d+$/;
 //   requirement details; 2026-12-07, the ledger is read from outside the system's repo) ／ 文の原本がシステムの repo に在る札の、原本の番号
 //   （rust-idp は要件詳細の `RD-146`。2026-12-07、台帳をシステムの repo の外から読むようにした）
 const DETAIL = /^[A-Z]+-\d+$/;
+/** The fields that hold a promise's text: the old name and the two languages. A copy of the gate's list (a test keeps the two equal; the owner's
+ *  choice of 12-16, so this file does not import the gate) ／ 約束の本文を持つ欄: 古い名と 2 つの言葉。門の一覧の写し（2 つが同じかは試験が見る。
+ *  この file が門を import しないのは 12-16 のオーナーの決め） */
+export const TEXT_KEYS = ["text", "ja", "en"] as const;
+/** The text a card had before ja: `text`, else `name` (AMATE's cards), else none ／ ja の前の本文: text、無ければ name（AMATE の札）、どちらも無ければ無し */
+const baseText = (c: Rec): string | undefined => (str(c.text) ? (c.text as string) : str(c.name) ? (c.name as string) : undefined);
 
 /** Problems in one ledger's cards, as sentences (empty when valid) ／ 1 つの台帳のカードの食い違いを文で返す（正しければ空） */
 export function cardProblems(promises: Rec): string[] {
@@ -58,7 +64,8 @@ export function cardProblems(promises: Rec): string[] {
     const c = promises[id];
     if (!ID.test(id)) out.push(msg("promise.id", { id }));
     if (!isRec(c)) { out.push(msg("promise.not_object", { id })); continue; }
-    if (!str(c.text) && !(typeof c.detail === "string" && DETAIL.test(c.detail))) out.push(msg("promise.field", { id, field: "text" }));
+    //   The text may sit in text, ja or en (the ledger standard of 2026-12-16) ／ 本文は text・ja・en のどれに在ってもよい（2026-12-16 の台帳の標準）
+    if (!TEXT_KEYS.some((k) => str(c[k])) && !(typeof c.detail === "string" && DETAIL.test(c.detail))) out.push(msg("promise.field", { id, field: "text" }));
     if (!STATES.includes(c.state as State)) out.push(msg("promise.enum", { id, field: "state", value: String(c.state), allowed: STATES.join("・") }));
     if (!KINDS.includes(c.kind as Kind)) out.push(msg("promise.enum", { id, field: "kind", value: String(c.kind), allowed: KINDS.join("・") }));
     if (!SOURCES.includes(c.source as (typeof SOURCES)[number])) out.push(msg("promise.enum", { id, field: "source", value: String(c.source), allowed: SOURCES.join("・") }));
@@ -135,7 +142,13 @@ export function changeProblems(before: Rec, after: Rec): string[] {
     //   id は消さず、使い回さない: 約束は引退か不採用で去り、記録を残す
     if (!isRec(a)) { out.push(msg("promise.dropped", { id })); continue; }
     if (!isRec(b)) continue;
-    if (str(b.text) && b.text !== a.text && b.state !== "candidate") out.push(msg("promise.text_changed", { id }));
+    //   Rewriting or removing any of text, ja and en that was there; adding one that was not there passes ／ 在った text・ja・en の書き換えと外し。無かった物を足すのは通す
+    if (b.state !== "candidate" && TEXT_KEYS.some((k) => str(b[k]) && a[k] !== b[k])) out.push(msg("promise.text_changed", { id }));
+    //   A ja added beside a text is the same promise only when it says the same; en is a translation, so its words are not compared
+    //   (review F2 of 12-16). The text it is compared with is `text`, or `name` on a card without one (AMATE's cards; F4); a null ja counts as
+    //   none (F5) ／ text の隣に足す ja は、text と同じ文のときだけ同じ約束。en は訳なので中身は比べない（12-16 の査読 F2）。比べる元の本文は
+    //   text、無ければ name（AMATE の札。F4）。null の ja は無いと同じ（F5）
+    else if (b.state !== "candidate" && baseText(b) !== undefined && !str(b.ja) && str(a.ja) && a.ja !== baseText(b)) out.push(msg("promise.text_changed", { id }));
     const bs = b.state as State, as = a.state as State;
     if (bs !== as && STATES.includes(bs) && !(MOVES[bs] ?? []).includes(as)) out.push(msg("promise.bad_move", { id, from: bs, to: String(as) }));
     if (KINDS.includes(b.kind as Kind) && KINDS.includes(a.kind as Kind) && KIND_WEIGHT[a.kind as Kind] < KIND_WEIGHT[b.kind as Kind]

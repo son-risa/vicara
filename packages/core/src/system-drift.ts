@@ -1,9 +1,9 @@
 // The drift check of another system's promise-test ledger (2026-12-05, agreed with rust-idp). vicara keeps each system's ledger under
 // systems/<name>/ (promises, tests, mutation targets, runners); the system's repository keeps the promise text and requirements. This
-// checks the ledger against a checkout of that repository. **Checks move in a few at a time** from the archived earlier requirements tool's check-drift.sh; the frame
+// checks the ledger against a checkout of that repository. **Checks move in a few at a time** from spec-qa's check-drift.sh; the frame
 // starts with none, and each check carries its own test that it gives the same answer as check-drift.sh.
 // 別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす（2026-12-05、rust-idp と合意）。台帳は vicara の
-// systems/<名前>/、約束の文と要件は各 repo。**照合の項目は 以前の要件の道具（アーカイブ）の check-drift.sh から 2〜3 項目ずつ移す。** 枠は 0 項目から始める
+// systems/<名前>/、約束の文と要件は各 repo。**照合の項目は spec-qa の check-drift.sh から 2〜3 項目ずつ移す。** 枠は 0 項目から始める
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -85,8 +85,8 @@ export const checkC: Check = {
   },
 };
 
-/** The checks, in check-drift.sh's lettering. (b)(1) need cargo and stay in that archived tool's weekly run (2026-12-05) / 照合の項目（check-drift.sh の記号）。
- *  (b)(1) は cargo が要るので アーカイブした道具の週 1 に残す（2026-12-05 の決め） */
+/** The checks, in check-drift.sh's lettering. (b)(1) need cargo and stay in spec-qa's weekly run (2026-12-05) / 照合の項目（check-drift.sh の記号）。
+ *  (b)(1) は cargo が要るので spec-qa の週 1 に残す（2026-12-05 の決め） */
 export const CHECKS: Check[] = [checkA, checkC];
 
 export interface Report { system: string; items: number; problems: Problem[]; pending: boolean }

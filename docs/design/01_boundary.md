@@ -2,6 +2,8 @@
 
 <!-- maynae-private: true -->
 
+> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
+
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter is written in stages S2 and S3 (as of 2026-10-08 it is a skeleton).
 
 ## Items
@@ -27,7 +29,7 @@ The promise of the port has 4 parts:
 
 ### 〔D-02〕Plugging into AMATE
 
-**State**: × postponed (the owner's decision of 2026-10-08: first finish improving maynae and syncing the design document).
+**State**: × postponed (owner-san's decision of 2026-10-08: first finish improving maynae and syncing the design document).
 
 **Groundwork** (`bindings.qm` in `hook_points.json`, a draft from reading qm's main line on 2026-09-28. The canonical source for the shapes is on the qm side):
 - Possible by adding a port: before an action (wrapping the tool), after an action for success / failure (recording the result), end of a turn (the same place as the mechanism that keeps going toward a goal, harness-router), the user's message (checking the message), before / after a summary

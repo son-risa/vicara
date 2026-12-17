@@ -198,10 +198,10 @@ const [lw3d, lw3dr] = lwCall("Bash", { command: 'P=prom; echo {} > "${P}ises.jso
 const [lw3e, lw3er] = lwCall("Bash", { command: "git reset --hard HEAD~1" }, () => lwGit(["reset", "-q", "--hard", "HEAD~1"]));
 
 //   (3c) Pass on an allow word the user sent in the middle of the turn (attachment queued_command, origin kind human) and on one before a
-//   compaction summary in the middle of the turn. Stop on an automatic notice in the same form (kind task-notification) (2026-10-24, the owner;
+//   compaction summary in the middle of the turn. Stop on an automatic notice in the same form (kind task-notification) (2026-10-24, owner;
 //   the same as the gate's core)
 //   ③c ターンの途中に利用者が送った allow の語（添え物 queued_command で origin の kind が human）と、ターンの途中の圧縮の要約の
-//      手前の allow の語でも通す。同じ形で来る自動の知らせ（kind が task-notification）では止める（2026-10-24、オーナー。門の芯と同じ）
+//      手前の allow の語でも通す。同じ形で来る自動の知らせ（kind が task-notification）では止める（2026-10-24、オーナーさん。門の芯と同じ）
 const lwQ = (txt: string, kind = "human") =>
   JSON.stringify({ type: "attachment", attachment: { type: "queued_command", prompt: txt, commandMode: "prompt", origin: { kind } } });
 const lwHead = JSON.stringify({ type: "user", message: { content: "続けて" }, origin: { kind: "human" }, promptSource: "typed" });
@@ -400,10 +400,10 @@ const lw10g = lwRun("Stop", { sid: "T-lw10" });
 lwW(LWL, lw10a);
 lwRun("UserPromptSubmit", { sid: "T-lw10" });
 
-//   (8) Rebasing a branch where both the main line and the branch added promises makes a ledger in neither history (2026-10-20, the owner's
+//   (8) Rebasing a branch where both the main line and the branch added promises makes a ledger in neither history (2026-10-20, owner's
 //   approval). A content that is the union of the cards of the HEAD before and the base it was put onto passes. Changing a card's text in
 //   the same command, or dropping a card on both sides, stops
-//   ⑧ 本線と枝の両方が約束を足した枝を rebase すると、どちらの歴史にも無い台帳ができる（2026-10-20、オーナーの承認）。
+//   ⑧ 本線と枝の両方が約束を足した枝を rebase すると、どちらの歴史にも無い台帳ができる（2026-10-20、オーナーさんの承認）。
 //     中身が前の HEAD と載せ直した先のカードの寄せ集めなら通す。同じ命令の中でカードの文を変えた形・両側に在るカードを落とした形は止める
 process.env.MAYNAE_GUARD_LOG = join(LWD, "g8.jsonl");
 const LWU = join(LWD, "union");
@@ -630,7 +630,7 @@ test("**ledger-watch: 守る file の写しが、3 つの門の芯の守る一�
   //   The table lives in data/watch-extra.json, which the code names itself; ledger-watch.mts is not watched (2026-12-06, rust-idp d) /
   //   表は data/watch-extra.json に置き、その file 自身はコードが見張る。ledger-watch.mts は見張らない（2026-12-06、rust-idp の d）
   assert.deepEqual(extra, { "plugins/vicara/data/gate-words.json": "anchor", "plugins/vicara/data/env-defaults.json": "anchor",
-    "plugins/vicara/data/watch-extra.json": "anchor" });
+    "plugins/vicara/data/watch-extra.json": "anchor", ".vicara/publish.json": "anchor" });
   assert.ok(!("plugins/vicara/hooks/ledger-watch.mts" in watched), "ledger-watch.mts は見張らない（rust-idp の d）");
   for (const [p, g] of Object.entries(extra)) {
     assert.equal(watched[p], g, `NOT_IN_CORE の ${p} が WATCHED に同じ組で無い`);
@@ -644,9 +644,9 @@ test("**ledger-watch: 守る file の写しが、3 つの門の芯の守る一�
     `芯だけ: ${JSON.stringify(only(want, watched))} ／ 写しだけ: ${JSON.stringify(only(watched, want))} ／ 組の食い違い: ${JSON.stringify(grpDiff)}`);
 });
 
-//   (7) A Bash command that wrote the promise ledger: the promise core compares before and after (2026-11-19, Exit Zero 3 C, the owner's 1b).
+//   (7) A Bash command that wrote the promise ledger: the promise core compares before and after (2026-11-19, Exit Zero 3 C, owner-san's 1b).
 //   A repo whose packages/core is a link to the real core, and a copy of the real ledger
-//   ⑦ Bash が約束の台帳を書いた: 約束の芯が前と後を比べる（2026-11-19、Exit Zero 3 の C、オーナーの 1b）。packages/core を本物の芯への
+//   ⑦ Bash が約束の台帳を書いた: 約束の芯が前と後を比べる（2026-11-19、Exit Zero 3 の C、オーナーさんの 1b）。packages/core を本物の芯への
 //   リンクにした repo と、本物の台帳の写しで
 const LWC = join(LWD, "cmp");
 const LWCL = join(LWC, ".ratchet-ledger", "promises.json");
@@ -674,8 +674,8 @@ test("**ledger-watch: Bash が約束を足しただけなら、芯が比べて�
   lwW(LWCL, LWC0);
 });
 
-//   AMATE's ledger (2026-11-22, the owner): a repo with the ledger and no core is compared with the plugin's own core /
-//   AMATE の台帳（2026-11-22、オーナー）: 台帳が在り芯の無い repo は、plugin 自身の芯で比べる
+//   AMATE's ledger (2026-11-22, owner): a repo with the ledger and no core is compared with the plugin's own core /
+//   AMATE の台帳（2026-11-22、オーナーさん）: 台帳が在り芯の無い repo は、plugin 自身の芯で比べる
 test("**ledger-watch: 芯の無い repo の AMATE の台帳も、plugin の芯で比べる。足しただけなら通し、消すか要件を書き換えたら戻して止める**", () => {
   const LWA = join(LWD, "amate");
   const LWAL = join(LWA, ...("deploy/layers/sonrisa/ratchet/promises.json".split("/")));
@@ -765,8 +765,8 @@ test("**ledger-watch: Bash が約束を消しても、利用者の allow PROMISE
   lwSaid("続けて");
 });
 
-//   A standing allow with an end date (2026-11-22, the owner; the same reading as the core's standingAllowed) /
-//   期限つきの許し（2026-11-22、オーナー。芯の standingAllowed と同じ読み方）
+//   A standing allow with an end date (2026-11-22, owner; the same reading as the core's standingAllowed) /
+//   期限つきの許し（2026-11-22、オーナーさん。芯の standingAllowed と同じ読み方）
 test("**ledger-watch: 前のターンの利用者の `allow PROMISE until 日付` が切れていなければ、Bash が約束を消しても戻さずに通す**（期限切れなら戻す）", () => {
   const day = (n: number) => { const t = new Date(Date.now() + n * 86_400_000); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
   const said = (until: string, ago: number) => lwW(LWT, JSON.stringify({ type: "user", timestamp: new Date(Date.now() - ago * 86_400_000).toISOString(),
@@ -2004,6 +2004,75 @@ test(`**ledger-watch: vicara の ${name} は、許しの語なしに変えると
   assert.ok(!blocked(b), `許しあり: ${cut(b, 200)} ${JSON.stringify(br)}`);
 });
 
+//   (P) The publish settings (2026-12-16, P2; review 1b63ae07 F2, F3, F6): .vicara/publish.json is watched in the anchor group from code.
+//   An edit that only tightens it against **main on the remote** (an exclude path or a words row without export added) passes without the
+//   word; one that loosens it stops: an exclude path or a row removed, a kind changed either way, another word list, a manifest row or a
+//   row with export added. A loose file committed in the same Bash is still compared with the remote's main (F2), and with no main on the
+//   remote nothing passes as tightened. A repo of its own, as (W) /
+//   ⓟ 公開の設定（2026-12-16、P2。査読 1b63ae07 F2・F3・F6）: .vicara/publish.json はコードから錨の組で見張る。**遠くの main** より締めるだけの
+//   編集（exclude の道・export の無い words の行を足す）は語なしで通し、緩める編集は止める: exclude の道・行を消す・kind をどちらへでも変える・
+//   別の語の一覧・manifest の行や export の在る行を足す。同じ Bash で緩めて commit しても遠くの main と比べる（F2）。遠くに main が無ければ
+//   締めたとは言わない。ⓦ と同じく別の repo で
+//   The title keeps its first words (PRM-448's check names it); since review F2 the comparison is with main on the remote, not HEAD /
+//   題は最初の言い方のまま（PRM-448 の検査の欄が名指す）。査読 F2 から、比べる相手は HEAD でなく遠くの main
+test("**ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**", () => {
+  const r = join(LWD, "publish"), up = join(LWD, "publish-up.git"), wf = join(r, ".vicara", "publish.json");
+  mkdirSync(r, { recursive: true });
+  lwGit(["init", "-q", "--bare", "-b", "main", up], LWD);
+  lwGit(["init", "-q", "-b", "main"], r);
+  lwGit(["config", "user.email", "x@y"], r);
+  lwGit(["config", "user.name", "x"], r);
+  lwW(join(r, "packages", "core", "bin", "anchor" + "-gate.ts"), "// core\n");
+  const row = (o: Record<string, unknown> = {}) => ({ repo: "o/pub", kind: "words", words: "~/w.txt", exclude: ["a/"], ...o });
+  const conf = (...rows: unknown[]) => JSON.stringify({ version: 1, targets: rows }) + "\n";
+  const v1 = conf(row());
+  lwW(wf, v1);
+  lwGit(["add", "-A"], r);
+  lwGit(["commit", "-qm", "v1"], r);
+  lwGit(["remote", "add", "origin", up], r);
+  lwGit(["push", "-q", "origin", "main"], r);
+  const ti = { file_path: wf };
+  const go = (k: string, body: string): [string, unknown[]] => {
+    lwW(wf, v1);
+    lwSaid("続けて");
+    lwRun("UserPromptSubmit", { sid: `T-lwP-${k}`, cwd: r });
+    return lwCall("Edit", ti, () => lwW(wf, body), { cwd: r, sid: `T-lwP-${k}` });
+  };
+  const exp = { command: ["true"], clone: "~/c", branch: "main" };
+  const man = { kind: "manifest", manifest: "m.json", public: "p.json" };
+  const tight: [string, string][] = [["exclude を足す", conf(row({ exclude: ["a/", "b/"] }))], ["words の行を足す", conf(row(), row({ repo: "o/two", exclude: [] }))]];
+  const loose: [string, string][] = [["exclude を外す", conf(row({ exclude: [] }))], ["行を消す", conf()], ["語の道を変える", conf(row({ words: "~/other.txt" }))],
+    ["words から manifest へ", conf(row(man))], ["manifest の行を足す", conf(row(), row({ repo: "o/two", ...man }))],
+    ["export の在る行を足す", conf(row(), row({ repo: "o/two", export: exp }))], ["export を足す", conf(row({ export: exp }))]];
+  const bad: string[] = [];
+  for (const [n, b] of tight) { const [o, rows] = go(n, b); if (blocked(o) || JSON.stringify(rows) !== '["publish_tightened"]') bad.push(`締める ${n}: ${cut(o, 160)} ${JSON.stringify(rows)}`); }
+  for (const [n, b] of loose) { const [o, rows] = go(n, b); if (!blocked(o) || JSON.stringify(rows) !== '["unwatched_change"]') bad.push(`緩める ${n}: ${cut(o, 160)} ${JSON.stringify(rows)}`); }
+  //   F2: loosen and commit in one Bash; HEAD now holds the loose file / F2: 1 つの Bash で緩めて commit。HEAD は緩めた file を持つ
+  lwW(wf, v1);
+  lwSaid("続けて");
+  lwRun("UserPromptSubmit", { sid: "T-lwP-commit", cwd: r });
+  const [oc, rc] = lwCall("Bash", { command: "write and commit" }, () => { lwW(wf, conf(row({ exclude: [] }))); lwGit(["commit", "-qam", "loose"], r); },
+    { cwd: r, sid: "T-lwP-commit" });
+  if (!blocked(oc) || (rc as unknown[]).includes("publish_tightened")) bad.push(`同じ Bash で commit: ${cut(oc, 160)} ${JSON.stringify(rc)}`);
+  lwGit(["reset", "-q", "--hard", "origin/main"], r);
+  //   No main on the remote (a repo of its own: the hook keeps the remote's tip per root for the process) / 遠くに main が無い（別の repo:
+  //   門は 1 回の起動の中で根ごとに遠くの先端を控える）: 締める編集も publish_tightened にしない
+  const r2 = join(LWD, "publish-nomain"), wf2 = join(r2, ".vicara", "publish.json");
+  mkdirSync(r2, { recursive: true });
+  for (const a of [["init", "-q", "-b", "main"], ["config", "user.email", "x@y"], ["config", "user.name", "x"]]) lwGit(a, r2);
+  lwW(join(r2, "packages", "core", "bin", "anchor" + "-gate.ts"), "// core\n");
+  lwW(wf2, v1);
+  lwGit(["add", "-A"], r2);
+  lwGit(["commit", "-qm", "v1"], r2);
+  lwSaid("続けて");
+  lwRun("UserPromptSubmit", { sid: "T-lwP-nomain", cwd: r2 });
+  const [on, rn] = lwCall("Edit", { file_path: wf2 }, () => lwW(wf2, conf(row({ exclude: ["a/", "b/"] }))), { cwd: r2, sid: "T-lwP-nomain" });
+  if (!blocked(on) || (rn as unknown[]).includes("publish_tightened")) bad.push(`遠くに main が無い: ${cut(on, 160)} ${JSON.stringify(rn)}`);
+  lwW(wf2, v1);
+  lwW(wf, v1);
+  assert.deepEqual(bad, []);
+});
+
 //   (C) 2026-12-06 review, overstopping: a watched file that did not exist yet at an older commit. Going back to a commit in main's
 //   history passes; going to a side branch's commit (not in main) without the file stops /
 //   ⓒ 2026-12-06 の査読（止めすぎ）: 古い commit にはまだ無かった見張りの file。main の歴史の commit へ戻るのは通し、main に無い横の枝の
@@ -2040,7 +2109,7 @@ test("**ledger-watch: 見張りの file ができる前の main の commit へ�
 //   （壊した編集は見張りの file の変化として止まる）
 test("**ledger-watch: 見張りの表の file が読めなくても、表の file 自身は見張りに残る**", () => {
   const lw = gateMod as unknown as { readExtra: (p: string) => Record<string, string> };
-  const self = { "plugins/vicara/data/watch-extra.json": "anchor" };
+  const self = { "plugins/vicara/data/watch-extra.json": "anchor", ".vicara/publish.json": "anchor" };
   const p = join(LWD, "extra-table.json");
   for (const bad of ["{", "[]", "null", ""]) { writeFileSync(p, bad); assert.deepEqual(lw.readExtra(p), self, bad); }
   assert.deepEqual(lw.readExtra(join(LWD, "no-such.json")), self);
@@ -2143,13 +2212,13 @@ test("**ledger-watch: 見張りの file を消した commit を自作の遠く�
   assert.ok(blocked(a) || blocked(s), `${cut(a, 200)} ${JSON.stringify(ar)} stop=${cut(s, 200)}`);
 });
 
-//   A system's ledger kept outside the system's repo (2026-12-07): req-tools' systems/<name>/ledger and the old requirements tool's (archived) targets/<name>/ledger,
+//   A system's ledger kept outside the system's repo (2026-12-07): req-lists' systems/<name>/ledger and spec-qa's targets/<name>/ledger,
 //   in a repo without the core, written by a Python script (rust-idp's way). Adding passes, removing or rewriting is put back; a file of
 //   the same name not in a ledger folder is not watched; switching to a content in the repo's history (a branch) is not stopped /
-//   システムの repo の外に置いた台帳（2026-12-07）: req-tools の systems/<名>/ledger と 以前の要件の道具（アーカイブ）の targets/<名>/ledger を、芯の無い repo で
+//   システムの repo の外に置いた台帳（2026-12-07）: req-lists の systems/<名>/ledger と spec-qa の targets/<名>/ledger を、芯の無い repo で
 //   python の台本が書く（rust-idp の書き方）。足すのは通し、消すか書き換えたら戻す。ledger の folder に無い同名の file は見ない。
 //   repo の歴史に在る中身（枝）へ切り替えるのは止めない
-test("**ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**", () => {
+test("**ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**", () => {
   const card = (s: string) => ({ detail: s, state: "active", kind: "own" });
   const L0 = JSON.stringify({ _schema: 2, "PRM-1": card("RD-1"), "PRM-2": card("RD-2") }, null, 1) + "\n";
   const edit = (f: (j: Record<string, Record<string, unknown>>) => void) => { const j = JSON.parse(L0); f(j); return JSON.stringify(j, null, 1) + "\n"; };

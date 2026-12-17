@@ -1,7 +1,7 @@
 {
   "_": [
-    "The kind of each gate, for the per-model review (scripts/gate_rate.mts). 2026-11-24, the owner's request: re-measure gates when the model changes and list retirement candidates.",
-    "門ごとの種類。モデルごとの測り直し（scripts/gate_rate.mts）が読む。2026-11-24、オーナーの依頼: モデルが替わったら門を測り直し、退役の候補を挙げる。",
+    "The kind of each gate, for the per-model review (scripts/gate_rate.mts). 2026-11-24, owner's request: re-measure gates when the model changes and list retirement candidates.",
+    "門ごとの種類。モデルごとの測り直し（scripts/gate_rate.mts）が読む。2026-11-24、オーナーさんの依頼: モデルが替わったら門を測り直し、退役の候補を挙げる。",
     "A: a line needed however capable the model is (permission, a step that cannot be undone, a premise of the mechanism). Never a retirement candidate; only its false stops are shown.",
     "A: モデルがどれだけ賢くても要る線（権限・戻せない一手・仕組みの前提）。退役の候補にしない。空振りの率だけ出す。",
     "B: a gate or nudge that corrects a habit of the AI. May become a retirement candidate when the model changes.",
@@ -33,13 +33,13 @@
     "pr-guard": {"kind": "A", "why": "読み終わる前に着地させない（工程の保証） / no landing before review"},
     "progress-guard": {"kind": "B", "why": "報告の作法の形で返さない癖 / progress replies out of form"},
     "progress-note": {"kind": "B", "nudge": true, "why": "報告の作法を促す / nudges report manners"},
+    "progress-judge": {"kind": "C", "why": "進み具合の問いかを 3 段で見分けて progress-guard の印に書く（止めない） / tells progress questions in three stages and writes progress-guard's mark (stops nothing)"},
     "promise-guard": {"kind": "A", "why": "約束を利用者の一言なしに弱めない / promises need the user's word"},
     "push-guard": {"kind": "A", "why": "手元 CI の前・合流済みの枝への push / pushing before local CI or onto a merged branch"},
     "defer-guard": {"kind": "A", "why": "変異試験の持ち越しが古いままの push / pushing while deferred mutation tests are old"},
-    "publish-guard": {"kind": "A", "why": "公開の maynae へ秘匿を出さない（出ていく瞬間の点検） / keep secrets out of what goes to the public maynae"},
+    "publish-guard": {"kind": "A", "why": "公開の maynae・vicara へ秘匿を出さない（出ていく瞬間の点検） / keep secrets out of what goes to the public maynae and vicara"},
     "promo-guard": {"kind": "A", "why": "判定者が読む前に候補を昇格させない（工程の保証） / no promotion before a judge reads it"},
     "rc-guard": {"kind": "B", "why": "パイプの後ろの $? を読む癖 / reading $? after a pipe"},
-    "recall-guard": {"kind": "B", "why": "記録を引かずに過去の合意を肯定する癖 / affirming past agreement without the record"},
     "review-recorder": {"kind": "C", "why": "審査の起動を数える / counts review launches"},
     "run-guard": {"kind": "A", "why": "測定中に計器を動かすと測りが壊れる / touching instruments during a measurement"},
     "secret-guard": {"kind": "A", "why": "秘密を読ませない・書かせない / secrets"},
@@ -49,7 +49,6 @@
     "stall-watch": {"kind": "C", "why": "残った仕事を動かす物が無い返事の終わりを数える（段 0 は止めない） / counts reply ends with work left and nothing to move it (stage 0 stops nothing)"},
     "policy-guard": {"kind": "C", "why": "方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える（段 0 は止めない） / counts reply ends that hand the owner a choice, work or a wait the policies say the AI should carry (stage 0 stops nothing)"},
     "heavy-guard": {"kind": "A", "why": "空きの少ないときの重い build と cargo の 2 本目 / heavy builds on a nearly full disk, a second cargo at once"},
-    "verify-guard": {"kind": "B", "why": "走らせずに「効く」と書く癖 / saying it works without running it"},
     "dispatch": {"kind": "C", "why": "門を並べて走らせる入口 / the entry that runs the gates"}
   }
 }

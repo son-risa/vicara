@@ -89,7 +89,7 @@ test("門の答え（G8-4）: 台帳の設定が無ければ寝たと残し、�
   assert.deepEqual(judgeWrite("Write", { content: LONG }, null, "[1]"), { decision: "notify", rule: "analogy_ledger_unreadable" });
   const deny = judgeWrite("Edit", { old_string: "前", new_string: LONG }, "前", led);
   assert.deepEqual(deny, { decision: "deny", rule: "analogy_held", cards: ["C1"], short: 0, unmatched: 0, faulty: 0 });
-  assert.ok(!JSON.stringify(deny).includes(LONG), "答えにたとえの文を書かない（公開前の材料を記録に残さない）");
+  assert.ok(!JSON.stringify(deny).includes(LONG), "答えにたとえの文を書かない（出願前の材料を記録に残さない）");
   assert.deepEqual(judgeWrite("Edit", { old_string: "無い", new_string: LONG }, "前", led), { decision: "allow", rule: "analogy_not_applied" });
   assert.deepEqual(judgeWrite("Write", { content: "ほかの文" }, null, led), { decision: "allow", rule: "analogy_clear", short: 0, unmatched: 0, faulty: 0 });
 });

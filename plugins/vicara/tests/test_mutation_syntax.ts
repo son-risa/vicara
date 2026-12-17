@@ -105,8 +105,8 @@ test("this repo: no mutation target breaks the syntax of its file / この repo:
   //   2026-11-04: py 332, mts 383 (run-guard moved to TS: 55 targets from py to mts) / run-guard の 55 本が py から mts へ
   //   2026-11-05: py 295, mts 420 (pr-guard moved to TS: 37 targets from py to mts) / pr-guard の 37 本が py から mts へ
   //   2026-11-07: py 235, mts 503 (the entry moved to TS: 19 targets from dispatch.py to dispatch.mts) / 受け口の 19 本が py から mts へ
-  //   2026-11-10: py 186 (the evals tools moved to a private evals repo, and the targets on evals/*.py with them), so py's floor goes to 180 /
-  //   evals の器を 非公開の評価の repo へ移した（evals/*.py を狙う的も一緒に）。py の下限を 180 に下げた
+  //   2026-11-10: py 186 (the evals tools moved to son-risa/maynae-evals, and the targets on evals/*.py with them), so py's floor goes to 180 /
+  //   evals の器を maynae-evals へ移した（evals/*.py を狙う的も一緒に）。py の下限を 180 に下げた
   //   2026-11-11: py 169 (P4 moved contract checks to TS, and the targets that rewrote test_contract.py with them), so py's floor goes to 160 /
   //   P4 で契約試験の検査を TS へ移し、test_contract.py を書き換える的も TS の file へ移った（py 169）。py の下限を 160 に下げた
   //   2026-11-11: py 153 (bundles D1 and D2 moved to TS, and 16 targets that rewrote test_contract.py moved to their TS files), so py's floor goes to 150 /

@@ -11,13 +11,17 @@
 //
 //   UserPromptSubmit
 //       When the text the user typed (prompt) has a word asking how things are going, or the same request as the work in progress (WORDS),
-//       put in how to answer as additionalContext (for the model). **Only the text the user typed is read**: pasted text (<pasted_content>),
+//       put in how to answer as additionalContext (for the model): the first line is one of three states (2026-12-16, the owner's choice),
+//       "In progress. Now waiting for …" (waiting included), "It had stopped. The reason was …", or "No work is in progress" (all done
+//       included); one stopped job makes it "had stopped", else one running job makes it "in progress". **Only the text the user typed is read**: pasted text (<pasted_content>),
 //       system-reminder and task-notification blocks are taken out first. For a slash command (`/loop 合流まで進めてください` and so on),
 //       only the arguments after the command name are read. **It never stops** (no decision block). When the inside fails, it prints nothing.
 //       Every turn it writes whether a word was there to `<state>/progress-note/<session and transcript>.json`. The Stop gate
 //       progress-guard.mts reads it and stops once when the reply is not in that shape (the stopping is that gate's).
 //       利用者が打った文（prompt）に、進み具合を聞く語か、進めている作業と同じ頼みの語（WORDS）が在れば、
-//       返し方を additionalContext（モデル向け）で差し込む。**利用者が打った文だけを見る**:
+//       返し方を additionalContext（モデル向け）で差し込む。1 行目は 3 つの状態のどれか（2026-12-16、オーナーの決め）:
+//       「進めています。いまは…」（待ちも含む）・「止まっていました。理由は…」・「いま実施している作業はありません」（全部終わった場合も含む）。
+//       1 つでも止まっていれば止まっていた、そうでなく 1 つでも進行中なら進行中。**利用者が打った文だけを見る**:
 //       貼り付けた文（<pasted_content>）・system-reminder・task-notification の塊は外してから探す。
 //       slash command（`/loop 合流まで進めてください` など）は、命令の名前を外した引数だけを見る。
 //       **決して止めない**（decision block を出さない）。中の処理が落ちても何も出さない。
@@ -31,7 +35,7 @@
 //
 // 発見者: オーナー —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { planDecisions } from "./lib/plans.mts";
-import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, PY_WS, promptKey, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "progress-note";
 
@@ -119,8 +123,10 @@ function main(d: Payload): void {
     const m = WORDS.exec(said);
     //   The turn mark. The Stop gate progress-guard reads "did the user ask how things are going this turn" (rewritten every turn)
     //   ターンの印。Stop の門 progress-guard が「このターンに利用者が進み具合を聞いたか」を読む（毎ターン書き直す）
+    //   `prompt` is the prompt's fingerprint: progress-guard uses a judge mark only when it carries the same one /
+    //   `prompt` は発言の指紋。progress-guard は同じ指紋を持つ判定の印だけを使う
     try {
-      state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "" }));
+      state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "", prompt: promptKey(d.prompt) }));
     } catch { /* no mark is not a reason to stop / 印が書けなくても止めない */ }
     const pw = PLAN_WORDS.exec(said);
     const [pnote, nplans] = pw ? plansNote(typeof d.cwd === "string" ? d.cwd : "") : ["", 0];

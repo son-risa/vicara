@@ -1,0 +1,68 @@
+# 公開の写しを自動で新しくする（書き出しと見張り）
+
+2026-12-16 に作った。公開の写し（今は son-risa/vicara）を、元の main が進むたびに作り直し、門と同じ点検を当ててから push する仕組みの入れ方を書く。
+
+## 部品
+
+| file | 役目 |
+|---|---|
+| `.vicara/publish.json` | 元の repo の設定。公開先ごとに 1 行。`export` 欄が在る行だけを見張りが扱う |
+| `vicara/oss/export.mts` | 書き出しの台本。写しを clone に作り、点検し、commit する。push はしない |
+| `vicara/oss/publish-watch.mts` | 見張り。main が進んでいれば台本を走らせ、もう一度点検し、push する |
+| `vicara/oss/blob-check.mts` | 点検の読み方。commit（または index）の中身を blob から読み、一時 folder に書いて `checkTarget` に渡す。作業木の file は読まない。`.gitattributes` が変換を求める木・symlink・submodule・大文字小文字や正規化で重なる道は止める。一時 folder には file も folder も排他で作り（file system が 2 つの名を重ねれば止める）、書いた後に blob と 1 対 1 で読み比べる |
+| `vicara/oss/public-snapshot.mts` | 写しの印と、写しでは飛ばす試験の表 |
+| `vicara/oss/public-overlay/` | 写しで置き換える file（公開版の README・LICENSE・TODO.md）。写しには入らない |
+| `vicara/launchd/com.vicara.publish.plist` | 見張りを 10 分ごとに起こす launchd の雛形 |
+
+点検は門（publish-guard）と同じ `checkTarget`（`vicara/oss/publish-config.mts`）を使う。台本は commit の前と後に、見張りは push の前に、それぞれ当てる。見張りは、設定・台本・中身を、同じ先端の commit から取る（設定は `git show <先端>:.vicara/publish.json`、台本は先端の一時の作業木で走らせる）。push の前には、公開先の枝から出ていく commit を全部、1 つずつ木ごと点検する。出ていく範囲が分からなければ止める。見張りは Claude の外で走るので、フックの門は効かない。そのため点検を自分で呼ぶ。
+
+## 書き出しで写しに起きること
+
+1. 元の `origin/main`（見張りからは、見張りが読んだ先端）を `git archive` で撮る。追跡下の file だけが入る。
+2. 行の `exclude` の道と、overlay の置き場を外す。overlay の file を写しの上に重ねる。
+3. 行の `export.replace`（repo の外の表。1 行に「元の語、タブ、置き換える語」）を、文字の file に当てる。**表は必須**: 欄が無い・道の file が無い・空なら、語の一覧が無いときと同じく止める。道は語の一覧と同じく `~/…` か `$NAME`。symlink が在れば写さずに止める。
+4. 写しで赤にならない変異の的を外す。外すのは、file が無い・`find` の文が無い・写しで飛ぶ試験を狙う的。そのあと写しの `ratchet-target.ts` で的の台帳を作り直す。
+5. 印 `.vicara/public-snapshot` と、この行だけの `.vicara/publish.json` を書く。
+6. clone の追跡下の file を写しに置き換え、写しの file だけを add する。
+7. 点検に 1 件でも当たれば、commit せずに止める。add した写しは、人が見られるように clone に残る。
+
+## 入れ方
+
+`~/projects/vicara-publish` を、見張り専用の clone の例として書く。作業用の clone は枝が替わるので使わない（朝の収集と同じ考え方）。
+
+1. 元の clone を置く。
+   ```
+   git clone <非公開の元の URL> ~/projects/vicara-publish
+   ```
+2. 写しの clone を、設定の `export.clone` の道に置く（例: `~/projects/vicara-public`）。origin は公開の repo、枝は `export.branch`。
+3. 写しの clone の `user.email` を GitHub の noreply のアドレスにする。noreply でなければ台本は止まる。
+4. 語の一覧を、行の `words` の道（repo の外）に置く。無い・空なら台本も見張りも止まる。置き換えの表も、行の `export.replace` の道に必ず置く（無ければ台本も見張りも止まる）。
+5. 1 回だけ手で走らせ、push しない形で確かめる。
+   ```
+   node ~/projects/vicara-publish/vicara/oss/publish-watch.mts --repo ~/projects/vicara-publish --dry
+   ```
+   `checked` の行が出れば、点検まで通っている。`stopped` なら、`~/vicara-data/publish.log` に理由がある。
+6. 雛形の `@REPO@` と `@HOME@` を置き換えて置き、launchd に読ませる。
+   ```
+   sed -e "s|@REPO@|$HOME/projects/vicara-publish|g" -e "s|@HOME@|$HOME|g" \
+     ~/projects/vicara-publish/vicara/launchd/com.vicara.publish.plist > ~/Library/LaunchAgents/com.vicara.publish.plist
+   launchctl load ~/Library/LaunchAgents/com.vicara.publish.plist
+   ```
+
+## 動いているかを見る
+
+- `~/vicara-data/publish.log`: 行ごとの結果（`pushed`・`checked`・`stopped`）。
+- 止めたときは、門の判定の記録にも 1 行入る（`hook` は publish-guard、`x_gate` は watch）。オーナーへの朝の 1 通に載る。
+- 覚えた先端: `~/.local/state/vicara/publish/<owner>_<name>.sha`。止めた先端も覚えるので、同じ先端を 10 分ごとにやり直さない。次の合流でやり直す。手でやり直すときは、この file を消す。
+
+## 止める・外す
+
+```
+launchctl unload ~/Library/LaunchAgents/com.vicara.publish.plist
+```
+
+見張りを止めても、公開の写しが古いまま残るだけで、何も漏れない。
+
+## ほかの repo（amate など）で使う
+
+見張りは汎用で、repo ごとの違いは設定の `export.command` だけ。amate は、自分の repo に `.vicara/publish.json` を置き、雛形の `@REPO@` を amate の clone に置き換えて、amate の PC に置く。台本が amate の物でも、push の前の点検は vicara の `checkTarget` が当たる。

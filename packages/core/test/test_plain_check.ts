@@ -40,9 +40,9 @@ test("長い 1 文の数え方: 英語の地の文は「. 」でも区切り、�
   const en = Array.from({ length: 4 }, () => "This sentence is short enough to read at once").join(". ") + ".";
   assert.deepEqual(ids(checkText(en, "chat", "chat", t)), [], "英語の文 4 つを 1 文と読まない");
   assert.deepEqual(ids(checkText("a".repeat(121), "chat", "chat", t)), ["long_sentence"], "区切りの無い長い英語は当てる");
-  assert.equal(proseLen("道は ~/projects/maynae-wt/plain-check/packages/core/src/plain-check.ts です"), [..."道は  です"].length);
+  assert.equal(proseLen("道は /Users/owner/projects/maynae-wt/plain-check/packages/core/src/plain-check.ts です"), [..."道は  です"].length);
   assert.equal(proseLen("https://github.com/son-risa/maynae-dev/pull/180 と 7bce878 と cddbd37ab"), [..."と  と"].length);
-  const withPath = "書く先は " + "~/projects/maynae-wt/plain-check/packages/core/data/plain-rules.json ".repeat(3) + "の 3 つです";
+  const withPath = "書く先は " + "/Users/owner/projects/maynae-wt/plain-check/packages/core/data/plain-rules.json ".repeat(3) + "の 3 つです";
   assert.deepEqual(ids(checkText(withPath, "chat", "chat", t)), [], "道だけで長い文は当てない");
 });
 

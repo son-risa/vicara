@@ -120,7 +120,7 @@ test("門そのものの file も守る／名前と書く形が別の区切り�
   assert.equal(judge("Write", w, [head(`錨を足します ${ALLOW_WORD}`), ...mid,
     row({ type: "user", isCompactSummary: true, turnOrigin: "human", origin: { kind: "task_notification" }, message: { role: "user", content: "要約の文" } })]).decision, "deny",
     "turnOrigin が human でも、origin を持つ要約からは遡らない");
-  //   ターンの途中に利用者が送った発言（2026-10-24、オーナー）: 添え物 queued_command の origin の kind が human なら、そのターンの利用者の言葉
+  //   ターンの途中に利用者が送った発言（2026-10-24、オーナーさん）: 添え物 queued_command の origin の kind が human なら、そのターンの利用者の言葉
   const queued = (prompt: string, kind = "human") => row({ type: "attachment", attachment: { type: "queued_command", prompt, commandMode: "prompt", origin: { kind } } });
   assert.equal(judge("Write", w, [head("進めてください"), ...mid, queued(ALLOW_WORD)]).decision, "pass",
     "ターンの途中に利用者が送った許しは効く");

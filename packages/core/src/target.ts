@@ -1,14 +1,14 @@
 // Declarations a target repo gives to the generic runner (the mutation testing harness), and how runner output is read (stage 1, 2026-10-02).
 // 汎用の走らせ役（変異試験の器）の、対象の宣言の形と、走らせ役の出力の読み方（段1、2026-10-02）。
 //
-// The owner's decision (10-02): for the CardDemo PoC, build the generic runner during stage 4 / in TypeScript / first with ratchet itself as the target.
-// オーナーの決め（10-02）: CardDemo の PoC のために、汎用の走らせ役を段4 の間に作る ／ TypeScript で ／ まず ratchet 自身を対象に。
+// owner-san's decision (10-02): for the CardDemo PoC, build the generic runner during stage 4 / in TypeScript / first with ratchet itself as the target.
+// オーナーさんの決め（10-02）: CardDemo の PoC のために、汎用の走らせ役を段4 の間に作る ／ TypeScript で ／ まず ratchet 自身を対象に。
 // The harness (here) holds only kinds and rules; the concrete requirements, promises, checks and mutations live in the target repo's ledger (default `.ratchet/`).
 // 器（ここ）は種類と規則だけを持ち、具体の要件・約束・検査・変異は対象の repo の台帳（既定は `.ratchet/`）に置く。
-// The ledger's location can be replaced by a declaration (AMATE puts it under the layer, `deploy/layers/<layer>/ratchet/`; the owner's decision (a) of 10-02).
-// 台帳の置き場は宣言で差し替えられる（AMATE は層の下 `deploy/layers/<layer>/ratchet/`、10-02 のオーナーの決め (a)）。
+// The ledger's location can be replaced by a declaration (AMATE puts it under the layer, `deploy/layers/sonrisa/ratchet/`; owner-san's decision (a) of 10-02).
+// 台帳の置き場は宣言で差し替えられる（AMATE は層の下 `deploy/layers/sonrisa/ratchet/`、10-02 のオーナーさんの決め (a)）。
 // Design draft: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md` (before filing, so do not put it in public places).
-// 設計の下書き: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md`。
+// 設計の下書き: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md`（出願の前なので、公開の場に出さない）。
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PROBES } from "./requires.ts";
@@ -18,10 +18,10 @@ import { isEquivalent, mutKey } from "./ledger.ts";
 
 /** The ledger's default location. The trademark of the name is undecided, so inside the harness it is written only here, in one place / The one place the folder name lives.
  *  **Not `.ratchet/`**: `.ratchet/` is where track-guard's personal declaration (`track.md`) lives, and it is excluded by .gitignore (by design, only the person who put it there is bound).
- *  With the same name, the repo's ledger would not get into commits (2026-10-02, found by ratchetreview with a fresh clone in stage 2). The name from the owner's decision A2 was changed to this
+ *  With the same name, the repo's ledger would not get into commits (2026-10-02, found by ratchetreview with a fresh clone in stage 2). The name from owner-san's decision A2 was changed to this
  *  台帳の既定の置き場。名前の商標が未決なので、器の中ではここ 1 か所だけに書く
  *  **`.ratchet/` ではない**: `.ratchet/` は track-guard の個人の宣言（`track.md`）の置き場で、.gitignore で除かれている（置いた人だけが縛られる設計）。
- *  同じ名前にすると repo の台帳が commit に入らない（2026-10-02、段2 で ratchetreview が新しい clone で見つけた）。オーナーの決め A2 の名前をこう変えた */
+ *  同じ名前にすると repo の台帳が commit に入らない（2026-10-02、段2 で ratchetreview が新しい clone で見つけた）。オーナーさんの決め A2 の名前をこう変えた */
 export const LEDGER_DIR_DEFAULT = ".ratchet-ledger";
 
 /** The ledger's new name. Read first; the old name is read only when the new one is absent. `.vicara/ledger` since 2026-12-10 (the 12-09

@@ -230,7 +230,7 @@ In the single day of 2026-08-31, with **0 new hooks and 0 new families**,
 
 ```
 peer-guard        does not close when it crashes at SubagentStop
-recall-guard      UserPromptSubmit
+recall-guard      UserPromptSubmit (deleted on 2026-12-16)
 review-recorder   same as above
    → all 3 are **the existing family I-11 "落ちても通る"** (passes even when it crashes)
    → the fix folded "the exit on a crash" into one table. **No new mechanism was needed**
@@ -278,9 +278,9 @@ The layer that binds launches (stops before a subagent moves)
 The layer that binds reports (sends back at the end of the turn. Fires at Stop)
 　track-guard: stops when something outside the declared work is touched
 　fixit-guard: stops when you admitted your own failure but touched not a single mechanism
-　verify-guard: stops when you fixed code and wrote "it works" but never once ran
+　verify-guard (deleted on 2026-12-16): stops when you fixed code and wrote "it works" but never once ran
 　　it
-　recall-guard: stops when you affirm a past agreement without pulling the record
+　recall-guard (deleted on 2026-12-16): stops when you affirm a past agreement without pulling the record
 　hearsay-guard: stops when you assert on an unconfirmed basis → 4.3
 　lang-guard: stops when the reply to the user is not in the decided language (`MAYNAE_REPLY_LANG`. 2026-09-30). If a tool's description or the text between tools is in English, it notifies without stopping (2026-11-03)
 

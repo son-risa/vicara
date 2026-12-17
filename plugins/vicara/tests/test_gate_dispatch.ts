@@ -396,7 +396,7 @@ test("dispatch: **観測の旗: 日付が無い・期限が切れたことを、
   assert.deepEqual(dispRows(rowsX).filter((r) => r.rule === "observe_expired").map((r) => r.knob), ["2020-01-01"]);
 });
 
-// ---- **The observe flag for named gates** (2026-11-19, the owner: find the gates the model no longer needs). Only the named gates stop
+// ---- **The observe flag for named gates** (2026-11-19, owner-san: find the gates the model no longer needs). Only the named gates stop
 //   nothing until the date; the others stop; their rows carry observe: true so the scorecard does not count them; past the date or without
 //   one, every gate stops / **名指しの門だけの観測の旗**。日付まで名指しの門だけ止めず、ほかの門は止める。名指しの門の行は observe: true（成績表が数えない）。
 //   日付を過ぎた・日付が無いときは、どの門も止める
@@ -485,8 +485,8 @@ test("dispatch: **壊れた判定器が、台帳に1行残る**（「働いて�
 });
 
 //   **The entry's two accident branches, on a copy too** (2026-11-10, evals-out): only the evals' positive controls (poscontrol_hooks.py)
-//   went through them; moved to a private evals repo, the reach test read them as "no longer reached". The real hooks/ is not touched
-//   **受け口の事故の枝 2 つも、写しで通す。**（2026-11-10、evals-out）この 2 つは evals の陽性対照（poscontrol_hooks.py）だけが通していた。非公開の評価の repo へ
+//   went through them; moved to maynae-evals, the reach test read them as "no longer reached". The real hooks/ is not touched
+//   **受け口の事故の枝 2 つも、写しで通す。**（2026-11-10、evals-out）この 2 つは evals の陽性対照（poscontrol_hooks.py）だけが通していた。maynae-evals へ
 //   移したので、到達の試験が「新しく通らなくなった」と読んだ。本物の hooks/ には触らない
 function dispCopy(edit: (h: string) => void, extra: Record<string, string>): [string, Row[]] {
   const p = pluginCopy(edit);
@@ -512,9 +512,9 @@ test("dispatch: **data/env-defaults.json が壊れていたら、門は走らせ
     `${out.slice(0, 120)} ／ ${JSON.stringify(rows.map((r) => [r.hook, r.decision, r.rule]))}`);
 });
 
-// ---- **The dispatcher writes the gate_version mark** (2026-09-30). The counter that splits before and after this mark moved to a private evals repo
+// ---- **The dispatcher writes the gate_version mark** (2026-09-30). The counter that splits before and after this mark moved to maynae-evals
 //   (2026-11-09); the side that writes it is the entry, so it stays here. A row only when the version differs from the one seen last
-// ---- **振り分け役が、門の版の印（gate_version）を台帳に書く**（2026-09-30）。この印を境に前後を数える器は 非公開の評価の repo に移した（2026-11-09）。印を書く側は
+// ---- **振り分け役が、門の版の印（gate_version）を台帳に書く**（2026-09-30）。この印を境に前後を数える器は maynae-evals に移した（2026-11-09）。印を書く側は
 //   受け口なので、ここに残す。いま読んでいる門の版が、前に見た版と違うときだけ、台帳に印を 1 行書く
 test("dispatch: **振り分け役: 門の版が前に見た版と違うときだけ、台帳に `gate_version` の印を 1 行書く**（同じ版で呼ばれ続けても増えない）", () => {
   const d = tmp("dp-gv-");

@@ -29,10 +29,10 @@ const LEDGER = join(PLUGIN, "data", "unreached.json");
 
 type Branch = [file: string, decision: string, rule: string];
 const key = (b: readonly string[]): string => b.slice(0, 3).join("\t");
-//   Only vicara's own gates (2026-12-13): the gates taken in from maynae (vendor/) are counted by maynae's own reachability test
-//   (maynae #58), so they are left out here / vicara 自身の門だけを数える（2026-12-13）。maynae から取り込んだ門（vendor/）の枝は、
-//   maynae 自身の到達の試験（maynae #58）が数えるので、ここでは数えない
-const gateFiles = (): string[] => { const v = GF.vendored(HOOKS); return GF.gateFiles(HOOKS).filter((f) => !(f in v)); };
+//   The gates taken in from maynae (vendor/, 2026-12-03) are read too; scripts/gate_files.mts knows where / 取り込んだ門も読む
+//   (2026-12-13 to 12-15 maynae counted them itself; back here since maynae does not judge its own gates, owner 2026-12-14) /
+//   （12-13〜12-15 は maynae が自分で数えた。maynae は自分の門を判じないので戻した。2026-12-14 オーナー）
+const gateFiles = (): string[] => GF.gateFiles(HOOKS);
 const read = (f: string): string => readFileSync(GF.gatePath(HOOKS, f), "utf-8");
 
 // ---- ① The branches: `record()` call sites ／ 枝を数える ----
@@ -191,10 +191,10 @@ test("門に .py は無い（枝は .mts を字面で読む。.py の門が在�
 });
 
 // **床。** 列挙が壊れて 0 件になると、下の検査は全部緑になる（族 I-13）
-const gates = new Set(gateFiles().filter((f) => f.endsWith("-guard.mts") || f === "dispatch.mts" || f === "review-recorder.mts"));
+const gates = new Set(GF.gateFiles(HOOKS).filter((f) => f.endsWith("-guard.mts") || f === "dispatch.mts" || f === "review-recorder.mts"));
 test("門はすべて、台帳に名乗る地点を持つ（リテラルでない呼び出しも「名乗っている」に数える）", () => {
   const speaks = new Set([...named.map(([f]) => f), ...opaque.map(([f]) => f)]);
-  assert.ok(gates.size >= 12, `門 ${gates.size} 本`);
+  assert.ok(gates.size >= 20, `門 ${gates.size} 本`);
   assert.deepEqual([...gates].filter((f) => !speaks.has(f)).sort(), [], "名乗らない門");
 });
 
@@ -293,15 +293,28 @@ test("書き手の選り分けが効いている（陰性対照: 絞ると数が
   assert.ok([...r.loose].some((k) => !r.got.has(k)), `絞ると ${r.loose.size} → ${r.got.size}`);
 });
 
+//   **The taken-in gates' branches that maynae's own tests reach** (2026-12-12): vicara took out its copies of the gate-only tests, and the
+//   pin records, per taken-in gate, the branches maynae's tests reach at the vendor commit (the local CI's clone check runs them again and
+//   is red when the list differs). They count as reached here /
+//   **取り込んだ門の枝のうち、maynae 自身の試験が通すもの**（2026-12-12）: vicara は門だけを試す写しの試験を外した。取り込みの記録が、
+//   取り込んだ版の maynae の試験が通す枝を門ごとに持つ（手元 CI の clone の段が走らせ直し、違えば赤）。ここでは通ったに数える
+const PIN = join(REPO, "vicara", "oss", "maynae-pin.json");
+const byMaynae = new Set(Object.entries((JSON.parse(readFileSync(PIN, "utf-8")) as { vendor?: { reached?: Record<string, string[]> } }).vendor?.reached ?? {})
+  .flatMap(([rel, ds]) => ds.map((x) => key([rel.split("/").pop() ?? rel, ...x.split("/")]))));
+test("取り込んだ門の枝のうち maynae の試験が通すものを、取り込みの記録から読めている（0 なら記録の形を疑う）", (t) => {
+  t.diagnostic(`maynae の試験が通す枝 ${byMaynae.size} 件（うち実装に在る ${[...byMaynae].filter((k) => branches.has(k)).length} 件）`);
+  assert.ok([...byMaynae].filter((k) => branches.has(k)).length >= 100, `${byMaynae.size} 件`);
+});
+
 //   **本体。** 両方向を別々に言う（「違う」だけでは直し方が逆を踏む）
 test("名簿に無い枝が、新しく通らなくなっていない（試験を足すか、名簿に足して理由を書く）", () => {
   const r = theRun();
-  const newly = [...branches.keys()].filter((k) => !r.got.has(k) && !listed.has(k) && !exempt.has(k)).sort();
+  const newly = [...branches.keys()].filter((k) => !r.got.has(k) && !byMaynae.has(k) && !listed.has(k) && !exempt.has(k)).sort();
   assert.deepEqual(newly.slice(0, 5).map((k) => k.split("\t")), [], `${newly.length} 件`);
 });
 
 test("名簿の枝が、通るようになっていたら外す（名簿は縮む一方）", () => {
   const r = theRun();
-  const gone = [...listed].filter((k) => r.got.has(k)).sort();
+  const gone = [...listed].filter((k) => r.got.has(k) || byMaynae.has(k)).sort();
   assert.deepEqual(gone.slice(0, 5).map((k) => k.split("\t")), [], `${gone.length} 件が通った。名簿から消すこと`);
 });

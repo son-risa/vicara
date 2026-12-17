@@ -12,8 +12,8 @@
 // この部品は、土台ごとの読み手を数えて地図にし、**一覧に入っている土台の根拠**を確かめる:
 //   whether the readers reach the threshold, or there is a declaration with a reason (`declared`). If neither, it is "weak".
 //   読み手が閾値以上か、理由を書いた宣言（`declared`）があるか。どちらも無ければ「弱い」。
-// **One direction only** (the owner's decision, 2026-09-30). The reverse direction (baselines with many readers that are not in the list) will be decided after looking at the numbers.
-// **片向きだけ**（オーナーの決め、2026-09-30）。逆向き（読み手が多いのに一覧に無い土台）は、数を見てから決める。
+// **One direction only** (owner-san's decision, 2026-09-30). The reverse direction (baselines with many readers that are not in the list) will be decided after looking at the numbers.
+// **片向きだけ**（オーナーさんの決め、2026-09-30）。逆向き（読み手が多いのに一覧に無い土台）は、数を見てから決める。
 //
 // Readers are counted the same way as the harness's `reads_base`: whether the spelling **is present as a substring** in the contents of
 // 読み手の数え方は器の `reads_base` と同じ: **的の file**（`tests/mutations.json` の各行の `file`）の中身に
@@ -78,8 +78,8 @@ export function resolveTarget(plugin: string, rel: string, outside: string[]): s
   return outside.includes(rel.split("/", 1)[0]) ? join(dirname(dirname(plugin)), rel) : join(plugin, rel);
 }
 
-/** Switches for the decisions (environment variables). **If not set, data's defaults apply** (the owner's decision: one direction, threshold 5).
- *  決めの切り替え（環境変数）。**立てなければ data の既定**（オーナーの決め: 片向き・閾値 5）。
+/** Switches for the decisions (environment variables). **If not set, data's defaults apply** (owner-san's decision: one direction, threshold 5).
+ *  決めの切り替え（環境変数）。**立てなければ data の既定**（オーナーさんの決め: 片向き・閾値 5）。
  *  Switching does not change the code, so there is no need to redo the mutation test. Which decisions a run used is kept in the map's `direction` and `threshold`
  *  切り替えてもコードは変わらないので、変異試験のやり直しは要らない。どの決めで走ったかは地図の `direction`・`threshold` に残る
  *    MAYNAE_FULL_WHEN_DIRECTION  one | both

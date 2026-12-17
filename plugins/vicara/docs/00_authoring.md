@@ -418,12 +418,12 @@ If that is **a working tree of the repository**, **`git checkout` rewrites the l
 **Exactly family I-23, "0 can be read two ways".**
 
 → **Point `installLocation` at a place that does not move.**
-  On 2026-09-03 it was moved to `~/.claude/plugins/local/<skills-repo>` (a detached worktree fixed at
+  On 2026-09-03 it was moved to `~/.claude/plugins/local/private-skills` (a detached worktree fixed at
   `origin/main`). **Make it follow on every merge**:
 
 ```
-git -C ~/.claude/plugins/local/<skills-repo> fetch origin
-git -C ~/.claude/plugins/local/<skills-repo> checkout --detach origin/main
+git -C ~/.claude/plugins/local/private-skills fetch origin
+git -C ~/.claude/plugins/local/private-skills checkout --detach origin/main
 ```
 
 **Settings are read at session start.** After changing them, **a restart is needed** (measured: after the change,
@@ -643,7 +643,7 @@ destination is not a literal       EGRESS_UNPROVABLE        WARN  coverage canno
 ```
 
 The last one is the point. When the destination is a variable, as in `page.goto(url)`, **whether the declaration
-covers it cannot be checked by machine**. The earlier collection skill had 5 such places.
+covers it cannot be checked by machine**. 地図の収集 has 5 such places.
 
 > A declaration alone protects nothing. **It works only when the harness denies by default.**
 
@@ -651,15 +651,15 @@ Until then this declaration is a list of requests to hand to the harness, not en
 
 ## Declare the purpose and the goals — `NO_PURPOSE` / `NO_TARGET` / `NO_CONSTRAINT` / `CONSTRAINT_INCOMPLETE` / `TARGET_UNMEASURED` / `TARGET_NO_DENOM` / `TARGET_NO_BASIS` / `TARGET_SILENT` / `TARGET_UNTRACED`
 
-**The purpose is there from the start.** "Find landmarks on a map site and collect their basic information"
-— without this one sentence, deviation cannot even be defined.
+**The purpose is there from the start.** "Find landmarks on Google Maps and collect their basic information
+and reviews" — without this one sentence, deviation cannot even be defined.
 
 What is empty at first is not the purpose but the **conditions for achieving it** (the `goals`), and they grow one by one with each accident.
 Working in a sandbox and making the purpose concrete is improving a skill, and
 **the work of finding the concrete detections is itself making the skill**.
 
 ```yaml
-purpose: 地図サイト上のランドマークを見つけ、その基本情報を収集する
+purpose: Google 地図上の場所を見つけ、その基本情報を集める
 goals:
   - clause: ランドマークを見つけ     # which phrase of purpose it guards
     detect: verifyIdentity          # which code catches it
@@ -678,7 +678,7 @@ The same as not reading what was not measured as 0.
 or is the detector not running? Without a denominator they cannot be told apart.
 
 `counted_by` is needed **because hand-written numbers actually were wrong**.
-The collection skill's ledger said "measured 3/21 browsers = 14%", but counting again by machine from the logs
+The 地図の収集 ledger said "measured 3/21 browsers = 14%", but counting again by machine from the logs
 gave **13/166 = 7.8%** (2026-08-15). It was a value from looking only at part of the time just after start,
 and the report that it matched `docs/13`'s "about 15%" was a coincidence too.
 
@@ -751,7 +751,7 @@ Because the location was decided only by an environment variable, **on cc nothin
 (2026-08-15). Showing `✓ PASS` when it was "not measured" is the hardest form
 to notice.
 
-The earlier collection skill had the right form. The collector contained no output destination at all;
+地図の収集 had the right form. The collector contained no output destination at all;
 **the caller decides it with arguments and redirection.** So it is kept the same way
 on cc and on qm.
 
@@ -770,7 +770,7 @@ if the wording changes, the numbers change
 a detector whose "pass" does not appear in the log cannot give a denominator
 ```
 
-The collection skill kept the detector's results structured in `meta.json`, and **passes were
+地図の収集 kept the detector's results structured in `meta.json`, and **passes were
 in it too** (`identity.status = "ok"`). For 2 days we kept saying "passes are not recorded", but
 **we were looking in the wrong place.**
 

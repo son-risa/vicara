@@ -82,7 +82,7 @@ on:
   #     「You can also choose to receive a notification only when a workflow run has failed」
   #   **前提**: 受け手の設定で GitHub Actions の通知が有効なこと（`/settings/notifications`）。
   #   **宛先は確かめていない。**文言は「最初に作った workflow の作成者」で、git 上は
-  #     作成 `36453e2`（08-13, 個人の名義）／cron の最終更新 `0b0f407`（RISA）と**別の名義**。
+  #     作成 `36453e2`（08-13, owner）／cron の最終更新 `0b0f407`（RISA）と**別の名義**。
   #     しかも**押した account** で決まるので git では決まらない（指摘は独立レビュー）。
   #   **既定が拾えないもの**: 「落ちた」は届くが「**走らなかった**」は届かない
   #     （09-09 13:08 の枠切れがそれ）。対は Actions の外。
@@ -119,11 +119,11 @@ jobs:
           #   変異試験は本線との差分で的を絞り、約束カードの origin.commit も履歴を引く。
           #   既定の浅いクローン（fetch-depth: 1）では比べる版が無い。
           #   （もとは評価集合〔直したコミットの親を材料にする〕のためだった。2026-08-18、PR #86 で実際に落ちた。
-          #    評価の道具は 2026-11-09 に非公開の評価の repo へ移した）
+          #    評価の道具は 2026-11-09 に maynae-evals へ移した）
           fetch-depth: 0
 
       # **本線への push で、同じ中身（木の hash）を PR の走行が緑で通していたら、重い段を飛ばす**（2026-09-29、B）。
-      #   9 月の Actions は 28,107 分で予算に届き、09-29 00:0x に組織の CI が起動しなくなった（amate の実測。ratchet は 1%）。
+      #   9 月の Actions は 28,107 分で予算に届き、09-29 00:0x に son-risa の CI が起動しなくなった（amate の実測。ratchet は 1%）。
       #   ratchet は本線への push でも PR と同じジョブが毎回走る（1 回 7〜10 分）。PR の走行が試したのはマージの見込みの中身
       #   （refs/pull/N/merge）なので、ベースが動いていなければ本線のマージのコミットと**木が同じ**。
       #   → PR の走行が全部の段を通った最後に、`tested-tree-<木>` の成果物を残す（下）。本線ではそれを**読むだけ**で探す。
@@ -140,11 +140,10 @@ jobs:
           #   **当てにする走行の出どころを確かめる**（macreview の査読）。成果物の欄だけでは、どの workflow が上げたか・
           #   緑で終わったか・PR の走行かが分からない。走行の記録を読み、3 つとも合うときだけ当てにする。
           #   **塞げない形**: PR の途中の版で workflow そのものを書き換え、試験なしで成果物を上げる形。
-          #   公開の repo では fork の PR も走るので、**この repo の中の枝からの PR の走行だけ**を当てにする（2026-12-15、公開に合わせて絞った）。
-          #   書ける人の枝の PR が workflow を書き換える形は残る（書ける人が限られるので受け入れる）
+          #   この repo は非公開で書ける人が限られるので、この形は受け入れる（公開するなら見直すこと）
           if [ -n "$run_id" ]; then
             ok=$(gh api "repos/${{ github.repository }}/actions/runs/$run_id" \
-              --jq '(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success") and (.head_repository.full_name == .repository.full_name)' 2>/dev/null || true)
+              --jq '(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success")' 2>/dev/null || true)
             [ "$ok" = "true" ] || run_id=""
           fi
           if [ -n "$run_id" ]; then
@@ -165,7 +164,7 @@ jobs:
         with:
           node-version: '24'
 
-      # **型の検査（packages/core）。**（2026-10-05、オーナーの決め: 型の検査器は開発のときだけ使う）
+      # **型の検査（packages/core）。**（2026-10-05、オーナーさんの決め: 型の検査器は開発のときだけ使う）
       #   走らせるのに依存は要らないが、型の検査には typescript と @types/node が要る（devDependencies、版は package-lock で固定）。
       #   手元 CI の段「型の検査（TypeScript）」と同じ器を呼ぶ（`ratchet.json`）
       - name: 型の検査（TypeScript）
@@ -241,7 +240,7 @@ jobs:
                 && format('origin/{0}', github.base_ref) || '' }}
           # **変異が当たるのは、週 1 の cron と `mutations: true` の手動だけ。**
           #   （2026-09-09。**PR・手動の既定・main への push で飛ばす**）
-          #   （2026-08-30）**Actions の枠は以前の非公開の repo と `qm` で共有**
+          #   （2026-08-30）**Actions の枠は `private-skills` と `qm` で共有**
           #   （同一アカウントの私設リポジトリ。3,000分/月が1つの財布）。
           #   実測: 直近40走行 400.2分のうち **377分（94%）が失敗した走行**で、
           #   16本の `push failure` は**全部おなじ1件の試験**で落ちていた。

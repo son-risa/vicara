@@ -4,6 +4,8 @@
 
 maynae（旧名 ratchet。package の名前は公開まで変えない）の TypeScript の芯です。**汎用の変異の走らせ役**と、それが使う部品（判定・台帳の鍵・走行の記録）を持ちます。対象の repo の台帳にある変異を、使い捨ての写しの中で 1 本ずつ当て、対象自身の試験を走らせて、狙った検査が赤くなったかを記録します。
 
+> 出願の前の材料です。台帳の形とこの文書を、非公開の repo の外に出さないでください（オーナーさんの決め A1、2026-10-02）。
+
 ## 要るもの
 
 - **走らせるとき**: Node.js **23.6 以上**。依存は要りません。`.ts` を直に走らせ、型は node が落とします。
@@ -48,7 +50,7 @@ npm --prefix packages/core test    # node --test test/test_*.ts
 
 ratchet 自身の `tests.json` と `mutations.json` は、`bin/ratchet-target.ts` が `plugins/vicara/tests/mutations.json` から作る生成物です。手で書かないでください。
 
-**amate の台帳**（`runners.json` が行の並びで `target.json` が無い置き場。例 `deploy/layers/<層>/ratchet`）は、入口で訳して読みます。変異は 1 本も落とさないので、番号は amate の表の並びのままです。
+**amate の台帳**（`runners.json` が行の並びで `target.json` が無い置き場。例 `deploy/layers/sonrisa/ratchet`）は、入口で訳して読みます。変異は 1 本も落とさないので、番号は amate の表の並びのままです。
 
 `requires` の名前と確かめ方: `python3-http-server`、`gnu-coreutils`（`src/requires.ts`）。足りなければ変異は走らせず、`unjudged` とし、理由を `unrunnable` に残します。
 

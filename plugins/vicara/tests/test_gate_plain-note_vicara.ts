@@ -10,10 +10,10 @@
 // 名前は契約試験の名前のまま（もとから「plain-note: 」を含む）。契約試験はこの file を走らせ、「TS の試験 test_gate_plain-note.ts: **plain-note: …」として数える。
 //   Why the gate exists: texts for people are mostly written in the chat and copied out (a handwritten letter, a phone message, Word).
 //   Starting only from writing a file misses the commonest way. The judging is one core, packages/core/src/plain-check.ts (the tactics table
-//   packages/core/data/plain-rules.json). **Record only, first; it never stops** (2026-10-20, the owner's decision. D-23)
+//   packages/core/data/plain-rules.json). **Record only, first; it never stops** (2026-10-20, owner's decision. D-23)
 //   門がある理由: 人に渡す文はたいてい会話の中で書かれて写される（手書きの手紙・スマホのメッセージ・Word）。file を書く所だけを起点にしない。
 //   判定は芯 packages/core/src/plain-check.ts の 1 つ（手筋の表 packages/core/data/plain-rules.json）。**まず記録だけで、決して止めない**
-//   （2026-10-20、オーナーの決め。D-23）
+//   （2026-10-20、オーナーさんの決め。D-23）
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

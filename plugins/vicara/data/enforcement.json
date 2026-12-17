@@ -87,7 +87,7 @@
  "E5": {
   "name": "終了点",
   "when": "ターンやセッションを終わらせてよいかを判断するとき",
-  "material": "そのターンの出力の文（transcript）—— hearsay-guard・verify-guard・fixit-guard が読む",
+  "material": "そのターンの出力の文（transcript）—— hearsay-guard・fixit-guard が読む（効果の主張を数える門は 2026-12-16 に削除）",
   "made_by": "体が終える直前に、自分の文として（材料は判定の瞬間に生まれる）",
   "seam": "`Stop`／`SubagentStop`（**直接対応**。`SessionEnd` は鍵は在るが器 0 本）",
   "seam_kind": "直接"
@@ -105,7 +105,7 @@
   "when": "問いや課題そのものを立てるとき（**走らせる前**）",
   "material": "課題文の全文**だけ**（道具なし。ファイルを開いた時点で検査は成立しない）—— agents/blind-reader.md",
   "made_by": "**出題者が走らせる前に**（走らせた後では、答えの推測可能性を測れない）",
-  "seam": "`UserPromptSubmit`（**行事は在り、器も 2 本在る**（`recall-guard` 溜める ／ `review-recorder` 数える）が、**`role: 判定` が 0 本**。**「行事に落ちない」のではなく「判定を置いていない」** —— `docs/41` §41.9 が改善の入口と名指しした形。主力の `blind-reader` は体だが、それは判定が無い理由ではない。2026-09-14、独立レビューが `registry.json` の `role` と `_base.CLOSE_ON` から引き直した）",
+  "seam": "`UserPromptSubmit`（**行事は在り、器も 1 本在る**（`review-recorder` 数える。溜める器は 2026-12-16 に削除）が、**`role: 判定` が 0 本**。**「行事に落ちない」のではなく「判定を置いていない」** —— `docs/41` §41.9 が改善の入口と名指しした形。主力の `blind-reader` は体だが、それは判定が無い理由ではない。2026-09-14、独立レビューが `registry.json` の `role` と `_base.CLOSE_ON` から引き直した）",
   "seam_kind": "判定なし"
  }
 }

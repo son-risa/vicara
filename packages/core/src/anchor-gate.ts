@@ -1,4 +1,4 @@
-// The anchor gate's judgement (step 2 of an earlier outline's plan, now dropped, 2026-10-07; P3's first TS gate, adapter A: a thin Python hook calls this core).
+// The anchor gate's judgement (step 2 of the patent-outline plan, 2026-10-07; P3's first TS gate, adapter A: a thin Python hook calls this core).
 // 錨の門の判定（骨子と実装の計画の 2 番、2026-10-07。P3 の最初の TS の門。案 A: Python の薄い口がこの芯を呼ぶ）。
 //
 // The anchors (known-answer targets) check the harness before every run; if the harness and the anchors break the same way at the same time, a wrong
@@ -118,10 +118,10 @@ const NOT_USER = [/^\s*<cross-session-message/, /^\s*<task-notification/, /^\s*<
  *  飛ばし、それ以外は古い形の記録の頭として NOT_USER の形で判じる。 */
 export function lastUserText(lines: string[]): string {
   //   A message the user sends while a turn is running is written as an attachment (queued_command), not as a user line. Count it as the user's
-  //   words of that turn only when its origin kind is "human"; a task notification comes in the same shape with another kind (2026-10-24, the owner:
+  //   words of that turn only when its origin kind is "human"; a task notification comes in the same shape with another kind (2026-10-24, owner:
   //   the allow sent in the middle of a turn was not read)
   //   ターンの途中に利用者が送った発言は、利用者の行でなく添え物（queued_command）として書かれる。origin の kind が "human" のときだけ、
-  //   そのターンの利用者の言葉として数える。自動の知らせも同じ形で来るが kind が違う（2026-10-24、オーナー: 途中に送った許しが読まれなかった）
+  //   そのターンの利用者の言葉として数える。自動の知らせも同じ形で来るが kind が違う（2026-10-24、オーナーさん: 途中に送った許しが読まれなかった）
   const queued: string[] = [];
   const withQueued = (head: string) => [head, ...queued].filter((t) => t).join("\n");
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -139,10 +139,10 @@ export function lastUserText(lines: string[]): string {
     //   圧縮の要約は前の許しを書き写しうる。origin が何であれ利用者の言葉と読まない（ratchetreview の査読、10-07）
     //   An automatic compaction in the middle of a turn writes the summary with that turn's turnOrigin. When it is "human", the turn was started
     //   by the user, so pass over the summary (unread) and go back to that turn's head; any other turnOrigin ends the search (2026-10-22, amate:
-    //   The owner's allow ROUND at the head of the turn was lost when a summary was written after it. The owner: go back to the user's words before it)
+    //   owner's allow ROUND at the head of the turn was lost when a summary was written after it. owner: go back to the user's words before it)
     //   ターンの途中の自動の圧縮は、要約をそのターンの turnOrigin で書く。"human" なら利用者が始めたターンなので、要約は読まずに飛ばし、
-    //   そのターンの頭まで遡る。ほかの turnOrigin なら探すのをやめる（2026-10-22、amate: ターンの頭のオーナーの allow ROUND が、
-    //   後ろに要約が書かれて消えた。オーナーの決め: 要約の手前の利用者の発言まで遡る）
+    //   そのターンの頭まで遡る。ほかの turnOrigin なら探すのをやめる（2026-10-22、amate: ターンの頭のオーナーさんの allow ROUND が、
+    //   後ろに要約が書かれて消えた。オーナーさんの決め: 要約の手前の利用者の発言まで遡る）
     if (d.isCompactSummary) {
       const userTurn = d.turnOrigin === "human" && !d.origin;
       if (userTurn) continue;

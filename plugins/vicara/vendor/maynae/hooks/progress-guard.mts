@@ -11,20 +11,32 @@
 //   Stop
 //       Reads the turn mark progress-note wrote at UserPromptSubmit (`<state>/progress-note/….json`). Only in a turn whose user's own
 //       words had a word asking how things are going does it look at the last reply (last_assistant_message):
-//         (a) the first non-empty line starts with "進めています。いまは" (in English, "In progress. Now waiting for")
-//         (b) the table (lines starting with `|`) has a row with the "残り" header and a row with "分" (in English, Remaining and min)
-//       When either is missing, it blocks with a one-line sample and the table header, and has the reply rewritten.
-//       A reply where all the work is over (the first sentence of the first line is a finished form such as 合流しました・終わりました・
-//       済みました, or every cell of the remaining column is 0 分 or 済み) is not stopped: nothing is left to wait for.
+//         (a) the first non-empty line says one of three states (2026-12-16, the owner's choice): "進めています。いまは" (in progress,
+//             waiting included; in English "In progress. Now waiting for"), "止まっていました。" (it had stopped; "It had stopped."), or
+//             "いま実施している作業はありません" (no work, all done included; "No work is in progress")
+//         (b) in progress or had stopped: the table (lines starting with `|`) has a row with the "残り" header and a row with "分"
+//             (in English, Remaining and min). No work needs no table
+//         (c) when a row's state column (State, Status, 状態) in a progress table (one with the remaining column) says a job had stopped (止ま, stopped, stalled; not a negative such as
+//             止まらずに or not stopped), the first line says it had stopped: one stopped job makes the whole reply "had stopped"
+//       The first line is read with its bold marks (**) and surrounding spaces taken off. No work counts only when the first sentence (up to
+//       。 or . or the line end) is that phrase alone ("No work is in progress, but CI is running" is not no work).
+//       When one is missing, it blocks with the three sample first lines and the table header, and has the reply rewritten.
+//       Until 2026-12-16 a finished reply (合流しました and so on, or every remaining cell 0 分) passed without a first line; the no-work
+//       first line replaces that, so the reader always reads the state from the same place.
 //       The mark is removed once read (so a later Stop with no new words is not stopped by an old mark).
 //       **The second Stop of the same turn (stop_hook_active) is not stopped, only recorded.** When the inside fails, it does not stop.
 //       progress-note が UserPromptSubmit で書いたターンの印（`<状態の置き場>/progress-note/…json`）を読む。
 //       利用者自身の発言に進み具合の語が在ったターンだけ、最後の返事（last_assistant_message）を見る:
-//         (a) 最初の空でない行が「進めています。いまは」で始まる（英語の文なら In progress. Now waiting for）
-//         (b) 表（`|` で始まる行）に「残り」の見出しの行と「分」を含む行が在る（英語なら Remaining と min）
-//       どちらかが欠けたら block で、書き直しの見本 1 行と表の見出しを添えて書き直させる。
-//       ただし仕事が全部終わった返事（1 行目の最初の文が「合流しました」「終わりました」「済みました」などの完了の形か、
-//       表の残りの欄がどれも 0 分か済み）は止めない。待つものが無いので、1 行目と表を求める理由が無い。
+//         (a) 最初の空でない行が 3 つの状態のどれかを言う（2026-12-16、オーナーの決め）:「進めています。いまは」（進行中。待ちも含む）・
+//             「止まっていました。」（止まっていた）・「いま実施している作業はありません」（作業なし。全部終わった場合も含む）
+//         (b) 進行中か止まっていたなら、表（`|` で始まる行）に「残り」の見出しの行と「分」を含む行が在る（英語なら Remaining と min）。作業なしは表が要らない
+//         (c) 進捗の表（残りの欄を持つ表）の状態の欄（状態・State・Status）に止まっていた仕事（止ま・stopped・stalled。止まらずに・not stopped などの否定形は除く）が在れば、
+//             1 行目が「止まっていました。」。1 つでも止まっていたら返事全体が止まっていた
+//       1 行目は、頭の太字（**）と前後の空白を外してから読む。作業なしは 1 行目の最初の一文（。か . か行末まで）がその語だけのとき
+//       （「いま実施している作業はありませんが、CI を待っています」は作業なしと読まない）
+//       どれかが欠けたら block で、3 つの 1 行目の見本と表の見出しを添えて書き直させる。
+//       2026-12-16 までは、終わった返事（合流しました など、または残りがどれも 0 分）を 1 行目なしで通していた。作業なしの 1 行目に置き換え、
+//       読み手がいつも同じ場所で状態を読めるようにした。
 //       印は読んだらすぐ消す（判定の後に、新しい発言の無い次の Stop を古い印で止めないため）。
 //       **同じターンの 2 回目（stop_hook_active）は止めず、記録だけ残す。** 中の処理が落ちても止めない。
 //
@@ -55,9 +67,9 @@ export const DECISIONS = [
   "skip",    // out of scope (not judged) / 管轄外（判定しなかった）
 ] as const;
 export const RULES = [
-  "off_form",         // asked how things are going, but the first line or the table of minutes left was missing, so it stopped / 進み具合を聞かれたのに、1 行目か残り分数の表が欠けていたので止めた
-  "form_ok",          // asked, and the first line and the table were there / 進み具合を聞かれ、1 行目と残り分数の表が在った
-  "done_reply",       // a reply where all the work is over (a finished first line, or every remaining cell 0 分 or 済み) / 仕事が全部終わった返事（完了の 1 行目か、残りがどれも 0 分・済み）
+  "off_form",         // asked how things are going, but the first line, the stopped first line or the table of minutes left was missing, so it stopped / 進み具合を聞かれたのに、1 行目・止まっていたと言う 1 行目・残り分数の表のどれかが欠けていたので止めた
+  "form_ok",          // asked, and the first line (in progress or had stopped) and the table were there / 進み具合を聞かれ、1 行目（進行中か止まっていた）と残り分数の表が在った
+  "no_work",          // the first line says no work is in progress (no table needed; replaced done_reply on 2026-12-16) / 1 行目が作業なしと言う（表は要らない。2026-12-16 に done_reply を置き換えた）
   "not_asked",        // the user did not ask this turn / このターンに利用者は進み具合を聞いていない
   "no_turn",          // no turn mark, or it cannot be read / ターンの印が無い・読めない
   "second_stop",      // the rewrite after a stop (not judged, only recorded) / 止めた後の書き直し（判定せず、記録だけ）
@@ -69,15 +81,23 @@ export const RULES = [
 ] as const;
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test (undeclared names) / 契約試験が宣言に無い名前を払い出すため
 
-export const HEAD = ["進めています。いまは", "In progress. Now waiting for"];   // the start of the first line (Japanese, English). **Here only** / 1 行目の頭（日本語・英語の文）。**ここ 1 か所**
+//   The first line says one of three states (2026-12-16, the owner's choice). **Here only** / 1 行目が言う 3 つの状態（2026-12-16、オーナーの決め）。**ここ 1 か所**
+//     going:   in progress, waiting included (your own run, CI, a person's answer) / 進行中（自分の走行・CI・人の返事を待つのも含む）
+//     stopped: something had stopped; the reason and where it restarted from follow / 止まっていた。理由と、何から再開したかが続く
+//     none:    no work in progress, all done included; no table is needed / 作業なし（全部終わった場合も含む）。表は要らない
+//   Mixed: one stopped job makes it "stopped"; otherwise one running job makes it "going" / 混ざったら、1 つでも止まっていれば止まっていた、そうでなく 1 つでも進行中なら進行中
+export const HEAD = ["進めています。いまは", "In progress. Now waiting for"];
+export const STOPPED = ["止まっていました。", "It had stopped."];
+export const NONE = ["いま実施している作業はありません", "No work is in progress"];
 const LEFT = ["残り", "remaining"];     // the header of the remaining column (English in any case) / 表の残りの見出し（英語は大小を問わない）
 const MINUTES = ["分", "min"];          // the unit of the remaining column / 残りの欄の単位
-//   iu: case-insensitive the way Python's re.I is on str (ſ is s, K is k). Python's re.I also takes İ and ı as i and JS's does not,
-//   so foldI turns them into i before the test / Python の re.I と同じ大小の畳み方（ſ は s、K は k）。Python は İ・ı も i と読み、
-//   JS は読まないので、foldI で i にしてから当てる
-const foldI = (s: string): string => s.replace(/[\u0130\u0131]/gu, "i");
-const DONE = /合流しました|終わりました|済みました|完了しました|merged|done|finished|completed/iu;   // the first sentence of a finished reply / 終わった返事の 1 文目
-const ZERO = new RegExp(`^(?:約[${PY_WS}]*)?0[${PY_WS}]*(?:分|min)|済|^done$|^-$|^—$`, "iu");   // a remaining cell that says it is over / 残りの欄が終わったことを言う形
+const STATE = ["状態", "state", "status"];   // the header of the state column / 表の状態の見出し
+const HALTED = /止ま|stopped|stalled/iu;   // a state cell that says the job had stopped / 状態の欄が、止まっていたと言う形
+//   ...unless it says the job did not stop (止まらずに, 止まっていない, not stopped, never stalled). A cell with both a negative and a stop
+//   reads as not stopped / ただし止まっていないと言う形は除く。1 つの欄に打ち消しと止まったの両方があれば、止まっていないと読む
+const NOT_HALTED = /止まら|止まって(?:い)?な|\b(?:not|never)[ \t]+(?:stopped|stalled)|n't[ \t]+(?:stop|stall)|unstopped/iu;
+//   The end of the first sentence / 最初の一文の終わり
+const SENTENCE_END = /[。.．!！?？]/u;
 //   Python's str.splitlines() boundaries / Python の str.splitlines() の区切り
 const LINES = /\r\n|[\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029]/u;
 const STRIP = new RegExp(`^[${PY_WS}]+|[${PY_WS}]+$`, "gu");
@@ -89,34 +109,74 @@ function lines(msg: string): string[] {
 
 const has = (s: string, words: string[]): boolean => words.some((w) => s.toLowerCase().includes(w));
 
-/** What is missing ("head", "table"). Empty means the reply is in shape / 欠けているもの（"head"・"table"）の並び。空なら形どおり */
-export function lacks(msg: string): string[] {
-  const ls = lines(msg);
-  const first = ls.find((l) => l) ?? "";
-  const rows = ls.filter((l) => l.startsWith("|"));
-  const out: string[] = [];
-  if (!HEAD.some((h) => first.startsWith(h)))
-    out.push("head");
-  if (!(rows.some((r) => has(r, LEFT)) && rows.some((r) => has(r, MINUTES))))
-    out.push("table");
+/** The state the first non-empty line says: "going", "stopped", "none", or "" when it starts with none of the three /
+ *  最初の空でない行が言う状態。"going"・"stopped"・"none"。3 つのどれでも始まらなければ "" */
+export function stateOf(msg: string): "going" | "stopped" | "none" | "" {
+  //   Bold marks and the spaces around them are taken off first (**進めています。…** reads as 進めています。…) /
+  //   太字の印と前後の空白を先に外す（**進めています。…** は 進めています。… と読む）
+  const first = (lines(msg).find((l) => l) ?? "").replace(/\*\*/gu, "").replace(STRIP, "");
+  if (STOPPED.some((h) => first.startsWith(h))) return "stopped";
+  if (HEAD.some((h) => first.startsWith(h))) return "going";
+  //   No work: the first sentence is the phrase alone. "…ありませんが、CI を待っています" goes on, so it is not no work /
+  //   作業なし: 最初の一文がその語だけ。「…ありませんが、CI を待っています」は続きがあるので作業なしと読まない
+  const sentence = first.split(SENTENCE_END)[0].replace(STRIP, "");
+  if (NONE.includes(sentence)) return "none";
+  return "";
+}
+
+/** The table's rows, split into cells / 表の行を欄に分けたもの */
+function cells(ls: string[]): string[][] {
+  return ls.filter((l) => l.startsWith("|")).map((l) => l.replace(/^\|+|\|+$/gu, "").split("|").map((c) => c.replace(STRIP, "")));
+}
+
+/** The tables of the reply: runs of lines starting with `|`, split by an empty line or any other line /
+ *  返事の表。`|` で始まる行の続きを 1 つの表とし、空行かほかの行で区切る */
+function tables(ls: string[]): string[][] {
+  const out: string[][] = [];
+  let cur: string[] = [];
+  for (const l of [...ls, ""]) {
+    if (l.startsWith("|")) { cur.push(l); continue; }
+    if (cur.length) out.push(cur);
+    cur = [];
+  }
   return out;
 }
 
-/** Whether all the work is over: the first sentence of the first line is a finished form, or every cell of the remaining column is
- *  0 分 or 済み. A finished reply has nothing to wait for, so it is not asked for the first line and the table (2026-10-20, review) /
- *  仕事が全部終わった返事か。1 行目の最初の文が完了の形か、表の残りの欄がどれも 0 分か済み。
- *  終わった返事には待つものが無いので、1 行目と表を求めない（2026-10-20、査読の指摘） */
-export function finished(msg: string): boolean {
+/** Whether a row of a progress table says, in that table's own state column, that a job had stopped. Each table finds its own header
+ *  (2026-12-16, review): a later table with other headers, such as past incidents, is not read with the first table's column.
+ *  Only a progress table counts: one whose header row also has the remaining column (残り, Remaining), so a past-incidents table
+ *  with a 状態 column is not read (2026-12-16, the lead's choice).
+ *  A cell that has both a negative and a stop (止まらずに, not stopped) reads as not stopped: the negative wins /
+ *  進捗の表の状態の欄に、止まっていた仕事があるか。見出しは表ごとに探し直す（2026-12-16、査読）: 過去の事件の表のように見出しの違う後ろの表を、
+ *  最初の表の列で読まない。読むのは進捗の表だけ: 見出しの行に残りの欄（残り・Remaining）もある表。「状態」の欄を持つ過去の事件の表は読まない
+ *  （2026-12-16、決め）。1 つの欄に打ち消しと止まったの両方があれば（止まらずに・not stopped）、止まっていないと読む: 打ち消しが勝つ */
+function haltedRow(ls: string[]): boolean {
+  return tables(ls).some((t) => {
+    const rows = cells(t);
+    const head = rows.findIndex((r) => r.some((c) => has(c, STATE)) && r.some((c) => has(c, LEFT)));
+    if (head < 0) return false;
+    const col = rows[head].findIndex((c) => has(c, STATE));
+    return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));
+  });
+}
+
+/** What is missing ("head", "stopped", "table"). Empty means the reply is in shape /
+ *  欠けているもの（"head"・"stopped"・"table"）の並び。空なら形どおり
+ *    head:    the first line starts with none of the three states / 1 行目が 3 つの状態のどれでも始まらない
+ *    stopped: the table has a stopped job, but the first line does not say it had stopped / 表に止まっていた仕事があるのに、1 行目が止まっていたと言わない
+ *    table:   going or stopped, but no table with the remaining column in minutes / 進行中か止まっていたのに、残り分数の欄の表が無い */
+export function lacks(msg: string): string[] {
   const ls = lines(msg);
-  const first = ls.find((l) => l) ?? "";
-  if (DONE.test(foldI(first.split(/[。.!！]/u)[0])))
-    return true;
-  const rows = ls.filter((l) => l.startsWith("|")).map((l) => l.replace(/^\|+|\|+$/gu, "").split("|").map((c) => c.replace(STRIP, "")));
-  const head = rows.findIndex((r) => r.some((c) => has(c, LEFT)));
-  if (head < 0) return false;
-  const col = rows[head].findIndex((c) => has(c, LEFT));
-  const body = rows.slice(head + 1).filter((r) => !r.filter((c) => c).every((c) => /^:?-+:?$/u.test(c)));
-  return body.length > 0 && body.every((r) => r.length > col && ZERO.test(foldI(r[col])));
+  const rows = ls.filter((l) => l.startsWith("|"));
+  const said = stateOf(msg);
+  const out: string[] = [];
+  if (!said)
+    out.push("head");
+  else if (said !== "stopped" && haltedRow(ls))
+    out.push("stopped");
+  if (said !== "none" && !(rows.some((r) => has(r, LEFT)) && rows.some((r) => has(r, MINUTES))))
+    out.push("table");
+  return out;
 }
 
 /** Remove the turn mark, so an old mark does not stop the next Stop (a Stop with no new words has no mark and passes) /
@@ -125,6 +185,55 @@ const FOLDER = "progress-note";   // the folder progress-note writes in / progre
 
 function forget(d: Payload): void {
   try { state().remove(FOLDER, turnKey(d)); } catch { /* no mark to remove / 消す印が無い */ }
+  try { state().remove(JUDGE_FOLDER, turnKey(d)); } catch { /* no mark to remove / 消す印が無い */ }
+}
+
+//   **The slot for a product's own judge** (2026-12-16). The word list of progress-note misses questions with no word in it ("今どうなって
+//   いますか") and catches words that are not a question ("進捗の門の仕組みを教えて"). A product that judges better (a classifier, a small
+//   model) writes its answer for the turn in `<state>/progress-judge/<the same key>.json`, and this gate uses it instead of the word mark:
+//     {"asked": true|false, "by": "<who decided>", "prompt": "<fingerprint>"}                                      decided
+//     {"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "...", "prompt": "<fingerprint>"}       still deciding
+//   `prompt` is promptKey() of the payload's prompt (lib/gate.mts). **A judge mark counts only with the word mark of the same prompt**:
+//   a late answer written after this gate decided and removed the marks is left for the next turn, and there it carries another
+//   prompt's fingerprint, so it is not used (2026-12-16, review). With no word mark the turn is idle, as before, whatever the judge says.
+//   A pending mark is read again every 100 ms until it is decided or until `until` (at most JUDGE_WAIT_MS from now: the entry stops a gate
+//   at 10 seconds), and then `fallback` decides. With no judge mark, or one that cannot be read, the word mark decides as before.
+//   maynae itself writes no judge mark; the field `judge_by` in the decision log says which one decided.
+//   **製品の判定を差し込む口**（2026-12-16）。progress-note の語の一覧は、語の無い問い（「今どうなっていますか」）を逃し、問いでない語
+//   （「進捗の門の仕組みを教えて」）に当たる。よく見分ける製品（分類器・小さいモデル）は、そのターンの答えを `<状態の置き場>/progress-judge/<同じ鍵>.json`
+//   に書く。この門は語の印の代わりにそれを使う（決まった形と、まだ決めている形は上のとおり）。まだ決めている印は、決まるか `until`
+//   （今から JUDGE_WAIT_MS まで。入口は門を 10 秒で止める）まで 100 ms ごとに読み直し、決まらなければ `fallback` で決める。
+//   判定の印が無い・読めないときは、これまでどおり語の印で決める。maynae 自身は判定の印を書かない。判定の記録の `judge_by` が、どちらで決めたかを言う。
+//   **判定の印は、同じ発言の語の印と組のときだけ使う**（`prompt` に lib/gate.mts の promptKey() の指紋）。門が決めて印を消した後に遅れて書かれた
+//   答えは次のターンに残るが、別の発言の指紋なので使わない（2026-12-16、査読）。語の印が無いターンは、判定が何を言っても、これまでどおり何もしない
+export const JUDGE_FOLDER = "progress-judge";
+export const JUDGE_WAIT_MS = 8_000;
+
+/** Sleep in this thread (Stop gates are not async) / この thread で眠る（Stop の門は async でない） */
+function sleep(ms: number): void { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
+
+/** The judge mark of the turn for the prompt with fingerprint `prompt`, waited for while pending: [asked, by], or null when there is none
+ *  (a mark for another prompt is none) / 指紋 `prompt` の発言の判定の印。まだなら待つ。無ければ null（別の発言の印も無いと読む） */
+export function judged(d: Payload, prompt: string, now: () => number = Date.now): [boolean, string] | null {
+  const read = (): Record<string, unknown> | null => {
+    try {
+      const v: unknown = JSON.parse(state().read(JUDGE_FOLDER, turnKey(d)) ?? "");
+      if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+      const j = v as Record<string, unknown>;
+      return prompt && j.prompt === prompt ? j : null;
+    } catch { return null; }
+  };
+  let j = read();
+  if (!j) return null;
+  const by = typeof j.by === "string" && j.by ? j.by : "judge";
+  if (j.pending === true) {
+    const until = Math.min(typeof j.until === "number" ? j.until : 0, now() + JUDGE_WAIT_MS);
+    while (j && j.pending === true && now() < until) { sleep(100); j = read(); }
+    if (!j) return null;
+    if (j.pending === true) return [j.fallback === true, `${by}_fallback`];
+  }
+  if (typeof j.asked !== "boolean") return null;
+  return [j.asked, typeof j.by === "string" && j.by ? j.by : by];
 }
 
 /** Python's len(): a string counts code points; a number or a boolean throws, as len(5) did / Python の len()。数・真偽は落ちる */
@@ -156,6 +265,7 @@ function main(d: Payload): void {
     return;
   }
   let word: unknown;
+  let by: Record<string, unknown> = {};
   let miss: string[];
   let reason: string;
   try {
@@ -163,36 +273,40 @@ function main(d: Payload): void {
     try {
       turn = JSON.parse(state().read(FOLDER, turnKey(d)) ?? "");
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
-    if (!turn || typeof turn !== "object" || Array.isArray(turn)) {
+    const mark = turn && typeof turn === "object" && !Array.isArray(turn) ? turn as Record<string, unknown> : null;
+    if (!mark) {
       record(d, "idle", "no_turn");
       return;
     }
+    const judge = judged(d, typeof mark.prompt === "string" ? mark.prompt : "");
     forget(d);
-    const t = turn as Record<string, unknown>;
+    const t = mark;
     word = t.word ?? null;
-    if (falsy(t.asked)) {
-      record(d, "skip", "not_asked");
+    //   Who decided, and what the word mark said, side by side in every row (to keep measuring the judge against the words). `judge_by`, not
+    //   `by`: `by` is another field in the send list (a gate's file name) / どちらで決めたかと、語の印の答えを毎回並べて残す（判定を語と比べ続けるため）。
+    //   欄の名は `by` でなく `judge_by`（送る名簿の `by` は門の file 名の別の欄）
+    const asked = judge ? judge[0] : !falsy(t.asked);
+    by = { judge_by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
+    if (!asked) {
+      record(d, "skip", "not_asked", by);
       return;
     }
-    if (finished(reply(d))) {
-      record(d, "pass", "done_reply", { word });
-      return;
-    }
-    miss = lacks(reply(d));
+    const msg = reply(d);
+    miss = lacks(msg);
     if (!miss.length) {
-      record(d, "pass", "form_ok", { word });
+      record(d, "pass", stateOf(msg) === "none" ? "no_work" : "form_ok", { word, ...by });
       return;
     }
     reason = text("progress-guard.rewrite", {
       word: falsy(word) ? "" : word,
-      missing: miss.map((m) => text(m === "head" ? "progress-guard.miss_head" : "progress-guard.miss_table")).join("・"),
+      missing: miss.map((m) => text(`progress-guard.miss_${m}`)).join("・"),
     });
   } catch (e) {
     const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
     record(d, "crash", "check_failed", { why: why.slice(0, 200) });
     return;
   }
-  record(d, "deny", "off_form", { word, missing: miss });
+  record(d, "deny", "off_form", { word, missing: miss, ...by });
   emit({ block: reason });
 }
 

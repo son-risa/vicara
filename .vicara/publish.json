@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "targets": [
+  {
+   "repo": "son-risa/vicara",
+   "kind": "words",
+   "words": "~/.config/vicara/deny-words.txt",
+   "exclude": [
+    "plugins/vicara/data/deny_words.txt",
+    "plugins/vicara/tests/fixture_notes/case_5d1a.md",
+    "plugins/vicara/tests/fixture_notes/case_5d1a_synth.mts",
+    "plugins/vicara/tests/fixtures/case_3b9f/",
+    "plugins/vicara/tests/fixtures/case_4c6e/",
+    "plugins/vicara/tests/fixtures/case_5d1a/",
+    "plugins/vicara/tests/fixtures/case_71c4/",
+    "plugins/vicara/tests/fixtures/case_e08b/",
+    "systems/README.md",
+    "vicara/launchd/",
+    "vicara/oss/public-overlay/"
+   ]
+  }
+ ]
+}

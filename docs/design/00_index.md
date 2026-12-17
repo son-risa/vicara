@@ -2,9 +2,11 @@
 
 <!-- maynae-private: true -->
 
-The name was changed from ratchet to maynae on 2026-10-11 (the owner's decision). Earlier decisions and records that say ratchet mean today's maynae. The names of the plugin and the marketplace, the environment variables, and file names are still ratchet (they will be changed before release).
+> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (owner-san's decision A1, 2026-10-02). The patent parts (the claims, the differences from prior art, the steps toward filing) are not written here. They stay in the outline (in the local folder, `取りやめた計画出願の骨子_たたき台_…_7案17` and later).
 
-This design document holds, in sync with the implementation, the part of an earlier outline (its plan has since been dropped) that is "what maynae implements" (2026-10-08, the owner's decision: the outline becomes ratchet's design document).
+The name was changed from ratchet to maynae on 2026-10-11 (owner-san's decision). Earlier decisions and records that say ratchet mean today's maynae. The names of the plugin and the marketplace, the environment variables, and file names are still ratchet (they will be changed before release).
+
+This design document holds, in sync with the implementation, the part of the patent outline that is "what maynae implements" (2026-10-08, owner-san's decision: the outline becomes ratchet's design document).
 It holds 3 designs separately:
 - **(a) The current implementation**
 - **(b) The design when the generalization stages G1 to G9 are done** (the generalization design of 2026-10-07)
@@ -54,7 +56,7 @@ Promise cards (`.ratchet-ledger/promises.json`) are linked to this document thro
 | D-20 | Cells (slice of the subject × way of checking) and computing the empty cells | 04 | (b) | △ Declaring cells (`plugins/vicara/data/grids.json`) and computing the empty cells (`packages/core/bin/ratchet-grid.ts`, G4-1). Only one field is declared: AI agents | G4 |
 | D-21 | Adopting or rejecting candidates, and pairing retirement with addition | 04 | (b) | △ The candidate ledger exists. The record of adopt or reject is checked (promotion has an existing destination, and when it goes to a promise card that card is active and has targets; a rejection has a reason) (`packages/core/src/candidates.ts`, G4-3). No re-application on retirement | G2・G4 |
 | D-22 | Gates for AI agents (gates at the checkpoints) | 05 | (a) | ○ The canonical source for gates is `plugins/vicara/hooks/registry.json`, and the clauses are promise cards (#102) | ― |
-| D-23 | The document port (from our own design document and an earlier outline) and promises about expression | 05 | (b)(c) | △ Promises about expression are the family candidates (N-111, N-114 to 122) and the skill plain-writing, plus plain-lint, a checker for the forms a machine can find (G8-1). There is no tool that measures whether promises about expression are kept, and no step where a person chooses | G8 |
+| D-23 | The document port (from our own design document and the patent outline) and promises about expression | 05 | (b)(c) | △ Promises about expression are the family candidates (N-111, N-114 to 122) and the skill plain-writing, plus plain-lint, a checker for the forms a machine can find (G8-1). There is no tool that measures whether promises about expression are kept, and no step where a person chooses | G8 |
 | D-24 | The migration port (CardDemo; the unit of a promise is output field × condition) | 05 | (b)(c) | △ 3 ported CardDemo programs run with the declarations of the general-purpose runner (29 promise cards, 27 checks, 34 targets) and produce the per-promise report (G3-1; the declarations are inside the local CardDemo copy). The port that reads an outside ledger with no key was fixed. The promise report and the cell tool also worked without changing maynae (G3-2; fixed the column widths of the cell table and a place that silently cut the report list). The switch to the side that fixes the original error #64 (retiring 2 promises and adding 1 successor) also went through the promise gate with allow PROMISE (G3-3; the fix found was a declared equivalent mutation, D-31). The 4th program, CBTRN03C (a report), ran without changing maynae (G3-4; 9 promises, 10 checks, 14 targets; fixes 2 of the original habits and keeps 1. A mutation found a missing case for the field length, and 1 is declared an equivalent mutation) | G3 |
 | D-25 | Mutations for a series of actions (6 kinds) | 05 | (b) | × | G6 |
 | D-26 | Properties of promises (priority, required, irreversible, time limit) | 02 | (b) | × | G9 |
@@ -64,7 +66,7 @@ Promise cards (`.ratchet-ledger/promises.json`) are linked to this document thro
 | D-30 | Running the measuring tool (copies, marks, narrowing, parallelism, keys, progress and records, CI stages) | 03 | (a) | ○ Entry point `packages/core/bin/run-mutation.ts`. Split from D-09 (S4 review) | ― |
 | D-31 | Declaring equivalent mutations (a reason, not counted as a failure, red means the declaration is wrong) | 03 | (a) | ○ The target's `equivalent` field (G3-3; found in CardDemo) | G3 |
 | D-32 | Records and advice for the review loop (counting rounds with follows, pointing at findings by their text, place by blame, the advice table) | 04 | (b) | ○ Record fields and the entry point `packages/core/bin/review-rounds.ts` (review loop A; from the 7 rounds of AMATE's PR #274). The gatekeeper and pr-guard do not read the advice yet | ― |
-| D-33 | The mark for things not released to OSS, and the check for leaks into the OSS tree | 06 | (a) | ○ How the mark `maynae-private` is read, and the contract check on the mark (in `plugins/vicara/tests/test_docs_and_points.ts`) (2026-10-19, PRM-167 to 169). A check for variations of the mark. The mark is on the 7 design documents | ― |
+| D-33 | The mark for things not released to OSS, and the check for leaks into the OSS tree | 06 | (a) | ○ How the mark `maynae-private` is read, and the contract check "出願前の印" (pre-filing mark) (2026-10-19, PRM-167 to 169). A check for variations of the mark. The mark is on the 7 design documents | ― |
 
 ## Items
 
@@ -74,7 +76,7 @@ Promise cards (`.ratchet-ledger/promises.json`) are linked to this document thro
 - Design document → cards: a ○ item is pointed to by one or more active cards. A △ or × item names the stage that implements it. If an active card points to a × item, the state column is stale.
 - Cards → design document: every active card has `spec`. The numbers it points to are in the table. Each item has a section (〔D-xx〕) in its chapter file.
 
-**Why**: If only one side moves, the design document keeps saying "implemented" and the implementation holds promises that are not in the design document. The outline becomes ratchet's design document and is kept in sync with the implementation (the owner's decision, 2026-10-08).
+**Why**: If only one side moves, the design document keeps saying "implemented" and the implementation holds promises that are not in the design document. The outline becomes ratchet's design document and is kept in sync with the implementation (owner-san's decision, 2026-10-08).
 
 **How it works**: The shape of `spec` (a list of D-<number> with no duplicates) is checked by `cardProblems` in `packages/core/src/promises.ts`. The matching is the contract test section "設計書と約束カードがつながっている" (the design document and the promise cards are linked). The map stays one-way (a card points to items; an item does not list cards).
 

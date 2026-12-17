@@ -29,9 +29,9 @@
   "  入れると **15 件すべて緑のまま `state` が 3/3 になる**。**今回の作り直しの動機が、あと 1 回できた。**",
   "  → **上限＝現数**にして初めて、検査の文面（**上限を上げるなら理由を `_why` に書くこと**）が仕事をする。",
   "  **上げるときは、この `_why` に 1 行足すこと。**",
-  "**★ maynae から取り込んだ門は数えない。**（2026-12-13）",
-  "  取り込んだ門の枝は maynae 自身の到達の試験（maynae の tests/test_reachability.ts、maynae #58）が数える。",
-  "  その門の 8 項（unreached 5・state 2・env 1）は maynae の tests/unreached.json へ移した。上限も現数の 0・0 に下げた。"
+  "**★ maynae から取り込んだ門の枝も数える。**（2026-12-13 に maynae へ渡し、2026-12-15 に戻した）",
+  "  maynae は自分の門を判じない（2026-12-14 オーナー）。取り込んだ門の枝は、手元 CI が取り込んだ版の maynae の試験を収集器つきで走らせ、",
+  "  取り込みの記録の `vendor.reached` に残したものを通ったに数える。その門の 8 項（unreached 5・state 2・env 1）を maynae の名簿から戻した。"
  ],
  "unreached": [
   {
@@ -41,10 +41,40 @@
    "why": "道具の入力に文字列が無い場面。試験は必ず文面を渡している"
   },
   {
+   "file": "discard-guard.mts",
+   "decision": "pass",
+   "rule": "unknown",
+   "why": "捨てる対象を判じきれない場面。試験は判じられる入力しか渡していない"
+  },
+  {
    "file": "dispatch.mts",
    "decision": "crash",
    "rule": "spawn_failed",
    "why": "子過程の起動そのものが失敗する場面。**落ちた子**は試験に在るが、**起動できない**は無い"
+  },
+  {
+   "file": "peer-guard.mts",
+   "decision": "skip",
+   "rule": "vm_undecidable",
+   "why": "仮想機の有無を判じられない場面。式② の引き 10 件にも入っている（`VBoxHeadless` `vfkit`）"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "fast_stamp",
+   "why": "手元 CI の印が fast 版だった場面"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "runs_unknown",
+   "why": "走行の一覧を引けない場面"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "skip",
+   "rule": "no_repo",
+   "why": "git の木でない場所で押そうとする場面"
   },
   {
    "file": "run-guard.mts",
@@ -59,8 +89,31 @@
    "why": "持ち越しの台帳を読む計算（TS の門は自分の中で持つ。もとの Python の部品は P4 束 9、2026-11-16 に消した）そのものが落ちる場面（配布物が壊れたとき）。**台帳の中身が壊れた行は、器が読むときに捨てる**ので、ここへは来ない（2026-09-30。もとは時刻の壊れた行で試験が作っていた。ratchetreview の査読）"
   }
  ],
- "state": [],
- "env": [],
- "state_max": 0,
- "env_max": 0
+ "state": [
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "nothing_held",
+   "why": "**本物の木では通り、`git archive` の複製では通らなかった**（2026-09-13、実測）。押す保留が 1 つも無い場面で、木の状態に依る。**ubuntu でも通った**（GitHub の CI で確認） **`state` は空にするのが仕事** —— この状態は試験で作れる（偽の木＋押していない commit＋`gh` の代役）。**まだ作っていない。**",
+   "kind": "作業の状態に依る"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "deny",
+   "rule": "held",
+   "why": "**手元 CI（2026-09-13 18:04）で通った。** 条件は `push-guard.mts:630` —— 枝の上で **押していない commit が在り**、かつ **その枝の PR が開いている**。**過去 3 回の測定は、どれも「PR がまだ無い」状態だった**ので通らなかっただけ。`nothing_held`（ahead 0）・`held_no_pr`（ahead>0・PR 無し）・`held`（ahead>0・PR 在り）は**同じ道の排他的な 3 枝**で、**どれが出るかは押し具合と PR の有無で決まる** **`state` は空にするのが仕事** —— この状態は試験で作れる（偽の木＋押していない commit＋`gh` の代役）。**まだ作っていない。**",
+   "kind": "作業の状態に依る"
+  }
+ ],
+ "env": [
+  {
+   "file": "rc-guard.mts",
+   "decision": "deny",
+   "rule": "missing_flag",
+   "why": "**実装が `rc-guard.mts` の `if (process.platform === \"darwin\") {` で囲っている**（2026-10-30 に TS に移した。もとは `rc-guard.py:236` の `if sys.platform == \"darwin\":`）。 `pgrep -c` は macOS に無く Linux に在るので、**ubuntu では原理的に到達しない**。macOS の 2 環境では通り、**ubuntu（GitHub の CI）でのみ通らなかった**（2026-09-13、実測）。**`hooks/` 全数を AST で走査して、platform で囲まれた `record()` の地点はこの 1 件だけ**",
+   "kind": "実装が platform で分岐している"
+  }
+ ],
+ "state_max": 2,
+ "env_max": 1
 }

@@ -3,10 +3,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { deflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ALLOW_WORD, bashWrites, guardedPath, judge, lost, standingUntil, weakening } from "../src/promise-gate.ts";
+import { ALLOW_WORD, bashWrites, guardedPath, judge, lost, standingUntil, TEXT_KEYS, weakening, type Git } from "../src/promise-gate.ts";
+import { TEXT_KEYS as CARD_TEXT_KEYS } from "../src/promises.ts";
 
 const user = (text: string) => JSON.stringify({ type: "user", message: { role: "user", content: text } });
 const asst = (text: string) => JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } });
@@ -25,6 +27,46 @@ test("どの呼び出しを見るか: 台帳と門の file の道、Bash の名�
     "rm plugins/vicara/hooks/promise-guard.mts"]) assert.ok(bashWrites(cmd), cmd);
   for (const cmd of ["cat .ratchet-ledger/promises.json", "python3 -c \"import json;json.load(open('.ratchet-ledger/promises.json'))\"",
     "git diff main -- .ratchet-ledger/promises.json", "echo hi > /tmp/x.txt"]) assert.equal(bashWrites(cmd), null, cmd);
+});
+
+test("本文の 3 欄（2026-12-16 の台帳の標準）: en を足すだけは弱めない。en・ja の書き換えと外し、text を ja へ移すのは弱める", () => {
+  const ja = "秘密の file を読む命令は止める", en = "Stop commands that read a secret file";
+  const one = { _schema: 2, "PRM-1": card({ text: undefined, ja }) };
+  const both = { _schema: 2, "PRM-1": card({ text: undefined, ja, en }) };
+  assert.deepEqual(weakening(one, both), [], "en を足すだけ");
+  assert.deepEqual(weakening(both, { ...both, "PRM-1": card({ text: undefined, ja, en: "Read them" }) }), ["PRM-1"], "en の書き換え");
+  assert.deepEqual(weakening(both, one), ["PRM-1"], "en を外す");
+  assert.deepEqual(weakening(both, { ...both, "PRM-1": card({ text: undefined, ja: "読む命令は見る", en }) }), ["PRM-1"], "ja の書き換え");
+  assert.deepEqual(weakening(both, { ...both, "PRM-1": card({ text: undefined, en }) }), ["PRM-1"], "ja を外す");
+  assert.deepEqual(weakening({ _schema: 2, "PRM-1": card() }, one), ["PRM-1"], "text を ja へ移す");
+});
+
+test("本文の 3 欄（12-16 の査読 F1・F2）: AMATE の札に en を足してから name を書き換える 2 手目は弱める。text だけの札に別の中身の ja を足すのは弱める", () => {
+  const amate = (extra: Record<string, unknown> = {}) => ({ name: "利用者は自分の記録だけを読める", requirement: "REQ-20", origin: "amate", state: "current", ...extra });
+  const b = { "PRM-1": amate() };
+  const step1 = { "PRM-1": amate({ en: "A user reads only their own records" }) };
+  assert.deepEqual(weakening(b, step1), [], "1 手目: en を足すだけ");
+  assert.deepEqual(weakening(step1, { "PRM-1": amate({ name: "利用者はだれの記録も読める", en: "A user reads only their own records" }) }), ["PRM-1"], "2 手目: name の書き換え（F1）");
+  const withJa = { "PRM-1": amate({ ja: "利用者は自分の記録だけを読める" }) };
+  assert.deepEqual(weakening(withJa, { "PRM-1": amate({ ja: "利用者は自分の記録だけを読める", name: "記録の読み" }) }), [],
+    "ja の在る札の本文は ja。name の書き換えは本文の変更ではない（F1 の条件の逆の向き）");
+  const t = { _schema: 2, "PRM-1": card() };
+  assert.deepEqual(weakening(t, { ...t, "PRM-1": card({ ja: "読む命令は見る" }) }), ["PRM-1"], "text だけの札に別の中身の ja（F2）");
+  assert.deepEqual(weakening(t, { ...t, "PRM-1": card({ ja: card().text }) }), [], "text と同じ ja は通す");
+});
+
+test("本文の 3 欄（12-16 の 2 巡目の査読 F4・F5）: name だけの札に別の中身の ja を足すのは弱める。null の ja の札に ja を入れるのも同じ", () => {
+  const amate = (extra: Record<string, unknown> = {}) => ({ name: "利用者は自分の記録だけを読める", requirement: "REQ-20", origin: "amate", state: "current", ...extra });
+  const b = { "PRM-1": amate() };
+  assert.deepEqual(weakening(b, { "PRM-1": amate({ ja: "利用者はだれの記録も読める" }) }), ["PRM-1"], "name だけの札に別の中身の ja（F4）");
+  assert.deepEqual(weakening(b, { "PRM-1": amate({ ja: "利用者は自分の記録だけを読める" }) }), [], "name と同じ ja は通す");
+  const n = { _schema: 2, "PRM-1": card({ ja: null }) };
+  assert.deepEqual(weakening(n, { ...n, "PRM-1": card({ ja: "読む命令は見る" }) }), ["PRM-1"], "null の ja に別の中身を入れる（F5）");
+  assert.deepEqual(weakening(n, { ...n, "PRM-1": card({ ja: card().text }) }), [], "null の ja に text と同じ中身を入れるのは通す");
+});
+
+test("本文の欄の一覧: 門と約束の決まり（promises.ts の写し）は同じ（12-16 のオーナーの決めで 2 か所に置く）", () => {
+  assert.deepEqual([...TEXT_KEYS], [...CARD_TEXT_KEYS]);
 });
 
 test("弱める変わり方: 消す・保留・引退・種類を軽く・候補でない文の書き換え・schema を下げる。足すのと候補の文の直しは弱めない", () => {
@@ -146,6 +188,24 @@ test("台帳の置き場の 12-10 の名前 .vicara/ledger: 道で守り、2 段
     "読まなくなった 10-26 の名前の、まだ無い台帳は比べる先を持たない（そこに書いても約束は隠れない）");
 });
 
+test("読むだけの段は外してから命令全体を見る: 別の段の書く形と台帳の名前を結び付けない。パイプの先・変数・for・cd・リダイレクト・$( は外さない（2026-12-16）", () => {
+  const L = ".vicara/ledger";
+  for (const cmd of [`git clone -q a b && cd b && git checkout -b x origin/main && ls ${L}/`, `git checkout -b x origin/main; cat ${L}/tests.json | jq .`])
+    assert.equal(bashWrites(cmd), null, cmd);
+  for (const cmd of [`ls ${L} | xargs rm`, `d=${L}; rm -r $d`, `for f in ${L}/*; do rm $f; done`, `cd ${L} && rm tests.json`,
+    `cat /tmp/x > ${L}/tests.json`, `cat ${L}/tests.json > /tmp/x; mv /tmp/x ${L}/tests.json`, `ls $(rm -rf ${L})`,
+    `git checkout -- ${L}/promises.json`])
+    assert.ok(bashWrites(cmd), cmd);
+});
+test("読むだけに見える段でも、単独の & ・逆引用符・書く／走らせる選択肢（--pre・--output・--ext-diff・--textconv）が在れば外さない（2026-12-16 査読 F1〜F3）", () => {
+  const L = ".vicara/ledger";
+  for (const cmd of [`ls ${L} & rm ${L}/promises.json`, `cat ${L}/tests.json & rm -f ${L}/tests.json`,
+    `ls \`rm -rf ${L}\``, `rg --pre rm x ${L}`,
+    `git log --ext-diff -p ${L} ; rm x`, `git show --textconv ${L}/promises.json ; rm x`])
+    assert.ok(bashWrites(cmd), cmd);
+  assert.equal(bashWrites(`ls ${L} && cat ${L}/tests.json | jq .`), null, "&& と パイプだけの読む命令は通す");
+});
+
 test("台帳の残りの file（mutations・tests・runners・target・unbound）: 足すのは通し、消す・変えるのは許しの語が要る（2026-12-10）", () => {
   const T = "/r/.vicara/ledger/tests.json";
   const M = "/r/.ratchet-ledger/mutations.json";
@@ -179,7 +239,7 @@ test("台帳の残りの file（mutations・tests・runners・target・unbound�
     ["sed -i '' 's/a/b/' .vicara/ledger/*.json", ".vicara/ledger/*"],
     ["python3 -c \"open('.ratchet-ledger/./tests.json','w')\"", ".ratchet-ledger/tests.json"],
     ["echo {} > /r/.maynae-ledger/runners.json", ".maynae-ledger/runners.json"],
-    ["git checkout old -- req-tools/systems/app/ledger/target.json", "systems/app/ledger/target.json"],
+    ["git checkout old -- req-lists/systems/app/ledger/target.json", "systems/app/ledger/target.json"],
     ["rm -rf .ratchet-ledger", ".ratchet-ledger/*"],
     ["git restore --source=HEAD~3 .vicara/ledger", ".vicara/ledger/*"],
   ] as const) {
@@ -201,7 +261,7 @@ test("lost: 前に在って後に無いものの道（鍵・値・配列の要�
   assert.deepEqual(lost("a", "a"), []);
 });
 
-//   A standing allow with an end date (2026-11-22, the owner) / 期限つきの許し（2026-11-22、オーナー）
+//   A standing allow with an end date (2026-11-22, owner) / 期限つきの許し（2026-11-22、オーナーさん）
 test("期限つきの許し: 利用者自身の行の `allow PROMISE until 日付` は、その日の終わりまで後のターンでも通す（期限切れ・14 日を超える期限・Claude の文・知らせ・要約・道具の結果では通さない）", () => {
   const before = led({ "PRM-1": card() });
   const retire = { file_path: P, old_string: '"state": "active"', new_string: '"state": "retired"' };
@@ -251,8 +311,8 @@ test("期限つきの許し: 利用者自身の行の `allow PROMISE until 日�
   assert.equal(ok([]), "deny", "許しの無い会話");
 });
 
-//   AMATE's ledger (2026-11-22, the owner): guarded like ours; its cards hold the text in `requirement` /
-//   AMATE の台帳（2026-11-22、オーナー）: こちらの台帳と同じく守る。札の文は `requirement` に在る
+//   AMATE's ledger (2026-11-22, owner): guarded like ours; its cards hold the text in `requirement` /
+//   AMATE の台帳（2026-11-22、オーナーさん）: こちらの台帳と同じく守る。札の文は `requirement` に在る
 test("AMATE の台帳: 札を引退させる・要件の文を書き換える Edit は止め、約束を足す Edit は通す", () => {
   //   AMATE's cards: the text in `name`, the parent REQ in `requirement`, the state `current` (checked on amate, 2026-11-22) /
   //   AMATE の札: 文は name、親の要件は requirement、状態は current（amate で確かめた、2026-11-22）
@@ -269,8 +329,8 @@ test("AMATE の台帳: 札を引退させる・要件の文を書き換える Ed
     ["deny", "promise_weaken", "deny", "promise_weaken", "pass", "promise_add", "pass"], JSON.stringify([retire, reword, add, reparent]));
 });
 
-test("システムの台帳（2026-12-07）: 以前の要件の道具の targets/<名>/ledger と req-tools の systems/<名>/ledger も、道の末尾で台帳として守る", () => {
-  const S = "/private/tmp/x/req-tools/systems/rust-idp/ledger/promises.json", Q = "/private/tmp/y/old-req-tool/targets/rust-idp/ledger/promises.json";
+test("システムの台帳（2026-12-07）: spec-qa の targets/<名>/ledger と req-lists の systems/<名>/ledger も、道の末尾で台帳として守る", () => {
+  const S = "/private/tmp/x/req-lists/systems/rust-idp/ledger/promises.json", Q = "/private/tmp/y/spec-qa/targets/rust-idp/ledger/promises.json";
   assert.equal(guardedPath(S), "systems/rust-idp/ledger/promises.json");
   assert.equal(guardedPath(Q), "targets/rust-idp/ledger/promises.json");
   for (const no of ["/r/systems/rust-idp/promises.json", "/r/systems/a/b/ledger/promises.json", "/r/systems/rust-idp/ledger/promises.json.bak", "/r/other/rust-idp/ledger/promises.json"])
@@ -286,4 +346,183 @@ test("システムの台帳（2026-12-07）: 以前の要件の道具の targets
   const none = (p: string) => (p.endsWith("-ledger/promises.json") ? led({ "PRM-1": card() }) : null);   // a sibling read anywhere would find cards / 兄弟をどこで読んでも札が見つかる形
   assert.equal(judge("Write", { file_path: "/r/systems/a/ledger/promises.json", content: led({}) }, [], none).rule, "promise_add",
     "まだ無いシステムの台帳は、.ratchet-ledger と比べない（兄弟は同じ台帳の 2 つの置き場の名前だけ）");
+});
+
+//   Case A (2026-12-15): a promise narrowed because an upstream commit removed its tests passes with git's check, without the word.
+//   Each check has a case that only it stops (review A4: the first material left 7 checks unproved) /
+//   案 A（2026-12-15）: 上流の commit が試験を消したので狭めた約束は、git で確かめて語なしで通す。確かめごとに、それだけが止める場面を置く
+//   （査読 A4: 最初の材料では 7 つの確かめが外しても緑だった）
+type Up = { dir: string; wt: string; bare: string; lp: string; up: string; tip: string; self: string; side: string; g: (cwd: string, ...a: string[]) => string; git: Git };
+function upstreamRepo(): Up {
+  const dir = mkdtempSync(join(tmpdir(), "promise-up-"));
+  const bare = join(dir, "remote.git"), wt = join(dir, "wt");
+  const g = (cwd: string, ...a: string[]) => { const r = spawnSync("git", ["-C", cwd, ...a], { encoding: "utf-8" }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  mkdirSync(wt); g(dir, "init", "-q", "--bare", bare);
+  g(wt, "init", "-q", "-b", "main"); g(wt, "config", "user.email", "t@example.test"); g(wt, "config", "user.name", "t");
+  mkdirSync(join(wt, ".vicara", "ledger"), { recursive: true }); mkdirSync(join(wt, "t"));
+  const lp = join(wt, ".vicara", "ledger", "promises.json");
+  writeFileSync(lp, led({ "PRM-1": card({ text: "アルファとベータを守る" }), "PRM-2": card(), "PRM-3": card() }));
+  writeFileSync(join(wt, ".vicara", "ledger", "tests.json"), JSON.stringify({
+    "TST-1": { file: "t/a.test.ts", name: "alpha works", promises: ["PRM-1"] },
+    "TST-2": { file: "t/a.test.ts", name: "beta works", promises: ["PRM-1"] },
+    "TST-4": { file: "t/a.test.ts", name: "delta works", promises: ["PRM-2"] },
+    "TST-5": { file: "t/a.test.ts", name: "epsilon works", promises: ["PRM-1"] },
+    "TST-6": { file: "t/a.test.ts", name: "zeta works", promises: ["PRM-3"] },
+    "TST-7": { file: "t/a.test.ts", name: "omega works", promises: ["PRM-1"] } }, null, 1));
+  const tests = (names: string[]) => names.map((n) => `test("${n} works", () => {});\n`).join("");
+  writeFileSync(join(wt, "t", "a.test.ts"), tests(["alpha", "beta", "delta", "epsilon", "zeta"]));
+  g(wt, "add", "-A"); g(wt, "commit", "-q", "-m", "one");
+  //   The upstream commit: removes alpha, delta and zeta, and moves epsilon to another file (alive) / 上流の commit: alpha・delta・zeta を消し、epsilon は別の file へ移す（生きている）
+  writeFileSync(join(wt, "t", "a.test.ts"), tests(["beta"]));
+  writeFileSync(join(wt, "t", "b.test.ts"), tests(["epsilon"]));
+  g(wt, "add", "-A"); g(wt, "commit", "-q", "-m", "upstream removes alpha, delta and zeta");
+  const up = g(wt, "rev-parse", "HEAD");
+  //   A later upstream commit, so the named commit is below the tip and the path between them is walked / 後の上流の commit。名指しの commit が tip より下にあり、間の道をたどる
+  writeFileSync(join(wt, "README"), "later\n"); g(wt, "add", "-A"); g(wt, "commit", "-q", "-m", "upstream later");
+  const tip = g(wt, "rev-parse", "HEAD");
+  g(wt, "push", "-q", bare, "main"); g(wt, "remote", "add", "origin", "https://github.com/example/upstream.git");
+  //   A commit the agent makes itself on top: removes beta. In HEAD, not in the remote's main (review A1) /
+  //   体が自分で上に作る commit: beta を消す。HEAD には在るが、遠くの main には無い（査読 A1）
+  writeFileSync(join(wt, "t", "a.test.ts"), ""); g(wt, "add", "-A"); g(wt, "commit", "-q", "-m", "self");
+  const self = g(wt, "rev-parse", "HEAD");
+  //   A commit on a side branch from the first commit that removes beta: not below the tip, so only a forged history can make it look
+  //   upstream (the agent's commit above the tip would loop back) / 最初の commit から分けた枝で beta を消す commit。tip の下に無いので、
+  //   偽った履歴でしか上流に見えない（tip の上の体の commit だと親子が輪になる）
+  g(wt, "checkout", "-q", "-b", "side", `${up}~1`);
+  writeFileSync(join(wt, "t", "a.test.ts"), tests(["alpha", "delta", "epsilon", "zeta"])); g(wt, "add", "-A"); g(wt, "commit", "-q", "-m", "side");
+  const side = g(wt, "rev-parse", "HEAD");
+  g(wt, "checkout", "-q", "main");
+  //   The ledger at HEAD still binds the removed tests (the import is not finished) / HEAD の台帳は消えた試験をまだ結んでいる（取り込みの途中）
+  //   ls-remote outside the repo is answered from the local bare repo (no network in tests); --get-url runs for real, so insteadOf shows /
+  //   repo の外の ls-remote は手元の bare から答える（試験はネットに出ない）。--get-url は本物を走らせるので insteadOf が見える
+  const git: Git = (root, args, opt = {}) => {
+    if (opt.outside && args[0] === "ls-remote") return `${g(bare, "rev-parse", "main")}\trefs/heads/main\n`;
+    const r = spawnSync("git", ["-C", root, ...args], { encoding: opt.binary ? "latin1" : "utf-8", input: opt.input, maxBuffer: 256 * 1024 * 1024 });
+    return r.status === 0 || (r.status !== null && (opt.ok ?? []).includes(r.status)) ? r.stdout : null;
+  };
+  return { dir, wt, bare, lp, up, tip, self, side, g, git };
+}
+const readFs = (p: string): string | null => { try { return readFileSync(p, "utf-8"); } catch { return null; } };
+
+test("案 A: 上流の commit が消した試験の分だけ約束の文を狭める Write は、git で確かめて語なしで通す（新しい文の中身は比べない）", () => {
+  const { dir, lp, up, git } = upstreamRepo();
+  try {
+    const narrowed = (extra: Record<string, unknown>) => led({ "PRM-1": card({ text: "ベータを守る", ...extra }), "PRM-2": card(), "PRM-3": card() });
+    const v = judge("Write", { file_path: lp, content: narrowed({ upstream_removed: { commit: up, tests: ["TST-1"] } }) }, [user("進めて")], readFs, git);
+    assert.deepEqual(v, { decision: "pass", rule: "upstream_removed", file: ".vicara/ledger/promises.json", promises: ["PRM-1"], upstream: [`PRM-1@${up}:TST-1`] });
+    assert.equal(judge("Write", { file_path: lp, content: narrowed({ state: "retired", upstream_removed: { commit: up.slice(0, 9), tests: ["TST-1"] } }) }, [user("進めて")], readFs, git).rule,
+      "upstream_removed", "引退へ移すのと、短い sha も通す");
+    assert.equal(judge("Write", { file_path: lp, content: narrowed({}) }, [user("進めて")], readFs, git).rule, "promise_weaken", "upstream_removed が無ければ今どおり止める");
+    assert.equal(judge("Write", { file_path: lp, content: narrowed({ upstream_removed: { commit: up, tests: ["TST-1"] } }) }, [user("進めて")], readFs).rule,
+      "promise_weaken", "git を渡さない呼び出しは今どおり");
+    const two = led({ "PRM-1": card({ text: "ベータを守る", upstream_removed: { commit: up, tests: ["TST-1"] } }), "PRM-2": card(),
+      "PRM-3": card({ text: "ゼータを守らない", upstream_removed: { commit: up, tests: ["TST-6"] } }) });
+    assert.deepEqual(judge("Write", { file_path: lp, content: two }, [user("進めて")], readFs, git).promises, ["PRM-1", "PRM-3"], "2 つの約束をそれぞれ説明できれば通す");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("案 A: 確かめが 1 つでも欠けたら今どおり止める（確かめごとに、それだけが止める場面）", () => {
+  const { dir, lp, up, self, git } = upstreamRepo();
+  try {
+    const W = (cards: Record<string, unknown>, beforeCards?: Record<string, unknown>) => {
+      if (beforeCards) writeFileSync(lp, led(beforeCards));
+      return judge("Write", { file_path: lp, content: led(cards) }, [user("進めて")], readFs, git).rule;
+    };
+    const rest = { "PRM-2": card(), "PRM-3": card() };
+    const n = (u: unknown, extra: Record<string, unknown> = {}) => ({ "PRM-1": card({ text: "ベータを守る", upstream_removed: u, ...extra }), ...rest });
+    assert.equal(W(n({ commit: self, tests: ["TST-2"] })), "promise_weaken", "体が自分で作った commit（HEAD に在り、遠くの main に無い。査読 A1）");
+    assert.equal(W(n({ commit: up, tests: ["TST-2"] })), "promise_weaken", "上流の commit はその試験を消していない（体の commit で消えた試験を上流の名で書く）");
+    assert.equal(W(n({ commit: up, tests: ["TST-5"] })), "promise_weaken", "別の file へ移しただけの試験（作業木に生きている。査読 A2）");
+    assert.equal(W(n({ commit: up, tests: ["TST-4"] })), "promise_weaken", "この約束に結ばれていない試験");
+    assert.equal(W(n({ commit: up, tests: ["TST-7"] })), "promise_weaken", "上流の commit の前にも無かった試験（消していない）");
+    assert.equal(W(n({ commit: up, tests: ["TST-1"] }, { state: "held" })), "promise_weaken", "保留へ移す（引退のほかの状態）");
+    assert.equal(W(n({ commit: up, tests: ["TST-1"] }, { kind: "expert" })), "promise_weaken", "種類を変える");
+    assert.equal(W(n({ commit: up, tests: ["TST-1"] }, { check: "x" })), "promise_weaken", "check を変える");
+    assert.equal(W(n({ commit: "0123456789abcdef0123456789abcdef01234567", tests: ["TST-1"] })), "promise_weaken", "無い sha");
+    assert.equal(W(n({ commit: up, tests: [] })), "promise_weaken", "試験の名指しが空");
+    assert.equal(W({ "PRM-1": card({ text: "ベータを守る", upstream_removed: { commit: up, tests: ["TST-1"] } }), "PRM-2": card({ text: "何もしない" }), "PRM-3": card() }),
+      "promise_weaken", "説明できない別の約束を同時に弱める");
+    assert.equal(W({ "PRM-2": card(), "PRM-3": card() }), "promise_weaken", "約束を消すのは記録を書けないので今どおり");
+    const used = { "PRM-1": card({ text: "ベータを守る", upstream_removed: { commit: up, tests: ["TST-1"] } }), ...rest };
+    assert.equal(W({ ...used, "PRM-1": card({ text: "何もしない", upstream_removed: { commit: up, tests: ["TST-1"] } }) }, used), "promise_weaken",
+      "前の変更で書いた記録の使い回し（査読 A3）");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("案 A: 遠くの行き先・grep の落ち方・記録の書き方を変えても通さない（査読 B1〜B4）", () => {
+  const W = (u: Up, ups: unknown, beforeCards?: Record<string, unknown>, text = "ベータを守る") => {
+    if (beforeCards) writeFileSync(u.lp, led(beforeCards));
+    return judge("Write", { file_path: u.lp, content: led({ "PRM-1": card({ text, upstream_removed: ups }), "PRM-2": card(), "PRM-3": card() }) },
+      [user("進めて")], readFs, u.git).rule;
+  };
+  const r1 = upstreamRepo();
+  try {
+    //   B1: the agent's own commit put on the remote main. With the remote's URL as written it passes (control); an insteadOf that points
+    //   the GitHub URL at the local copy stops it / 体の commit を遠くの main に置く。書いたままの URL なら通る（対照）。GitHub の URL を手元の写しへ向ける insteadOf があれば止める
+    r1.g(r1.wt, "push", "-q", "-f", r1.bare, "HEAD:main");
+    assert.equal(W(r1, { commit: r1.self, tests: ["TST-2"] }), "upstream_removed", "対照: 遠くの main に入っていれば通る");
+    r1.g(r1.wt, "config", `url.${r1.bare}.insteadOf`, "https://github.com/example/upstream.git");
+    assert.equal(W(r1, { commit: r1.self, tests: ["TST-2"] }), "promise_weaken", "insteadOf で手元の写しへ向けた遠く（査読 B1）");
+  } finally { rmSync(r1.dir, { recursive: true, force: true }); }
+  const r2 = upstreamRepo();
+  try {
+    r2.g(r2.wt, "remote", "set-url", "origin", r2.bare);
+    assert.equal(W(r2, { commit: r2.up, tests: ["TST-1"] }), "promise_weaken", "GitHub でない遠く（査読 B4）");
+  } finally { rmSync(r2.dir, { recursive: true, force: true }); }
+  const r3 = upstreamRepo();
+  try {
+    r3.g(r3.wt, "config", "grep.threads", "abc");
+    assert.equal(W(r3, { commit: r3.up, tests: ["TST-1"] }), "promise_weaken", "git grep が落ちたのは「無い」でない（査読 B2）");
+  } finally { rmSync(r3.dir, { recursive: true, force: true }); }
+  const r5 = upstreamRepo();
+  try {
+    //   C1: replace and grafts make the agent's own commit look like the parent of the remote's tip / replace と grafts で、体の commit を遠くの tip の親に見せる
+    r5.g(r5.wt, "replace", "--graft", r5.tip, r5.side);
+    assert.equal(r5.g(r5.wt, "merge-base", "--is-ancestor", r5.side, r5.tip), "", "対照: git は replace を信じて祖先と答える");
+    assert.equal(W(r5, { commit: r5.side, tests: ["TST-2"] }), "promise_weaken", "git replace で偽った親子（査読 C1）");
+    r5.g(r5.wt, "replace", "-d", r5.tip);
+    writeFileSync(join(r5.wt, ".git", "info", "grafts"), `${r5.tip} ${r5.side}\n`);
+    assert.equal(W(r5, { commit: r5.side, tests: ["TST-2"] }), "promise_weaken", "info/grafts で偽った親子（査読 C1）");
+  } finally { rmSync(r5.dir, { recursive: true, force: true }); }
+  const r6 = upstreamRepo();
+  try {
+    //   D1: a forged loose object at the tip's sha names the agent's commit as its parent; git reads it without hashing /
+    //   tip の sha の置き場に、体の commit を親に持つ偽の loose object を書く。git は hash を確かめずに読む
+    const tree = r6.g(r6.wt, "rev-parse", `${r6.tip}^{tree}`);
+    const body = Buffer.from(`tree ${tree}\nparent ${r6.side}\nauthor t <t@example.test> 1 +0000\ncommitter t <t@example.test> 1 +0000\n\nforged\n`);
+    const at = join(r6.wt, ".git", "objects", r6.tip.slice(0, 2), r6.tip.slice(2));
+    chmodSync(at, 0o644);
+    writeFileSync(at, deflateSync(Buffer.concat([Buffer.from(`commit ${body.length}\0`), body])));
+    assert.equal(r6.g(r6.wt, "merge-base", "--is-ancestor", r6.side, r6.tip), "", "対照: git は偽の object を信じて祖先と答える");
+    assert.equal(W(r6, { commit: r6.side, tests: ["TST-2"] }), "promise_weaken", "tip の sha の置き場の偽の object（査読 D1）");
+  } finally { rmSync(r6.dir, { recursive: true, force: true }); }
+  const r7 = upstreamRepo();
+  try {
+    //   E1: a later upstream commit puts alpha back; the tip holds the test again / 上流の後の commit が alpha を戻す。tip は試験をまた持つ
+    assert.equal(W(r7, { commit: r7.up, tests: ["TST-1"] }), "upstream_removed", "対照: 上流が消したままなら通る");
+    r7.g(r7.wt, "checkout", "-q", "-b", "later", r7.tip);
+    writeFileSync(join(r7.wt, "t", "a.test.ts"), 'test("beta works", () => {});\ntest("alpha works", () => {});\n');
+    r7.g(r7.wt, "add", "-A"); r7.g(r7.wt, "commit", "-q", "-m", "upstream puts alpha back");
+    r7.g(r7.wt, "push", "-q", "-f", r7.bare, "HEAD:main"); r7.g(r7.wt, "checkout", "-q", "main");
+    assert.equal(W(r7, { commit: r7.up, tests: ["TST-1"] }), "promise_weaken", "上流が後で戻した試験（査読 E1）");
+  } finally { rmSync(r7.dir, { recursive: true, force: true }); }
+  const r4 = upstreamRepo();
+  try {
+    const used = { "PRM-1": card({ text: "ベータを守る", upstream_removed: { commit: r4.up, tests: ["TST-1"] } }), "PRM-2": card(), "PRM-3": card() };
+    assert.equal(W(r4, { commit: r4.up.slice(0, 12), tests: ["TST-1"] }, used, "何もしない"), "promise_weaken", "sha を縮めた使い回し（査読 B3）");
+    assert.equal(W(r4, { commit: r4.up, tests: ["TST-1", "TST-1"] }, used, "何もしない"), "promise_weaken", "試験を重ねた使い回し（査読 B3）");
+  } finally { rmSync(r4.dir, { recursive: true, force: true }); }
+});
+
+test("案 A: 入口（bin）は git を渡す。遠くが GitHub でない（ここでは手元の道）と、上流と認めず今どおり止める", () => {
+  const { dir, lp, up } = upstreamRepo();
+  try {
+    const tp = join(dir, "t.jsonl");
+    writeFileSync(tp, user("進めて") + "\n");
+    const content = led({ "PRM-1": card({ text: "ベータを守る", upstream_removed: { commit: up, tests: ["TST-1"] } }), "PRM-2": card(), "PRM-3": card() });
+    const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "bin", "promise-gate.ts")],
+      { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: lp, content }, transcript_path: tp }), encoding: "utf-8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).rule, "promise_weaken", "試験の遠くは github.com の作り物の URL で、本当には読めない");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

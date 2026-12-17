@@ -704,8 +704,8 @@ export async function runOne(repo: string, m: Mutation, decl: Decl, opt: { early
 }
 
 export function loadLedger(repo: string, dir: string): { target: Rec; runners: Record<string, Runner>; tests: Record<string, { name: string; runner: string }>; mutations: Mutation[]; promises?: Rec } {
-  //   resolve, not join: an absolute `dir` is a ledger kept outside the system's repo (req-tools' systems/<name>/ledger; 2026-12-07)
-  //   join でなく resolve: 絶対の `dir` は、システムの repo の外に置いた台帳（req-tools の systems/<名>/ledger。2026-12-07）
+  //   resolve, not join: an absolute `dir` is a ledger kept outside the system's repo (req-lists' systems/<name>/ledger; 2026-12-07)
+  //   join でなく resolve: 絶対の `dir` は、システムの repo の外に置いた台帳（req-lists の systems/<名>/ledger。2026-12-07）
   const at = resolve(repo, dir);
   const rd = (f: string) => JSON.parse(readFileSync(join(at, f), "utf-8"));
   //   Read the promises (promises.json) if present. Without reading it, every check and mutation that points at a promise becomes "not in the promises"

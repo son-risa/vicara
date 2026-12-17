@@ -16,9 +16,9 @@ The side that receives maynae's gate records and finds tactics in them. The send
 On 2026-11-17 the four Python files (collect.py, accept.py, build_fields.py, tests/test_send.py) were rewritten in TS and deleted (the end of P2; on made-up input, the output was checked to be identical, character for character, to the Python version).
 
 ## Placed inside the development repo (2026-11-09, stage 4)
-- Originally a separate private repo (34f3ecc). The history was not copied, only the contents of HEAD.
-- Nothing under `vicara/` is copied into the OSS maynae (mode ②). Python files carry the marker `maynae-private: true` at the top, and the contract tests' "private marker" check watches for leaks into the OSS tree.
-- The daily collection runs from a launchd job on the owner's machine; its template is kept in the private development repo, not here.
+- Originally son-risa/vicara-recv (34f3ecc). The history was not copied, only the contents of HEAD.
+- Nothing under `vicara/` is copied into the OSS maynae (mode ②). Python files carry the marker `maynae-private: true` at the top, and the contract tests' "pre-filing marker" check watches for leaks into the OSS tree.
+- `launchd/com.vicara.collect.plist` is a template. Replace `@REPO@` and `@HOME@` and put it in `~/Library/LaunchAgents/`. The live one points at `vicara/send/collect.mts` in `~/projects/vicara` (another clone of the same repo son-risa/vicara; nobody touches it and it stays on main) (switched from .py on 2026-11-17; the home plist is rewritten only after asking). That clone is the source of truth for collection (2026-11-11, owner's decision: the development clone changes branch with every CI run, so at 5:30 in the morning it could run a branch in the middle of a trial). After merging a PR that changes `vicara/`, bring that clone up to date with `git pull --ff-only` too.
 
 ## oss/ (2026-11-17, C5 of rebuilding the OSS)
 - `manifest.json`: every file allowed into the OSS maynae and where it comes from. `own` = written for the OSS / `copied from <vicara path>` = a vicara file copied as is. Made with `--init` from the OSS at 10e0f01 (21 files; one copy: `plugins/maynae/hooks/hooks.json` ← `plugins/vicara/hooks/hooks.json`). On 2026-12-08 maynae's plugin moved to `packages/`, `adapters/claude-code/` and the built `dist/claude-code/`; both `hooks.json` there are still that copy.

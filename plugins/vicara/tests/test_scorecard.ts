@@ -63,7 +63,7 @@ test("scorecard: **「判じられない」は率の分母に入れない**", ()
   assert.equal(t[0].unknown, 1);
   assert.equal(t[0].precision, 2 / 3);
 });
-test("scorecard: **オーナーの判定は同じ id の下書きに勝ち、一致した数も数える**", () => {
+test("scorecard: **オーナーさんの判定は同じ id の下書きに勝ち、一致した数も数える**", () => {
   const drafts = new Map([["m", D("g", "空振り", "空振り", "本物")]]);
   const t = table(drafts, new Map(), new Map([["m:g#0", "本物"], ["m:g#2", "本物"]]), 0.7);
   assert.equal(t[0].real, 2);

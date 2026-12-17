@@ -97,6 +97,67 @@ test("(e) the receiver keeps what mask_log wrote and refuses rows that do not fi
   });
 });
 
+//   2026-12-15: the gate version (gate_version's version and prev) goes raw since vicara went public (the owner's decision). The receiver
+//   takes only a commit's lowercase hex (7 to 40) or "v" + major.minor.patch; anything else is refused /
+//   2026-12-15: 門の版は vicara の公開の後は生のまま送る（オーナーの決め）。受け口は commit の頭か "v0.65.134" の形だけを受け取り、ほかは断る
+const VER_GOOD = ["0123456789ab", "abc1234", "0123456789abcdef0123456789abcdef01234567", "v0.65.134", "v10.200.3000"];
+const VER_BAD: unknown[] = ["0123456789AB", "abc123", "0123456789abcdef0123456789abcdef012345678", "v0.65", "0.65.134", "v0.65.134\n",
+  "0123456789ab\n", "v0.65.134-rc1", "V0.65.134", "abc1234 ", "v０.65.134", "v0.65.1３4", 123, true, ["abc1234"], ...SECRETS];
+test("(v) the gate version is accepted raw in its two shapes, and nothing else / 門の版は 2 つの形だけ生のまま受け取り、ほかは断る", async () => {
+  const { whyNot } = await import("../accept.mts");
+  const f = fields();
+  for (const k of ["version", "prev"]) assert.equal(f[k]?.kind, "ver", k);
+  for (const v of [...VER_GOOD, null]) assert.equal(whyNot(v, f.version), null, String(v));
+  for (const v of VER_BAD) assert.equal(whyNot(v as never, f.version), "not_version", JSON.stringify(v));
+});
+
+test("(v2) a gate_version row goes through mask_log raw and the receiver keeps it; other shapes do not arrive / 送る側も版を生のまま書き、受け口が残す", (t) => {
+  if (noOss()) { t.skip("no OSS maynae at " + MASK); return; }
+  withTmp((s) => {
+    const [src, msk, out] = ["in.jsonl", "masked.jsonl", "out.jsonl"].map((x) => join(s, x));
+    const rows = [...VER_GOOD.map((v, i) => ({ event: "note", decision: "gate_version", version: v, prev: i ? VER_GOOD[i - 1] : null })),
+      ...VER_BAD.map((v) => ({ event: "note", decision: "gate_version", version: v, prev: v }))];
+    writeFileSync(src, rows.map((r) => JSON.stringify(r) + "\n").join(""), "utf-8");
+    const env = { ...process.env, MAYNAE_STATE_DIR: s, MAYNAE_SEND_CONFIG: join(s, "none.json") };
+    let r = spawnSync(process.execPath, [MASK, src, msk, "--fields", FIELDS], { encoding: "utf-8", env });
+    assert.equal(r.status, 0, r.stderr);
+    for (const x of SECRETS) assert.ok(!readFileSync(msk, "utf-8").includes(x), x);
+    r = spawnSync(process.execPath, [ACCEPT, msk, out, "--fields", FIELDS], { encoding: "utf-8" });
+    const said = JSON.parse(r.stdout) as { kept: number; refused: number };
+    assert.ok(r.status === 0 && said.kept === rows.length && said.refused === 0, JSON.stringify(said));
+    const kept = readFileSync(out, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+    assert.deepEqual(kept.slice(0, VER_GOOD.length).map((k) => [k.version, k.prev]), VER_GOOD.map((v, i) => [v, i ? VER_GOOD[i - 1] : null]));
+    //   The sender drops a value of another shape; the row arrives without it / 送る側はほかの形を欄ごと落とす。行は欄なしで届く
+    for (const k of kept.slice(VER_GOOD.length)) assert.ok(!("version" in k) && !("prev" in k), JSON.stringify(k));
+    //   A raw value written by a broken sender is refused here (the second wall) / 送る側が壊れて書いた生の値は、ここで断る
+    appendFileSync(msk, VER_BAD.map((v) => JSON.stringify({ event: "note", version: v }) + "\n").join(""), "utf-8");
+    r = spawnSync(process.execPath, [ACCEPT, msk, out, "--fields", FIELDS], { encoding: "utf-8" });
+    const said2 = JSON.parse(r.stdout) as { refused: number; why: Record<string, number> };
+    assert.ok(said2.refused === VER_BAD.length && said2.why["version:not_version"] === VER_BAD.length, JSON.stringify(said2));
+  });
+});
+
+//   2026-12-16: progress-guard (maynae 0.34.0) writes who decided (judge_by) and the word mark's answer (word_asked) / どちらで決めたかと語の印の答え
+test("(j) progress-guard's judge_by and word_asked go through mask_log and the receiver keeps them / progress-guard の judge_by と word_asked が送る側を通り、受け口に届く", (t) => {
+  if (noOss()) { t.skip("no OSS maynae at " + MASK); return; }
+  withTmp((s) => {
+    const [src, msk, out] = ["in.jsonl", "masked.jsonl", "out.jsonl"].map((x) => join(s, x));
+    const rows = [
+      { event: "Stop", hook: "progress-guard", decision: "block", judge_by: "haiku", word_asked: false },
+      { event: "Stop", hook: "progress-guard", decision: "idle", judge_by: "word", word_asked: true },
+    ];
+    writeFileSync(src, rows.map((r) => JSON.stringify(r) + "\n").join(""), "utf-8");
+    const env = { ...process.env, MAYNAE_STATE_DIR: s, MAYNAE_SEND_CONFIG: join(s, "none.json") };
+    let r = spawnSync(process.execPath, [MASK, src, msk, "--fields", FIELDS], { encoding: "utf-8", env });
+    assert.equal(r.status, 0, r.stderr);
+    r = spawnSync(process.execPath, [ACCEPT, msk, out, "--fields", FIELDS], { encoding: "utf-8" });
+    const said = JSON.parse(r.stdout) as { kept: number; refused: number };
+    assert.ok(r.status === 0 && said.kept === rows.length && said.refused === 0, JSON.stringify(said));
+    const kept = readFileSync(out, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+    assert.deepEqual(kept.map((k) => [k.judge_by, k.word_asked]), [["haiku", false], ["word", true]]);
+  });
+});
+
 //   The lines are read in chunks (the live log is larger than a JS string can hold). Small chunks split Japanese letters, \r\n, a bad
 //   byte and the BOM across the chunk edge; the lines must equal Python's open(p, encoding="utf-8", errors="replace") line by line
 //   (blank lines included: accept and build_fields skip them, so their outputs alone would not show a lost \r\n join)
@@ -186,8 +247,10 @@ test("(g) collect.mts on this machine puts each log in its own folder and skips 
   if (noOss()) { t.skip("no OSS maynae at " + MASK); return; }
   withTmp((s) => {
     const state = join(s, "state"), data = join(s, "data");
+    //   VICARA_PROJECTS: no conversation records here, so the -model box is skipped (the real records are never read by a test) /
+    //   会話の記録の無い置き場にして -model を飛ばす（試験で本物の記録を読まない）
     const env: NodeJS.ProcessEnv = { ...process.env, XDG_STATE_HOME: state, VICARA_DATA: data, MAYNAE_SEND_CONFIG: join(s, "none.json"),
-      HANDOFF_DIR: join(s, "ho"), HANDOFF_ROSTER: join(s, "ho", "parties.json") };
+      HANDOFF_DIR: join(s, "ho"), HANDOFF_ROSTER: join(s, "ho", "parties.json"), VICARA_PROJECTS: join(s, "no-records") };
     delete env.MAYNAE_STATE_DIR;
     const put = (dir: string, row: object): void => {
       mkdirSync(join(state, dir), { recursive: true });
@@ -231,7 +294,8 @@ test("(h) a failed day and a quiet idle check go into one letter per alert addre
     mkdirSync(bin, { recursive: true });
     writeFileSync(join(bin, "sysctl"), "#!/bin/sh\necho '{ sec = 0, usec = 0 }'\n", { mode: 0o755 });
     const env: NodeJS.ProcessEnv = { ...process.env, XDG_STATE_HOME: state, VICARA_DATA: data, MAYNAE_SEND_CONFIG: join(s, "none.json"),
-      HANDOFF_DIR: ho, HANDOFF_ROSTER: join(ho, "parties.json"), MAYNAE_IDLE_STATE: idle, PATH: bin + ":" + (process.env.PATH ?? "") };
+      HANDOFF_DIR: ho, HANDOFF_ROSTER: join(ho, "parties.json"), MAYNAE_IDLE_STATE: idle, PATH: bin + ":" + (process.env.PATH ?? ""),
+      VICARA_PROJECTS: join(s, "no-records") };
     delete env.MAYNAE_STATE_DIR;
     mkdirSync(join(state, "peer-review"), { recursive: true });
     writeFileSync(join(state, "peer-review", "guard.jsonl"), JSON.stringify({ at: "2026-12-01T08:00:00+0900", event: "Stop", hook: "hearsay-guard", decision: "deny", rule: "scope_unstated", session: "abc" }) + "\n");
@@ -272,5 +336,41 @@ test("(i) a quiet idle check is not reported when this machine woke less than th
     assert.match(String(idleQuiet(log, t, IDLE_QUIET_SEC + 60)), /時間書かれていない/u);
     assert.equal(idleQuiet(log, t - 1200, null), null, "まだ黙っていない");
     assert.match(String(idleQuiet(join(s, "none.log"), t, null)), /記録が無い/u);
+  });
+});
+
+//   2026-12-15 (step 5 of the 12-14 repair list): which model each conversation ran on goes out as <machine>-model, masked with the same
+//   tool and salt, so the session pseudonym matches the gate row's. The records here are made up / 会話ごとのモデルを <機械>-model で送る。
+//   同じ道具・同じ塩で隠すので、会話の仮名は門の行の仮名と一致する。記録は作り物
+test("(i) collect.mts sends each conversation's and subagent's model as <machine>-model; the pseudonyms match the gate rows' / 会話と子の体のモデルを <機械>-model で送り、仮名は門の行と一致する", (t) => {
+  if (noOss()) { t.skip("no OSS maynae at " + MASK); return; }
+  withTmp((s) => {
+    const state = join(s, "state"), data = join(s, "data"), rec = join(s, "records");
+    const env: NodeJS.ProcessEnv = { ...process.env, XDG_STATE_HOME: state, VICARA_DATA: data, MAYNAE_SEND_CONFIG: join(s, "none.json"),
+      HANDOFF_DIR: join(s, "ho"), HANDOFF_ROSTER: join(s, "ho", "parties.json"), VICARA_PROJECTS: rec, TZ: "Asia/Tokyo" };
+    delete env.MAYNAE_STATE_DIR;
+    mkdirSync(join(state, "peer-review"), { recursive: true });
+    writeFileSync(join(state, "peer-review", "guard.jsonl"), [
+      { at: "2026-12-01T08:00:00+0900", event: "Stop", hook: "hearsay-guard", decision: "deny", rule: "scope_unstated", session: "sess-1" },
+      { at: "2026-12-01T08:01:00+0900", event: "PreToolUse", hook: "bell-guard", decision: "pass", rule: "bell_ok", session: "sess-1", agent_id: "ag1" },
+    ].map((r) => JSON.stringify(r) + "\n").join(""));
+    const reply = (ts: string, m: string) => JSON.stringify({ type: "assistant", timestamp: ts, message: { model: m, content: [{ type: "text", text: "secret text" }] } }) + "\n";
+    mkdirSync(join(rec, "-proj", "sess-1", "subagents"), { recursive: true });
+    //   main: opus-5 then opus-5-5 on 12-01 (JST), and a reply of 11-30 that is not this day's / 本筋は 12-01 に 2 系統。11-30 の返事は入れない
+    writeFileSync(join(rec, "-proj", "sess-1.jsonl"), reply("2026-11-30T10:00:00.000Z", "claude-haiku-4") + reply("2026-11-30T22:59:00.000Z", "claude-opus-5")
+      + reply("2026-11-30T23:10:00.000Z", "claude-opus-5") + reply("2026-12-01T01:00:00.000Z", "claude-opus-5-5"));
+    writeFileSync(join(rec, "-proj", "sess-1", "subagents", "agent-ag1.jsonl"), reply("2026-11-30T23:00:30.000Z", "claude-haiku-5-5"));
+    const r = spawnSync(process.execPath, [join(HERE, "collect.mts"), "--day", "2026-12-01", "--machines", "maynae"], { encoding: "utf-8", env, timeout: 120_000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(!r.stdout.includes("secret") && !r.stdout.includes("sess-1"), r.stdout);
+    const read = (box: string) => readFileSync(join(data, "accepted", box, "2026-12-01.jsonl"), "utf-8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+    const gates = read("maynae"), models = read("maynae-model");
+    models.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    assert.deepEqual(models.map((m) => [m.at, m.model, m.agent_id === null]),
+      [["2026-12-01T07:59", "opus-5", true], ["2026-12-01T08:00", "haiku", false], ["2026-12-01T10:00", "opus-5-5", true]]);
+    assert.ok(models.every((m) => m.session === gates[0].session && m.session !== "sess-1"), "会話の仮名は門の行と同じ");
+    assert.equal(models[1].agent_id, gates[1].agent_id, "子の体の仮名も門の行と同じ");
+    assert.ok(!existsSync(join(data, "masked", "maynae-model", "2026-12-01.jsonl.raw")), "生のモデルの行は残さない");
+    assert.ok(!readFileSync(join(data, "accepted", "maynae-model", "2026-12-01.jsonl"), "utf-8").includes("secret"));
   });
 });

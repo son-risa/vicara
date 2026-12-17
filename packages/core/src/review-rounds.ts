@@ -164,11 +164,11 @@ export function newest(ps: Place[]): Place {
 
 export interface Placed { id: string; kind: Kind; place: Place }
 
-// The user's own leave for another round (2026-10-22, the owner: the round limit is cut by the user, not the AI; in AMATE, by the owner only).
+// The user's own leave for another round (2026-10-22, owner: the round limit is cut by the user, not the AI; in AMATE, by the owner only).
 // `said` is the user's own words at the head of the turn (lastUserText): words in the task text, letters, tool output or other sessions'
 // messages never reach here. Returns the rest of the line after `allow ROUND` (the reason, may be empty), or null.
 // A quoted word (in backticks, as the gate's message shows it) or an unfilled `<reason>` is not a leave.
-// 利用者自身が出したもう 1 巡の許し（2026-10-22、オーナー: 巡の上限を切るのは AI でなく利用者。AMATE ならオーナーだけ）。
+// 利用者自身が出したもう 1 巡の許し（2026-10-22、オーナーさん: 巡の上限を切るのは AI でなく利用者。AMATE ならオーナーだけ）。
 // `said` はターンの頭の利用者自身の発言（lastUserText）。課題文・便・道具の出力・他のセッションの知らせの語はここに来ない。`allow ROUND` の後ろの文（理由。空でもよい）か null を返す。
 // 引用の語（門の文の見せ方と同じ backtick の中）と書きかけの `<理由>` は許しでない。
 const OWNER_ALLOW = /(?<![`\w])allow\s+ROUND\b(?!`)(?:[:：][ \t]*|[ \t]*)(?![ \t<:：])(.*)/;
@@ -177,12 +177,12 @@ export function ownerAllow(said: string): string | null {
   return m ? m[1].trim() : null;
 }
 
-// The user's own switch for the advice stop, across turns (2026-10-22, the owner: the switch is in the user's hands; AMATE: the owner's).
+// The user's own switch for the advice stop, across turns (2026-10-22, owner: the switch is in the user's hands; AMATE: the owner's).
 // A line that starts with `ROUND off` or `ROUND on`, then an optional target: a branch name or `#<PR number>`; none = every branch.
 // Words after it that are not a name (`ROUND on。`, `ROUND on してください`) leave no target.
 // But `off` counts only when the line ends, or ends in punctuation, after the name (so `ROUND off にはしないで` is not an off for every branch).
 // `said` is one turn head of the user's own words (the caller reads each line with lastUserText). Returns the switches in order.
-// 助言の止めを、利用者自身がターンをまたいで入り切りする（2026-10-22、オーナー: 入り切りは利用者の手に。AMATE ならオーナーの手に）。
+// 助言の止めを、利用者自身がターンをまたいで入り切りする（2026-10-22、オーナーさん: 入り切りは利用者の手に。AMATE ならオーナーの手に）。
 // 行の頭が `ROUND off` か `ROUND on`、続けて対象（枝の名前か `#<PR の番号>`。無ければすべての枝）。
 // 後ろが名前でない語（`ROUND on。`・`ROUND on してください`）なら対象は無い。
 // ただし `off` は、名前の後ろが行末か句読点で終わるときだけ読む（`ROUND off にはしないで`・全角の空白の後の名前は、すべての枝の off にしない）。

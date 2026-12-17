@@ -1,8 +1,8 @@
 # 38: **git operations for skill-improvement tasks**(2026-09-04)
 
-git operations for qm and the old skills repo —— the order of review, local CI, Actions and PR, and how to fix the tools' clauses. 2026-09-04.
+git operations for qm and private-skills —— the order of review, local CI, Actions and PR, and how to fix the tools' clauses. 2026-09-04.
 
-**This document was written on the qm side (qm is an internal system).** The `#NN` in the text are qm PR numbers and do not exist in this tree. The old skills repo PRs are written as `#25N` to keep them apart. The original was the qm artifact 「スキル改善タスクでの git 運用」 ("git operations for skill-improvement tasks"), placed here on the user's instruction (2026-09-04).
+**This document was written on the qm (son-risa/qm) side.** The `#NN` in the text are qm PR numbers and do not exist in this tree. private-skills PRs are written as `#25N` to keep them apart. The original was the qm artifact 「スキル改善タスクでの git 運用」 ("git operations for skill-improvement tasks"), placed here on the user's instruction (2026-09-04).
 
 ## 1. First: the tool was the one that was wrong
 
@@ -26,7 +26,7 @@ So **the family's name is not "press when the button appears" but 「後の門�
 
 [Measured] push-guard's "CI piles up" (line 183: 6 pushes, 6 runs / line 416: 5–6 minutes) is **a different path in a different tool**. It watches the same harm (machine time) from the push side. Keeping them separate does not change, but **the axis that separates them is not "human behavior vs machine cost" but "which gate waits for which gate"** (I fixed section 5).
 
-[Measured] One more. "Contract and mutation tests are not run in Actions" is also wrong. The old skills repo's `check-skills.yml` **runs the contract tests in Actions on every PR.** Only mutation testing is skipped, and even that hits everything on the nightly cron, a push to main, and `workflow_dispatch` with `mutations: true`.
+[Measured] One more. "Contract and mutation tests are not run in Actions" is also wrong. private-skills' `check-skills.yml` **runs the contract tests in Actions on every PR.** Only mutation testing is skipped, and even that hits everything on the nightly cron, a push to main, and `workflow_dispatch` with `mutations: true`.
 
 ## 2. The gates that exist now, and their order
 
@@ -51,8 +51,8 @@ local CI (ci_local / check-all) → record → **review** → record → push (b
 | What                                   | Where     | Cost                                       | Source |
 |---|---|---|---|
 | qm CI (16 jobs)                        | Actions   | **73 runner minutes** / 10 minutes wall clock | [Measured] the run of #52 |
-| The old skills repo CI (no mutation)          | Actions   | about 5 minutes                            | [Hearsay] push-guard's description |
-| The old skills repo mutation, 106–119 items   | local     | 27 minutes (1,623 seconds) – 1.5 hours     | [Hearsay] what skill / codereview reported |
+| private-skills CI (no mutation)          | Actions   | about 5 minutes                            | [Hearsay] push-guard's description |
+| private-skills mutation, 106–119 items   | local     | 27 minutes (1,623 seconds) – 1.5 hours     | [Hearsay] what skill / codereview reported |
 | same, mutation in Actions              | Actions   | 16 min 53 s (whole run 17 min 09 s)        | [Hearsay] note in the yml (2026-08-27) |
 | qm's layer gates only                  | Actions   | 77 seconds – 2 min 12 s                    | [Measured] #52 |
 
@@ -62,7 +62,7 @@ local CI (ci_local / check-all) → record → **review** → record → push (b
 
 > Contract and mutation tests are for the tactics of ratchet / skill-ops, not for qm's source. Is it right that mutation testing over a whole large codebase is not worth the cost?
 
-[Measured] The targets in `mutations.json` are **123 items in 32 files** (full count at 707a6d7; by top folder: hooks/ 81, evals/ 12, ops/skill-ops data/scripts/docs 15, tests 13, check_wiring 2). **Not one is qm source.** "Not applied to a whole large codebase" is exactly right. But it is not "all guards / hooks": **ledgers (`data/*.json`), `docs/11` and the contract tests are targets too** —— all inside the old skills repo, 0 in qm.
+[Measured] The targets in `mutations.json` are **123 items in 32 files** (full count at 707a6d7; by top folder: hooks/ 81, evals/ 12, ops/skill-ops data/scripts/docs 15, tests 13, check_wiring 2). **Not one is qm source.** "Not applied to a whole large codebase" is exactly right. But it is not "all guards / hooks": **ledgers (`data/*.json`), `docs/11` and the contract tests are targets too** —— all inside private-skills, 0 in qm.
 
 The reason is also right, but it is not only cost. **Mutation testing is a tool that measures "whether the tests work as tests".** A tool (guard) outputs 1 bit, "stop / pass", so for each mutation "does the test that should turn red turn red" can be defined clearly. With drawing code like qm's web-ui, many mutations do not reduce to 1 bit of "right / wrong" in a test; **before cost, the way targets are set is different.**
 
@@ -125,10 +125,10 @@ The current pr-guard looks at this at the point of "opening the PR". As long as 
 |---|---|---|
 | pr-guard                | reason: the button (a diagnosis #22 **withdrew**) | Align the docstring's "why it is needed" with #22's rule: the harm is **the cost of redoing**, the mechanism is "a later gate does not wait for an earlier gate to finish", and the button is one of its paths. **It is a skill tool, so it is skill's job**. No hurry |
 | pr-guard (a new branch) | looks only at `gh pr create`             | **Also look at `gh workflow run` with the same record** (deny `dispatch_unreviewed`). The escape hatch is spelled the same as `allow NOREVIEW`, and `dispatch` is left in the ledger |
-| push-guard              | "CI is 5–6 minutes" (the old skills repo's number) | Hold a number per repo. qm is **73 runner minutes / 10 minutes**. **Do not make the number a constant; take it from recent runs** (the layer README's "a sentence that never moves stops being read") |
-| branch protection       | none on the v1 branch (404)                 | Not a tool but **a setting**. Make Layer gates and Core required. Without it, it stays "a gate that does not stop even when it fails" |
+| push-guard              | "CI is 5–6 minutes" (private-skills' number) | Hold a number per repo. qm is **73 runner minutes / 10 minutes**. **Do not make the number a constant; take it from recent runs** (the layer README's "a sentence that never moves stops being read") |
+| branch protection       | none on sonrisa/v1 (404)                 | Not a tool but **a setting**. Make Layer gates and Core required. Without it, it stays "a gate that does not stop even when it fails" |
 
-Not changed: branch-guard, run-guard, where the old skills repo's mutation lives (nightly). [2026-09-09 update] **Where mutation lives changed to "a weekly cron and explicit manual runs"** (also removed from `push`). Because the allowance ran out. The user's decision.
+Not changed: branch-guard, run-guard, where private-skills' mutation lives (nightly). [2026-09-09 update] **Where mutation lives changed to "a weekly cron and explicit manual runs"** (also removed from `push`). Because the allowance ran out. The user's decision.
 
 ### discard-guard, and the outside of the tools
 
@@ -136,7 +136,7 @@ Not changed: branch-guard, run-guard, where the old skills repo's mutation lives
 
 ## 7. The agreed rule (09-04 afternoon), and the gates it makes us fix
 
-[Measured] Actions up to September 4: qm **82 runs / 3,314 runner minutes** (40 minutes per run; 73 minutes if all 16 jobs), the old skills repo 16 runs / 376 minutes. The Budget is **$40/month, Stop usage = Yes, $8.33 spent** (in 4 days; at this pace it stops around the 19th). The late-August "does not start" was the shape when the budget was $0 [2026-09-09 measured] **forecast around the 19th → actually stopped at 09-09 13:08 JST** (PR #298's jobs did not start). **5 days early** —— because 38 `push` (merge) runs happened after 09-04, at 86 minutes each. The user raised the Budget from $40 → $60 and it recovered.
+[Measured] Actions up to September 4: qm **82 runs / 3,314 runner minutes** (40 minutes per run; 73 minutes if all 16 jobs), private-skills 16 runs / 376 minutes. The Budget is **$40/month, Stop usage = Yes, $8.33 spent** (in 4 days; at this pace it stops around the 19th). The late-August "does not start" was the shape when the budget was $0 [2026-09-09 measured] **forecast around the 19th → actually stopped at 09-09 13:08 JST** (PR #298's jobs did not start). **5 days early** —— because 38 `push` (merge) runs happened after 09-04, at 86 minutes each. The user raised the Budget from $40 → $60 and it recovered.
 
 **Rule (agreed with the user)**: locally, only "affected tests + lint". Actions does the full count and mutation. Actions is narrowed —— draft PRs get only light jobs, ready gets everything / old runs on the same branch are cancelled / mutation on PRs is diff-only, full count nightly. [2026-09-09 measured] **2 of the 3 narrowings have no implementation** —— `check-skills.yml` has **0 lines** of `concurrency:`, **0 lines** of `draft`, **0 lines** of `if:` (matched over the whole file; pointed out by an independent review). **The rule stayed as text that reads as "it is so".** The effect is small (a PR run is 1.4 minutes), but the shape is N-84. [2026-09-09 update] **The full count is only "a weekly cron (`0 18 * * 0`) and manual runs with `mutations: true`".** **It was also removed from `push` (merges to main)** —— measured, `push` took 85% of Actions (3,306 minutes in 6 days), and **the allowance ran out and jobs stopped starting** (09-09 13:08 JST). The local `ci_local.py` takes the same content over all items, so it was a re-take.
 
@@ -150,7 +150,7 @@ Not changed: branch-guard, run-guard, where the old skills repo's mutation lives
 | check-skills.yml         | skill                          | No draft narrowing (0 hits of `draft` / `ready_for_review` in `.github`). Mutation is already skipped on PRs, so drafts would not get heavy, but when `gh pr create --draft` lands, all jobs run on drafts. Whether to add the same `draft == false` as qm's `cicd.yml`, or whether today's form of skipping mutation is enough, skill needs to check |
 | layer README (#22)       | qm                             | Change "drafts run all checks" to "drafts get light jobs, ready gets everything". #22's aim (CI and a URL during review) is kept with the light jobs |
 | check-all.sh             | qm                             | Make the range of the local gates match "the light checks" (a continuation of "narrow the gates to the face") |
-| branch protection        | the user (setting is qm's)     | The tools cannot see the web button, so put required checks / review on the `v1` branch |
+| branch protection        | the user (setting is qm's)     | The tools cannot see the web button, so put required checks / review on `sonrisa/v1` |
 
 ## 8. When a rule changes, clauses change —— the flow of that
 
@@ -264,11 +264,11 @@ Tail (what skill itself has not checked): whether the 36 existing tactics can be
 
 ## 11. What I would like you to decide now
 
-> **Decided (2026-09-04 afternoon, the user).** ① put branch protection on the `v1` branch → done (required checks = CI's 11 jobs: Core typecheck, Lint, Layer gates, Co-author trailers, Core, CLI, Core Postgres tests, Admin/Web UI/Auth/Portal plugin. enforce_admins = true, force push and deletion not allowed, no up-to-date enforcement (to avoid re-running every time), no required review (there is 1 person, so no approver can be set; the web button is accepted on green checks). Set via API, read back and matched). ② the dispatch gate adds `gh workflow run` to pr-guard (skill's tool). ③ push-guard's number is taken from each repo's runs (skill's tool). ④ this document lives in the skill side's docs (qm copies it into markdown and opens a PR).
+> **Decided (2026-09-04 afternoon, the user).** ① put branch protection on `sonrisa/v1` → done (required checks = CI's 11 jobs: Core typecheck, Lint, Layer gates (sonrisa), Co-author trailers, Core, CLI, Core Postgres tests, Admin/Web UI/Auth/Portal plugin. enforce_admins = true, force push and deletion not allowed, no up-to-date enforcement (to avoid re-running every time), no required review (there is 1 person, so no approver can be set; the web button is accepted on green checks). Set via API, read back and matched). ② the dispatch gate adds `gh workflow run` to pr-guard (skill's tool). ③ push-guard's number is taken from each repo's runs (skill's tool). ④ this document lives in the skill side's docs (qm copies it into markdown and opens a PR).
 
-- **branch protection** (section 5 ⑥): put it on the v1 branch? If so, "does not stop even when it fails" goes away. I can set it with `gh api`.
+- **branch protection** (section 5 ⑥): put it on sonrisa/v1? If so, "does not stop even when it fails" goes away. I can set it with `gh api`.
 - **The dispatch gate** (section 6, row 2): add `gh workflow run` to pr-guard? It is skill's tool, so I hand it to skill in a letter.
 - **push-guard's number** (section 6, row 3): take it from each repo's runs? Also skill's tool.
-- **Where this document lives**: qm's layer folder or the old skills repo's `ops/skill-ops/docs/`? It concerns tools on both sides, so I think the right course is **to put it in the skill side's docs and cite it from qm's README**.
+- **Where this document lives**: qm's `deploy/layers/sonrisa/` or private-skills' `ops/skill-ops/docs/`? It concerns tools on both sides, so I think the right course is **to put it in the skill side's docs and cite it from qm's README**.
 
-> **Not checked**: Actions' remaining allowance and unit price / a run where the old skills repo's nightly cron actually went through mutation (I read the yml but did not look at the runs) / whether push-guard's `unchecked` fires on qm too (when I pushed on qm today it did not stop. I read it as outside its territory because qm has no `ci_local.py`, but **I have not measured it**).
+> **Not checked**: Actions' remaining allowance and unit price / a run where private-skills' nightly cron actually went through mutation (I read the yml but did not look at the runs) / whether push-guard's `unchecked` fires on qm too (when I pushed on qm today it did not stop. I read it as outside its territory because qm has no `ci_local.py`, but **I have not measured it**).

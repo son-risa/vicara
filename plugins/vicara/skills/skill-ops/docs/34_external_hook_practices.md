@@ -67,13 +67,13 @@ actually:
   **`./plugins/vicara/hooks/hooks.json`**   ← **inside the repository**
 
 marketplace source = **directory: the root of this repository** (where the repository was placed)
-enabledPlugins     = **`ratchet@amate-skills`**
+enabledPlugins     = **`ratchet@private-skills`**
 ```
 
 **It was already satisfied in a form one level above the article's "commit settings.json" (a plugin).**
 
 **Grounds that what runs is the working tree, not a copy**:
-`<home>/.claude/plugins/cache/amate-skills/ratchet/0.8.0` **does not exist**.
+`<home>/.claude/plugins/cache/private-skills/ratchet/0.8.0` **does not exist**.
 And on the same day, **we stepped 4 times on false fires caused by `WRITES` written in the working tree.**
 
 ---

@@ -10,8 +10,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { check, denyWordsFile, format, initManifest, loadDenyWords, loadPublic, noListNote, writeCopies, type Manifest, type Problem } from "../check_oss.mts";
-import { checkClone, checkCopies, checkVendorClone, localClone, code as pinCode, sha as pinSha, sameNameTests, vendorFiles, vendorTargets, vendorTests, type Pin } from "../maynae_pin.mts";
+import { check, format, initManifest, loadPublic, writeCopies, type Manifest, type Problem } from "../check_oss.mts";
+import { loosenings, parseConfig, targetOf, wordsPath } from "../publish-config.mts";
+import { checkClone, checkCopies, checkVendorClone, localClone, code as pinCode, sha as pinSha, bareGates, failedNames, registryGates, sameNameTests, vendorFiles, vendorReached, vendorTargets, vendorTests, type Pin } from "../maynae_pin.mts";
 
 const TOOL = join(dirname(dirname(fileURLToPath(import.meta.url))), "check_oss.mts");
 const HOOKS = '{"hooks": {}}\n';
@@ -41,55 +42,81 @@ function setup(t: { after: (f: () => void) => void }): { oss: string; src: strin
   return { oss, src, man, add: (p, b) => { put(oss, p, b); sh(oss, "add", "-A"); } };
 }
 const kinds = (ps: Problem[]): string[] => ps.map(format);
-
-//   The real deny list lives outside the repo (2026-12-15). The tests of the mechanism use a made-up list, set through
-//   VICARA_DENY_WORDS for the whole file; the tests of the real list read the owner's file and skip when it is missing /
-//   本物の一覧は repo の外（2026-12-15）。仕組みの試験は作り物の一覧を VICARA_DENY_WORDS でこの file 全体に渡す。本物の一覧の試験は
-//   オーナーの file を読み、無ければ飛ばす
-const REAL_LIST = denyWordsFile();
-const REAL = loadDenyWords(REAL_LIST);
-const NO_REAL = REAL === null ? `no deny-word list at ${REAL_LIST} / 一覧が無い` : false;
-const WORDS = ["/private-dir/", "acme", "taro", "PRM-", "son-risa", "AmateXYZ"];
-const WORDS_DIR = mkdtempSync(join(tmpdir(), "oss-words-"));
-process.on("exit", () => rmSync(WORDS_DIR, { recursive: true, force: true }));
-process.env.VICARA_DENY_WORDS = join(WORDS_DIR, "deny-words.txt");
-writeFileSync(process.env.VICARA_DENY_WORDS, "# made-up words for the tests / 試験の作り物の語\n\n" + WORDS.join("\n") + "\n");
+//   The list is the test's own made-up words (2026-12-16: the real list lives outside the repo, so no word of it is written here) /
+//   一覧は試験の作り物の語（2026-12-16: 本物の一覧は repo の外。ここにはその語を書かない）
+const Z = "zub" + "ostra", K = "kel" + "parin", ORG = "son" + "-risa";
+const W = [Z, K, "/hom" + "ez/", "PR" + "M-", ORG, "ハナ" + "コ"];
+const PUBNAME = `${ORG}/maynae`;
+//   A word of the list is named by its number, never itself (review 1b63ae07 F4) / 一覧の語は番号で言い、語そのものは出さない（査読 1b63ae07 F4）
+const wn = (w: string): string => `一覧の ${W.indexOf(w) + 1} 番目の語 / word #${W.indexOf(w) + 1} of the list`;
+const HZ = "/hom" + "ez/", PR = "PR" + "M-", HK = "ハナ" + "コ";
+const chk = (oss: string, man: Manifest, src: string, pub: ReturnType<typeof loadPublic> = loadPublic()): Problem[] => check(oss, man, src, pub, W, PUBNAME);
 
 test("a clean repo passes, and --init rebuilds the same manifest / 緑の repo は通り、--init は同じ名簿を作る", (t) => {
   const { oss, src, man } = setup(t);
-  assert.deepEqual(kinds(check(oss, man, src)), []);
+  assert.deepEqual(kinds(chk(oss, man, src)), []);
   assert.deepEqual(initManifest(oss, src), man);
-  const r = spawnSync(process.execPath, [TOOL, oss, "--src", src, "--manifest", (() => { const f = join(oss, "..", "m.json"); writeFileSync(f, JSON.stringify(man)); return f; })()], { encoding: "utf-8" });
+  const list = join(oss, "..", "words.txt");
+  writeFileSync(list, `# 作り物\n${Z}\n`);
+  const r = spawnSync(process.execPath, [TOOL, oss, "--src", src, "--words", list, "--manifest", (() => { const f = join(oss, "..", "m.json"); writeFileSync(f, JSON.stringify(man)); return f; })()], { encoding: "utf-8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^ok: 3 tracked files, 0 problems$/m);
+});
+
+test("the CLI reads the word list from outside the repo: none or an empty one is rc 2, --target reads the row's paths under HOME (2026-12-16) / CLI は repo の外の一覧を読む。無い・空なら rc 2。--target は行の道を HOME の下で読む", (t) => {
+  const { oss, src, man, add } = setup(t);
+  const home = join(oss, "..", "home");
+  mkdirSync(join(home, ".config", "vicara"), { recursive: true });
+  const mf = join(oss, "..", "m.json");
+  writeFileSync(mf, JSON.stringify(man));
+  const go = (...a: string[]) => spawnSync(process.execPath, [TOOL, oss, "--src", src, ...a], { encoding: "utf-8", env: { ...process.env, HOME: home } });
+  const none = go("--manifest", mf, "--words", join(home, "no-such.txt"));
+  writeFileSync(join(home, "empty.txt"), "# only\n\n");
+  const empty = go("--manifest", mf, "--words", join(home, "empty.txt"));
+  //   --target: the src's committed .vicara/publish.json; its words path is under the HOME given / src の commit 済みの設定の行。語の道は渡した HOME の下
+  put(src, ".vicara/publish.json", JSON.stringify({ version: 1, targets: [{ repo: PUBNAME, kind: "manifest", manifest: "m.json", public: "p.json",
+    words: "~/lists/row-words.txt" }] }));
+  put(src, "m.json", JSON.stringify(man));
+  put(src, "p.json", JSON.stringify({ gates: {}, agents: {}, skills: {} }));
+  sh(src, "add", "-A");
+  sh(src, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "settings");
+  const tNone = go("--target", PUBNAME);
+  //   The row's path, not the default list's: dropping the row's path would read the default under HOME and stay rc 2 /
+  //   既定の一覧と違う道にする。行の道を読まなければ HOME の下の既定を読み、rc 2 のまま
+  mkdirSync(join(home, "lists"), { recursive: true });
+  writeFileSync(join(home, "lists", "row-words.txt"), `${K}\n`);
+  add("lib/a.mts", `// ${K}\n`);
+  const tRed = go("--target", PUBNAME);
+  assert.deepEqual([none.status, empty.status, tNone.status, tRed.status, tRed.stdout.trim().split("\n")], [2, 2, 2, 1, ["deny word: lib/a.mts:1: 一覧の 1 番目の語 / word #1 of the list", "red: 3 tracked files, 1 problems"]],
+    `${none.stderr} ／ ${empty.stderr} ／ ${tNone.stderr} ／ ${tRed.stdout}${tRed.stderr}`);
 });
 
 test("an unlisted tracked file is red / 名簿に無い file は赤", (t) => {
   const { oss, src, man, add } = setup(t);
   add("lib/extra.mts", "export {};\n");
-  assert.deepEqual(kinds(check(oss, man, src)), ["not in manifest: lib/extra.mts"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), ["not in manifest: lib/extra.mts"]);
 });
 
 test("an untracked file is not looked at (git ls-files, not find) / 追跡していない file は見ない", (t) => {
   const { oss, src, man } = setup(t);
-  put(oss, "notes.txt", "acme\n");
-  assert.deepEqual(kinds(check(oss, man, src)), []);
+  put(oss, "notes.txt", "地図の収集\n");
+  assert.deepEqual(kinds(chk(oss, man, src)), []);
 });
 
 test("a manifest path not tracked in the OSS is red / 名簿の file が無ければ赤", (t) => {
   const { oss, src, man } = setup(t);
   sh(oss, "rm", "-q", "lib/a.mts");
-  assert.deepEqual(kinds(check(oss, man, src)), ["missing: lib/a.mts"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), ["missing: lib/a.mts"]);
 });
 
 test("a copied file that drifted is red, and --write copies it back without committing / 写しのずれは赤。--write で戻す（commit しない）", (t) => {
   const { oss, src, man } = setup(t);
   writeFileSync(join(src, "plugins/x/hooks/hooks.json"), '{"hooks": {"Stop": []}}\n');
-  assert.deepEqual(kinds(check(oss, man, src)), ["copy drifted: hooks/hooks.json (plugins/x/hooks/hooks.json)"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), ["copy drifted: hooks/hooks.json (plugins/x/hooks/hooks.json)"]);
   const head = spawnSync("git", ["-C", oss, "rev-parse", "--verify", "-q", "HEAD"], { encoding: "utf-8" }).stdout;
   assert.deepEqual(writeCopies(oss, man, src), ["hooks/hooks.json"]);
   assert.equal(readFileSync(join(oss, "hooks/hooks.json"), "utf-8"), '{"hooks": {"Stop": []}}\n');
-  assert.deepEqual(kinds(check(oss, man, src)), []);
+  assert.deepEqual(kinds(chk(oss, man, src)), []);
   assert.equal(spawnSync("git", ["-C", oss, "rev-parse", "--verify", "-q", "HEAD"], { encoding: "utf-8" }).stdout, head);
   assert.match(spawnSync("git", ["-C", oss, "status", "--short"], { encoding: "utf-8" }).stdout, /^ M hooks\/hooks\.json$/m);
 });
@@ -97,20 +124,19 @@ test("a copied file that drifted is red, and --write copies it back without comm
 test("a deny word is red with file:line and the word only, case-insensitive / 出さない語は赤。file:行と語だけ。大小を問わない", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["lib/b.mts"] = "own";
-  add("lib/b.mts", "ok\nconst p = '/private-dir/someone/x'; // see ACME and Taro\nrule N-115 and N-15 and PRM-63\n");
-  const got = kinds(check(oss, man, src));
-  assert.deepEqual(got, ["deny word: lib/b.mts:2: /private-dir/", "deny word: lib/b.mts:2: ACME", "deny word: lib/b.mts:2: Taro",
+  add("lib/b.mts", `ok\nconst p = '/homez/someone/x'; // see ${Z.toUpperCase()} and Kelparin\nrule N-115 and N-15 and PRM-63\n`);
+  const got = kinds(chk(oss, man, src));
+  assert.deepEqual(got, [`deny word: lib/b.mts:2: ${wn(HZ)}`, `deny word: lib/b.mts:2: ${wn(Z)}`, `deny word: lib/b.mts:2: ${wn(K)}`,
     "deny word: lib/b.mts:3: N-115"]);
   assert.ok(!got.join("\n").includes("someone"), "never prints more than the matched word / 語より先は出さない");
 });
 
-test("each deny word fires / 出さない語はどれも当たる", { skip: NO_REAL }, (t) => {
+test("each word of the list given fires, and the number shape / 渡した一覧の語と番号の形はどれも当たる", (t) => {
   const { oss, src, man, add } = setup(t);
-  //   every word of the owner's list, and the internal number form / オーナーの一覧の語の全部と、内部の番号の型
-  const words = [...(REAL ?? []), "N-123"];
+  const words = [...W, "N-123"];
   man.files["lib/w.txt"] = "own";
   add("lib/w.txt", words.map((w) => `x ${w} y`).join("\n") + "\n");
-  const lines = check(oss, man, src, loadPublic(), REAL).filter((p) => p.kind === "deny word").map((p) => p.line);
+  const lines = chk(oss, man, src).filter((p) => p.kind === "deny word").map((p) => p.line);
   for (let i = 1; i <= words.length; i++) assert.ok(lines.includes(i), `line ${i} (${words[i - 1]}) did not fire`);
 });
 
@@ -118,49 +144,51 @@ test("the words of the 12-04 line and the noun promise pass: technical content i
   const { oss, src, man, add } = setup(t);
   man.files["lib/w4.txt"] = "own";
   add("lib/w4.txt", ["約束", "台帳", "ledger", "変異", "mutation", "expect_red", "引退", "a promise kept", "Promises", "We keep the promise."].map((w) => `x ${w} y`).join("\n") + "\n");
-  assert.deepEqual(check(oss, man, src).filter((p) => p.path === "lib/w4.txt"), []);
-  //   The owner's list holds none of them either / オーナーの一覧もどれも持たない
-  if (REAL) assert.deepEqual(check(oss, man, src, loadPublic(), REAL).filter((p) => p.path === "lib/w4.txt"), []);
+  assert.deepEqual(chk(oss, man, src).filter((p) => p.path === "lib/w4.txt"), []);
   //   People and the company's own names still fire on the same file (negative control) / 同じ file で人と社内の名前は今も当たる（陰性対照）
   man.files["lib/w5.txt"] = "own";
-  add("lib/w5.txt", "a ledger kept by taro\nmutation testing at acme\n");
-  assert.deepEqual([...new Set(check(oss, man, src).filter((p) => p.kind === "deny word" && p.path === "lib/w5.txt").map((p) => p.line))].sort(), [1, 2]);
+  add("lib/w5.txt", `a ledger kept by ${Z}\nmutation testing at ${ORG}\n`);
+  assert.deepEqual([...new Set(chk(oss, man, src).filter((p) => p.kind === "deny word" && p.path === "lib/w5.txt").map((p) => p.line))].sort(), [1, 2]);
 });
 
 test("the product name amate passes in any spelling; the internal system name still fires (2026-12-08) / 製品名 amate は綴りを問わず通す。社内の仕組みの名前は当たる", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["lib/a2.txt"] = "own";
-  add("lib/a2.txt", "an amateur photographer\nadapters/amate/\nAMATE\nAmate\nthe AmateXYZ queue\namatexyz\n");
-  assert.deepEqual(kinds(check(oss, man, src)), ["deny word: lib/a2.txt:5: AmateXYZ", "deny word: lib/a2.txt:6: amatexyz"]);
-  //   The owner's list does not stop the product name either; its first word still fires on the same file (negative control) /
-  //   オーナーの一覧でも製品名は通り、一覧の最初の語は同じ file で当たる（陰性対照）
-  if (REAL && REAL.length > 0) {
-    add("lib/a2.txt", `an amateur photographer\nadapters/amate/\nAMATE\nAmate\nx ${REAL[0]} y\n`);
-    assert.deepEqual([...new Set(check(oss, man, src, loadPublic(), REAL).filter((p) => p.path === "lib/a2.txt").map((p) => p.line))], [5]);
-  }
+  add("lib/a2.txt", `an amateur photographer\nadapters/amate/\nAMATE\nAmate\nthe Amate${K} queue\namate${K.toUpperCase()}\n`);
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: lib/a2.txt:5: ${wn(K)}`, `deny word: lib/a2.txt:6: ${wn(K)}`]);
+});
+
+test("a word of the list written in full-width letters fires, named by its number (review 1b63ae07 F4) / 全角で書いた一覧の語も当たり、番号で言う", (t) => {
+  const { oss, src, man, add } = setup(t);
+  man.files["lib/fw.txt"] = "own";
+  const full = [...K.toUpperCase()].map((c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0)).join("");
+  add("lib/fw.txt", `x\nsee ${full} here\n`);
+  const got = kinds(chk(oss, man, src));
+  assert.deepEqual(got, [`deny word: lib/fw.txt:2: ${wn(K)}`]);
+  assert.ok(!got.join("\n").toLowerCase().includes(K), "the word itself is never printed / 語そのものは出さない");
 });
 
 test("a card's number (PRM- and digits) passes; PRM- alone or in lower case still fires (2026-12-08) / カードの番号（PRM- と数字）は通す。PRM- だけや小文字は当たる", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["lib/c.md"] = "own";
   add("lib/c.md", "cards: PRM-108, PRM-7\nPRM-\nprm-12\nPRM-12a\n");
-  assert.deepEqual(kinds(check(oss, man, src)), ["deny word: lib/c.md:2: PRM-", "deny word: lib/c.md:3: prm-", "deny word: lib/c.md:4: PRM-"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: lib/c.md:2: ${wn(PR)}`, `deny word: lib/c.md:3: ${wn(PR)}`, `deny word: lib/c.md:4: ${wn(PR)}`]);
 });
 
 test("son-risa/maynae is also allowed in the two install pages of the docs site, and in no other page (2026-12-08) / 文書の入れ方の頁 2 枚でも許し、ほかの頁では当てる", (t) => {
   const { oss, src, man, add } = setup(t);
   for (const p of ["site/en/get-started.md", "site/ja/get-started.md", "site/en/index.md"]) { man.files[p] = "own"; add(p, "/plugin marketplace add son-risa/maynae\nson-risa/other\n"); }
-  assert.deepEqual(kinds(check(oss, man, src)), ["deny word: site/en/get-started.md:2: son-risa", "deny word: site/en/index.md:1: son-risa",
-    "deny word: site/en/index.md:2: son-risa", "deny word: site/ja/get-started.md:2: son-risa"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: site/en/get-started.md:2: ${wn(ORG)}`, `deny word: site/en/index.md:1: ${wn(ORG)}`,
+    `deny word: site/en/index.md:2: ${wn(ORG)}`, `deny word: site/ja/get-started.md:2: ${wn(ORG)}`]);
 });
 
 test("a deny word in a tracked path is red even when the contents are clean (2026-11-18) / 中身が緑でも、道に出さない語があれば赤", (t) => {
   const { oss, src, man, add } = setup(t);
-  man.files["docs/acme-notes.md"] = "own";
-  man.files["Taro/x.txt"] = "own";
-  add("docs/acme-notes.md", "clean\n");
-  add("Taro/x.txt", "clean\n");
-  assert.deepEqual(kinds(check(oss, man, src)).sort(), ["deny word in path: Taro/x.txt: Taro", "deny word in path: docs/acme-notes.md: acme"]);
+  man.files[`docs/${K}-notes.md`] = "own";
+  man.files["Zubostra/x.txt"] = "own";
+  add(`docs/${K}-notes.md`, "clean\n");
+  add("Zubostra/x.txt", "clean\n");
+  assert.deepEqual(kinds(chk(oss, man, src)).sort(), [`deny word in path: Zubostra/x.txt: ${wn(Z)}`, `deny word in path: docs/${K}-notes.md: ${wn(K)}`]);
 });
 
 test("son-risa/maynae is allowed only in README.md and README_ja.md / son-risa/maynae は README の 2 つでだけ許す", (t) => {
@@ -169,25 +197,25 @@ test("son-risa/maynae is allowed only in README.md and README_ja.md / son-risa/m
   add("README_ja.md", "son-risa/maynae.git から入れる\n");
   add("docs/README.md", "son-risa/maynae\n");
   add("lib/c.mts", "// son-risa/maynae\n");
-  assert.deepEqual(kinds(check(oss, man, src)), ["deny word: docs/README.md:1: son-risa", "deny word: lib/c.mts:1: son-risa"]);
-  add("README.md", "son-risa/maynae-x and son-risa/acme\n");
-  assert.deepEqual(kinds(check(oss, man, src)).filter((s) => s.startsWith("deny word: README.md")),
-    ["deny word: README.md:1: son-risa", "deny word: README.md:1: son-risa", "deny word: README.md:1: acme"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: docs/README.md:1: ${wn(ORG)}`, `deny word: lib/c.mts:1: ${wn(ORG)}`]);
+  add("README.md", `son-risa/maynae-evals and son-risa/${K}\n`);
+  assert.deepEqual(kinds(chk(oss, man, src)).filter((s) => s.startsWith("deny word: README.md")),
+    [`deny word: README.md:1: ${wn(ORG)}`, `deny word: README.md:1: ${wn(ORG)}`, `deny word: README.md:1: ${wn(K)}`]);
 });
 
 test("a binary file does not break the scan and still gets checked / binary でも壊れず、中も見る", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["img/a.bin"] = "own"; man.files["img/b.bin"] = "own";
   add("img/a.bin", Buffer.from([0, 255, 254, 0x89, 0x50, 0, 1, 2]));
-  add("img/b.bin", Buffer.concat([Buffer.from([0, 0xff, 0xd8]), Buffer.from("acme"), Buffer.from([0, 0xc3])]));
-  assert.deepEqual(kinds(check(oss, man, src)), ["deny word: img/b.bin:(binary): acme"]);
+  add("img/b.bin", Buffer.concat([Buffer.from([0, 0xff, 0xd8]), Buffer.from(K), Buffer.from([0, 0xc3])]));
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: img/b.bin:(binary): ${wn(K)}`]);
 });
 
 test("a tracked .py file is red / 追跡下の .py は赤", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["tools/x.py"] = "own";
   add("tools/x.py", "print(1)\n");
-  assert.deepEqual(kinds(check(oss, man, src)), ["python file: tools/x.py"]);
+  assert.deepEqual(kinds(chk(oss, man, src)), ["python file: tools/x.py"]);
 });
 
 test("the real manifest has only own / copied-from entries whose sources are tracked here / 本物の名簿の形", () => {
@@ -213,13 +241,13 @@ test("a gate, agent or skill not decided public is red by name, once; hooks/lib/
     "plugins/m/agents/ok.md", "plugins/m/agents/new.md", "plugins/m/skills/ok/SKILL.md", "plugins/m/skills/new/SKILL.md", "plugins/m/skills/new/ref.md"];
   for (const p of files) { man.files[p] = "own"; add(p, "x\n"); }
   const pub = { gates: { "ok-guard": {} }, agents: { ok: {} }, skills: { ok: {} } };
-  assert.deepEqual(kinds(check(oss, man, src, pub)), [
+  assert.deepEqual(kinds(chk(oss, man, src, pub)), [
     "not decided public: plugins/m/agents/new.md (agent new)",
     "not decided public: plugins/m/hooks/new-guard.mts (gate new-guard)",
     "not decided public: plugins/m/skills/new/SKILL.md (skill new)",
   ]);
   const all = { gates: { "ok-guard": {}, "new-guard": {} }, agents: { ok: {}, new: {} }, skills: { ok: {}, new: {} } };
-  assert.deepEqual(kinds(check(oss, man, src, all)), []);
+  assert.deepEqual(kinds(chk(oss, man, src, all)), []);
 });
 
 test("the real public list: each row says when, by whom and why; file-watch and drafter are not on it / 本物の公開の一覧の形", () => {
@@ -234,14 +262,10 @@ test("the real public list: each row says when, by whom and why; file-watch and 
     `行=${rows.length} 欠けた行=${JSON.stringify(bad)}`);
 });
 
-test("the deny words catch the user's name in katakana / 利用者の名前のカタカナも出さない語", { skip: NO_REAL }, (t) => {
+test("a word of the list in katakana fires / 一覧のカタカナの語も当たる", (t) => {
   const { oss, src, man, add } = setup(t);
-  //   The owner's list holds a word in katakana, and it fires in a comment; "the owner" in katakana does not /
-  //   オーナーの一覧にカタカナの語があり、註の中で当たる。「オーナー」は当てない
-  const kana = (REAL ?? []).find((w) => /^\p{Script=Katakana}+$/u.test(w));
-  assert.ok(kana, "no word in katakana in the owner's list / オーナーの一覧にカタカナの語が無い");
-  add("lib/a.mts", `// ${kana}の決め\n// オーナーの決め\nexport const a = 1;\n`);
-  assert.deepEqual(kinds(check(oss, man, src, loadPublic(), REAL)), [`deny word: lib/a.mts:1: ${kana}`]);
+  add("lib/a.mts", "// ハナコさんの決め\nexport const a = 1;\n");
+  assert.deepEqual(kinds(chk(oss, man, src)), [`deny word: lib/a.mts:1: ${wn(HK)}`]);
 });
 
 // ---- maynae_pin.mts: vicara's copies of the shared gate files are held to one maynae version / 共通の門の写しを maynae の 1 つの版に縛る ----
@@ -326,14 +350,22 @@ test("maynae_pin: maynae's targets are counted per taken-in file by the end of t
 test("maynae_pin: recorded target counts that are not maynae's at the vendor commit are red against the clone / 記した的の数が取り込んだ版の maynae の数と違えば、clone と比べて赤", (t) => {
   const { d } = pinSetup(t);
   put(d, "dist/claude-code/hooks/a-guard.mts", "x\n");
-  put(d, ".vicara/ledger/mutations.json", JSON.stringify([{ file: "packages/core/hooks/a-guard.mts" }]) + "\n");
-  //   the gate's own test in maynae quotes the gate's file / maynae の門の専用の試験は門の file 名を引用する
-  put(d, "tests/test_gate_a.ts", 'const GATE = "a-guard.mts";\n');
+  //   2026-12-15: maynae's registry of 20 gates, each with a target bound to a live promise (the check moved from maynae) /
+  //   maynae の名簿の門 20 本。どれも生きた約束に結んだ的を持つ（maynae から移した検査）
+  const gates = ["a-guard.mts", ...Array.from({ length: 19 }, (_, i) => `g${i}-guard.mts`)];
+  put(d, "adapters/claude-code/hooks/registry.json", JSON.stringify({ _why: ["x"], PreToolUse: gates.map((script) => ({ script })) }) + "\n");
+  put(d, ".vicara/ledger/promises.json", JSON.stringify({ "PRM-1": { state: "active" } }) + "\n");
+  put(d, ".vicara/ledger/mutations.json", JSON.stringify([{ file: "packages/core/hooks/a-guard.mts", promise: "PRM-1" },
+    ...gates.slice(1).map((g) => ({ file: `packages/other/${g}`, promise: "PRM-1" })), ...gates.slice(1).map((g) => ({ file: `packages/core/hooks/${g}`, promise: "PRM-1" }))]) + "\n");
+  //   the test writes one ledger line as the gate's test (the writer is its own file name) / 試験は門の試験として台帳に 1 行書く
+  //   (into the copy the check makes, which it removes after) / （確かめが作る写しの中に書く。写しは後で消える）
+  put(d, "tests/test_gate_a.ts", 'import { appendFileSync } from "node:fs";\n'
+    + 'const GATE = "a-guard.mts";\nappendFileSync("ledger.jsonl", JSON.stringify({ hook: "a-guard", decision: "deny", rule: "r1" }) + "\\n");\n');
   sh(d, "add", "-A");
   sh(d, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "ledger");
   const commit = spawnSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
   const v = { commit, from: ["dist/claude-code/hooks"], dir: "x", files: { "hooks/a-guard.mts": pinSha("x\n") },
-    tests: { "hooks/a-guard.mts": ["tests/test_gate_a.ts"] } };
+    tests: { "hooks/a-guard.mts": ["tests/test_gate_a.ts"] }, reached: { "hooks/a-guard.mts": ["deny/r1"] } };
   assert.deepEqual(checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 } }, d), []);
   const red = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 2 } }, d);
   assert.equal(red.length, 1);
@@ -343,6 +375,52 @@ test("maynae_pin: recorded target counts that are not maynae's at the vendor com
   const redT = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, tests: {} }, d);
   assert.equal(redT.length, 1);
   assert.match(redT[0], /vendor\.tests are not maynae's own gate tests/u);
+  //   2026-12-12: and the branches maynae's own tests reach / maynae の試験が通す枝も同じく比べる
+  const redR = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, reached: {} }, d);
+  assert.equal(redR.length, 1);
+  assert.match(redR[0], /vendor\.reached are not the branches maynae's own tests reach/u);
+  //   2026-12-15: a registry gate with no target bound to a live promise in maynae's ledger is red / 生きた約束に結んだ的の無い名簿の門は赤
+  put(d, "adapters/claude-code/hooks/registry.json", JSON.stringify({ PreToolUse: [...gates, "new-guard.mts"].map((script) => ({ script })) }) + "\n");
+  sh(d, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "a gate wired but not in the ledger");
+  const c2 = spawnSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
+  const redG = checkVendorClone({ ...v, commit: c2, targets: { "hooks/a-guard.mts": 1 } }, d);
+  assert.deepEqual(redG.map((x) => x.replace(/ at [0-9a-f]{12}.*$/u, "")), ["vendor: maynae's gate new-guard.mts has no target bound to a live promise"]);
+});
+
+//   2026-12-15: a red seen only inside the local CI said only "did not pass" / 手元 CI の中でだけ出た赤は「通らなかった」としか言わなかった
+test("maynae_pin: the red line names maynae's failed tests from node --test's output, without the summary line and the time; with none named it gives the rc / 赤の行は落ちた試験の名前を添える（まとめの行と時間は除く）。名前が無ければ rc", () => {
+  const out = ["✔ a (1ms)", "✖ b fails (12.5ms)", "✖ failing tests:", "", "✖ b fails (12.5ms)", "✖ c (3ms)"].join("\n");
+  assert.deepEqual(failedNames(out, 1), ["b fails", "c"]);
+  assert.deepEqual(failedNames("", null, "SIGTERM"), ["rc null SIGTERM, no failed test named"]);
+});
+
+//   2026-12-15: moved from maynae's tests/test_requirements_data.ts (maynae does not judge its own gates) / maynae から移した
+test("maynae_pin: maynae's registry gates each need a target on packages/core/hooks/<gate> bound to a promise whose state is active; _why is not a gate / maynae の名簿の門はどれも、packages/core/hooks/<門> に当たり生きた約束に結んだ的を要る。_why は門でない", () => {
+  assert.deepEqual(registryGates({ _why: [{ script: "why.mts" }], PreToolUse: [{ script: "b.mts" }, { script: "a.mts" }], Stop: [{ script: "a.mts" }, {}] }), ["a.mts", "b.mts"]);
+  const promises = { "PRM-1": { state: "active" }, "PRM-2": { state: "retired" } };
+  const targets = [
+    { file: "packages/core/hooks/a.mts", promise: "PRM-1" },
+    { file: "packages/core/hooks/b.mts", promise: "PRM-2" },
+    { file: "packages/other/c.mts", promise: "PRM-1" },
+    { file: "packages/core/hooks/d.mts", promise: "PRM-9" },
+    { file: "packages/core/hooks/e.mts" },
+  ];
+  assert.deepEqual(bareGates(["a.mts", "b.mts", "c.mts", "d.mts", "e.mts"], targets, promises), ["b.mts", "c.mts", "d.mts", "e.mts"]);
+});
+
+//   2026-12-12: vicara's reachability test counts these branches as reached for the taken-in gates / 取り込んだ門の到達はこの枝で数える
+test("maynae_pin: the branches maynae's tests reach are read per taken-in gate from the collector's lines whose writer is the gate, its broken copy or its test_gate_ file; other writers and gates not taken in are not counted / maynae の試験が通す枝は、書き手が門・壊した写し・test_gate_ の行だけから、取り込んだ門ごとに読む", () => {
+  const ln = (who: string, hook: string, decision: string, rule: string): string =>
+    JSON.stringify({ argv0: who, line: JSON.stringify({ hook, decision, rule }) });
+  const tee = [
+    ln("a-guard.mts", "a-guard", "deny", "r2"),
+    ln("broken_a-guard.mts", "a-guard", "pass", "r1"),
+    ln("test_gate_a.ts", "a-guard", "deny", "r2"),
+    ln("test_other.ts", "a-guard", "skip", "by_other_writer"),
+    ln("b-guard.mts", "b-guard", "deny", "not_taken_in"),
+    "not json",
+  ].join("\n");
+  assert.deepEqual(vendorReached(tee, ["hooks/a-guard.mts", "hooks/c-guard.mts", "data/x.json"]), { "hooks/a-guard.mts": ["deny/r2", "pass/r1"] });
 });
 
 //   2026-12-12: vicara took out its copies of the gate-only tests; the wiring test reads a taken-in gate's own tests in maynae from the pin
@@ -377,23 +455,23 @@ test("maynae_pin: with no clone at the path, the clone check is red, not skipped
   assert.equal(localClone({ MAYNAE_OSS: none }), none);
 });
 
-test("the words of 2026-12-07 fire (other repos, customer work, a dropped plan, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない", (t) => {
+test("the words of 2026-12-07 fire (other repos, customer work, patent, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない", (t) => {
   const { oss, src, man, add } = setup(t);
-  //   The words themselves now live in the owner's list outside the repo ("each deny word fires" checks them); the session name is a form
-  //   in the code / 語そのものは repo の外のオーナーの一覧に移した（「出さない語はどれも当たる」が見る）。セッション名はコードの型
-  const words = ["the qm session", "QM said"];
+  //   Since 2026-12-16 the words of that day live in the list outside the repo; made-up words stand for them, the session name is a
+  //   shape kept in the code / 2026-12-16 からその日の語は repo の外の一覧に在る。作り物の語で代える。セッション名はコードに残る形
+  const words = [Z, K, "the qm session", "QM said"];
   man.files["lib/w7.txt"] = "own";
   add("lib/w7.txt", words.map((w) => `x ${w} y`).join("\n") + "\n" + "git commit -qm start\n");
-  const hits = check(oss, man, src).filter((p) => p.kind === "deny word" && p.path === "lib/w7.txt").map((p) => p.line);
+  const hits = chk(oss, man, src).filter((p) => p.kind === "deny word" && p.path === "lib/w7.txt").map((p) => p.line);
   for (let i = 1; i <= words.length; i++) assert.ok(hits.includes(i), `line ${i} (${words[i - 1]}) did not fire`);
   assert.ok(!hits.includes(words.length + 1), "`git commit -qm` fired");
 });
 
-test("public names do not fire (2026-12-10, the owner's decision) / 公開の語は当たらない", { skip: NO_REAL }, (t) => {
+test("public names do not fire (2026-12-10, the owner's decision) / 公開の語は当たらない", (t) => {
   const { oss, src, man, add } = setup(t);
   man.files["lib/pub.txt"] = "own";
   add("lib/pub.txt", "vicara\nreq-tools\nrust-idp\nVicara and Rust-IDP\n");
-  const hits = check(oss, man, src, loadPublic(), REAL).filter((p) => p.kind === "deny word" && p.path === "lib/pub.txt");
+  const hits = chk(oss, man, src).filter((p) => p.kind === "deny word" && p.path === "lib/pub.txt");
   assert.deepEqual(hits, []);
 });
 
@@ -401,23 +479,71 @@ test("son-risa/maynae is allowed in the site build files (2026-12-10) / サイ�
   const { oss, src, man, add } = setup(t);
   for (const f of ["site/mkdocs.en.yml", "site/mkdocs.ja.yml", "site/prepare.mjs"]) { man.files[f] = "own"; add(f, "repo_url: https://github.com/son-risa/maynae\n"); }
   man.files["site/other.yml"] = "own"; add("site/other.yml", "repo_url: https://github.com/son-risa/maynae\n");
-  const hits = check(oss, man, src).filter((p) => p.kind === "deny word").map((p) => p.path);
+  const hits = chk(oss, man, src).filter((p) => p.kind === "deny word").map((p) => p.path);
   assert.deepEqual(hits, ["site/other.yml"]);
 });
 
-test("with no deny-word list, the deny words are skipped, the forms still fire, and the CLI says so (2026-12-15) / 一覧が無ければ語は飛ばし、型は当て、CLI は「一覧が無い」と言う", (t) => {
-  const { oss, src, man, add } = setup(t);
-  const none = join(oss, "..", "no-such-list.txt");
-  assert.equal(loadDenyWords(none), null);
-  assert.equal(denyWordsFile({ VICARA_DENY_WORDS: none }), none);
-  man.files["lib/n.txt"] = "own";
-  add("lib/n.txt", "acme\nrule N-115\n");
-  assert.deepEqual(kinds(check(oss, man, src, loadPublic(), null)), ["deny word: lib/n.txt:2: N-115"]);
-  assert.deepEqual(kinds(check(oss, man, src, loadPublic(), [])), ["deny word: lib/n.txt:2: N-115"], "an empty list matches nothing / 空の一覧はどこにも当てない");
-  const f = join(oss, "..", "m.json");
-  writeFileSync(f, JSON.stringify(man));
-  const r = spawnSync(process.execPath, [TOOL, oss, "--src", src, "--manifest", f], { encoding: "utf-8", env: { ...process.env, VICARA_DENY_WORDS: none } });
-  assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.ok(r.stderr.includes(noListNote(none)), r.stderr);
-  assert.match(r.stdout, /^deny word: lib\/n\.txt:2: N-115$/m);
+// ---- publish-config / publish-shape (2026-12-16): the settings file, its rows and what loosens it ----
+// ---- 公開の設定（2026-12-16）: 設定 file・行・緩める変更 ----
+test("the real .vicara/publish.json: both floor names have a row, word lists are outside the repo, manifest and public are files here / 本物の設定の形", () => {
+  const here = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+  const r = parseConfig(readFileSync(join(here, ".vicara", "publish.json"), "utf-8"));
+  assert.ok("config" in r, JSON.stringify(r));
+  const rows = "config" in r ? r.config.targets : [];
+  const m = rows.find((t) => t.repo === PUBNAME), v = rows.find((t) => t.repo === `${ORG}/vicara`);
+  assert.deepEqual({ m: m?.kind, v: v?.kind, outside: rows.every((t) => t.words.startsWith("~/")),
+    files: [m?.manifest, m?.public].map((f) => !!f && (() => { try { readFileSync(join(here, f)); return true; } catch { return false; } })()) },
+  { m: "manifest", v: "words", outside: true, files: [true, true] });
+});
+
+test("parseConfig stops what it does not know: kind, a word path in a repo or under /Users/, a row twice, export without a list command / 知らない物は誤り", () => {
+  const row = { repo: "A/B", kind: "words", words: "~/w.txt" };
+  const err = (o: unknown) => "error" in parseConfig(JSON.stringify(o));
+  assert.deepEqual([
+    err({ version: 1, targets: [row] }), err({ version: 2, targets: [row] }), err({ version: 1, targets: [{ ...row, kind: "loose" }] }),
+    err({ version: 1, targets: [{ ...row, words: "data/w.txt" }] }), err({ version: 1, targets: [{ ...row, words: "/Users/x/w.txt" }] }),
+    err({ version: 1, targets: [row, { ...row, repo: "a/b" }] }), err({ version: 1, targets: [{ ...row, kind: "manifest" }] }),
+    err({ version: 1, targets: [{ ...row, exclude: ["../x"] }] }), err({ version: 1, targets: [{ ...row, export: { command: "x", clone: "~/c", branch: "main" } }] }),
+    err({ version: 1, targets: [{ ...row, words: "$VICARA_DENY_WORDS", export: { command: ["node", "x.mts"], clone: "~/c", branch: "main" } }] }),
+  ], [false, true, true, true, true, true, true, true, true, false]);
+  const ok = parseConfig(JSON.stringify({ version: 1, targets: [row] }));
+  assert.deepEqual("config" in ok ? ok.config.targets[0] : null, { repo: "a/b", kind: "words", words: "~/w.txt", exclude: [] });
+  assert.deepEqual([wordsPath("~/w.txt", { HOME: "/h" }), wordsPath("$X", { X: "/l.txt" }), wordsPath("$X", {})], ["/h/w.txt", "/l.txt", null]);
+});
+
+test("targetOf: a floor name or a name of the gate's config takes the gate's row (the last root), the sending tree may only add exclude paths; other names take the first row; a word list inside a root, a broken config or another word list is bad_config (review 1b63ae07 F1, F5) / 行の探し方", (t) => {
+  const d = mkdtempSync(join(tmpdir(), "pubcfg-"));
+  t.after(() => rmSync(d, { recursive: true, force: true }));
+  const f = (n: string, o: unknown) => { const p = join(d, n); writeFileSync(p, typeof o === "string" ? o : JSON.stringify(o)); return { root: d, file: p }; };
+  const a = f("a.json", { version: 1, targets: [{ repo: "x/one", kind: "words", words: "~/a.txt" }, { repo: "s/only", kind: "words", words: "~/s.txt" },
+    { repo: "x/two", kind: "words", words: "~/b.txt", exclude: ["more/"] }] });
+  const b = f("b.json", { version: 1, targets: [{ repo: "x/one", kind: "words", words: "~/b.txt" }, { repo: "x/two", kind: "words", words: "~/b.txt", exclude: ["gate/"] },
+    { repo: "x/in", kind: "words", words: "$PUBCFG_IN" }] });
+  const man = f("m.json", { version: 1, targets: [{ repo: "x/two", kind: "manifest", manifest: "m", public: "p", words: "~/b.txt" }] });
+  const broken = f("c.json", "{");
+  const w = (r: ReturnType<typeof targetOf>) => (r && typeof r === "object" ? `${r.words} ${r.exclude.join(",")}` : r);
+  process.env.PUBCFG_IN = join(d, "words.txt");
+  t.after(() => { delete process.env.PUBCFG_IN; });
+  assert.deepEqual([w(targetOf("https://github.com/X/One.git", [a, b], [])), w(targetOf("x/two", [a, b], [])), w(targetOf("s/only", [a, b], [])),
+    w(targetOf("x/two", [man, b], [])), w(targetOf("x/one", [b], [])), w(targetOf("f/loor", [a, b], ["f/loor"])), w(targetOf("f/loor", [f("fl.json", { version: 1, targets: [{ repo: "f/loor", kind: "words", words: "~/b.txt" }] }), b], ["f/loor"])),
+    w(targetOf("x/in", [b], [])), w(targetOf("o/ther", [a, b], ["f/loor"])), w(targetOf("f/loor", [broken, a], ["f/loor"])), w(targetOf("x/one", [a, broken], [])), w(targetOf("o/ther", [broken], ["f/loor"]))],
+  ["bad_config", "~/b.txt gate/,more/", "~/s.txt ", "bad_config", "~/b.txt ", "no_config", "no_config", "bad_config", null, "bad_config", "bad_config", null]);
+});
+
+test("loosenings: adding a words row without export or an exclude path tightens; removing, a kind changed either way, other paths, export changes, a new manifest row or row with export loosen (review 1b63ae07 F3) / 締める変更と緩める変更", () => {
+  const row = (o: Record<string, unknown> = {}) => ({ repo: "o/p", kind: "manifest", manifest: "m.json", public: "p.json", words: "~/w.txt", exclude: ["a/"], ...o });
+  const c = (...rows: unknown[]) => JSON.stringify({ version: 1, targets: rows });
+  const v1 = c(row());
+  const n = (after: string | null, before: string | null = v1) => loosenings(before, after).length;
+  assert.deepEqual({
+    same: n(v1), addEx: n(c(row({ exclude: ["a/", "b/"] }))), addRow: n(c(row(), { repo: "o/q", kind: "words", words: "~/x" })),
+    toManifest: n(c(row()), c({ repo: "o/p", kind: "words", words: "~/w.txt", exclude: ["a/"] })), fromNone: n(v1, null), fromBroken: n(v1, "{"),
+    dropEx: n(c(row({ exclude: [] }))), dropRow: n(c()), toWords: n(c({ repo: "o/p", kind: "words", words: "~/w.txt", exclude: ["a/"] })),
+    words: n(c(row({ words: "~/v.txt" }))), man: n(c(row({ manifest: "n.json" }))), exp: n(c(row({ export: { command: ["x"], clone: "~/c", branch: "main" } }))),
+    removed: n(null), broken: n("{"), noneRemoved: n(null, null),
+    addManRow: n(c(row(), row({ repo: "o/q" }))), addExpRow: n(c(row(), { repo: "o/q", kind: "words", words: "~/x", export: { command: ["x"], clone: "~/c", branch: "main" } })),
+    newWithExp: n(c({ repo: "o/q", kind: "words", words: "~/x", export: { command: ["x"], clone: "~/c", branch: "main" } }), null),
+    newWords: n(c({ repo: "o/q", kind: "words", words: "~/x" }), null),
+  }, { same: 0, addEx: 0, addRow: 0, toManifest: 1, fromNone: 1, fromBroken: 1,
+    dropEx: 1, dropRow: 1, toWords: 1, words: 1, man: 1, exp: 1, removed: 1, broken: 1, noneRemoved: 0, addManRow: 1, addExpRow: 1, newWithExp: 1, newWords: 0 });
 });

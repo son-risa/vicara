@@ -77,7 +77,7 @@
 //   file_path・notebook_path（Python の os.path.exists は記述子として読んだ。1 なら標準出力を開いて rc 120 で落ちた）、書く中身の中の小数（Python の str() は 1.0 や 1e+16 と書いた。JSON.parse の後ではどちらだったか
 //   分からない）、Python が `\w` の字・数字と数えるが Unicode の L・N に入らない字。
 //
-// Found by: us / the owner — the absolute paths by us (stepped on in docs/16); **the foreign scripts by the owner** (2026-08-22, "where does the
+// Found by: us / owner — the absolute paths by us (stepped on in docs/16); **the foreign scripts by owner** (2026-08-22, "where does the
 // Cyrillic come from?") / 発見者: こちら／利用者 —— 絶対パスはこちら（docs/16 で自分が踏んだ）。**異言語の混入は利用者**（2026-08-22
 // 「キリル文字はどこから混入するのですかね？」）
 import { spawnSync } from "node:child_process";

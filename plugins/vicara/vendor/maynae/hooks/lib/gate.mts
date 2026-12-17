@@ -7,6 +7,7 @@
 //   Placed in hooks/lib/, outside the list of gates (hooks/*.mts).
 //   門の一覧（hooks/*.mts）の外の hooks/lib/ に置く。
 import { appendFileSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -165,6 +166,14 @@ export function turnKey(d: Payload): string {
   return turnMark(d, "_").slice(join(stateDir(), "_").length + 1);
 }
 
+/** The prompt's fingerprint in turn marks: the first 32 hex characters of the sha256 of the payload's `prompt` (UTF-8, as it came, nothing
+ *  taken out). A prompt that is not a string has none (""). progress-note writes it in the word mark and a product's judge writes it in its
+ *  mark, so progress-guard can tell a judge mark of this turn from a late one of an earlier turn /
+ *  ターンの印に入れる発言の指紋: 届いた `prompt` そのまま（何も外さない、UTF-8）の sha256 の 16 進の頭 32 字。文字列でない prompt は "" */
+export function promptKey(prompt: unknown): string {
+  return typeof prompt === "string" ? createHash("sha256").update(prompt, "utf8").digest("hex").slice(0, 32) : "";
+}
+
 /** A key with only letters, digits, - and _ (one "_" per code point) / 字を英数・`-`・`_` だけにした鍵 */
 export function safeKey(key: string): string {
   return key.replace(/[^A-Za-z0-9_-]/gu, "_");
@@ -271,6 +280,7 @@ export const TOOLS: Readonly<Record<string, { input: readonly string[]; response
   Agent: { input: ["subagent_type", "prompt", "description", "name", "run_in_background"], response: ["content", "outputFile"] },
   Skill: { input: ["skill", "args"], response: [] },
   SendMessage: { input: ["to", "message"], response: [] },
+  AskUserQuestion: { input: ["questions"], response: ["answers", "questions"] },
 };
 
 export function logPath(env: Env = process.env): string {

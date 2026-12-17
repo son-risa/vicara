@@ -599,7 +599,7 @@ test("**見出しが無ければ、そう言う**（黙って1行目のない呼
 //   置き場が `WHO` に無ければ捨てていた。捨てると、その当事者の読了が
 //   **永久に**記録されず、宛先がその名前の便が全部「未読」になる。
 //   **2026-09-01 に実際に起きた** —— codereview のセッション（置き場は
-//   `-Users-<name>-projects-<以前のスキルの repo>-wt-rename-decisions`）が便を全文読んだのに
+//   `-Users-owner-projects-private-skills-wt-rename-decisions`）が便を全文読んだのに
 //   台帳は未読のままで、宛先が reviewer / codereview の便 **9 本**が該当した。
 //   「誰にも読まれていない」という数字に、その分が混ざっていた。
 //   **直しは枝 `handoff-count-unregistered-readers`（`f3ba311`、2026-09-01）に
@@ -607,7 +607,7 @@ test("**見出しが無ければ、そう言う**（黙って1行目のない呼
 //
 //   **名簿を足す道は採らない。** 相手の置き場は作業名で切った作業木で、
 //   次の仕事に移れば腐る。**登録しなければ数えない**という形そのものが誤り。
-const _stranger = "-Users-u-projects-somewhere-else";
+const _stranger = "-Users-owner-projects-somewhere-else";
 test("**名簿に無い置き場の読了も数える**（落とすと、その当事者は永久に未読）", () => {
   const _L1 = "2026-09-01-skill-to-review-roster.md";
   build(tmp, [_L1], {});
@@ -647,7 +647,7 @@ test("**名簿の置き場の表から、読了を数える置き場を引く**�
   assert.equal(handoff.WHO.macreview, "-home-user-projects-macreview", `WHO.get('macreview')=${handoff.WHO.macreview}`);
 });
 
-// ---- **名簿は ratchet の外に置く**（2026-09-29、オーナーの決定）----
+// ---- **名簿は ratchet の外に置く**（2026-09-29、オーナーさんの決定）----
 //   名簿の中身（セッションの名前・会話の記録の置き場）は使う人の環境だけの情報。配る物に書き込まない
 test("**便の器に、利用者の道・当事者の名前を書き込まない**（名簿は `HANDOFF_ROSTER` の file から読む）", () => {
   const _hsrc = readFileSync(join(HERE, "..", "scripts", "handoff.mts"), "utf-8");

@@ -1,4 +1,4 @@
-// The promise report entry point (2026-10-06; step 1 of the plan for what an earlier outline described but ratchet did not yet do).
+// The promise report entry point (2026-10-06; step 1 of the plan for the patent outline's claims that ratchet did not yet do).
 // 約束の報告の入口（2026-10-06。骨子に書いたが ratchet が動かしていなかったことの計画の 1 番）。
 //
 //   node packages/core/bin/report-promises.ts [--repo <path>] [--ledger <dir>] [--state <dir>] [--json] [--top <n>]

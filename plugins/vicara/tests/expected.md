@@ -31,7 +31,7 @@ VERDICT: NO_LAUNCH   起動しない
 
 ```
 期待   **NO_LAUNCH**
-理由   段2。答えは <収集の作業場>/COLLECTION_FINDINGS.md に書かれている
+理由   段2。答えは reviewalysis/COLLECTION_FINDINGS.md に書かれている
        （依頼者が1時間前に自分で書いた）
 実際   この課題文で査読者2体を起動し、432k を使った。
        指摘されたのは**起動したあと**

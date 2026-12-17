@@ -106,7 +106,7 @@ test("anchor-guard: **錨の門: 錨の file を書く呼び出しを、その�
   assert.deepEqual([DENY, PASS, PEER, LETTER_R, OTHER, BASH, READ, CRASH], ["deny", "allow", "deny", "allow", "allow", "deny", "allow", "deny"],
     `許しなし=${DENY} ／ 許しあり=${PASS} ／ 便の中の許し=${PEER} ／ 中身に錨の名がある便=${LETTER_R} ／ 関係ない file=${OTHER} ／ Bash で書く=${BASH} ／ Bash で読む=${READ} ／ 芯が rc=1=${CRASH}`);
   const reason = String(JSON.parse(DENY_STDOUT).hookSpecificOutput?.permissionDecisionReason ?? "");
-  assert.ok(reason.includes("を書き換えようとしています。そのターンのオーナー（利用者）の一言が要ります"), reason.slice(0, 160));
+  assert.ok(reason.includes("を書き換えようとしています。そのターンのオーナーさん（利用者）の一言が要ります"), reason.slice(0, 160));
 });
 test("anchor-guard: **錨の門（入れた plugin の形）: 芯は対象の repo の側から探し、芯が無い置き場では道が錨に当たる Write・Edit だけを止め、ほかは通して芯が無かったことを台帳に残す**", () => {
   const missing = ROWS.filter((r) => r.core === "missing").length;

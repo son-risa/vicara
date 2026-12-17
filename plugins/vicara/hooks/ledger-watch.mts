@@ -85,6 +85,12 @@ import { homedir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { standingLinesBefore } from "./lib/standing-scan.mts";
 import { falsy, isEntry, logPath, pyDumps, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import type * as PublishShape from "../../../vicara/oss/publish-shape.mts";
+//   The shape of the publish settings lives in vicara's tree, not in the plugin: read it softly; with none, a change to the settings is
+//   judged as any watched file's (stops without the word) / 公開の設定の形は plugin の外（vicara の木）に在る。静かに読む。無ければ設定の変化は
+//   ほかの見張りの file と同じに判じる（語なしなら止める）
+let publishShape: typeof PublishShape | null = null;
+try { publishShape = await import(new URL("../../../vicara/oss/publish-shape.mts", import.meta.url).href) as typeof PublishShape; } catch { publishShape = null; }
 
 //   **The name is written out.** Taken from the file name, a copy run elsewhere (the mutation runner, the contract test) names itself
 //   otherwise / **名前を直書きする。** file 名から取ると、複製して走らせたとき（変異器・契約試験）に別の名前を名乗る
@@ -117,6 +123,8 @@ export const RULES = [
                         // Bash で約束の台帳が変わったが、約束の芯が前と後を比べ、弱めていなかった
   "promise_reverted",   // the same, but it weakened a promise: the former content was put back (stops) / 同じく、弱めていたので前の中身に戻した（止める）
   "restored",           // a stopped file went back to its former content / 止めた file が前の中身に戻った
+  "publish_tightened",  // the publish settings changed, but only tighter than main on the remote (words rows without export or exclude paths added) /
+                        // 公開の設定が変わったが、遠くの main より締めただけ（export の無い words の行・exclude の道を足した）
   "worktree_gone",      // the file went with its whole worktree (git worktree remove); not counted as a change /
                         // file が無くなったが、作業木ごと消えた（git worktree remove）。変わったと数えない
   "unwatched_change",   // changed without passing its gate (stops) / 門を通らずに変わった（止める）
@@ -174,6 +182,13 @@ export const WATCHED: Record<string, string> = {
 //   **表は data/watch-extra.json に置く**（rust-idp の d）: 変えるには allow ANCHOR が要り、この file は査読と合流で守る（よく変わり、見張ると止めすぎた）。
 //   **表の file 自身はここ（コード）に書く**ので、その編集はいつも見張る。読めないときは表のほかの名前を見張らないが、壊した編集は見張りの file の変化として止まる
 const EXTRA_REL = "plugins/vicara/data/watch-extra.json";
+//   The publish settings (2026-12-16, P2 of the publish settings): the gate publish-guard reads them, so an edit that loosens them (a row or
+//   an exclude path removed, a kind changed, another word list, a manifest row or an export added) would loosen the gate. Named in code like
+//   the table file. A change that only tightens them against main on the remote passes without the word (publish_tightened) /
+//   公開の設定（2026-12-16、公開の設定化の P2）: 門 publish-guard が読むので、緩める書き換え（行・exclude の道を消す・kind を変える・別の語の
+//   一覧へ・manifest の行や export を足す）は門を緩める。表の file と同じくコードで名指す。遠くの main より締めるだけの変化は語なしで通す
+//   （publish_tightened）
+const PUBLISH_REL = ".vicara/publish.json";
 export function readExtra(path = fileURLToPath(new URL("../data/watch-extra.json", import.meta.url))): Record<string, string> {
   const out: Record<string, string> = {};
   try {
@@ -187,14 +202,15 @@ export function readExtra(path = fileURLToPath(new URL("../data/watch-extra.json
     }
   } catch { /* unreadable: only the table file itself / 読めない: 表の file 自身だけ */ }
   out[EXTRA_REL] = "anchor";
+  out[PUBLISH_REL] = "anchor";
   return out;
 }
 export const NOT_IN_CORE: Record<string, string> = readExtra();
 Object.assign(WATCHED, NOT_IN_CORE);
-//   A system's ledger kept outside the system's repo, by its shape (2026-12-07): the old requirements tool's (archived) targets/<name>/ledger and req-tools'
+//   A system's ledger kept outside the system's repo, by its shape (2026-12-07): spec-qa's targets/<name>/ledger and req-lists'
 //   systems/<name>/ledger (vicara's copy too). The names differ per repo, so they are found in the tree, and in git by a glob pathspec.
 //   Python scripts write them (rust-idp), which the promise core's before-the-tool check cannot see /
-//   システムの repo の外に置いた台帳を形で見分ける（2026-12-07）: 以前の要件の道具（アーカイブ）の targets/<名>/ledger と req-tools の systems/<名>/ledger（vicara の写しも）。
+//   システムの repo の外に置いた台帳を形で見分ける（2026-12-07）: spec-qa の targets/<名>/ledger と req-lists の systems/<名>/ledger（vicara の写しも）。
 //   名前は repo ごとに違うので、木の中で探し、git には glob の道で渡す。python の台本が書く（rust-idp）ので、約束の芯の道具の前の判定には見えない
 const SYSTEM_LEDGER = /^(?:systems|targets)\/[^/]+\/ledger\/promises\.json$/u;
 const SYSTEM_GLOBS = [":(glob)systems/*/ledger/promises.json", ":(glob)targets/*/ledger/promises.json"];
@@ -242,7 +258,7 @@ const CARD_ENVS = ["MAYNAE_CARDS", "MAYNAE_NOUSE"];
 //   門の組 → (門の名前, 許しの語, 門が通した記録の rule, 門の芯の入口)。芯の無い repo では門も判じないので見ない
 type Gate = readonly [string, string | null, readonly string[], string | null];
 export const GATES: Record<string, Gate> = {
-  promise: ["promise-guard", "allow PROMISE", ["promise_add", "allow_promise"], "packages/core/bin/promise-gate.ts"],
+  promise: ["promise-guard", "allow PROMISE", ["promise_add", "allow_promise", "upstream_removed"], "packages/core/bin/promise-gate.ts"],
   anchor: ["anchor-guard", "allow ANCHOR", ["allow_anchor"], "packages/core/bin/anchor-gate.ts"],
   analogy: ["analogy-guard", "allow CARD", ["allow_card"], "packages/core/bin/analogy-gate.ts"],
   cards: ["analogy-guard", null, [], null],
@@ -641,6 +657,22 @@ function git(root: unknown, args: unknown[], input?: string, ms = 5000): { rc: n
   return { rc: r.status, out: UTF8.decode(r.stdout ?? Buffer.alloc(0)).replace(/\r\n?/gu, "\n") };
 }
 
+/** The publish settings at `p` loosen nothing against **main on the remote** (review 1b63ae07 F2: against HEAD, one Bash that loosened the
+ *  file and committed it compared the loose file with itself). The tip is the one the remote says now (remoteMainTip: the remote recorded
+ *  at the seed); no tip, or a tip not in this clone, is not tightened (stop). A tip without the file is no rows. No shape to read → false /
+ *  `p` の公開の設定が **遠くの main** の物より何も緩めていない（査読 1b63ae07 F2: HEAD と比べると、1 つの Bash で緩めて commit まですれば、
+ *  緩めた file を自分と比べて通った）。先端は遠くが今言う物（remoteMainTip: 種まきのときに控えた遠く）。先端が無い・この clone に無いなら
+ *  締めたとは言わない（止める）。先端に file が無ければ行は 0。形が読めなければ false */
+function publishTightened(root: string, p: string): boolean {
+  if (!publishShape) return false;
+  const tip = remoteMainTip(root);
+  if (!tip || git(root, ["cat-file", "-e", `${tip}^{commit}`]).rc !== 0) return false;
+  const h = git(root, ["show", `${tip}:${PUBLISH_REL}`]);
+  let now: string | null = null;
+  try { now = readFileSync(p, "utf8"); } catch { now = null; }
+  return publishShape.loosenings(h.rc === 0 ? h.out : null, now).length === 0;
+}
+
 /** The repo's HEAD commit, or null / repo の HEAD の commit。取れなければ null */
 function headOf(root: string): string | null {
   try {
@@ -664,7 +696,7 @@ function sameAsHead(root: string, rel: string, path: string): boolean {
  *  What is on main came through its PR, CI and review, so a copy synced to it between turns is not a rewrite (2026-11-19, amate: the
  *  copy synced at the turn's end changed watched files outside the tool window, a commit merged after the last look met none of
  *  fromBefore's tests, and every Stop stopped; 182 times). **Only main** of the branch's remote (branch.main.remote, else origin;
- *  the owner's choice ア: a pushed side branch does not pass), **only its tip** (HEAD must be the commit the remote names), and **the
+ *  owner-san's choice ア: a pushed side branch does not pass), **only its tip** (HEAD must be the commit the remote names), and **the
  *  remote is asked** (git ls-remote): the local remote-tracking ref can be written by hand (update-ref, `fetch . HEAD:…`, a forced
  *  fetch, a reflog message given with -m), so it is not trusted (2026-11-19 review). Asked only when a watched file changed outside
  *  the tool window; once per root per call; offline or slow (5 s) is not the same, so it stops as before. Limit: a remote whose URL was
@@ -672,7 +704,7 @@ function sameAsHead(root: string, rel: string, path: string): boolean {
  *  写しが、**いま遠くが答える** main の先端に立ち、file が HEAD と同じか（両方に無いのも同じ）。main に在るものは PR・CI・査読を通っているので、
  *  ターンの区切りでそこへ揃えた写しは書き換えでない（2026-11-19、amate: ターンの終わりに揃えた写しで見張りの file が道具の窓の外で変わり、
  *  前に見た後に合流した commit は fromBefore のどれにも当たらず、Stop のたびに止めた。182 回）。**main の枝の遠くの main だけ**
- *  （branch.main.remote、無ければ origin。オーナーの選択ア。押した横の枝は通さない）・**先端だけ**（HEAD が遠くの答える commit であること）・
+ *  （branch.main.remote、無ければ origin。オーナーさんの選択ア。押した横の枝は通さない）・**先端だけ**（HEAD が遠くの答える commit であること）・
  *  **遠くに聞く**（git ls-remote）。手元の遠くの枝の控えは手で書ける（update-ref・`fetch . HEAD:…`・強制の取得・-m で偽った記録）ので
  *  信じない（2026-11-19 の査読）。聞くのは道具の窓の外で見張りの file が変わったときだけ・1 回の呼び出しで根ごとに 1 度。つながらない・
  *  遅い（5 秒）ときは同じと読まず、これまで通り止める。限界: URL を書き換えた遠く（git remote set-url）は、そのまま聞く */
@@ -979,9 +1011,9 @@ function lastUserText(path: unknown): string {
   const lines = typeof path === "string" ? tailOf(path, TRANSCRIPT_TAIL) : null;
   if (lines === null) return "";
   //   A message the user sends mid-turn is written not as a user line but as an attachment (queued_command). Only those whose origin
-  //   kind is human count (the automatic notices that come in the same shape have kind task-notification). 2026-10-24, the owner; the same
+  //   kind is human count (the automatic notices that come in the same shape have kind task-notification). 2026-10-24, owner; the same
   //   as the gate core / ターンの途中に利用者が送った発言は、利用者の行でなく添え物（queued_command）として書かれる。origin の kind が human の
-  //   ときだけ数える（同じ形で来る自動の知らせは kind が task-notification）。2026-10-24、オーナー。門の芯と同じ
+  //   ときだけ数える（同じ形で来る自動の知らせは kind が task-notification）。2026-10-24、オーナーさん。門の芯と同じ
   const queued: string[] = [];
   const withQueued = (head: string): string => [head, ...queued].filter((t) => t).join("\n");
   for (const line of lines.reverse()) {
@@ -1024,11 +1056,11 @@ function allowed(grp: string, said: string): boolean {
   return !!word && said.includes(word);
 }
 
-//   **The promise gate's standing allow with an end date** (2026-11-22, the owner; the same reading as standingUntil in the core's
+//   **The promise gate's standing allow with an end date** (2026-11-22, owner; the same reading as standingUntil in the core's
 //   promise-gate.ts, and the contract test feeds both the same lines): `allow PROMISE until YYYY-MM-DD` in a line whose origin is human,
 //   until the end of that day, at most 14 calendar days after the day of the line. Read after NFKC; `-`, `/` or `.`; a date that does not
 //   exist is not read. Returns that last day, or null /
-//   **約束の門の期限つきの許し**（2026-11-22、オーナー。芯の promise-gate.ts の standingUntil と同じ読み方で、契約試験が同じ行を
+//   **約束の門の期限つきの許し**（2026-11-22、オーナーさん。芯の promise-gate.ts の standingUntil と同じ読み方で、契約試験が同じ行を
 //   両方に流して比べる）: origin が人の行の `allow PROMISE until YYYY-MM-DD`。その日の終わりまで、行の日から最長 14 日（暦の日）。
 //   NFKC で読む。区切りは `-`・`/`・`.`、無い日付は読まない。最後の日を返す。無ければ null
 const STANDING_RE = /allow\s+PROMISE\s+until\s+(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/gu;
@@ -1127,8 +1159,8 @@ function vetAdd(keys: string[]): void {
   }
 }
 
-// ---- trusting contents, not branches (2026-11-20, the redesign; the owner's choice "trust the contents", after Fable's critique) /
-//      枝でなく中身を信じる（2026-11-20 の作り直し。Fable の点検の後のオーナーの選択「中身を信じる」） ----
+// ---- trusting contents, not branches (2026-11-20, the redesign; owner-san's choice "trust the contents", after Fable's critique) /
+//      枝でなく中身を信じる（2026-11-20 の作り直し。Fable の点検の後のオーナーさんの選択「中身を信じる」） ----
 //   A HEAD move passes when the file's content at the new HEAD is a trusted content of the repo (repo × file × blob), not when the
 //   commit is reachable from some branch (a tool can leave a commit on a branch, make one with commit-tree, in another worktree, and
 //   so on). Trusted are: (1) once per clone, the contents in the history of its refs then (the seed; tips a tool of an older version
@@ -1341,8 +1373,8 @@ function snapPath(d: Payload): string {
   return pyJoin(sessionDir(d), "snap-" + tid + ".json");
 }
 
-// ---- a Bash command that wrote the promise ledger: compare before and after with the promise core (2026-11-19, Exit Zero 3 C, the owner's 1b) /
-//      Bash が約束の台帳を書いたとき、約束の芯で前と後を比べる（2026-11-19、Exit Zero 3 の C、オーナーの 1b） ----
+// ---- a Bash command that wrote the promise ledger: compare before and after with the promise core (2026-11-19, Exit Zero 3 C, owner-san's 1b) /
+//      Bash が約束の台帳を書いたとき、約束の芯で前と後を比べる（2026-11-19、Exit Zero 3 の C、オーナーさんの 1b） ----
 //   The promise gate no longer stops a Bash command that names the ledger before it runs (from the command it cannot tell a write from
 //   a read). So before each Bash call the ledger's text is kept (an APFS clone, so cheap), and after it a change is given to the core as
 //   a Write of the after text over the before text. No weakening passes (core_compared); a weakening without `allow PROMISE` is put back
@@ -1712,6 +1744,7 @@ function main(d: Payload): void {
     tool: unknown = null, until: number | null = null): string | null => {
     if (gatePassed(grp, rel, since, session, tool, until)) return "gate_passed";
     if (allowed(grp, said())) return "user_allowed";
+    if (rel === PUBLISH_REL && root && publishTightened(root, p)) return "publish_tightened";
     //   The standing allow (2026-11-22) holds only inside a tool's window, where the user is told: a ledger is left to the core's comparison
     //   below (it names the weakened promises), a gate file is judged here. A change seen outside a window (the Stop) is not let through by it
     //   (re-review: it passed silently there) /
@@ -1746,6 +1779,7 @@ function main(d: Payload): void {
       else if (why === "git_remote_main") record(d, "pass", "git_remote_main", x);
       else if (why === "worktree_gone") record(d, "pass", "worktree_gone", x);
       else if (why === "core_compared") record(d, "pass", "core_compared", x);
+      else if (why === "publish_tightened") record(d, "pass", "publish_tightened", x);
       else record(d, "pass", "restored", x);
     }
   };

@@ -115,11 +115,11 @@ const BAD = join(wk, "bad-core");
 mkdirSync(join(BAD, "packages", "core", "bin"), { recursive: true });
 writeFileSync(join(BAD, "packages", "core", "bin", "analogy-gate.ts"), BAD_CORE, "utf-8");
 const crash = await an("Edit", { file_path: DOC, old_string: "前書き", new_string: "序" }, { hooks: H2, proj: BAD });
-//   **When the work tree's core fails, ask again the core of the common ancestor with the main line** (2026-10-20 the owner's approval; 10-21 from HEAD
+//   **When the work tree's core fails, ask again the core of the common ancestor with the main line** (2026-10-20 owner's approval; 10-21 from HEAD
 //   to the ancestor). Commit a made-up repo with the core copied and set origin/main, then break only the work tree's entry → it judges (pass, stop;
 //   core: base in the record). Budget 0 → closes. Commit a weak core (always passes) at HEAD and break the work tree → the ancestor's core judges and
 //   stops. Break the ancestor's entry too → closes. No origin/main → closes
-//   **作業木の芯が落ちたら、本線と共通の祖先の芯に聞き直す**（2026-10-20 オーナーの承認、10-21 に HEAD から祖先へ）。芯を写した作り物の
+//   **作業木の芯が落ちたら、本線と共通の祖先の芯に聞き直す**（2026-10-20 オーナーさんの承認、10-21 に HEAD から祖先へ）。芯を写した作り物の
 //   repo を commit し origin/main を立ててから、作業木の入口だけを壊す → 判じる（通す・止める。記録に core: base）。持ち時間が 0 → 閉じる。
 //   弱い芯（いつも通す）を HEAD に commit して作業木を壊す → 祖先の芯が判じて止める。祖先の入口も壊す → 閉じる。origin/main が無い → 閉じる
 const HR = join(wk, "head-repo");

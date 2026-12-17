@@ -1087,8 +1087,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         if (!good) ng++;
         steps.push({ "段": s.name, rc, "通った": good, "秒": new PyF(pyRound(secs, 1)), "尾": tailCp(pyStrip(out), 400) });
         say(`  ${good ? "✓" : "**✗**"} ${padCp(s.name, 22)} rc=${String(rc).padEnd(3)} ${pyFixed(secs, 1).padStart(6)}秒`);
-        //   **The passed mutation stage shows them too** (PRM-32. From P3 to 2026-11-11 only the .py test stage did; decided by the owner) /
-        //   **通った変異試験の段でも写す**（PRM-32。P3 から 2026-11-11 まで .py の試験の段だけだった。オーナーの決め）
+        //   **The passed mutation stage shows them too** (PRM-32. From P3 to 2026-11-11 only the .py test stage did; decided by owner-san) /
+        //   **通った変異試験の段でも写す**（PRM-32。P3 から 2026-11-11 まで .py の試験の段だけだった。オーナーさんの決め）
         if (good) for (const l of passedNotes(out)) say("      " + l);
         if (!good) showFail(s.name, out);
       } else if (kind === "no_pycache") {

@@ -12,8 +12,8 @@
 // The binding promises are judge-1 to 7 (legacy ids) in the ledger `.ratchet-ledger/promises.json` (moved there in G1 step 2).
 // 縛る約束は台帳 `.ratchet-ledger/promises.json` の judge-1〜7（移す前の名。G1 段2 で移した）。
 //
-// ★ Use it side by side with Python in CC, and once stable move only the TS to AMATE (the owner's decision of 2026-09-30).
-// ★ CC で Python と並べて使い、安定したら TS だけを AMATE へ移す（2026-09-30 のオーナーの決め）。
+// ★ Use it side by side with Python in CC, and once stable move only the TS to AMATE (owner-san's decision of 2026-09-30).
+// ★ CC で Python と並べて使い、安定したら TS だけを AMATE へ移す（2026-09-30 のオーナーさんの決め）。
 //   No rewriting inside the harness yet (the Python harness keeps using its own verdicts as before).
 //   器の中の書き換えはまだしない（Python の器は今までどおり自分の判定を使う）。
 

@@ -2,20 +2,26 @@
 // The scorecard of the gates: how often a stop was real, gate by gate, against the 70% bar (Exit Zero 3, 2026-11-19).
 // 門の成績表: 止めた回のうち本物はどれだけか、門ごとに 70% の線と比べる（Exit Zero 3、2026-11-19）。
 //
-//   Why a tool (the owner, 2026-11-19): "1 週間後の測り直しを成績表の器で作ってください". The first measurement (2026-11-18) was
+//   Why a tool (owner-san, 2026-11-19): "1 週間後の測り直しを成績表の器で作ってください". The first measurement (2026-11-18) was
 //   hand-made: 30 stops per gate, drafted by a body, and hearsay was 4 of 30. A re-measurement by hand drifts (another seed, another
 //   way to drop doubles), so the same three steps are kept here and run on every machine that has the gates.
-//   器にする理由（オーナー、2026-11-19）。最初の測り（11-18）は手作りだった。手で測り直すと抜き方や二重の外し方がずれるので、
+//   器にする理由（オーナーさん、2026-11-19）。最初の測り（11-18）は手作りだった。手で測り直すと抜き方や二重の外し方がずれるので、
 //   同じ 3 つの段をここに置き、門の入ったどの機械でも同じに走らせる。
 //
-//   **Judged where the records are gathered, in time** (the owner, 2026-11-19): this time amate drafts its own share and sends only the
+//   **Judged where the records are gathered, in time** (owner-san, 2026-11-19): this time amate drafts its own share and sends only the
 //   judgment and a reason; later the OSS sites send masked rows and the judging happens where they are gathered. So the steps are split:
 //   `sample` runs where the log is, `table` runs anywhere on the drafts. `needed` in a draft names the fields the drafter missed, the
-//   list of fields the send side may have to add (each one asked of the owner, one at a time).
-//   **将来は集めた先で判じる**（オーナー、2026-11-19）。だから段を分ける: `sample` は記録の在る所で、`table` は下書きが在ればどこでも。
+//   list of fields the send side may have to add (each one asked of owner-san, one at a time).
+//   **将来は集めた先で判じる**（オーナーさん、2026-11-19）。だから段を分ける: `sample` は記録の在る所で、`table` は下書きが在ればどこでも。
 //   下書きの `needed` は、判じるのに足りなかった欄。送る側に足すかもしれない欄の一覧になる（足すときは 1 つずつ伺う）。
 //
 //   Use / 使い方:
+//     node scorecard.mts sample --from YYYY-MM-DD --to YYYY-MM-DD [--accepted <~/vicara-data/accepted>] [--machines <pc>,<pc>] [--by-model] … --out <dir>
+//         **the default since 2026-12-15**: the collected audit logs, one folder per gate box (<dir>/<box>/, the box being the machine
+//         name `table` takes); with --by-model the model comes from the same machine's <pc>-model box (scripts/accepted_log.mts).
+//         The masked rows carry no kind D field (cmd, reason …): what a drafter misses goes into `needed`, as before
+//         **2026-12-15 からの既定**: 集めた監査ログを門の置き場ごとに。--by-model のモデルは同じ機械の <pc>-model から。隠した行には D の欄
+//         （cmd・reason など）が無い。下書きが足りない欄は、いままでどおり needed に書く
 //     node scorecard.mts sample --log <guard.jsonl> --from YYYY-MM-DD --to YYYY-MM-DD [--n 30] [--min 50] [--seed S] --out <dir>
 //         → <dir>/samples.jsonl (one stop per line) and <dir>/counts.json (stops per gate and rule)
 //     node scorecard.mts sample … --by-model [--projects <~/.claude/projects>] --out <dir>
@@ -27,16 +33,17 @@
 //           モデルは行の時刻に本筋の会話の記録で使われていたもの（gate_rate.mts と同じ読み方）。agent_id のある行は sub で、モデルは子の記録
 //           （subagents/agent-<agent_id>.jsonl。gate_replay.mts と同じ読み方）から引く
 //     node scorecard.mts cards --drafts <name>=<drafts.jsonl> … [--per 5] [--seed S] --out <cards.jsonl>
-//         → the cards the owner marks: each line has "confirm": "" to be set to 本物 / 空振り / 判じられない
+//         → the cards owner-san marks: each line has "confirm": "" to be set to 本物 / 空振り / 判じられない
 //     node scorecard.mts table --drafts <name>=<drafts.jsonl> … [--counts <name>=<counts.json> …] [--confirm <cards.jsonl>]
 //                              [--bar 0.7] [--prev <table.json>] --out <table.json>  (a Markdown table is printed)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { at, epoch, lines as fileLines, modelTimeline, readTimelines, type Timeline } from "./gate_rate.mts";
 import { subOf, transcripts } from "./gate_replay.mts";
+import { ACCEPTED, boxes, dayFiles, modelOf, modelTimelines, type Box } from "./accepted_log.mts";
 
 export type Row = Record<string, unknown>;
 export type Draft = { id: string; gate: string; pattern?: string; draft: string; why?: string; source?: string; needed?: string[] };
@@ -112,15 +119,23 @@ export function subTimelines(projects: string): Map<string, Timeline> {
  *  in the same group anyway) / 止めた行ごとのモデルの組。本筋の行は行の時刻に本筋の記録で使われていたモデル、**子の行は子の記録のモデル**
  *  （親のではない。11-25 の査読）。記録が無ければ unknown。sample が行を読み直すので、鍵は行の JSON（同じ行は同じ組になる） */
 export function byModel(lines: string[], tls: Map<string, Timeline>, subs: Map<string, Timeline> = new Map()): { get: (r: Row) => string | undefined; values: () => Iterable<string> } {
+  return byModelWith(lines, (r) => {
+    const sess = String(r.session ?? "");
+    const tl = r.agent_id ? subs.get(`${sess}|${String(r.agent_id)}`) : tls.get(sess), t = epoch(r.at);
+    return tl ? at(tl, t, tl[0][1]) : "unknown";
+  });
+}
+
+/** byModel with the model read by `modelOf` (the collected logs give it from the <pc>-model box: accepted_log.mts's modelOf) /
+ *  モデルの引き方を渡す byModel（集めた監査ログでは <pc>-model の置き場から） */
+export function byModelWith(lines: string[], modelOf: (r: Row) => string): { get: (r: Row) => string | undefined; values: () => Iterable<string> } {
   const m = new Map<string, string>();
   for (const l of lines) {
     if (!l.includes('"deny"')) continue;
     let r: Row;
     try { r = JSON.parse(l); } catch { continue; }
     if (!isStop(r)) continue;
-    const sess = String(r.session ?? "");
-    const tl = r.agent_id ? subs.get(`${sess}|${String(r.agent_id)}`) : tls.get(sess), t = epoch(r.at);
-    const model = tl ? at(tl, t, tl[0][1]) : "unknown";
+    const model = modelOf(r);
     m.set(rowKey(r), `${r.agent_id ? "sub" : "main"}.${model}`);
   }
   return { get: (r: Row) => m.get(rowKey(r)), values: () => m.values() };
@@ -138,7 +153,7 @@ export function wilson(k: number, n: number): [number, number] {
 export type Line = { machine: string; gate: string; stops: number | null; real: number; false_: number; unknown: number;
   confirmed: number; agree: number; precision: number | null; low: number; high: number; verdict: string; prev: number | null };
 
-/** The table. A card the owner marked wins over the draft of the same id; unmarked drafts count as drafted / 表。オーナーの判定は同じ id の下書きに勝つ */
+/** The table. A card owner-san marked wins over the draft of the same id; unmarked drafts count as drafted / 表。オーナーさんの判定は同じ id の下書きに勝つ */
 export function table(drafts: Map<string, Draft[]>, counts: Map<string, Record<string, Record<string, number>>>,
   confirm: Map<string, string>, bar: number, prev: Line[] = []): Line[] {
   const out: Line[] = [];
@@ -171,7 +186,7 @@ export function markdown(lines: Line[], bar: number): string {
   return [head, ...lines.map((l) => `| ${l.machine} | ${l.gate} | ${l.stops ?? "—"} | ${l.real} | ${l.false_} | ${l.unknown} | ${pct(l.precision)} | ${pct(l.low)}〜${pct(l.high)} | ${l.verdict} | ${pct(l.prev)} | ${l.confirmed ? `${l.confirmed}（${l.agree}）` : "0（下書きだけ）"} |`)].join("\n");
 }
 
-/** Cards for the owner: `per` drafts per machine and gate, the "判じられない" ones first (they need a person most) /
+/** Cards for owner-san: `per` drafts per machine and gate, the "判じられない" ones first (they need a person most) /
  *  判定カード: 機械と門ごとに per 件。「判じられない」を先に（人が要る） */
 export function cards(drafts: Map<string, Draft[]>, per: number, seed: string): Row[] {
   const out: Row[] = [];
@@ -206,6 +221,38 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const whole = (s: string, lo: number): number | null => (/^\d+$/u.test(s) && +s >= lo ? +s : null);
 const fail = (why: string): number => { process.stderr.write(why + "\n"); return 2; };
 
+/** `sample` on the collected audit logs (the default since 2026-12-15): each gate box (<pc>, <pc>-maynae) of --accepted (default
+ *  ~/vicara-data/accepted), narrowed by --machines, into <out>/<box>/ (per model group with --by-model, the model from the same machine's
+ *  <pc>-model box). A pick's `source` is "<box>/<day>.jsonl:<line>"; its `line` counts within the box's files of the window /
+ *  集めた監査ログで sample（2026-12-15 からの既定）: 門の置き場ごとに <out>/<置き場>/ へ（--by-model なら組ごと。モデルは同じ機械の
+ *  <pc>-model から）。source は置き場・日・行。line は期間の file を続けて数えた行 */
+function sampleAccepted(args: string[], from: string, to: string, n: number, min: number, out: string): number {
+  const dir = opt(args, "--accepted", ACCEPTED), seed = opt(args, "--seed", from), byM = args.includes("--by-model");
+  let bs: Box[];
+  try { bs = boxes(dir, opt(args, "--machines", "").split(",").filter(Boolean)); } catch (e) { return fail((e as Error).message); }
+  const tls = byM ? modelTimelines(dir, bs) : new Map<string, Timeline>();
+  if (byM && !tls.size) process.stdout.write("モデルの行が無い（<機械>-model の置き場が空）: モデルは全部 unknown\n");
+  for (const b of bs.filter((x) => x.kind === "gates")) {
+    const all: string[] = [], where: string[] = [];
+    for (const f of dayFiles(dir, b.box, from, to)) {
+      let i = 0;
+      for (const l of fileLines(f)) { all.push(l); where.push(`${b.box}/${basename(f)}:${++i}`); }
+    }
+    const put = (sub: string, keep?: (r: Row) => boolean, extra: Row = {}): void => {
+      const r = sample(all, from, to, n, min, seed, keep);
+      const picks = r.picks.map((p) => ({ ...p, ...extra, source: where[p.line - 1] }));
+      mkdirSync(join(out, b.box, sub), { recursive: true });
+      writeFileSync(join(out, b.box, sub, "samples.jsonl"), picks.map((p) => JSON.stringify(p)).join("\n") + (picks.length ? "\n" : ""));
+      writeFileSync(join(out, b.box, sub, "counts.json"), JSON.stringify(r.counts, null, 1) + "\n");
+      process.stdout.write(`${b.box}${sub ? " " + sub : ""}: 抜いた ${picks.length} 件 ／ 止めた回の門 ${Object.keys(r.counts).length}（${from}〜${to}）\n`);
+    };
+    if (!byM) { put(""); continue; }
+    const groups = byModelWith(all, (r) => modelOf(tls, b.pc, r));
+    for (const g of [...new Set(groups.values())].sort()) put(g, (row) => groups.get(row) === g, { model: g });
+  }
+  return 0;
+}
+
 export function main(argv: string[]): number {
   const [cmd, ...args] = argv;
   if (!["sample", "cards", "table"].includes(cmd)) return fail("段は sample・cards・table / the steps are sample, cards and table");
@@ -213,11 +260,15 @@ export function main(argv: string[]): number {
   if (!out) return fail("--out が要る / --out is needed");
   if (cmd === "sample") {
     const log = opt(args, "--log", ""), from = opt(args, "--from", ""), to = opt(args, "--to", "");
-    if (!log || !from || !to) return fail("--log・--from・--to が要る / --log, --from and --to are needed");
+    if (!from || !to) return fail("--from・--to が要る / --from and --to are needed");
     //   Dates are compared as text, so 2026-11-1 would drop 11-02..11-09 / 日付は字で比べるので、0 埋めの無い日付は範囲を欠く
     if (!DATE.test(from) || !DATE.test(to)) return fail("--from・--to は YYYY-MM-DD / --from and --to are YYYY-MM-DD");
     const n = whole(opt(args, "--n", "30"), 1), min = whole(opt(args, "--min", "50"), 0);
     if (n === null || min === null) return fail("--n は 1 以上、--min は 0 以上の整数 / --n and --min are whole numbers");
+    //   **The collected audit logs are the default** (2026-12-15): without --log, each gate box of ~/vicara-data/accepted/ is sampled on its
+    //   own into <out>/<box>/, the box being the machine name `table` takes / **集めた監査ログが既定**（2026-12-15）: --log が無ければ、
+    //   集めた監査ログの門の置き場ごとに <out>/<置き場>/ へ抜く。置き場の名が table の機械の名になる
+    if (!log) return sampleAccepted(args, from, to, n, min, out);
     const all = readFileSync(log, "utf-8").split("\n");
     if (args.includes("--by-model")) {
       const projects = opt(args, "--projects", join(homedir(), ".claude", "projects"));

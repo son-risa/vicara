@@ -3,10 +3,10 @@
 //
 // A card holds one analogy and a person's answers on two axes: whether it conveys the point correctly (② correct), and whether it keeps
 // the listener engaged (① engaging). The AI's answers are kept in a separate file, so an AI cannot overwrite a person's answer unnoticed.
-// The cards themselves stay outside the repository (they can hold material not yet published); this part only checks and counts them.
+// The cards themselves stay outside the repository (they can hold material not yet filed); this part only checks and counts them.
 // 1 枚に 1 つのたとえと、人の答えを 2 つの欄で持つ。② 正しく伝わるか、① 楽しく集中して聞けるか（利用者の 2 原則、10-13）。
 // AI の答えは別の file に分ける（同じ行に混ぜると、人の答えを AI が書き換えても見分けられない。amate の G8-3）。
-// カード自体は repo の外に置く（公開前の材料を含みうる）。この部品は検めて数えるだけ。
+// カード自体は repo の外に置く（出願前の材料を含みうる）。この部品は検めて数えるだけ。
 
 /** ② Does the analogy convey the point without getting in the way of a correct understanding ／ ② 正しい理解をじゃましない表現か */
 export const CORRECT = ["妥当", "不十分", "判断できない"] as const;

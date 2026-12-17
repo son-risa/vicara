@@ -1,8 +1,8 @@
 // **Gate rates per model** — count, per gate, how often it stopped while each model drove the main thread, and split by the gate's own
-// version so a change of the model is told apart from a change of the gate (2026-11-24, the owner's request; the first design was checked
+// version so a change of the model is told apart from a change of the gate (2026-11-24, owner's request; the first design was checked
 // with Fable 5.2: handoff 2026-11-24-maynae-モデルごとの測り直しと退役の候補の設計.md). PR 1 of 3: it prints a table and decides nothing.
 // **門ごとの止めた率をモデルごとに** —— 本筋を動かしていたモデルごとに、門が何回止めたかを数える。門の版（門の file の最後の直し）でも分け、
-// モデルが替わったせいと門を直したせいを分けられるようにする（2026-11-24、オーナーの依頼。最初の設計は Fable 5.2 にも聞いた）。3 本の PR の 1 本目: 表を出すだけで、何も決めない。
+// モデルが替わったせいと門を直したせいを分けられるようにする（2026-11-24、オーナーさんの依頼。最初の設計は Fable 5.2 にも聞いた）。3 本の PR の 1 本目: 表を出すだけで、何も決めない。
 //
 //   What is counted / 何を数えるか:
 //     target   rows where the gate looked at the call: pass + note + deny (skip and idle are calls outside the gate's concern; counting them
@@ -22,7 +22,13 @@
 //   古い判定の綴りは ledger_names.mts の表で読み替える。置けない行は unknown として数える。
 //
 //   Usage / 使い方:
+//     node plugins/vicara/scripts/gate_rate.mts [--accepted <~/vicara-data/accepted>] [--machines <pc>,<pc>] [--out <json>]
+//                                               [--compare <model>,<model>] [--min-target 300] [--min-days 14]
+//         **the default since 2026-12-15**: the collected audit logs of every machine (scripts/accepted_log.mts). The model comes from
+//         the <pc>-model boxes (a subagent's row takes its own model); the gate version is the plugin version's pseudonym
+//         **2026-12-15 からの既定**: 全部の機械の集めた監査ログ。モデルは <pc>-model の置き場から（子の行は子のモデル）。門の版はプラグインの版の仮名
 //     node plugins/vicara/scripts/gate_rate.mts [--ledger <guard.jsonl>] [--projects <dir>] [--repo <dir>] [--out <json>]
+//         this machine's own log and conversation records, as before (either flag chooses it) / この機械の台帳と会話の記録（どちらかの旗で選ぶ）
 //                                               [--compare <model>,<model>] [--min-target 300] [--min-days 14]
 //     node plugins/vicara/scripts/gate_rate.mts --merge <machine>=<json> --merge <machine>=<json> … [--compare …] [--min-target …] [--min-days …]
 //         adds the --out files of several machines: numerators and denominators are summed (rates are never averaged), days are the
@@ -36,6 +42,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { table, WORDS } from "../evals/ledger_names.mts";
+import { ACCEPTED, boxes, boxLines, modelOf, modelTimelines } from "./accepted_log.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const KINDS_PATH = join(HERE, "..", "data", "gate_kinds.json");
@@ -192,7 +199,7 @@ export type Cell = { target: number; deny: number; note: number; outside: number
 const cell = (): Cell => ({ target: 0, deny: 0, note: 0, outside: 0, crash: 0, unknown: 0, days: new Set() });
 
 /** Count the ledger's rows into cells keyed hook|actor|model|gatever / 台帳の行を「門|本筋か子|モデル|門の版」ごとに数える */
-export function tally(lines: Iterable<string>, modelAt: (session: string, t: number) => string,
+export function tally(lines: Iterable<string>, modelAt: (session: string, t: number, row: Row) => string,
   gateVer: (gate: string, t: number) => string): { cells: Map<string, Cell>; dropped: Record<string, number> } {
   const cells = new Map<string, Cell>(), dropped: Record<string, number> = { bad: 0, dispatch: 0, no_hook: 0, observe: 0, bad_time: 0 };
   const byOld = oldWords(), hookOf = oldHooks();
@@ -212,7 +219,7 @@ export function tally(lines: Iterable<string>, modelAt: (session: string, t: num
     const t = epoch(r.at);
     if (Number.isNaN(t)) { dropped.bad_time++; continue; }
     const actor = r.agent_id ? "sub" : "main";
-    const model = modelAt(String(r.session ?? ""), t);
+    const model = modelAt(String(r.session ?? ""), t, r);
     const gv = gateVer(hook, t);
     const k = [hook, actor, model, gv].join("|");
     const c = cells.get(k) ?? cell();
@@ -315,6 +322,42 @@ export function mergeOuts(inputs: [string, string][]): { cells: Map<string, Cell
   return { cells, seen, dropped };
 }
 
+/** The gate version of a collected row. Since 2026-12-15 the version goes raw (kind ver: 7 to 40 lowercase hex, or vX.Y.Z) and is
+ *  used whole, so v0.65.134 and v0.65.137 stay apart. Rows from before were a 16-hex pseudonym, kept as before: "p:" + 8. A raw head
+ *  of exactly 16 hex cannot be told from a pseudonym and is cut the same way; today's raw heads are 12 hex /
+ *  集めた行の門の版。2026-12-15 から版は生で届く（種類 ver: 小文字の 16 進 7〜40 字か vX.Y.Z）ので全部を使い、v0.65.134 と v0.65.137 を
+ *  分ける。それより前の行は 16 字の仮名で、今までどおり "p:" と 8 字。ちょうど 16 字の生の頭は仮名と見分けられず同じく切る（今の生の頭は 12 字） */
+export function acceptedVersion(p: string): string {
+  if (p === "-") return "-";
+  return /^[0-9a-f]{16}$/u.test(p) ? "p:" + p.slice(0, 8) : p;
+}
+
+/** Count the collected audit logs (2026-12-15, the default): each gate box is tallied on its own, with its plugin timeline and the
+ *  models of its machine's <pc>-model box, then added up as --merge adds machines (a box of the OSS maynae plugin counts for its pc).
+ *  The gate version is the plugin version as sent (acceptedVersion) /
+ *  集めた監査ログを数える（2026-12-15 からの既定）。門の置き場ごとに、その置き場のプラグインの版の移りと、同じ機械の <pc>-model のモデルで
+ *  数え、--merge と同じく足す（OSS maynae の置き場はその pc の分）。門の版は送られてきたプラグインの版（acceptedVersion） */
+export function fromAccepted(dir: string, machines: string[] = []): { cells: Map<string, Cell>; seen: Map<string, Set<string>>;
+  dropped: Record<string, Record<string, number>>; names: string[]; models: number } {
+  const bs = boxes(dir, machines), tls = modelTimelines(dir, bs);
+  const cells = new Map<string, Cell>(), seen = new Map<string, Set<string>>(), dropped: Record<string, Record<string, number>> = {};
+  for (const b of bs.filter((x) => x.kind === "gates")) {
+    const ptl = pluginTimeline(boxLines(dir, b.box));
+    const gateVer = (_g: string, t: number) => acceptedVersion(at(ptl, t, "-"));
+    const r = tally(boxLines(dir, b.box), (_s, _t, row) => modelOf(tls, b.pc, row), gateVer);
+    for (const [k, c] of r.cells) {
+      const o = cells.get(k) ?? cell();
+      o.target += c.target; o.deny += c.deny; o.note += c.note; o.outside += c.outside; o.crash += c.crash; o.unknown += c.unknown;
+      for (const d of c.days) o.days.add(d);
+      cells.set(k, o);
+      if (c.target > 0) { const sk = k.split("|").slice(0, 3).join("|"); const s = seen.get(sk) ?? new Set(); s.add(b.pc); seen.set(sk, s); }
+    }
+    dropped[b.box] = r.dropped;
+  }
+  const names = [...new Set(bs.filter((x) => x.kind === "gates").map((x) => x.pc))];
+  return { cells, seen, dropped, names, models: tls.size };
+}
+
 /** The status of a B gate under a model: too few to judge, or comparable / B 種の門の状態: 数が足りない／比べられる */
 export function status(kind: string, c: Cell | undefined, minTarget: number, minDays: number, nudge = false, missing: string[] = []): string {
   if (kind !== "B") return kind === "A" ? "A（退役の候補にしない）" : "C（数えるだけ）";
@@ -347,6 +390,21 @@ function main(argv: string[]): number {
     const lacks = (h: string) => [ma, mb].flatMap((m) => names.filter((n) => !seen.get(`${h}|main|${m}`)?.has(n)).map((n) => `${n} の ${m}`));
     report(cells, ma, mb, minTarget, minDays, lacks);
     console.log("合わせた機 / machines:", names.join("・"), " 除いた行 / dropped:", JSON.stringify(dropped));
+    if (out) writeOut(out, cells, dropped, names);
+    return 0;
+  }
+
+  //   **The collected audit logs are the default** (2026-12-15). --ledger or --projects reads this machine's own log and conversation
+  //   records, the way it was before / **集めた監査ログが既定**（2026-12-15）。--ledger か --projects があれば、いままでどおりこの機械の台帳と会話の記録を読む
+  if (!argv.includes("--ledger") && !argv.includes("--projects")) {
+    const dir = opt("--accepted", ACCEPTED);
+    const machines = opt("--machines", "").split(",").filter(Boolean);
+    const { cells, seen, dropped, names, models } = fromAccepted(dir, machines);
+    //   the same check as --merge: both models counted on every machine / --merge と同じ確かめ: 両方のモデルがどの機でも数えられているか
+    const lacks = (h: string) => names.flatMap((n) => [ma, mb].filter((m) => !seen.get(`${h}|main|${m}`)?.has(n)).map((m) => `${n} の ${m}`));
+    report(cells, ma, mb, minTarget, minDays, lacks);
+    console.log("集めた監査ログ / accepted:", dir, " 機械:", names.join("・"), " モデルの移り:", models, " 除いた行 / dropped:", JSON.stringify(dropped));
+    if (!models) console.log("モデルの行が無い（<機械>-model の置き場が空）: モデルは全部 unknown。collect.mts がモデルの行を送り始めた日から埋まる");
     if (out) writeOut(out, cells, dropped, names);
     return 0;
   }

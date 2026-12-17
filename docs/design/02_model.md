@@ -2,6 +2,8 @@
 
 <!-- maynae-private: true -->
 
+> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
+
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter says in what shape maynae holds the "promises" it handles.
 
 Words in this chapter:
@@ -94,4 +96,4 @@ Work runs in 2 layers. **The doing layer**: a doer (a person, an AI, a program) 
 **State**:
 - (a) Now: ×.
 - (b) Added in G9 (naming of conflicts in G2, D-16).
-- (c) As an example of required promises, added promises that come from law for one kind of legal document (clarity, support and so on; an earlier plan, now dropped) (the document port, D-23).
+- (c) As an example of required promises, added promises that come from the law on patent documents (it is an invention, clarity, support and so on) (the document port, D-23).

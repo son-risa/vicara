@@ -187,10 +187,10 @@ const ghHead = (n: string): string | null => {
 // the gate's cwd. Unknown → no.
 // 対象が査読している仕事を指すのは、記録の commit がその枝に載っているとき（#PR は頭の枝に引く）。門の cwd の枝では見ない。分からなければ指さない。
 //   A rebase or cherry-pick gives the commit a new sha, so the record's sha is no longer an ancestor and `ROUND off <branch>` did not
-//   switch (amate, 2026-11-16: ci-cost-1 rebased onto origin/main, ROUND off named it, the gate still stopped). They keep the
+//   switch (amate, 2026-11-16: sonrisa-ci-cost-1 rebased onto origin/main, ROUND off named it, the gate still stopped). They keep the
 //   author, the author time and the subject, so a commit with the same four among the branch's latest 500 counts as the same commit
 //   作り直し（rebase・cherry-pick）で commit の sha は変わり、記録の sha が枝の祖先でなくなるので、`ROUND off <枝>` が効かなかった
-//   （amate、2026-11-16: ci-cost-1 を origin/main の上に作り直し、ROUND off で名指しても門が止めた）。作り直しは author・
+//   （amate、2026-11-16: sonrisa-ci-cost-1 を origin/main の上に作り直し、ROUND off で名指しても門が止めた）。作り直しは author・
 //   author の時刻・件名を保つので、枝の新しい 500 個の中にこの 4 つが同じ commit が在れば、同じ commit とみなす
 const IDENT = "--format=%an%x00%ae%x00%at%x00%s";
 const identOf = new Map<string, string | null>();

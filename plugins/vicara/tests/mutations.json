@@ -10,15 +10,6 @@
   "corpus": "theory"
  },
  {
-  "file": "hooks/verify-guard.mts",
-  "find": "if (isEntry(import.meta.url)) await run(HOOK, main);",
-  "replace": "if (isEntry(import.meta.url)) await main({});",
-  "expect_red": "TS の試験 test_wiring.ts: **verify-guard.mts が落ちたら、Stop で差し戻す",
-  "promise": "PRM-110",
-  "why": "fail-closed を外すと、落ちても通る",
-  "by": "skill"
- },
- {
   "file": "hooks/track-guard.mts",
   "find": "export const record = recorder(HOOK, DECISIONS, RULES);",
   "replace": "export const _record_unused = recorder(HOOK, DECISIONS, RULES);",
@@ -768,7 +759,7 @@
   "find": "\"配布\": distSha, \"配布_不明\": distWhy,",
   "replace": "\"配布_不明\": distWhy,",
   "expect_red": "TS の試験 test_ci_local.ts: main: 段を全部走らせ、落ちた段の全文を file に落とし、印を書き、配布物の遅れ（数と文面）と見込みと鼓動を刷る",
-  "why": "**逆向きも当てる。**（2026-09-15。①1b）上の的は**表から落とす**が、こちらは**実装から落とす**。**どちらに片寄っても赤くなる**ことを見る（`==` で比べているので両方向）。**片側だけの的だと、「表が先に増えた」ときに気づけない。** **2026-09-15: 本体を動かしたので張り替えた**（印を 2 欄にした巡）。**2026-11-10: 表（unread_fields.py）を非公開の評価の repo へ移したので、契約試験に直に持った集合の検査へ向け直した**（evals-out の査読）。",
+  "why": "**逆向きも当てる。**（2026-09-15。①1b）上の的は**表から落とす**が、こちらは**実装から落とす**。**どちらに片寄っても赤くなる**ことを見る（`==` で比べているので両方向）。**片側だけの的だと、「表が先に増えた」ときに気づけない。** **2026-09-15: 本体を動かしたので張り替えた**（印を 2 欄にした巡）。**2026-11-10: 表（unread_fields.py）を maynae-evals へ移したので、契約試験に直に持った集合の検査へ向け直した**（evals-out の査読）。",
   "by": "skill"
  },
  {
@@ -1036,14 +1027,6 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/runtime.json",
-  "find": "\"python\": \">=3.9\",",
-  "replace": "\"python\": \">=3.9\", \"_x\": \"\\u30af\\u30c1\\u30b3\\u30df\",",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **配るスキル（skills/ の下）に、禁止語が 0",
-  "why": "★ **JSON の文字の番号に隠した日本語の禁止語も見つける。**（2026-09-26、codereview の指摘）行のまま照合すると、\\u で書いた日本語は 0 と数えられ、取り込む側が解くと配り先に現れる。runtime.json に番号で書いた語を 1 つ足し、赤になることを確かめる。",
-  "by": "skill"
- },
- {
   "file": "scripts/ci_local.mts",
   "find": "  const on = cands.filter(([k]) => en[`vicara@${k}`] === true);",
   "replace": "  const on: [string, string][] = [];",
@@ -1285,7 +1268,7 @@
   "find": "if (!C.NO_CLAUDE && !is_night(hour)) {",
   "replace": "if (!C.NO_CLAUDE) {",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 夜（既定 0-7 時）は Claude の会話の記録を見ずに走る（人の入力は夜も見る。0 時をまたぐ書き方も読み、読めない書き方なら夜は無い）",
-  "why": "★ **夜も会話の記録を見ると、amate などの会話が働く夜に点検が走らない。**（10-07〜21 は 1173 回止まり、持ち越しが 585 本たまった。2026-10-21、オーナーの決め）",
+  "why": "★ **夜も会話の記録を見ると、amate などの会話が働く夜に点検が走らない。**（10-07〜21 は 1173 回止まり、持ち越しが 585 本たまった。2026-10-21、オーナーさんの決め）",
   "by": "skill"
  },
  {
@@ -1564,6 +1547,42 @@
   "by": "skill"
  },
  {
+  "file": "hooks/idle-note.mts",
+  "find": "if (d.hook_event_name !== \"SessionStart\") return;",
+  "replace": "if (false) return;",
+  "expect_red": "TS の試験 test_gate_idle-note.ts: idle-note: 会話の始めでない行事では何もしない",
+  "promise": "PRM-413",
+  "why": "★ **行事を見ないと、道具を使うたび・ターンの終わりごとに同じ知らせが出て雑音になる**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/idle-note.mts",
+  "find": "if (!folder || !me.size) return null;",
+  "replace": "if (!folder) return null;",
+  "expect_red": "TS の試験 test_gate_idle-note.ts: idle-note: 知らせ先でないセッションには何も出さず、行も書かない",
+  "promise": "PRM-414",
+  "why": "★ **知らせ先かどうかを見ないと、全部のセッションの会話の始めに知らせが出る**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/idle-note.mts",
+  "find": "record(d, \"note\", \"idle_never_ran\", { source",
+  "replace": "record(d, \"note\", \"idle_unread\", { source",
+  "expect_red": "TS の試験 test_gate_idle-note.ts: idle-note: 点検の台帳が無ければ、知らせ先のセッションに「まだ一度も回っていない」と知らせ、台帳に idle_never_ran を書く",
+  "promise": "PRM-415",
+  "why": "★ **行の条を取り違えると、台帳の数えで「一度も回っていない」が「読まれていない」に混ざる**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/idle-note.mts",
+  "find": "if (!un.length) return null;",
+  "replace": "if (true) return null;",
+  "expect_red": "TS の試験 test_gate_idle-note.ts: idle-note: まだ読まれていない便を、名前と的の数とともに並べ、台帳に idle_unread を書く",
+  "promise": "PRM-416",
+  "why": "★ **読まれていない便を並べないと、点検の便が誰にも開かれず、点検が無いのと同じになる**（2026-12-15）",
+  "by": "skill"
+ },
+ {
   "file": "scripts/mutation_idle.mts",
   "find": "let off = (get(ps, b, 0) as number) <= size ? get(ps, b, 0) as number : 0;",
   "replace": "let off = 0;",
@@ -1620,7 +1639,7 @@
   "replace": "    direction: \"one\",\n",
   "expect_red": "TS の試験 test_contract_parts.ts: 全件に戻る条件の地図: 向きと閾値は環境変数で切り替わり",
   "promise": "PRM-50",
-  "why": "★ **環境変数の切り替えを読まないと、切り替えたつもりで既定のまま走る**（オーナーの案: 方法は先に実装して環境変数で切り替える。2026-09-30）",
+  "why": "★ **環境変数の切り替えを読まないと、切り替えたつもりで既定のまま走る**（オーナーさんの案: 方法は先に実装して環境変数で切り替える。2026-09-30）",
   "by": "skill"
  },
  {
@@ -1637,7 +1656,7 @@
   "replace": "    \"_y\": \"台帳の読み手",
   "expect_red": "TS の試験 test_contract_parts.ts: 全件に戻る条件の地図: 器の手書きの一覧は、どの土台も根拠",
   "promise": "PRM-49",
-  "why": "★ **読み手が閾値に届かない土台の理由の宣言が落ちると、根拠の無い土台として赤になる**（`ledger_read` は的の file で 2 本。オーナーの決め (a) で理由を書いて残した。2026-09-30）",
+  "why": "★ **読み手が閾値に届かない土台の理由の宣言が落ちると、根拠の無い土台として赤になる**（`ledger_read` は的の file で 2 本。オーナーさんの決め (a) で理由を書いて残した。2026-09-30）",
   "by": "skill"
  },
  {
@@ -1834,7 +1853,7 @@
   "replace": "  return fs.slice(Math.min(keep, fs.length));",
   "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
   "promise": "PRM-53",
-  "why": "★ **新しい側を消すと、比べたい最近の記録が消える**（2026-10-01）。exact は外した（2026-11-12、オーナーの決め「ア」）: 段2 で TS に移した「走行の記録: 古い記録は上限を超えたら古い順に消す」も record.ts の消し方を通るので、この壊し方は 2 本を赤にする",
+  "why": "★ **新しい側を消すと、比べたい最近の記録が消える**（2026-10-01）。exact は外した（2026-11-12、オーナーさんの決め「ア」）: 段2 で TS に移した「走行の記録: 古い記録は上限を超えたら古い順に消す」も record.ts の消し方を通るので、この壊し方は 2 本を赤にする",
   "by": "skill"
  },
  {
@@ -1964,7 +1983,7 @@
   "replace": "  //",
   "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
   "promise": "PRM-56",
-  "why": "★ **狙った検査が走り切らなかったのを赤と数えると、壊れた走行を「約束が気づいた」と読む**（2026-10-02、走らせ役 段1）",
+  "why": "★ **狙った検査が走り切らなかったのを赤と数えると、壊れた走行を「約束が気づいた」と読む**（2026-10-02、走らせ役 段1。取りやめた計画の骨子 4.2）",
   "by": "skill"
  },
  {
@@ -2674,15 +2693,6 @@
  },
  {
   "file": "packages/core/src/promises.ts",
-  "find": "    if (!str(c.text) && !(typeof c.detail === \"string\" && DETAIL.test(c.detail))) out.push(msg(\"promise.field\", { id, field: \"text\" }));\n",
-  "replace": "",
-  "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
-  "promise": "PRM-65",
-  "why": "★ **文の無いカードを通すと、何を守る約束か分からないまま台帳に載る**（2026-10-08、G1 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/promises.ts",
   "find": "  if (!isRec(a) || a.kind !== kind) return [msg(\"promise.approval_kind\", { id, kind })];",
   "replace": "  if (!isRec(a)) return [msg(\"promise.approval_kind\", { id, kind })];",
   "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
@@ -2697,15 +2707,6 @@
   "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
   "promise": "PRM-65",
   "why": "★ **二者の承認で同じ人を 2 回数えると、作った人だけで引退させられる**（2026-10-08、G1 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/promises.ts",
-  "find": "    if (str(b.text) && b.text !== a.text && b.state !== \"candidate\") out.push(msg(\"promise.text_changed\", { id }));\n",
-  "replace": "",
-  "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
-  "promise": "PRM-65",
-  "why": "★ **現役の約束の文を書き換えられると、変更が引退と追加の組にならず、過去の記録がどの約束の話か分からなくなる**（2026-10-08、G1 段1）",
   "by": "skill"
  },
  {
@@ -2826,6 +2827,24 @@
   "by": "skill"
  },
  {
+  "file": ".vicara/ledger/requirements.json",
+  "find": " \"D-31\": {",
+  "replace": " \"D-98\": {",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **要件の本文: requirements.json は約束カードが指す番号をちょうど持ち",
+  "promise": "PRM-115",
+  "why": "★ **カードが指す番号の本文が抜けても通すと、番号だけの要件が残り、約束が何を満たすのか読めない**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/ledger/requirements.json",
+  "find": "  \"ja\": \"意味の同じ変異の宣言（理由・失敗に数えない・赤なら宣言の誤り）\",",
+  "replace": "  \"ja\": \" \",",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **要件の本文: requirements.json は約束カードが指す番号をちょうど持ち",
+  "promise": "PRM-115",
+  "why": "★ **英語か日本語の欄が空でも通すと、片方の言葉では要件が読めない**（2026-12-15）",
+  "by": "skill"
+ },
+ {
   "file": "packages/core/src/report.ts",
   "find": "      : red > 0 ? \"effective\"\n",
   "replace": "      : red > 1 ? \"effective\"\n",
@@ -2877,15 +2896,6 @@
   "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す",
   "promise": "PRM-129",
   "why": "★ **測れなかった行（unjudged・died・unlanded）を「赤くない」に数えると、土台が赤い日や届かない的が出た日に、効いている約束を死んでいると名指す**（2026-10-09、G2-1 の査読）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/promise-gate.ts",
-  "find": "    if (b.state !== \"candidate\" && typeof b.text === \"string\" && a.text !== b.text) out.add(id);\n",
-  "replace": "",
-  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
-  "promise": "PRM-117",
-  "why": "★ **現役の約束の文の書き換えを弱めると読まないと、引退と追加の組を通さずに約束の中身をすり替えられる**（2026-10-09、G2-2）",
   "by": "skill"
  },
  {
@@ -3137,7 +3147,7 @@
   "replace": "",
   "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-117",
-  "why": "★ **両立しない宣言を外すのを弱めると読まないと、見つかった矛盾の名指しを一言なしに消せる**（2026-10-09、G2-6 の査読。オーナーの allow PROMISE で入れた）",
+  "why": "★ **両立しない宣言を外すのを弱めると読まないと、見つかった矛盾の名指しを一言なしに消せる**（2026-10-09、G2-6 の査読。オーナーさんの allow PROMISE で入れた）",
   "by": "skill"
  },
  {
@@ -4205,7 +4215,7 @@
   "replace": "",
   "expect_red": "TS の試験 test_analogy_gate.ts: 門の答え（G8-4）: 台帳の設定が無ければ寝たと残し、読めなければ止めずに知らせ、止めるときはカードの id だけを返す",
   "promise": "PRM-139",
-  "why": "★ 読めない台帳で黙って寝ると、門が働いていないことに気づけない（10-13、オーナーの決めは知らせるだけ）（2026-10-13、G8-4b）",
+  "why": "★ 読めない台帳で黙って寝ると、門が働いていないことに気づけない（10-13、オーナーさんの決めは知らせるだけ）（2026-10-13、G8-4b）",
   "by": "skill"
  },
  {
@@ -4358,7 +4368,7 @@
   "replace": "        throw new Error(\"no head\");\n",
   "expect_red": "TS の試験 test_gate_analogy.ts: **人が選ぶ門: 作業木の芯が答えられなければ、本線と共通の祖先の芯に聞き直して判じ（記録に core: base）、それも答えられなければ閉じる",
   "promise": "PRM-141",
-  "why": "★ **聞き直さないと、作業木の芯を直している途中で芯が落ちたとき、門の file を直す Edit まで閉じて止まる。**（2026-10-20、オーナーの承認）",
+  "why": "★ **聞き直さないと、作業木の芯を直している途中で芯が落ちたとき、門の file を直す Edit まで閉じて止まる。**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -4367,7 +4377,7 @@
   "replace": "const g = spawnSync(\"cat\", [join(root, rel)], { timeout: TIMEOUT * 1000 });",
   "expect_red": "TS の試験 test_gate_analogy.ts: **人が選ぶ門: 作業木の芯が答えられなければ、本線と共通の祖先の芯に聞き直して判じ（記録に core: base）、それも答えられなければ閉じる",
   "promise": "PRM-141",
-  "why": "★ **作業木の file を写すと、落ちた芯をもう一度走らせるだけになる（本線と共通の祖先の芯を読む）。**（2026-10-20、オーナーの承認）",
+  "why": "★ **作業木の file を写すと、落ちた芯をもう一度走らせるだけになる（本線と共通の祖先の芯を読む）。**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -4376,7 +4386,7 @@
   "replace": "  if (viaBase) void 0;",
   "expect_red": "TS の試験 test_gate_analogy.ts: **人が選ぶ門: 作業木の芯が答えられなければ、本線と共通の祖先の芯に聞き直して判じ（記録に core: base）、それも答えられなければ閉じる",
   "promise": "PRM-141",
-  "why": "★ **聞き直した回を記録に残さないと、どの芯で判じたかを後から読めない。**（2026-10-20、オーナーの承認）",
+  "why": "★ **聞き直した回を記録に残さないと、どの芯で判じたかを後から読めない。**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -4385,7 +4395,7 @@
   "replace": "      } catch {\n        v = { decision: \"pass\", rule: \"analogy_clear\" };\n      }",
   "expect_red": "TS の試験 test_gate_analogy.ts: **人が選ぶ門: 作業木の芯が答えられなければ、本線と共通の祖先の芯に聞き直して判じ（記録に core: base）、それも答えられなければ閉じる",
   "promise": "PRM-141",
-  "why": "★ **HEAD の芯も答えられないのに閉じないと、芯を両方壊すだけで門が開く。**（2026-10-20、オーナーの承認）",
+  "why": "★ **HEAD の芯も答えられないのに閉じないと、芯を両方壊すだけで門が開く。**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -4421,7 +4431,7 @@
   "replace": "done.add(posix.normalize",
   "expect_red": "TS の試験 test_gate_analogy.ts: **人が選ぶ門: 作業木の芯が答えられなければ、本線と共通の祖先の芯に聞き直して判じ（記録に core: base）、それも答えられなければ閉じる",
   "promise": "PRM-141",
-  "why": "★ **相対の import を辿らないと、写した芯が読み込みで落ち、聞き直しが一度も効かない。**（2026-10-20、オーナーの承認）",
+  "why": "★ **相対の import を辿らないと、写した芯が読み込みで落ち、聞き直しが一度も効かない。**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -4740,15 +4750,6 @@
   "by": "skill"
  },
  {
-  "file": ".vicara/ledger/promises.json",
-  "find": "\"commit\": \"5f14eac\",",
-  "replace": "\"commit\": \"0000000\",",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **約束カードの origin.commit は、いまの履歴に在る**（載せ直しで commit の名前が変わったら、カードの origin も直す）",
-  "promise": "PRM-151",
-  "why": "★ **載せ直しで commit の名前が変わったカードの origin が履歴に無い commit を指しても、本線に入れてしまう**（2026-10-15、10-08〜15 に 16 枚）",
-  "by": "skill"
- },
- {
   "file": "scripts/mutation_idle.mts",
   "find": "  if (!slice) e.MAYNAE_MUT_SLICE = \"0\";",
   "replace": "  void 0;",
@@ -4815,7 +4816,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "return Boolean(m && PV_FM.test(m[1]));",
   "replace": "return PV_FM.test(h);",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **SKILL.md の印を frontmatter の外まで読むと、本文で印に触れただけのスキルを出さない物と読む**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4824,7 +4825,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "return h.split(\"\\n\").slice(0, 5).some((l) => PV_NOTE.test(l));",
   "replace": "return h.split(\"\\n\").slice(0, 6).some((l) => PV_NOTE.test(l));",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **先頭 5 行より後ろまで読むと、印の置き場が決まらない（6 行目の言及も印になる）**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4833,7 +4834,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "for (const e of ds) if (dirs.has(e.name)) leaks.push([\"名前\", normalize(join(rel, e.name))]);",
   "replace": "",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **スキルの dir 名を見ないと、中身を書き換えて同じ名前で写したスキルを見落とす**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4842,7 +4843,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "if (names.has(e.name)) leaks.push([\"名前\", r]);",
   "replace": "if (false) leaks.push([\"名前\", r]);",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **file 名を見ないと、中身を書き換えて同じ名前で写した門の芯や data を見落とす**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4851,7 +4852,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "if (shas.has(sha(b))) leaks.push([\"中身\", r]);",
   "replace": "if (false) leaks.push([\"中身\", r]);",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **sha256 を見ないと、名前を変えて中身ごと写した file を見落とす**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4860,7 +4861,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "if (b.includes(Buffer.from(PV_MARK))) leaks.push([\"印の字\", r]);",
   "replace": "",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **印の字そのものを探さないと、印の付いた物の写しや一部を OSS 側に置いても気づかない**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4869,7 +4870,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "leaks.push([\"name\", r]);",
   "replace": "{}",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **frontmatter の name を見ないと、dir 名を変えて写したスキルを見落とす**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4878,7 +4879,7 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "return { ok: true, seen: false, marked:",
   "replace": "return { ok: true, seen: true, marked:",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-167",
   "why": "★ **OSS 側の木が無いときに「見た」と返すと、GitHub の CI で黙って緑になる**（2026-10-19、OSS に出さない物の印）",
   "by": "skill"
@@ -4887,36 +4888,36 @@
   "file": "tests/test_docs_and_points.ts",
   "find": "t = t.replace(/^\ufeff+/, \"\");",
   "replace": "",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-169",
-  "why": "★ **先頭の BOM を外さないと、BOM 付きで保存した file の印を読めない（Windows のエディタで保存すると付く）**（2026-10-19、非公開の印の揺れ）",
+  "why": "★ **先頭の BOM を外さないと、BOM 付きで保存した file の印を読めない（Windows のエディタで保存すると付く）**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
  {
   "file": "tests/test_docs_and_points.ts",
   "find": "return t.replace(/\\r\\n/g, \"\\n\").replace(/\\r/g, \"\\n\");",
   "replace": "return t;",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-169",
-  "why": "★ **CRLF を LF にそろえないと、CRLF で保存した SKILL.md の frontmatter が読めず印を落とす**（2026-10-19、非公開の印の揺れ）",
+  "why": "★ **CRLF を LF にそろえないと、CRLF で保存した SKILL.md の frontmatter が読めず印を落とす**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
  {
   "file": "tests/test_docs_and_points.ts",
   "find": "const PV_FMRE = /^---[ \\t]*\\n([\\s\\S]*?)\\n---[ \\t]*(?:\\n|$)/;",
   "replace": "const PV_FMRE = /^---[ \\t]*\\n([\\s\\S]*?)\\n---[ \\t]*\\n/;",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-169",
-  "why": "★ **閉じの --- の後に改行を求めると、file の末尾で終わる frontmatter の印を読めない**（2026-10-19、非公開の印の揺れ）",
+  "why": "★ **閉じの --- の後に改行を求めると、file の末尾で終わる frontmatter の印を読めない**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
  {
   "file": "tests/test_docs_and_points.ts",
   "find": "return area.toLowerCase().includes(PV_MARK);",
   "replace": "return area.includes(PV_MARK);",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "promise": "PRM-169",
-  "why": "★ **大小を無視しないと、Maynae-Private: yes のような読めない揺れを黙って印なしにする**（2026-10-19、非公開の印の揺れ）",
+  "why": "★ **大小を無視しないと、Maynae-Private: yes のような読めない揺れを黙って印なしにする**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
  {
@@ -4925,7 +4926,7 @@
   "replace": ".split(/\\s+/).filter(Boolean);",
   "expect_red": "TS の試験 test_docs_and_points.ts: **走査が、この試験自身を数えている",
   "promise": "PRM-170",
-  "why": "★ **-z の出力を空白で割ると、NUL で区切った一覧が 1 本の長い文字列になり、走査が 0 本になる（-z と split の組が揃っていないと黙って何も見ない）**（2026-10-19、非公開の印の揺れ）",
+  "why": "★ **-z の出力を空白で割ると、NUL で区切った一覧が 1 本の長い文字列になり、走査が 0 本になる（-z と split の組が揃っていないと黙って何も見ない）**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
  {
@@ -5024,7 +5025,7 @@
   "replace": "        && false) return \"git_union\";",
   "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 本線と枝の両方が約束を足した枝を rebase してできた、両側のカードの寄せ集めの台帳は止めない**",
   "promise": "PRM-189",
-  "why": "★ **寄せ集めの形を読まないと、本線と枝の両方が約束を足した枝の rebase を「門を通らずに変わった」と止める**（2026-10-20、オーナーの承認）",
+  "why": "★ **寄せ集めの形を読まないと、本線と枝の両方が約束を足した枝の rebase を「門を通らずに変わった」と止める**（2026-10-20、オーナーさんの承認）",
   "by": "skill"
  },
  {
@@ -5140,7 +5141,7 @@
   "replace": "  const owner_allow = tp ? ownerAllow(tailLines(tp).join(\"\\n\")) : null;",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す",
   "promise": "PRM-196",
-  "why": "★ **ターンの頭の利用者の発言に絞らないと、他のセッションの知らせや自動の知らせの中の allow ROUND で通る**（2026-10-22、オーナー: 巡の上限を切るのは利用者だけ）",
+  "why": "★ **ターンの頭の利用者の発言に絞らないと、他のセッションの知らせや自動の知らせの中の allow ROUND で通る**（2026-10-22、オーナーさん: 巡の上限を切るのは利用者だけ）",
   "by": "skill"
  },
  {
@@ -5167,7 +5168,7 @@
   "replace": "  for (const m of said.matchAll(/ROUND[ \\t]+(off|on)\\b(?:[ \\t]+([A-Za-z0-9._\\/#-]+))?(.*)$/gm)) {",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
   "promise": "PRM-198",
-  "why": "★ **行の頭に縛らないと、止めの文や便を引いただけで入り切りになる**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "why": "★ **行の頭に縛らないと、止めの文や便を引いただけで入り切りになる**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
  {
@@ -5176,7 +5177,7 @@
   "replace": "    if ((t === null || hits(t)) && modes[i].mode === \"off\") return modes[i];",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
   "promise": "PRM-198",
-  "why": "★ **後の ROUND on で止まらないと、戻したつもりの枝で飛ばし続ける**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "why": "★ **後の ROUND on で止まらないと、戻したつもりの枝で飛ばし続ける**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
  {
@@ -5185,7 +5186,7 @@
   "replace": "  return true;",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
   "promise": "PRM-198",
-  "why": "★ **対象の枝を見ないと、別の枝の ROUND off で全部の枝が飛ぶ**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "why": "★ **対象の枝を見ないと、別の枝の ROUND off で全部の枝が飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
  {
@@ -5194,7 +5195,7 @@
   "replace": "    const said = JSON.parse(line.toString(\"utf-8\"))?.message?.content ?? \"\";",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
   "promise": "PRM-198",
-  "why": "★ **1 行ずつ利用者の発言か確かめないと、他のセッションの知らせの ROUND off で飛ぶ**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "why": "★ **1 行ずつ利用者の発言か確かめないと、他のセッションの知らせの ROUND off で飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
  {
@@ -5275,7 +5276,7 @@
   "replace": "      const userTurn = d.turnOrigin === \"human\";",
   "expect_red": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-47",
-  "why": "★ **origin を持つ要約（自動の知らせが起こした圧縮）まで飛ばすと、前の許しが知らせのターンに持ち越される**（2026-10-23、compact-allow の査読の任意 1。オーナーの allow ANCHOR）",
+  "why": "★ **origin を持つ要約（自動の知らせが起こした圧縮）まで飛ばすと、前の許しが知らせのターンに持ち越される**（2026-10-23、compact-allow の査読の任意 1。オーナーさんの allow ANCHOR）",
   "by": "skill"
  },
  {
@@ -5284,7 +5285,7 @@
   "replace": "      && typeof att.prompt === \"string\") { continue; }",
   "expect_red": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-47",
-  "why": "★ **ターンの途中に利用者が送った許しが読まれない**（2026-10-24、オーナー: 途中に送った allow ANCHOR で錨の門が止めた）",
+  "why": "★ **ターンの途中に利用者が送った許しが読まれない**（2026-10-24、オーナーさん: 途中に送った allow ANCHOR で錨の門が止めた）",
   "by": "skill"
  },
  {
@@ -5293,7 +5294,7 @@
   "replace": "    if (d.type === \"attachment\" && !d.isSidechain && att && att.type === \"queued_command\"",
   "expect_red": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-47",
-  "why": "★ **同じ queued_command の形で来る自動の知らせの語まで利用者の許しと読む**（2026-10-24、オーナーの決め: origin の kind が human の行だけ）",
+  "why": "★ **同じ queued_command の形で来る自動の知らせの語まで利用者の許しと読む**（2026-10-24、オーナーさんの決め: origin の kind が human の行だけ）",
   "by": "skill"
  },
  {
@@ -5302,7 +5303,7 @@
   "replace": "",
   "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: ターンの途中に利用者が送った allow の語・ターンの途中の圧縮の要約の手前の allow の語でも通し、同じ形で来る自動の知らせ・空の origin を持つ要約の手前では止める**",
   "promise": "PRM-176",
-  "why": "★ **ターンの途中に利用者が送った allow の語を読まず、台帳の正当な書き換えを止める**（2026-10-24、オーナーの allow ANCHOR が錨の門に止められた形の写し）",
+  "why": "★ **ターンの途中に利用者が送った allow の語を読まず、台帳の正当な書き換えを止める**（2026-10-24、オーナーさんの allow ANCHOR が錨の門に止められた形の写し）",
   "by": "skill"
  },
  {
@@ -5581,7 +5582,7 @@
   "replace": "k, v]",
   "expect_red": "TS の試験 test_gate_npm_age_vicara.ts: 台帳の書き手: 予約語の extra は x_ を付けて残し（捨てない・上書きさせない）、宣言に無い綴りは decision_undeclared",
   "promise": "PRM-303",
-  "why": "★ **extra の予約語（at・hook など）が行の欄を上書きし、時刻や門の名前が狂う**（2026-10-26、門の TS への移し替えの 2 本目。#205 の査読 軽-2、オーナーの決め）",
+  "why": "★ **extra の予約語（at・hook など）が行の欄を上書きし、時刻や門の名前が狂う**（2026-10-26、門の TS への移し替えの 2 本目。#205 の査読 軽-2、オーナーさんの決め）",
   "by": "skill"
  },
  {
@@ -5696,7 +5697,7 @@
   "replace": "",
   "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-117",
-  "why": "★ **システムの台帳（以前の要件の道具（アーカイブ）の targets/<名>/ledger・req-tools の systems/<名>/ledger）を道で見分けないと、Write と Edit で現役の約束を消しても引退させても止まらない**（2026-12-07、守られていなかったのを見つけた）",
+  "why": "★ **システムの台帳（spec-qa の targets/<名>/ledger・req-lists の systems/<名>/ledger）を道で見分けないと、Write と Edit で現役の約束を消しても引退させても止まらない**（2026-12-07、守られていなかったのを見つけた）",
   "by": "skill"
  },
  {
@@ -5909,69 +5910,6 @@
   "by": "skill"
  },
  {
-  "file": "hooks/recall-guard.mts",
-  "find": "    if (ASK.test(p)) {\n",
-  "replace": "    if (false) {\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **想起の問い + 肯定 + 引用なし → 止める**",
-  "promise": "PRM-107",
-  "why": "★ **想起の問いに印を置かないと、肯定だけの答えが通る**（2026-10-28、TS に移した日に足した。前は的が無かった）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "  if (CITE.test(msg) || HEDGE.test(msg)) {\n",
-  "replace": "  if (HEDGE.test(msg)) {\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: 引用があれば通す",
-  "promise": "PRM-107",
-  "why": "★ **引用を根拠と読まないと、file:line を添えた答えまで止める**（2026-10-28）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "export const HEDGE = new RegExp(\n  \"確かな記憶(は|が)ありません|",
-  "replace": "export const HEDGE = new RegExp(\n  \"(?!)確かな記憶(は|が)ありません|",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **断り書きがあれば通す**",
-  "promise": "PRM-107",
-  "why": "★ **断り書きを読まないと、正直に「確かな記憶はありません」と書いた答えまで止める**（2026-10-28）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "  if (!AFFIRM.test(msg)) {\n",
-  "replace": "  if (false) {\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **肯定しなかったので通した",
-  "promise": "PRM-107",
-  "why": "★ **肯定の有無を見ないと、肯定しない答えが分母に残らない**（2026-10-28）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "    rmSync(f);   // **once a turn** / **1 ターンにつき 1 回だけ**\n",
-  "replace": "    void f;   // **once a turn** / **1 ターンにつき 1 回だけ**\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **印は 1 ターンに 1 回だけ使う**",
-  "promise": "PRM-107",
-  "why": "★ **読んだ印を消さないと、新しい問いの無い次の Stop を古い印で止める**（2026-10-28）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "  if (event !== \"Stop\" || !falsy(d.stop_hook_active)) return;\n",
-  "replace": "  if (event !== \"Stop\") return;\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **同じターンの 2 回目の Stop（stop_hook_active）は判じず、印も残す**",
-  "promise": "PRM-107",
-  "why": "★ **再入を見ないと、書き直した答えをもう一度止めて終われなくなる**（2026-10-28）",
-  "by": "skill"
- },
- {
-  "file": "hooks/recall-guard.mts",
-  "find": "const W = \"\\\\p{L}\\\\p{N}_\";\n",
-  "replace": "const W = \"A-Za-z0-9_\";\n",
-  "expect_red": "TS の試験 test_gate_recall.ts: recall-guard: **日本語の名の file も引用と読む**",
-  "promise": "PRM-107",
-  "why": "★ **字を英字だけにすると、日本語の名の file を引用と読まずに止め、「design.mdに」を引用と読んで通す**（2026-10-28、査読の中 1）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/review-rounds.ts",
   "find": "\"view\", n, \"--repo\", origin, ",
   "replace": "\"view\", n, ",
@@ -6094,7 +6032,7 @@
   "find": "return day <= v ? \"on\" : \"expired\";",
   "replace": "return \"on\";",
   "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: **観測の旗: 終わりの日付を過ぎたら止め（`observe: false`）、日付までは止めない（`observe: true`）**",
-  "why": "★ **入口が日付を見ないと、期限を過ぎても止めない形のまま続く**（2026-11-03、オーナーの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
+  "why": "★ **入口が日付を見ないと、期限を過ぎても止めない形のまま続く**（2026-11-03、オーナーさんの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
   "promise": "PRM-82",
   "by": "skill"
  },
@@ -6103,7 +6041,7 @@
   "find": "  if (EVENT === \"Stop\" && OBSERVE_MODE === \"undated\") record(\"note\", \"observe_undated\", { knob: process.env.MAYNAE_OBSERVE });\n",
   "replace": "",
   "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: **観測の旗: 日付が無い・期限が切れたことを、Stop で台帳に 1 行ずつ残す**（画面には書かない）",
-  "why": "★ **期限の印を残さないと、日付の無い旗・切れた旗に誰も気づかない**（2026-11-03、オーナーの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
+  "why": "★ **期限の印を残さないと、日付の無い旗・切れた旗に誰も気づかない**（2026-11-03、オーナーさんの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
   "promise": "PRM-82",
   "by": "skill"
  },
@@ -6112,7 +6050,7 @@
   "find": "    return today <= v ? \"on\" : \"expired\";\n",
   "replace": "    return \"on\";\n",
   "expect_red": "TS の試験 test_wiring.ts: **観測の旗: 入口と lib/gate.mts が同じ値を同じに読む**（日付の無い「1」は 0.65 の版の間だけ数えるだけ）",
-  "why": "★ **TS の門が日付を見ないと、台帳の observe 欄が入口とずれる**（2026-11-03、オーナーの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
+  "why": "★ **TS の門が日付を見ないと、台帳の observe 欄が入口とずれる**（2026-11-03、オーナーさんの決め。amate では日本語の門の数えるだけの旗が「1」のまま 34 日続いた）",
   "promise": "PRM-82",
   "by": "skill"
  },
@@ -6137,7 +6075,7 @@
   "find": "const cmd = [\"nice\", \"-n\", \"19\", \"node\",",
   "replace": "const cmd = [\"taskpolicy\", \"-b\", \"nice\", \"-n\", \"19\", \"node\",",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 変異の器は nice 19 だけで下げて起こし、背景の QoS（taskpolicy -b）は使わない",
-  "why": "★ 2026-11-08（オーナーの決め）: -b では丸ごとの契約試験が 1,800 秒を越え、11-07 から 1 束に 3〜8 本の正しい的が died になり、知らせの便が雑音になった",
+  "why": "★ 2026-11-08（オーナーさんの決め）: -b では丸ごとの契約試験が 1,800 秒を越え、11-07 から 1 束に 3〜8 本の正しい的が died になり、知らせの便が雑音になった",
   "by": "skill"
  },
  {
@@ -6212,7 +6150,7 @@
   "find": "why.push(`CI の予約が",
   "replace": "(`CI の予約が",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: CI の予約の印の時刻までは始めない",
-  "why": "★ 2026-11-11（オーナーの決め）: 予約を見ないと、夜は作業中でも点検が始まり、CI がその終わりを待つ（11-11 は 2 時間 15 分）",
+  "why": "★ 2026-11-11（オーナーさんの決め）: 予約を見ないと、夜は作業中でも点検が始まり、CI がその終わりを待つ（11-11 は 2 時間 15 分）",
   "by": "skill"
  },
  {
@@ -6233,11 +6171,11 @@
  },
  {
   "file": "scripts/ci_local.mts",
-  "find": "オーナーの決め）\n        if (good) for (const l of passedNotes(out)) say(\"      \" + l);\n",
-  "replace": "オーナーの決め）\n",
+  "find": "オーナーさんの決め）\n        if (good) for (const l of passedNotes(out)) say(\"      \" + l);\n",
+  "replace": "オーナーさんの決め）\n",
   "expect_red": "TS の試験 test_ci_local.ts: main: 段を全部走らせ、落ちた段の全文を file に落とし",
   "promise": "PRM-32",
-  "why": "★ **通った変異試験の段の短い台本の行を写さないと、約束 PRM-32 の名が言う形が P3 から 2026-11-11 まで満たされていなかったのと同じに戻る。**（2026-11-11、p4-eg。オーナーの決め「ア」）",
+  "why": "★ **通った変異試験の段の短い台本の行を写さないと、約束 PRM-32 の名が言う形が P3 から 2026-11-11 まで満たされていなかったのと同じに戻る。**（2026-11-11、p4-eg。オーナーさんの決め「ア」）",
   "by": "skill"
  },
  {
@@ -6360,7 +6298,7 @@
   "replace": "    e.MAYNAE_MUT_FULL = \"0\";",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 全員で採点: 持ち越しが無い間、ふつうの束の後に、全員で採点した時刻が古い的を短い台本も早止めも使わずに当て、巻き添えを台帳に残す（--force・持ち越しのある間は走らない）",
   "promise": "PRM-226",
-  "why": "★ 全員で採点の束が早止めを許すと、狙いが赤になった時点でほかの約束の検査を止め、巻き添えを数えないまま「全員で採点した」と台帳に書く（2026-11-16、オーナーの決め）",
+  "why": "★ 全員で採点の束が早止めを許すと、狙いが赤になった時点でほかの約束の検査を止め、巻き添えを数えないまま「全員で採点した」と台帳に書く（2026-11-16、オーナーさんの決め）",
   "by": "skill"
  },
  {
@@ -6769,9 +6707,9 @@
   "file": "scripts/scorecard.mts",
   "find": "        const v = c || d.draft;",
   "replace": "        const v = d.draft;",
-  "expect_red": "TS の試験 test_scorecard.ts: scorecard: **オーナーの判定は同じ id の下書きに勝ち、一致した数も数える**",
+  "expect_red": "TS の試験 test_scorecard.ts: scorecard: **オーナーさんの判定は同じ id の下書きに勝ち、一致した数も数える**",
   "promise": "PRM-233",
-  "why": "オーナーの判定を数えない（2026-11-19、成績表の器）",
+  "why": "オーナーさんの判定を数えない（2026-11-19、成績表の器）",
   "by": "skill"
  },
  {
@@ -7329,7 +7267,7 @@
   "replace": "    return false;",
   "expect_red": "TS の試験 test_promise_gate.ts: 期限つきの許し: 利用者自身の行の `allow PROMISE until 日付` は、その日の終わりまで後のターンでも通す（期限切れ・14 日を超える期限・Claude の文・知らせ・要約・道具の結果では通さない）",
   "promise": "PRM-277",
-  "why": "期限つきの許しを読まないと、オーナーの期限つきの許しが後のターンで効かない（2026-11-22、期限つきの許し）",
+  "why": "期限つきの許しを読まないと、オーナーさんの期限つきの許しが後のターンで効かない（2026-11-22、期限つきの許し）",
   "by": "skill"
  },
  {
@@ -7486,15 +7424,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/promise-gate.ts",
-  "find": "    if (b.state !== \"candidate\" && typeof b.name === \"string\" && typeof b.text !== \"string\" && a.name !== b.name) out.add(id);",
-  "replace": "",
-  "expect_red": "TS の試験 test_promise_gate.ts: AMATE の台帳: 札を引退させる・要件の文を書き換える Edit は止め、約束を足す Edit は通す",
-  "promise": "PRM-285",
-  "why": "要件の文の書き換えを数えないと、AMATE の約束の中身を黙って変えられる（2026-11-22、AMATE の台帳）",
-  "by": "skill"
- },
- {
   "file": "hooks/ledger-watch.mts",
   "find": "  if (grp === \"promise\" && pyIsfile(pyJoin(OWN_ROOT, g[3]))",
   "replace": "  if (false && pyIsfile(pyJoin(OWN_ROOT, g[3]))",
@@ -7534,16 +7463,16 @@
   "file": "hooks/ledger-watch.mts",
   "find": "systemLedgers(root).length > 0)) return",
   "replace": "false)) return",
-  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
   "promise": "PRM-286",
-  "why": "★ **芯の無い repo（req-tools・以前の要件の道具（アーカイブ））でシステムの台帳から芯を探さないと、python の台本が約束を消しても見張りが見ない**（2026-12-07、rust-idp の台帳の正本が req-tools に移った日）",
+  "why": "★ **芯の無い repo（req-lists・spec-qa）でシステムの台帳から芯を探さないと、python の台本が約束を消しても見張りが見ない**（2026-12-07、rust-idp の台帳の正本が req-lists に移った日）",
   "by": "skill"
  },
  {
   "file": "hooks/ledger-watch.mts",
   "find": "    if (have.has(\"promise\")) for (const rel of systemLedgers(r)) out.set(pyJoin(r, rel), [\"promise\", r, rel]);\n",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
   "promise": "PRM-286",
   "why": "★ **システムの台帳を見張る file に足さないと、systems|targets/<名>/ledger の約束を Bash で消しても戻さない**（2026-12-07）",
   "by": "skill"
@@ -7552,7 +7481,7 @@
   "file": "hooks/ledger-watch.mts",
   "find": "const watchRels = (): string[] => [...Object.keys(WATCHED), ...SYSTEM_GLOBS];",
   "replace": "const watchRels = (): string[] => [...Object.keys(WATCHED)];",
-  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
   "promise": "PRM-286",
   "why": "★ **種まきにシステムの台帳の glob を渡さないと、commit で札を引退させた枝への checkout を「弱めた」と読んで戻す（止めすぎ）**（2026-12-07）",
   "by": "skill"
@@ -7561,7 +7490,7 @@
   "file": "hooks/ledger-watch.mts",
   "find": "const isPromiseLedger = (rel: string): boolean => PROMISE_LEDGERS.has(rel) || SYSTEM_LEDGER.test(rel);",
   "replace": "const isPromiseLedger = (rel: string): boolean => PROMISE_LEDGERS.has(rel);",
-  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
   "promise": "PRM-286",
   "why": "★ **Bash の前にシステムの台帳の中身を控えないと、芯が比べられず、約束を足しただけの python の台本も止める**（2026-12-07）",
   "by": "skill"
@@ -8616,6 +8545,15 @@
  },
  {
   "file": "vicara/oss/check_oss.mts",
+  "find": "  const nw = words.map((w) => w.normalize(\"NFKC\").toLowerCase());",
+  "replace": "  const nw: string[] = [];",
+  "expect_red": "TS の試験 test_oss_check.ts: the product name amate passes in any spelling; the internal system name still fires (2026-12-08) / 製品名 amate は綴りを問わず通す。社内の仕組みの名前は当たる",
+  "promise": "PRM-390",
+  "why": "★ **製品名を通すときに社内の仕組みの名前まで外すと、社内の仕組みの名前が公開の maynae に出る**（2026-12-08）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
   "find": "    const line = ALLOWED_FORMS.reduce(",
   "replace": "    const line = [].reduce(",
   "expect_red": "TS の試験 test_oss_check.ts: a card's number (PRM- and digits) passes; PRM- alone or in lower case still fires (2026-12-08) / カードの番号（PRM- と数字）は通す。PRM- だけや小文字は当たる",
@@ -8715,6 +8653,24 @@
  },
  {
   "file": "vicara/oss/check_oss.mts",
+  "find": "for (const [line, word] of denyHits(p, b, words, repo)) probs.push(",
+  "replace": "for (const [line, word] of denyHits(p, b, [], repo)) probs.push(",
+  "expect_red": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, patent, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない",
+  "promise": "PRM-384",
+  "why": "★ **ほかの repo・客先の仕事・取りやめた計画・会社のドメインを出さない語に入れないと、公開の maynae に漏れても点検が緑のまま**（2026-12-07）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "new RegExp(nw.map(escapeRe).join(\"|\"), \"g\")",
+  "replace": "new RegExp([...nw, \"vicara\", \"req-tools\"].map(escapeRe).join(\"|\"), \"g\")",
+  "expect_red": "TS の試験 test_oss_check.ts: public names do not fire (2026-12-10, the owner's decision) / 公開の語は当たらない",
+  "promise": "PRM-384",
+  "why": "★ **公開の語を禁止語に戻すと、公開してよい名前で点検が赤になる**（2026-12-10、オーナーの決め: 3 つの repo の名前は公開の語）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
   "find": "\"site/mkdocs.en.yml\", \"site/mkdocs.ja.yml\", \"site/prepare.mjs\"",
   "replace": "\"site/none\"",
   "expect_red": "TS の試験 test_oss_check.ts: son-risa/maynae is allowed in the site build files (2026-12-10) / サイトの build の file でも許す",
@@ -8726,31 +8682,31 @@
   "file": "vicara/oss/check_oss.mts",
   "find": "  /(?<![-\\w])qm\\b/i];",
   "replace": "  ];",
-  "expect_red": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, a dropped plan, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない",
+  "expect_red": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, patent, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない",
   "promise": "PRM-384",
   "why": "★ **社内のセッション名を語として縛らないと、34 か所残っても点検が緑だった形に戻る**（2026-12-07）",
   "by": "skill"
  },
  {
-  "file": "hooks/publish-guard.mts",
-  "find": "    probs.push(...check(top, man, VICARA, loadPublic()).map(format));\n",
-  "replace": "",
+  "file": "vicara/oss/publish-config.mts",
+  "find": "probs.push(...check(top, man, t.root, loadPublic(join(t.root, t.public!)), words, t.repo).map(format));",
+  "replace": "void man;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める",
   "promise": "PRM-385",
   "why": "★ **木の点検を外すと、名簿に無い file・出さない語の入った file がそのまま公開へ出る**（2026-12-07）",
   "by": "skill"
  },
  {
-  "file": "hooks/publish-guard.mts",
-  "find": "    probs.push(...commitProblems(top, revs));\n",
-  "replace": "",
+  "file": "vicara/oss/publish-config.mts",
+  "find": "if (revs) probs.push(",
+  "replace": "if (false) probs.push(",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める",
   "promise": "PRM-385",
   "why": "★ **commit を読まないと、commit の文と作者欄は点検のどこにも掛からない**（2026-12-07、作者欄に会社のアドレスが入った PR があった）",
   "by": "skill"
  },
  {
-  "file": "hooks/publish-guard.mts",
+  "file": "vicara/oss/publish-config.mts",
   "find": "if (a && !NOREPLY.test(a)) probs.push(",
   "replace": "if (false) probs.push(",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める",
@@ -8759,9 +8715,9 @@
   "by": "skill"
  },
  {
-  "file": "hooks/publish-guard.mts",
-  "find": "for (const [line, word] of denyHits(\"\", Buffer.from(body ?? \"\", \"utf-8\"))) probs.push(",
-  "replace": "for (const [line, word] of []) probs.push(",
+  "file": "vicara/oss/publish-config.mts",
+  "find": "for (const [line, word] of hits(Buffer.from(body ?? \"\", \"utf-8\"))) probs.push(",
+  "replace": "for (const [line, word] of [] as [number, string][]) probs.push(",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める",
   "promise": "PRM-385",
   "why": "★ **commit の文の出さない語を見ないと、社内の名前が commit の文から出る**（2026-12-07）",
@@ -8769,8 +8725,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "    for (const f0 of files) {",
-  "replace": "    for (const f0 of [] as string[]) {",
+  "find": "if (f && existsSync(f) && statSync(f).isFile()) texts.push(",
+  "replace": "if (false) texts.push(",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への PR は、題・本文・本文の file の出さない語でも止める。下書きも見る",
   "promise": "PRM-385",
   "why": "★ **PR の本文の file を読まないと、本文から社内の名前が出る**（2026-12-07）",
@@ -8778,8 +8734,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "inline.forEach((s, i) => {",
-  "replace": "[].forEach((s: string, i: number) => {",
+  "find": "for (const x of texts) for (const [line, word] of hits(x.b)) probs.push(",
+  "replace": "for (const x of [] as typeof texts) for (const [line, word] of hits(x.b)) probs.push(",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への PR は、題・本文・本文の file の出さない語でも止める。下書きも見る",
   "promise": "PRM-385",
   "why": "★ **PR の題・本文の引数を読まないと、--title・--body から社内の名前が出る**（2026-12-07）",
@@ -8787,8 +8743,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "const toPublic = rfs.length ? rfs.includes(PUBLIC_REPO) : isPublic(cwd);",
-  "replace": "const toPublic = true;",
+  "find": "const asked = g.graphql ? names0 : g.byDefault ? (top0 ? [ghDefaultRepo(top0) ?? \"\"] : []) : g.repo ? [g.repo] : [];",
+  "replace": "const asked = [...FLOOR];",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae でない repo（origin が別・-R が別）には口を出さない",
   "promise": "PRM-385",
   "why": "★ **行き先を確かめないと、公開でない repo への PR まで止める（偽陽性）**（2026-12-07）",
@@ -8796,11 +8752,182 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "  if (!oss) {\n    record(d, \"deny\", \"no_check\"",
-  "replace": "  if (false) {\n    record(d, \"deny\", \"no_check\"",
+  "find": "  if (!pc || noCheck) {",
+  "replace": "  if (false) {",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の点検が読めない場所から起こされたら、公開の maynae へ出すときだけ止める（ほかの repo は止めない）",
   "promise": "PRM-385",
   "why": "★ **点検の台本が読めないまま通すと、門の写しが別の場所にあるだけで公開へ素通りする**（2026-12-07）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  record(d, \"pass\", \"publish_clean\", { x_gate",
+  "replace": "  record(d, \"pass\", \"not_public\", { x_gate",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める",
+  "promise": "PRM-409",
+  "why": "★ **確かめて通した行を「公開でない」と書くと、台帳から公開へ出した回が数えられない**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  for (const t of ghTargets.values()) {\n    const hits = pc.targetHits(t, wordsOf(t));",
+  "replace": "  for (const t of [] as PublishConfig.Target[]) {\n    const hits = pc.targetHits(t, wordsOf(t));",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への PR は、題・本文・本文の file の出さない語でも止める。下書きも見る",
+  "promise": "PRM-410",
+  "why": "★ **PR の時に題と本文を読まないと、社内の名前が PR の文から公開へ出る**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "{ const t = found(targetOf(u, top), u, top); if (t)",
+  "replace": "{ const t = found(targetOf(\"son-risa/maynae\", top), u, top); if (t)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae でない repo（origin が別・-R が別）には口を出さない",
+  "promise": "PRM-411",
+  "why": "★ **push の先の origin を見ないと、非公開の repo への push まで公開の点検で止める**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "deny(text(\"publish-guard.no_check\",",
+  "replace": "deny(text(\"publish-guard.publish_problems\",",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の点検が読めない場所から起こされたら、公開の maynae へ出すときだけ止める（ほかの repo は止めない）",
+  "promise": "PRM-412",
+  "why": "★ **止めた理由が「点検が読めない」と出ないと、何を直せば出せるのか分からない**（2026-12-15）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "    t = { ...g, exclude, root: gate.root };",
+  "replace": "    if (g.kind === \"words\") return { t: null, why: null };\n    t = { ...g, exclude, root: gate.root };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **公開の vicara を行き先として読まないと、son-risa/vicara への push・PR が点検なしで素通りする**（2026-12-16、門が son-risa/maynae しか見ていなかった）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "if (t.kind === \"words\") probs.push(...checkVicara(top, words).map(format));",
+  "replace": "if (false) probs.push(...checkVicara(top, words).map(format));",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **公開の vicara の木を見ないと、作業木に入った人・店の名前や秘密の値がそのまま出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "commitProblems(top, revs, targetHits(t, words))",
+  "replace": "commitProblems(top, revs, (b) => denyHits(\"\", b, words))",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **公開の vicara の commit の文を maynae の語で読むと、一覧の語を見ずに vicara の元の語で止める**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  else {\n    const man = JSON.parse(",
+  "replace": "  {\n    const man = JSON.parse(",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **公開の vicara に名簿と maynae の語を当てると、ratchet・qm など元から使う語で毎回止まり、門が使えない**（2026-12-16、点検で 2985 件）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "return t.kind === \"words\" ? (b) => vicaraHits(b, words) : (b) => denyHits(\"\", b, words);",
+  "replace": "return (b) => denyHits(\"\", b, words);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **公開の vicara の commit の文・PR の文を一覧の語だけで読むと、秘密の値の形や本物の家の道がその文から出る**（2026-12-16。語だけなら denyHits でも当たるので、赤になるのは形と家の道の場面）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const repo = [...new Set([...roots.map((r) => r.t.repo), ...ghTargets.keys(), ...stops.map((x) => x.name)])].join(\"・\");",
+  "replace": "const repo = FLOOR[0];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara へは、語の一覧が repo の外に無ければ止める（no_list）。-R で公開の vicara を名指す PR も題の語で止める",
+  "promise": "PRM-421",
+  "why": "★ **止めた文が行き先の repo を言わないと、vicara を出すのに maynae の話だと読み違える**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "if (wre) for (const m of line.matchAll(wre))",
+  "replace": "if (wre && false) for (const m of line.matchAll(wre))",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **一覧の語を当てないと、人・客・店の名前や外部の仕事の文が公開の vicara へ出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "for (const re of homes) if (re.test(line)) out.push(",
+  "replace": "for (const re of [] as RegExp[]) if (re.test(line)) out.push(",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **家の道を見ないと、送る機械の本物の家の道が公開の vicara へ出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "for (const [name, re] of SECRET_FORMS) if (re.test(line))",
+  "replace": "for (const [name, re] of [] as [string, RegExp][]) if (re.test(line))",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-421",
+  "why": "★ **秘密の値の形を見ないと、鍵や token が公開の vicara へ出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "out.push([at, `秘密の値の形 / secret value: ${name}`]);",
+  "replace": "out.push([at, String(line.match(re)?.[0])]);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-423",
+  "why": "★ **止めた文に秘密の値そのものを並べると、止めた文が値を会話と記録へ写す**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    if (\"missing\" in w) {",
+  "replace": "    if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara へは、語の一覧が repo の外に無ければ止める（no_list）。-R で公開の vicara を名指す PR も題の語で止める",
+  "promise": "PRM-422",
+  "why": "★ **一覧が無いのに先へ進むと、人・客・店の名前を見ずに公開へ出す**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "  if (!existsSync(file)) return null;\n  const words",
+  "replace": "  if (!existsSync(file)) return [];\n  const words",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara へは、語の一覧が repo の外に無ければ止める（no_list）。-R で公開の vicara を名指す PR も題の語で止める",
+  "promise": "PRM-422",
+  "why": "★ **一覧の file が無いのを空の一覧と読むと、語を 1 つも見ずに「確かめて何も無い」と通す**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "if (user) { homes.add(",
+  "replace": "if (false) { homes.add(",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 秘密の値の形は本物の長さの作り物にだけ当たり（試験の短い作り物には当てない）、家の道は送る機械の USER と HOME だけ",
+  "promise": "PRM-423",
+  "why": "★ **USER から家の道を作らないと、HOME が別の道の時に /Users/<本人>/ を見逃す**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "\"(?![A-Za-z0-9_.-])\", \"i\"",
+  "replace": "\"\", \"i\"",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 秘密の値の形は本物の長さの作り物にだけ当たり（試験の短い作り物には当てない）、家の道は送る機械の USER と HOME だけ",
+  "promise": "PRM-423",
+  "why": "★ **名前の終わりを見ないと、/Users/<本人>x/ のような別の人の作り物の道まで止める（偽陽性）**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "sk-ant-[a-z0-9]+-[A-Za-z0-9_-]{60,}",
+  "replace": "sk-ant-[a-z0-9]+-[A-Za-z0-9_-]{10,}",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 秘密の値の形は本物の長さの作り物にだけ当たり（試験の短い作り物には当てない）、家の道は送る機械の USER と HOME だけ",
+  "promise": "PRM-423",
+  "why": "★ **鍵の形を短い長さで当てると、試験に置いた作り物の短い鍵（sk-ant-api03-FAKE…）で公開の vicara の更新が毎回止まる**（2026-12-16、点検で 1 件）",
   "by": "skill"
  },
  {
@@ -8997,7 +9124,7 @@
   "replace": "null;",
   "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
   "promise": "PRM-117",
-  "why": "★ **システムの台帳の残りの file を道で見分けないと、req-tools などの的を Write で消しても止まらない**（2026-12-10、台帳の残りの file を守る門）",
+  "why": "★ **システムの台帳の残りの file を道で見分けないと、req-lists などの的を Write で消しても止まらない**（2026-12-10、台帳の残りの file を守る門）",
   "by": "skill"
  },
  {
@@ -9144,35 +9271,1240 @@
   "by": "skill"
  },
  {
-  "file": "scripts/mutation_idle.mts",
-  "find": "if (b.length && at < hit_at(led, batch[0])",
-  "replace": "if (b.length && at > hit_at(led, batch[0])",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo のいちばん古い的が vicara の次の的より古ければ、その束を当てて repo の台帳に書き、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo は外す）",
-  "promise": "PRM-393",
-  "why": "★ 古い方を選ぶ比べが逆なら、当てたことの無い maynae の的より vicara の的が先に当たり続ける",
+  "file": "hooks/publish-guard.mts",
+  "find": "const got = gitc(top, cs, \"remote\", \"get-url\", \"--push\", \"--all\", name);",
+  "replace": "const got = null as string | null;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める",
+  "promise": "PRM-424",
+  "why": "★ **remote の名前を git の設定で解かないと、公開の vicara を指す別の名前の remote へ送る push が素通りする**（2026-12-16、査読 45a2d055）",
   "by": "skill"
  },
  {
-  "file": "scripts/mutation_idle.mts",
-  "find": "  const got = await M.run_batch(b, s.hd!, false, true, s.o);",
-  "replace": "  const got = await M.run_batch(b, s.hd!, false, false, s.o);",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo のいちばん古い的が vicara の次の的より古ければ、その束を当てて repo の台帳に書き、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo は外す）",
-  "promise": "PRM-393",
-  "why": "★ ほかの repo の束で短い台本を止めると、maynae の的 1 本ごとに試験の file 34 本を全部走らせ、一巡が約 3.4 時間に戻る",
+  "file": "hooks/publish-guard.mts",
+  "find": "[...cs.flatMap((c) => [\"-c\", c]), \"-C\", top, ...a]",
+  "replace": "[\"-C\", top, ...a]",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める",
+  "promise": "PRM-424",
+  "why": "★ **命令の -c を付けずに解くと、`git -c remote.origin.url=… push` で行き先を差し替えた push が素通りする**（2026-12-16、査読 45a2d055）",
   "by": "skill"
  },
  {
-  "file": "scripts/mutation_idle.mts",
-  "find": "      if (!a.force && !a.deferred && !due.size) {\n        const ran",
-  "replace": "      if (!a.force && !a.deferred) {\n        const ran",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo のいちばん古い的が vicara の次の的より古ければ、その束を当てて repo の台帳に書き、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo は外す）",
-  "promise": "PRM-393",
-  "why": "★ 持ち越しのある間にほかの repo の束を当てると、push の門が待つ vicara の持ち越しが後回しになる",
+  "file": "hooks/publish-guard.mts",
+  "find": "if (p.gitDir === null) return topOf(dirOf(p.dir));",
+  "replace": "if (p.gitDir === null) return topOf(String(cwd));",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-424",
+  "why": "★ **命令に書いた remote を読まず origin だけを見ると、origin が非公開の clone から公開へ送る形が全部通る**（2026-12-16、査読 45a2d055）",
   "by": "skill"
  },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    remote ??= a;\n    break;",
+  "replace": "    break;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める",
+  "promise": "PRM-424",
+  "why": "★ **push の後ろの最初の引数を remote と読まないと、直に書いた URL も remote の名前も読めない**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (seg[j] === \"-c\") cs.push(seg[++j] ?? \"\");",
+  "replace": "else if (seg[j] === \"-c\") j++;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める",
+  "promise": "PRM-424",
+  "why": "★ **git の前の -c を拾わないと、行き先を差し替えた push を元の行き先で読む**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": ".filter((n) => (git(top, \"remote\", \"get-url\", \"--all\", n) || \"\").split(\"\\n\").some((u) => repoNameOfUrl(u) === repo))",
+  "replace": ".filter((n) => n !== \"\")",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo へ送るときは、その repo の追跡 ref に無い commit を全部見る（ほかの remote に在っても外さない。追跡 ref が無ければ全部）",
+  "promise": "PRM-425",
+  "why": "★ **ほかの remote の追跡 ref で commit を外すと、非公開の remote に在る commit の文と作者を、公開へ初めて出るときに見ない**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "return names.length ? [tip, \"--not\", ...names.map((n) => `--remotes=${n}`)] : [tip];",
+  "replace": "return [tip, \"--not\", \"--remotes\"];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo へ送るときは、その repo の追跡 ref に無い commit を全部見る（ほかの remote に在っても外さない。追跡 ref が無ければ全部）",
+  "promise": "PRM-425",
+  "why": "★ **どの remote にも在る commit を外すと、今日の切り替えのように非公開の履歴をそのまま送るとき文と作者の検査が 0 件になる**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (/^-R./u.test(a)) repo = a.slice(2).replace(/^=/u, \"\");",
+  "replace": "else if (false) repo = a;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **-R に値を直に付けた形（-Rson-risa/vicara）を読まないと、gh が受ける形で公開へ PR が出る**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (local.GH_REPO) return { ...no, repo: local.GH_REPO };",
+  "replace": "if (false) return { ...no, repo: local.GH_REPO };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **GH_REPO を読まないと、`GH_REPO=son-risa/vicara gh pr create` が素通りする**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const w of seg) { const m = /^GH_REPO=([\\s\\S]*)$/u.exec(w); if (m) env.GH_REPO = m[1]; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **前の段の `export GH_REPO=…` を読まないと、同じ命令の後の gh が公開へ出るのを見逃す**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (path) repo = path.replace(/^\\/?repos\\//u, \"\").split(\"/\").slice(0, 2).join(\"/\");",
+  "replace": "if (path) repo = null;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **gh api の repos/<owner>/<repo> の道を読まないと、gh api で公開の repo に PR や issue を作る形が素通りする**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (repo !== null && !repo.includes(\"{\"))",
+  "replace": "if (repo !== null)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **gh api の {owner}/{repo} を gh の既定の repo で読まないと、公開の clone からの gh api が素通りする**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (baseName(seg[i]) !== \"gh\" || i + 1 >= seg.length) return null;",
+  "replace": "if (baseName(seg[i]) !== \"gh\" || seg[i + 1] !== \"api\") return null;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **pr create しか見ないと、pr edit・comment で公開の PR の文に名前が出る**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    texts.push({ label: `gh ${g.verb}`, b: Buffer.from(g.args.join(\"\\n\"), \"utf-8\") });\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "promise": "PRM-426",
+  "why": "★ **gh api の引数を読まないと、-f の値から名前が公開へ出る**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "  return words.length ? words : null;",
+  "replace": "  return words;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 一覧が空・# の行だけなら no_list で止める。全角で書いた語も NFKC にそろえて止める",
+  "promise": "PRM-427",
+  "why": "★ **語が 0 の一覧を一覧と読むと、空の file・# だけの file で何も見ずに通す**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "out.push([at, n > 0 ? `一覧の ${n} 番目の語 / word #${n} of the list` : \"一覧の語 / a word of the list\"]);",
+  "replace": "out.push([at, m[0]]);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "promise": "PRM-428",
+  "why": "★ **止めた文に一覧の語をそのまま出すと、repo に書かない人・客・店の名前が会話の記録と便へ写る**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "const line = raw.normalize(\"NFKC\");",
+  "replace": "const line = raw;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 一覧が空・# の行だけなら no_list で止める。全角で書いた語も NFKC にそろえて止める",
+  "promise": "PRM-429",
+  "why": "★ **行を NFKC にそろえないと、全角で書いた名前が一覧の語に当たらず公開へ出る**（2026-12-16、査読 45a2d055）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (SHELLS.has(head)) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-430",
+  "why": "★ **bash -c・sh -c の中身をほどかないと、包んだ push が公開の vicara へ素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "} else if (head === \"eval\") inner = seg.slice(h + 1).join(\" \");",
+  "replace": "} else if (false) inner = \"\";",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-430",
+  "why": "★ **eval の中身をほどかないと、`eval 'git push public b'` が素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const sub = flatSteps(inner, depth + 1);",
+  "replace": "const sub: string[][] | null = [];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-430",
+  "why": "★ **ほどいた中身を段に読まないと、包みの中の remote の名前を見ない**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "? !!targets?.length || PUSH_LOOSE.test(cmd) || rawSends > 0",
+  "replace": "? false",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-430",
+  "why": "★ **読めない命令の push を通すと、行き先を確かめないまま公開へ出る形が残る**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (/^-[A-Za-z]*c[A-Za-z]*$/u.test(seg[k]))",
+  "replace": "if (seg[k] === \"-c\")",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "promise": "PRM-430",
+  "why": "★ **-c をまとめた旗（zsh -lc）を読まないと、その中の push を見ない**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const urls = [name, gitc(top, cs, \"ls-remote\", \"--get-url\", name) || \"\"];",
+  "replace": "const urls = [name];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む",
+  "promise": "PRM-431",
+  "why": "★ **remote でない語に insteadOf を当てないと、`-c url.<公開>.insteadOf=foo push foo` が素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": ".split(/[/:]/u)",
+  "replace": ".split(/\\//u)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む",
+  "promise": "PRM-431",
+  "why": "★ **「:」で割らないと、user の無い host:owner/repo の形の URL が公開の repo と読めない**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    if (args.includes(\"graphql\")) return { ...no, repo, graphql: true };\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める",
+  "promise": "PRM-432",
+  "why": "★ **graphql を当てないと、repo を名指さない gh api graphql で公開の repo に文を出す形が素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const f0 = [\"--body-file\", \"-F\", \"--notes-file\", \"--input\"].includes(a)",
+  "replace": "const f0 = [\"--body-file\", \"-F\", \"--input\"].includes(a)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める",
+  "promise": "PRM-432",
+  "why": "★ **--notes-file の file を読まないと、release の文から名前が公開へ出る**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const ghUnread = stdinBody || (ghMissed",
+  "replace": "const ghUnread = stdinBody || (false",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める",
+  "promise": "PRM-432",
+  "why": "★ **読めない命令の gh を通すと、行き先が公開でも文を確かめずに出る**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "?? [\"upstream\", \"github\", \"origin\"].find((n) => names.includes(n)) ?? names[0];",
+  "replace": "?? \"origin\";",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: -R の無い gh は gh の既定の repo で行き先を読む（gh-resolved、無ければ upstream・github・origin の順）",
+  "promise": "PRM-433",
+  "why": "★ **gh の既定の repo を origin だけで読むと、upstream が公開の clone からの -R の無い gh が素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const pick = names.find((n) => !!git(top, \"config\", \"--get\", `remote.${n}.gh-resolved`))",
+  "replace": "const pick = names.find((n) => false)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: -R の無い gh は gh の既定の repo で行き先を読む（gh-resolved、無ければ upstream・github・origin の順）",
+  "promise": "PRM-433",
+  "why": "★ **gh-resolved を読まないと、gh repo set-default で公開の repo を選んだ clone の gh が素通りする**（2026-12-16、査読 29cb8ac0）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "export const FLOOR: readonly string[] = [\"son-risa/maynae\", \"son-risa/vicara\"];",
+  "replace": "export const FLOOR: readonly string[] = [\"son-risa/maynae\"];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名（公開の maynae・vicara）は、設定に行が無ければ止める（no_config）。行を消しても、設定が空でも開かない",
+  "promise": "PRM-445",
+  "why": "★ **床から名を消すと、設定の行を消しただけで公開の vicara への push が点検なしで出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "    if (!g || !gate) return { t: \"no_config\", why: null };",
+  "replace": "    if (!g || !gate) return { t: null, why: null };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名（公開の maynae・vicara）は、設定に行が無ければ止める（no_config）。行を消しても、設定が空でも開かない",
+  "promise": "PRM-445",
+  "why": "★ **床の名で行が無いときに止めないと、設定の行を消すだけで門が開く**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": ": rawSends > pushes.length || (!!targets?.length && !pushes.length) || aliasSend;",
+  "replace": ": (!!targets?.length && !pushes.length) || aliasSend;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-434",
+  "why": "★ **命令に書いた送りの数と読めた送りの数を比べないと、読める送りの後ろに置いた読めない送り（sudo・nice・xargs の後ろ）が素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  const none = stops.find((x) => x.rule === \"no_config\");\n  if (none) {",
+  "replace": "  const none = stops.find((x) => x.rule === \"no_config\");\n  if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名（公開の maynae・vicara）は、設定に行が無ければ止める（no_config）。行を消しても、設定が空でも開かない",
+  "promise": "PRM-445",
+  "why": "★ **no_config を止めずに進めると、行の無い床の名へ点検なしで出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  if (head !== wt) return { error:",
+  "replace": "  if (false) return { error:",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る木の設定は commit 済みの物だけを読む。作業木だけの書き換え・壊れた JSON・知らない kind・repo の中の語の道は止める（bad_config）",
+  "promise": "PRM-446",
+  "why": "★ **作業木と HEAD を比べないと、commit しない書き換えで門を緩められる**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  if (err && known.has(n)) return {",
+  "replace": "  if (false) return {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る木の設定は commit 済みの物だけを読む。作業木だけの書き換え・壊れた JSON・知らない kind・repo の中の語の道は止める（bad_config）",
+  "promise": "PRM-446",
+  "why": "★ **読めない設定で止めないと、壊れた設定のまま次の設定の行で通る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "if (typeof r.words !== \"string\" || !WORDS_PATH.test(r.words))",
+  "replace": "if (typeof r.words !== \"string\")",
+  "expect_red": "TS の試験 test_oss_check.ts: parseConfig stops what it does not know: kind, a word path in a repo or under /Users/, a row twice, export without a list command / 知らない物は誤り",
+  "promise": "PRM-446",
+  "why": "★ **語の道を repo の外に限らないと、語の一覧を repo に置いて公開してしまう**（2026-12-16、決め 5）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "  if (o.version !== 1) return { error: \"version must be 1\" };\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_oss_check.ts: parseConfig stops what it does not know: kind, a word path in a repo or under /Users/, a row twice, export without a list command / 知らない物は誤り",
+  "promise": "PRM-446",
+  "why": "★ **知らない版の設定を読むと、意味の違う欄で門が緩む**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const plainWords = pushes.every((p) => (p.remote === null || PLAIN.test(p.remote)) && (p.dir === null || PLAIN.test(p.dir)) && (p.gitDir === null || pushTop(p) !== null) && !p.workTree);",
+  "replace": "const plainWords = true;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-434",
+  "why": "★ **remote の語の $ を読めないとしないと、`R=public; git push $R b` が変数の名前のまま読まれて素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "return !!v && /^\\s*!|(?<![\\w-])(?:push|send-pack)(?![\\w-])/u.test(v);",
+  "replace": "return false;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-434",
+  "why": "★ **送る alias を読めないとしないと、設定に置いた alias の送りが素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (seg[h] === \"env\" && (h + 1 >= seg.length || !seg[h + 1].startsWith(\"-\"))) h++;",
+  "replace": "else if (seg[h] === \"env\") { h++; while (seg[h]?.startsWith(\"-\")) h++; }",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-434",
+  "why": "★ **旗の付いた env を許す一覧に入れると、env -i の包みを読める形として通す**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (/^[-+][oO]$/u.test(seg[k])) { k++; continue; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-434",
+  "why": "★ **値を取るシェルの旗を飛ばさないと、bash -o pipefail -c の中身をほどけず、非公開への送りまで止める**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  const bad = stops.find((x) => x.rule === \"bad_config\");\n  if (bad) {",
+  "replace": "  const bad = stops.find((x) => x.rule === \"bad_config\");\n  if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る木の設定は commit 済みの物だけを読む。作業木だけの書き換え・壊れた JSON・知らない kind・repo の中の語の道は止める（bad_config）",
+  "promise": "PRM-446",
+  "why": "★ **bad_config で止めないと、読めない設定のまま出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  if (!exclude.length) return [];",
+  "replace": "  return [];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の外の名でも、送る木の設定に行が在れば点検を走らせる（語・exclude の道）。行の無い名には口を出さない",
+  "promise": "PRM-447",
+  "why": "★ **exclude の道を見ないと、外すはずの場面が公開の木に残ったまま出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (seg[h] === \"timeout\" && /^\\d+(?:\\.\\d+)?[smhd]?$/u.test(seg[h + 1] ?? \"\")) h += 2;",
+  "replace": "else if (false) h += 2;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す",
+  "promise": "PRM-434",
+  "why": "★ **timeout を許す一覧から落とすと、非公開へのふだんの送りまで止める**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  return top ? [{ root: top }, own] : [own];",
+  "replace": "  return [own];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の外の名でも、送る木の設定に行が在れば点検を走らせる（語・exclude の道）。行の無い名には口を出さない",
+  "promise": "PRM-447",
+  "why": "★ **送る木の設定を読まないと、床の外の公開先（amate など）が点検なしで出る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "    if (rel === PUBLISH_REL && root && publishTightened(root, p)) return \"publish_tightened\";\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-448",
+  "why": "★ **締めるだけの編集も止めると、exclude や行を足すたびにオーナーの一言が要る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "  out[PUBLISH_REL] = \"anchor\";\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-448",
+  "why": "★ **公開の設定を見張らないと、exclude を消す・words に変える書き換えで門が黙って緩む**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    for (const e of r.exclude) if (!n.exclude.includes(e)) out.push(",
+  "replace": "    for (const e of [] as string[]) if (!n.exclude.includes(e)) out.push(",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-448",
+  "why": "★ **exclude を外す編集を緩めると数えないと、語なしで通る**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    if (n.kind !== r.kind) out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-448",
+  "why": "★ **manifest から words への変更を緩めると数えないと、名簿の点検が語なしで外れる**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    if (n.words !== r.words) out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-448",
+  "why": "★ **語の道の変更を緩めると数えないと、空の一覧へ向けて門を緩められる**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    if (JSON.stringify(n.export ?? null) !== JSON.stringify(r.export ?? null)) out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": "TS の試験 test_oss_check.ts: loosenings: adding a words row without export or an exclude path tightens; removing, a kind changed either way, other paths, export changes, a new manifest row or row with export loosen (review 1b63ae07 F3) / 締める変更と緩める変更",
+  "promise": "PRM-448",
+  "why": "★ **export の変更を緩めると数えないと、見張りが走らせる命令を語なしで変えられる**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "  if (!words) { process.stderr.write(`the word list outside the repo is missing or empty",
+  "replace": "  if (false) { process.stderr.write(`the word list outside the repo is missing or empty",
+  "expect_red": "TS の試験 test_oss_check.ts: the CLI reads the word list from outside the repo: none or an empty one is rc 2, --target reads the row's paths under HOME (2026-12-16) / CLI は repo の外の一覧を読む。無い・空なら rc 2。--target は行の道を HOME の下で読む",
+  "promise": "PRM-449",
+  "why": "★ **一覧が無いまま点検すると、語を見ずに緑になる**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "    manifest = join(t.root, t.manifest!); pubFile = join(t.root, t.public!); wordsFile = pc.wordsPath(t.words) ?? \"\"; repo = t.repo;",
+  "replace": "    manifest = join(t.root, t.manifest!); pubFile = join(t.root, t.public!); repo = t.repo;",
+  "expect_red": "TS の試験 test_oss_check.ts: the CLI reads the word list from outside the repo: none or an empty one is rc 2, --target reads the row's paths under HOME (2026-12-16) / CLI は repo の外の一覧を読む。無い・空なら rc 2。--target は行の道を HOME の下で読む",
+  "promise": "PRM-449",
+  "why": "★ **--target で行の語の道を読まないと、別の一覧で点検してしまう**（2026-12-16）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const u of [...urls]) for (const [, base, pre] of rules) if (u.startsWith(pre)) urls.push(base + u.slice(pre.length));",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pushInsteadOf も url・pushurl と同じに git の設定と命令の -c から読む",
+  "promise": "PRM-435",
+  "why": "★ **pushInsteadOf を読まないと、送るときだけ公開の vicara に書き換わる語が素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (f0 === \"-\") { stdinBody = true; return; }",
+  "replace": "if (f0 === \"-\") return;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の標準入力の本文（--body-file -・--input -）は読めないとして止め、包みの頭の GH_REPO は中の gh に渡す",
+  "promise": "PRM-436",
+  "why": "★ **標準入力の本文を読めないとしないと、printf の文を --body-file - で公開の repo へ出す形が素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "out.push(...sub.map((s) => [...lead, ...s]));",
+  "replace": "out.push(...sub);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の標準入力の本文（--body-file -・--input -）は読めないとして止め、包みの頭の GH_REPO は中の gh に渡す",
+  "promise": "PRM-436",
+  "why": "★ **包みの頭の代入を中の段へ渡さないと、`GH_REPO=<公開> bash -c 'gh …'` が既定の repo で読まれて素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const cdShape = (rawSends > 0 || rawGh > 0 || pushes.length > 0) &&",
+  "replace": "const cdShape = false &&",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りを含む命令の場所は頭の cd 1 つだけから読む。2 つ目の cd・pushd・サブシェルの cd は止める",
+  "promise": "PRM-437",
+  "why": "★ **2 つ目の cd を読めないとしないと、非公開の clone から公開の clone へ cd し直した送りが素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "cds > 1 || (",
+  "replace": "cds > 1 || false && (",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りを含む命令の場所は頭の cd 1 つだけから読む。2 つ目の cd・pushd・サブシェルの cd は止める",
+  "promise": "PRM-437",
+  "why": "★ **頭でない cd 1 つを読めないとしないと、サブシェルの cd の gh が素通りする**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "!/^\\s*cd\\s/u.test(cmd)",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す",
+  "promise": "PRM-437",
+  "why": "★ **頭の cd まで読めないとすると、非公開へのふだんの `cd <clone> && git push` まで止める**（2026-12-16、査読 89872653）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const touches = (): boolean => (touched ??= touchesPublic(cmd, cwd, steps ?? [], ghEnv, names0));",
+  "replace": "const touches = (): boolean => true;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の名前・公開の clone・公開の remote のどれにも触れない命令は、数えずに通す（grep・commit の文・送りの後の cd・gh pr list・本文の中の cd と送り）",
+  "promise": "PRM-438",
+  "why": "★ **公開に触れるかを見ずに数えると、非公開の clone の grep・commit の文・2 つ目の cd まで止める**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (touchIn(names).test(cmd) || /insteadof/iu.test(cmd) || isPublicUrl(ghEnv, names)) return true;",
+  "replace": "if (false) return true;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める",
+  "promise": "PRM-438",
+  "why": "★ **命令の中の公開の名前を触れるとしないと、読めない命令で公開の repo を名指す gh が素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const d of dirs) if (pyIsdir(d) && clonePublic(d, names)) return true;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-438",
+  "why": "★ **命令が名指す clone の remote を見ないと、公開の remote を持つ clone の読めない送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const re of [CD_TGT, DIR_WORD]) for (const m of cmd.matchAll(re)) words.push(m[1]);",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りを含む命令の場所は頭の cd 1 つだけから読む。2 つ目の cd・pushd・サブシェルの cd は止める",
+  "promise": "PRM-438",
+  "why": "★ **cd と pushd の行き先を触れるかの判じに入れないと、pushd で公開の clone に移った送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (!PLAIN.test(w)) return true;",
+  "replace": "if (!PLAIN.test(w)) continue;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の名前・公開の clone・公開の remote のどれにも触れない命令は、数えずに通す（grep・commit の文・送りの後の cd・gh pr list・本文の中の cd と送り）",
+  "promise": "PRM-438",
+  "why": "★ **素でない clone の語を触れるとしないと、変数の cd で公開の clone に移った送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "return touchIn(names).test(gitc(dir, [], \"config\", \"--list\", \"--local\") || \"\");",
+  "replace": "return false;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の名前・公開の clone・公開の remote のどれにも触れない命令は、数えずに通す（grep・commit の文・送りの後の cd・gh pr list・本文の中の cd と送り）",
+  "promise": "PRM-438",
+  "why": "★ **clone の設定の中の公開の名前を見ないと、公開へ送る alias の読めない送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (seg[j] === \"--git-dir\") gitDir = seg[++j] ?? \"\";",
+  "replace": "else if (seg[j] === \"--git-dir\") j++;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "promise": "PRM-439",
+  "why": "★ **--git-dir を読まないと、非公開の cwd から公開の clone の .git を名指す送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "else if (seg[j].startsWith(\"--git-dir=\")) gitDir = seg[j].slice(10);",
+  "replace": "else if (false) gitDir = \"\";",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "promise": "PRM-439",
+  "why": "★ **--git-dir= の形を読まないと、公開の clone からの送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (m?.[1] === \"GIT_DIR\") gitDir = m[2];",
+  "replace": "if (m?.[1] === \"NONE\") gitDir = m[2];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "promise": "PRM-439",
+  "why": "★ **段の頭の GIT_DIR を読まないと、GIT_DIR=<公開の clone>/.git の送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const w of seg) { const m = /^(GIT_DIR|GIT_WORK_TREE)=([\\s\\S]*)$/u.exec(w); if (m) exported[m[1]] = m[2]; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "promise": "PRM-439",
+  "why": "★ **前の段の export GIT_DIR を後ろの送りに渡さないと、公開の clone からの送りが素通りする**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "return baseName(gd) === \".git\" ? topOf(dirname(gd)) : null;",
+  "replace": "return topOf(dirOf(p.dir));",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "promise": "PRM-439",
+  "why": "★ **git dir を clone の場所にしないと、cwd の非公開の clone として読んで通す**（2026-12-16、査読 e29c3b55）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (bare.length) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "promise": "PRM-440",
+  "why": "★ **床を外すと、フックの無い clone から公開の repo へ、命令の文が読めない形で送れる**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (git(top, \"config\", \"--get\", \"core.hooksPath\")) return false;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "promise": "PRM-440",
+  "why": "★ **core.hooksPath を見ないと、git が .git/hooks を走らせない clone をフックが在るとみなす**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": " && readFileSync(f, \"utf-8\").includes(HOOK_MARK)",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "promise": "PRM-440",
+  "why": "★ **印を見ないと、ほかの pre-push フック（exit 0 だけ）を vicara のフックとみなす**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(statSync(f).mode & 0o111) !== 0",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "promise": "PRM-440",
+  "why": "★ **実行できるかを見ないと、git が走らせないフックの file を在るとみなす**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "roots.filter((r) => r.push).map((r) => r.top)",
+  "replace": "roots.map((r) => r.top)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "promise": "PRM-440",
+  "why": "★ **送りでない root（gh の PR だけ）にも床を当てると、送らない命令まで止める**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (skip) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **フックを飛ばす送りを止めないと、--no-verify で pre-push フックを外して公開の repo へ送れる**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (c !== undefined) return `-c ${c.split(\"=\")[0]}`;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **命令の -c を見ないと、core.hooksPath でフックを外すか pushurl・url で送り先を公開へ書き換えられる**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const a of g.rest) { if (a === \"--\") break; if (NO_VERIFY.test(a)) return a; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **送りの引数を見ないと、--no-verify でフックが飛ぶ**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "^--no-v(?:e(?:r(?:i(?:fy?)?)?)?)?$",
+  "replace": "^--no-verify$",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **git が受ける略し方を見ないと、--no-ver でフックが飛ぶ**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (m) return m[1];\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **命令の中の GIT_CONFIG_* を見ないと、GIT_CONFIG_COUNT・KEY・VALUE で pushurl を公開へ向けられる**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "for (const k of [\"GIT_CONFIG_COUNT\", \"GIT_CONFIG_PARAMETERS\"]) if (env[k]) return k;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **門の env の GIT_CONFIG_* を見ないと、会話の env から送り先を書き換えられる**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (!sends) return null;\n  for (const seg of steps) {\n    const g = gitStep(seg);\n    if (!g || g.sub",
+  "replace": "  for (const seg of steps) {\n    const g = gitStep(seg);\n    if (!g || g.sub",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "promise": "PRM-455",
+  "why": "★ **送りの無い命令まで止めると、ふだんの git status まで止まる**（2026-12-16、査読 e0f810c5 J2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (!probs.length) return { rc: 0, out: [] };",
+  "replace": "return { rc: 0, out: [] };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く",
+  "promise": "PRM-442",
+  "why": "★ **当たりが在っても rc 0 を返すと、語の入った clone が公開の repo へ届く**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "common && basename(common) === \".git\" ? dirname(common) : null",
+  "replace": "null",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く",
+  "promise": "PRM-442",
+  "why": "★ **repo の .git の folder を読まないと、--git-dir・GIT_DIR で非公開の cwd から送ると cwd の木だけ見て通す**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (!targets.size) return { rc: 0, out: [] };",
+  "replace": "if (true) return { rc: 0, out: [] };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く",
+  "promise": "PRM-442",
+  "why": "★ **行き先が公開かを判じずに通すと、フックが何も確かめない**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (\"missing\" in w) return { rc: 1,",
+  "replace": "if (false) return { rc: 1,",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ語の一覧が無いまま送ると止める。公開の maynae へは名簿と commit の文で止める",
+  "promise": "PRM-443",
+  "why": "★ **語の一覧が無いのを止めないと、人・客・店の名前を見ずに公開の vicara へ出る**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/install-pre-push.sh",
+  "find": "if [ -e \"$hook\" ] && ! grep -q \"$mark\" \"$hook\"; then",
+  "replace": "if false; then",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 入れる台本は、印の無い pre-push を上書きせず、core.hooksPath が在れば止め、自分のフックの上には何度でも入れ直せる",
+  "promise": "PRM-441",
+  "why": "★ **印の無い pre-push を確かめずに書くと、人のフックを消す**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/install-pre-push.sh",
+  "find": "if [ -n \"$(git -C \"$top\" config --get core.hooksPath || true)\" ]; then",
+  "replace": "if false; then",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 入れる台本は、印の無い pre-push を上書きせず、core.hooksPath が在れば止め、自分のフックの上には何度でも入れ直せる",
+  "promise": "PRM-441",
+  "why": "★ **core.hooksPath を見ずに入れると、git が走らせない場所にフックを置いて入れたつもりになる**（2026-12-16、オーナーの決め: 本当の行き先は pre-push フックで判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "    probs.push(...treeProblems(t, commits, w.words));\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 作業木が清くても、出ていく commit の木に語があれば止める（checkout していない枝・途中で足して消した語）。送る先の commit が手元に無ければ止める",
+  "promise": "PRM-444",
+  "why": "★ **出ていく commit の木を読まないと、checkout していない枝や途中で足して消した語が公開の repo へ届く**（2026-12-16、査読 e0f810c5 J1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (commits === null) return { rc: 1,",
+  "replace": "if (false) return { rc: 1,",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 作業木が清くても、出ていく commit の木に語があれば止める（checkout していない枝・途中で足して消した語）。送る先の commit が手元に無ければ止める",
+  "promise": "PRM-444",
+  "why": "★ **範囲が分からない送りを止めないと、送る先の commit が手元に無いとき何も確かめずに通す**（2026-12-16、査読 e0f810c5 J1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "const known = !ZERO.test(remote) && git(\"cat-file\", \"-e\", `${remote}^{commit}`) !== null;",
+  "replace": "const known = !ZERO.test(remote);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 作業木が清くても、出ていく commit の木に語があれば止める（checkout していない枝・途中で足して消した語）。送る先の commit が手元に無ければ止める",
+  "promise": "PRM-444",
+  "why": "★ **送る先の sha が手元に在るかを確かめないと、手元に無い sha では範囲が出せず、先端から届く commit を読まずに止まる**（2026-12-16、査読 e0f810c5 J1・2 巡目の査読 S1 で「手元に無ければ全部読む」に）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (setup) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **送りの前の段の設定の変更を止めないと、remote set-url --push で行き先を公開へ向けた送りが、変える前の設定で読まれて通る**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (g.sub === \"remote\" && REMOTE_EDIT.has(",
+  "replace": "if (false && REMOTE_EDIT.has(",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **remote の書き換えの段を見ないと、remote set-url・remote add で行き先を変えた送りが通る**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (k) return `config ${k.split(\"=\")[0]}`;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **config の段を見ないと、pushurl・core.hooksPath を変えた送りが通る**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (h) return h[0];\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **hooks の folder の消し・移しを見ないと、同じ命令でフックを外した送りが通る**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "|branch\\..+\\.(?:remote|pushremote)$",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **branch.*.pushRemote を見ないと、remote を書かない送りの行き先を同じ命令で変えられる**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "|include\\..+|includeif\\..+)(?:=|$)/iu;",
+  "replace": ")(?:=|$)/iu;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **送りの -c include.path を見ないと、別の設定の file から pushurl を読ませられる**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (!sends) return null;\n  for (const seg of steps) {\n    const g = gitStep(seg);\n    if (!g) continue;",
+  "replace": "  for (const seg of steps) {\n    const g = gitStep(seg);\n    if (!g) continue;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "promise": "PRM-456",
+  "why": "★ **送りの無い命令の設定の変更まで止めると、ふだんの config まで止まる**（2026-12-17、査読 ade3f2e8 K1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "    const b = decodeBom(all.subarray(nl + 1, nl + 1 + size));",
+  "replace": "    const b = all.subarray(nl + 1, nl + 1 + size);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "promise": "PRM-444",
+  "why": "★ **BOM を見ずに当てると、UTF-16 の file の語を見ない**（2026-12-17、査読 ade3f2e8 K2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (at(0) === 0xff && at(1) === 0xfe) return Buffer.from",
+  "replace": "if (false) return Buffer.from",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "promise": "PRM-444",
+  "why": "★ **UTF-16LE を読み直さないと、その file の語を見ない**（2026-12-17、査読 ade3f2e8 K2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "if (at(0) === 0xfe && at(1) === 0xff) return Buffer.from",
+  "replace": "if (false) return Buffer.from",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "promise": "PRM-444",
+  "why": "★ **UTF-16BE を読み直さないと、その file の語を見ない**（2026-12-17、査読 ade3f2e8 K2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "  if (at(0) === 0xff && at(1) === 0xfe && at(2) === 0 && at(3) === 0) return u32(true);\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "promise": "PRM-444",
+  "why": "★ **UTF-32LE を UTF-16 と読むと、字の間に NUL が残り語を見ない**（2026-12-17、査読 ade3f2e8 K2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "  return b;\n}",
+  "replace": "  return Buffer.from(new TextDecoder(\"utf-16le\").decode(b), \"utf-8\");\n}",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "promise": "PRM-444",
+  "why": "★ **BOM の無い NUL 入りの file まで読み直すと、画像などを誤って止める**（2026-12-17、査読 ade3f2e8 K2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "const revs = known ? [local, \"--not\", remote] : [local];",
+  "replace": "const revs = known ? [local, \"--not\", remote] : [local, \"--not\", \"--remotes\"];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 新しい枝の範囲は、送る先から本当に受け取った追跡 ref（reflog が fetch・pull・clone・push）だけで狭める。手で置いた追跡 ref では狭めない",
+  "promise": "PRM-444",
+  "why": "★ **新しい枝の範囲を追跡 ref で狭めると、手で置いた ref・別の場所からの fetch・insteadOf で別の場所から取った ref で範囲が空になり、語の commit を読まない**（2026-12-17、査読 ade3f2e8 K3・まとめた枝の査読 R2・2 巡目の査読 S1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  const w = gitDirWrite(cmd, steps);\n  if (w) return w;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **git の dir の下を書く段を見ないと、printf >> .git/config で pushurl を公開へ向けた送りが、フックの無い非公開の clone から通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (WRITE_REDIR.test(seg[k]) && names(seg[k + 1])) return",
+  "replace": "if (false && names(seg[k + 1])) return",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **付け替えの先を見ないと、読むだけの頭（printf・cat）から .git/config へ書く送りが通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "\n      && (head !== \"find\" || !seg.some((w) => FIND_ACT.test(w)));",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **find の動きを見ないと、find .git -name pre-push -delete でフックを消した送りが通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "\n      && (head !== \"git\" || (!!g && READ_GIT.has(g.sub)))",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **git のサブコマンドを見ないと、--git-dir を付けて書く git の段（update-ref など）の後の送りが通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    if (!reads) return seg.slice(h).find((w) => names(w)) ?? seg[h];",
+  "replace": "    void reads;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **読むだけでない段を止めないと、sed -i・chmod -R a-x .git・cp の後の送りが通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "\"test\", \"[\", \"echo\", \"printf\", \"readlink\", \"realpath\", \"basename\", \"dirname\", \"du\", \"true\", \"find\", \"git\"]);",
+  "replace": "\"test\", \"[\", \"echo\", \"printf\", \"readlink\", \"realpath\", \"basename\", \"dirname\", \"du\", \"true\"]);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **find・git を読むだけの頭に入れないと、.git を名指す git log・find の読みと送りまで止める**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    if (seg.length && seg.every((w) => w === \"export\" || ASSIGN.test(w))) continue;\n    for (let k = 0;",
+  "replace": "    for (let k = 0;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **代入だけの段を飛ばさないと、export GIT_DIR=.git の後のふだんの送りまで止める**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "!URL_WORD.test(w) && GIT_PATH.test(w)",
+  "replace": "GIT_PATH.test(w)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **URL を道から外さないと、公開の repo の URL（….git）を名指す段と送りまで止める**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "|--git-(?:dir|common-dir|path)|\\bGIT_DIR\\b/u;",
+  "replace": "/u;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "promise": "PRM-456",
+  "why": "★ **git に聞いた git の dir を見ないと、\"$(git rev-parse --git-dir)/config\" を消した送りが通る**（2026-12-17、査読 88e553fd L1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  const e = LIST_ENV.exec(cmd);\n  return e ? e[0] : null;",
+  "replace": "  return null;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **語の一覧の環境変数を見ないと、VICARA_DENY_WORDS を別の file に向けた送りが門を通る**（2026-12-17、査読 88e553fd L2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "|(?<![\\w${])HOME=/u;",
+  "replace": "/u;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **HOME の代入を見ないと、既定の一覧を別の家の下へ向けた送りが門を通る**（2026-12-17、査読 88e553fd L2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "/(?<![\\w${])VICARA_[A-Z_]*",
+  "replace": "/VICARA_[A-Z_]*",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **$NAME の読みまで止めると、一覧の道を echo するだけの命令と送りまで止める**（2026-12-17、査読 88e553fd L2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "      if (!path || resolve(path) !== resolve(want)) return",
+  "replace": "      if (false) return",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **入れた時の一覧と照らさないと、フックは命令が差し替えた一覧で判じ、語の入った木を公開へ送る**（2026-12-17、査読 88e553fd L2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "hookRoots(tops[0] ?? \"\", fixed.config)",
+  "replace": "hookRoots(tops[0] ?? \"\", process.env.VICARA_PUBLISH_CONFIG)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **フックが送る環境の VICARA_PUBLISH_CONFIG を読むと、命令が門の側の行を緩い設定に差し替え、外すはずの道が公開へ出る**（2026-12-17、まとめた枝の査読 R1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (!any && lone && unsure()) { notAlone(); return; }\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **非公開と読んだ行き先で単独を問わないと、変数の git の dir へ書いて pushurl を公開へ向けた送りが、フックの無い clone から通る**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "  if (lone) { notAlone(); return; }\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **公開の行き先で単独を問わないと、清い中身の送りに一覧の file を書き換える段を添えられる**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "    if (seg[0] === \"cd\" && seg.length === 2 && PLAIN.test(seg[1])) continue;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **cd を許さないと、頭の cd のあるふだんの送りまで止める**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "ALONE_GIT.has(g.sub)",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **git のサブコマンドを見ないと、stash などの許さない git の段と送りが通る**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "touches() || (steps",
+  "replace": "false || (steps",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "promise": "PRM-456",
+  "why": "★ **公開に触れる送りを確かでない形と読まないと、非公開と読めない行き先で許さない段と送りが通る**（2026-12-17、査読 N2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "seg[1] === g.sub",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **サブコマンドの前のオプションを見ないと、-c・-C・--config-env を付けた git の段と送りが通る**（2026-12-17、査読 65a318ca・N1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (ALONE_READ.has(seg[0]) && plainWords &&",
+  "replace": "if (ALONE_READ.has(seg[0]) &&",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **付け替えを見ないと、echo > 一覧の file で一覧を書き換えた送りが通る（M2）**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "GLOB_CH.test(w) || ",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **glob を見ないと、.gi?/config を名指す段と送りが通る（M1）**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const plainWords = seg.every((w) => !REDIR_WORD.test(w) && !EXPAND.test(w));",
+  "replace": "const plainWords = seg.every((w) => !REDIR_WORD.test(w));",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **$ を見ないと、変数で git の dir を名指す段と送りが通る（M1）**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if ((wraps ||",
+  "replace": "if ((false ||",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **包みを許さないと、bash -c の中のふだんの送りまで止める（中の段は別に確かめる）**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "ghOk) && !seg.some",
+  "replace": "false) && !seg.some",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **gh を許さないと、送りと PR を 1 つの命令で出すふだんの形まで止める**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const lone = sendNotAlone(steps ?? [], pushes.length > 0);",
+  "replace": "const lone = sendNotAlone(steps ?? [], true);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **読めた送りの無い命令まで問うと、送りの字を探す rg まで止める**（2026-12-17、査読 65a318ca）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const unsure = (): boolean =>",
+  "replace": "const unsure = (): boolean => true ||",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **非公開と確かに判じられる送りまで単独を問うと、npm test && や | tail -3 のふだんの送りまで止める**（2026-12-17、査読 N2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "EXPAND.test(w) || GLOB_CH.test(w)))",
+  "replace": "false))",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **変数や glob の語を確かでない形と読まないと、フックの無い非公開の clone の設定を変数で書き換えた送りが通る**（2026-12-17、査読 65a318ca・N2）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "gitOptsOk(g.sub, seg.slice(2))",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **サブコマンドの後のオプションを見ないと、log --output=.git/config や fetch --upload-pack の段と送りが通る**（2026-12-17、査読 N1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "seg[1] === \"-c\" && seg.length === 3",
+  "replace": "seg.includes(\"-c\")",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **包みの形を -c の在る無しだけで見ると、bash x.sh -c で file を走らせる段と送りが通る**（2026-12-17、査読 N1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "Object.hasOwn(GH_OK, seg[1]) && GH_OK[seg[1]].includes(seg[2])",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **gh のサブコマンドを見ないと、gh alias --shell で走らせる段と送りが通る**（2026-12-17、査読 N1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "\"pwd\", \"tail\", \"head\"]",
+  "replace": "\"pwd\"]",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "promise": "PRM-456",
+  "why": "★ **tail・head を許さないと、公開への送りの後ろの | tail -3 のふだんの形まで止める**（2026-12-17、査読 N2）",
+  "by": "skill"
+ },
+ {"file": "scripts/mutation_idle.mts", "find": "if (turn === \"vicara\" && batch.length) { led.next_turn = next(turn);", "replace": "if (batch.length) { led.next_turn = next(turn);", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 順番を見ずに vicara の束を先にすると、vicara に束がある限り maynae は当たらない（12-15 まで 0 回だったのと同じ形）", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "try { got = await M.run_batch(b, s.hd!, false, true, s.o); }", "replace": "try { got = await M.run_batch(b, s.hd!, false, false, s.o); }", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ ほかの repo の束で短い台本を止めると、maynae の的 1 本ごとに試験の file 34 本を全部走らせ、一巡が約 3.4 時間に戻る", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "      if (!a.force && !a.deferred && !due.size) {\n        const ran", "replace": "      if (!a.force && !a.deferred) {\n        const ran", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 持ち越しのある間にほかの repo の束を当てると、push の門が待つ vicara の持ち越しが後回しになる", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "    const left = g.keys.filter((k) => at(k) < (get(r, \"started\", 0) as number));", "replace": "    const left = g.keys;", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 一巡で当てた的を外さないと、組の最初の的ばかり当たり、一巡が閉じず次の組へ進まない", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "if (get(t[k], \"result\") !== \"red\") notRed[k]", "replace": "if (get(t[k], \"result\") === \"never\") notRed[k]", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 赤にならない的を一巡の要約に残さないと、腐った的の候補が出ない", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "    if (!slot) { say(", "replace": "    if (false) { say(", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 枠の札を見ずに走ると、手元 CI やほかのセッションの重い走行と重なる", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": " || stem === `${m}-gate`)) return g;", "replace": ")) return g;", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）", "promise": "PRM-418", "why": "★ lib/npm-age-gate.mts の的 25 本が土台に落ち、守りの門の一巡から外れる", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "const order = [...(GROUPS[name] ?? []).map(([g]) => g), BASE_GROUP, \"all\"];", "replace": "const order = [BASE_GROUP, ...(GROUPS[name] ?? []).map(([g]) => g), \"all\"];", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）", "promise": "PRM-418", "why": "★ 組の順が表と違うと、守りの門より先に土台を回し、決めた順で回らない", "by": "skill"},
+ {"file": "scripts/mutation_idle.mts", "find": "if (g.keys.some((k) => at(k) >= (get(r, \"started\", 0) as number))) close_round(", "replace": "if (true) close_round(", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の的が全部この版で止めている一覧に入っていれば、組の一巡を閉じず rounds にも積まない（呼ぶたびに空の一巡が積もって本当の一巡を流さない）", "promise": "PRM-418", "why": "★ 当てる的が 0 本の組も閉じると、呼ぶたびに空の一巡が積もり、100 件の履歴から本当の一巡が流れて --status の最後の一巡が空になる（2026-12-15 査読）", "by": "skill"},
  {"file": "scripts/ci_local.mts", "find": "        writeFileSync(pyJoin(dir, `${key}.json`), stampBody, \"utf-8\");", "replace": "        void dir;", "expect_red": "TS の試験 test_ci_local.ts: main: 段を全部走らせ、落ちた段の全文を file に落とし、印を書き、配布物の遅れ（数と文面）と見込みと鼓動を刷る", "promise": "PRM-398", "why": "★ 鍵ごとの印を書かないと、push の門は共有の印だけを読み、ほかの repo の手元 CI の後に緑の repo の push まで止める", "by": "skill"},
  {"file": "tests/run_contract.mts", "find": "      && !r.session.startsWith(TEST_SID) && !r.session.startsWith(PH));", "replace": "      && !r.session.startsWith(PH));", "expect_red": "TS の試験 test_contract_parts.ts: **その日の使用量の記録は、全部の行が試験でない会話のものなら他人・試験の行が 1 行でもあればこちらの漏れ。鍵ごとの手元 CI の印は他人**（UTC の 0 時をまたいだ CI が、会話の作った新しい日の file で落ちた。2026-12-12）", "promise": "PRM-399", "why": "★ 試験の行を見ないと、試験が使用量の記録に漏れても他人のものと読み、隔離の貫通を見落とす", "by": "skill"},
- {"file": "packages/core/src/report.ts", "find": "text: String(c.text ?? c.detail ?? \"\"), targets: aimed.length", "replace": "text: String(c.text ?? \"\"), targets: aimed.length", "expect_red": "TS の試験 test_report.ts: 約束ごと: **文の無い札は、要件の詳細の番号（detail）を文の欄に出す**。文のある札は文のまま（req-tools の札は detail だけ。2026-12-12）", "promise": "PRM-400", "why": "★ detail を見ないと、文の無い札（req-tools）の報告で約束の欄が空になる", "by": "skill"},
  {"file": ".github/workflows/check-skills.yml", "find": "  check:\n    needs: test\n    if: always()\n", "replace": "  check:\n    needs: test\n", "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保護が求める check はまとめ役が名乗る**（どの file もちょうど 1 つの仕事が拾う・分けた仕事が落ちたらまとめ役は赤。2026-12-12）", "promise": "PRM-401", "why": "★ if: always() が無いと、分けた仕事が落ちたときまとめ役は skipped になり、branch の保護はそれを通ったと読んで合流させる", "by": "skill"},
  {"file": ".github/workflows/check-skills.yml", "find": "              */test_reachability.ts) [ \"$part\" = reach ] || continue ;;\n", "replace": "", "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保護が求める check はまとめ役が名乗る**（どの file もちょうど 1 つの仕事が拾う・分けた仕事が落ちたらまとめ役は赤。2026-12-12）", "promise": "PRM-401", "why": "★ 到達の試験を名指しで分けないと、その他の仕事が順に回し続け、分けた効きが消える", "by": "skill"},
  {"file": "vicara/oss/maynae_pin.mts", "find": "  else if (JSON.stringify(t) !== JSON.stringify(v.targets ?? {})) out.push(", "replace": "  else if (false) out.push(", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: recorded target counts that are not maynae's at the vendor commit are red against the clone / 記した的の数が取り込んだ版の maynae の数と違えば、clone と比べて赤", "promise": "PRM-402", "why": "★ 記した数を maynae の台帳と比べないと、maynae で的を消しても vicara の門の表は古い数で緑のまま", "by": "skill"},
@@ -9182,10 +10514,326 @@
  {"file": "vicara/oss/maynae_pin.mts", "find": "!/^\\s*(\\/\\/|\\*|\\/\\*)/u.test(l) && quoted.test(l)", "replace": "quoted.test(l)", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: a taken-in gate's own tests are maynae's test_gate_<gate>.ts that quote the gate's file outside comments; lib/ files and other names are not counted / 取り込んだ門の専用の試験は、コメントの外で門の file 名を引用する maynae の test_gate_<門>.ts。lib/ と別の名前は数えない", "promise": "PRM-408", "why": "★ コメントの行も数えると、門の名前を註に書いただけの file を専用の試験と数える", "by": "skill"},
  {"file": "vicara/oss/maynae_pin.mts", "find": "short.replace(/-/gu, \"_\"), short.split(\"-\")[0]]", "replace": "short.replace(/-/gu, \"_\")]", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: a taken-in gate's own tests are maynae's test_gate_<gate>.ts that quote the gate's file outside comments; lib/ files and other names are not counted / 取り込んだ門の専用の試験は、コメントの外で門の file 名を引用する maynae の test_gate_<門>.ts。lib/ と別の名前は数えない", "promise": "PRM-408", "why": "★ 門の最初の語の名前を見ないと、stall-watch の試験 test_gate_stall.ts を見落とし、門の表が赤になる", "by": "skill"},
  {"file": "vicara/oss/maynae-pin.json", "find": "    \"tests/test_gate_bell.ts\"\n", "replace": "", "expect_red": "TS の試験 test_wiring.ts: **門の表: 名簿の門はどれも、門の file 名を引用符で書いて読み込む専用の試験の file（test_gate_<門>.ts か test_<門>_gate.ts）と変異の的を 1 つ以上持つ**", "promise": "PRM-408", "why": "★ 門の表が取り込みの記録の試験の一覧を見ないと、maynae で門の試験が全部消えても vicara の門の表は緑のまま", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "  else if (JSON.stringify(rc) !== JSON.stringify(v.reached ?? {})) out.push(", "replace": "  else if (false) out.push(", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: recorded target counts that are not maynae's at the vendor commit are red against the clone / 記した的の数が取り込んだ版の maynae の数と違えば、clone と比べて赤", "promise": "PRM-417", "why": "★ 記した枝の一覧を maynae の試験の実際と比べないと、maynae の試験が枝を通さなくなっても vicara の到達の試験は記録を信じて緑のまま", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "    if (![f, \"broken_\" + f, \"test_gate_\" + h.replace(/-guard$/u, \"\") + \".ts\"].includes(String(w.argv0))) continue;\n", "replace": "", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: the branches maynae's tests reach are read per taken-in gate from the collector's lines whose writer is the gate, its broken copy or its test_gate_ file; other writers and gates not taken in are not counted / maynae の試験が通す枝は、書き手が門・壊した写し・test_gate_ の行だけから、取り込んだ門ごとに読む", "promise": "PRM-417", "why": "★ 書き手で絞らないと、試験が台帳に直に書いた行で、門が通していない枝が「通った」に数えられる", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "  out.push(...cloneBareGates(clone, v));\n", "replace": "", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: recorded target counts that are not maynae's at the vendor commit are red against the clone / 記した的の数が取り込んだ版の maynae の数と違えば、clone と比べて赤", "promise": "PRM-417", "why": "★ 名簿の門の検査を clone の確かめから呼ばないと、maynae で門を名簿に足して台帳に載せ忘れても、取り込みは緑のまま（maynae から移した検査が働かない）", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "promises[t.promise ?? \"\"]?.state === \"active\")", "replace": "true)", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: maynae's registry gates each need a target on packages/core/hooks/<gate> bound to a promise whose state is active; _why is not a gate / maynae の名簿の門はどれも、packages/core/hooks/<門> に当たり生きた約束に結んだ的を要る。_why は門でない", "promise": "PRM-417", "why": "★ 約束の状態を見ないと、引退した約束にだけ結んだ的を持つ門も「的が在る」に数え、変異試験が一度も確かめない門を見落とす", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "t.file === `packages/core/hooks/${s}` &&", "replace": "t.file.endsWith(s) &&", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: maynae's registry gates each need a target on packages/core/hooks/<gate> bound to a promise whose state is active; _why is not a gate / maynae の名簿の門はどれも、packages/core/hooks/<門> に当たり生きた約束に結んだ的を要る。_why は門でない", "promise": "PRM-417", "why": "★ 道を丸ごと比べないと、別の folder の同じ名前の file に当たる的を、その門の的と数える", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": ".filter(([k]) => k !== \"_why\")", "replace": ".filter(([k]) => true)", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: maynae's registry gates each need a target on packages/core/hooks/<gate> bound to a promise whose state is active; _why is not a gate / maynae の名簿の門はどれも、packages/core/hooks/<門> に当たり生きた約束に結んだ的を要る。_why は門でない", "promise": "PRM-417", "why": "★ _why を除かないと、名簿の説明の欄を門と読み、在りもしない門を「的が無い」と赤にする", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "&& !/^✖ failing tests:/u.test(l)", "replace": "", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: the red line names maynae's failed tests from node --test's output, without the summary line and the time; with none named it gives the rc / 赤の行は落ちた試験の名前を添える（まとめの行と時間は除く）。名前が無ければ rc", "promise": "PRM-417", "why": "★ まとめの行を除かないと、赤の行に「failing tests:」が試験の名前として並ぶ", "by": "skill"},
+ {"file": "vicara/oss/maynae_pin.mts", "find": "  return names.length ? names : [`rc ${status}", "replace": "  return names.length || true ? names : [`rc ${status}", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: the red line names maynae's failed tests from node --test's output, without the summary line and the time; with none named it gives the rc / 赤の行は落ちた試験の名前を添える（まとめの行と時間は除く）。名前が無ければ rc", "promise": "PRM-417", "why": "★ 名前が無いときに rc を返さないと、落ちて何も刷らない走行（時間切れ・合図）の赤の行が空になり、理由を読めない", "by": "skill"},
  {"file": "vicara/oss/maynae_pin.mts", "find": "  return [...both.filter((n) => !(n in ok)).map(", "replace": "  return [...both.filter((n) => false).map(", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: a test file name that vicara and maynae both have is red unless the pin allows it with a reason, and an allowed name no longer in both is red too / vicara と maynae の両方に在る試験の file の名前は、記録が理由つきで許さなければ赤。許した名前が両方に無くなっても赤", "promise": "PRM-406", "why": "★ 両方に在る名前を返さないと、vicara に maynae と同じ試験を写しても緑のまま", "by": "skill"},
  {"file": "vicara/oss/maynae_pin.mts", "find": "    ...Object.keys(ok).filter((n) => !both.includes(n))", "replace": "    ...Object.keys(ok).filter((n) => false)", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: a test file name that vicara and maynae both have is red unless the pin allows it with a reason, and an allowed name no longer in both is red too / vicara と maynae の両方に在る試験の file の名前は、記録が理由つきで許さなければ赤。許した名前が両方に無くなっても赤", "promise": "PRM-406", "why": "★ 古い許しを返さないと、片方を消した後も許しが残り、次に同じ名前を置いても赤にならない", "by": "skill"},
  {"file": "vicara/oss/maynae_pin.mts", "find": "(n) => /^test_.+\\.ts$/u.test(n))), m = new Set(", "replace": "(n) => n === \"\")), m = new Set(", "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: a test file name that vicara and maynae both have is red unless the pin allows it with a reason, and an allowed name no longer in both is red too / vicara と maynae の両方に在る試験の file の名前は、記録が理由つきで許さなければ赤。許した名前が両方に無くなっても赤", "promise": "PRM-406", "why": "★ vicara の側の名前を読まないと、両方に在る名前は 1 つも見つからない", "by": "skill"},
  {"file": "packages/core/src/plain-check.ts", "find": "    .filter((f) => Object.hasOwn(LINT_FAMILY, f.rule))", "replace": "    .filter((f) => true)", "expect_red": "TS の試験 test_plain_check.ts: 取り込んだ maynae の点検器の当たりは 4 つの形だけを族に結んで lint. として記録する。ほかの形（表の行が見る形も）と会話の文は取らない", "promise": "PRM-407", "why": "★ 絞らないと maynae のほかの形（番号・長い文）が lint. として記録に混ざり、表の行と二重に数える", "by": "skill"},
  {"file": "packages/core/src/plain-check.ts", "find": "  internal_id: \"N-115\",\n", "replace": "  internal_id: \"N-119\",\n", "expect_red": "TS の試験 test_plain_check.ts: 取り込んだ maynae の点検器の当たりは 4 つの形だけを族に結んで lint. として記録する。ほかの形（表の行が見る形も）と会話の文は取らない", "promise": "PRM-407", "why": "★ 族を取り違えると、当たりが別の手筋に数えられる", "by": "skill"},
- {"file": "packages/core/src/plain-check.ts", "find": "  if (where !== \"chat\") {\n    for (const f of plainLint(text))", "replace": "  if (true) {\n    for (const f of plainLint(text))", "expect_red": "TS の試験 test_plain_check.ts: 取り込んだ maynae の点検器の当たりは 4 つの形だけを族に結んで lint. として記録する。ほかの形（表の行が見る形も）と会話の文は取らない", "promise": "PRM-407", "why": "★ 会話の文にも当てると、道や名前を内部の名前として当てる", "by": "skill"}
+ {"file": "packages/core/src/plain-check.ts", "find": "  if (where !== \"chat\") {\n    for (const f of plainLint(text))", "replace": "  if (true) {\n    for (const f of plainLint(text))", "expect_red": "TS の試験 test_plain_check.ts: 取り込んだ maynae の点検器の当たりは 4 つの形だけを族に結んで lint. として記録する。ほかの形（表の行が見る形も）と会話の文は取らない", "promise": "PRM-407", "why": "★ 会話の文にも当てると、道や名前を内部の名前として当てる", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "    if (p < BAND[0] || p >= BAND[1]) {", "replace": "    if (true) {", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 帯の中は Haiku の答えで決め、同じ文は控えから同じ答えにする**", "promise": "PRM-419", "why": "★ 帯を見ないと、迷う文まで分類器が決め、Haiku に聞かない（2026-12-16 の測り: 分類器だけは再現 0.75、3 段なら 0.91）", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "      asked = j.p >= 0.5;\n", "replace": "      asked = false;\n", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: Haiku が 8 秒（試験では縮めた期限）で答えなければ、分類器の 0.5 で決める**", "promise": "PRM-419", "why": "★ 時間切れを一律 no にすると、Haiku が遅い回の進み具合の問いを全部逃す（2026-12-16、オーナーの決め: 時間切れは分類器の 0.5）", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "  if (!bin || left <= 0) { asked = j.p >= 0.5;", "replace": "  if (!bin || left <= 0) { asked = true;", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: Haiku が 8 秒（試験では縮めた期限）で答えなければ、分類器の 0.5 で決める**", "promise": "PRM-419", "why": "★ 期限を過ぎた仕事を一律 yes にすると、問いでない発言の返事まで進み具合の形を強いて止める", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "      try { if (JSON.parse(old ?? \"\").job !== j.job) return old; } catch { return old; }\n", "replace": "", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 帯の中は Haiku の答えで決め、同じ文は控えから同じ答えにする**", "promise": "PRM-419", "why": "★ 自分の仕事の印かを見ないと、前のターンの遅い答えが次のターンの印を書き換える", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "    if (!claudeBin()) {", "replace": "    if (false) {", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: claude の命令が無ければ帯の中でも印を書かず（語の門で決まる）、自分の Haiku の呼び出しの発言は判定しない**", "promise": "PRM-419", "why": "★ claude が無い環境でも決めている途中の印を書くと、Stop が毎回 8 秒待ったうえ、語の門でなく分類器の 0.5 で決まる", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "  if (!asked || word) return;", "replace": "  if (!asked) return;", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 答えが yes で語が当たっていないときだけ、progress-note の一言を差し込む（帯の中は「もし」を付ける）**", "promise": "PRM-419", "why": "★ 語が当たった回にも差し込むと、progress-note と同じ一言が 2 回入る", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "writeMark(d, { asked: r, by: \"rule\", prompt: promptKey(d.prompt) });", "replace": "writeMark(d, { asked: r, by: \"rule\" });", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 決まった入力に、段 1 の規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中の判定がこの答えを返す**", "promise": "PRM-419", "why": "★ 印に発言の指紋が無いと、maynae の progress-guard は印を捨てて語で決め、判定が効かない（2026-12-16、maynae #70）", "by": "skill"},
+ {"file": "hooks/progress-judge.mts", "find": "by: \"haiku_failed\", prompt: job.prompt });", "replace": "by: \"haiku_failed\" });", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 裏の Haiku を起こせなければ、印は分類器の 0.5 で決まった haiku_failed（発言の指紋つき）になる**", "promise": "PRM-419", "why": "★ 裏を起こせなかった回の印に指紋が無いと、progress-guard が捨てて語で決め、分類器の 0.5 が効かない（2026-12-16、査読）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "  const cmd = withoutReadSteps(cmd0);\n", "replace": "  const cmd = cmd0;\n", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **読むだけの段を外さないと、`git clone … && git checkout -b x origin/main && ls .vicara/ledger/` が台帳の書き換えとして止まる**（書く形は別の段。2026-12-16）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "return !s.split(\"|\").every((part)", "replace": "return !s.split(\"|\").some((part)", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **パイプの一部だけが読む命令で段を外すと、`ls .vicara/ledger | xargs rm` が名前ごと外れて通る**（2026-12-16）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "`&]", "replace": "`]", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **単独の `&` を段の区切りと見ないと、`ls <台帳> & rm <台帳>/promises.json` が読むだけの段として外れて通る**（2026-12-16 査読 F1）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "    if (/(?:^|\\s)--(?:pre|output|ext-diff|textconv)(?:[=\\s]|$)/.test(s)) return true;\n", "replace": "", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **書く・走らせる選択肢を見ないと、`rg --pre rm x <台帳>` が読むだけの段として外れて通る**（2026-12-16 査読 F2）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "|\\$\\(/.test(s)) return true;", "replace": "/.test(s)) return true;", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **`$(` の段を外すと、`ls $(rm -rf .vicara/ledger)` が読むだけの段として外れて通る**（2026-12-16）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "(s === \"\" || /[<>", "replace": "(s === \"\" || /[", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **リダイレクトの段を外すと、`cat /tmp/x > .vicara/ledger/tests.json` が読むだけの段として外れて通る**（2026-12-16）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "  /\\b(mv|cp|rm|ln)$/,\n", "replace": "", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **命令の末尾の `rm` を書く形に数えないと、`ls .vicara/ledger | xargs rm` が通る**（名前はパイプから来る。2026-12-16）", "by": "skill"},
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "      if (diff) return { t: \"bad_config\"",
+  "replace": "      if (false) return { t: \"bad_config\"",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "promise": "PRM-450",
+  "why": "★ **送る木の行が門の側の行と違っても止めないと、別の語の一覧の行で点検を差し替えられる**（2026-12-16、査読 1b63ae07 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "      for (const e of s.exclude) if (!exclude.includes(e)) exclude.push(e);",
+  "replace": "      ;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "promise": "PRM-450",
+  "why": "★ **送る木の exclude を足さないと、締める行が効かない**（2026-12-16、査読 1b63ae07 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  if (floor.map(repoNameOfUrl).includes(n) || g) {",
+  "replace": "  if (false) {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "promise": "PRM-450",
+  "why": "★ **床の名に送る木の行を先に使うと、exclude [] の行で門の側の exclude が外れる**（2026-12-16、査読 1b63ae07 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "why: pc.targetError(bad.name, rootsOf(bad.top), FLOOR) ?? pc.configError",
+  "replace": "why: pc.configError",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "promise": "PRM-450",
+  "why": "★ **止めた文に行の違いを書かないと、何を直せば通るかが分からない**（2026-12-16、査読 1b63ae07 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "    if (inside) return {",
+  "replace": "    if (false) return {",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "promise": "PRM-451",
+  "why": "★ **語の一覧が repo の中を指しても止めないと、一覧を確かめられる物と一緒に書き換えられる**（2026-12-16、査読 1b63ae07 F5）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "  if (!tip || git(root, [\"cat-file\", \"-e\", `${tip}^{commit}`]).rc !== 0) return false;\n  const h = git(root, [\"show\", `${tip}:${PUBLISH_REL}`]);",
+  "replace": "  const h = git(root, [\"show\", `HEAD:${PUBLISH_REL}`]);",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-452",
+  "why": "★ **HEAD と比べると、1 つの Bash で緩めて commit すれば緩めた file を自分と比べて通る**（2026-12-16、査読 1b63ae07 F2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    if (n.kind === \"manifest\") out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-452",
+  "why": "★ **manifest の行を足すのを締めると読むと、repo の中の名簿で出す物を決める行が語なしで入る**（2026-12-16、査読 1b63ae07 F3）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-shape.mts",
+  "find": "    if (n.export) out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "promise": "PRM-452",
+  "why": "★ **export の在る行を足すのを締めると読むと、見張りが走らせる命令が語なしで入る**（2026-12-16、査読 1b63ae07 F3）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "      out.push([at, said]);",
+  "replace": "      out.push([at, m[0]]);",
+  "expect_red": "TS の試験 test_oss_check.ts: a word of the list written in full-width letters fires, named by its number (review 1b63ae07 F4) / 全角で書いた一覧の語も当たり、番号で言う",
+  "promise": "PRM-453",
+  "why": "★ **止めた文に一覧の語をそのまま出すと、repo に書かない名前が会話の記録へ写る**（2026-12-16、査読 1b63ae07 F4）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/check_oss.mts",
+  "find": "line.normalize(\"NFKC\").toLowerCase().matchAll(wre)",
+  "replace": "line.toLowerCase().matchAll(wre)",
+  "expect_red": "TS の試験 test_oss_check.ts: a word of the list written in full-width letters fires, named by its number (review 1b63ae07 F4) / 全角で書いた一覧の語も当たり、番号で言う",
+  "promise": "PRM-453",
+  "why": "★ **NFKC にそろえないと、全角で書いた語が素通りする**（2026-12-16、査読 1b63ae07 F4）",
+  "by": "skill"
+ },
+ {"file": "vicara/oss/export.mts", "find": "  if (p1.length) return { ...res, problems: p1 };", "replace": "  if (false) return { ...res, problems: p1 };", "expect_red": "TS の試験 test_export.ts: export: a list word left in a kept file stops before the commit", "why": "★ **add した写しに点検を当てずに commit すると、一覧の語を含む写しが commit され、次の push で公開に出る**（2026-12-16）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": " || privateOnlyTarget(m.expect_red)) drop.add(i);", "replace": ") drop.add(i);", "expect_red": "TS の試験 test_export.ts: export: the copy holds no word of the list and no excluded path", "why": "写しで飛ぶ試験を狙う的を残すと、写しの変異の段で赤にならない的が残り、写しの CI が赤になる（2026-12-16、12-15 の片づけ 3・5 回目を台本に）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (excluded(p, t.exclude) || (ov && p.startsWith(ov))) unlinkSync(join(dir, p));", "replace": "    if (ov && p.startsWith(ov)) unlinkSync(join(dir, p));", "expect_red": "TS の試験 test_export.ts: export: the copy holds no word of the list and no excluded path", "why": "★ **exclude を外さないと、語の一覧の file や消した場面が写しに入る**（12-15 の片づけ 1 回目で手で消した物）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "      const s = pairs.reduce((acc, [a, z]) => acc.split(a).join(z), s0);", "replace": "      const s = s0;", "expect_red": "TS の試験 test_export.ts: export: the replace table (outside the repo) clears a word", "why": "置き換えの表を当てないと、表で消すはずの語が写しに残る（台本は点検で止まるが、置き換えの段が効いていない）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  if (!rp || !existsSync(rp)) return stop(", "replace": "  if (false) return stop(", "expect_red": "TS の試験 test_export.ts: export: a row whose export has no replace table stops before any work", "why": "★ **置き換えの表が無い行で止めないと、表で消すはずの語を残したまま写しを作る**（no_list と同じ閉じる向き。2026-12-16、オーナーの一覧に 606 件当たった写し）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  if (\"missing\" in w) return stop(`no word list / 語の一覧が無い・空: ${w.missing}`);", "replace": "  if (false) return stop(`no word list / 語の一覧が無い・空: ${w.missing}`);", "expect_red": "TS の試験 test_export.ts: export: stops with no word list, a dirty clone", "why": "★ **語の一覧が無い・空のときに止めないと、何も見ずに写しを作る**（門の no_list と同じ閉じる向き）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  if (git(clone, [\"status\", \"--porcelain\", \"--untracked-files=no\"]).out.trim()) return stop(", "replace": "  if (false) return stop(", "expect_red": "TS の試験 test_export.ts: export: stops with no word list, a dirty clone", "why": "clone の手の変更を確かめないと、人の書きかけを写しで上書きして消す", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  if (!NOREPLY.test(email)) return stop(", "replace": "  if (false) return stop(", "expect_red": "TS の試験 test_export.ts: export: stops with no word list, a dirty clone", "why": "★ **clone の名乗りが noreply でないまま commit すると、個人のアドレスが公開の履歴に入る**（2026-12-07 に PR の commit で起きた形）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (inStr) { if (c === \"\\\\\") i++; else if (c === \"\\\"\") inStr = false; continue; }", "replace": "    if (inStr) { if (c === \"\\\"\") inStr = false; continue; }", "expect_red": "TS の試験 test_export.ts: export: the JSON array is cut by text", "why": "文字列の中の逃がしを読み飛ばさないと、逃がした引用符で要素の境目を見誤り、的の表を壊して写しに出す", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  writeFileSync(join(dir, SNAPSHOT_MARK), SNAPSHOT_TEXT);", "replace": "", "expect_red": "TS の試験 test_export.ts: export: the copy holds no word of the list and no excluded path", "why": "★ **印を書かないと、写しで履歴と一覧を求める 4 本が飛ばずに赤になる**（12-15 の写しの CI の赤）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (probs.length) { stopRow(probs, \"publish_problems\"); continue; }", "replace": "    if (false) { stopRow(probs, \"publish_problems\"); continue; }", "expect_red": "TS の試験 test_export.ts: watch: a command that commits a list word itself", "why": "★★ **見張りが行の命令の後に点検を当てないと、点検を飛ばす台本（amate の物を含む）の写しがそのまま公開へ push される**（2026-12-16、設計 7 節）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (last === tip) { out.push({ repo: row.repo, status: \"same\", tip }); continue; }", "replace": "    if (false) { out.push({ repo: row.repo, status: \"same\", tip }); continue; }", "expect_red": "TS の試験 test_export.ts: watch: pushes when main moves, does nothing on the same tip", "why": "覚えた先端と比べないと、10 分ごとに同じ書き出しと push をやり直す", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (opts.dry) { out.push({ repo: row.repo, status: \"checked\", tip });", "replace": "    if (false) { out.push({ repo: row.repo, status: \"checked\", tip });", "expect_red": "TS の試験 test_export.ts: watch: --dry checks without pushing", "why": "★ **--dry で push を止めないと、入れ方の確かめの 1 回で公開へ push する**", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "      remember(\"stopped\");\n", "replace": "\n", "expect_red": "TS の試験 test_export.ts: watch: pushes when main moves, does nothing on the same tip", "why": "止めた先端を覚えないと、同じ止めを 10 分ごとに記録し、朝の 1 通が同じ行で埋まる", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "      audit(env, rule, why.length, row.repo);\n", "replace": "\n", "expect_red": "TS の試験 test_export.ts: watch: pushes when main moves, does nothing on the same tip", "why": "★ **止めたことを門の判定の記録に書かないと、オーナーへの朝の 1 通に載らず、公開が止まったまま気づかれない**", "by": "skill"},
+ {"file": "vicara/oss/public-snapshot.mts", "find": "  if (!PRIVATE_ONLY.some((p) => t.name.includes(p))) throw new Error(", "replace": "  if (false) throw new Error(", "expect_red": "TS の試験 test_export.ts: snapshot: a test not on the list cannot skip itself", "why": "★ **表に無い試験が写しで飛べると、その試験を狙う的が写しに残り、写しの変異の段が赤になる**（表と試験のずれ）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (!f || !existsSync(f)) throw new Error(`replace table missing: ${f ?? t.export.replace}`);", "replace": "    if (false) throw new Error(`replace table missing: ${f ?? t.export.replace}`);", "expect_red": "TS の試験 test_export.ts: export: the replace table (outside the repo) clears a word", "why": "buildCopy が表の無いときに自分で止めないと、runExport を通らずに呼ぶ台本が語を残したまま写しを作る（閉じる向き）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (had) git(clone, [\"reset\", \"-q\", \"--soft\", \"HEAD~1\"]);", "replace": "    if (false) git(clone, [\"reset\", \"-q\", \"--soft\", \"HEAD~1\"]);", "expect_red": "TS の試験 test_export.ts: export: a second check that finds an unpushed commit's message undoes the new commit", "why": "★ **2 度目の点検で当たっても commit を戻さないと、語を含む範囲の上に commit が残り、次の push で出る**（査読 6ff21859 F3）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (excluded(p, t.exclude)) throw new Error(`overlay file ${p} is in exclude`);", "replace": "    if (false) throw new Error(`overlay file ${p} is in exclude`);", "expect_red": "TS の試験 test_export.ts: export: a second check that finds an unpushed commit's message undoes the new commit", "why": "overlay の file が exclude に入っても止めないと、外すはずの道が overlay から写しに入る（査読 F3）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "    if (e.isSymbolicLink()) throw new", "replace": "    if (false) throw new", "expect_red": "TS の試験 test_export.ts: export: a second check that finds an unpushed commit's message undoes the new commit", "why": "symlink で止めないと、辿って写しの外を読み書きする（査読 F6）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  if (!t.export?.replace) throw new Error(\"no replace table", "replace": "  if (false) throw new Error(\"no replace table", "expect_red": "TS の試験 test_export.ts: export: a row whose export has no replace table stops before any work", "why": "buildCopy が表の欄の無い行で止めないと、置き換えを飛ばして写しを作る（査読 F4）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (on !== branch) { stopRow(", "replace": "    if (false) { stopRow(", "expect_red": "TS の試験 test_export.ts: watch: every commit to go out is checked", "why": "見張りが clone の枝違いで止めないと、書き出しの命令が別の枝に置いた物の点検と送りがずれる（査読 F3）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (git(clone, [\"status\", \"--porcelain\", \"--untracked-files=no\"]).out) { stopRow(", "replace": "    if (false) { stopRow(", "expect_red": "TS の試験 test_export.ts: watch: every commit to go out is checked", "why": "書き出しの後の汚れで止めないと、commit していない変更を点検して commit 済みの物を送る（査読 F3）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "      for (const c of [...new Set([...range.commits, ...(head ? [head] : [])])]) {", "replace": "      for (const c of [] as string[]) {", "expect_red": "TS の試験 test_export.ts: watch: every commit to go out is checked", "why": "★ **出ていく途中の commit の木を見ないと、入れて次で消した語が公開の履歴に載る**（査読 6ff21859 F2）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "    if (\"error\" in range) { stopRow(", "replace": "    if (\"error\" in range && false) { stopRow(", "expect_red": "TS の試験 test_export.ts: watch: every commit to go out is checked", "why": "出ていく範囲が分からないときに止めないと、見ていない commit を送る（査読 F2）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "  const cfg = configAt(src, tip);", "replace": "  const cfg = configAt(src, \"HEAD\");", "expect_red": "TS の試験 test_export.ts: watch: the settings, the command and the content come from the same tip", "why": "★ **設定を先端でなく元の HEAD から読むと、同じ合流で exclude に足した folder が公開に出る**（査読 6ff21859 F1）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "        if (m) probs.push(", "replace": "        if (false) probs.push(", "expect_red": "TS の試験 test_export.ts: export: a .gitattributes that converts between blob and file stops", "why": "★ **変換の属性で止めないと、点検した物と送る物を .gitattributes で変えられる**（査読 afd87aad G1）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "    probs.push(...checkTarget(dir, t, null, words, env));", "replace": "    probs.push(...([] as string[]));", "expect_red": "TS の試験 test_export.ts: watch: every commit to go out is checked", "why": "★ **blob から書いた木に点検を当てないと、作業木の file と違う blob が見ずに出る**（査読 afd87aad G1）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "  if (remote && tracked !== remote) return { error:", "replace": "  if (false) return { error:", "expect_red": "TS の試験 test_export.ts: watch: the range is unknown when the clone's origin/<branch> is not the remote's", "why": "公開先の枝が clone の追跡と違うのに範囲を出すと、見ていない commit を含めて送る（査読 afd87aad G2）", "by": "skill"},
+ {"file": "vicara/oss/publish-watch.mts", "find": "  if (tracked && git(clone, [\"merge-base\", \"--is-ancestor\", tracked, branch]).status !== 0) return { error:", "replace": "  if (false) return { error:", "expect_red": "TS の試験 test_export.ts: watch: the range is unknown when the clone's origin/<branch> is not the remote's", "why": "枝が origin/<枝> を含まないのに範囲を出すと、範囲の外の commit を見ない（査読 afd87aad G2）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "      if (link) return stop(", "replace": "      if (false) return stop(", "expect_red": "TS の試験 test_export.ts: export: a symlink in the clone on the way of a copied file stops", "why": "clone の道の symlink で止めないと、辿って clone の外に書く（査読 afd87aad G2）", "by": "skill"},
+ {"file": "vicara/oss/export.mts", "find": "  try { return buildIn(dir, src, t, ref, overlay, env); } catch (e) { rmSync(dir, { recursive: true, force: true }); throw e; }", "replace": "  try { return buildIn(dir, src, t, ref, overlay, env); } catch (e) { throw e; }", "expect_red": "TS の試験 test_export.ts: export: a second check that finds an unpushed commit's message undoes the new commit", "why": "途中で止めたときに一時 folder を消さないと、語を含む作りかけの写しが残る（査読 afd87aad G3）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "    if (was !== undefined) probs.push(", "replace": "    if (false) probs.push(", "expect_red": "TS の試験 test_export.ts: watch: a commit to go out with paths that fold into one file", "why": "★ **大文字小文字・正規化で重なる道を止めないと、後に書いた方しか点検されず、もう一方の語が公開の blob に入る**（査読 dfdcb56c H1）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "    if (e.mode === \"120000\") probs.push(", "replace": "    if (false) probs.push(", "expect_red": "TS の試験 test_export.ts: watch: a commit to go out with paths that fold into one file", "why": "木の symlink で止めないと、点検に書かない項目がそのまま公開に出る（査読 dfdcb56c H2）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "    else if (e.mode === \"160000\") probs.push(", "replace": "    else if (false) probs.push(", "expect_red": "TS の試験 test_export.ts: watch: a commit to go out with paths that fold into one file", "why": "木の submodule で止めないと、点検に書かない項目がそのまま公開に出る（査読 dfdcb56c H2）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "{ flag: \"wx\" }); } catch (x) {", "replace": "{ flag: \"w\" }); } catch (x) {", "expect_red": "TS の試験 test_export.ts: watch: names the file system itself folds", "why": "★ **排他で書かないと、file system が重ねた 2 つの名の後の方が前の方を上書きし、前の方の語が点検されずに出る**（査読 4d09e73a J1）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "      try { mkdirSync(join(dir, d)); made.add(d); } catch (x) {", "replace": "      try { mkdirSync(join(dir, d), { recursive: true }); made.add(d); } catch (x) {", "expect_red": "TS の試験 test_export.ts: watch: names the file system itself folds", "why": "folder を排他で作らないと、file system が重ねた 2 つの folder が 1 つになったことに気づかない（査読 J1）", "by": "skill"},
+ {"file": "vicara/oss/blob-check.mts", "find": "    if (!b || !b.equals(blobs.get(e.sha)!)) probs.push(", "replace": "    if (false) probs.push(", "expect_red": "TS の試験 test_export.ts: blob-check: a written file that differs from its blob", "why": "書いた file を blob と比べないと、EEXIST を言わずに重ねる file system で点検と送る物がずれる（査読 J1 の二つ目の守り）", "by": "skill"},
+ {
+  "file": "packages/core/src/promises.ts",
+  "find": "    if (!TEXT_KEYS.some((k) => str(c[k])) && !(typeof c.detail === \"string\" && DETAIL.test(c.detail))) out.push(msg(\"promise.field\", { id, field: \"text\" }));\n",
+  "replace": "",
+  "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
+  "promise": "PRM-65",
+  "why": "★ **文の無いカードを通すと、何を守る約束か分からないまま台帳に載る**（2026-10-08、G1 段1）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promises.ts",
+  "find": "a[k] !== b[k])) out.push(msg(\"promise.text_changed\"",
+  "replace": "false)) out.push(msg(\"promise.text_changed\"",
+  "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
+  "promise": "PRM-65",
+  "why": "★ **現役の約束の文を書き換えられると、変更が引退と追加の組にならず、過去の記録がどの約束の話か分からなくなる**（2026-10-08、G1 段1）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "a[k] !== b[k])) out.add(id);",
+  "replace": "false)) out.add(id);",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-117",
+  "why": "★ **現役の約束の文の書き換えを弱めると読まないと、引退と追加の組を通さずに約束の中身をすり替えられる**（2026-10-09、G2-2）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "a.name !== b.name) out.add(id);",
+  "replace": "false) out.add(id);",
+  "expect_red": "TS の試験 test_promise_gate.ts: AMATE の台帳: 札を引退させる・要件の文を書き換える Edit は止め、約束を足す Edit は通す",
+  "promise": "PRM-285",
+  "why": "要件の文の書き換えを数えないと、AMATE の約束の中身を黙って変えられる（2026-11-22、AMATE の台帳）",
+  "by": "skill"
+ },
+ {"file": "packages/core/src/report.ts", "find": ", c.detail]", "replace": "]", "expect_red": "TS の試験 test_report.ts: 約束ごと: **文の無い札は、要件の詳細の番号（detail）を文の欄に出す**。文のある札は文のまま（req-tools の札は detail だけ。2026-12-12）", "promise": "PRM-400", "why": "★ detail を見ないと、文の無い札（req-tools）の報告で約束の欄が空になる", "by": "skill"},
+ {"file": "packages/core/src/promises.ts", "find": "export const TEXT_KEYS = [\"text\", \"ja\", \"en\"] as const;", "replace": "export const TEXT_KEYS = [\"text\"] as const;", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **ja・en を本文の欄と見ないと、ja だけの札が「文が無い」と止まり、en の書き換えも外しも黙って通る**（2026-12-16、台帳の標準 段 1）", "by": "skill"},
+ {"file": "packages/core/src/promises.ts", "find": ".some((k) => str(b[k]) && ", "replace": ".some((k) => ", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **在った欄だけを見ないと、日本語の札に en を足すだけで「文の書き換え」と止まる**（2026-12-16、台帳の標準 段 1）", "by": "skill"},
+ {"file": "packages/core/src/report.ts", "find": "[c.ja, c.text,", "replace": "[c.text, c.ja,", "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す", "promise": "PRM-400", "why": "★ **ja を先に読まないと、text と ja を両方持つ札のカードに古い文が出る**（2026-12-16、台帳の標準 段 1）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "export const TEXT_KEYS = [\"text\", \"ja\", \"en\"] as const;", "replace": "export const TEXT_KEYS = [\"text\"] as const;", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **門が ja・en を本文の欄と見ないと、en・ja の書き換えと外しが許しの語なしに通る**（2026-12-16、台帳の標準 段 1）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": ".some((k) => typeof b[k] === \"string\" && ", "replace": ".some((k) => ", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **在った欄だけを見ないと、日本語の札に en を足すだけで門が許しの語を求める**（2026-12-16、台帳の標準 段 1）", "by": "skill"},
+ {"file": "packages/core/src/promises.ts", "find": "&& a.ja !== baseText(b)) out.push", "replace": "&& false) out.push", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **text の隣に足す ja を比べないと、text だけの現役の札に別の中身の ja を足して本文をすり替えられる**（2026-12-16、査読 F2）", "by": "skill"},
+ {"file": "packages/core/src/promises.ts", "find": "&& !str(b.ja) &&", "replace": "&& b.ja === undefined &&", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **空の ja を「無い」と見ないと、空の ja を置いた札に別の中身の ja を入れて本文をすり替えられる**（2026-12-16、査読 F3）", "by": "skill"},
+ {"file": "packages/core/src/report.ts", "find": " && v.trim() !== \"\"", "replace": "", "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す", "promise": "PRM-400", "why": "★ **空の欄を飛ばさないと、ja が空の札のカードが空になる**（2026-12-16、査読 F3）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "&& typeof b.ja !== \"string\" ", "replace": "", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **ja の在る札でも name を本文と読むと、本文が ja に移った札の name を直すたびに、門が許しの語を求めて止める**（2026-12-16、査読 F1 の条件）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "    if (b.state !== \"candidate\" && was !== undefined && b.ja == null && a.ja != null && a.ja !== was) out.add(id);\n", "replace": "", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **text の隣に足す ja を比べないと、text だけの現役の札に別の中身の ja を足して、許しの語なしに本文をすり替えられる**（2026-12-16、査読 F2）", "by": "skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"  if (start > 0 && cmd[start - 2] === \"\\\\\") return false;","replace":"","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前の行から継いだ cat","why":"★ 前の行から継いだ行を見ないと、`echo x | \\` の次の行の `cat > f <<EOF` を file に書くだけと読んで通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"const FILE_NAME = String.raw`[^\\s()\\\\|;&$\\x60'\"<>]+`;","replace":"const FILE_NAME = String.raw`\\S+`;","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 行を継いだ次の行のプロセス置換（3 巡目の査読）","why":"★ file の名をふつうの字に限らないと、`cat <<EOF >\\` の `\\` を file の名と読み、次の行の `>(sh)` を通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"const TO_FILE = String.raw`>>?[","replace":"const TO_FILE = String.raw`>[","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: cat >> f <<EOF の形","why":"★ `cat >> f <<EOF` は file に足すだけ。許す形に無いと本文の `git -C X push` の行で止める（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"  if (!AFTER_OK.test(rest)) return false;","replace":"","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: file に書いて続けて走らせる cat","why":"★ 区切りの語の後を許す形で縛らないと、`cat > f <<EOF && bash f` の本文を file に書くだけと読んで通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"  if (CAT_BEFORE.test(before)) return />/u.test(before + rest);","replace":"  if (CAT_BEFORE.test(before)) return true;","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: file に書かない cat の本文","why":"★ 向け先の無い cat まで伏せると、`cat <<EOF` の出力を別の所で走らせる形を通してしまう（閉じる側に倒す）（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"  if (TEE_BEFORE.test(before)) return true;","replace":"","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: tee f <<EOF の形","why":"★ `tee f <<EOF` は file に書くだけ。伏せないと本文の `git -C X push` の行で止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"  return GIT_BEFORE.test(before) && /^[ \\t]*$/u.test(rest);","replace":"  return false;","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: git commit -F - の本文","why":"★ コミットの文の本文を読むと、文の中の `git -C X push` の字で commit を止める","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"    if (!writesFileOnly(cmd, h.index!, h[2])) continue;\n","replace":"","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 殻に渡す heredoc の本文","why":"★ どの heredoc の本文も伏せると、`bash <<EOF` の中の push を通してしまう","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"cmd.slice(a, b).replace(/[^\\n]/g, \" \");","replace":"cmd.slice(a, b);","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: heredoc の本文の -C の行（引用なし）","why":"★ 書くだけの heredoc の本文を伏せないと、本文の `git -C X push` の行を push と読んで止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"    if (body) { out += s.slice(i, body[1]); i = body[1] - 1; continue; }","replace":"","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: python3 - の本文（os.system）","why":"★ 読む本文の中の引用まで伏せると、`python3 - <<EOF` の `os.system(\"git push\")` を通してしまう（2026-12-16、査読 d8742170 の F1）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"    out += c + (keep ? inner : inner.replace(/[^\\n]/gu, \" \")) + c;","replace":"    out += c + inner + c;","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: 二重引用の中の文字列","why":"★ 引用の中の文字列を伏せないと、`echo \"git -C X push …\"` のような文字列を push と読んで止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"const SHELL_C = /(?:^|[\\s/])","replace":"const SHELL_C = /$^(?:^|[\\s/])","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前に命令が付いた bash -c","why":"★ `bash -c` に渡る文字列まで伏せると、`timeout 9 bash -c 'git push'` を通してしまう","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"const EVAL = /(?:^|\\s)eval\\s/u;","replace":"const EVAL = /$^/u;","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前に命令が付いた eval","why":"★ `eval` に渡る文字列まで伏せると、`command eval \"git push\"` を通してしまう","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"(c === '\"' && /\\$\\(|`/u.test(inner))","replace":"false","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 二重引用の中の $(…)","why":"★ 二重引用の中の `$(…)` は走るので、伏せると `echo \"$(git push)\"` を通してしまう","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp","replace":"hit = !!hit || new RegExp","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: source /dev/stdin の本文","why":"★ 綴りは在るのに段で読めない push を `git -C` の形だけで拾うと、殻に渡す本文や `timeout 9 bash -c 'git push'` を通してしまう（12-16 より前からの穴）","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"    if (j < 0 || j >= s.length) return out + s.slice(i);","replace":"    if (j < 0 || j >= s.length) return out + s.slice(i).replace(/[^\\n]/gu, \" \");","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 閉じない引用の後","why":"★ 閉じない引用から先を伏せると、`echo don't && git push` の push を通してしまう","by":"skill"},
+ {"file":"vendor/maynae/hooks/push-guard.mts","find":"steps.length < [...inert.matchAll(PUSH_ANY)].length","replace":"steps.length < [...c.matchAll(PUSH_ANY)].length","expect_red":"TS の試験 test_gate_push_vicara.ts: push-guard: **引用の中の綴りがあっても、refspec の宛先の枝で判じる**","why":"★ 引用の中の綴りを数えると、読めた push を捨てて今いる枝で判じ、refspec の宛先（`work:rel` の rel）を見ない","by":"skill"},
+ {"file": "packages/core/src/promises.ts", "find": ": str(c.name) ? (c.name as string) : undefined", "replace": ": undefined", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **name を元の本文と見ないと、AMATE の札（name だけ）に別の中身の ja を足して本文をすり替えられる**（2026-12-16、2 巡目の査読 F4）", "by": "skill"},
+ {"file": "packages/core/src/promises.ts", "find": "baseText(b) !== undefined ", "replace": "true ", "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり", "promise": "PRM-65", "why": "★ **元の本文の無い札を除かないと、detail だけの札（req-tools）に ja を足すだけで本文の変更と止まる**（2026-12-16、2 巡目の査読 F4 の直しの逆の向き）", "by": "skill"},
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "checkTarget(top, t, commits.length ? [...commits, \"--no-walk\"] : null, w.words, env)",
+  "replace": "checkTarget(top, t, commits.length ? [...commits, \"--no-walk\"] : null, w.words)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **フックが点検へ自分の環境をそのまま渡すと、送る環境の VICARA_OSS_MANIFEST が名簿を緩い物に差し替え、名簿に無い file が公開の maynae へ出る**（2026-12-17、2 巡目の査読 S2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "const path = t.words.startsWith(\"$\") ? want : wordsPath(t.words, env);",
+  "replace": "const path = wordsPath(t.words, process.env);",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **`$NAME` の行の一覧をフックが環境から読むと、送る命令が一覧を差し替えられる**（2026-12-17、2 巡目の査読 S2。いまは入れた時に決めた一覧で判じる）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "  if (fixed.manifest) out.VICARA_OSS_MANIFEST = fixed.manifest;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **入れた時に決めた名簿を点検へ渡さないと、フックは行の既定の名簿で判じ、入れた人の決めが効かない**（2026-12-17、2 巡目の査読 S2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "  process.env.HOME = me.home;\n  process.env.USER = me.user;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 送る環境の HOME・USER・NODE_OPTIONS・PATH・GIT_EXEC_PATH を変えても判定は変わらず、先に読む file も偽の git も走らない（3 巡目の査読 T1・T2）",
+  "promise": "PRM-460",
+  "why": "★ **入口で HOME・USER をアカウントの値に置き換えないと、本物の家の道の形をフックの環境から作り、家の道の入った木が公開の vicara へ出る**（2026-12-17、3 巡目の査読 T1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "return { home: u.homedir || homedir(), user: u.username };",
+  "replace": "return { home: process.env.HOME || u.homedir, user: process.env.USER || u.username };",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "promise": "PRM-460",
+  "why": "★ **アカウントを HOME・USER から読むと、送る環境の値で本物の家の道の形が変わる**（2026-12-17、3 巡目の査読 T1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/install-pre-push.sh",
+  "find": "exec /usr/bin/env -i HOME=",
+  "replace": "exec /usr/bin/env HOME=",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 送る環境の HOME・USER・NODE_OPTIONS・PATH・GIT_EXEC_PATH を変えても判定は変わらず、先に読む file も偽の git も走らない（3 巡目の査読 T1・T2）",
+  "promise": "PRM-460",
+  "why": "★ **フックの行で環境を空にしないと、送る環境の NODE_OPTIONS が判定の前に file を走らせ、偽の git も起こせる**（2026-12-17、3 巡目の査読 T2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/install-pre-push.sh",
+  "find": "gd=\"GIT_DIR=$(cd \"$GIT_DIR\" && pwd)\"",
+  "replace": "gd=LANG=C",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く",
+  "promise": "PRM-460",
+  "why": "★ **空にした環境へ GIT_DIR を渡さないと、GIT_DIR で語の入った clone を送るとフックが cwd の repo を見て通す**（2026-12-17、3 巡目の査読 T2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "export const NO_SWAP = { GIT_NO_REPLACE_OBJECTS: \"1\", GIT_GRAFT_FILE: \"/dev/null\" } as const;",
+  "replace": "export const NO_SWAP = {} as const;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 送る環境の HOME・USER・NODE_OPTIONS・PATH・GIT_EXEC_PATH を変えても判定は変わらず、先に読む file も偽の git も走らない（3 巡目の査読 T1・T2）",
+  "promise": "PRM-442",
+  "why": "★ **フックの git が replace の ref を通して読むと、汚れた commit が清く見え、本物が公開の repo へ届く**（2026-12-17、4 巡目の査読 U1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "  for (const [k, v] of Object.entries(NO_SWAP)) process.env[k] = v;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 送る環境の HOME・USER・NODE_OPTIONS・PATH・GIT_EXEC_PATH を変えても判定は変わらず、先に読む file も偽の git も走らない（3 巡目の査読 T1・T2）",
+  "promise": "PRM-442",
+  "why": "★ **フック自身の git に差し替えを止める値が届かないと、replace の ref で汚れた commit が清く見える**（2026-12-17、4 巡目の査読 U1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": "  if (out === null) return [`commits could not be read (git log: ${r.error?.message ?? `rc ${r.status}`}) / commit を読めなかった`];",
+  "replace": "  if (out === null) return [];",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — noreply の形・PR の題と本文の読み方・commit の問題の並べ方",
+  "promise": "PRM-385",
+  "why": "★ **commit を読めないときに 0 件と言うと、語や noreply でない作者の入った commit が黙って公開へ出る**（2026-12-17、5 巡目の査読 V1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-config.mts",
+  "find": ", { encoding: \"utf-8\", timeout: 120_000, maxBuffer: 1 << 30 });\n  const out = r.status === 0",
+  "replace": ", { encoding: \"utf-8\", timeout: 5000 });\n  const out = r.status === 0",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — noreply の形・PR の題と本文の読み方・commit の問題の並べ方",
+  "promise": "PRM-385",
+  "why": "★ **既定の器（1 MiB）だと、初めての送りの全部の履歴が読めない**（2026-12-17、5 巡目の査読 V1）",
+  "by": "skill"
+ }
 ]

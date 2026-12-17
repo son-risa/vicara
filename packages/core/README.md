@@ -4,6 +4,8 @@
 
 The TypeScript core of maynae (formerly ratchet; the package name is unchanged until publication): a **generic mutation runner** and the parts it uses (judging, ledger keys, run records). It applies mutations from a target repository's ledger one by one in a throwaway copy, runs the target's own tests, and records whether the targeted check turned red.
 
+> Pre-filing material. Do not publish the ledger format or this document outside the private repository (owner-san's decision A1, 2026-10-02).
+
 ## Requirements
 
 - **Running**: Node.js **23.6 or later**. No dependencies. `.ts` files are run directly; Node strips the types.
@@ -48,7 +50,7 @@ Default location: `.ratchet-ledger/` at the target repository's root (`--ledger`
 
 For ratchet itself, `tests.json` and `mutations.json` are generated from `plugins/vicara/tests/mutations.json` by `bin/ratchet-target.ts`; do not edit them by hand.
 
-**amate's ledger** (`runners.json` is a list of rows and there is no `target.json`, e.g. `deploy/layers/<layer>/ratchet`) is translated at the entry point. No mutation is dropped, so indices match amate's table.
+**amate's ledger** (`runners.json` is a list of rows and there is no `target.json`, e.g. `deploy/layers/sonrisa/ratchet`) is translated at the entry point. No mutation is dropped, so indices match amate's table.
 
 `requires` names and their checks: `python3-http-server`, `gnu-coreutils` (see `src/requires.ts`). If something is missing, the mutation is not run and is recorded as `unjudged` with the reason in `unrunnable`.
 

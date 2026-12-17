@@ -29,13 +29,13 @@
 // `maynae` はこの Mac（その場で走らせる）。ほかの名前は ssh で入る。
 //
 // Moved from collect.py (P2's last step, 2026-11-17). The masking tool is OSS maynae's mask_log.ts, one file that needs no
-// _base (the owner's decision): only it and the field list are copied to the other machine, and it runs there with
+// _base (owner's decision): only it and the field list are copied to the other machine, and it runs there with
 // /opt/homebrew/bin/node (ssh brings no node on PATH to amate). There is one path; nothing falls back to the old .py.
 // collect.py から移した（P2 の最後、2026-11-17）。隠す道具は OSS maynae の mask_log.ts（1 file で完結し _base は要らない。
-// オーナーの決め）。相手へ写すのはそれと名簿の 2 つだけで、相手では /opt/homebrew/bin/node で走らせる（amate の ssh には
+// オーナーさんの決め）。相手へ写すのはそれと名簿の 2 つだけで、相手では /opt/homebrew/bin/node で走らせる（amate の ssh には
 // node の PATH が無い）。道は 1 つ。古い .py へ戻る道は作らない
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { constants, homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,11 +90,24 @@ const REMOTE_LOG = '"${MAYNAE_STATE_DIR:-$(s=${XDG_STATE_HOME:-$HOME/.local/stat
 const MAYNAE_LOG = join(STATE, "maynae", "guard.jsonl");
 const REMOTE_MAYNAE_LOG = '"${XDG_STATE_HOME:-$HOME/.local/state}/maynae/guard.jsonl"';
 
-/** One log on each machine / 各機械の台帳 1 つ */
-export interface Source { tag: string; fields: string; here: string; there: string; optional: boolean }
+// **Which model each conversation ran on** (2026-12-15, step 5 of the 12-14 repair list): a gate row has no model and the
+// conversation records never leave their machine, so send/model_log.mts writes one day of model rows on the machine, masked with the
+// same tool and salt as the gate logs (field list fields-model.json), into <machine>-model. The judging tools (gate_rate, scorecard)
+// join them to the gate rows by the session and agent_id pseudonyms. A machine without conversation records is skipped for it.
+// **会話ごとのモデル**（2026-12-15、12-14 の直す作業の 5）: 門の行にモデルは無く、会話の記録は機械の外へ出ない。そこで
+// send/model_log.mts がその機械の上で 1 日分のモデルの行を書き、門の記録と同じ道具・同じ塩で隠して <機械>-model に置く（名簿は
+// fields-model.json）。判定の道具は会話と子の体の仮名で門の行と結ぶ。会話の記録の無い機械は、その分を飛ばす
+const MODEL_LOG = join(HERE, "model_log.mts");
+const MODEL_FIELDS = join(HERE, "fields-model.json");
+const PROJECTS = process.env.VICARA_PROJECTS || join(process.env.CLAUDE_CONFIG_DIR || join(HOME, ".claude"), "projects");
+const REMOTE_PROJECTS = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"';
+/** One log on each machine. `made`: the log is written by model_log.mts for the day before it is masked (`here`/`there` are the
+ *  conversation records' folder) / 各機械の台帳 1 つ。made は、隠す前に model_log.mts でその日の分を書く台帳（here・there は会話の記録の置き場） */
+export interface Source { tag: string; fields: string; here: string; there: string; optional: boolean; made?: boolean }
 export const SOURCES: Source[] = [
   { tag: "", fields: FIELDS, here: LOG, there: REMOTE_LOG, optional: false },
   { tag: "-maynae", fields: OSS_FIELDS, here: MAYNAE_LOG, there: REMOTE_MAYNAE_LOG, optional: true },
+  { tag: "-model", fields: MODEL_FIELDS, here: PROJECTS, there: REMOTE_PROJECTS, optional: true, made: true },
 ];
 
 type Ran = { returncode: number; stdout: string; stderr: string };
@@ -111,8 +124,18 @@ function run(cmd: string[]): Ran {
 const said = (r: Ran): string => pyStrip(r.stdout) || pyStrip(r.stderr);
 
 function maskHere(src: Source, day: string, out: string): [number, string] {
-  const r = run([process.execPath, MASK, src.here, out, "--fields", src.fields, "--day", day]);
-  return [r.returncode, said(r)];
+  if (!src.made) {
+    const r = run([process.execPath, MASK, src.here, out, "--fields", src.fields, "--day", day]);
+    return [r.returncode, said(r)];
+  }
+  //   the raw model rows stay on this machine only until they are masked / 生のモデルの行は隠すまでの間だけ置く
+  const raw = `${out}.raw`;
+  try {
+    const g = run([process.execPath, MODEL_LOG, "--day", day, "--out", raw, "--projects", src.here]);
+    if (g.returncode) return [g.returncode, said(g)];
+    const r = run([process.execPath, MASK, raw, out, "--fields", src.fields, "--day", day]);
+    return [r.returncode, said(r)];
+  } finally { rmSync(raw, { force: true }); }
 }
 
 /** Copy the tool, mask on the host, bring back only the masked file / 道具を写し、相手の上で隠し、隠した file だけを持ち帰る */
@@ -120,13 +143,17 @@ function maskThere(host: string, src: Source, day: string, out: string): [number
   let r = run(["ssh", host, `mkdir -p ${REMOTE}/send ${REMOTE}/out`]);
   if (r.returncode) return [r.returncode, pyStrip(r.stderr)];
   const list = `send/fields${src.tag}.json`;
-  for (const [from, dst] of [[MASK, "send/mask_log.ts"], [src.fields, list]]) {
+  const copies = [[MASK, "send/mask_log.ts"], [src.fields, list], ...(src.made ? [[MODEL_LOG, "send/model_log.mts"]] : [])];
+  for (const [from, dst] of copies) {
     r = run(["scp", "-q", from, `${host}:${REMOTE}/${dst}`]);
     if (r.returncode) return [r.returncode, pyStrip(r.stderr)];
   }
   const remoteOut = `${REMOTE}/out/${day}${src.tag}.jsonl`;
-  r = run(["ssh", host, `${REMOTE_NODE} ${REMOTE}/send/mask_log.ts ${src.there} ${remoteOut} `
-    + `--fields ${REMOTE}/${list} --day ${day}`]);
+  //   a made log is written there first, masked, and its raw file removed in the same command / 作る台帳は相手で書き、隠し、生の file を同じ命令で消す
+  const remoteIn = src.made ? `${remoteOut}.raw` : src.there;
+  const make = src.made ? `${REMOTE_NODE} ${REMOTE}/send/model_log.mts --day ${day} --out ${remoteIn} --projects ${src.there} >/dev/null && ` : "";
+  const mask = `${REMOTE_NODE} ${REMOTE}/send/mask_log.ts ${remoteIn} ${remoteOut} --fields ${REMOTE}/${list} --day ${day}`;
+  r = run(["ssh", host, src.made ? `${make}${mask}; rc=$?; rm -f ${remoteIn}; exit $rc` : mask]);
   const s = said(r);
   if (r.returncode) return [r.returncode, s];
   const g = run(["scp", "-q", `${host}:${remoteOut}`, out]);

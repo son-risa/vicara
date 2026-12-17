@@ -5,7 +5,7 @@
   "2026-10-08（P3）: Python の器 tests/test_mutations.py を消し、器の関数を合成した入力で当てていた契約試験の検査を引退させた。それを挙げていた約束（judge-1〜5・7、workspace-1〜6、report-1・2、runner-5〜7 ほか）は、同じ約束を守る TS の試験へ向け直した: check は TS の試験 1 本ごとの検査（契約試験が node --test の出力から 1 本ずつ出す「TS の試験 <file>: <試験の名>」）、targets はその試験を走らせる節の検査（的が狙う名前）。約束の文はそのまま（P3 の査読で 1 本ごとに直した）。",
   "変異試験の器（今は plugins/vicara/tests/test_mutations.py、段3 で packages/core へ TypeScript で移す）が守る約束の一覧（2026-09-28、段1）。",
   "約束 1 本に、縛る検査（check：契約試験の検査の名前）・狙う的（targets：mutations.json の expect_red）・由来（origin：最初に入ったコミット）を持つ。的の無い約束は no_target に理由を書く。",
-  "由来の origin.repo が amate-skills のものは、2026-09-26 に ratchet を切り出す前の履歴（非公開でアーカイブ済みの amate-skills）で最初に入ったコミット。ratchet の履歴では切り出しの 1 コミット（693fac5）までしか遡れない。",
+  "由来の origin.repo が private-skills のものは、2026-09-26 に ratchet を切り出す前の履歴（非公開でアーカイブ済みの private-skills）で最初に入ったコミット。ratchet の履歴では切り出しの 1 コミット（693fac5）までしか遡れない。",
   "**材料の範囲**（段1）: 契約試験の「変異器の土台の検査を、外から当てる」節の検査 32 本＋鍵のコマンド 1＋一時の置き場 2＋走行中の印 2（査読で見つけた）。**器の約束の全部ではない**。f-string で組み立てた名前の検査や、別の節で器を間接に縛る検査は、この棚卸しから漏れうる",
   "「完走の判定」の 4 本は、名前を繰り返しの中で組み立てるので、由来は名前の頭（完走の判定）で探した最初のコミットと、件名と中身の照らし合わせによる。検査の行がそのコミットで入ったことまでは確かめていない。",
   "台帳の形の決め（amate と合意、段3 で入れる）: expect_red は文字列でも配列でもよい（配列なら全部が赤）。狙い以外の赤は既定では巻き添えとして記録するだけ、的ごとに exact: true で「他の赤が出たら失敗」。"
@@ -71,7 +71,10 @@
   "dispatch": "門の受け口（hooks/dispatch.mts）と共有の部品 hooks/lib/gate.mts の観測の旗（2026-11-19 から約束で持つ）",
   "gate-rate": "門ごとの止めた率をモデルと門の版で分ける器（scripts/gate_rate.mts）と門の種類の表（data/gate_kinds.json）。モデルが替わるたびに門を測り直す仕組みの 1 本目（2026-11-24 から）",
   "gate-replay": "会話の記録から門の入力を組み立て直し、いまの版の門に当てて数える器（scripts/gate_replay.mts）。モデルが替わるたびに門を測り直す仕組みの 2 本目（2026-11-25 から）",
-  "system-drift": "別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす器（packages/core/src/system-drift.ts）。照合の項目は以前の要件の道具（アーカイブ）の check-drift.sh から少しずつ移す（2026-12-05、rust-idp と合意）"
+  "system-drift": "別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす器（packages/core/src/system-drift.ts）。照合の項目は spec-qa の check-drift.sh から少しずつ移す（2026-12-05、rust-idp と合意）",
+  "publish-guard": "門 publish-guard（公開の maynae へ出す前の点検。2026-12-07 から）",
+  "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
+  "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）"
  },
  "_uninventoried": {},
  "PRM-1": {
@@ -83,7 +86,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-1: 空を緑と読まない",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "c18f0f4",
    "date": "2026-09-13",
    "subject": "土台の検査 3 件を、外から当てて指せるようにする"
@@ -99,7 +102,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-2: 名前の動きは増えた側だけを見る",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "c18f0f4",
    "date": "2026-09-13",
    "subject": "土台の検査 3 件を、外から当てて指せるようにする"
@@ -115,7 +118,7 @@
   "spec": ["D-30"],
   "check": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "c18f0f4",
    "date": "2026-09-13",
    "subject": "土台の検査 3 件を、外から当てて指せるようにする"
@@ -132,7 +135,7 @@
   "spec": ["D-30"],
   "check": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "62a606d",
    "date": "2026-09-13",
    "subject": "「曲げていない」を註から検査にする（既定の木は REPO）"
@@ -149,7 +152,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-3・4・5・7: 完走の判定",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "f08aa72",
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
@@ -166,7 +169,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-3・4・5・7: 完走の判定",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "f08aa72",
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
@@ -183,7 +186,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-3・4・5・7: 完走の判定",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "f08aa72",
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
@@ -199,7 +202,7 @@
   "spec": ["D-09"],
   "check": "判定が `finished()` を呼び、死んだ回を別の文言で書く",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "f08aa72",
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
@@ -215,7 +218,7 @@
   "spec": ["D-30"],
   "check": "土台も「緑」だけでなく「最後まで走った」ことを見る",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "f08aa72",
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
@@ -231,7 +234,7 @@
   "spec": ["D-09"],
   "check": "TS の試験 test_judge.ts: judge-3・4・5・7: 完走の判定",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "a95a8a9",
    "date": "2026-09-24",
    "subject": "`need` の既定 0 を閉じた —— 床を 2 枚（指摘は codereview）"
@@ -239,7 +242,7 @@
   "legacy_id": "judge-7"
  },
  "PRM-11": {
-  "text": "土台が信用できない的は当てない（的ごと。2026-10-06 の切り替えの PR で、回ごとに止める形から変えた。オーナーの決め）",
+  "text": "土台が信用できない的は当てない（的ごと。2026-10-06 の切り替えの PR で、回ごとに止める形から変えた。オーナーさんの決め）",
   "state": "active",
   "kind": "own",
   "source": "unrecorded",
@@ -247,7 +250,7 @@
   "spec": ["D-30"],
   "check": "土台が信用できない的は当てない",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "a95a8a9",
    "date": "2026-09-24",
    "subject": "`need` の既定 0 を閉じた —— 床を 2 枚（指摘は codereview）"
@@ -263,7 +266,7 @@
   "spec": ["D-30"],
   "check": "進捗: 的が終わるたびに 1 行出す",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "9303556",
    "date": "2026-09-24",
    "subject": "変異の段に進捗を流す —— 88 分凍っていた鼓動を動かす（B⑤ の宿題）"
@@ -280,7 +283,7 @@
   "spec": ["D-30"],
   "check": "進捗: 的が終わるたびに 1 行出す",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "9303556",
    "date": "2026-09-24",
    "subject": "変異の段に進捗を流す —— 88 分凍っていた鼓動を動かす（B⑤ の宿題）"
@@ -297,7 +300,7 @@
   "spec": ["D-30"],
   "check": "進捗: 的が終わるたびに 1 行出す",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "9303556",
    "date": "2026-09-24",
    "subject": "変異の段に進捗を流す —— 88 分凍っていた鼓動を動かす（B⑤ の宿題）"
@@ -313,7 +316,7 @@
   "spec": ["D-30"],
   "check": "変異の絞りは、プラグインの外の的も選ぶ",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "8f0ac62",
    "date": "2026-09-08",
    "subject": "変異の絞りがプラグインの外の的を選べるようにし、check_skill の他スキル参照に実在確認を足す"
@@ -330,7 +333,7 @@
   "spec": ["D-30"],
   "check": "変異の絞りは、プラグインの中の的も今までどおり選ぶ",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "8f0ac62",
    "date": "2026-09-08",
    "subject": "変異の絞りがプラグインの外の的を選べるようにし、check_skill の他スキル参照に実在確認を足す"
@@ -357,7 +360,7 @@
  "PRM-18": {
   "text": "案2: 契約試験に検査を足しただけなら、既存の的は当て直さない",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -375,7 +378,7 @@
  "PRM-19": {
   "text": "案2: 中身を書き換えた検査を当てにしている的だけを選ぶ",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -393,7 +396,7 @@
  "PRM-20": {
   "text": "案2: 共有の関数を書き換えたら、それを使う検査の的をすべて選ぶ",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -411,7 +414,7 @@
  "PRM-21": {
   "text": "必要な節だけ: 狙った検査の節・それが頼る節・締めを残し、無関係な節は落とす",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -429,7 +432,7 @@
  "PRM-22": {
   "text": "必要な節だけ: 同じ原文なら、構文の読みと切り出しの下ごしらえは 1 回だけ",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -447,7 +450,7 @@
  "PRM-23": {
   "text": "必要な節だけ: 短い台本の中では `__file__` が契約試験を指す",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "unrecorded",
@@ -514,7 +517,7 @@
  "PRM-27": {
   "text": "必要な節だけ: 台帳に新しく足した的は、短い台本を使わず丸ごとで当てる",
   "state": "retired",
-  "retirement": {"reason": "変異試験をさらに速くする案 1（オーナーの決め、10-15〜16）: 新しく足した的も短い台本で当て、丸ごとでの確かめは空いている時の点検が合流の後に持つ（答えが違えば知らせる）。丸ごとでの確かめを合流の前から後へ移すので、後継 PRM-152 へ移す", "date": "2026-10-16", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-152"]},
+  "retirement": {"reason": "変異試験をさらに速くする案 1（オーナーさんの決め、10-15〜16）: 新しく足した的も短い台本で当て、丸ごとでの確かめは空いている時の点検が合流の後に持つ（答えが違えば知らせる）。丸ごとでの確かめを合流の前から後へ移すので、後継 PRM-152 へ移す", "date": "2026-10-16", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-152"]},
   "no_target": "引退した。的 1 本（!opt.isNew を外す）は、外した条件が無くなったので後継 PRM-152 の的に作り直した（2026-10-16）",
   "kind": "own",
   "source": "unrecorded",
@@ -668,7 +671,7 @@
   "spec": ["D-30"],
   "check": "変異器が、道ごとの名前で印を置く",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "53bcd5b",
    "date": "2026-08-31",
    "subject": "変異試験の印を、リポジトリごとに分ける"
@@ -685,7 +688,7 @@
   "spec": ["D-30"],
   "check": "変異器が、走行中に印を置いて、終わりに消す",
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "4f8159f",
    "date": "2026-08-23",
    "subject": "D-1 のもう1つの面を塞いだ —— 変異試験の走行中は、このリポジトリを触らせない"
@@ -1116,7 +1119,7 @@
   "text": "-j n（RATCHET_MUT_JOBS も）で n 本を同時に当て、結果は 1 本ずつと同じ。走行の記録は番号の順。入口を止めたら、同時に生きているどの走らせ役の組も止め、どの写しも消し、印も消す",
   "state": "retired",
   "retirement": {
-   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-210 へ移す",
+   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-210 へ移す",
    "date": "2026-10-26",
    "approval": {
     "kind": "own",
@@ -1175,7 +1178,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1203,7 +1206,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1231,7 +1234,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1258,7 +1261,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1286,7 +1289,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1314,7 +1317,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1342,7 +1345,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1370,7 +1373,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1397,7 +1400,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1424,7 +1427,7 @@
   "module": "peer-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1467,7 +1470,7 @@
   "module": "push-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1494,7 +1497,7 @@
   "module": "push-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1521,7 +1524,7 @@
   "module": "push-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1547,7 +1550,7 @@
   "module": "push-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1598,7 +1601,7 @@
   "module": "hearsay-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1625,7 +1628,7 @@
   "module": "hearsay-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1652,7 +1655,7 @@
   "module": "hearsay-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1680,7 +1683,7 @@
   "module": "hearsay-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1707,7 +1710,7 @@
   "module": "hearsay-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1723,7 +1726,7 @@
   "module": "abspath-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1739,7 +1742,7 @@
   "module": "abspath-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1755,7 +1758,7 @@
   "module": "abspath-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1781,7 +1784,7 @@
   "module": "payload-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1808,7 +1811,7 @@
   "module": "payload-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1835,7 +1838,7 @@
   "module": "payload-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1863,7 +1866,7 @@
   "module": "branch-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1891,7 +1894,7 @@
   "module": "branch-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1918,7 +1921,7 @@
   "module": "rc-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1945,7 +1948,7 @@
   "module": "rc-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1962,7 +1965,7 @@
   "module": "run-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -1973,14 +1976,14 @@
  "PRM-99": {
   "text": "変異試験の走行中、この版を動かさない",
   "state": "retired",
-  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーの allow PROMISE、2026-11-20）。印の判定（mutationPick）は ci_local の重なりの番人のために残し、PRM-257 が持つ", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256", "PRM-257", "PRM-258"]},
+  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーさんの allow PROMISE、2026-11-20）。印の判定（mutationPick）は ci_local の重なりの番人のために残し、PRM-257 が持つ", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256", "PRM-257", "PRM-258"]},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-20、Exit Zero 3 の E の 2 本目）。印の判定と計器の面の的は PRM-257・PRM-98 へ向け直した",
   "kind": "own",
   "source": "unrecorded",
   "module": "run-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2007,7 +2010,7 @@
   "module": "body-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2035,7 +2038,7 @@
   "module": "body-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2079,7 +2082,7 @@
   "module": "bell-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2106,7 +2109,7 @@
   "module": "discard-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2122,7 +2125,7 @@
   "module": "fixit-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2149,7 +2152,7 @@
   "module": "intent-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2159,13 +2162,24 @@
  },
  "PRM-107": {
   "text": "過去の合意を、記録を引かずに肯定しない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "休みの間（11-19〜12-03）に止めたはずの回が 0、全期間で止めたのは 1 回（08-26）。門ごと削除する（オーナーの決めと allow PROMISE、2026-12-16）",
+   "date": "2026-12-16",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "一次資料を見ずに断定する族は hearsay-guard が受け持つ。記録を引かずに過去の合意を肯定する形は 4 か月で 1 回しか出ていない"
+  },
+  "no_target": "引退した。門ごと削除した（2026-12-16）",
   "kind": "own",
   "source": "unrecorded",
   "module": "recall-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2192,7 +2206,7 @@
   "module": "secret-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2208,7 +2222,7 @@
   "module": "track-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2218,13 +2232,24 @@
  },
  "PRM-110": {
   "text": "直して「効く」と書くなら、走らせる",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "verify-guard（直して走らせずに「効く」と書く）を maynae の hearsay-guard の形 6 に取り込む（オーナーの合意と allow PROMISE、2026-12-16）。休みの前も宣言の file が無く、一度も判定していない",
+   "date": "2026-12-16",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は maynae の hearsay-guard の形 6（まだ作っていない。maynae の台帳に約束を足す）"
+  },
+  "no_target": "引退した。門ごと削除した（2026-12-16）",
   "kind": "own",
   "source": "unrecorded",
   "module": "verify-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2267,7 +2292,7 @@
   "module": "review-recorder",
   "spec": ["D-22"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "38fcd70",
    "date": "2026-08-31",
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
@@ -2294,7 +2319,7 @@
   "module": "pr-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "9641ee6",
    "date": "2026-09-04",
    "subject": "pr-guard の門を「立てる」から「着地」へ、契約試験の隔離を書き手の印で見る（独立レビュー多数往復） (#264)"
@@ -2310,7 +2335,7 @@
   "module": "promo-guard",
   "spec": ["D-22", "D-06"],
   "origin": {
-   "repo": "amate-skills",
+   "repo": "private-skills",
    "commit": "eef2759",
    "date": "2026-09-05",
    "subject": "昇格の門: 昇格を含む着地には、判定者として数える記録（partial:false）が要る —— pr-guard の着地の門に足す (#285)"
@@ -2614,7 +2639,7 @@
  "PRM-132": {
   "text": "門番の起動の課題文に FOLLOWS（前の巡の査読の記録の鍵）があれば、その記録の助言が「続けてよい」でなければ起動を止める。allow ROUND と理由の行があれば通して理由を台帳に残す。記録が無い・欄に誤りがある・記録の commit が作業の木に無いときは、助言を出さずに止める",
   "state": "retired",
-  "retirement": {"reason": "allow ROUND を課題文の行でなく利用者自身の発言からだけ読む形に変えた（オーナーの allow PROMISE、2026-10-22）。許しの部分は PRM-196 へ、残りは PRM-197 へ移す", "date": "2026-10-22", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-196", "PRM-197"]},
+  "retirement": {"reason": "allow ROUND を課題文の行でなく利用者自身の発言からだけ読む形に変えた（オーナーさんの allow PROMISE、2026-10-22）。許しの部分は PRM-196 へ、残りは PRM-197 へ移す", "date": "2026-10-22", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-196", "PRM-197"]},
   "no_target": "引退した。的は後継 PRM-196・PRM-197 へ移した（2026-10-22）",
   "kind": "own",
   "source": "failure",
@@ -2747,7 +2772,7 @@
    "repo": "ratchet",
    "commit": "4377f2b",
    "date": "2026-10-13",
-   "subject": "G8-4b: 人が選ぶ門の芯。設計案 第 2 版（回数が増えるときだけ・短いたとえは数を残す・置き換えで外すのは判断できないだけ）と、オーナーの決め（MAYNAE_CARDS・読めなければ知らせるだけ）"
+   "subject": "G8-4b: 人が選ぶ門の芯。設計案 第 2 版（回数が増えるときだけ・短いたとえは数を残す・置き換えで外すのは判断できないだけ）と、オーナーさんの決め（MAYNAE_CARDS・読めなければ知らせるだけ）"
   },
   "check": "人が選ぶ門の芯（TypeScript）: 妥当と判じられていないたとえは、回数が増えるときだけ止める"
  },
@@ -2781,7 +2806,7 @@
    "repo": "ratchet",
    "commit": "e1de9ae",
    "date": "2026-10-14",
-   "subject": "G8-4c: 人が選ぶ門の口。オーナーの決め（10-14: 門の file を守る・語は allow CARD・台帳は読むだけ・記録は後から集めて読める形に）"
+   "subject": "G8-4c: 人が選ぶ門の口。オーナーさんの決め（10-14: 門の file を守る・語は allow CARD・台帳は読むだけ・記録は後から集めて読める形に）"
   },
   "check": "人が選ぶ門: 妥当でないたとえを増やす書き込みは止め、台帳は許しの語があっても書かせず、門の file はそのターンの利用者自身の allow CARD で通し、台帳が無ければ寝て、読めなければ止めずに知らせ、芯が答えられなければ閉じる"
  },
@@ -2798,14 +2823,14 @@
    "repo": "ratchet",
    "commit": "fd8c0bf",
    "date": "2026-10-14",
-   "subject": "G8-4d: 使わないと決める置き場。オーナーの決め（10-14: ①の客先は「使わない」とだけ決められる・自分のたとえも書ける・読めなければ知らせるだけ）"
+   "subject": "G8-4d: 使わないと決める置き場。オーナーさんの決め（10-14: ①の顧客は「使わない」とだけ決められる・自分のたとえも書ける・読めなければ知らせるだけ）"
   },
   "check": "人が選ぶ門（使わないと決める置き場）: 使う人が使わないと決めたカードとたとえは妥当でも止め、置き場は許しの語があっても書かせず、読めなければ止めずに知らせ、置き場の版を記録に添えて置き場の文は書かない"
  },
  "PRM-143": {
   "text": "必要な節だけ: 名前を走ってから作る検査（契約試験の _ts_each が出す『TS の試験 <file>: <試験の名>』）も、名前の頭で呼ぶ所の節を引き、手伝いの節と一緒に台本を作る",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "failure",
@@ -2817,14 +2842,14 @@
    "repo": "ratchet",
    "commit": "86de119",
    "date": "2026-10-14",
-   "subject": "変異の短い台本を生き返らせる（10-08 から 1 本も使われていなかった。オーナーの「先に入れてください」）"
+   "subject": "変異の短い台本を生き返らせる（10-08 から 1 本も使われていなかった。オーナーさんの「先に入れてください」）"
   },
   "check": "必要な節だけ: TS の試験 1 本ごとの検査も、呼ぶ所の節と手伝いの節で台本を作る"
  },
  "PRM-144": {
   "text": "変異の短い台本: どの台本にも残る締めの節は、合計を刷る名前のほかに、ほかの節の値に頼らない（頼るとその節がすべての台本に入り、台本の中で赤になって短い台本が使われなくなる）",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "failure",
@@ -2836,7 +2861,7 @@
    "repo": "ratchet",
    "commit": "86de119",
    "date": "2026-10-14",
-   "subject": "変異の短い台本を生き返らせる（10-08 から 1 本も使われていなかった。オーナーの「先に入れてください」）"
+   "subject": "変異の短い台本を生き返らせる（10-08 から 1 本も使われていなかった。オーナーさんの「先に入れてください」）"
   },
   "check": "変異の短い台本: 締めの節は、合計を刷る名前（_has_off・by_src・ng）のほかに、ほかの節の値に頼らない"
  },
@@ -2881,14 +2906,14 @@
    "repo": "ratchet",
    "commit": "5746c12",
    "date": "2026-10-14",
-   "subject": "push-guard: 下書きの PR だけなら終了点で止めない。オーナーの決め（10-14: 手元 CI を待つ間に 1 日で 10 回以上止めていた）"
+   "subject": "push-guard: 下書きの PR だけなら終了点で止めない。オーナーさんの決め（10-14: 手元 CI を待つ間に 1 日で 10 回以上止めていた）"
   },
   "check": "溜めた commit があっても、開いた PR が下書きだけなら止めず、下書きでない PR が開いていれば止める"
  },
  "PRM-146": {
   "text": "変異の短い台本: 契約試験の本物の _ts_each の呼び出しごとに、名前の頭（器が書き写した `TS の試験 <file>: ` の形）で台本が作れる。食い違えば赤にする（食い違っても見本の検査は緑で、変異が黙って丸ごとに戻るため）",
   "state": "retired",
-  "retirement": {"reason": "_ts_each は段3-1 で束ね役（run_contract.mts の TABLE）に替わり、段3-6 で試験の名前を「束ね役の表の行ごとに」に改めた（オーナーの allow PROMISE、2026-11-13）。中身は変えない。後継 PRM-217 へ移す", "date": "2026-11-13", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-217"]},
+  "retirement": {"reason": "_ts_each は段3-1 で束ね役（run_contract.mts の TABLE）に替わり、段3-6 で試験の名前を「束ね役の表の行ごとに」に改めた（オーナーさんの allow PROMISE、2026-11-13）。中身は変えない。後継 PRM-217 へ移す", "date": "2026-11-13", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-217"]},
   "no_target": "引退した。的は後継 PRM-217 へ移した（2026-11-13）",
   "kind": "own",
   "source": "failure",
@@ -2928,7 +2953,7 @@
    "repo": "ratchet",
    "commit": "009ce7d",
    "date": "2026-10-15",
-   "subject": "範囲の断りの門 段 2。オーナーの指摘（断りが長すぎて読まれない）と amate の分析（止めた 201 回の見本で誤報 17/33）"
+   "subject": "範囲の断りの門 段 2。オーナーさんの指摘（断りが長すぎて読まれない）と amate の分析（止めた 201 回の見本で誤報 17/33）"
   },
   "check": "hearsay（段 2）: 実際に何かをする命令（push など）の出力を切っただけなら、切ったと読まない"
  },
@@ -2954,14 +2979,14 @@
    "repo": "ratchet",
    "commit": "03bec80",
    "date": "2026-10-15",
-   "subject": "範囲の断りの門 段 2 の査読の直し 2。PRM-83 の後継（除く場合を文に書いた。オーナーの allow PROMISE）"
+   "subject": "範囲の断りの門 段 2 の査読の直し 2。PRM-83 の後継（除く場合を文に書いた。オーナーさんの allow PROMISE）"
   },
   "check": "truncated_claim は既定では止めずに知らせる"
  },
  "PRM-149": {
   "text": "必要な節だけ: 名前を値で埋めて作る検査（f 文字列の名前）も、名前の固定の部分（4 字以上の切れ端）が針に入るか、針が切れ端の中にあれば、その節で短い台本を作る。手伝いの関数の中の検査は数えない（呼ぶ所の節から引ける）",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を構文木で読む絞り（案2）と節の切り出しを、TS の file 単位の絞り（tests/contract_tools.mts）に替えて消した（P4 段3-2、オーナーさんの allow PROMISE、2026-11-12）。主張する部品が無い。file 単位の形は test_contract_parts.ts の「PR の絞り: 契約試験を触ったら…」が縛る", "date": "2026-11-12", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "file 単位の絞りでは、この主張（区画を読む・節を切り出す）がそもそも成り立たない。file 単位の形は PRM-215・PRM-216 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-12、P4 段3-2）",
   "kind": "own",
   "source": "failure",
@@ -2988,7 +3013,7 @@
    "repo": "ratchet",
    "commit": "8130f21",
    "date": "2026-10-15",
-   "subject": "約束カードの origin が本線の履歴に在るかの検査（10-08〜15 に 16 枚が載せ直しで履歴に無い commit を指していた。オーナーの allow PROMISE で直した）"
+   "subject": "約束カードの origin が本線の履歴に在るかの検査（10-08〜15 に 16 枚が載せ直しで履歴に無い commit を指していた。オーナーさんの allow PROMISE で直した）"
   },
   "check": "約束カードの origin.commit は、いまの履歴に在る"
  },
@@ -3005,7 +3030,7 @@
    "repo": "ratchet",
    "commit": "dd87933",
    "date": "2026-10-16",
-   "subject": "変異試験をさらに速くする案 1（PRM-27 の後継。オーナーの決め: 丸ごとでの確かめは空いている時の点検へ、違えば知らせる）"
+   "subject": "変異試験をさらに速くする案 1（PRM-27 の後継。オーナーさんの決め: 丸ごとでの確かめは空いている時の点検へ、違えば知らせる）"
   },
   "check": "TS の試験 test_runner.ts: 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）"
  },
@@ -3020,7 +3045,7 @@
    "repo": "ratchet",
    "commit": "a2f4c3c",
    "date": "2026-10-16",
-   "subject": "人が選ぶ門の芯を、判定カードの書式から切り離す（オーナーの決め: ①まで非公開で仕上げ、公開は②。allow CARD）"
+   "subject": "人が選ぶ門の芯を、判定カードの書式から切り離す（オーナーさんの決め: ①まで非公開で仕上げ、公開は②。allow CARD）"
   },
   "check": "TS の試験 test_choice_gate.ts: 芯の数え方: 止める文が増えたときだけ止める。前から在る文は、ほかの所を直しても止めない"
  },
@@ -3046,7 +3071,7 @@
    "repo": "ratchet",
    "commit": "8f9cf24",
    "date": "2026-10-17",
-   "subject": "作法は測っていない数を「見込み」と書かせるのに、探した後の「全部で 5 件の見込み」を門が止めていた（maynaereview の査読、10-16）。オーナーの判断: 目的を完遂していないときの見込みだけを許す"
+   "subject": "作法は測っていない数を「見込み」と書かせるのに、探した後の「全部で 5 件の見込み」を門が止めていた（maynaereview の査読、10-16）。オーナーさんの判断: 目的を完遂していないときの見込みだけを許す"
   },
   "check": "hearsay（見込み）: 「見込み」と終わっていないことを同じ文に書けば、探した後の網羅の数を止めない"
  },
@@ -3054,7 +3079,7 @@
   "text": "範囲の断りの門（hearsay-guard）は、止めた後の書き直しを判定しないが、判定せずに通したことを記録に残す。止める文は、止められる前の答えの中身も省かずに書き直すよう頼む",
   "state": "retired",
   "retirement": {
-   "reason": "対話の画面ではまるごとの書き直しで同じ答えが 2 回出て会話が倍になったので、頼み方を入口で分けた（オーナーの allow PROMISE、2026-10-22）。後継 PRM-199 へ移す",
+   "reason": "対話の画面ではまるごとの書き直しで同じ答えが 2 回出て会話が倍になったので、頼み方を入口で分けた（オーナーさんの allow PROMISE、2026-10-22）。後継 PRM-199 へ移す",
    "date": "2026-10-22",
    "approval": {"kind": "own", "by": "利用者"},
    "successors": ["PRM-199"]
@@ -3205,7 +3230,7 @@
  "PRM-161": {
   "text": "変異試験の走行中に版を動かさない門（run-guard）は、命令が頭で走行中の木の外へ cd してから書くなら止めない（cd の後で木を名指すなら止める）",
   "state": "retired",
-  "retirement": {"reason": "柱 1 の残り（オーナーの allow PROMISE、2026-10-20 朝）: 木を名指したかでなく、書く先の部品が解いた道が木に届くかで決める形に変えた。後継 PRM-180 へ移す", "date": "2026-10-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-180"]},
+  "retirement": {"reason": "柱 1 の残り（オーナーさんの allow PROMISE、2026-10-20 朝）: 木を名指したかでなく、書く先の部品が解いた道が木に届くかで決める形に変えた。後継 PRM-180 へ移す", "date": "2026-10-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-180"]},
   "no_target": "引退した。的は後継 PRM-180 へ移した（2026-10-20）",
   "kind": "own",
   "source": "failure",
@@ -3265,7 +3290,7 @@
   "text": "起動・再開の SessionStart で自動圧縮の設定（環境変数、家と cwd の settings.json・settings.local.json の autoCompactWindow と env）を読み、どこにも無いか効く値が 200,000 を超えるときだけ、推奨の値と settings.json の書き方を利用者向けの知らせとモデル向けの注記の両方で出す。値が 200,000 以下なら何も出さず、設定は変えない",
   "state": "retired",
   "retirement": {
-   "reason": "推奨を 300,000 に上げた（オーナーの allow PROMISE、2026-10-25）。両機の自動圧縮の窓を 30 万にした決めに合わせる。後継 PRM-202 へ移す",
+   "reason": "推奨を 300,000 に上げた（オーナーさんの allow PROMISE、2026-10-25）。両機の自動圧縮の窓を 30 万にした決めに合わせる。後継 PRM-202 へ移す",
    "date": "2026-10-25",
    "approval": {
     "kind": "own",
@@ -3295,7 +3320,7 @@
   "text": "Stop で会話の記録の最後の assistant の行の usage から文脈の大きさを出し、150,000 を超えたら利用者向けの知らせを出す。15 万・25 万・35 万…の段ごとに同じ session で 1 回まで。Stop では決して止めず、中の処理が落ちても何も出さない",
   "state": "retired",
   "retirement": {
-   "reason": "知らせ始めを 250,000 に上げた（オーナーの allow PROMISE、2026-10-25）。窓が 30 万のとき 15 万からの知らせは、圧縮の間隔を 60 分もたせる狙いと逆に手での早い圧縮へ誘う。後継 PRM-203 へ移す",
+   "reason": "知らせ始めを 250,000 に上げた（オーナーさんの allow PROMISE、2026-10-25）。窓が 30 万のとき 15 万からの知らせは、圧縮の間隔を 60 分もたせる狙いと逆に手での早い圧縮へ誘う。後継 PRM-203 へ移す",
    "date": "2026-10-25",
    "approval": {
     "kind": "own",
@@ -3351,9 +3376,9 @@
    "repo": "ratchet",
    "commit": "11c6cf6",
    "date": "2026-10-19",
-   "subject": "maynae-dev は非公開の開発 repo のまま残し、公開の maynae へは版ごとに出す。公開しない物（移行の手筋の雛形）を maynae-dev に置くので、OSS 側に写り込まないよう印と検査で守る"
+   "subject": "maynae-dev は非公開の開発 repo のまま残し、公開の maynae へは版ごとに出す。出願前の物（移行の手筋の雛形）を maynae-dev に置くので、OSS 側に写り込まないよう印と検査で守る"
   },
-  "check": "非公開の印（陰性対照）: 作り物の写り込みは種類ごとに赤、写っていなければ緑、OSS 側の木が無ければ緑だが見ていないと返す"
+  "check": "出願前の印（陰性対照）: 作り物の写り込みは種類ごとに赤、写っていなければ緑、OSS 側の木が無ければ緑だが見ていないと返す"
  },
  "PRM-168": {
   "text": "契約試験は maynae-dev の印の付いた file を、OSS 側の木（既定は ~/projects/maynae-oss、環境変数 MAYNAE_OSS_DIR で差し替える）と突き合わせ、写り込みが 1 つでもあれば赤にする。OSS 側の木が無い機械では同じ名前の検査を緑で出し、木が無いので見ていないと刷る",
@@ -3368,10 +3393,10 @@
    "repo": "ratchet",
    "commit": "11c6cf6",
    "date": "2026-10-19",
-   "subject": "maynae-dev は非公開の開発 repo のまま残し、公開の maynae へは版ごとに出す。公開しない物（移行の手筋の雛形）を maynae-dev に置くので、OSS 側に写り込まないよう印と検査で守る"
+   "subject": "maynae-dev は非公開の開発 repo のまま残し、公開の maynae へは版ごとに出す。出願前の物（移行の手筋の雛形）を maynae-dev に置くので、OSS 側に写り込まないよう印と検査で守る"
   },
   "no_target": "本物の木の上では写り込みが 0 件なので、壊しても赤にならない。突き合わせの関数は PRM-167 の的（陰性対照）が縛る",
-  "check": "非公開の印: 印の付いた file が OSS 側の木に写っていない"
+  "check": "出願前の印: 印の付いた file が OSS 側の木に写っていない"
  },
  "PRM-169": {
   "text": "OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 \"true\" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む。印を読む範囲（SKILL.md は frontmatter、無ければ先頭 5 行。ほかの file は先頭 5 行）に maynae-private を大小無視で含むのに印と読めない file が dev 側の追跡下に 1 本でもあれば赤にし、黙って印なしとして OSS 側との突き合わせから落とさない（この試験と書き方の正本の skill-ops docs 04 は除く）",
@@ -3386,9 +3411,9 @@
    "repo": "ratchet",
    "commit": "11c6cf6",
    "date": "2026-10-19",
-   "subject": "査読の指摘: 印の読み方は maynae-private: true の 1 通りの綴りしか読まず、CRLF・BOM・値の引用符・大小の揺れで書いた印を黙って印なしと読み、公開しない物が OSS 側との突き合わせから落ちる"
+   "subject": "査読の指摘: 印の読み方は maynae-private: true の 1 通りの綴りしか読まず、CRLF・BOM・値の引用符・大小の揺れで書いた印を黙って印なしと読み、出願前の物が OSS 側との突き合わせから落ちる"
   },
-  "check": "非公開の印の揺れ: 印を読む範囲に maynae-private を含むのに、印と読めない file が無い"
+  "check": "出願前の印の揺れ: 印を読む範囲に maynae-private を含むのに、印と読めない file が無い"
  },
  "PRM-170": {
   "text": "契約試験が追跡下の file の一覧を取る入口（_dn_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない。印の付いた file の道が日本語でも、印の検査と揺れの検査が開けずに黙って落とすことが無い",
@@ -3431,7 +3456,7 @@
    "repo": "ratchet",
    "commit": "acf70a0",
    "date": "2026-10-19",
-   "subject": "止めた 173 回のうち本物は約 3 回。網羅の語にただの「ない」が入り、範囲の節を読まないため、書き直しの余分なターンが全体のトークンの約 7% を使っていた（オーナーの allow PROMISE、案 1）"
+   "subject": "止めた 173 回のうち本物は約 3 回。網羅の語にただの「ない」が入り、範囲の節を読まないため、書き直しの余分なターンが全体のトークンの約 7% を使っていた（オーナーさんの allow PROMISE、案 1）"
   },
   "check": "hearsay（0.25）: 報告でない文のただの「ない」「ありません」は、網羅の主張と読まない"
  },
@@ -3459,7 +3484,7 @@
    "repo": "ratchet",
    "commit": "acf70a0",
    "date": "2026-10-19",
-   "subject": "「58 段すべて通りました（落ちた段 0）」のように分母を書いた報告も止めていた（オーナーの allow PROMISE、案 2）"
+   "subject": "「58 段すべて通りました（落ちた段 0）」のように分母を書いた報告も止めていた（オーナーさんの allow PROMISE、案 2）"
   },
   "check": "hearsay（0.25）: 数と全体を同じ文に書いた分母の文は網羅の主張と読まないが、外すのはその文だけ"
  },
@@ -3523,7 +3548,7 @@
  "PRM-178": {
   "text": "変異試験の走行中に版を動かさない門（run-guard）は、命令を段に割るとき、語に付いた `;`・`|`・`&` でも割る。読むだけの `sed -n …; grep -i …` を書き込みと読まず、`cat a|tee b` を書き込みと読む",
   "state": "retired",
-  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーの allow PROMISE、2026-11-20）。命令を段に割る部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
+  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーさんの allow PROMISE、2026-11-20）。命令を段に割る部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-20、Exit Zero 3 の E の 2 本目）。印の判定と計器の面の的は PRM-257・PRM-98 へ向け直した",
   "kind": "own",
   "source": "failure",
@@ -3541,7 +3566,7 @@
   "text": "run-guard は、命令が字面で走行中の木を名指さなくても、書く先（名前を割った変数・cd の連なり・glob・symlink を解いた道）が木か木の下に届くなら、止めるかの判定に回す。書く先は 1 つの部品（hooks/lib/_write_targets.py）が解く",
   "state": "retired",
   "retirement": {
-   "reason": "文の中の部品の道を hooks/lib/_write_targets.mts に改めた（run-guard を TS に移して .py を消した。ts-run3、オーナーの allow PROMISE、2026-11-06）。中身は変えない。後継 PRM-214 へ移す",
+   "reason": "文の中の部品の道を hooks/lib/_write_targets.mts に改めた（run-guard を TS に移して .py を消した。ts-run3、オーナーさんの allow PROMISE、2026-11-06）。中身は変えない。後継 PRM-214 へ移す",
    "date": "2026-11-06",
    "approval": {
     "kind": "own",
@@ -3567,7 +3592,7 @@
  "PRM-180": {
   "text": "変異試験の走行中に版を動かさない門（run-guard）は、命令が走行中の木の外へ cd してから書くとき、書く先がどれも木の外と読み切れたときだけ止めない（木に届く書く先・解けない書く先・在らない道があれば止める。木を名指したかでなく、書く先が届くかで決める）",
   "state": "retired",
-  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーの allow PROMISE、2026-11-20）。木の外へ cd してから書く命令を読む部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
+  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーさんの allow PROMISE、2026-11-20）。木の外へ cd してから書く命令を読む部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-20、Exit Zero 3 の E の 2 本目）。印の判定と計器の面の的は PRM-257・PRM-98 へ向け直した",
   "kind": "own",
   "source": "failure",
@@ -3584,7 +3609,7 @@
  "PRM-181": {
   "text": "変異試験の走行中に版を動かさない門（run-guard）は、書く先が走行中の木か別の作業木（git の置き場を分け合う linked worktree。木の中に置いたものも）かを、作業木の根（show-toplevel の実体の道）で比べて決める。別の作業木へ cd した後の解けない書く先（heredoc の python の open）は、命令が走行中の木を名指さなければ止めない。走行中の木そのものへの書き込みは今どおり止める",
   "state": "retired",
-  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーの allow PROMISE、2026-11-20）。別の作業木への書き込みを見分ける部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
+  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーさんの allow PROMISE、2026-11-20）。別の作業木への書き込みを見分ける部品は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-20、Exit Zero 3 の E の 2 本目）。印の判定と計器の面の的は PRM-257・PRM-98 へ向け直した",
   "kind": "own",
   "source": "failure",
@@ -3622,7 +3647,7 @@
    "repo": "ratchet",
    "commit": "80a6cc5",
    "date": "2026-10-20",
-   "subject": "同じ maynae を入れた amate の会話では、進み具合の表と残り分数が出なかった（この Mac はメモリの決まりで出していた。skill は読むかどうかが会話の判断に任される）。オーナー「このしくみは非常に有益です」"
+   "subject": "同じ maynae を入れた amate の会話では、進み具合の表と残り分数が出なかった（この Mac はメモリの決まりで出していた。skill は読むかどうかが会話の判断に任される）。オーナーさん「このしくみは非常に有益です」"
   },
   "check": "progress-note: 利用者が打った文に進み具合を聞く語か同じ頼みの語が在れば、報告の作法の形（1 行目と残り分数の表）で返すよう注記を差し込む"
  },
@@ -3706,7 +3731,7 @@
    "repo": "ratchet",
    "commit": "80a6cc5",
    "date": "2026-10-20",
-   "subject": "オーナーの決め（2026-10-20）: 先回りは差し込むだけで、返事がその形になったかを見ない。進み具合を聞かれたのに表と残り分数の無い返事は、何を待てばよいか分からない"
+   "subject": "オーナーさんの決め（2026-10-20）: 先回りは差し込むだけで、返事がその形になったかを見ない。進み具合を聞かれたのに表と残り分数の無い返事は、何を待てばよいか分からない"
   },
   "check": "progress-guard: 進み具合を聞かれたターンの返事に、「進めています。いまは」で始まる 1 行目か残り分数の表が無ければ、見本 1 行と表の見出しを添えて 1 回止める"
  },
@@ -3805,7 +3830,7 @@
    "repo": "ratchet",
    "commit": "9f3e19f",
    "date": "2026-10-20",
-   "subject": "本線と枝の両方が約束を足した枝を rebase すると、どちらの歴史にも無い台帳ができ、ledger-watch が「門を通らずに変わりました」と止めた（オーナーの承認で、寄せ集めの形だけ通す）"
+   "subject": "本線と枝の両方が約束を足した枝を rebase すると、どちらの歴史にも無い台帳ができ、ledger-watch が「門を通らずに変わりました」と止めた（オーナーさんの承認で、寄せ集めの形だけ通す）"
   },
   "check": "ledger-watch: 本線と枝の両方が約束を足した枝を rebase してできた、両側のカードの寄せ集めの台帳は止めない"
  },
@@ -3820,7 +3845,7 @@
    "repo": "ratchet",
    "commit": "729e422",
    "date": "2026-10-20",
-   "subject": "オーナー: 人に渡す文はたいてい会話の中で書かれ、手書きの手紙・スマホのメッセージ・Word へ写されるので、file を書く所だけを起点にすると抜ける"
+   "subject": "オーナーさん: 人に渡す文はたいてい会話の中で書かれ、手書きの手紙・スマホのメッセージ・Word へ写されるので、file を書く所だけを起点にすると抜ける"
   },
   "check": "TS の試験 test_plain_check.ts: 文面の相談の見分け: 利用者自身の言葉だけを見て、「書いて」だけでは当てない"
  },
@@ -3846,7 +3871,7 @@
    "repo": "ratchet",
    "commit": "729e422",
    "date": "2026-10-20",
-   "subject": "オーナー: 起点を Write と Edit だけにせず、相談の頭・返事の後・file を書いた後に同じ判定を当てる。まず記録だけで 1〜2 日測る"
+   "subject": "オーナーさん: 起点を Write と Edit だけにせず、相談の頭・返事の後・file を書いた後に同じ判定を当てる。まず記録だけで 1〜2 日測る"
   },
   "check": "plain-note: 返事の後に、文面の囲みは使い道の手筋で、会話の文は共通の手筋だけで確かめ、当たりを記録する（止めない。会話の文の略語は見ない）"
  },
@@ -3872,7 +3897,7 @@
    "repo": "ratchet",
    "commit": "729e422",
    "date": "2026-10-20",
-   "subject": "オーナー: まず記録だけで誤った当たりと見逃しを測ってから止める門に上げる（範囲の断りの門は止めた 173 回のうち本物が約 3 回だった）"
+   "subject": "オーナーさん: まず記録だけで誤った当たりと見逃しを測ってから止める門に上げる（範囲の断りの門は止めた 173 回のうち本物が約 3 回だった）"
   },
   "check": "plain-note: 決して止めない（再入・入力が壊れている・当たりを書けない・返事が空の回も、block も deny も出さない。落ちたら台帳に残す）"
  },
@@ -3941,7 +3966,7 @@
    "repo": "ratchet",
    "commit": "c4faca6",
    "date": "2026-10-22",
-   "subject": "amate の依頼（オーナー承認）: 課題文に最初に見る file が無い・diff を貼る・長すぎるなら NO_LAUNCH に"
+   "subject": "amate の依頼（オーナーさん承認）: 課題文に最初に見る file が無い・diff を貼る・長すぎるなら NO_LAUNCH に"
   },
   "check": "条12: 変更の査読（SCOPE: か FOLLOWS: の行がある）の課題文に、最初に見る file を 1〜10 本名指す FIRST: の行が無ければ止める。SCOPE も FOLLOWS も無い問いは見ない"
  },
@@ -3958,7 +3983,7 @@
    "repo": "ratchet",
    "commit": "e80d430",
    "date": "2026-10-22",
-   "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
+   "subject": "オーナーさんの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
   },
   "check": "条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す（課題文の行・他のセッションや自動の知らせの語では通さない）"
  },
@@ -4003,7 +4028,7 @@
    "repo": "ratchet",
    "commit": "5169730",
    "date": "2026-10-22",
-   "subject": "オーナーの承認: 巡の上限の入り切りを maynae の門（peer-guard の条11）に入れてよい"
+   "subject": "オーナーさんの承認: 巡の上限の入り切りを maynae の門（peer-guard の条11）に入れてよい"
   },
   "check": "条11: 利用者自身がターンの頭の行に `ROUND off` と書いたら、この枝ではターンをまたいで助言の止めを飛ばす"
  },
@@ -4046,7 +4071,7 @@
    "repo": "ratchet",
    "commit": "1a9f22b",
    "date": "2026-10-24",
-   "subject": "門番の機械化の 2 段目（amate の集計: 門番 309 体で Grep・Glob・Read 3,966 回）。オーナーの「すすめてください」と allow PROMISE"
+   "subject": "門番の機械化の 2 段目（amate の集計: 門番 309 体で Grep・Glob・Read 3,966 回）。オーナーさんの「すすめてください」と allow PROMISE"
   },
   "check": "TS の試験 test_gate_presearch.ts: 鍵は TASK の中から拾う。TASK が無ければ全体から"
  },
@@ -4074,7 +4099,7 @@
    "repo": "ratchet",
    "commit": "60b441c",
    "date": "2026-10-25",
-   "subject": "推奨を 30 万に（PRM-164 の後継）。両機の自動圧縮の窓を 30 万にしたオーナーの決め。両機の会話の記録で、1 応答あたりの枠は窓の大きさでほぼ変わらず、12 万では約 15% 高かった"
+   "subject": "推奨を 30 万に（PRM-164 の後継）。両機の自動圧縮の窓を 30 万にしたオーナーさんの決め。両機の会話の記録で、1 応答あたりの枠は窓の大きさでほぼ変わらず、12 万では約 15% 高かった"
   },
   "check": "token-advice: 起動時に自動圧縮の設定が無いか 300000 を超えるときだけ、推奨の値と settings.json の書き方を、利用者向けの知らせとモデル向けの注記の両方で出す（起動と再開。効く値は環境変数が先）"
  },
@@ -4119,7 +4144,7 @@
    "repo": "ratchet",
    "commit": "71928d0",
    "date": "2026-10-25",
-   "subject": "トークンの棚卸しの候補 3（使用率とトークン量の 1 時間ごとの帳簿）の 1 歩目。使用率を機械で読めるのは status line の入力だけ。オーナーの「3→2→4→5 ですすめてください」と案ア（両機に statusLine）"
+   "subject": "トークンの棚卸しの候補 3（使用率とトークン量の 1 時間ごとの帳簿）の 1 歩目。使用率を機械で読めるのは status line の入力だけ。オーナーさんの「3→2→4→5 ですすめてください」と案ア（両機に statusLine）"
   },
   "check": "使用率の status line（TypeScript）: 2 つの枠を読み、1 行を出し、1 つの会話で 1 分に 1 行だけ足し、決して落ちない"
  },
@@ -4127,7 +4152,7 @@
   "text": "体（subagent）の道具の呼び出しの前に、体の記録の最後の応答の文脈の大きさを読み、150,000 を超えていれば、その呼び出しを 1 回だけ止めて、やったこと・確かめたこと・残りを ~/handoff に便として書いて終えるよう返す。2 回目からは通す。名前空間の内外を問わずどの体にも当てる。記録が読めない・番号が道の形でない・止めた印を書けないときは止めずに台帳に残す",
   "state": "retired",
   "retirement": {
-   "reason": "体の文脈の上限を 250,000 に上げた（amate の頼み、オーナーの allow PROMISE、2026-11-01）。11-01 に子の体が 15 万で 6 回止められ、Write を持たない査読者は便を書けずに途中の判定で返った。課題文の上限は 11-01 から 250k で、門だけが 150k とずれていた。1 体につき 1 回だけ止める形は変えない。後継 PRM-213 へ移す",
+   "reason": "体の文脈の上限を 250,000 に上げた（amate の頼み、オーナーさんの allow PROMISE、2026-11-01）。11-01 に子の体が 15 万で 6 回止められ、Write を持たない査読者は便を書けずに途中の判定で返った。課題文の上限は 11-01 から 250k で、門だけが 150k とずれていた。1 体につき 1 回だけ止める形は変えない。後継 PRM-213 へ移す",
    "date": "2026-11-01",
    "approval": {
     "kind": "own",
@@ -4148,7 +4173,7 @@
    "repo": "ratchet",
    "commit": "33b698a",
    "date": "2026-10-25",
-   "subject": "トークンの棚卸しの候補 2。amate の集計（10-17 の週）で名前付きの係が 1 回の呼び出しで 30〜57 万を読み直していた。課題文で頼むだけでは頼み忘れるので門にした（オーナーの案ア）"
+   "subject": "トークンの棚卸しの候補 2。amate の集計（10-17 の週）で名前付きの係が 1 回の呼び出しで 30〜57 万を読み直していた。課題文で頼むだけでは頼み忘れるので門にした（オーナーさんの案ア）"
   },
   "check": "body-guard: 文脈が 150000 を超えた体は、次の呼び出しを 1 回だけ止めて便に書かせ、2 回目からは通す（名前空間の内外とも）"
  },
@@ -4156,7 +4181,7 @@
   "text": "門が人に見せる文（止める文・知らせ・フックが落ちたときの文）は表 data/gate_messages.json から引き、表の項目は日本語と英語の両方を持つ。言語は RATCHET_LANG → LC_ALL・LC_MESSAGES・LANG → 英語で選ぶ。表の部品が無い写しでも、落ちたときは元の日本語で閉じる",
   "state": "retired",
   "retirement": {
-   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-211 へ移す",
+   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-211 へ移す",
    "date": "2026-10-26",
    "approval": {
     "kind": "own",
@@ -4178,7 +4203,7 @@
    "repo": "ratchet",
    "commit": "c70c37c",
    "date": "2026-10-25",
-   "subject": "多言語化の段 1: 表を通さずに出していた門の文を表へ移し、日本語と英語の両方を置く。オーナーの「おすすめの通り、段1を合間に入れてください」"
+   "subject": "多言語化の段 1: 表を通さずに出していた門の文を表へ移し、日本語と英語の両方を置く。オーナーさんの「おすすめの通り、段1を合間に入れてください」"
   },
   "check": "門の文の表: 門が引く項目は日本語と英語の対で、英語なら英語の文を出し、落ちたときの文も表を通す"
  },
@@ -4186,7 +4211,7 @@
   "text": "status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total_cost_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（RATCHET_USAGE_HOURLY_USD、既定 10 ドル）を超えたときだけ、額と目安を行に添える。今日と昨日（UTC）の行を読み、ほかの会話・壊れた行・額が減った回は数えない",
   "state": "retired",
   "retirement": {
-   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-212 へ移す",
+   "reason": "文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの allow PROMISE、2026-10-26）。中身は変えない。後継 PRM-212 へ移す",
    "date": "2026-10-26",
    "approval": {
     "kind": "own",
@@ -4207,7 +4232,7 @@
    "repo": "ratchet",
    "commit": "0aed6a3",
    "date": "2026-10-25",
-   "subject": "トークンの棚卸しの候補 4（1 時間の額が $10 を超えたら知らせる）。目安 $10 は amate の棚卸し（週の枠 ÷ 2 セッション × 168 時間に 2 割の余裕）。オーナーの「3→2→4→5 ですすめてください」と、門の TS 化の前に候補 4・5 を済ませる「ア」。AI に知らせる門は Python を通るので、門を TS に移すときに回す"
+   "subject": "トークンの棚卸しの候補 4（1 時間の額が $10 を超えたら知らせる）。目安 $10 は amate の棚卸し（週の枠 ÷ 2 セッション × 168 時間に 2 割の余裕）。オーナーさんの「3→2→4→5 ですすめてください」と、門の TS 化の前に候補 4・5 を済ませる「ア」。AI に知らせる門は Python を通るので、門を TS に移すときに回す"
   },
   "check": "TS の試験 test_usage_line.ts: 入口: この会話がこの 1 時間に目安を超えたら行に添える。昨日（UTC）の行も読む"
  },
@@ -4215,7 +4240,7 @@
   "text": "Bash で npm の 7 日待ち（min-release-age）を外す・7 日より短くする命令（環境変数 npm_config_min_release_age・npm_config_before、npm と npx の旗 --min-release-age・--before、npm config の set と delete）は、そのターンの利用者自身の発言に allow NPM が無ければ止める。Claude の文・ほかのセッションの便・自動の知らせの中の語は数えない。ほかの命令の引数・引用符の中・註・殻に渡さない heredoc の本文は命令と読まない",
   "state": "retired",
   "retirement": {
-   "reason": "オーナーの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーの allow PROMISE、2026-11-23）",
+   "reason": "オーナーさんの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーさんの allow PROMISE、2026-11-23）",
    "date": "2026-11-23",
    "approval": {
     "kind": "own",
@@ -4237,7 +4262,7 @@
    "repo": "ratchet",
    "commit": "b28b3eb",
    "date": "2026-10-25",
-   "subject": "トークンの棚卸しの候補 5（npm の 7 日待ちを AI が外さない門）。オーナーの 10-24「AIがこのルールを勝手に外さないのは妥当かと思いますので、そのhookも棚卸しの候補に入れてください」と、10-25 の案 1（振り分け役が TS の門を node で起こし、この門を TS で書く）"
+   "subject": "トークンの棚卸しの候補 5（npm の 7 日待ちを AI が外さない門）。オーナーさんの 10-24「AIがこのルールを勝手に外さないのは妥当かと思いますので、そのhookも棚卸しの候補に入れてください」と、10-25 の案 1（振り分け役が TS の門を node で起こし、この門を TS で書く）"
   },
   "check": "TS の試験 test_npm_age_gate.ts: 判定: 利用者自身の発言の allow NPM だけで通す。Bash 以外・形の無い命令は見ない"
  },
@@ -4245,7 +4270,7 @@
   "text": "npm の 7 日待ちの門（PRM-207）は、包む命令（timeout・sudo・nice・xargs など）とその値の後ろ・語（! { if then など）の後ろ・行末の \\ で続けた行・$'…' の中・殻の -c と <<< の文字列・殻に渡す heredoc（cat <<X | bash も）・eval の語の中の形も読み、npm config・c・conf の unset と npm set も止める。7 日より前の日付の --before と npm_config_before は止めない（待ちをむしろ厳しくする）。殻へ流し込む文字列（echo … | bash）・変数・alias・関数は見えない",
   "state": "retired",
   "retirement": {
-   "reason": "オーナーの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーの allow PROMISE、2026-11-23）",
+   "reason": "オーナーさんの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーさんの allow PROMISE、2026-11-23）",
    "date": "2026-11-23",
    "approval": {
     "kind": "own",
@@ -4275,7 +4300,7 @@
   "text": "npm の 7 日待ちの門（PRM-207）は、引用符を改行の後ろまで続けて読み（複数行のコミットの文の中の例文は止めず、複数行の引用を閉じた後ろの命令は読む）、バッククォートと \"$(…)\" の中・dash と ksh の -c の中も命令として読み、|| の後ろの殻を heredoc を受ける殻と読まない。読めないほど深い入れ子は、落ちたのでなく形として止める",
   "state": "retired",
   "retirement": {
-   "reason": "オーナーの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーの allow PROMISE、2026-11-23）",
+   "reason": "オーナーさんの決め（2026-11-23）: npm の待ちは、ふだん 3 日・安全の直しは 2 日。門の日数を 7 から 3 にした。文が 7 日を書いていたので、3 日の文で後継へ移す（オーナーさんの allow PROMISE、2026-11-23）",
    "date": "2026-11-23",
    "approval": {
     "kind": "own",
@@ -4314,7 +4339,7 @@
    "repo": "ratchet",
    "commit": "3e07aaf",
    "date": "2026-10-26",
-   "subject": "PRM-64 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの「A」と allow PROMISE）"
+   "subject": "PRM-64 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの「A」と allow PROMISE）"
   },
   "check": "並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない"
  },
@@ -4332,7 +4357,7 @@
    "repo": "ratchet",
    "commit": "3e07aaf",
    "date": "2026-10-26",
-   "subject": "PRM-205 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの「A」と allow PROMISE）"
+   "subject": "PRM-205 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの「A」と allow PROMISE）"
   },
   "check": "門の文の表: 門が引く項目は日本語と英語の対で、英語なら英語の文を出し、落ちたときの文も表を通す"
  },
@@ -4349,7 +4374,7 @@
    "repo": "ratchet",
    "commit": "3e07aaf",
    "date": "2026-10-26",
-   "subject": "PRM-206 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの「A」と allow PROMISE）"
+   "subject": "PRM-206 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーさんの「A」と allow PROMISE）"
   },
   "check": "TS の試験 test_usage_line.ts: 入口: この会話がこの 1 時間に目安を超えたら行に添える。昨日（UTC）の行も読む"
  },
@@ -4377,14 +4402,14 @@
    "repo": "ratchet",
    "commit": "c3d2d87",
    "date": "2026-11-01",
-   "subject": "PRM-204 の後継。体の文脈の上限を 25 万に（amate の頼み、オーナーの allow PROMISE）。課題文の上限 250k と揃え、15 万で止められた子の体 6 回と、便を書けない査読者の途中の判定を減らす"
+   "subject": "PRM-204 の後継。体の文脈の上限を 25 万に（amate の頼み、オーナーさんの allow PROMISE）。課題文の上限 250k と揃え、15 万で止められた子の体 6 回と、便を書けない査読者の途中の判定を減らす"
   },
   "check": "body-guard: 文脈が 250000 を超えた体は、次の呼び出しを 1 回だけ止めて便に書かせ、2 回目からは通す（名前空間の内外とも）"
  },
  "PRM-214": {
   "text": "run-guard は、命令が字面で走行中の木を名指さなくても、書く先（名前を割った変数・cd の連なり・glob・symlink を解いた道）が木か木の下に届くなら、止めるかの判定に回す。書く先は 1 つの部品（hooks/lib/_write_targets.mts）が解く",
   "state": "retired",
-  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーの allow PROMISE、2026-11-20）。書く先を解く部品（hooks/lib/_write_targets.mts の targets・reaches）は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
+  "retirement": {"reason": "変異試験の走行中に版を動かさない門（run-guard の変異の面）を外した。走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない（PRM-254）ので、走行中に木を書き換えても走行は変わらない。この Mac で面の止めを 30 件抜いて判じると、すべて空振りだった（Exit Zero 3 の E の 2 本目、オーナーさんの allow PROMISE、2026-11-20）。書く先を解く部品（hooks/lib/_write_targets.mts の targets・reaches）は、この面のためだけに在ったので一緒に外した", "date": "2026-11-20", "approval": {"kind": "own", "by": "利用者"}, "successors": ["PRM-254", "PRM-256"]},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-20、Exit Zero 3 の E の 2 本目）。印の判定と計器の面の的は PRM-257・PRM-98 へ向け直した",
   "kind": "own",
   "source": "failure",
@@ -4396,7 +4421,7 @@
    "repo": "ratchet",
    "commit": "5d46f0c",
    "date": "2026-11-05",
-   "subject": "PRM-179 の後継。文の中の部品の道を hooks/lib/_write_targets.mts に改めた（run-guard を TS に移した、P3 の 28 本目。オーナーの allow PROMISE）"
+   "subject": "PRM-179 の後継。文の中の部品の道を hooks/lib/_write_targets.mts に改めた（run-guard を TS に移した、P3 の 28 本目。オーナーさんの allow PROMISE）"
   },
   "check": "run-guard: 字面で木を名指さなくても、書く先が木に届く命令は止める（名前を割った変数・木の外の cwd からの相対の cd）"
  },
@@ -4418,7 +4443,7 @@
  "PRM-216": {
   "text": "PR の絞り: 契約試験を触ったら、その file に名前が在る検査の的を全部選ぶ（書き換えた区画は読まない。名前の無い検査の的は選ばない）",
   "state": "retired",
-  "retirement": {"reason": "契約試験（test_contract.py）を消した（P4 段3-6、#284）。字で読む相手の file が無く、この repo の差分はもうこの道を通らない。絞りのその道（TEST_FILES）と試験・的も一緒に消した（オーナーの allow PROMISE、2026-11-13）", "date": "2026-11-13", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "検査は全部 TS の試験 file に在り、触った TS の試験 file の的を選ぶ形は PRM-215 が持つ"},
+  "retirement": {"reason": "契約試験（test_contract.py）を消した（P4 段3-6、#284）。字で読む相手の file が無く、この repo の差分はもうこの道を通らない。絞りのその道（TEST_FILES）と試験・的も一緒に消した（オーナーさんの allow PROMISE、2026-11-13）", "date": "2026-11-13", "approval": {"kind": "own", "by": "利用者"}, "successors": [], "no_successor": "検査は全部 TS の試験 file に在り、触った TS の試験 file の的を選ぶ形は PRM-215 が持つ"},
   "no_target": "引退した。的は部品と一緒に引退（2026-11-13、P4 段3-6 の後）",
   "kind": "own",
   "source": "requirement",
@@ -4443,7 +4468,7 @@
    "repo": "ratchet",
    "commit": "c3923e6",
    "date": "2026-11-13",
-   "subject": "PRM-146 の後継。_ts_each が束ね役の表に替わったので、文と試験の名前を改めた（P4 段3-6、オーナーの allow PROMISE）"
+   "subject": "PRM-146 の後継。_ts_each が束ね役の表に替わったので、文と試験の名前を改めた（P4 段3-6、オーナーさんの allow PROMISE）"
   },
   "check": "変異の短い台本: 束ね役の表の行ごとに、名前の頭で台本が作れる"
  },
@@ -4492,7 +4517,7 @@
    "repo": "ratchet",
    "commit": "f23158d",
    "date": "2026-11-13",
-   "subject": "PRM-152 の後継。点検の確かめ直しを file 丸ごとの台本にしたので、「短い台本を切って」の句を直した（オーナーの allow PROMISE、2026-11-13）"
+   "subject": "PRM-152 の後継。点検の確かめ直しを file 丸ごとの台本にしたので、「短い台本を切って」の句を直した（オーナーさんの allow PROMISE、2026-11-13）"
   },
   "check": "TS の試験 test_runner.ts: 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）"
  },
@@ -4582,7 +4607,7 @@
    "repo": "ratchet",
    "commit": "b3be9d5",
    "date": "2026-11-16",
-   "subject": "空いている時の点検に「全員で採点」を足した（短い台本と早止めで、ほかの約束の検査の採点が省かれていたため。オーナーの決め）"
+   "subject": "空いている時の点検に「全員で採点」を足した（短い台本と早止めで、ほかの約束の検査の採点が省かれていたため。オーナーさんの決め）"
   },
   "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 全員で採点: 持ち越しが無い間、ふつうの束の後に、全員で採点した時刻が古い的を短い台本も早止めも使わずに当て、巻き添えを台帳に残す（--force・持ち越しのある間は走らない）"
  },
@@ -4597,7 +4622,7 @@
    "repo": "ratchet",
    "commit": "b3be9d5",
    "date": "2026-11-16",
-   "subject": "空いている時の点検に「全員で採点」を足した（短い台本と早止めで、ほかの約束の検査の採点が省かれていたため。オーナーの決め）"
+   "subject": "空いている時の点検に「全員で採点」を足した（短い台本と早止めで、ほかの約束の検査の採点が省かれていたため。オーナーさんの決め）"
   },
   "check": "TS の試験 test_report.ts: 名指し: 全員で採点した丸ごとの行があれば、後の短い台本・早止めの行に隠されず、その巻き添えを確かな重なりとして読む"
  },
@@ -4620,7 +4645,7 @@
   "text": "範囲の断りの門（hearsay-guard）は、一部だけ走らせて全部と言う形（partial_test_claim）・切った出力で網羅を言う形（truncated_claim）・探した範囲を書かない形（scope_unstated）の 3 つを、直して測り直すまで止めずに知らせる。判定は変えず、利用者に題を知らせ、同じ規則の名で note の行に tell_only を付けて残す。ほかの形は今も止める。MAYNAE_HEARSAY_STOP=1 なら 3 つも前のとおり止める",
   "state": "retired",
   "retirement": {
-   "reason": "3 つの形を画面に出さず記録だけに残すことにした（Exit Zero 3 の D、オーナーの選択 2 と allow PROMISE、2026-11-19）。中身はほかに変えない。後継 PRM-232 へ移す",
+   "reason": "3 つの形を画面に出さず記録だけに残すことにした（Exit Zero 3 の D、オーナーさんの選択 2 と allow PROMISE、2026-11-19）。中身はほかに変えない。後継 PRM-232 へ移す",
    "date": "2026-11-19",
    "approval": {
     "kind": "own",
@@ -4639,7 +4664,7 @@
    "repo": "ratchet",
    "commit": "60ab97a",
    "date": "2026-11-18",
-   "subject": "Exit Zero 3: 範囲の断りの門の 3 つの形を、直すまで知らせるだけにする（30 件のうち本物 4 件、13%。オーナーの選択 3a）"
+   "subject": "Exit Zero 3: 範囲の断りの門の 3 つの形を、直すまで知らせるだけにする（30 件のうち本物 4 件、13%。オーナーさんの選択 3a）"
   },
   "check": "TS の試験 test_gate_hearsay.ts: hearsay-guard: 一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める"
  },
@@ -4654,7 +4679,7 @@
    "repo": "ratchet",
    "commit": "d652cb5",
    "date": "2026-11-19",
-   "subject": "Exit Zero 3 の C: 約束の門が Bash を前で止める形をやめ、見張りの門が後で比べて弱めた分を戻す（30 日で 57 回止め、命令の分かった 36 回のうち約 29 回は読むだけかほかの file。オーナーの選択 1b）"
+   "subject": "Exit Zero 3 の C: 約束の門が Bash を前で止める形をやめ、見張りの門が後で比べて弱めた分を戻す（30 日で 57 回止め、命令の分かった 36 回のうち約 29 回は読むだけかほかの file。オーナーさんの選択 1b）"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: Bash が約束を消したら、前の中身に戻して止める（promise_reverted。次の Stop は止めない）"
  },
@@ -4706,12 +4731,12 @@
    "repo": "ratchet",
    "commit": "6414ff5",
    "date": "2026-11-19",
-   "subject": "Exit Zero 3 の D: 3 つの形の知らせが画面に「Stop says」として出るのを、記録だけに替える（オーナーの選択 2。成績表は記録から数える）。PRM-229 の後継"
+   "subject": "Exit Zero 3 の D: 3 つの形の知らせが画面に「Stop says」として出るのを、記録だけに替える（オーナーさんの選択 2。成績表は記録から数える）。PRM-229 の後継"
   },
   "check": "TS の試験 test_gate_hearsay.ts: hearsay-guard: 一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める"
  },
  "PRM-233": {
-  "text": "門の成績表の器（scripts/scorecard.mts）は、門の記録から門ごとに決まった種で N 件を抜き（dispatch の二重の行と observe の行は数えない）、機械ごとの下書きとオーナーの判定（同じ id では判定が勝つ）から、門ごとの本物の率と 95% の幅を出す。「判じられない」は分母に入れず、幅の下端が線（既定 70%）を越えたときだけ「止めてよい」とする",
+  "text": "門の成績表の器（scripts/scorecard.mts）は、門の記録から門ごとに決まった種で N 件を抜き（dispatch の二重の行と observe の行は数えない）、機械ごとの下書きとオーナーさんの判定（同じ id では判定が勝つ）から、門ごとの本物の率と 95% の幅を出す。「判じられない」は分母に入れず、幅の下端が線（既定 70%）を越えたときだけ「止めてよい」とする",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -4721,7 +4746,7 @@
    "repo": "ratchet",
    "commit": "8b329fe",
    "date": "2026-11-19",
-   "subject": "Exit Zero 3: 1 週間後の測り直しを成績表の器で作る（オーナーの指示）。amate は自分で下書きし判定と理由だけを送る（今回の仮の道）。将来は集めた先で判じる"
+   "subject": "Exit Zero 3: 1 週間後の測り直しを成績表の器で作る（オーナーさんの指示）。amate は自分で下書きし判定と理由だけを送る（今回の仮の道）。将来は集めた先で判じる"
   },
   "check": "TS の試験 test_scorecard.ts: scorecard: 幅の下端が 70% を越えたときだけ「止めてよい」、上端が下回れば「直す候補」、またげば「幅が線をまたぐ」"
  },
@@ -4736,7 +4761,7 @@
    "repo": "ratchet",
    "commit": "bd59e94",
    "date": "2026-11-19",
-   "subject": "amate がターンの区切りで写しを揃えると、前に見た後に合流した commit が fromBefore のどれにも当たらず Stop のたびに止めた（10-26〜11-05 に 182 回）。オーナーの選択ア: main だけ"
+   "subject": "amate がターンの区切りで写しを揃えると、前に見た後に合流した commit が fromBefore のどれにも当たらず Stop のたびに止めた（10-26〜11-05 に 182 回）。オーナーさんの選択ア: main だけ"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具の外で写しを遠くの main の先端に揃えたら、見張りの file が変わっても消えても Stop で止めない"
  },
@@ -4766,7 +4791,7 @@
    "repo": "ratchet",
    "commit": "c9e0bcc",
    "date": "2026-11-19",
-   "subject": "オーナー: モデルが良くなり要らなくなった門・単純にできる門を洗い出す。止めない門は記録だけにして確かめる（ア: 戻せる門だけ）。全部の門をまとめて切り替える旗しか無かった"
+   "subject": "オーナーさん: モデルが良くなり要らなくなった門・単純にできる門を洗い出す。止めない門は記録だけにして確かめる（ア: 戻せる門だけ）。全部の門をまとめて切り替える旗しか無かった"
   },
   "check": "TS の試験 test_gate_dispatch.ts: dispatch: 名指しの観測の旗: 日付までは名指しの門だけ止めず、止めたはずの回を残す。ほかの門は止める"
  },
@@ -4819,7 +4844,7 @@
   "text": "ledger-watch は、道具の窓の外の変化を git_moved・git_union で通すとき、「前から在った commit」を時刻で決めるならターンの頭から数える。このターンの道具が作って枝から外した commit へ、窓の外で HEAD を動かしても通さない",
   "state": "retired",
   "retirement": {
-   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-250 へ移す（オーナーの allow PROMISE、2026-11-20）",
+   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-250 へ移す（オーナーさんの allow PROMISE、2026-11-20）",
    "date": "2026-11-20",
    "approval": {
     "kind": "own",
@@ -4846,7 +4871,7 @@
   "text": "ledger-watch は、ターンの頭を知っているとき、Stop で refs を取り直さない。止めた Stop の後もターンは続くので、このターンの道具が作った枝を、前から在った枝と読まない",
   "state": "retired",
   "retirement": {
-   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-251 へ移す（オーナーの allow PROMISE、2026-11-20）",
+   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-251 へ移す（オーナーさんの allow PROMISE、2026-11-20）",
    "date": "2026-11-20",
    "approval": {
     "kind": "own",
@@ -4873,7 +4898,7 @@
   "text": "ledger-watch は、ターンの頭を知っているとき、道具の中の変化でも、このターンの commit をターンの頭から数え、refs もターンの頭のものを使う。前の道具が作った commit へ次の道具の中で HEAD を動かしても、前から在った commit と読まない",
   "state": "retired",
   "retirement": {
-   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-252 へ移す（オーナーの allow PROMISE、2026-11-20）",
+   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-252 へ移す（オーナーさんの allow PROMISE、2026-11-20）",
    "date": "2026-11-20",
    "approval": {
     "kind": "own",
@@ -4915,7 +4940,7 @@
   "text": "ledger-watch は、このセッションの道具が作った commit（道具の窓に新しくできた枝の先で窓の時刻のもの、HEAD の reflog が窓の間に commit の操作で示すもの。注釈つき tag は commit まで剥がして数える）を状態に控え、後のターンの頭の refs から外す。ターンの頭から数える判定では commit の時刻を根拠にしない。ターンの頭で控える中身から、戻すのを待つ file を除く",
   "state": "retired",
   "retirement": {
-   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-253 へ移す（オーナーの allow PROMISE、2026-11-20）",
+   "reason": "ledger-watch を、枝と時刻でなく中身で信じる形に作り直した（PRM-247〜249）。文が古い作りを書いていたので、今の作りの文で後継 PRM-253 へ移す（オーナーさんの allow PROMISE、2026-11-20）",
    "date": "2026-11-20",
    "approval": {
     "kind": "own",
@@ -5159,7 +5184,7 @@
    "repo": "ratchet",
    "commit": "807e0bb",
    "date": "2026-11-21",
-   "subject": "Exit Zero 3 の E の 3 本目: 手元 CI は生きた木の上で約 2 時間走り、終わる前に戻した書き換えは、試していない中身に通った印を付けえた（#329 の査読、オーナーの選択: 次の PR で手元 CI も走り始めの写しへ）"
+   "subject": "Exit Zero 3 の E の 3 本目: 手元 CI は生きた木の上で約 2 時間走り、終わる前に戻した書き換えは、試していない中身に通った印を付けえた（#329 の査読、オーナーさんの選択: 次の PR で手元 CI も走り始めの写しへ）"
   },
   "check": "main: 段は走り始めの写しで走る。走行中に元の木を書き換えても段は変わらず、印の鍵は走り始めの中身・写しは終わりに消える"
  },
@@ -5174,7 +5199,7 @@
    "repo": "ratchet",
    "commit": "807e0bb",
    "date": "2026-11-21",
-   "subject": "Exit Zero 3 の E の 3 本目: 手元 CI は生きた木の上で約 2 時間走り、終わる前に戻した書き換えは、試していない中身に通った印を付けえた（#329 の査読、オーナーの選択: 次の PR で手元 CI も走り始めの写しへ）"
+   "subject": "Exit Zero 3 の E の 3 本目: 手元 CI は生きた木の上で約 2 時間走り、終わる前に戻した書き換えは、試していない中身に通った印を付けえた（#329 の査読、オーナーさんの選択: 次の PR で手元 CI も走り始めの写しへ）"
   },
   "check": "linkedDirs: 写しに道を張るのは、木の無視された node_modules（入れ子も）だけ"
  },
@@ -5200,7 +5225,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "grep の `--exclude=` の glob に名前があるだけでは止めない"
  },
@@ -5226,7 +5251,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "credential の名の dir の中のソースは止めない"
  },
@@ -5252,7 +5277,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "rg の含める glob は止める"
  },
@@ -5278,7 +5303,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "旗の束 `-rne` の後でも、2 つ目の語（秘密の file）は読む file として止める"
  },
@@ -5304,7 +5329,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "`rg --files` は名前だけを並べるので、含める glob でも止めない"
  },
@@ -5330,7 +5355,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "秘密の名にもう 1 段の拡張子を挟んでも止める"
  },
@@ -5356,7 +5381,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "「--」の後の `-e` はふつうの語（探す語）で、次の秘密の file は読む"
  },
@@ -5382,7 +5407,7 @@
    "repo": "ratchet",
    "commit": "13b066f",
    "date": "2026-11-21",
-   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーさんの選択で今のまま止める）"
   },
   "check": "`-e` の値の `-l` は探す語で、名前だけの形にしない"
  },
@@ -5608,7 +5633,7 @@
    "repo": "ratchet",
    "commit": "d632c21",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: 門の直しの間 allow PROMISE を毎回待たずに済むよう、期限つきの許しを選んだ"
+   "subject": "オーナーさん（11-22）: 門の直しの間 allow PROMISE を毎回待たずに済むよう、期限つきの許しを選んだ"
   },
   "check": "TS の試験 test_promise_gate.ts: 期限つきの許し: 利用者自身の行の `allow PROMISE until 日付` は、その日の終わりまで後のターンでも通す（期限切れ・14 日を超える期限・Claude の文・知らせ・要約・道具の結果では通さない）"
  },
@@ -5626,7 +5651,7 @@
    "repo": "ratchet",
    "commit": "d632c21",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: 門の直しの間 allow PROMISE を毎回待たずに済むよう、期限つきの許しを選んだ"
+   "subject": "オーナーさん（11-22）: 門の直しの間 allow PROMISE を毎回待たずに済むよう、期限つきの許しを選んだ"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 前のターンの利用者の `allow PROMISE until 日付` が切れていなければ、Bash が約束を消しても戻さずに通す（期限切れなら戻す）"
  },
@@ -5721,7 +5746,7 @@
   "check": "TS の試験 test_promise_gate.ts: 期限つきの許し: 利用者自身の行の `allow PROMISE until 日付` は、その日の終わりまで後のターンでも通す（期限切れ・14 日を超える期限・Claude の文・知らせ・要約・道具の結果では通さない）"
  },
  "PRM-285": {
-  "text": "約束の門の芯は AMATE の台帳（deploy/layers/ の下の ratchet/promises.json）もこちらの台帳と同じく守る。AMATE の札の文（name）の書き換えも弱めと読み、親の要件の付け替え（requirement）は弱めと読まない",
+  "text": "約束の門の芯は AMATE の台帳（deploy/layers/sonrisa/ratchet/promises.json）もこちらの台帳と同じく守る。AMATE の札の文（name）の書き換えも弱めと読み、親の要件の付け替え（requirement）は弱めと読まない",
   "state": "active",
   "kind": "own",
   "source": "failure",
@@ -5734,7 +5759,7 @@
    "repo": "ratchet",
    "commit": "ce92eb5",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
+   "subject": "オーナーさん（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
   },
   "check": "TS の試験 test_promise_gate.ts: AMATE の台帳: 札を引退させる・要件の文を書き換える Edit は止め、約束を足す Edit は通す"
  },
@@ -5752,7 +5777,7 @@
    "repo": "ratchet",
    "commit": "ce92eb5",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
+   "subject": "オーナーさん（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 芯の無い repo の AMATE の台帳も、plugin の芯で比べる。足しただけなら通し、消すか要件を書き換えたら戻して止める"
  },
@@ -5770,7 +5795,7 @@
    "repo": "ratchet",
    "commit": "ce92eb5",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
+   "subject": "オーナーさん（11-22）: amate で止めた 30 件はすべて AMATE の台帳を持つ芯の無い repo の中。見張る先に入れる"
   },
   "check": "TS の試験 test_gate_promise.ts: promise-guard: 芯の無い repo でも、台帳（AMATE の置き場も）を持てば見張られると読み、台帳も芯も無い repo は見張られないと読む"
  },
@@ -5788,7 +5813,7 @@
    "repo": "ratchet",
    "commit": "f3f4da9",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
+   "subject": "オーナーさん（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
   },
   "check": "TS の試験 test_standing_scan.ts: 芯の入口: 4 MB より前に打った期限つきの許しでも、引退させる Edit を通す（許しの無い記録では止める）"
  },
@@ -5806,7 +5831,7 @@
    "repo": "ratchet",
    "commit": "f3f4da9",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
+   "subject": "オーナーさん（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
   },
   "check": "TS の試験 test_standing_scan.ts: 末尾より前の許しの行: 偽った控えは記録の本物の行しか指せない（行の途中・形の無い行・末尾の中は読まない）。控えが壊れていればなめ直す"
  },
@@ -5824,7 +5849,7 @@
    "repo": "ratchet",
    "commit": "f3f4da9",
    "date": "2026-11-22",
-   "subject": "オーナー（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
+   "subject": "オーナーさん（11-22）: 10:06 に打った期限つきの許しが記録の 4.35 MB 後ろへ下がり、約 6 時間で黙って読まれなくなった"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 4 MB より前に打った期限つきの許しも読む。そのための部品は芯の standing-scan.ts の写しで、控えの名前の頭だけが違う"
  },
@@ -5870,7 +5895,7 @@
    "repo": "ratchet",
    "commit": "602cceb",
    "date": "2026-11-23",
-   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+   "subject": "オーナーさん（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
   },
   "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 記録の .jsonl に書く Bash を止める（リダイレクト・tee・cd の後・sed -i・置き場への cp や mv・rm の glob・1 行のコード・解釈器に流す heredoc）"
  },
@@ -5898,7 +5923,7 @@
    "repo": "ratchet",
    "commit": "602cceb",
    "date": "2026-11-23",
-   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+   "subject": "オーナーさん（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
   },
   "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 読むだけの Bash は通す（tail・別の file へのリダイレクト・置き場の外への写し・読むだけの python・folder ごとの mv・memory への写し）"
  },
@@ -5926,7 +5951,7 @@
    "repo": "ratchet",
    "commit": "602cceb",
    "date": "2026-11-23",
-   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+   "subject": "オーナーさん（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
   },
   "check": "TS の試験 test_gate_transcript.ts: transcript-guard: Write・Edit は記録の .jsonl だけを止め、memory の file と置き場の外の .jsonl は通す。この会話の transcript_path の置き場も見る"
  },
@@ -5954,7 +5979,7 @@
    "repo": "ratchet",
    "commit": "602cceb",
    "date": "2026-11-23",
-   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+   "subject": "オーナーさん（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
   },
   "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 門を外から起こすと、止めた理由の文を返し、台帳に transcript_write と書く"
  },
@@ -6150,7 +6175,7 @@
    "repo": "ratchet",
    "commit": "36c5757",
    "date": "2026-11-23",
-   "subject": "#338 の 3 回目の安全の向きの査読: 末尾が「/」の dir を grep -r・cp -r・tar で読む形が通る。オーナーの決めで中間の案"
+   "subject": "#338 の 3 回目の安全の向きの査読: 末尾が「/」の dir を grep -r・cp -r・tar で読む形が通る。オーナーさんの決めで中間の案"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: その名の dir を末尾の「/」つきで書いても、中身を出す grep は止める"
  },
@@ -6168,7 +6193,7 @@
    "repo": "ratchet",
    "commit": "36c5757",
    "date": "2026-11-23",
-   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-207 の後継（日数を 7 から 3 へ）"
+   "subject": "オーナーさんの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-207 の後継（日数を 7 から 3 へ）"
   },
   "check": "TS の試験 test_gate_npm_age_vicara.ts: 振り分け役: registry の .mts の門を node で起こし、止めた理由を返す"
  },
@@ -6197,7 +6222,7 @@
    "repo": "ratchet",
    "commit": "36c5757",
    "date": "2026-11-23",
-   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-208 の後継（日数を 7 から 3 へ）"
+   "subject": "オーナーさんの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-208 の後継（日数を 7 から 3 へ）"
   },
   "check": "TS の試験 test_npm_age_gate.ts: 待ちを外す・短くする形: 環境変数・npm と npx の旗・npm config"
  },
@@ -6226,7 +6251,7 @@
    "repo": "ratchet",
    "commit": "36c5757",
    "date": "2026-11-23",
-   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-209 の後継（日数を 7 から 3 へ）"
+   "subject": "オーナーさんの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-209 の後継（日数を 7 から 3 へ）"
   },
   "check": "TS の試験 test_npm_age_gate.ts: 通す形: 3 日以上・ほかの命令の引数・殻に渡さない heredoc・引用符の中・註"
  },
@@ -6243,7 +6268,7 @@
    "repo": "ratchet",
    "commit": "03bb8f0",
    "date": "2026-11-24",
-   "subject": "オーナーの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
+   "subject": "オーナーさんの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: 分母は門の対象の回（pass・note・deny）で、skip と idle は数えない。記録だけの行と dispatch の行は除き、子の体の行は別の列"
  },
@@ -6260,7 +6285,7 @@
    "repo": "ratchet",
    "commit": "03bb8f0",
    "date": "2026-11-24",
-   "subject": "オーナーの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
+   "subject": "オーナーさんの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: 古い綴りの判定を台帳の綴りの表で 6 語に読み替え、置けない行は unknown に数える"
  },
@@ -6277,7 +6302,7 @@
    "repo": "ratchet",
    "commit": "03bb8f0",
    "date": "2026-11-24",
-   "subject": "オーナーの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
+   "subject": "オーナーさんの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: モデルは本筋の会話の記録から行の時刻で引き、opus-5-5 を opus-5 と読まない。子の記録（1 段深い）は読まない"
  },
@@ -6294,7 +6319,7 @@
    "repo": "ratchet",
    "commit": "03bb8f0",
    "date": "2026-11-24",
-   "subject": "オーナーの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
+   "subject": "オーナーさんの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: 門の版は、効いていたプラグインの版の時点で門の file を最後に直した main の commit。main に無い版は ?、版の行より前は -"
  },
@@ -6311,7 +6336,7 @@
    "repo": "ratchet",
    "commit": "03bb8f0",
    "date": "2026-11-24",
-   "subject": "オーナーの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
+   "subject": "オーナーさんの依頼（2026-11-24）: モデルが替わるたびに門とスキルを測り直し、退役の候補を挙げる仕組み。PR 1 は門ごとの止めた率をモデルと門の版で分けて表にする（最初の設計は Fable 5.2 にも聞いた）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: 門の一覧（registry.json）の門は全部、gate_kinds.json で A・B・C のどれかを持つ。B だけが数で「数が足りない／比べられる」になる"
  },
@@ -6390,7 +6415,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 重い命令を見つける（cargo・node --test・npm・pnpm・yarn・bun・npx tsc・flutter build・xcodebuild・docker build・tamarin-prover・pytest・pip install）"
  },
@@ -6418,7 +6443,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 同じ道具の軽い命令とほかの命令は重いと読まない（cargo fmt・npm view・pip list・git・echo の中の語）"
  },
@@ -6446,7 +6471,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 包む命令（timeout・nice・env・代入・xargs）・つないだ命令・殻の -c・eval・ループと if の中・コマンド置換・find -exec の後ろも読む"
  },
@@ -6474,7 +6499,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 判定。空きが下限より少なければ止める（low_disk）、cargo が走っていれば次の cargo を止める（cargo_running）。見えなかったことでは止めず note"
  },
@@ -6502,7 +6527,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 下限は MAYNAE_HEAVY_MIN_FREE_GB（既定 10・0 で見ない・読めない値は既定）。空きは作業中の folder のディスクで量り、無い folder は在る親で量る"
  },
@@ -6530,7 +6555,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 走っている cargo を探す形は、cargo の build・試験の命令行に当たり、cargo fmt や名前の一部には当たらない"
  },
@@ -6558,7 +6583,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 門を外から起こすと、空きが下限より少ないとき止めた理由の文を返し、台帳に low_disk と空きの GB を書く"
  },
@@ -6586,7 +6611,7 @@
    "repo": "ratchet",
    "commit": "f9b8324",
    "date": "2026-11-25",
-   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+   "subject": "オーナーさん（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
   },
   "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 空きが足りれば通し（何も出さない）、台帳に heavy_ok。重くない命令は skip"
  },
@@ -6670,7 +6695,7 @@
    "repo": "ratchet",
    "commit": "46a6ff3",
    "date": "2026-11-25",
-   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーさんの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: 語の後ろに URL の問い `?<名>=` が続けば、URL と読んで止めない"
  },
@@ -6698,7 +6723,7 @@
    "repo": "ratchet",
    "commit": "46a6ff3",
    "date": "2026-11-25",
-   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーさんの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: curl の URL の位置の語は、scheme が無くても止めない"
  },
@@ -6726,7 +6751,7 @@
    "repo": "ratchet",
    "commit": "46a6ff3",
    "date": "2026-11-25",
-   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーさんの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: URL の位置でも `.aws/credentials` は止める（緩めるのは credential(s) の語の枝だけ）"
  },
@@ -7068,7 +7093,7 @@
    "repo": "ratchet",
    "commit": "53e6fdb",
    "date": "2026-11-25",
-   "subject": "オーナーの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
+   "subject": "オーナーさんの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: いまの門に当て、止める回をモデルで分けて数える"
  },
@@ -7085,7 +7110,7 @@
    "repo": "ratchet",
    "commit": "53e6fdb",
    "date": "2026-11-25",
-   "subject": "オーナーの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
+   "subject": "オーナーさんの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: 記録から門の入力を組み立てる"
  },
@@ -7102,7 +7127,7 @@
    "repo": "ratchet",
    "commit": "53e6fdb",
    "date": "2026-11-25",
-   "subject": "オーナーの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
+   "subject": "オーナーさんの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: 組み立てられない回を数える"
  },
@@ -7119,7 +7144,7 @@
    "repo": "ratchet",
    "commit": "53e6fdb",
    "date": "2026-11-25",
-   "subject": "オーナーの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
+   "subject": "オーナーさんの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: 子の記録は子として読む"
  },
@@ -7136,7 +7161,7 @@
    "repo": "ratchet",
    "commit": "53e6fdb",
    "date": "2026-11-25",
-   "subject": "オーナーの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
+   "subject": "オーナーさんの承認（2026-11-25）: モデルごとの測り直しの PR 2。会話の記録から門の入力を組み立て直していまの版の門に当てる流し直しと、止めた見本をモデルごとに抜く成績表"
   },
   "check": "TS の試験 test_scorecard.ts: scorecard: モデルごとの抜き取り: --by-model は止めた見本をモデルごと（本筋／子）に分けて抜く"
  },
@@ -7245,7 +7270,7 @@
    "repo": "ratchet",
    "commit": "5276701",
    "date": "2026-11-26",
-   "subject": "オーナーの承認（2026-11-26）: モデルごとの測り直しの PR 3 の 1 本目。この Mac と amate の門ごとの率を合わせる（設計の「2 台とも」「分子と分母のまま足す」）"
+   "subject": "オーナーさんの承認（2026-11-26）: モデルごとの測り直しの PR 3 の 1 本目。この Mac と amate の門ごとの率を合わせる（設計の「2 台とも」「分子と分母のまま足す」）"
   },
   "check": "TS の試験 test_gate_rate.ts: gate_rate: 2 台の合算: --merge は各機の --out の分子と分母のまま足し、日は日付の一覧の和（両機の同じ日は 1 日）。B 種は、比べる 2 つのモデルのどちらかで門が走っていない機があれば比べない"
  },
@@ -7262,7 +7287,7 @@
    "repo": "ratchet",
    "commit": "4faa459",
    "date": "2026-11-26",
-   "subject": "オーナーの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
+   "subject": "オーナーさんの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
   },
   "check": "TS の試験 test_model_review.ts: model_review: 番になるのは、本筋で初めて見えてから 14 日以上 60 日以内で、まだ測っていないモデルだけ。古い順に並べ、相手は直前 14 日にいちばん多くの会話で効いていたモデル"
  },
@@ -7279,7 +7304,7 @@
    "repo": "ratchet",
    "commit": "4faa459",
    "date": "2026-11-26",
-   "subject": "オーナーの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
+   "subject": "オーナーさんの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
   },
   "check": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）"
  },
@@ -7296,7 +7321,7 @@
    "repo": "ratchet",
    "commit": "4faa459",
    "date": "2026-11-26",
-   "subject": "オーナーの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
+   "subject": "オーナーさんの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
   },
   "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 空いている時の起動では、束の前にモデルの測り直しを 1 回呼ぶ。--force・--deferred・空いていない時は呼ばず、測り直しが失敗しても束は走る"
  },
@@ -7313,7 +7338,7 @@
    "repo": "ratchet",
    "commit": "4faa459",
    "date": "2026-11-26",
-   "subject": "オーナーの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
+   "subject": "オーナーさんの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
   },
   "check": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない"
  },
@@ -7330,7 +7355,7 @@
    "repo": "ratchet",
    "commit": "4faa459",
    "date": "2026-11-26",
-   "subject": "オーナーの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
+   "subject": "オーナーさんの決め（2026-11-26）: モデルごとの測り直しの PR 3 の 2 本目。自動の起動はこの Mac の点検に相乗りし、amate の分は Mac から ssh で取る"
   },
   "check": "TS の試験 test_model_review.ts: model_review: 会話の記録を読むのは 6 時間に 1 回まで・1 回の起動で 1 モデルまで。系統の表に無い名前は番にせず 1 回だけ知らせる。main を呼ぶ試験は測り直しを差し替える"
  },
@@ -7358,7 +7383,7 @@
    "repo": "ratchet",
    "commit": "6300ba1",
    "date": "2026-11-27",
-   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーさんの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: 殻の `command` の後ろの grep は grep として読み、探す語を file と読まない"
  },
@@ -7386,7 +7411,7 @@
    "repo": "ratchet",
    "commit": "6300ba1",
    "date": "2026-11-27",
-   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーさんの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: 解釈系の本文の後ろに続く命令の語を、プログラムの本文と読まない（`grant_type=client_<名>`）"
  },
@@ -7414,7 +7439,7 @@
    "repo": "ratchet",
    "commit": "6300ba1",
    "date": "2026-11-27",
-   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーさんの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: 文の中の Credential Management API の名（`<名>.get`）では止めない（読めずに全文を見る形でも）"
  },
@@ -7431,7 +7456,7 @@
    "repo": "ratchet",
    "commit": "795a20b",
    "date": "2026-11-27",
-   "subject": "オーナーの依頼（2026-11-24）と承認（2026-11-27）: モデルごとの測り直しの PR 3-3。スキルの効きを、対になる門の率でスキルを読んだターンと読まなかったターンに分けて並べる"
+   "subject": "オーナーさんの依頼（2026-11-24）と承認（2026-11-27）: モデルごとの測り直しの PR 3-3。スキルの効きを、対になる門の率でスキルを読んだターンと読まなかったターンに分けて並べる"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: 対のスキル: 判じる前に対のスキル（bell は report-manners、hearsay は research-manners）を読んだかが届いていたかを、このターンで読んだ・このターンのフックの知らせが名指しした・前のターンだけで読んだ・どれでもないの 4 通りで付ける。読んだ＝Skill の呼び出しか、指示のスラッシュの命令。lang には付けない"
  },
@@ -7448,7 +7473,7 @@
    "repo": "ratchet",
    "commit": "795a20b",
    "date": "2026-11-27",
-   "subject": "オーナーの依頼（2026-11-24）と承認（2026-11-27）: モデルごとの測り直しの PR 3-3。スキルの効きを、対になる門の率でスキルを読んだターンと読まなかったターンに分けて並べる"
+   "subject": "オーナーさんの依頼（2026-11-24）と承認（2026-11-27）: モデルごとの測り直しの PR 3-3。スキルの効きを、対になる門の率でスキルを読んだターンと読まなかったターンに分けて並べる"
   },
   "check": "TS の試験 test_gate_replay.ts: gate_replay: 対のスキルの表: 対のスキルを読んだかで分けた数を、出力の file（by_skill）と表に出し、効果とは読まないと断る。分けた数の合計は門ごとの数と同じ"
  },
@@ -7476,7 +7501,7 @@
    "repo": "ratchet",
    "commit": "4cd3095",
    "date": "2026-11-28",
-   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーさんの指示: secret-guard の残りを早く片づける）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: sed の台本を `--expression=` で渡したら、最初の語は file として止める"
  },
@@ -7504,7 +7529,7 @@
    "repo": "ratchet",
    "commit": "4cd3095",
    "date": "2026-11-28",
-   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーさんの指示: secret-guard の残りを早く片づける）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: `cat ./.en*` は殻が秘密の file に広げるので止める"
  },
@@ -7532,7 +7557,7 @@
    "repo": "ratchet",
    "commit": "1a7457f",
    "date": "2026-11-28",
-   "subject": "hearsay の知らせに research-manners の名指しを足す（2026-11-28、オーナーの決め）"
+   "subject": "hearsay の知らせに research-manners の名指しを足す（2026-11-28、オーナーさんの決め）"
   },
   "check": "TS の試験 test_gate_cut-note.ts: cut-note: 注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする（スキルを運ぶのは名指しするフックの知らせだけ）"
  },
@@ -7678,7 +7703,7 @@
    "repo": "ratchet",
    "commit": "e539c6d",
    "date": "2026-12-02",
-   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+   "subject": "オーナーさん（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
   },
   "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 芯: 裏で 1 つでも走っていれば通す / 人と相手の待ちだけなら通す / 行が無ければ通す"
  },
@@ -7706,7 +7731,7 @@
    "repo": "ratchet",
    "commit": "e539c6d",
    "date": "2026-12-02",
-   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+   "subject": "オーナーさん（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
   },
   "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 口: 子の行（isSidechain）の仕事の命令は数えない・id の分からない裏の Bash は tool-use id の知らせで終わる"
  },
@@ -7734,7 +7759,7 @@
    "repo": "ratchet",
    "commit": "e539c6d",
    "date": "2026-12-02",
-   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+   "subject": "オーナーさん（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
   },
   "check": "TS の試験 test_gate_stall-watch.ts: stall-watch: 落ちても止めない（run() を通す。Stop の門の既定は落ちたら block）"
  },
@@ -7790,7 +7815,7 @@
    "repo": "ratchet",
    "commit": "4c5b88f",
    "date": "2026-12-02",
-   "subject": "オーナー（12-02）:「承認の要らない部分から手を付けてください」。設計の便の順 4（自動で行を足す所）。正本は OSS の maynae #2（7bb8de2）"
+   "subject": "オーナーさん（12-02）:「承認の要らない部分から手を付けてください」。設計の便の順 4（自動で行を足す所）。正本は OSS の maynae #2（7bb8de2）"
   },
   "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 口: 相手の便は user の行と添え物（peer）の両方から読み、宛先と名前を同じ相手に寄せる・拒まれた送信は数えない"
  },
@@ -7807,12 +7832,12 @@
    "repo": "ratchet",
    "commit": "577d832",
    "date": "2026-12-06",
-   "subject": "rust-idp と合意（12-05）: check-drift.sh の照合を 2〜3 項目ずつ移し、項目ごとに同じ答えを試験で確かめる。cargo の要る (b)(1) は以前の要件の道具（アーカイブ）の週 1 に残す"
+   "subject": "rust-idp と合意（12-05）: check-drift.sh の照合を 2〜3 項目ずつ移し、項目ごとに同じ答えを試験で確かめる。cargo の要る (b)(1) は spec-qa の週 1 に残す"
   },
   "check": "TS の試験 test_system_drift.ts: system-drift: (c) 在らない約束・引退した約束・在らない試験・check の試験が無い・在らない後継を、それぞれの場所で出す"
  },
  "PRM-373": {
-  "text": "公開の maynae の点検は、オーナーが公開してよいと決めていない名前の門・agent・skill を、名前ごとに 1 回赤にする。hooks/lib/ の共通の部品は門と数えない",
+  "text": "公開の maynae の点検は、オーナーさんが公開してよいと決めていない名前の門・agent・skill を、名前ごとに 1 回赤にする。hooks/lib/ の共通の部品は門と数えない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -7824,14 +7849,14 @@
    "repo": "ratchet",
    "commit": "af416cc",
    "date": "2026-12-06",
-   "subject": "maynae を非公開に戻した（12-06、オーナー）。語を探すだけでは公開すべきでない門（file-watch）が入るのを止められなかった。新しい門は vicara で作り、公開を名前ごとに決める"
+   "subject": "maynae を非公開に戻した（12-06、オーナーさん）。語を探すだけでは公開すべきでない門（file-watch）が入るのを止められなかった。新しい門は vicara で作り、公開を名前ごとに決める"
   },
   "check": "TS の試験 test_oss_check.ts: a gate, agent or skill not decided public is red by name, once; hooks/lib/ is not a gate / 公開を決めていない門・agent・skill は名前ごとに 1 回赤。hooks/lib/ は門でない"
  },
  "PRM-374": {
   "text": "公開の maynae の点検は、12-04 の線の語（約束・台帳・ledger・変異・mutation・expect_red・引退・名詞の promise）を出さない語として赤にする。TypeScript の Promise の型（Promise<…>・Promise.all・new Promise(）は赤にしない",
   "state": "retired",
-  "retirement": {"reason": "技術の中身・仕組み・考え方はすべて公開する（オーナーの決め、2026-12-11）。12-04 の線の語は出してよい語になったので、この約束は決めと逆になった。人・客先・社内の名前を赤にする約束として後継 PRM-390 へ移す（オーナーの allow PROMISE、2026-12-11）", "date": "2026-12-11", "approval": {"kind": "own", "by": "オーナー"}, "successors": ["PRM-390"]},
+  "retirement": {"reason": "技術の中身・仕組み・考え方はすべて公開する（オーナーの決め、2026-12-11）。12-04 の線の語は出してよい語になったので、この約束は決めと逆になった。人・顧客・社内の名前を赤にする約束として後継 PRM-390 へ移す（オーナーの allow PROMISE、2026-12-11）", "date": "2026-12-11", "approval": {"kind": "own", "by": "オーナー"}, "successors": ["PRM-390"]},
   "no_target": "引退した。名詞の promise を当てる形を外したので、その的も外した（2026-12-11）",
   "kind": "own",
   "source": "requirement",
@@ -8001,7 +8026,7 @@
   "check": "TS の試験 test_review_rounds.ts: 続いた file: AMATE の PR #502 の 1〜5 巡の形。3 巡目までは出さず、4 巡目から 3 巡以上続けて指摘のあった file だけを出す"
  },
  "PRM-384": {
-  "text": "公開の maynae の点検は、12-07 の語（rust-idp・carddemo・以前の要件の道具・req-tools・取りやめた計画の語・人の名前・会社のドメイン・語としての qm）を出さない語として赤にする。git commit -qm の旗は赤にしない",
+  "text": "公開の maynae の点検は、12-07 の語（rust-idp・carddemo・spec-qa・req-lists・取りやめた計画・前・sonrisa・語としての qm）を出さない語として赤にする。git commit -qm の旗は赤にしない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -8015,7 +8040,7 @@
    "date": "2026-12-07",
    "subject": "公開の後も vicara から maynae へ commit が続くので、秘匿が漏れない点検を（利用者）。社内のセッション名が 34 か所残っても点検が緑だった"
   },
-  "check": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, a dropped plan, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない"
+  "check": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, patent, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない"
  },
  "PRM-385": {
   "text": "publish-guard は、origin が公開の maynae の repo への git push と、そこへの gh pr create（下書きも）の前に、作業木の公開の点検・出ていく commit の文の出さない語と作者・committer のアドレス（GitHub の noreply でなければ赤）・PR の題と本文と本文の file の出さない語を確かめ、1 つでもあれば止める。公開の maynae でない repo には口を出さない",
@@ -8137,7 +8162,7 @@
    "repo": "ratchet",
    "commit": "8ae9e91",
    "date": "2026-12-11",
-   "subject": "技術の中身・仕組み・考え方はすべて公開する（オーナーの決め）。伏せるのは人・客先・秘密・事業の語。PRM-374 の後継"
+   "subject": "技術の中身・仕組み・考え方はすべて公開する（オーナーの決め）。伏せるのは人・顧客・秘密・事業の語。PRM-374 の後継"
   },
   "check": "TS の試験 test_oss_check.ts: the words of the 12-04 line and the noun promise pass: technical content is public (2026-12-11, the owner's decision) / 12-04 の線の語と名詞の promise は通す: 技術の中身は公開（2026-12-11、オーナーの決め）"
  },
@@ -8189,7 +8214,19 @@
  },
  "PRM-393": {
   "text": "空いている時の点検は、ほかの repo の台帳（既定は maynae の .vicara/ledger/）も当てる。束ごとに、ほかの repo のいちばん古い的が vicara の次の的より古ければ、その repo の束を当てて（短い台本は、その repo の走らせ役が runners.json で宣言していれば使う）、その repo の点検の台帳に書く。--force・--deferred・持ち越しのある間は当てず、取り出せない repo はその起動だけ外して vicara の束を続ける",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "「ほかの repo のいちばん古い的が vicara の次の的より古ければ当てる」形では、vicara に一度も判定できない的（時刻 0）がいつも在り、当てたことの無い maynae の的（同じ 0）が勝てず、maynae の的を 0 回しか当てていなかった。vicara とほかの repo が束を順に取り、ほかの repo は組ごとに回す形に変えた。後継 PRM-418 へ移す（オーナーの一言「PRM-393 の引退を許します」、2026-12-15）",
+   "date": "2026-12-15",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-418"
+   ]
+  },
+  "no_target": "引退した。的 3 本は後継 PRM-418 へ移した（2026-12-15）",
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -8368,5 +8405,806 @@
    "subject": "maynae が自分の到達の試験を持った（maynae #58）ので、vicara は取り込んだ門の枝を数えない（PRM-405 の最後の文を除く）"
   },
   "check": "TS の試験 test_oss_check.ts: maynae_pin: a taken-in gate's own tests are maynae's test_gate_<gate>.ts that quote the gate's file outside comments; lib/ files and other names are not counted / 取り込んだ門の専用の試験は、コメントの外で門の file 名を引用する maynae の test_gate_<門>.ts。lib/ と別の名前は数えない"
+ },
+ "PRM-409": {
+  "text": "publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のアドレス（GitHub の noreply でなければ問題）を確かめ、1 つでもあれば止める。何も無ければ通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c57171f",
+   "date": "2026-12-07",
+   "subject": "公開の点検は在ったが走らせる門も CI も無かった。commit の文・作者は点検のどこにも掛からなかった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への push は、木・commit の文・作者を確かめ、問題が無ければ通す。出さない語・noreply でない作者・名簿に無い file は止める"
+ },
+ "PRM-410": {
+  "text": "publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c57171f",
+   "date": "2026-12-07",
+   "subject": "PR の題と本文は公開の点検のどこにも掛からなかった。下書きの PR も公開で見える"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae への PR は、題・本文・本文の file の出さない語でも止める。下書きも見る"
+ },
+ "PRM-411": {
+  "text": "publish-guard は、公開の maynae でない repo（origin が別の repo の push・-R が別の repo の PR）と、push・PR でない命令には口を出さない（not_public の行だけ書く）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c57171f",
+   "date": "2026-12-07",
+   "subject": "公開の点検は公開の maynae へ出す時だけに掛ける。vicara など非公開の repo は社内の語を含んでよい"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の maynae でない repo（origin が別・-R が別）には口を出さない"
+ },
+ "PRM-412": {
+  "text": "publish-guard は、公開の点検（vicara/oss/check_oss.mts）が読めない場所から起こされたら、公開の maynae へ出すときだけ、点検が読めないと伝えて止める（no_check）。ほかの repo は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c57171f",
+   "date": "2026-12-07",
+   "subject": "公開の点検は plugin の外に在る。門の写しが別の場所で起動しても、点検なしで公開へ出さない"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の点検が読めない場所から起こされたら、公開の maynae へ出すときだけ止める（ほかの repo は止めない）"
+ },
+ "PRM-413": {
+  "text": "idle-note は会話の始め（SessionStart）だけで動く。ほかの行事では何も出さず、行も書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle-note",
+  "spec": ["D-22", "D-06"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4b19e64",
+   "date": "2026-12-04",
+   "subject": "peer-guard が公開の maynae へ移り、空いている時の点検の知らせを idle-note として切り出した"
+  },
+  "check": "TS の試験 test_gate_idle-note.ts: idle-note: 会話の始めでない行事では何もしない"
+ },
+ "PRM-414": {
+  "text": "idle-note は、名簿の alerts_to に入ったセッション（会話の記録の folder で見分ける）にだけ知らせる。知らせ先でないセッションには何も出さず、行も書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle-note",
+  "spec": ["D-22", "D-06"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4b19e64",
+   "date": "2026-12-04",
+   "subject": "知らせ先でないセッションにまで出すと、全部の会話の始めが雑音になる"
+  },
+  "check": "TS の試験 test_gate_idle-note.ts: idle-note: 知らせ先でないセッションには何も出さず、行も書かない"
+ },
+ "PRM-415": {
+  "text": "idle-note は、点検の台帳が無ければ、知らせ先のセッションに「まだ一度も回っていない」と知らせ、行 idle_never_ran を書く（「知らせが無い」と「一度も回っていない」を分ける）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle-note",
+  "spec": ["D-22", "D-06"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4b19e64",
+   "date": "2026-12-04",
+   "subject": "台帳が無い間に黙ると、知らせが無いのか一度も回っていないのか区別できない"
+  },
+  "check": "TS の試験 test_gate_idle-note.ts: idle-note: 点検の台帳が無ければ、知らせ先のセッションに「まだ一度も回っていない」と知らせ、台帳に idle_never_ran を書く"
+ },
+ "PRM-416": {
+  "text": "idle-note は、このセッション宛てで read_at の無い便を、名前と的の数とともに並べて知らせ、行 idle_unread を書く。read_at の在る（読まれた）便は出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle-note",
+  "spec": ["D-22", "D-06"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4b19e64",
+   "date": "2026-12-04",
+   "subject": "誰も開かない便は点検が無いのと同じ。読まれた便まで出し続けると知らせが雑音になる"
+  },
+  "check": "TS の試験 test_gate_idle-note.ts: idle-note: まだ読まれていない便を、名前と的の数とともに並べ、台帳に idle_unread を書く"
+ },
+ "PRM-417": {
+  "text": "maynae が自分の門を判じる検査は vicara が持つ。取り込んだ門の枝は、取り込んだ版の maynae の試験を収集器つきで走らせて通したものも到達に数え、取り込みの記録に書いたその一覧が maynae と違えば赤にする。maynae の名簿の門はどれも、取り込んだ版の maynae の台帳で生きた約束に結んだ的を 1 本以上持ち、無ければ赤にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "8922c37",
+   "date": "2026-12-15",
+   "subject": "オーナー（2026-12-14）: maynae は自分の門・作法・体を判じない。maynae の到達の検査（#58）と名簿の門の的の検査を vicara へ戻す（PRM-405 の最後の文を戻し、名簿の検査を足す）"
+  },
+  "check": "TS の試験 test_oss_check.ts: maynae_pin: the branches maynae's tests reach are read per taken-in gate from the collector's lines whose writer is the gate, its broken copy or its test_gate_ file; other writers and gates not taken in are not counted / maynae の試験が通す枝は、書き手が門・壊した写し・test_gate_ の行だけから、取り込んだ門ごとに読む"
+ },
+ "PRM-418": {
+  "text": "空いている時の点検は、ほかの repo の台帳（既定は maynae の .vicara/ledger/）も当てる。vicara とほかの repo が束を順に取り（順番は vicara の点検の台帳に残す）、ほかの repo は的を組に分けて 1 組ずつ決めた順に当てる（maynae は守りの門・合流の門・確かめの門・伝え方の門・体の門・知らせ・土台。名簿は gate-placement.md の Groups の表に揃える）。組の的を全部当てたら、その組の一巡を閉じ、赤・赤にならない（腐った的の候補）・判定できないの数と鍵をその repo の点検の台帳に残す。ほかの repo の束は重い走行の枠の札を待たずに取り、空いていなければ見送る。短い台本は、その repo の走らせ役が runners.json で宣言していれば使う。--force・--deferred・持ち越しのある間は当てず、取り出せない repo はその起動だけ外して vicara の束を続ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "8922c37",
+   "date": "2026-12-15",
+   "subject": "vicara には一度も判定できない的（最後に当てた時刻 0）がいつも在り、当てたことの無い maynae の的（同じ 0）は「より古い」に勝てず、点検は maynae の的を 0 回しか当てていなかった"
+  },
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）"
+ },
+ "PRM-419": {
+  "text": "progress-judge は、利用者が打った文が進み具合を聞くか（進めている作業と同じ頼みか）を、確かな規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中だけ Haiku の 3 段で決め、progress-guard の差し込み口（progress-judge の印）に書く。Haiku の答えは同じ文に使い回し、8 秒で答えが無ければ分類器の 0.5 で決める。遅い答えは別のターンの印を書き換えない。claude の命令が無ければ印を書かず、語の門で決まる。語が当たっていない yes のときだけ progress-note の一言を差し込み、毎ターン語の門の答えと並べて記録する。止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-judge",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fe7ccab",
+   "date": "2026-12-16",
+   "subject": "語の一覧の門は「今どうなっていますか」を逃し、「進捗の門の仕組みを教えて」に当たる。3 段で試しの 224 件が適合 0.92・再現 0.91 になり、オーナーが「9 割当たるならリリースしよう」と決めた"
+  },
+  "check": "TS の試験 test_gate_progress-judge.ts: progress-judge: 決まった入力に、段 1 の規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中の判定がこの答えを返す"
+ },
+ "PRM-420": {
+  "text": "約束の門の芯は、Bash の命令のうち読むだけの段（パイプのどの部分も読む命令で始まり、リダイレクト・$(・逆引用符・プロセス置換の無い段）を、台帳の名前と書く形を命令全体で探す前に外す。そのため、読むだけの段に台帳の名前があり、別の段に書く形があるだけの命令は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-05"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c0c920c",
+   "date": "2026-12-16",
+   "subject": "git clone と git checkout -b と台帳の folder の ls を 1 つの命令にすると、書く形と名前が別の段にあるだけで台帳の書き換えとして止まった（オーナー「今直して」）"
+  },
+  "check": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "overlaps": [{"with": "PRM-117", "reason": "同じ芯の試験 1 本で、止める側（PRM-117）と止めすぎない側（この約束）を確かめる"}]
+ },
+ "PRM-421": {
+  "text": "publish-guard は、origin が公開の son-risa/vicara の repo への git push と、そこへの gh pr create（-R で名指すものも、下書きも）の前に、名簿と maynae の語は当てず、repo の外のオーナーの一覧の語・秘密の値の形・送る機械の本物の家の道を、作業木の追跡下の file の道と中身・出ていく commit の文・PR の題と本文と本文の file で確かめ、1 つでもあれば行き先の repo の名前とともに止める。作り物の例の道（/Users/u/・/home/u/ など）と maynae だけの語（ratchet・qm・PRM- など）は通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fe7ccab",
+   "date": "2026-12-16",
+   "subject": "公開の son-risa/vicara（12-15 に写した）を公開し続け、更新は毎回門で確かめてから送るとオーナーが決めた（12-16）。門は son-risa/maynae しか見ておらず、vicara への push・PR は素通りだった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す"
+ },
+ "PRM-422": {
+  "text": "publish-guard は、公開の son-risa/vicara へ出すとき、repo の外の語の一覧（VICARA_DENY_WORDS、無ければ ~/.config/vicara/deny-words.txt）が無ければ、一覧の置き場を伝えて止める（no_list）。空の一覧と読んで通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fe7ccab",
+   "date": "2026-12-16",
+   "subject": "公開の vicara の語は repo の外にしか置けない（repo そのものが公開になる）。一覧が無いまま通すと、人・客・店の名前を見ずに出る"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara へは、語の一覧が repo の外に無ければ止める（no_list）。-R で公開の vicara を名指す PR も題の語で止める"
+ },
+ "PRM-423": {
+  "text": "公開の vicara の点検は、秘密の値を本物の鍵の形と長さ（AWS・GitHub・Slack・Google・Anthropic・OpenAI の鍵と秘密鍵の頭）で見て、試験の短い作り物には当てず、止めた文には値でなく呼び名だけを出す。家の道は、送る機械の $HOME と /Users/$USER・/home/$USER（名前の終わりまで）だけを止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fe7ccab",
+   "date": "2026-12-16",
+   "subject": "12-16 の点検: 公開の vicara の家の道はすべて作り物の例で、鍵の形の当たりは試験に置いた短い作り物 1 件だけだった。止めすぎると門が使えず、値を並べると止めた文が値を写す"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 秘密の値の形は本物の長さの作り物にだけ当たり（試験の短い作り物には当てない）、家の道は送る機械の USER と HOME だけ"
+ },
+ "PRM-424": {
+  "text": "publish-guard は、git push の行き先を origin でなく本当に送る先の URL で決める。命令に書いた remote の名前（書かなければ branch の pushRemote・remote.pushDefault・branch の remote・origin の順）を、git の設定（pushurl・url・insteadOf と命令の -c）で解き、命令に直に書いた URL（https・git@）は書いたとおりにも読む。どれかが公開の maynae・vicara なら点検する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F1: 行き先を origin の URL だけで決めていたので、origin が非公開の clone から remote の名前・URL・pushurl・-c で公開の vicara へ送る形が全部通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める"
+ },
+ "PRM-425": {
+  "text": "publish-guard は、公開の repo へ送る commit を、先端から、その公開の repo を自分の URL に持つ remote の追跡 ref に在るものだけを除いて読む。ほかの remote の追跡 ref では外さず、送る先の追跡 ref が無ければ先端からの全部を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F2: どの remote にも無い commit だけを読んでいたので、非公開の remote に載った commit は、公開へ初めて出るときも文と作者を見なかった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo へ送るときは、その repo の追跡 ref に無い commit を全部見る（ほかの remote に在っても外さない。追跡 ref が無ければ全部）"
+ },
+ "PRM-426": {
+  "text": "publish-guard は、gh の pr create・edit・comment と gh api を見る。行き先は -R のどの書き方（-R x・-Rx・--repo x・--repo=x）・gh api の repos/<owner>/<repo> の道・GH_REPO（同じ命令の前の段の export も）・gh の既定の repo（gh-resolved、無ければ upstream・github・origin）で決め、公開の maynae・vicara なら題・本文・本文の file・gh api の引数と -F の file を確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F3: -R の直付け・GH_REPO・gh api・pr edit で公開の repo へ文を出す形が素通りした（公開の maynae にも前から在った形）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）"
+ },
+ "PRM-427": {
+  "text": "公開の vicara へ出すとき、repo の外の語の一覧が空、または空と # の行だけなら、一覧が無いときと同じく no_list で止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F4: 一覧の file が空・# だけのとき、語を 1 つも当てずに通した"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 一覧が空・# の行だけなら no_list で止める。全角で書いた語も NFKC にそろえて止める"
+ },
+ "PRM-428": {
+  "text": "公開の vicara の点検は、止めた文に一覧の語そのものを出さず、一覧の何番目の語かと file:行（commit の文・PR の文なら行）だけを出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F5: 止めた文に一覧の語がそのまま出た。一覧は repo に書かない人・客・店の名前で、止めた文は会話の記録に入り便や commit の文へ写る道になる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す"
+ },
+ "PRM-429": {
+  "text": "公開の vicara の点検は、一覧の語と当てる行を、どちらも NFKC にそろえてから大小を問わず当てる（全角で書いた語も止める）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 45a2d055 F6: 一覧の語を全角の英字で書いた行が当たらずに通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 一覧が空・# の行だけなら no_list で止める。全角で書いた語も NFKC にそろえて止める"
+ },
+ "PRM-430": {
+  "text": "publish-guard は、bash -c・sh -c・zsh -c（-lc のようにまとめた旗も）と eval の中身をほどき、入れ子も同じに読む。命令が読めない、または push が在るのに段で読めないときは、行き先を問わず止める（unreadable）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 29cb8ac0 G1: 包んだ push は origin（非公開）で読まれ、包みの中の remote の名前を見ずに公開の vicara へ素通りした"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）"
+ },
+ "PRM-431": {
+  "text": "publish-guard は、push の remote の場所の語を、書いたとおり・git の展開（insteadOf を remote でない語にも、命令の -c 込み）・remote の push の URL の全部で読み、URL は https・ssh・git@host:・user の無い host:・道のどの綴りでも道の最後の 2 つで公開の repo かを決める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 29cb8ac0 G2: remote でない名前に insteadOf を当てず、user の無い host:owner/repo も URL と読まずに通した"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む"
+ },
+ "PRM-432": {
+  "text": "publish-guard は、行き先が公開の repo の gh を、サブコマンドを問わず、語を全部と名指した file（--body-file・-F・--notes-file・--input・key=@file）を当てる。gh api graphql は repo を名指さないので、いつも公開の vicara の一覧で当てる。読めない命令の gh は、公開の名前が見えるか gh の既定の repo が公開なら止める（unreadable）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 29cb8ac0 G3: issue・release・pr review・pr merge・gh api graphql で、公開の vicara に文を出す形が素通りした"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める"
+ },
+ "PRM-433": {
+  "text": "publish-guard は、-R・GH_REPO の無い gh の行き先を、gh の既定の repo（gh-resolved を付けた remote、無ければ upstream・github・origin の順、無ければ最初の remote）で読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 29cb8ac0 G4: 既定の repo を選ぶ順の行を origin に変えても試験が緑のままだった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: -R の無い gh は gh の既定の repo で行き先を読む（gh-resolved、無ければ upstream・github・origin の順）"
+ },
+ "PRM-445": {
+  "text": "publish-guard は、床の名（公開の maynae・vicara）に送るとき、公開の設定にその名の行が無ければ止める（no_config）。行を消しても、設定が空でも開かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "公開の仕組みの設定化 P1: 公開の repo の名と点検の中身を門の中の定数から .vicara/publish.json へ移した。設定から行を消すだけで門が開かないよう、床の名を残す"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 床の名（公開の maynae・vicara）は、設定に行が無ければ止める（no_config）。行を消しても、設定が空でも開かない"
+ },
+ "PRM-446": {
+  "text": "publish-guard は、送る木の公開の設定を commit 済みの物（HEAD）だけから読み、作業木だけの書き換え・壊れた JSON・知らない kind・repo の中を指す語の一覧の道は止める（bad_config）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "公開の仕組みの設定化 P1: 作業木だけで設定を緩めて push すると、commit に無い設定で点検が通りうる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 送る木の設定は commit 済みの物だけを読む。作業木だけの書き換え・壊れた JSON・知らない kind・repo の中の語の道は止める（bad_config）"
+ },
+ "PRM-447": {
+  "text": "publish-guard は、床の外の名でも、送る木の公開の設定に行が在れば、その行の語の一覧と exclude の道で点検する。行の無い名には口を出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "公開の仕組みの設定化 P1: 公開する repo を足すのに門のコードを変えずに済むよう、設定の行で点検の対象を決める"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 床の外の名でも、送る木の設定に行が在れば点検を走らせる（語・exclude の道）。行の無い名には口を出さない"
+ },
+ "PRM-448": {
+  "text": "ledger-watch は、公開の設定（.vicara/publish.json）を錨の組で見張り、HEAD より締めるだけの編集（行・exclude の道・語の一覧を足す、words から manifest へ）なら語なしで通し、緩める編集（消す・manifest から words へ・ほかの道や export を変える）は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger-watch",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "公開の仕組みの設定化 P2: 設定を書き換えるだけで公開の点検を緩められないよう、見張りに入れる。締める変更は止めない"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める"
+ },
+ "PRM-449": {
+  "text": "OSS の境の検査（check_oss）は、maynae に出さない語を repo の外の一覧から読み、一覧が無い・空なら CLI は rc 2 で止める。--target は送る木の設定の行の道を HOME の下で読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "公開の仕組みの設定化 P1: 出さない語の一覧が公開する repo の中に書かれていた。一覧を repo の外へ移し、読めないときは黙って通さない"
+  },
+  "check": "TS の試験 test_oss_check.ts: the CLI reads the word list from outside the repo: none or an empty one is rc 2, --target reads the row's paths under HOME (2026-12-16) / CLI は repo の外の一覧を読む。無い・空なら rc 2。--target は行の道を HOME の下で読む"
+ },
+ "PRM-450": {
+  "text": "publish-guard は、床の名と門の側（vicara）の設定に行の在る名には門の側の行だけを使い、送る木の行は exclude の道を足すことにだけ使う。送る木の行の kind・語の一覧・名簿・公開の一覧が門の側と違えば止める（bad_config）。門の側に行の無い床の名は、送る木に行が在っても no_config",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 1b63ae07 F1: 送る木の設定が門の側の設定より先に勝ち、送る木に commit した床の名の行（exclude []・別の語の一覧）で門の側の exclude が外れた"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）"
+ },
+ "PRM-451": {
+  "text": "publish-guard は、行の語の一覧（~/… か $NAME）を解いた道が送る木か門の側の repo の中を指せば止める（bad_config）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 1b63ae07 F5: words の ~/… が clone の中を指しても通り、一覧を確かめられる物と一緒に書き換えられた"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）"
+ },
+ "PRM-452": {
+  "text": "ledger-watch は、公開の設定の編集を遠くの main（種まきのときに控えた遠く）の設定と比べ、遠くに main が無い・この clone に無いなら締めたとは言わない。kind をどちらへでも変える・manifest の行や export の在る行を足す（そういう行を持つ file を新しく作るのも）は緩めると数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger-watch",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 1b63ae07 F2・F3: HEAD と比べたので 1 つの Bash で緩めて commit すれば通り、前に無い行は manifest や export を持っていても締めると読んだ"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める"
+ },
+ "PRM-453": {
+  "text": "OSS の境の検査（check_oss）は、maynae に出さない一覧の語を、行と語を NFKC と小文字にそろえてから当て、止めた文には語そのものでなく一覧の何番目かを出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 1b63ae07 F4: maynae の行で当たった語そのものを止めた文に出し、全角で書いた語を素通りした"
+  },
+  "check": "TS の試験 test_oss_check.ts: a word of the list written in full-width letters fires, named by its number (review 1b63ae07 F4) / 全角で書いた一覧の語も当たり、番号で言う"
+ },
+ "PRM-434": {
+  "text": "publish-guard は、送り（git の push・send-pack）を許す一覧の形だけで読む: 段の頭が git で、前に在ってよいのは代入・代入だけが続く env・command・exec・nohup・time・timeout <秒> だけ、remote と -C の語は素、サブコマンドは送る alias でない。シェルの包みは値を取る旗も飛ばしてほどく。命令に書いた送り（引用の中も数える）が読めた送りより多ければ、読めた送りの行き先を問わず命令ごと止める（unreadable）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 89872653 H1: sudo・nice・xargs・env -i の後ろの包み・alias・subtree・変数の remote の送りが、読める送りと並ぶと通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない"
+ },
+ "PRM-435": {
+  "text": "publish-guard は、送りの URL に pushInsteadOf を、url・pushurl と同じに git の設定と命令の -c から当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 89872653 H2: ls-remote も remote get-url も pushInsteadOf を見せず、送るときだけ公開の vicara に書き換わる語が通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: pushInsteadOf も url・pushurl と同じに git の設定と命令の -c から読む"
+ },
+ "PRM-436": {
+  "text": "publish-guard は、公開の repo への gh の本文を標準入力から読む形（--body-file -・--input -・key=@-）を読めないとして止め、包みの段の頭の代入（GH_REPO など）をほどいた中の段に渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 89872653 H3: 標準入力の本文と、包みの頭の GH_REPO の gh が通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の標準入力の本文（--body-file -・--input -）は読めないとして止め、包みの頭の GH_REPO は中の gh に渡す"
+ },
+ "PRM-437": {
+  "text": "publish-guard は、送りか gh を含む命令の場所を、命令の頭の cd 1 つだけから読む。2 つ目の cd・pushd・popd・サブシェルや包みの中の cd が在れば読めないとして止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 89872653 H4: 2 つ目の cd・pushd・サブシェルの cd で公開の clone に移った送りと gh が通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 送りを含む命令の場所は頭の cd 1 つだけから読む。2 つ目の cd・pushd・サブシェルの cd は止める"
+ },
+ "PRM-438": {
+  "text": "publish-guard は、読めない数え（命令に書いた送り・gh の数と読めた数の差、送りや gh を含む命令の頭でない cd、送る alias）で止めるのを、命令が公開の repo に触れるときだけにする。触れるとは、命令に公開の名前か URL の書き換えの規則が在る・GH_REPO が公開・命令が名指す clone（cwd・-C・--git-dir・GIT_DIR・cd と pushd の行き先の全部）のどれかに公開へ届く remote か自分の設定の中の公開の名前が在る、のどれか。素でない clone の語は触れるとみなす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 e29c3b55 I1: 引用の中も数える規則が行き先を見る前に効き、非公開だけの clone の grep・rg・commit の文・送りの後の cd・gh pr list を止めた"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の名前・公開の clone・公開の remote のどれにも触れない命令は、数えずに通す（grep・commit の文・送りの後の cd・gh pr list・本文の中の cd と送り）"
+ },
+ "PRM-439": {
+  "text": "publish-guard は、--git-dir と GIT_DIR（段の頭の代入・env・前の段の export）を -C と同じに送る clone の場所として読む（repo の .git なら、その木）。それ以外の git dir と --work-tree・GIT_WORK_TREE の送りは読めないとして止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 e29c3b55 I2: 非公開の cwd から --git-dir・GIT_DIR で公開の clone を名指す送りが通った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める"
+ },
+ "PRM-440": {
+  "text": "publish-guard は、中身が清くても、公開の repo へ送る clone に vicara の pre-push フックが無ければ（フックの file が無い・印が無い・実行できない・core.hooksPath が在る）止め、入れ方を添える（no_hook）。送りでない命令（gh の PR だけ）には当てない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "オーナーの決め: 命令の文を読むやり方は査読のたびに別の形が見つかる。本当の行き先は git の pre-push フックで判じる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない"
+ },
+ "PRM-441": {
+  "text": "入れる台本 install-pre-push.sh は、clone の git の共通 dir の hooks/pre-push に印付きのフックを書く。印の無い pre-push が在れば上書きせず、core.hooksPath が在れば入れずに止める。自分のフックの上には入れ直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "オーナーの決め: 命令の文を読むやり方は査読のたびに別の形が見つかる。本当の行き先は git の pre-push フックで判じる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 入れる台本は、印の無い pre-push を上書きせず、core.hooksPath が在れば止め、自分のフックの上には何度でも入れ直せる"
+ },
+ "PRM-442": {
+  "text": "vicara の pre-push フックは、git が渡す remote の名前と URL（と名前が届く URL）のどれかが公開の repo なら、作業木と repo の .git の folder の両方の木と、出ていく commit を門と同じ点検で確かめ、当たれば rc 1 で止める。--git-dir・GIT_DIR の送りも止まる。非公開の行き先は確かめずに通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "オーナーの決め: 命令の文を読むやり方は査読のたびに別の形が見つかる。本当の行き先は git の pre-push フックで判じる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く"
+ },
+ "PRM-443": {
+  "text": "vicara の pre-push フックは、公開の vicara へ送るとき repo の外の語の一覧が無いか空なら止める。公開の maynae へは名簿と commit の文・作者で確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "オーナーの決め: 命令の文を読むやり方は査読のたびに別の形が見つかる。本当の行き先は git の pre-push フックで判じる"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ語の一覧が無いまま送ると止める。公開の maynae へは名簿と commit の文で止める"
+ },
+ "PRM-444": {
+  "text": "vicara の pre-push フックは、git が標準入力で渡す行から出ていく commit を出し（送る先の commit が手元に在ればその先から、新しい枝なら送る先の追跡 ref に無い物全部）、各 commit の木の道と file の中身を語で確かめる。送る先の commit が手元に無い・行が読めないなら止める。消す送りは何も出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 e0f810c5 J1: フックが作業木を読み、送る commit を読まなかった（checkout していない枝・途中で足して消した語が通った）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 作業木が清くても、出ていく commit の木に語があれば止める（checkout していない枝・途中で足して消した語）。送る先の commit が手元に無ければ止める"
+ },
+ "PRM-455": {
+  "text": "publish-guard は、送る命令が pre-push フックを飛ばす（--no-verify とその略し方・-n・-c core.hooksPath）か、命令の中で送り先を書き換える（-c remote.*.pushurl・-c url.*・命令の中か門の env の GIT_CONFIG_*）なら、行き先と clone を問わず止める（hook_skip）。送りの無い命令は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-16",
+   "subject": "査読 e0f810c5 J2: GIT_CONFIG_COUNT・KEY・VALUE で pushurl を公開へ向ける送りが門を通り、--no-verify でフックが飛んだ"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない"
+ },
+ "PRM-456": {
+  "text": "publish-guard は、送る命令の中に、送りの行き先・pre-push フック・読む設定を変える段（remote set-url・add・rename・remove、config の remote.*・url.*・core.hooksPath・include.*・includeIf.*・branch.*.remote・pushRemote、hooks の folder や入れる台本の名前、送りの -c include.*）があれば、行き先と clone を問わず止める（setup_in_send）。送りの無い命令は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-17",
+   "subject": "査読 ade3f2e8 K1: 同じ命令の前の段で remote set-url --push・config pushurl・core.hooksPath・フックの消しをすると、門もフックも語を見ずに通した"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない"
+ },
+ "PRM-460": {
+  "text": "publish-guard は、送る命令の中で語の一覧・名簿を決める環境変数（VICARA_ の名前と HOME）を代入・export・env で変えていれば、行き先と clone を問わず止める（setup_in_send）。$NAME で読むだけなら止めない。pre-push フックは、入れた時に決めた語の一覧と違う一覧を名指す環境で、公開の vicara へ送れば止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ee494b6",
+   "date": "2026-12-17",
+   "subject": "査読 88e553fd L2: 命令で VICARA_DENY_WORDS を別の file に差し替えると、門は通し、フックはその一覧で判じて送った"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める"
  }
 }

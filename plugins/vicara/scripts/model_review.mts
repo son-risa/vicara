@@ -7,7 +7,7 @@
 // file を書くだけで、何も決めない。
 //
 //   Where it runs: the idle check (mutation_idle.mts) calls `review()` when the machine is idle, before its batches. amate has no idle
-//   check of its own: its part runs over ssh from here (the owner, 11-26: "Mac から ssh で取る"), at nice 19, under a lock on amate so two
+//   check of its own: its part runs over ssh from here (owner, 11-26: "Mac から ssh で取る"), at nice 19, under a lock on amate so two
 //   runs never overlap there. When a step fails (amate does not answer, a tool exits non-zero), the model stays due and is tried again
 //   the next day, reusing this Mac's files of the same day.
 //   どこで走るか: 空いている時の点検が、束の前に `review()` を呼ぶ。amate には点検の起動が無いので、amate の分はここから ssh で、nice 19 で、

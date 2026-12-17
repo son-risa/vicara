@@ -1,0 +1,51 @@
+# 日本語版。英語版の出力の下（site/public/ja/）へ出す。site/build.sh が英語版の後に build する。
+site_name: vicara
+site_description: maynae を育てて見張るための研究所。
+site_url: !ENV [SITE_URL_JA, "https://docs.amate.ai/vicara/ja/"]
+repo_url: https://github.com/son-risa/vicara
+repo_name: son-risa/vicara
+edit_uri: ""
+copyright: vicara は MIT License で公開しています。
+
+docs_dir: ja
+site_dir: public/ja
+use_directory_urls: true
+
+theme:
+  name: material
+  variant: modern
+  language: ja
+  font: false
+  features:
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/moon
+        name: 暗い表示へ
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/sun
+        name: 明るい表示へ
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: ../
+      lang: en
+    - name: 日本語
+      link: ./
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - ホーム: index.md

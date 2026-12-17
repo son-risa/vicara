@@ -2,6 +2,8 @@
 
 <!-- maynae-private: true -->
 
+> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
+
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter says how a computer measures whether a bundle of promises works "with no gaps, no waste, and no overlap in who is in charge".
 
 Words in this chapter:
@@ -14,7 +16,7 @@ Words in this chapter:
 
 ### 〔D-08〕Put first-kind mutations in the ledger as mutations aimed at promises
 
-**What**: a first-kind mutation breaks the work product or the doing (it gets the answer wrong on purpose). Examples: make it read a secret file after renaming the file; remove one required element from a document. Decide which promise it was made to break, and put it in the ledger.
+**What**: a first-kind mutation breaks the work product or the doing (it gets the answer wrong on purpose). Examples: make it read a secret file after renaming the file; remove one element from a patent claim. Decide which promise it was made to break, and put it in the ledger.
 
 **Why**: if a mutation is caught by no promise, that bundle of promises has a gap (a missing promise). To name it, the mutation must be in the ledger and its aim must be fixed.
 

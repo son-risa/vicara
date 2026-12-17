@@ -324,3 +324,18 @@ test("約束ごと: **文の無い札は、要件の詳細の番号（detail）�
   const r = buildPromiseReport(t, [], cards, []);
   assert.deepEqual(r.promises.map((p) => [p.id, p.text]), [["PRM-1", "RD-12"], ["PRM-2", "二の文"]]);
 });
+
+test("約束ごと（2026-12-16 の台帳の標準）: **文の欄は ja → text → en → detail の順に探す**", () => {
+  const t = { "T-1": { name: "一の検査" } };
+  const c = (x: Record<string, unknown>) => ({ state: "active", check: "一の検査", ...x });
+  const cards = {
+    "PRM-1": c({ ja: "日本語", text: "古い文", en: "English", detail: "RD-1" }),
+    "PRM-2": c({ text: "古い文", en: "English", detail: "RD-2" }),
+    "PRM-3": c({ en: "English", detail: "RD-3" }),
+    "PRM-4": c({ ja: "", text: "古い文" }),
+    "PRM-5": c({ ja: " ", en: "English" }),
+  };
+  const r = buildPromiseReport(t, [], cards, []);
+  assert.deepEqual(r.promises.map((p) => [p.id, p.text]),
+    [["PRM-1", "日本語"], ["PRM-2", "古い文"], ["PRM-3", "English"], ["PRM-4", "古い文"], ["PRM-5", "English"]], "空の欄は飛ばす（査読 F3）");
+});

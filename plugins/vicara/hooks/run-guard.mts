@@ -333,9 +333,9 @@ async function main(d: Payload): Promise<void> {
   const ti = (falsy(tiRaw) ? {} : tiRaw) as Record<string, unknown>;
   //   **Writes during a mutation run are not stopped** (2026-11-20, Exit Zero 3 E part 2: the run takes one copy of the tree at its start
   //   and reads nothing else, PRM-254; on this Mac all 30 sampled stops of that face were false). PRM-99, 178, 180, 181 and 214 retired
-  //   with the owner's allow PROMISE. The mark's judgment (mutationPick) stays for ci_local's overlap guard
+  //   with owner's allow PROMISE. The mark's judgment (mutationPick) stays for ci_local's overlap guard
   //   **変異試験の走行中の書き込みは止めない**（2026-11-20、Exit Zero 3 の E の 2 本目: 走行は走り始めに木の写しを 1 度だけ取り、ほかは読まない。
-  //   PRM-254。この Mac でその面の止めを 30 件抜いて判じると、すべて空振り）。PRM-99・178・180・181・214 はオーナーの allow PROMISE で引退。
+  //   PRM-254。この Mac でその面の止めを 30 件抜いて判じると、すべて空振り）。PRM-99・178・180・181・214 はオーナーさんの allow PROMISE で引退。
   //   印の判定（mutationPick）は ci_local の重なりの番人のために残す
   if (tool !== "Bash") {
     record(d, "skip", "guard_not_bash", { tool });

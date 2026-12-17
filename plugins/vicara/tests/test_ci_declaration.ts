@@ -312,7 +312,7 @@ if (tracked.status !== 0) {
   //   tracked 32 / picked 32 → **green**). The positive control first used "keep it tracked, hide the file", **a different state from the
   //   feared break (deleting a test in a commit)**. **The floor only goes up**: raise it when a test is added (the same form as
   //   `state_max`); **when lowering it, write why tests may be fewer** (in ratchet.json). **The tree declares the floor** (2026-09-21,
-  //   R1-5): **37 was the count of all of amate-skills, a ratchet-only tree has 16**. It once said 33 (re-measured 2026-09-22 after
+  //   R1-5): **37 was the count of all of private-skills, a ratchet-only tree has 16**. It once said 33 (re-measured 2026-09-22 after
   //   codereview): 4 collection tests came on 09-15 (33 → 37) and the floor was not raised — **for 7 days, 4 tests loose**. Written in
   //   ratchet's code it is **always red in a standalone tree**: the ruler belonged to another tree (family `I-16`, reversed).
   //   **Without the field, fail** (fail-closed): removing the declaration must not remove the floor.
@@ -320,7 +320,7 @@ if (tracked.status !== 0) {
   //   **上の突き合わせは「消えた」を捕まえない。** 追跡からも実体からも消すと、**2 つの集合が一緒に縮む**ので差が出ない（実測: 追跡 32 / 拾えた 32 → **緑**）。
   //   こちらが当てた陽性対照は「**追跡は残して実体だけ隠す**」で、**恐れている壊れ方（commit で試験を消す）とは別の状態**を作っていた。
   //   **床は上げる一方。** 試験を足したらこの数を上げる（`state_max` と同じ形）。**下げるときは、なぜ試験を減らしてよいかを書くこと**（ratchet.json に）。
-  //   ★ **床は木が宣言する。**（2026-09-21、R1-5）**37 は amate-skills 全体の数**で、**ratchet だけの木は 16 本**である。
+  //   ★ **床は木が宣言する。**（2026-09-21、R1-5）**37 は private-skills 全体の数**で、**ratchet だけの木は 16 本**である。
   //   ★ **もとは 33 と書いていた**（2026-09-22 に測り直した。指摘は codereview）—— **09-15 に collection の試験が 4 本足って 33 → 37 になったのに、上げていなかった**。
   //   **註は「床は上げる一方」と書いているのに、7 日間 4 本ぶん緩んでいた。** ratchet の code に直書きすると、**単独の木で必ず赤になる**
   //   —— **木の欠陥ではなく、物差しが他所の木のものだった**（族 `I-16` の裏返し）。**欄が無ければ落とす**（fail-closed）。宣言を消して床を消す形にしない。

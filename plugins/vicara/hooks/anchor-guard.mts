@@ -8,9 +8,9 @@
 //
 //   Why: the anchors (targets with a fixed answer, packages/core/data/anchors.json and 5 more) check, before each mutation run, that the
 //   harness judges correctly. **If the harness and the anchors break the same way at once, a wrong verdict slips through** (outline 4.4).
-//   Adding anchors is free; weakening them (removing, changing an answer or the content) needs a person's approval (2026-10-05, the owner).
+//   Adding anchors is free; weakening them (removing, changing an answer or the content) needs a person's approval (2026-10-05, owner).
 //   なぜ要るか: 錨は、変異を当てる前に毎回、器が正しく判定できるかを確かめる。**器と錨が同時に同じ向きに壊れると、誤った判定が
-//   すり抜ける**（骨子 4.4）。錨を足すのは自由、弱める（外す・答えを変える・中身を変える）には人の承認が要る（2026-10-05、オーナー）。
+//   すり抜ける**（骨子 4.4）。錨を足すのは自由、弱める（外す・答えを変える・中身を変える）には人の承認が要る（2026-10-05、オーナーさん）。
 //
 //   Stops   a call that writes one of the guarded files (Write/Edit/NotebookEdit by path, Bash by name and write form); the gate's own
 //           3 files are guarded the same way (rewriting the core to "always pass" would take the gate off in one move, 10-07).

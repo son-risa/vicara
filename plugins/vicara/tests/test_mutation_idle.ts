@@ -855,31 +855,43 @@ test("空いている時の点検: ほかの repo の鍵は .vicara/ledger/mutat
   assert.deepEqual([v.cmd[v.cmd.indexOf("--repo") + 1], v.cmd.includes("--ledger"), v.env.MAYNAE_MUT_SLICE], [C.TREE, false, undefined]);
 });
 
-test("空いている時の点検: ほかの repo のいちばん古い的が vicara の次の的より古ければ、その束を当てて repo の台帳に書き、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo は外す）", async () => {
+test("空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", async () => {
   const O = { name: "maynae", remote: "r", tree: "/x/tree", ledger: "/x/ledger.json", baseCache: "/x/bc.json" };
+  const GS = [{ group: "守りの門", keys: ["o1", "o2"] }, { group: "合流の門", keys: ["o3"] }];
   const run = async (argv: string[], over: Record<string, unknown> = {}) => {
-    const led: Record<string, any> = { targets: { k1: { at: 100 } } }, oled: Record<string, any> = {};
-    const calls: [string[], string | undefined][] = [], letters: any[] = [], slices: unknown[] = [];
+    //   vicara's k1 was hit long ago and never-hit o1 ties nothing: the turn, not the time, decides (12-15: vicara's undecided targets
+    //   stay at 0 and maynae ran 0 times) / 順番で決める（時刻では決めない）
+    const led: Record<string, any> = { targets: { k1: { at: 0 } } }, oled: Record<string, any> = {};
+    const calls: [string[], string | undefined][] = [], letters: any[] = [], slices: unknown[] = [], tickets: string[] = [];
+    let held = 0;
     const r = await runMain(argv, {
-      others: () => [O], other_keys: () => ["o1"], prepare_tree: (tree?: string) => (tree === O.tree ? "o".repeat(40) : "h".repeat(40)),
+      others: () => [O], other_groups: () => GS, prepare_tree: (tree?: string) => (tree === O.tree ? "o".repeat(40) : "h".repeat(40)),
       load_ledger: (p?: string) => (p === O.ledger ? oled : led), pick: (keys: string[]) => keys.slice(0, 1), record: mi.record,
+      next_group_batch: mi.next_group_batch,
+      try_slot: (name: string) => { tickets.push(name); held += 1; return { release: () => { held -= 1; }, file: "/x/ticket" }; },
       run_batch: async (keys: string[], _h: string, _f: boolean, _s: unknown, o?: { name: string }) => {
         calls.push([keys, o?.name]);
-        if (o) slices.push(_s);
-        return [Object.fromEntries(keys.map((k) => [k, k === "o1" ? "not_red" : "red"])), {}];
+        if (o) { slices.push(_s); assert.equal(held, 1, "ほかの repo の束は札を持って走る"); assert.equal(process.env.MAYNAE_SLOT_HELD, "/x/ticket"); }
+        return [Object.fromEntries(keys.map((k) => [k, k === "o2" ? "not_red" : "red"])), {}];
       },
       notify: (al: unknown) => { letters.push(al); return []; }, pick_full: () => [], ...over,
     });
-    return { r, led, oled, calls, letters, slices };
+    return { r, led, oled, calls, letters, slices, tickets, held: () => held };
   };
-  //   o1 never hit (0) is older than k1 (100): maynae first, then vicara (o1 is now newer) / 当てたことの無い o1 が先、次は vicara
-  const a = await run(["--max-batches", "2"]);
-  assert.deepEqual(a.calls, [[["o1"], "maynae"], [["k1"], undefined]]);
-  assert.deepEqual(a.slices, [true], "ほかの repo の束も短い台本を許す（使うかはその repo の宣言）");
+  //   Turns: maynae, vicara, maynae, ...; maynae walks 守りの門 (o1, o2), closes it, then 合流の門 (o3) /
+  //   順番: maynae・vicara・maynae…。maynae は守りの門（o1・o2）を当てて閉じ、次に合流の門（o3）
+  const a = await run(["--max-batches", "6"]);
+  assert.deepEqual(a.calls, [[["o1"], "maynae"], [["k1"], undefined], [["o2"], "maynae"], [["k1"], undefined], [["o3"], "maynae"], [["k1"], undefined]]);
+  assert.deepEqual(a.slices, [true, true, true], "ほかの repo の束も短い台本を許す（使うかはその repo の宣言）");
+  assert.deepEqual(a.tickets, ["mutation_idle maynae 守りの門", "mutation_idle maynae 守りの門", "mutation_idle maynae 合流の門"]);
+  assert.equal(a.held(), 0, "札は束の後に返す");
   assert.equal(a.oled.targets?.o1?.head, "o".repeat(40), "repo の台帳に、その repo の版で書く");
   assert.equal(a.led.targets.o1, undefined, "vicara の台帳の targets には書かない");
-  assert.deepEqual(a.letters.map((l: any) => [l.repo, Object.keys(l.targets)]), [["maynae", ["o1"]]]);
-  assert.ok(a.r.out.includes("maynae の束: 的 1 本"), a.r.out.slice(-300));
+  assert.deepEqual(a.oled.rounds.map((x: any) => [x.group, x.n, x.hit, x.red, x.not_red]), [["守りの門", 2, 2, 1, { o2: "not_red" }]]);
+  assert.equal(a.oled.round.group, "合流の門");
+  assert.ok(a.r.out.includes("maynae の組「守りの門」の一巡を閉じた: 的 2 本（赤 1 本・赤にならない 1 本・判定できない 0 本）。腐った的の候補: o2"), a.r.out.slice(-600));
+  assert.deepEqual(a.letters.map((l: any) => [l.repo, l.group, Object.keys(l.targets)]), [["maynae", "守りの門", ["o2"]]]);
+  assert.ok(a.r.out.includes("maynae の束（組「守りの門」）: 的 1 本"), a.r.out.slice(-300));
   //   --force: vicara only / --force は vicara だけ
   assert.deepEqual((await run(["--force"])).calls, [[["k1"], undefined]]);
   //   A deferred target due: vicara only / 持ち越しがある間は vicara だけ
@@ -889,6 +901,47 @@ test("空いている時の点検: ほかの repo のいちばん古い的が vi
   const f = await run(["--max-batches", "2"], { prepare_tree: (tree?: string) => { if (tree === O.tree) throw new Error("network"); return "h".repeat(40); } });
   assert.deepEqual(f.calls, [[["k1"], undefined], [["k1"], undefined]]);
   assert.ok(f.r.out.includes("maynae の台帳を当てない（取り出せない・読めない）: network"), f.r.out.slice(-300));
-  //   Stopped while hitting the other repo: the start ends / ほかの repo の束の途中で止めたら、起動を終える
-  assert.deepEqual((await run(["--max-batches", "3"], { run_batch: async () => null })).calls, []);
+  //   No room in the slot: maynae's batch waits, vicara runs / 枠が空いていなければ maynae の束は見送り、vicara が走る
+  const n = await run(["--max-batches", "1"], { try_slot: () => null });
+  assert.deepEqual(n.calls, [[["k1"], undefined]]);
+  assert.ok(n.r.out.includes("maynae の束を見送る: 重い走行の枠が空いていない"), n.r.out.slice(-300));
+  //   Stopped while hitting the other repo: the start ends, and the ticket is given back / ほかの repo の束の途中で止めたら起動を終え、札は返す
+  const st = await run(["--max-batches", "3"], { run_batch: async () => null });
+  assert.equal(st.held(), 0);
+  assert.ok(!st.r.out.includes("束 1:"), st.r.out.slice(-300));
+});
+
+test("空いている時の点検: ほかの repo の的が全部この版で止めている一覧に入っていれば、組の一巡を閉じず rounds にも積まない（呼ぶたびに空の一巡が積もって本当の一巡を流さない）", () => {
+  const hd = "o".repeat(40);
+  const s = { o: { name: "maynae" }, hd, groups: [{ group: "守りの門", keys: ["o1", "o2"] }, { group: "合流の門", keys: ["o3"] }] };
+  const blocked = Object.fromEntries(["o1", "o2", "o3"].map((k) => [k, { head: hd, reason: "died", last: 1 }]));
+  const real = { group: "守りの門", hit: 2 };
+  const oled: Record<string, any> = { blocked, rounds: [real] };
+  for (let i = 0; i < 3; i++) assert.equal(mi.next_group_batch(s as never, oled, 1), null);
+  assert.deepEqual(oled.rounds, [real], "当てる的が 0 本の組は閉じない");
+  //   Once a target is free again, the batch comes from the round in hand / 的が空けば、いまの一巡から束を出す
+  delete oled.blocked.o3;
+  assert.deepEqual(mi.next_group_batch(s as never, oled, 1)?.batch, ["o3"]);
+  assert.deepEqual(oled.rounds, [real]);
+});
+
+test("空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）", () => {
+  const doc = readFileSync(join(REPO, "plugins", "vicara", "docs", "gate-placement.md"), "utf8");
+  const rows = doc.split("\n").filter((l) => /^\| [a-z]+ gates \(|^\| notes \(/u.test(l));
+  const members = rows.map((l) => l.split("|")[2].split(",").map((x) => x.trim()));
+  assert.equal(rows.length, 6, rows.join("\n"));
+  //   The doc writes gates by their short name (secret, pr, ...) and notes by their full name (compact-note, ...) / 門は短い名前、知らせは全部の名前
+  assert.deepEqual(mi.GROUPS.maynae.map(([, ms]: [string, string[]]) => ms), members);
+  const g = (f: string) => mi.group_of("maynae", f);
+  assert.deepEqual(
+    ["packages/core/hooks/secret-guard.mts", "packages/core/hooks/lib/npm-age-gate.mts", "packages/core/hooks/progress-guard.mts",
+      "packages/core/hooks/progress-note.mts", "packages/core/hooks/lib/gate.mts", "packages/manners/bin/plain-lint.mjs"].map(g),
+    ["守りの門", "守りの門", "伝え方の門", "知らせ", "土台", "土台"]);
+  assert.equal(mi.group_of("other", "x.mts"), "all", "表の無い repo は 1 組");
+  const tree = tmp("groups");
+  mkdirSync(join(tree, ".vicara", "ledger"), { recursive: true });
+  writeFileSync(join(tree, ".vicara", "ledger", "mutations.json"), JSON.stringify([
+    { key: "d1", file: "packages/core/data/gate_messages.json" }, { key: "p1", file: "packages/core/hooks/pr-guard.mts" },
+    { key: "s1", file: "packages/core/hooks/secret-guard.mts" }, { key: "", file: "x" }, { key: "p2", file: "packages/core/hooks/push-guard.mts" }]));
+  assert.deepEqual(mi.other_groups(tree, "maynae"), [{ group: "守りの門", keys: ["s1"] }, { group: "合流の門", keys: ["p1", "p2"] }, { group: "土台", keys: ["d1"] }]);
 });

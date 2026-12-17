@@ -105,11 +105,11 @@ export function observeMode(v: string | undefined = process.env.MAYNAE_OBSERVE, 
 const OBSERVE_MODE = observeMode();
 const OBSERVE = OBSERVE_MODE === "on" || OBSERVE_MODE === "undated";
 
-/** **The observe flag for named gates** (2026-11-19, the owner: find the gates the model no longer needs). `END:gate,gate` (END is a date,
+/** **The observe flag for named gates** (2026-11-19, owner-san: find the gates the model no longer needs). `END:gate,gate` (END is a date,
  *  required): until END the named gates stop nothing and their stops are written as "would have stopped"; the other gates stop as usual.
  *  No date, a bad form, a date that is not on the calendar or more than 31 days ahead, or a past date: every gate stops (a knob left behind must not switch a gate off unseen; the 11-03 rule). The same
  *  reading as lib/gate.mts observeGates (the contract test compares them) /
- *  **名指しの門だけの観測の旗**（2026-11-19、オーナー: 要らなくなった門を探す）。`終わりの日付:門,門`（日付は必須）。日付までは名指しの門は止めず、
+ *  **名指しの門だけの観測の旗**（2026-11-19、オーナーさん: 要らなくなった門を探す）。`終わりの日付:門,門`（日付は必須）。日付までは名指しの門は止めず、
  *  止めたはずの回を残す。ほかの門はふつうに止める。日付が無い・形が違う・暦に無い日付や 31 日より先・日付を過ぎた: どの門も止める（置き忘れた摘みが黙って門を切らない。11-03 の決め）。
  *  lib/gate.mts の observeGates と同じ読み方（契約試験が突き合わせる） */
 export function observeGates(v: string | undefined = process.env.MAYNAE_OBSERVE_GATES, day: string = today()): { mode: "off" | "on" | "expired" | "bad"; gates: Set<string> } {

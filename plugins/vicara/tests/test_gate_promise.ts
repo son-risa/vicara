@@ -178,8 +178,25 @@ test("promise-guard: **約束の門: 期限つきの許しで約束を弱める 
     `出力=${out.slice(0, 300)} 行=${JSON.stringify(row)}`);
 });
 
-//   AMATE's ledger (2026-11-22, the owner): a repo without the core that holds a ledger is watched (ledger-watch compares with the plugin's core) /
-//   AMATE の台帳（2026-11-22、オーナー）: 芯の無い repo も台帳を持てば見張られる（見張りの門が plugin の芯で比べる）
+//   Case A at the mouth (2026-12-15): a core that answers "upstream removed" lets the edit through, and the row and the notice carry the
+//   promise@commit:test rows (the core's own checks are tested in packages/core/test/test_promise_gate.ts) /
+//   口での案 A（2026-12-15）: 芯が「上流が消した」と答えたら書き換えを通し、行と知らせに 約束@commit:試験 を載せる（芯の確かめは芯の試験で見る）
+test("promise-guard: **約束の門: 芯が「上流が試験を消した」と答えたら許しの語なしで通し、行と知らせに約束@commit:試験を載せる**", () => {
+  const UP = join(D, "upstream-core");
+  mkdirSync(join(UP, "packages", "core", "bin"), { recursive: true });
+  writeFileSync(join(UP, "packages", "core", "bin", "promise-gate.ts"),
+    'console.log(JSON.stringify({decision: "pass", rule: "upstream_removed", file: "x", upstream: ["PRM-1@abc1234:alpha works"]}));\n');
+  const n0 = rowsOf().length;
+  const v = pg("Edit", WEAK, "続けてください", HOOKS, UP);
+  const out = lastStdout;
+  const row = rowsOf().slice(n0).pop() ?? {};
+  //   only a systemMessage, no permission decision: pg reads it as "unreadable" / 知らせだけで許可の判定は刷らない（pg は "unreadable" と読む）
+  assert.ok(!out.includes('"deny"') && !out.includes("止めました") && out.includes("systemMessage") && out.includes("PRM-1@abc1234:alpha works") && row.rule === "upstream_removed" &&
+    JSON.stringify(row.upstream) === JSON.stringify(["PRM-1@abc1234:alpha works"]), `判定=${v} 出力=${out.slice(0, 300)} 行=${JSON.stringify(row)}`);
+});
+
+//   AMATE's ledger (2026-11-22, owner): a repo without the core that holds a ledger is watched (ledger-watch compares with the plugin's core) /
+//   AMATE の台帳（2026-11-22、オーナーさん）: 芯の無い repo も台帳を持てば見張られる（見張りの門が plugin の芯で比べる）
 test("promise-guard: **芯の無い repo でも、台帳（AMATE の置き場も）を持てば見張られると読み、台帳も芯も無い repo は見張られないと読む**", () => {
   const base = mkdtempSync(join(tmpdir(), "pg-watched-"));
   try {

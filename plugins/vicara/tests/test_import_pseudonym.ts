@@ -1,6 +1,6 @@
-// The pseudonym that import_usage puts in place of a person's address is a keyed HMAC (2026-12-10, rust-idp's report and the owner's OK).
+// The pseudonym that import_usage puts in place of a person's address is a keyed HMAC (2026-12-10, rust-idp's report and owner's OK).
 // Before, it was an unkeyed sha256: anyone holding a list of candidate addresses could compute it and find whose row it was.
-// 取り込みの道具が人のアドレスの代わりに置く仮名は、鍵付きの HMAC（2026-12-10、rust-idp の指摘とオーナーの了承）。
+// 取り込みの道具が人のアドレスの代わりに置く仮名は、鍵付きの HMAC（2026-12-10、rust-idp の指摘とオーナーさんの了承）。
 // それまでは鍵なしの sha256 で、アドレスの候補の一覧を持つ人なら同じ計算で誰の行かが分かった。
 //
 //   node --test plugins/vicara/tests/test_import_pseudonym.ts

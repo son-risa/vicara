@@ -29,10 +29,11 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync,
   rmSync, statSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir, userInfo } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as TD from "../scripts/topology_data.mts";
+import { inSnapshot, skipInSnapshot } from "../../../vicara/oss/public-snapshot.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = join(HERE, "..");
@@ -423,12 +424,12 @@ function todoAnchorOk(n: number | null, nums: number[], onMain: boolean, logOk =
   if (onMain) return nums.slice(0, 2).includes(n) || (n === 0 && nums.length === 1);
   return nums[0] === n;
 }
-//   The squash subject is the contract test's sample with the collection's name replaced by a plain word (the deny-word list) /
-//   squash の件名は契約試験の見本の収集の名前を一般の語にしたもの（禁止語の一覧）
+//   The squash subject is the contract test's sample with the collection's name replaced by a plain word (data/deny_words.txt) /
+//   squash の件名は契約試験の見本の収集の名前を一般の語にしたもの（data/deny_words.txt）
 //   A "(#N)" inside the subject names another repo's PR, not this one (#455 named maynae (#58) and the anchor looked stale on a branch) /
 //   件名の途中の「(#N)」は別の repo の PR で、拾わない（#455 の件名に maynae の (#58) があり、枝の上で錨が古く見えた）
-const omSample = "Merge pull request #334 from owner/layout-decision\n収集を止める (#333)\n門を数える側を maynae に任せる (#58)。PRM-408 (#332)\n枝の名前に #999 と書いただけの件名\n"
-  + "Revert \"Merge pull request #900 from owner/x\"\n";
+const omSample = "Merge pull request #334 from son-risa/layout-decision\n収集を止める (#333)\n門を数える側を maynae に任せる (#58)。PRM-408 (#332)\n枝の名前に #999 と書いただけの件名\n"
+  + "Revert \"Merge pull request #900 from son-risa/x\"\n";
 test("**着地の綴り 2 通りから PR 番号を拾う**（squash の `(#N)` と `Merge pull request #N`）", () => {
   assert.deepEqual(omPrNums(omSample), [334, 333, 332], `拾えた: ${JSON.stringify(omPrNums(omSample))}。**本文中の裸の #N と、件名の途中の (#N) は拾わない。\`Revert "Merge pull request #N"\` も拾わない**`);
 });
@@ -667,13 +668,12 @@ test("**門の文の表: 埋める値の名前に key を使わない（手伝�
   assert.deepEqual(bad, [], `key を渡している呼び出し: ${JSON.stringify(bad)}`);
 });
 
-// ---- **約束カードの origin.commit は、いまの履歴に在る**（2026-10-15、オーナーの allow PROMISE で 16 枚を直した）
+// ---- **約束カードの origin.commit は、いまの履歴に在る**（2026-10-15、オーナーさんの allow PROMISE で 16 枚を直した）
 //   A rebase renames commits and leaves a card's origin pointing at a commit not in history (16 cards from 10-08 to 10-15). Only the cards
 //   of this repo (repo "ratchet") / 載せ直しで commit の名前が変わると、カードの origin が履歴に無い commit を指したまま本線に入る。この repo のカードだけ
-//   The public snapshot carries no history (the marker .vicara/public-snapshot); the cards' commits live in the private repo, so this
-//   test has nothing to measure there and says so / 公開の写しは履歴を持たない（印 .vicara/public-snapshot）。カードの commit は非公開の repo に在るので、ここでは測らないと言って飛ばす
+//   The public snapshot carries no history; the cards' commits live in the private repo (2026-12-16) / 公開の写しは履歴を持たない。カードの commit は非公開の repo に在る
 test("**約束カードの origin.commit は、いまの履歴に在る**（載せ直しで commit の名前が変わったら、カードの origin も直す）", (t) => {
-  if (readOr(join(REPO, ".vicara", "public-snapshot"))) { t.skip("公開の写し: 履歴を持たないので origin.commit は測らない（.vicara/public-snapshot）"); return; }
+  if (skipInSnapshot(t, REPO)) return;
   const hist = git(REPO, ["rev-list", "HEAD"]);
   const all = hist.status === 0 ? (hist.stdout ?? "").split(/\s+/).filter(Boolean) : [];
   const bad = Object.entries(PROMISES).filter(([k, v]) => k.startsWith("PRM-") && v && typeof v === "object"
@@ -709,6 +709,18 @@ test("**設計書と約束カード: 現役の約束カードはどれも設計�
   const unknown = Object.entries(CARDS).flatMap(([k, v]) => ((v.spec as string[] | undefined) ?? []).filter((x) => !dsRows.has(x)).map((x) => `${k}→${x}`)).sort();
   assert.ok(dsRows.size > 0 && !nospec.length && !unknown.length && !nosec.length,
     `spec の無い現役のカード=${JSON.stringify(nospec.slice(0, 5))} ／ 対応表に無い番号=${JSON.stringify(unknown.slice(0, 5))} ／ 章に節の無い項目=${JSON.stringify(nosec)}`);
+});
+//   The text of the requirements the cards point to sits beside the ledger (2026-12-15: requirement and promise texts live in each repo).
+//   It holds exactly the numbers some card names, each with text, ja and source / カードが指す要件の本文を台帳の隣に置く（2026-12-15、
+//   要件・約束の文は各 repo）。どれかのカードが指す番号をちょうど持ち、どれも text・ja・source を持つ
+test("**要件の本文: requirements.json は約束カードが指す番号をちょうど持ち、どれも英語・日本語・出どころを持つ**（番号だけで本文の無い要件を残さない）", () => {
+  const req = JSON.parse(read(join(REPO, ".vicara", "ledger", "requirements.json"))) as Record<string, Row>;
+  const used = [...new Set(Object.values(CARDS).flatMap((v) => (v.spec as string[] | undefined) ?? []))].sort();
+  const have = Object.keys(req).sort();
+  const empty = have.filter((d) => ["text", "ja", "source"].some((f) => !String(req[d]?.[f] ?? "").trim()));
+  const notInTable = have.filter((d) => !dsRows.has(d));
+  assert.ok(used.length > 0 && JSON.stringify(used) === JSON.stringify(have) && !empty.length && !notInTable.length,
+    `本文の無い番号=${JSON.stringify(used.filter((d) => !req[d]))} ／ どのカードも指さない番号=${JSON.stringify(have.filter((d) => !used.includes(d)))} ／ 欄の欠けた番号=${JSON.stringify(empty)} ／ 対応表に無い番号=${JSON.stringify(notInTable)}`);
 });
 
 // ---- **強制点の一覧（ratchet の言葉の点 ＋ 製品ごとの結び付け）が、配線・実装とそろっている**（2026-09-29）
@@ -907,6 +919,11 @@ function pvVerdict(dev: string, oss: string, files: string[] | null = null): Ver
   if (!(existsSync(oss) && statSync(oss).isDirectory())) return { ok: true, seen: false, marked: [...marked, ...placed].sort(), leaks: [] };
   const dirs = new Set<string>(), names = new Set<string>(), fmn = new Set<string>(), shas = new Set<string>();
   for (const p of placed) {
+    //   The public overlay is decided public (its LICENSE is the same MIT text as maynae's; site/requirements.txt has the same bytes as
+    //   maynae's site). Narrowing this to LICENSE alone (second review S3) turned it red on site/requirements.txt, so the whole overlay stays /
+    //   公開の上書きの file は公開と決めた物（LICENSE は maynae と同じ MIT の文。site/requirements.txt は maynae の site と同じ中身）。LICENSE だけに
+    //   絞る（2 巡目の査読 S3）と site/requirements.txt で赤になったので、置き場全体のまま
+    if (p.split(sep).join("/").startsWith("vicara/oss/public-overlay/")) continue;
     const full = join(dev, p);
     try { if (statSync(full).isFile()) shas.add(sha(readFileSync(full))); } catch { /* not a file */ }
   }
@@ -951,13 +968,13 @@ function pvVerdict(dev: string, oss: string, files: string[] | null = null): Ver
 //   本物の dev 側は追跡 file（頭の近くの入口 tracked() から取る）
 //   The name runs on every tree (green without an OSS tree; "not seen" goes to the diagnostic, N-100) /
 //   名前はどの木でも出す（木が無い機械でも同じ名前で緑。見ていないことは添え物で言う。N-100 を避ける）
-test("**非公開の印: 印の付いた file が OSS 側の木に写っていない**（スキルの dir 名・file 名・frontmatter の name・sha256 のどれも無く、印の字そのものも無い）", (t) => {
+test("**出願前の印: 印の付いた file が OSS 側の木に写っていない**（スキルの dir 名・file 名・frontmatter の name・sha256 のどれも無く、印の字そのものも無い）", (t) => {
   const v = pvVerdict(REPO, OSS_DIR, tracked());
-  if (!v.seen) console.log(`  — [OSS] **OSS 側の木 ${OSS_DIR} が無い。非公開の物の写り込みは見ていない**（MAYNAE_OSS_DIR で差し替える）`);
+  if (!v.seen) console.log(`  — [OSS] **OSS 側の木 ${OSS_DIR} が無い。出願前の物の写り込みは見ていない**（MAYNAE_OSS_DIR で差し替える）`);
   t.diagnostic(`印の付いた file ${v.marked.length} 本` + (v.seen ? "" : "・OSS 側の木が無いので見ていない"));
-  assert.ok(v.ok, `写り込み: ${JSON.stringify(v.leaks.slice(0, 20))}。**非公開の物は OSS に出さない。OSS 側から消してから版を出す**`);
+  assert.ok(v.ok, `写り込み: ${JSON.stringify(v.leaks.slice(0, 20))}。**出願前の物は OSS に出さない。OSS 側から消してから版を出す**`);
 });
-test(`**非公開の印の揺れ: 印を読む範囲に ${PV_MARK} を含むのに、印と読めない file が無い**（SKILL.md は frontmatter、ほかは先頭 5 行。大小は無視）`, (t) => {
+test(`**出願前の印の揺れ: 印を読む範囲に ${PV_MARK} を含むのに、印と読めない file が無い**（SKILL.md は frontmatter、ほかは先頭 5 行。大小は無視）`, (t) => {
   const drifts = tracked().filter((p) => !PV_DRIFT_SKIP.includes(p.split(sep).join("/")) && pvDrift(join(REPO, p)));
   t.diagnostic(`見た file ${tracked().length} 本`);
   //   Strengthened: the tracked list is not empty (an empty list was green) / 強めた: 追跡の一覧が空でないこと（空なら緑だった）
@@ -965,7 +982,7 @@ test(`**非公開の印の揺れ: 印を読む範囲に ${PV_MARK} を含むの�
 });
 //   Negative controls: a made-up dev side and OSS sides; each kind of leak is red, no leak is green, no tree is "not seen" /
 //   陰性対照: 作り物の dev 側と OSS 側。写り込みの種類ごとに赤、写っていなければ緑、木が無ければ「見ていない」
-test("**非公開の印（陰性対照）: 作り物の写り込みは種類ごとに赤、写っていなければ緑、OSS 側の木が無ければ緑だが見ていないと返す**（印は SKILL.md の frontmatter と先頭 5 行の註だけ。CRLF・BOM・引用符・大小の揺れは印と読み、読めない揺れは揺れとして挙げる）", () => {
+test("**出願前の印（陰性対照）: 作り物の写り込みは種類ごとに赤、写っていなければ緑、OSS 側の木が無ければ緑だが見ていないと返す**（印は SKILL.md の frontmatter と先頭 5 行の註だけ。CRLF・BOM・引用符・大小の揺れは印と読み、読めない揺れは揺れとして挙げる）", () => {
   const T = tmp("private-mark-");
   const dev = join(T, "dev");
   const M = PV_MARK, MU = PV_MARK.toUpperCase(), MC = "Maynae-" + "Private";
@@ -1356,21 +1373,16 @@ test("**旧い置き場の走査が、1 本以上の本を見ている**（0 本
 
 // ---- 禁止語の門（the deny-word gate; moved from the contract test in P4 stage 3-4 / 契約試験から移した）
 //   The new repository starts as one commit without history, so a clean tree can go public; while private, stop talk of the collection
-//   work and of customers from coming back. Private: the same number as the ceiling, per file (the deny-word list). Before going
+//   work and of customers from coming back. Private: the same number as the ceiling, per file (data/deny_words.txt). Before going
 //   public: 0. Only tracked files are read (no machine state). Files .gitignore ignores are left out: a mutation copy has an empty
 //   index, the entry walks, and the ignored tests/out/ would be counted.
-//   新しい repo は履歴なしの 1 commit で始まるので、木さえきれいなら公開できる。非公開の間に収集の仕事や客先の話が混ざるのを止める。
-//   非公開は天井と同じ数（file ごと。禁止語の一覧）、公開前は 0。追跡 file だけを読む（機械の状態に依らない）。.gitignore が
+//   新しい repo は履歴なしの 1 commit で始まるので、木さえきれいなら公開できる。非公開の間に外部の仕事や顧客の話が混ざるのを止める。
+//   非公開は天井と同じ数（file ごと。data/deny_words.txt）、公開前は 0。追跡 file だけを読む（機械の状態に依らない）。.gitignore が
 //   無視する file は外す（変異の写しは index が空で入口が歩いて数え、無視される tests/out/ まで数えてしまう）
-//   The list itself names what it hides, so it lives outside the repo: VICARA_DENY_WORDS, else ~/.config/vicara/deny-words.txt.
-//   Without it the three checks below that need the words say "no list" and skip /
-//   一覧そのものが伏せる語を名指すので、repo の外に置く（VICARA_DENY_WORDS、無ければ ~/.config/vicara/deny-words.txt）。
-//   無ければ、語の要る下の 3 本は「一覧が無い」と言って飛ばす
-//   The real home from the account, not HOME: this file points HOME at a temporary folder above / HOME でなくアカウントの家（この file は上で HOME を仮の folder に向ける）
-const DW_PATH = process.env.VICARA_DENY_WORDS || join(userInfo().homedir, ".config", "vicara", "deny-words.txt");
-const DW_HAVE = existsSync(DW_PATH);
-const DW_SKIP = `禁止語の一覧が無い（${DW_PATH}。VICARA_DENY_WORDS で替えられる）。この検査は見ていない`;
-const DW_SRC = DW_HAVE ? read(DW_PATH).split("\n") : [];
+//   The public snapshot does not carry the list (the export leaves it out and checks the owner's list before every push): the three
+//   tests below skip there and say so (2026-12-16) / 公開の写しは一覧を持たない（台本が外し、push の前に毎回オーナーの一覧で確かめる）。
+//   下の 3 本はそこでは理由を言って飛ぶ（2026-12-16）
+const DW_SRC = inSnapshot(REPO) ? [] : read(join(DATA, "deny_words.txt")).split("\n");
 const dwNorm = (x: string): string => x.normalize("NFKC").toLowerCase();
 const DW_WORDS = DW_SRC.filter((l) => l.trim() && !l.trimStart().startsWith("#")).map((l) => dwNorm(l.trim()));
 const DW_BOOK: Record<string, number> = Object.fromEntries(DW_SRC.flatMap((l) => { const m = l.match(/^#\s*内訳\s+(\S+)\s*=\s*(\d+)\s*$/); return m ? [[m[1], Number(m[2])]] : []; }));
@@ -1397,8 +1409,8 @@ const dwScan = once(() => {
 //   Per file, not the sum: the sum does not tell a swap (fix one line, add one elsewhere) / 合計でなく file ごとに比べる（合計は入れ替えに答えない）
 const dwDiff = (have: Record<string, number>, want: Record<string, number>): [string, number, number][] =>
   [...new Set([...Object.keys(have), ...Object.keys(want)])].filter((k) => (have[k] ?? 0) !== (want[k] ?? 0)).sort().map((k) => [k, have[k] ?? 0, want[k] ?? 0]);
-test("**禁止語を含む行が、天井と同じ数**（新しい repo に以前の収集の仕事と客先の話を増やさない）", (t) => {
-  if (!DW_HAVE) { t.skip(DW_SKIP); return; }
+test("**禁止語を含む行が、天井と同じ数**（新しい repo に 地図の収集 と顧客の話を増やさない）", (t) => {
+  if (skipInSnapshot(t, REPO)) return;
   const { hits, nread, nign } = dwScan();
   const pub = DW_STAGE.length === 1 && DW_STAGE[0] === "公開前";
   const bad = pub ? Object.entries(hits).sort() : dwDiff(hits, DW_BOOK);
@@ -1412,7 +1424,7 @@ test("**禁止語を含む行が、天井と同じ数**（新しい repo に以�
 //   Gate messages shown on screen: 0, not the ceiling (people outside see them even while private) /
 //   門が画面に出す文は天井でなく 0（非公開の間でも外の人が目にする）。範囲は data/gate_messages.json の文だけ
 test("**門が画面に出す文に、禁止語が 0**（非公開の間でも）", (t) => {
-  if (!DW_HAVE) { t.skip(DW_SKIP); return; }
+  if (skipInSnapshot(t, REPO)) return;
   const all = { ...VEN_MSG_TABLE, ...JSON.parse(read(join(DATA, "gate_messages.json"))) } as Record<string, unknown>;
   const txt = [...Object.entries(VEN_MSG_TABLE), ...Object.entries(all)].filter(([k, e]) => !k.startsWith("_") && e !== null && typeof e === "object" && !Array.isArray(e))
     .flatMap(([, e]) => Object.values(e as Row).filter((v): v is string => typeof v === "string"));
@@ -1424,7 +1436,7 @@ test("**門が画面に出す文に、禁止語が 0**（非公開の間でも�
 //   配るスキル（skills/ の下）は 0（本番の配り先に載る）。JSON は文字の番号（\uXXXX）を戻してから数える（既定の書き出しは日本語を
 //   番号で書き、行のまま照合すると日本語の禁止語が隠れる）。限界: 番号を解くのは .json だけ
 test("**配るスキル（skills/ の下）に、禁止語が 0**（本番の配り先に載る。非公開の間でも）", (t) => {
-  if (!DW_HAVE) { t.skip(DW_SKIP); return; }
+  if (skipInSnapshot(t, REPO)) return;
   const { files, hits } = dwScan();
   const js: Record<string, number> = {};
   for (const f of files) {
@@ -1701,7 +1713,7 @@ function isoBad(f: IsoFile): number[] {
 const isoFiles = once((): Record<string, IsoFile> =>
   Object.fromEntries(readdirSync(HERE).filter((x) => /^test_.*\.ts$/.test(x)).sort().map((x) => [x, isoRead(read(join(HERE, x)))])));
 const isoAll = (): [string, IsoStart][] => Object.entries(isoFiles()).flatMap(([f, v]) => v.starts.map((s): [string, IsoStart] => [f, s]));
-const ISO_FLOOR = { node: 70, git: 34, gateFiles: 30 };   // 実測 73・36・39（2026-11-13）。gateFiles は 2026-12-12 に 30（実測 31）: maynae の写しだった門の試験 24 file を外した
+const ISO_FLOOR = { node: 70, git: 34, gateFiles: 28 };   // 実測 73・36・39（2026-11-13）。gateFiles は 2026-12-12 に 30（実測 31）: maynae の写しだった門の試験 24 file を外した。2026-12-16 に 28（実測 29）: recall-guard・verify-guard を消し、その試験 2 file も消えた
 //   Starts in a file naming the hooks folder that are not isolated because they start no gate: the count per file, and why /
 //   hooks の置き場を名指す file の中で、門を起こさないので隔離していない所。file ごとの数と理由（増やすなら理由を書いて数を上げる）
 const ISO_NOT_A_GATE: Record<string, [number, string]> = {

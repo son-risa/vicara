@@ -183,6 +183,18 @@ test("**道具の印（`ci-local.json`・`ci-reserve.txt`）は他人**（手元
   assert.ok(someoneElse("ci-reserve.txt", SE), "ci-reserve.txt");
   assert.ok(!someoneElse("ci-reserve.json", SE), "ci-reserve.json（名前が違えば印ではない）");
 });
+test("**見張りの門の鍵（`ledger-watch/<会話>/lock.d/pid`・`ledger-watch/trust/<sha>/lock.d/pid`）は他人。同じ置き場の鍵でない file は今までどおり書き手で見る**（生きた会話が道具を呼ぶたびに書き換え、親が作業中の CI が赤になった。2026-12-15）", () => {
+  assert.ok(someoneElse(join("ledger-watch", "86a84468-24c7-4e2c-9a5f-9e7d3e63d2e7", "lock.d", "pid"), SE), "会話の鍵");
+  assert.ok(someoneElse(join("ledger-watch", "trust", "57b51916f479fd642b4c0c89fb07961fd3f862b4", "lock.d", "pid"), SE), "trust の鍵");
+  assert.ok(!someoneElse(join("ledger-watch", "86a84468-24c7-4e2c-9a5f-9e7d3e63d2e7", "base.json"), SE), "鍵でない file");
+  assert.ok(!someoneElse(join("other", "lock.d", "pid"), SE), "見張りの門の外の鍵");
+  // 鍵を作る一時の folder と、古い鍵を取る folder も門のもの（段 3 の走行で 2 回目の赤。2026-12-15）
+  assert.ok(someoneElse(join("ledger-watch", "trust", "57b51916f479fd642b4c0c89fb07961fd3f862b4", "lock.d.new.26008", "pid"), SE), "鍵を作る一時の folder");
+  assert.ok(someoneElse(join("ledger-watch", "86a84468-24c7-4e2c-9a5f-9e7d3e63d2e7", "lock.d.steal", "pid"), SE), "古い鍵を取る folder");
+  assert.ok(!someoneElse(join("ledger-watch", "86a84468-24c7-4e2c-9a5f-9e7d3e63d2e7", "lock.d.newer", "pid"), SE), "似た名前の folder");
+  assert.ok(!someoneElse(join("ledger-watch", "86a84468-24c7-4e2c-9a5f-9e7d3e63d2e7", "lock.d.new.x", "pid"), SE), "数字でない pid");
+  assert.ok(!someoneElse(join("other", "lock.d.new.1", "pid"), SE), "見張りの門の外の一時の folder");
+});
 test("**その日の使用量の記録は、全部の行が試験でない会話のものなら他人・試験の行が 1 行でもあればこちらの漏れ。鍵ごとの手元 CI の印は他人**（UTC の 0 時をまたいだ CI が、会話の作った新しい日の file で落ちた。2026-12-12）", () => {
   const w = (rel: string, body: string): void => { mkdirSync(dirname(join(SE, rel)), { recursive: true }); writeFileSync(join(SE, rel), body); };
   const row = (sid: string): string => JSON.stringify({ t: "2026-12-12T00:00:22Z", session: sid }) + "\n";

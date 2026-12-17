@@ -1,6 +1,6 @@
-// Anchor ledger (P1, 2026-10-05, the owner's decision): the anchors only grow. Every anchor in `.ratchet-ledger/anchors-ledger.json` stays in
+// Anchor ledger (P1, 2026-10-05, owner's decision): the anchors only grow. Every anchor in `.ratchet-ledger/anchors-ledger.json` stays in
 // `packages/core/data/anchors.json` with the same answer, and every anchor there is listed in the ledger. Runs with plain node
-// 錨の台帳（P1、2026-10-05、オーナーの決め）: 錨は増えるだけ。`.ratchet-ledger/anchors-ledger.json` の錨は `packages/core/data/anchors.json` に
+// 錨の台帳（P1、2026-10-05、オーナーさんの決め）: 錨は増えるだけ。`.ratchet-ledger/anchors-ledger.json` の錨は `packages/core/data/anchors.json` に
 // 同じ答えのまま在り、そこに在る錨は台帳に載る。依存なしの node で走る
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -19,7 +19,7 @@ export function judgeAnchors(ledger: Row[], anchors: Row[], prints?: Map<string,
   const led = new Set(ledger.map((r) => r.id));
   if (!ledger.length) out.push("the ledger is empty / 台帳が空");
   for (const r of ledger) {
-    if (!now.has(r.id)) out.push(`anchor ${r.id} was removed (needs the owner's approval) / 錨 ${r.id} が外された（オーナーの承認が要る）`);
+    if (!now.has(r.id)) out.push(`anchor ${r.id} was removed (needs owner's approval) / 錨 ${r.id} が外された（オーナーさんの承認が要る）`);
     else if (now.get(r.id) !== r.want) out.push(`anchor ${r.id} changed its answer ${r.want} → ${now.get(r.id)} / 錨 ${r.id} の答えが変わった ${r.want} → ${now.get(r.id)}`);
     else if (prints && r.print !== prints.get(r.id))
       out.push(`anchor ${r.id} changed its content (print ${r.print} → ${prints.get(r.id)}; a runner, a check or a fake file) / 錨 ${r.id} の中身が変わった（指紋 ${r.print} → ${prints.get(r.id)}。走らせ役・検査・作り物の file）`);

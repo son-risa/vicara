@@ -1,8 +1,8 @@
 {
  "_why": [
-  "**ratchet 自身を、汎用の走らせ役の最初の対象にする宣言**（2026-10-02、汎用の走らせ役 段2。オーナーの決め: まず ratchet 自身を対象に）",
+  "**ratchet 自身を、汎用の走らせ役の最初の対象にする宣言**（2026-10-02、汎用の走らせ役 段2。オーナーさんの決め: まず ratchet 自身を対象に）",
   "tests.json と mutations.json は生成物（`node packages/core/bin/ratchet-target.ts`）。正本は plugins/vicara/tests/mutations.json。このファイルと runners.json は手で書く",
-  "（取りやめた決め）2026-10-02 のオーナーの決め A1 は、この形（台帳の置き場と中身）を公開の場に出さないとしていた。2026-12-09 に外した",
+  "**出願の前の中身なので、この形（台帳の置き場と中身）を公開の場に出さない**（2026-10-02 のオーナーさんの決め A1）",
   "**narrow**（2026-10-05、Python の器を退かせる計画の P1）: `run-mutation --changed` は、この宣言の命令（Python の器の絞りを呼ぶ台本）で的を選ぶ。契約試験を Python として読む絞りなので、依存なしの芯には書かない / narrow: `run-mutation --changed` chooses targets with this command, which calls the Python harness's narrowing (it reads the contract tests as Python)"
 ,
   "2026-11-12（P4 段3-2）: narrow の命令を TS の plugins/vicara/tests/contract_tools.mts に替えた（Python の contract_narrow.py・contract_tools.py は消した）。契約試験を ast で読む区画の絞りは無くなり、test_contract.py を触ると、その file に名前が在る検査の的を全部選ぶ（TS の試験 file と同じ粒度。team-lead の決め 3）"

@@ -5,8 +5,21 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as A from "../scripts/mutation_auto.mts";
-import * as mi from "../scripts/mutation_idle.mts";
+import type { AutoTarget } from "../scripts/mutation_auto.mts";
+
+//   Isolate before the import: C.STATE is fixed when the module loads, and the slot folder is read when a ticket is taken. Without it
+//   main read the real ~/.local/state/ratchet-idle (maynae's tree), ran a fake maynae batch and wrote tickets to the real slots
+//   (2026-12-15, review) / 読み込みの前に隔離する（C.STATE は読み込みの時に決まり、slot の置き場は札を取る時に読む）。無いと、本物の
+//   ~/.local/state/ratchet-idle（maynae の木）を読み、偽の maynae の束を回し、本物の slots に札を書いた
+const ROOT = mkdtempSync(join(tmpdir(), "ratchet-auto-ts-"));
+process.env.MAYNAE_IDLE_STATE = join(ROOT, "idle");
+process.env.MAYNAE_STATE_DIR = join(ROOT, "state");
+process.env.MAYNAE_IDLE_PROJECTS = join(ROOT, "projects");
+process.env.MAYNAE_SLOT_DIR = join(ROOT, "slots");
+process.env.HANDOFF_DIR = join(ROOT, "handoff");
+delete process.env.HANDOFF_ROSTER;
+const A = await import("../scripts/mutation_auto.mts");
+const mi = await import("../scripts/mutation_idle.mts");
 
 const SRC = [
   "// if (a) {",
@@ -70,7 +83,7 @@ test("自動の的: **当てると、試験が見ている行は赤、見てい�
   const ts = A.generate(d);
   const before = readFileSync(join(d, "plugins/vicara/hooks/a-guard.mts"), "utf-8");
   const res = A.runAuto(d, ts, 60);
-  const by = (pred: (t: A.AutoTarget) => boolean) => ts.filter(pred).map((t) => res[t.key]);
+  const by = (pred: (t: AutoTarget) => boolean) => ts.filter(pred).map((t) => res[t.key]);
   assert.deepEqual(by((t) => t.kind === "if_false"), ["red"]);
   assert.deepEqual(by((t) => t.find.includes("unused")), ["not_red"]);
   assert.equal(readFileSync(join(d, "plugins/vicara/hooks/a-guard.mts"), "utf-8"), before);
@@ -106,6 +119,8 @@ async function runMain(argv: string[], over: Record<string, unknown>): Promise<s
     defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set<string>(),
       settle: (_t: string, d: unknown) => [d, 0, 0] },
     loadavg: () => 0, write: (s: string) => { out += s; }, model_review: () => [],
+    //   no other repo and a ticket that touches nothing: vicara's own batches only / ほかの repo は無し、札はどこにも書かない
+    others: () => [], other_groups: () => [], try_slot: () => ({ release: () => {}, file: join(ROOT, "slots", "ticket") }),
   };
   const all = { ...base, ...over };
   const M = mi.M as unknown as Record<string, unknown>;
@@ -130,10 +145,17 @@ test("空いている時の点検: **決まった壊し方の的を 1 回の起�
 test("空いている時の点検: **--force・--deferred・持ち越しのある間・当てる前に空いていなくなったときは、決まった壊し方の的を当てない**", async () => {
   for (const [argv, due, busy] of [[["--force"], [], false], [["--force", "--deferred", "--max-batches", "2"], ["k1"], false], [["--max-batches", "2"], ["k1"], false], [["--max-batches", "2"], [], true]] as const) {
     const log: string[][] = [];
+    //   Busy only once the fixed-pattern targets are made, so the check right before them is the one that stops (counting calls went
+    //   vacuous when the idle check's batch order changed, 2026-12-15) / 決まった壊し方の的を作った後にだけ忙しくする。その直前の確かめで
+    //   止まることを見る（呼ぶ回数で決めると、点検の束の順が変わったとき空振りになった。2026-12-15）
+    let made = false;
     let n = 0;
-    await runMain(argv as unknown as string[], { auto: fakeAuto(log), idle_reasons: () => (busy && ++n >= 3 ? ["止める"] : []),
+    const auto = fakeAuto(log);
+    const gen = auto.generate as () => unknown[];
+    auto.generate = () => { made = true; return gen(); };
+    await runMain(argv as unknown as string[], { auto, idle_reasons: () => (busy && made ? (n++, ["止める"]) : []),
       defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set(due), settle: (_t: string, d: unknown) => [d, 0, 0] } });
-    assert.ok(log.length === 0 && (!busy || n >= 3), `${argv.join(" ")} 持ち越し=${due.length} 忙しい=${busy} 見た回数=${n} 当てた=${JSON.stringify(log)}`);
+    assert.ok(log.length === 0 && (!busy || n >= 1), `${argv.join(" ")} 持ち越し=${due.length} 忙しい=${busy} 作った後に見た回数=${n} 当てた=${JSON.stringify(log)}`);
   }
 });
 

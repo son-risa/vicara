@@ -6,19 +6,20 @@
 //     node vicara/oss/check_oss.mts OSS_CLONE --write    # copy vicara → OSS working tree for "copied" files, then check (never commits)
 //     node vicara/oss/check_oss.mts OSS_CLONE --init     # print a manifest made from the OSS clone's tracked files (all-green start)
 //     options: --manifest FILE (default vicara/oss/manifest.json)  --src DIR (vicara root for "copied from"; default this repo)
-//              --public FILE (default vicara/oss/public.json)
+//              --public FILE (default vicara/oss/public.json)  --words FILE (default ~/.config/vicara/maynae-deny-words.txt)
+//              --target OWNER/NAME (read manifest, public and words from the row of .vicara/publish.json; 2026-12-16)
 //
 // Red when / 赤になるのは:
 //   1. the OSS tracks a file not in the manifest, or a manifest path is not tracked / 名簿に無い file が追跡されている・名簿の file が無い
 //   2. a "copied from <vicara path>" file differs from its vicara source / 写した file が vicara の元と違う
-//   3. a tracked file holds a deny word from the list outside the repo (case-insensitive; the one exemption is `son-risa/maynae` in README.md and README_ja.md)
-//      追跡下の file に repo の外の一覧の出さない語がある（大小を問わない。例外は README.md と README_ja.md の `son-risa/maynae` だけ）
+//   3. a tracked file holds a deny word (case-insensitive; the one exemption is `son-risa/maynae` in README.md and README_ja.md)
+//      追跡下の file に出さない語がある（大小を問わない。例外は README.md と README_ja.md の `son-risa/maynae` だけ）
 //   4. a tracked .py file exists / 追跡下に .py がある
 //   5. a tracked file's path holds a deny word (2026-11-18; before, only contents were scanned) / 追跡下の file の道に出さない語がある
 //   6. a gate (plugins/<p>/hooks/<name>.mts), agent (plugins/<p>/agents/<name>.md) or skill (plugins/<p>/skills/<name>/) whose name
-//      the owner has not decided may be public (vicara/oss/public.json; 2026-12-06, after maynae went private again: words alone did
+//      owner-san has not decided may be public (vicara/oss/public.json; 2026-12-06, after maynae went private again: words alone did
 //      not stop a gate that should not be public) /
-//      オーナーが公開してよいと決めていない名前の門・agent・skill がある（public.json。2026-12-06、maynae を非公開に戻した後に足した。
+//      オーナーさんが公開してよいと決めていない名前の門・agent・skill がある（public.json。2026-12-06、maynae を非公開に戻した後に足した。
 //      語を探すだけでは、公開すべきでない門を止められなかった）
 // The OSS file list comes from `git ls-files` of the clone (not find); contents are read from its working tree as bytes, so
 // binaries do not break the scan (they are scanned as latin1 and reported without a line). A hit prints file:line and the
@@ -26,12 +27,8 @@
 // OSS の file の一覧は clone の `git ls-files`。中身は作業木から bytes で読む（binary は latin1 で見て、行は出さない）。
 // 当たりは file:行 と当たった語だけを出し、行そのものは出さない。
 //
-// The deny list holds private names, so it is not written in this repo: it is read from a file outside it, one word per line
-// (blank lines and lines starting with # are skipped). The default is ~/.config/vicara/deny-words.txt; VICARA_DENY_WORDS names
-// another file. With no such file the deny-word check is skipped and says so (2026-12-15, when vicara itself went public).
-// 出さない語の一覧には内部の名前が入るので、この repo には書かない。repo の外の file から 1 行 1 語で読む（空の行と # で始まる行は飛ばす）。
-// 既定は ~/.config/vicara/deny-words.txt。VICARA_DENY_WORDS で別の file を名指す。file が無ければ、出さない語の検査は
-// 「一覧が無い」と言って飛ばす（2026-12-15、vicara そのものを公開したとき）。
+// The deny list holds private names, so it lives here in vicara and is never copied to the OSS.
+// 出さない語の一覧には内部の名前が入るので、vicara にだけ置き、OSS には写さない。
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -44,7 +41,7 @@ const REPO = resolve(HERE, "..", "..");
 export const MANIFEST = join(HERE, "manifest.json");
 export const PUBLIC = join(HERE, "public.json");
 
-/** What the owner decided may be public, by kind and name / 公開してよいと決めた名前（種類ごと） */
+/** What owner-san decided may be public, by kind and name / 公開してよいと決めた名前（種類ごと） */
 export type Public = { gates: Record<string, unknown>; agents: Record<string, unknown>; skills: Record<string, unknown> };
 //   Which kind a tracked path is, and its name. Only the top level of hooks/ is a gate (hooks/lib/ is shared code) /
 //   追跡下の道の種類と名前。hooks/ の直下だけが門（hooks/lib/ は共通の部品）
@@ -59,28 +56,18 @@ export function loadPublic(file: string = PUBLIC): Public {
   return { gates: obj(j.gates), agents: obj(j.agents), skills: obj(j.skills) };
 }
 
-//   Plain words, matched case-insensitively as substrings, read from the file outside the repo (see the top) /
-//   素の語。大小を問わず部分一致。repo の外の file から読む（頭の註）
-//   vicara, req-tools and rust-idp are public names (2026-12-10), and so are the technical words: the owner decided on 2026-12-11 that
-//   every technical content, mechanism and idea is public. What the list holds is people, customers, secrets and business /
-//   vicara・req-tools・rust-idp は公開の語（2026-12-10）。技術の語も公開（2026-12-11、オーナーの決め: 技術の中身・仕組み・考え方はすべて公開）。
-//   一覧に入れるのは人・客先・秘密・事業の語
-export const DENY_WORDS_FILE = join(homedir(), ".config", "vicara", "deny-words.txt");
-/** The deny-word file to read: VICARA_DENY_WORDS, else the default / 読む一覧の file */
-export function denyWordsFile(env: NodeJS.ProcessEnv = process.env): string {
-  return env.VICARA_DENY_WORDS || DENY_WORDS_FILE;
-}
-/** The deny words, or null when the file is missing (then the deny-word check is skipped) / 出さない語。file が無ければ null（検査を飛ばす） */
-export function loadDenyWords(file: string = denyWordsFile()): string[] | null {
-  if (!existsSync(file)) return null;
-  return readFileSync(file, "utf-8").split("\n").map((w) => w.trim()).filter((w) => w !== "" && !w.startsWith("#"));
-}
-/** What the CLI says when the list is missing / 一覧が無いときの知らせ */
-export const noListNote = (file: string): string => `skip: no deny-word list at ${file} (set VICARA_DENY_WORDS); deny words were not checked`;
+//   The words maynae must not carry are not written here (2026-12-16, team-lead: this file goes into the public vicara, and the list
+//   would go public with it; decision 5: word lists live outside the repo). They are read from the file a publish config row names
+//   (.vicara/publish.json, `words`), by default ~/.config/vicara/maynae-deny-words.txt, one word per line, matched case-insensitively as
+//   substrings. Only the shapes below stay in the code /
+//   maynae に出さない語はここに書かない（2026-12-16、team-lead: この file は公開の vicara に入り、一覧も一緒に公開になる。決め 5: 語の一覧は repo の外）。
+//   公開の設定の行（.vicara/publish.json の `words`）が名指す file から読む。既定は ~/.config/vicara/maynae-deny-words.txt。1 行 1 語、大小を問わず
+//   部分一致。コードに残すのは下の形だけ
+export const MAYNAE_DENY_WORDS_FILE = join(homedir(), ".config", "vicara", "maynae-deny-words.txt");
 //   Internal number forms like N-111. The product name amate is no longer denied in any spelling (2026-12-08, the owner's decision: it is
-//   about to go public and the name is a registered trademark); the name of the internal system stays in the deny-word list.
+//   about to go public and the name is a registered trademark); the internal system's name stays on the list outside the repo.
 //   The noun "promise", but not TypeScript's Promise type (`Promise<…>`, `Promise.all`, `new Promise(`) (2026-12-06)
-//   N-1xx のような内部の番号。製品名 amate は綴りを問わず止めない（2026-12-08、オーナーの決め: 公開の直前で、名前は登録商標）。社内の別システムの名前は一覧の語で止める。
+//   N-1xx のような内部の番号。製品名 amate は綴りを問わず止めない（2026-12-08、オーナーさんの決め: 公開の直前で、名前は登録商標）。社内の仕組みの名は repo の外の一覧で止める。
 //   (2026-12-06 review: a whole word only, so compromise, promised, PromiseLike and node:fs/promises do not fire; Promise[] does not either) /
 //   （2026-12-06 の査読: 語として 1 つのときだけ。compromise・promised・PromiseLike・node:fs/promises・Promise[] には当てない）
 //   名詞の promise。TypeScript の Promise の型（`Promise<…>`・`Promise.all`・`new Promise(`）は外す（2026-12-06）
@@ -90,14 +77,16 @@ export const DENY_FORMS: RegExp[] = [/\bN-1\d\d\b/i,
   /(?<![-\w])qm\b/i];
 //   Allowed in every file, masked before the deny words are matched (2026-12-08, the owner's decision): a card's number (PRM- and digits)
 //   is only a name tag; what it is tied to (the targets, the tests, the card's text) stays here /
-//   どの file でも、出さない語を当てる前に伏せる（2026-12-08、オーナーの決め）: カードの番号（PRM- と数字）は名札にすぎない。何に結ばれているか
+//   どの file でも、出さない語を当てる前に伏せる（2026-12-08、オーナーさんの決め）: カードの番号（PRM- と数字）は名札にすぎない。何に結ばれているか
 //   （的・試験・カードの本文）はここに残る
 export const ALLOWED_FORMS: RegExp[] = [/\bPRM-\d+\b/g];
 //   The install pages of the docs site carry the install command too (2026-12-08) / 文書の入れ方の頁も入れる命令を書く（2026-12-08）
 //   The site build files name the repository for its links (2026-12-10, the site goes to docs.amate.ai/maynae/) /
 //   サイトの build の file も、道のために repo の名前を書く（2026-12-10、docs.amate.ai/maynae/ に載せる）
 export const EXEMPT_FILES = ["README.md", "README_ja.md", "site/mkdocs.en.yml", "site/mkdocs.ja.yml", "site/prepare.mjs", "site/en/get-started.md", "site/ja/get-started.md"];
-const EXEMPT = /son-risa\/maynae(?![A-Za-z0-9_-])/g;   // exactly `son-risa/maynae` (also `.git`), not `son-risa/maynae-x`
+//   Exactly the public repo's own `owner/name` (also `.git`), not `owner/name-x`; made from the row's repo (2026-12-16) /
+//   公開先の `owner/name` そのもの（`.git` も）。`owner/name-x` は外さない。行の repo から作る（2026-12-16）
+const exemptOf = (repo: string): RegExp | null => (repo ? new RegExp(escapeRe(repo) + "(?![A-Za-z0-9_-])", "gi") : null);
 
 export type Manifest = { files: Record<string, string> };
 export type Problem = { kind: string; path: string; line?: number; word?: string; detail?: string };
@@ -114,28 +103,115 @@ export function tracked(dir: string): string[] {
 }
 const isBinary = (b: Buffer): boolean => b.subarray(0, 8000).includes(0);
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-//   No words, no pattern: an empty alternation would match everywhere / 語が無ければ型も作らない（空の選択はどこにでも当たる）
-const wordsRe = (words: string[] | null): RegExp[] => (words && words.length > 0 ? [new RegExp(words.map(escapeRe).join("|"), "gi")] : []);
 
-/** Deny hits in one file's bytes: [line (0 for binary), matched word]. words: the deny words (null: none, only the forms) /
- *  1 file の当たり。words は出さない語（null なら語は見ず、型だけ） */
-export function denyHits(path: string, b: Buffer, words: string[] | null = loadDenyWords()): [number, string][] {
+/** Deny hits in one file's bytes: [line (0 for binary), what]. `words` is the list read from outside the repo; `repo` is the public
+ *  repo whose own name is allowed in EXEMPT_FILES. A word of the list is named by its number in the list, never itself (review 1b63ae07
+ *  F4: the stop message is copied into the transcript); the line and the words are NFKC and lower case first (a full-width word passed).
+ *  A shape of DENY_FORMS (a rule number) is named as matched /
+ *  1 file の当たり: [行（binary は 0）, 何か]。words は repo の外から読んだ一覧、repo は EXEMPT_FILES で許す公開先の名。一覧の語は一覧の
+ *  何番目かで言い、語そのものは出さない（査読 1b63ae07 F4: 止めた文は会話の記録に写る）。行と語は先に NFKC と小文字にそろえる（全角の語が
+ *  通った）。DENY_FORMS の形（規則の番号）は当たったまま言う */
+export function denyHits(path: string, b: Buffer, words: string[] = [], repo = ""): [number, string][] {
   const out: [number, string][] = [];
   const binary = isBinary(b);
   const text = b.toString(binary ? "latin1" : "utf-8");
-  const exempt = EXEMPT_FILES.includes(path);
+  const exempt = EXEMPT_FILES.includes(path) ? exemptOf(repo) : null;
+  const nw = words.map((w) => w.normalize("NFKC").toLowerCase());
+  const wre = nw.length ? new RegExp(nw.map(escapeRe).join("|"), "g") : null;
   text.split("\n").forEach((raw, i) => {
-    const kept = exempt ? raw.replace(EXEMPT, (m) => " ".repeat(m.length)) : raw;
+    const at = binary ? 0 : i + 1;
+    const kept = exempt ? raw.replace(exempt, (m) => " ".repeat(m.length)) : raw;
     const line = ALLOWED_FORMS.reduce((s, re) => s.replace(re, (m) => " ".repeat(m.length)), kept);
-    for (const re of [...wordsRe(words), ...DENY_FORMS.map((f) => new RegExp(f.source, "gi"))]) {
-      re.lastIndex = 0;
-      for (const m of line.matchAll(re)) out.push([binary ? 0 : i + 1, m[0]]);
+    if (wre) for (const m of line.normalize("NFKC").toLowerCase().matchAll(wre)) {
+      const n = nw.indexOf(m[0]) + 1;
+      const said = n > 0 ? `一覧の ${n} 番目の語 / word #${n} of the list` : "一覧の語 / a word of the list";
+      out.push([at, said]);
     }
+    for (const f of DENY_FORMS) for (const m of line.matchAll(new RegExp(f.source, "gi"))) out.push([at, m[0]]);
   });
   return out;
 }
 
-export function check(oss: string, man: Manifest, src: string, pub: Public = loadPublic(), words: string[] | null = loadDenyWords()): Problem[] {
+// ---- The public vicara (2026-12-16) / 公開の vicara（2026-12-16） ----
+//   The public son-risa/vicara is a copy of this repo, so the words above (ratchet, qm, PRM-, son-risa …) are its own words there and
+//   are not applied. No manifest either. What is checked is the owner's list outside the repo (people, customers, shops, the review
+//   collection, production values, AMATE's paths), the shapes of secret values and the real home of the machine that sends it.
+//   The list is never written in this repo: the repo itself goes public.
+//   公開の son-risa/vicara はこの repo の写しなので、上の語（ratchet・qm・PRM-・son-risa など）はそこでは元から使う語で、当てない。名簿も無い。
+//   見るのは、repo の外のオーナーの一覧（人・客・店・外部の仕事・本番の値・AMATE の置き場の語）と、秘密の値の形と、送る機械の本物の家の道。
+//   一覧はこの repo に書かない（repo そのものが公開になる）。
+export const DENY_WORDS_FILE = join(homedir(), ".config", "vicara", "deny-words.txt");
+/** The list file to read: VICARA_DENY_WORDS, else ~/.config/vicara/deny-words.txt / 読む一覧の file */
+export function denyWordsFile(env: NodeJS.ProcessEnv = process.env): string {
+  return env.VICARA_DENY_WORDS || DENY_WORDS_FILE;
+}
+/** One word per line (blank lines and # lines skipped); null when the file is missing or holds no word (review F4: an empty list
+ *  checked nothing and passed) / 1 行 1 語（空と # の行は飛ばす）。file が無い・語が 0 なら null（査読 F4: 空の一覧は何も見ずに通した） */
+export function loadDenyWords(file: string = denyWordsFile()): string[] | null {
+  if (!existsSync(file)) return null;
+  const words = readFileSync(file, "utf-8").split("\n").map((w) => w.trim()).filter((w) => w !== "" && !w.startsWith("#"));
+  return words.length ? words : null;
+}
+//   Shapes of real secret values, with what to call each (the value itself is never shown). Made-up keys in tests are short
+//   (`sk-ant-api03-FAKE…` of 18 letters), so the lengths are those of real keys /
+//   本物の秘密の値の形と、その呼び名（値そのものは出さない）。試験の作り物の鍵は短い（`sk-ant-api03-FAKE…` は 18 字）ので、長さは本物の鍵に合わせる
+export const SECRET_FORMS: [string, RegExp][] = [
+  ["AWS の鍵 / AWS key", /(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])/],
+  ["GitHub の token / GitHub token", /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})/],
+  ["Slack の token / Slack token", /(?<![A-Za-z0-9])xox[abprs]-[0-9A-Za-z-]{20,}/],
+  ["Google の鍵 / Google key", /(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{35}/],
+  ["Anthropic の鍵 / Anthropic key", /(?<![A-Za-z0-9])sk-ant-[a-z0-9]+-[A-Za-z0-9_-]{60,}/],
+  ["OpenAI の鍵 / OpenAI key", /(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{40,}/],
+  ["秘密鍵 / private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+];
+//   The real home of the machine that sends: $HOME, and /Users/$USER and /home/$USER. Made-up examples (/Users/u/, /home/u/,
+//   /Users/yamadataro/) are not stopped; other people's names belong in the list /
+//   送る機械の本物の家の道: $HOME と /Users/$USER・/home/$USER。作り物の例（/Users/u/・/home/u/・/Users/yamadataro/）は止めない。ほかの人の名前は一覧へ
+export function homeForms(env: NodeJS.ProcessEnv = process.env): RegExp[] {
+  const user = (env.USER || "").trim();
+  const homes = new Set<string>();
+  if (user) { homes.add(`/Users/${user}`); homes.add(`/home/${user}`); }
+  const h = (env.HOME || "").replace(/\/+$/u, "");
+  if (h.split("/").filter(Boolean).length >= 2) homes.add(h);
+  return [...homes].map((p) => new RegExp(escapeRe(p) + "(?![A-Za-z0-9_.-])", "i"));
+}
+
+/** Hits for the public vicara in one file's bytes: [line (0 for binary), what]. Never the value: a word of the list is named by its
+ *  number in the list (review F5: the list names people and customers, and a stop message is copied into the transcript), a home or
+ *  a secret by what it is. The line and the words are both NFKC first (review F6: a full-width word passed) /
+ *  公開の vicara の当たり: [行（binary は 0）, 何か]。値は出さない: 一覧の語は一覧の何番目かで（査読 F5: 一覧は人・客の名前で、止めた文は会話の記録に
+ *  写る）、家の道と秘密は呼び名で。行と語はどちらも先に NFKC にそろえる（査読 F6: 全角で書いた語が通った） */
+export function vicaraHits(b: Buffer, words: string[], homes: RegExp[] = homeForms()): [number, string][] {
+  const out: [number, string][] = [];
+  const binary = isBinary(b);
+  const nw = words.map((w) => w.normalize("NFKC"));
+  const wre = nw.length ? new RegExp(nw.map(escapeRe).join("|"), "gi") : null;
+  b.toString(binary ? "latin1" : "utf-8").split("\n").forEach((raw, i) => {
+    const at = binary ? 0 : i + 1;
+    const line = raw.normalize("NFKC");
+    if (wre) for (const m of line.matchAll(wre)) {
+      const n = nw.findIndex((w) => w.toLowerCase() === m[0].toLowerCase()) + 1;
+      out.push([at, n > 0 ? `一覧の ${n} 番目の語 / word #${n} of the list` : "一覧の語 / a word of the list"]);
+    }
+    for (const re of homes) if (re.test(line)) out.push([at, "家の道 / home path"]);
+    for (const [name, re] of SECRET_FORMS) if (re.test(line)) out.push([at, `秘密の値の形 / secret value: ${name}`]);
+  });
+  return out;
+}
+
+/** The public vicara's tree: words and shapes in each tracked file's path and contents (no manifest) / 公開の vicara の木の検査（名簿なし） */
+export function checkVicara(dir: string, words: string[], homes: RegExp[] = homeForms()): Problem[] {
+  const probs: Problem[] = [];
+  for (const p of tracked(dir)) {
+    for (const [, word] of vicaraHits(Buffer.from(p, "utf-8"), words, homes)) probs.push({ kind: "deny word in path", path: p, word });
+    let b: Buffer;
+    try { b = readFileSync(join(dir, p)); } catch { continue; }
+    for (const [line, word] of vicaraHits(b, words, homes)) probs.push({ kind: "deny word", path: p, line, word });
+  }
+  return probs;
+}
+
+export function check(oss: string, man: Manifest, src: string, pub: Public = loadPublic(), words: string[] = [], repo = ""): Problem[] {
   const probs: Problem[] = [];
   const files = tracked(oss);
   const have = new Set(files);
@@ -162,7 +238,7 @@ export function check(oss: string, man: Manifest, src: string, pub: Public = loa
     for (const [, word] of denyHits("", Buffer.from(p, "utf-8"), words)) probs.push({ kind: "deny word in path", path: p, word });
     let b: Buffer;
     try { b = readFileSync(join(oss, p)); } catch { continue; }   // deleted in the working tree: "missing" is git's view, skip / 作業木で消えた file は読まない
-    for (const [line, word] of denyHits(p, b, words)) probs.push({ kind: "deny word", path: p, line, word });
+    for (const [line, word] of denyHits(p, b, words, repo)) probs.push({ kind: "deny word", path: p, line, word });
   }
   return probs;
 }
@@ -202,28 +278,47 @@ export function format(pr: Problem): string {
   return `${pr.kind}: ${where}${pr.word ? `: ${pr.word}` : ""}${pr.detail ? ` (${pr.detail})` : ""}`;
 }
 
-function main(argv: string[]): number {
-  let oss = "", manifest = MANIFEST, src = REPO, mode = "check", pubFile = PUBLIC;
+async function main(argv: string[]): Promise<number> {
+  let oss = "", manifest = MANIFEST, src = REPO, mode = "check", pubFile = PUBLIC, wordsFile = MAYNAE_DENY_WORDS_FILE, target = "", repo = "";
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--manifest") manifest = argv[++i];
     else if (a === "--public") pubFile = argv[++i];
     else if (a === "--src") src = argv[++i];
+    else if (a === "--words") wordsFile = argv[++i];
+    else if (a === "--target") target = argv[++i];
     else if (a === "--write") mode = "write";
     else if (a === "--init") mode = "init";
     else if (!a.startsWith("--") && !oss) oss = a;
     else { process.stderr.write(`unknown argument: ${a}\n`); return 2; }
   }
-  if (!oss || !manifest || !src) { process.stderr.write("usage: check_oss.mts OSS_CLONE [--write|--init] [--manifest FILE] [--src DIR]\n"); return 2; }
+  if (!oss || !manifest || !src) { process.stderr.write("usage: check_oss.mts OSS_CLONE [--write|--init] [--target OWNER/NAME | --manifest FILE --public FILE --words FILE] [--src DIR]\n"); return 2; }
   if (mode === "init") { process.stdout.write(JSON.stringify(initManifest(oss, src), null, 1) + "\n"); return 0; }
+  //   --target reads the manifest row of the vicara root's (--src) committed .vicara/publish.json (2026-12-16) /
+  //   --target は vicara の根（--src）の commit 済みの .vicara/publish.json の manifest の行を読む（2026-12-16）
+  if (target) {
+    const pc = await import("./publish-config.mts");
+    const t = pc.targetOf(target, [{ root: src }], []);
+    if (t === null || t === "no_config" || t === "bad_config" || t.kind !== "manifest") {
+      process.stderr.write(`no manifest row for ${target} in ${join(src, pc.CONFIG_PATH)} (${t === "bad_config" ? pc.configError([{ root: src }]) : t})\n`);
+      return 2;
+    }
+    manifest = join(t.root, t.manifest!); pubFile = join(t.root, t.public!); wordsFile = pc.wordsPath(t.words) ?? ""; repo = t.repo;
+  }
+  const words = wordsFile ? loadDenyWords(wordsFile) : null;
+  if (!words) { process.stderr.write(`the word list outside the repo is missing or empty: ${wordsFile} / repo の外の語の一覧が無い・空\n`); return 2; }
   const man = JSON.parse(readFileSync(manifest, "utf-8")) as Manifest;
   if (mode === "write") for (const p of writeCopies(oss, man, src)) process.stdout.write(`wrote: ${p}\n`);
-  const words = loadDenyWords();
-  if (words === null) process.stderr.write(noListNote(denyWordsFile()) + "\n");
-  const probs = check(oss, man, src, loadPublic(pubFile), words);
+  //   Without --target, the name allowed in EXEMPT_FILES is the config's manifest row's / --target が無ければ、許す名は設定の manifest の行の名
+  if (!repo) {
+    const pc = await import("./publish-config.mts");
+    const r = pc.loadPublishConfig({ root: src });
+    repo = ("config" in r ? r.config?.targets.find((t) => t.kind === "manifest")?.repo : undefined) ?? "";
+  }
+  const probs = check(oss, man, src, loadPublic(pubFile), words, repo);
   for (const pr of probs) process.stdout.write(format(pr) + "\n");
   process.stdout.write(`${probs.length === 0 ? "ok" : "red"}: ${tracked(oss).length} tracked files, ${probs.length} problems\n`);
   return probs.length === 0 ? 0 : 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) void main(process.argv.slice(2)).then((rc) => { process.exitCode = rc; });

@@ -7,6 +7,9 @@
   "D の欄は「見て、わざと外した」ことを示すために載せる。書かない。"
  ],
  "fields": {
+  "advice": {
+   "kind": "D"
+  },
   "age_days": {
    "kind": "B"
   },
@@ -136,6 +139,8 @@
     "pr-guard.py",
     "progress-guard.mts",
     "progress-guard.py",
+    "progress-judge.mts",
+    "progress-judge.py",
     "progress-note.mts",
     "progress-note.py",
     "promise-guard.mts",
@@ -148,8 +153,6 @@
     "push-guard.py",
     "rc-guard.mts",
     "rc-guard.py",
-    "recall-guard.mts",
-    "recall-guard.py",
     "review-recorder.mts",
     "review-recorder.py",
     "run-guard.mts",
@@ -163,9 +166,7 @@
     "track-guard.mts",
     "track-guard.py",
     "transcript-guard.mts",
-    "transcript-guard.py",
-    "verify-guard.mts",
-    "verify-guard.py"
+    "transcript-guard.py"
    ]
   },
   "capped": {
@@ -351,6 +352,9 @@
     "UserPromptSubmit"
    ]
   },
+  "failed": {
+   "kind": "D"
+  },
   "file": {
    "kind": "D"
   },
@@ -433,25 +437,37 @@
     "policy-guard",
     "pr-guard",
     "progress-guard",
+    "progress-judge",
     "progress-note",
     "promise-guard",
     "promo-guard",
     "publish-guard",
     "push-guard",
     "rc-guard",
-    "recall-guard",
     "review-recorder",
     "run-guard",
     "secret-guard",
     "stall-watch",
     "token-advice",
     "track-guard",
-    "transcript-guard",
-    "verify-guard"
+    "transcript-guard"
    ]
   },
   "ja": {
    "kind": "D"
+  },
+  "judge_by": {
+   "kind": "A",
+   "values": [
+    "word",
+    "rule",
+    "clf",
+    "haiku",
+    "haiku_cache",
+    "haiku_timeout",
+    "haiku_failed",
+    "haiku_fallback"
+   ]
   },
   "judged": {
    "kind": "B"
@@ -505,6 +521,9 @@
    "kind": "D"
   },
   "material": {
+   "kind": "B"
+  },
+  "max": {
    "kind": "B"
   },
   "maynae": {
@@ -575,6 +594,9 @@
   "owner": {
    "kind": "D"
   },
+  "p": {
+   "kind": "B"
+  },
   "passthru": {
    "kind": "B"
   },
@@ -594,7 +616,7 @@
    "kind": "D"
   },
   "prev": {
-   "kind": "C"
+   "kind": "ver"
   },
   "probes": {
    "kind": "B"
@@ -648,7 +670,9 @@
     "ask_reversible",
     "asked",
     "asleep",
+    "author_record",
     "axis_split_defaulted",
+    "bad_config",
     "base_missing",
     "base_missing_pass",
     "blind",
@@ -660,10 +684,13 @@
     "cheap",
     "check_failed",
     "checked",
+    "child",
     "chinese",
     "chinese_midturn",
     "chinese_observed",
     "ci_running",
+    "clf_no",
+    "clf_yes",
     "commit_elsewhere",
     "commit_ok",
     "commit_on_trunk",
@@ -714,6 +741,12 @@
     "guard_not_git",
     "guard_ok",
     "guard_other_repo",
+    "haiku_asked",
+    "haiku_cache",
+    "haiku_failed",
+    "haiku_no",
+    "haiku_timeout",
+    "haiku_yes",
     "hand_back",
     "head",
     "head_missing",
@@ -723,11 +756,13 @@
     "held_draft_only",
     "held_no_pr",
     "hook_crashed",
+    "hook_skip",
     "idle_never_ran",
     "idle_unread",
     "in_progress",
     "injected",
     "japanese",
+    "judge_failed",
     "key_unknown",
     "killed_stragglers",
     "leading_task",
@@ -751,13 +786,16 @@
     "no_check",
     "no_ci",
     "no_ci_mirror",
-    "no_claim",
+    "no_claude",
     "no_code",
+    "no_config",
     "no_core",
+    "no_hook",
     "no_launch",
     "no_ledger",
     "no_letter",
     "no_letters",
+    "no_list",
     "no_marker",
     "no_message",
     "no_note",
@@ -776,6 +814,7 @@
     "no_usage",
     "no_verdict",
     "no_words",
+    "no_work",
     "no_write",
     "none",
     "not_affirmed",
@@ -855,8 +894,7 @@
     "proxy_metric",
     "publish_clean",
     "publish_problems",
-    "ran",
-    "recall",
+    "publish_tightened",
     "relay_truncated",
     "repair_left",
     "reply_clean",
@@ -883,6 +921,8 @@
     "round_off",
     "round_other_tree",
     "round_problems",
+    "rule_no",
+    "rule_yes",
     "runs_unknown",
     "same_repo",
     "scope_unstated",
@@ -890,8 +930,10 @@
     "second_stop",
     "secret",
     "self_merged",
+    "send_not_alone",
     "setting_failed",
     "setting_ok",
+    "setup_in_send",
     "short",
     "snapshot",
     "spawn_failed",
@@ -927,10 +969,9 @@
     "unreviewed",
     "unreviewed_not_required",
     "unseen",
-    "unverified",
     "unverified_hearsay",
-    "unverified_subagent",
     "unwatched_change",
+    "upstream_removed",
     "user_allowed",
     "verdict",
     "vm_baseline",
@@ -1023,6 +1064,8 @@
     "pr-guard.py",
     "progress-guard.mts",
     "progress-guard.py",
+    "progress-judge.mts",
+    "progress-judge.py",
     "progress-note.mts",
     "progress-note.py",
     "promise-guard.mts",
@@ -1035,8 +1078,6 @@
     "push-guard.py",
     "rc-guard.mts",
     "rc-guard.py",
-    "recall-guard.mts",
-    "recall-guard.py",
     "review-recorder.mts",
     "review-recorder.py",
     "run-guard.mts",
@@ -1050,9 +1091,7 @@
     "track-guard.mts",
     "track-guard.py",
     "transcript-guard.mts",
-    "transcript-guard.py",
-    "verify-guard.mts",
-    "verify-guard.py"
+    "transcript-guard.py"
    ]
   },
   "seeded": {
@@ -1093,6 +1132,9 @@
   },
   "standing": {
    "kind": "D"
+  },
+  "status": {
+   "kind": "B"
   },
   "stop_active": {
    "kind": "B"
@@ -1213,6 +1255,9 @@
   "until": {
    "kind": "D"
   },
+  "upstream": {
+   "kind": "D"
+  },
   "used": {
    "kind": "A",
    "values": [
@@ -1236,7 +1281,7 @@
    "kind": "B"
   },
   "version": {
-   "kind": "C"
+   "kind": "ver"
   },
   "waited_ms": {
    "kind": "B"
@@ -1263,6 +1308,9 @@
   },
   "word": {
    "kind": "D"
+  },
+  "word_asked": {
+   "kind": "B"
   },
   "work_lines": {
    "kind": "B"
@@ -1320,6 +1368,8 @@
     "pr-guard.py",
     "progress-guard.mts",
     "progress-guard.py",
+    "progress-judge.mts",
+    "progress-judge.py",
     "progress-note.mts",
     "progress-note.py",
     "promise-guard.mts",
@@ -1332,8 +1382,6 @@
     "push-guard.py",
     "rc-guard.mts",
     "rc-guard.py",
-    "recall-guard.mts",
-    "recall-guard.py",
     "review-recorder.mts",
     "review-recorder.py",
     "run-guard.mts",
@@ -1347,9 +1395,7 @@
     "track-guard.mts",
     "track-guard.py",
     "transcript-guard.mts",
-    "transcript-guard.py",
-    "verify-guard.mts",
-    "verify-guard.py"
+    "transcript-guard.py"
    ]
   },
   "would_stop": {

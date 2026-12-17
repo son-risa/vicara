@@ -4,8 +4,8 @@
 //   Placeholders: <道> = path, <台帳の置き場> = ledger location, <変異の番号> / <番号> = mutation index
 //   node packages/core/bin/run-mutation.ts [--repo <道>] [--ledger <台帳の置き場>] [--early] [--baseline] <変異の番号> [<番号> …]
 //   node packages/core/bin/run-mutation.ts [--repo <道>] [--ledger <台帳の置き場>] (--all | --changed <ref> | -k <text>) [--list] …
-//   Passing amate's ledger location to --ledger (runners.json is a list of rows, no target.json; e.g. deploy/layers/<layer>/ratchet) makes the entry point translate and read it (10-04)
-//   --ledger に amate の台帳の置き場（runners.json が行の並び、target.json が無い。例 deploy/layers/<layer>/ratchet）を渡すと、入口で訳して読む（10-04）
+//   Passing amate's ledger location to --ledger (runners.json is a list of rows, no target.json; e.g. deploy/layers/sonrisa/ratchet) makes the entry point translate and read it (10-04)
+//   --ledger に amate の台帳の置き場（runners.json が行の並び、target.json が無い。例 deploy/layers/sonrisa/ratchet）を渡すと、入口で訳して読む（10-04）
 //
 // The index is the position in the ledger's mutations.json (from 0). Results are printed as JSON, one line per mutation.
 // 番号は台帳の mutations.json の並びの位置（0 から）。結果を 1 行 1 本の JSON で出す。

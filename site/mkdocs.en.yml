@@ -1,0 +1,53 @@
+# English (default) build. Output goes to site/public/. Built with Zensical (reads mkdocs.yml); see site/build.sh.
+site_name: vicara
+site_description: The lab that grows and watches maynae.
+# Only canonical links and the sitemap use this. Links to other files point at GitHub, so the
+# built site works under any path (the GitHub Pages origin, or docs.amate.ai/vicara/ in front of it).
+site_url: !ENV [SITE_URL, "https://docs.amate.ai/vicara/"]
+repo_url: https://github.com/son-risa/vicara
+repo_name: son-risa/vicara
+edit_uri: ""
+copyright: vicara is released under the MIT License.
+
+docs_dir: en
+site_dir: public
+use_directory_urls: true
+
+theme:
+  name: material
+  variant: modern
+  language: en
+  font: false
+  features:
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/moon
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/sun
+        name: Light mode
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: ./
+      lang: en
+    - name: 日本語
+      link: ja/
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md

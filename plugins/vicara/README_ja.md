@@ -56,9 +56,9 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
                 **切られた出力を全体だと読む**・探した範囲を書かない・一部の試験だけで全部と言う、の 3 つは
                 直して測り直すまで止めずに知らせる（2026-11-18、空振りの率 13%）
   track-guard   **宣言した仕事の外を触ったら、ターンを止める**
-  recall-guard  **記録を引かずに過去の合意を肯定したら止める**
+  recall-guard  **記録を引かずに過去の合意を肯定したら止める**（12-16 に削除）
   fixit-guard   **失敗を認めたのに文書しか直さなければ止める**
-  verify-guard  **効くと書いて走らせていなければ止める**
+  verify-guard  **効くと書いて走らせていなければ止める**（12-16 に削除）
   abspath-guard **この機械でしか通らないパスを、書く前に弾く**
   idle-note     会話の始めに、空いている時の点検の便がまだ読まれていなければ知らせる（2026-12-04、peer-guard から切り出した）
   defer-guard   **持ち越した変異試験が古いまま押すのを止める**（2026-12-04、push-guard から切り出した。push-guard は maynae の file から動く）
@@ -78,8 +78,8 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
 `token-advice.mts` — **トークンを減らすための知らせを 2 つ出す（止めない）**（2026-10-19）。SessionStart（source が startup・resume・compact）で自動圧縮の設定（環境変数 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`、`~/.claude/settings.json` と cwd の `.claude/settings.json`・`.claude/settings.local.json` の `autoCompactWindow` と `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW`）を読み、どれも無いか 300,000 を超えるときだけ、推奨の値と settings.json の書き方 2 行を利用者向けの知らせ（systemMessage）とモデル向けの注記の両方で出す。設定は変えない。Stop では会話の記録の最後の assistant の行の usage から文脈の大きさを出し、250,000 を超えたら利用者向けの知らせを 1 回出す（25 万・35 万・45 万…の段ごとに、同じ session で 1 回まで。自動圧縮の設定が無いか 300,000 を超えていれば推奨の値を一言添える）。Stop では決して止めず、中の処理が落ちても何も出さない
 
 `packages/core/bin/usage-line.ts` — **枠の使用率を画面の下に出し、記録する status line の台本（止めない・フックでない）**（2026-10-25、トークンの棚卸しの候補 3 の 1 歩目）。5 時間枠と 7 日枠の使用率（%）は status line の入力にしか載らない（フックの入力にも CLI にも無い）。入力から 2 つの枠を読み「7日 N% · 5時間 M%」を出し（5 時間枠は入力に載ったときだけ。確認済みの Ultra の契約は 2026-10-31 から 5 時間枠が無く「7日 N%」だけになる）、状態の置き場の `usage/rate-<UTC の日付>.jsonl` に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す。どちらの枠も無ければ書かず、壊れた入力・書けない置き場でも 1 行を出して 0 で終わる。入れ方は `~/.claude/settings.json` に `"statusLine": {"type": "command", "command": "node <ratchet>/packages/core/bin/usage-line.ts", "refreshInterval": 600}`。トークン量と並べて「何をどれだけ使うと何 % 減るか」を求めるのは次の段。**この会話がこの 1 時間に使った額**（`cost.total_cost_usd` の、1 時間前以前の最新の行からの差）が目安（`MAYNAE_USAGE_HOURLY_USD`、既定 10 ドル）を超えたら、行に「· この1時間 $N（目安 $10 超え）」と添える（額は会話で使ったモデルの API の値段。枠の使用率が入力に無い API キーのログインでは知らせない。候補 4。AI に知らせる門は、門を TS に移すときに）
-`progress-note.mts` — **進み具合を聞かれたら、報告の作法（report-manners）の形で返すよう差し込む（止めない）**（2026-10-20）。UserPromptSubmit で、利用者が打った文に「進捗」「進み具合」「何分」「進めてください」「合流まで」が在れば、1 行目「進めています。いまは○○を待っています（あと約 N 分）」と仕事ごとの状態・残り分数・根拠の表で返すよう、モデル向けの注記を出す。貼り付けた文・system-reminder・task-notification の塊の中の語は数えず、slash command は命令の名前を外した引数で判じる。決して止めず、中の処理が落ちても何も出さない。毎ターン、語が在ったかをターンの印に書く
-`progress-guard.mts` — **進み具合を聞かれたターンの返事が、報告の作法の形でなければ 1 回止める**（2026-10-20）。Stop で progress-note のターンの印を読み、利用者自身の発言に進み具合の語が在ったのに、最後の返事の 1 行目が「進めています。いまは」で始まらないか、「残り」の見出しと分の数を持つ表が無ければ、書き直しの見本 1 行と表の見出しを添えて block する。同じターンの 2 回目（stop_hook_active）は止めず記録だけ残し、印が無い回・確かめが落ちた回も止めない
+`progress-note.mts` — **進み具合を聞かれたら、報告の作法（report-manners）の形で返すよう差し込む（止めない）**（2026-10-20）。UserPromptSubmit で、利用者が打った文に「進捗」「進み具合」「何分」「進めてください」「合流まで」が在れば、いまの状態に合う 1 行目（進行中は「進めています。いまは○○を待っています（あと約 N 分）」、止まっていたら「止まっていました。理由は…」、作業が無ければ「いま実施している作業はありません」）で返し、進行中と止まっていたときは仕事ごとの状態・残り分数・根拠の表を付けるよう、モデル向けの注記を出す（2026-12-16、maynae #69 で 3 つの状態に）。貼り付けた文・system-reminder・task-notification の塊の中の語は数えず、slash command は命令の名前を外した引数で判じる。決して止めず、中の処理が落ちても何も出さない。毎ターン、語が在ったかをターンの印に書く
+`progress-guard.mts` — **進み具合を聞かれたターンの返事が、報告の作法の形でなければ 1 回止める**（2026-10-20）。Stop で progress-note のターンの印を読み、利用者自身の発言に進み具合の語が在ったのに、最後の返事の 1 行目が 3 つの状態（「進めています。いまは」・「止まっていました。」・最初の一文がちょうど「いま実施している作業はありません」）のどれでも始まらないか、進行中か止まっていたのに「残り」の見出しと分の数を持つ表が無いか、表（「残り」の見出しを持つ表）の状態の欄に止まっていた仕事が 1 つでも在るのに 1 行目が「止まっていました。」でなければ、3 つの 1 行目の見本と表の見出しを添えて block する。作業なしの返事には表を求めない（2026-12-16、maynae #69）。同じターンの 2 回目（stop_hook_active）は止めず記録だけ残し、印が無い回・確かめが落ちた回も止めない
 `plain-note.mts` — **わかりやすい文書の手筋を、3 か所で促し・確かめて記録する（止めない）**（2026-10-20。2026-10-26 に口を Python から TS へ移した。判定は同じ）。人に渡す文はたいてい会話の中で書かれ、手書きの手紙・スマホのメッセージ・Word へ写されるので、file を書く所だけを起点にしない。UserPromptSubmit で利用者自身の発言が文面の相談（文面・手紙・メール・返信・案内・言い回し…）なら、読み手と使い道を確かめ、渡す文面を ```文面:<使い道> の囲みに入れるよう促す。Stop で最後の返事を、囲みの中はその使い道の手筋（手書きは記号・箇条書きなし・1 行 40 字まで、メールは件名と結び）で、残りの会話の文は共通の手筋（長い 1 文・内部の番号や記号・動詞を名詞にした言い回し）だけで確かめる。PostToolUse（Write・Edit）で人に渡す文書の file も同じに確かめる。判定は 1 つの芯（`packages/core/src/plain-check.ts`、手筋の表 `packages/core/data/plain-rules.json`）で、当たりは `<状態の置き場>/plain-note/findings.jsonl` に残す。**まず記録だけ**で 1〜2 日測り、誤った当たりと見逃しを見てから止める門に上げる。過去の会話への当て直しは `node packages/core/bin/plain-replay.ts --days N`
 `ledger-watch.mts` — **守る台帳と門の file が、門を通らずに変わったら、道具の後で気づいて戻させる**（2026-10-19、門の分析の柱 2 前半）。約束・錨・判定カードの 3 つの門は道具の前に命令の文字で判じるので、名前を割った命令（`'prom'+'ises'` など）や `git checkout --ours "${P}ises.json"` の書き換えは見えなかった。PreToolUse で守る file（3 つの門の守る一覧と、MAYNAE_CARDS・MAYNAE_NOUSE の台帳）の sha256 と HEAD を呼び出しごとに控え、PostToolUse で比べる。変わっていて、その呼び出しの間にその file の門が通した記録も、利用者自身の発言の許しの語（allow PROMISE・allow ANCHOR・allow CARD）も無く、HEAD が動いて新しい HEAD と同じ中身になったのでもなければ、block で知らせて戻すか許しを頼ませる。前の中身に戻れば通す。Stop でもう 1 回比べ（再入では止めない）、UserPromptSubmit でターンの頭の指紋を取り直す。門の芯の無い repo の同名 file は見ない。約束の台帳を書き換えた Bash は、命令の前に控えた中身と後の中身を約束の芯で比べ、弱めていなければ通し、利用者の許しなしに弱めていれば前の中身に戻して止める（2026-11-19、Exit Zero 3 の C。約束の門は Bash を走る前には止めない）
 `push-guard.mts` — **マージ済みの枝へ押すのを止める**。2026-08-22 に2回踏んだ。**#164 マージの10分後**にその枝へ押し、査読が見つけた欠陥の修正（体が答えを読めた件）が **main に入らなかった**。#160 でも同じで、**登録の上限がトークン建てのまま残り、実施した条件と食い違った**。マージ済み100本を数えると、**マージ後に押した PR が10本、中身が main に無いものが3本**。判定は main のマージ表題（`Merge pull request #N from …/<枝>`）を**200件まで**見る。**逃げ道は新しい枝を切ること** —— 正しいやり方と同じコストである
@@ -94,9 +94,9 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
 
 `npm-age-guard.mts` — **npm の 3 日待ち（`min-release-age`）を AI が外さない**（2026-10-25、トークンの棚卸しの候補 5。日数は 2026-11-23 に 7 日から 3 日へ。安全の直しの 2 日は、そのつど `allow NPM`）。リポジトリの npm の設定に `min-release-age=3` があれば、npm は出てから 3 日たっていない版を入れない（出たての版は乗っ取られていることがある）。この守りは旗 1 つで外れるので、Bash の命令のうち、環境変数 `npm_config_min_release_age`（3 未満・数でない値）・`npm_config_before`（3 日より新しい日付・読めない日付）、npm と npx の `--min-release-age`（3 未満）・`--before`（同じ）、`npm config`（`c`・`conf` も）の `set`（3 未満・3 日より新しい `before`）と `delete|rm|unset`、`npm set` を、そのターンの利用者自身の発言に `allow NPM` が無ければ止める（読み方は錨の門と同じ。Claude の文・ほかのセッションの便は数えない）。命令は字面で読む。行末の `\` で続けた行・包む命令（`timeout`・`sudo -u root`・`nice`・`xargs` など）とその値の後ろ・`!`・`{`・`if … then` の後ろ・`$'…'` の中・バッククォートと `"$(…)"` の中・`bash -c`（`sh`・`zsh`・`dash`・`ksh` も）と `<<<` の文字列・殻に渡す heredoc（`cat <<X | bash` も）・`eval` の語も読み、引用符は改行をまたいで続けて読む（複数行のコミットの文の中の例文は止めない）。読めないほど深い入れ子は止める。ほかの命令の引数・引用符の中・註・殻に渡さない heredoc は命令と読まない。殻へ流し込む文字列（`echo … | bash`）・ほかの言語から起こす命令（`node -e` の execSync・`python3 -c` の os.system）・語の途中の `\` の継続・一覧に無い包む命令（`watch`・`corepack`）・走らせてから旗を組み立てる台本・変数・alias・関数・pnpm は見えない。台本の file を殻に渡して heredoc をデータとして流す形（`bash ./run.sh <<X`）は、本文を命令と読んで止めすぎる。設定の file そのものの書き換えは secret-guard が止める。**判定も口も TS（判定は `hooks/lib/npm-age-gate.mts`。2026-12-02 に maynae にそろえて packages/core/src から移した）で、振り分け役が `.mts` の門を node で起こす最初の門**。判定が plugin の中に在るので、入れた plugin の置き場でも止める（前は `core_missing` で通した）。門の中で落ちたら閉じる。node が見つからない・門の file が壊れていて起きられないときは、ほかの門と同じく振り分け役が `spawn_failed`・`guard_broken` を台帳に残して通す（半端な保存の一瞬に全部を止めないための 2026-08-25 の決め）
 
-`transcript-guard.mts` — **会話の記録に、AI に書かせない**（2026-11-23、オーナーの決め）。門は利用者の一言（`allow PROMISE` など）を会話の記録（`~/.claude/projects/<folder>/<session>.jsonl`）から読む。記録を書くのは Claude Code だけなので、AI が利用者の形の行を書き足すと、利用者が言っていない一言を作れてしまう。止めるのは、記録の置き場（`~/.claude/projects`・`$CLAUDE_CONFIG_DIR/projects`・この会話の記録の置き場）の `.jsonl` への Write・Edit・NotebookEdit と、それを書く Bash（リダイレクト・tee・`sed -i`・`perl -i`・truncate・rm・dd `of=`・mv・置き場への cp や rsync・書く関数を含む 1 行のコード。殻の `-c`・eval・包む命令の後ろ・置き場を指すリンクの先も読む。外の物を置き場へ入れる mv と、置き場の folder の rm も止める）。読むだけの呼び出し・`memory/` の file・置き場の中での folder の名の変更は通す。通す語は無い。限界: `$HOME` 以外の変数に入れた道と、記録を書く script の file は見えない。
+`transcript-guard.mts` — **会話の記録に、AI に書かせない**（2026-11-23、オーナーさんの決め）。門は利用者の一言（`allow PROMISE` など）を会話の記録（`~/.claude/projects/<folder>/<session>.jsonl`）から読む。記録を書くのは Claude Code だけなので、AI が利用者の形の行を書き足すと、利用者が言っていない一言を作れてしまう。止めるのは、記録の置き場（`~/.claude/projects`・`$CLAUDE_CONFIG_DIR/projects`・この会話の記録の置き場）の `.jsonl` への Write・Edit・NotebookEdit と、それを書く Bash（リダイレクト・tee・`sed -i`・`perl -i`・truncate・rm・dd `of=`・mv・置き場への cp や rsync・書く関数を含む 1 行のコード。殻の `-c`・eval・包む命令の後ろ・置き場を指すリンクの先も読む。外の物を置き場へ入れる mv と、置き場の folder の rm も止める）。読むだけの呼び出し・`memory/` の file・置き場の中での folder の名の変更は通す。通す語は無い。限界: `$HOME` 以外の変数に入れた道と、記録を書く script の file は見えない。
 
-`heavy-guard.mts` — **ディスクの空きが少ないときの重い build・試験と、cargo の build・試験の 2 本目を止める**（2026-11-25、rust-idp を通したオーナーの頼み）。amate で空きが 10 GB を切って OS が止まり（10-12）、cargo test の 3 本同時で負荷 33・空き 2 GB まで落ちた（11-25）。amate の家の設定の門（heavy-test-guard.py）はその機械でしか効かないので、どこでも走る plugin に入れた。重い命令は cargo の build・test・clippy・mutants など、`node --test`、npm・pnpm・yarn・bun の install・test・build、`npx tsc`、`flutter build`、`xcodebuild`、`docker build`、`tamarin-prover`、`pytest`、`pip install`。空きは作業中の folder のディスクで量り、下限は `MAYNAE_HEAVY_MIN_FREE_GB`（既定 10、0 で空きを見ない）。走っている cargo は `pgrep` で探す。pgrep が無い・空きが読めないときは止めずに note と書く。通す語は無い。amate の web-ui の試験の決まり（1 file ずつ）はその repo に固有なので amate の側に残した。
+`heavy-guard.mts` — **ディスクの空きが少ないときの重い build・試験と、cargo の build・試験の 2 本目を止める**（2026-11-25、rust-idp を通したオーナーさんの頼み）。amate で空きが 10 GB を切って OS が止まり（10-12）、cargo test の 3 本同時で負荷 33・空き 2 GB まで落ちた（11-25）。amate の家の設定の門（heavy-test-guard.py）はその機械でしか効かないので、どこでも走る plugin に入れた。重い命令は cargo の build・test・clippy・mutants など、`node --test`、npm・pnpm・yarn・bun の install・test・build、`npx tsc`、`flutter build`、`xcodebuild`、`docker build`、`tamarin-prover`、`pytest`、`pip install`。空きは作業中の folder のディスクで量り、下限は `MAYNAE_HEAVY_MIN_FREE_GB`（既定 10、0 で空きを見ない）。走っている cargo は `pgrep` で探す。pgrep が無い・空きが読めないときは止めずに note と書く。通す語は無い。amate の web-ui の試験の決まり（1 file ずつ）はその repo に固有なので amate の側に残した。
 
 `lib/gate.mts` — **TS の門の共通部品**（2026-10-26）。台帳の行（宣言に無い綴りは `decision_undeclared`）・門の文の表・落ちたら閉じる仕掛け（イベント名で閉じ方を決める）・入口の見分けを持つ。`_base.py` と `lib/_msg.py` の TS 版。門を 1 本ずつ Python から TS に移すあいだ、門ごとに写しを持たないために切り出した。契約試験は、TS の門がこの部品で走り・書き・閉じること、`HOOK` が file の名前と同じことを見る。移したときに変わった点が 2 つある。① 壊れた入力（JSON でない・object でない）は空の入力として読む（Python の門と同じ。npm-age-guard は前は拒否していたが、振り分け役を通る道では壊れた入力は届かない）。② plain-note は芯を子の node として起こさず同じ過程で読むので、芯の 8 秒の打ち切りが無くなった。芯が固まると振り分け役の 10 秒で timeout として記録され、plain-note 自身の行は残らない。
 
@@ -116,8 +116,9 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
                 見ると、この器自身が査読者になってしまう。逃げ道は `allow NOREVIEW`。
                 `skills/skill-ops/docs/11_topology.md` の**様式3**（機構は正しく、外に居る人が合図を読み替える）
   promo-guard   **候補を昇格させる着地に、判定者の査読の記録が無ければ止める**（2026-12-05、pr-guard から切り出した）
-  publish-guard **公開の maynae へ push・PR を出す前に、木（公開の点検）・commit の文と作者・PR の文を確かめ、秘匿があれば止める**（2026-12-07）
+  publish-guard **公開の maynae へ push・PR を出す前に、木（公開の点検）・commit の文と作者・PR の文を確かめ、秘匿があれば止める**（2026-12-07）。公開の son-risa/vicara へは、名簿と maynae の語は当てず、repo の外の語の一覧・秘密の値の形・本物の家の道だけを見る。一覧が無ければ止める（2026-12-16）
   policy-guard **返事の終わりに、方針の上では AI が進めるはずの選択・作業・待ちをオーナーに渡して止まったかを数える。いまは止めない**（2026-12-10）
+  progress-judge **発言が進み具合を聞くかを、規則・分類器・Haiku（迷う帯だけ）の 3 段で見分け、progress-guard の差し込み口に書く。止めない**（2026-12-16）
   dispatch.mts   **受け口。** 門の本体（21 本。`registry.json` の `script`）を呼ぶのはこれ1本だけ
   registry.json **どの行事・どの道具で、どの本体を呼ぶか。** 機構を足すのはここ
 
@@ -135,7 +136,7 @@ skills/ratchet-tools/ 配布の検査器
 data/                台帳の正本（族・手筋・強制点・機構・構成・候補・確かめ方 ほか）
 scripts/             手元の CI（`ci_local.mts`）・空いている時の点検（`mutation_idle.mts`）・変異の持ち越し（`mutation_defer.mts`）ほか
 evals/               試験が使う台帳の読み手（`ledger_names.mts`・`ledger_read.mts`・`rules.json`）。
-                     評価の道具と事前登録は 2026-11-09 に非公開の repo へ移した
+                     評価の道具と事前登録は 2026-11-09 に son-risa/maynae-evals（非公開）へ移した
 docs/                書き方の決まり・事例の地図・計画・要件
 ```
 
@@ -307,7 +308,7 @@ PreToolUse（Write / Edit / NotebookEdit）
                      → **recall-guard**
 ```
 
-`recall-guard` は3つ揃ったときだけ止める。
+`recall-guard` は3つ揃ったときだけ止めた（12-16 に削除）。
 
 ```
 ① 問いが想起を求めている   「〜でしたっけ」「前に〜しましたよね」
@@ -380,7 +381,7 @@ PostToolUse   Write/Edit で触った先を、そのターンぶん記録する
 
 paths:
   plugins/vicara/
-  ~/projects/other-project/screening/
+  ~/projects/reviewalysis/screening/
 ```
 
 外を触ると、こう返る。
@@ -443,7 +444,7 @@ name つき   `tools:` は**完全に無視され、既定セットに置換さ�
 **出所（2026-08-18 に辿り直した）。**
 
 ```
-測定した場所   別セッション `~/.claude/projects/-Users-<name>-Desktop-ratchet/`
+測定した場所   別セッション `~/.claude/projects/-Users-owner-Desktop-ratchet/`
                同じ体（`tools: Read, Glob, Grep`）を、**name の有無だけ変えて**起動
                name 無し   agent-a1b9699454247383c
                name 有り   agent-apromo-restricted-…（taskKind = **in_process_teammate**）
@@ -753,7 +754,7 @@ auto-memory の遮断    空の cwd（`jail`）は効いた（実測）。
                       → **見逃す側に倒れる**（偽陽性は出ない）
 hearsay の言い換え    表に無い言い方は当たらない。**網羅していない**
                       `head` を使わずに範囲を狭めた形は**機械では見えない**
-                      → **以前の収集の仕事での数え誤りは、この形だった**
+                      → **353店の誤りは、この形だった**
 ```
 
 ### 手をつけていないもの
@@ -777,7 +778,7 @@ hearsay の言い換え    表に無い言い方は当たらない。**網羅し
 リーダーの失念5つ  4つが機構になった
                  トラックの取り違え → track-guard
                  自分で突き合わせた → 条3
-                 記憶でなく再構成   → recall-guard
+                 記憶でなく再構成   → recall-guard（12-16 に削除）
                  自己修正で済ませる → fixit-guard
                  合否基準なし       → 事前登録の条
 pull 側の隔離     body-guard（`tools:` は push 側だけだった）

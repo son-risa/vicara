@@ -73,9 +73,9 @@ function turn(rows: [string, string][], last: string, name: string, append = fal
   return call({ hook_event_name: "Stop", stop_hook_active: false, session_id: "T-lg", transcript_path: t, last_assistant_message: last }, env);
 }
 
-//   **Chinese** (2026-11-18, the owner's request through amate): kanji count as Japanese, so a Simplified Chinese text passed. The sentence is
+//   **Chinese** (2026-11-18, owner's request through amate): kanji count as Japanese, so a Simplified Chinese text passed. The sentence is
 //   amate's own (between browser tools, 11-18)
-//   **中国語**（2026-11-18、amate 経由のオーナーの頼み）: 漢字を日本語に数えるので、簡体字の文が通っていた。文は amate で出た実物
+//   **中国語**（2026-11-18、amate 経由のオーナーさんの頼み）: 漢字を日本語に数えるので、簡体字の文が通っていた。文は amate で出た実物
 const CN = "我在 6 个画面中统计了英文的数量，共 11 条，与前两次观察一致。";
 //   The same input is let through with a note in maynae's tree (it has the 0.65 version) and stopped here (the taken-in tree has none) /
 //   同じ入力は、maynae の木（0.65 の版が在る）では知らせて通し、ここ（取り込んだ木に版が無い）では止める。

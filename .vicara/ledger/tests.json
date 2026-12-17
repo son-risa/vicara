@@ -2080,11 +2080,11 @@
   "runner": "contract"
  },
  "TST-546": {
-  "name": "非公開の印（陰性対照）",
+  "name": "出願前の印（陰性対照）",
   "runner": "contract"
  },
  "TST-547": {
-  "name": "非公開の印の揺れ",
+  "name": "出願前の印の揺れ",
   "runner": "contract"
  },
  "TST-548": {
@@ -4468,7 +4468,7 @@
   "runner": "contract"
  },
  "TST-1144": {
-  "name": "TS の試験 test_docs_and_points.ts: **非公開の印（陰性対照）",
+  "name": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
   "runner": "contract"
  },
  "TST-1145": {
@@ -5300,7 +5300,7 @@
   "runner": "contract"
  },
  "TST-1355": {
-  "name": "TS の試験 test_gate_hearsay.ts: hearsay-guard: **truncated_claim は既定では画面に出さず、記録だけに残す**（2026-11-19、オーナーの選択 2）",
+  "name": "TS の試験 test_gate_hearsay.ts: hearsay-guard: **truncated_claim は既定では画面に出さず、記録だけに残す**（2026-11-19、オーナーさんの選択 2）",
   "runner": "contract"
  },
  "TST-1356": {
@@ -5316,7 +5316,7 @@
   "runner": "contract"
  },
  "TST-1359": {
-  "name": "TS の試験 test_scorecard.ts: scorecard: **オーナーの判定は同じ id の下書きに勝ち、一致した数も数える**",
+  "name": "TS の試験 test_scorecard.ts: scorecard: **オーナーさんの判定は同じ id の下書きに勝ち、一致した数も数える**",
   "runner": "contract"
  },
  "TST-1360": {
@@ -6916,11 +6916,11 @@
   "runner": "contract"
  },
  "TST-1759": {
-  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-tools・以前の要件の道具の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: req-lists・spec-qa の形のシステムの台帳も、plugin の芯で比べる。足しただけなら通し、消すか書き換えたら戻して止める。歴史に在る中身への切り替えは止めない**",
   "runner": "contract"
  },
  "TST-1760": {
-  "name": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, a dropped plan, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない",
+  "name": "TS の試験 test_oss_check.ts: the words of 2026-12-07 fire (other repos, customer work, patent, the company's domain, the session name as a word); `-qm` does not / 12-07 の語は当たる。`-qm` の旗は当てない",
   "runner": "contract"
  },
  "TST-1761": {
@@ -6956,7 +6956,7 @@
   "runner": "contract"
  },
  "TST-1769": {
-  "name": "TS の試験 test_oss_check.ts: the product name amate passes in any spelling; the internal system's old name still fires (2026-12-08) / 製品名 amate は綴りを問わず通す。社内の仕組みの古い名前は当たる",
+  "name": "TS の試験 test_oss_check.ts: the product name amate passes in any spelling; the internal 仕組みの古い名前 still fires (2026-12-08) / 製品名 amate は綴りを問わず通す。社内の 仕組みの古い名前 は当たる",
   "runner": "contract"
  },
  "TST-1770": {
@@ -7173,6 +7173,390 @@
  },
  "TST-1823": {
   "name": "TS の試験 test_plain_check.ts: 取り込んだ maynae の点検器の当たりは 4 つの形だけを族に結んで lint. として記録する。ほかの形（表の行が見る形も）と会話の文は取らない",
+  "runner": "contract"
+ },
+ "TST-1824": {
+  "name": "TS の試験 test_gate_idle-note.ts: idle-note: 会話の始めでない行事では何もしない",
+  "runner": "contract"
+ },
+ "TST-1825": {
+  "name": "TS の試験 test_gate_idle-note.ts: idle-note: 知らせ先でないセッションには何も出さず、行も書かない",
+  "runner": "contract"
+ },
+ "TST-1826": {
+  "name": "TS の試験 test_gate_idle-note.ts: idle-note: 点検の台帳が無ければ、知らせ先のセッションに「まだ一度も回っていない」と知らせ、台帳に idle_never_ran を書く",
+  "runner": "contract"
+ },
+ "TST-1827": {
+  "name": "TS の試験 test_gate_idle-note.ts: idle-note: まだ読まれていない便を、名前と的の数とともに並べ、台帳に idle_unread を書く",
+  "runner": "contract"
+ },
+ "TST-1828": {
+  "name": "TS の試験 test_gate_idle-note.ts: idle-note: 読まれた便（read_at が在る）は出さない",
+  "runner": "contract"
+ },
+ "TST-1829": {
+  "name": "TS の試験 test_oss_check.ts: maynae_pin: maynae's registry gates each need a target on packages/core/hooks/<gate> bound to a promise whose state is active; _why is not a gate / maynae の名簿の門はどれも、packages/core/hooks/<門> に当たり生きた約束に結んだ的を要る。_why は門でない",
+  "runner": "contract"
+ },
+ "TST-1830": {
+  "name": "TS の試験 test_oss_check.ts: maynae_pin: the red line names maynae's failed tests from node --test's output, without the summary line and the time; with none named it gives the rc / 赤の行は落ちた試験の名前を添える（まとめの行と時間は除く）。名前が無ければ rc",
+  "runner": "contract"
+ },
+ "TST-1831": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）",
+  "runner": "contract"
+ },
+ "TST-1832": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）",
+  "runner": "contract"
+ },
+ "TST-1833": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の的が全部この版で止めている一覧に入っていれば、組の一巡を閉じず rounds にも積まない（呼ぶたびに空の一巡が積もって本当の一巡を流さない）",
+  "runner": "contract"
+ },
+ "TST-1834": {
+  "name": "TS の試験 test_docs_and_points.ts: **要件の本文: requirements.json は約束カードが指す番号をちょうど持ち",
+  "runner": "contract"
+ },
+ "TST-1835": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 帯の中は Haiku の答えで決め、同じ文は控えから同じ答えにする**",
+  "runner": "contract"
+ },
+ "TST-1836": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: Haiku が 8 秒（試験では縮めた期限）で答えなければ、分類器の 0.5 で決める**",
+  "runner": "contract"
+ },
+ "TST-1837": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: claude の命令が無ければ帯の中でも印を書かず（語の門で決まる）、自分の Haiku の呼び出しの発言は判定しない**",
+  "runner": "contract"
+ },
+ "TST-1838": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 答えが yes で語が当たっていないときだけ、progress-note の一言を差し込む（帯の中は「もし」を付ける）**",
+  "runner": "contract"
+ },
+ "TST-1839": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 決まった入力に、段 1 の規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中の判定がこの答えを返す**",
+  "runner": "contract"
+ },
+ "TST-1840": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 裏の Haiku を起こせなければ、印は分類器の 0.5 で決まった haiku_failed（発言の指紋つき）になる**",
+  "runner": "contract"
+ },
+ "TST-1841": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara への push は、repo の外の一覧の語・秘密の値の形・本物の家の道を木と commit の文で止め、作り物の例の道と maynae だけの語は通す",
+  "runner": "contract"
+ },
+ "TST-1842": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の vicara へは、語の一覧が repo の外に無ければ止める（no_list）。-R で公開の vicara を名指す PR も題の語で止める",
+  "runner": "contract"
+ },
+ "TST-1843": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 秘密の値の形は本物の長さの作り物にだけ当たり（試験の短い作り物には当てない）、家の道は送る機械の USER と HOME だけ",
+  "runner": "contract"
+ },
+ "TST-1844": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 行き先は送る先の URL で決める — 公開の vicara を指す remote の名前・直に書いた URL（https と git@）・pushurl・-c の差し替えは、origin が非公開でも止める",
+  "runner": "contract"
+ },
+ "TST-1845": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: bash -c・sh -c・eval の中の push もほどいて行き先を読む（入れ子も）。読めない命令の push は行き先を問わず止める（unreadable）",
+  "runner": "contract"
+ },
+ "TST-1846": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo へ送るときは、その repo の追跡 ref に無い commit を全部見る（ほかの remote に在っても外さない。追跡 ref が無ければ全部）",
+  "runner": "contract"
+ },
+ "TST-1847": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
+  "runner": "contract"
+ },
+ "TST-1848": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 一覧が空・# の行だけなら no_list で止める。全角で書いた語も NFKC にそろえて止める",
+  "runner": "contract"
+ },
+ "TST-1849": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む",
+  "runner": "contract"
+ },
+ "TST-1850": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 行き先が公開の repo の gh は、サブコマンドを問わず語と名指した file を全部当てる。graphql はいつも当てる。読めない gh は止める",
+  "runner": "contract"
+ },
+ "TST-1851": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: -R の無い gh は gh の既定の repo で行き先を読む（gh-resolved、無ければ upstream・github・origin の順）",
+  "runner": "contract"
+ },
+ "TST-1852": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 床の名（公開の maynae・vicara）は、設定に行が無ければ止める（no_config）。行を消しても、設定が空でも開かない",
+  "runner": "contract"
+ },
+ "TST-1853": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送る木の設定は commit 済みの物だけを読む。作業木だけの書き換え・壊れた JSON・知らない kind・repo の中の語の道は止める（bad_config）",
+  "runner": "contract"
+ },
+ "TST-1854": {
+  "name": "TS の試験 test_oss_check.ts: parseConfig stops what it does not know: kind, a word path in a repo or under /Users/, a row twice, export without a list command / 知らない物は誤り",
+  "runner": "contract"
+ },
+ "TST-1855": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 床の外の名でも、送る木の設定に行が在れば点検を走らせる（語・exclude の道）。行の無い名には口を出さない",
+  "runner": "contract"
+ },
+ "TST-1856": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 公開の設定は、HEAD より締めるだけの編集なら語なしで通し、緩める編集は止める**",
+  "runner": "contract"
+ },
+ "TST-1857": {
+  "name": "TS の試験 test_oss_check.ts: loosenings: adding rows or exclude paths and words → manifest tighten; removing, manifest → words, other paths and export changes loosen / 締める変更と緩める変更",
+  "runner": "contract"
+ },
+ "TST-1858": {
+  "name": "TS の試験 test_oss_check.ts: the CLI reads the word list from outside the repo: none or an empty one is rc 2, --target reads the row's paths under HOME (2026-12-16) / CLI は repo の外の一覧を読む。無い・空なら rc 2。--target は行の道を HOME の下で読む",
+  "runner": "contract"
+ },
+ "TST-1859": {
+  "name": "TS の試験 test_oss_check.ts: loosenings: adding a words row without export or an exclude path tightens; removing, a kind changed either way, other paths, export changes, a new manifest row or row with export loosen (review 1b63ae07 F3) / 締める変更と緩める変更",
+  "runner": "contract"
+ },
+ "TST-1860": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 床の名の行は門の側の設定だけを正とし、送る木の行は exclude を足すことにだけ使う。違う語の一覧・kind や、repo の中を指す語の一覧は止める（bad_config）",
+  "runner": "contract"
+ },
+ "TST-1861": {
+  "name": "TS の試験 test_oss_check.ts: a word of the list written in full-width letters fires, named by its number (review 1b63ae07 F4) / 全角で書いた一覧の語も当たり、番号で言う",
+  "runner": "contract"
+ },
+ "TST-1862": {
+  "name": "TS の試験 test_export.ts: export: a list word left in a kept file stops before the commit",
+  "runner": "contract"
+ },
+ "TST-1863": {
+  "name": "TS の試験 test_export.ts: export: the copy holds no word of the list and no excluded path",
+  "runner": "contract"
+ },
+ "TST-1864": {
+  "name": "TS の試験 test_export.ts: export: the replace table (outside the repo) clears a word",
+  "runner": "contract"
+ },
+ "TST-1865": {
+  "name": "TS の試験 test_export.ts: export: a row whose export has no replace table stops before any work",
+  "runner": "contract"
+ },
+ "TST-1866": {
+  "name": "TS の試験 test_export.ts: export: stops with no word list, a dirty clone",
+  "runner": "contract"
+ },
+ "TST-1867": {
+  "name": "TS の試験 test_export.ts: export: the JSON array is cut by text",
+  "runner": "contract"
+ },
+ "TST-1868": {
+  "name": "TS の試験 test_export.ts: watch: a command that commits a list word itself",
+  "runner": "contract"
+ },
+ "TST-1869": {
+  "name": "TS の試験 test_export.ts: blob-check: a written file that differs from its blob",
+  "runner": "contract"
+ },
+ "TST-1870": {
+  "name": "TS の試験 test_export.ts: watch: names the file system itself folds",
+  "runner": "contract"
+ },
+ "TST-1871": {
+  "name": "TS の試験 test_export.ts: snapshot: a test not on the list cannot skip itself",
+  "runner": "contract"
+ },
+ "TST-1872": {
+  "name": "TS の試験 test_export.ts: export: a second check that finds an unpushed commit's message undoes the new commit",
+  "runner": "contract"
+ },
+ "TST-1873": {
+  "name": "TS の試験 test_export.ts: watch: every commit to go out is checked",
+  "runner": "contract"
+ },
+ "TST-1874": {
+  "name": "TS の試験 test_export.ts: watch: the settings, the command and the content come from the same tip",
+  "runner": "contract"
+ },
+ "TST-1875": {
+  "name": "TS の試験 test_export.ts: export: a .gitattributes that converts between blob and file stops",
+  "runner": "contract"
+ },
+ "TST-1876": {
+  "name": "TS の試験 test_export.ts: watch: the range is unknown when the clone's origin/<branch> is not the remote's",
+  "runner": "contract"
+ },
+ "TST-1877": {
+  "name": "TS の試験 test_export.ts: export: a symlink in the clone on the way of a copied file stops",
+  "runner": "contract"
+ },
+ "TST-1878": {
+  "name": "TS の試験 test_export.ts: watch: a commit to go out with paths that fold into one file",
+  "runner": "contract"
+ },
+ "TST-1879": {
+  "name": "TS の試験 test_export.ts: watch: pushes when main moves, does nothing on the same tip",
+  "runner": "contract"
+ },
+ "TST-1880": {
+  "name": "TS の試験 test_export.ts: watch: --dry checks without pushing",
+  "runner": "contract"
+ },
+ "TST-1881": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読める形は許す一覧で判じる。一覧に無い前置き・変数の remote・alias・subtree の送りは止め、読める送りが在っても通さない",
+  "runner": "contract"
+ },
+ "TST-1882": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す",
+  "runner": "contract"
+ },
+ "TST-1883": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pushInsteadOf も url・pushurl と同じに git の設定と命令の -c から読む",
+  "runner": "contract"
+ },
+ "TST-1884": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の標準入力の本文（--body-file -・--input -）は読めないとして止め、包みの頭の GH_REPO は中の gh に渡す",
+  "runner": "contract"
+ },
+ "TST-1885": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送りを含む命令の場所は頭の cd 1 つだけから読む。2 つ目の cd・pushd・サブシェルの cd は止める",
+  "runner": "contract"
+ },
+ "TST-1886": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の名前・公開の clone・公開の remote のどれにも触れない命令は、数えずに通す（grep・commit の文・送りの後の cd・gh pr list・本文の中の cd と送り）",
+  "runner": "contract"
+ },
+ "TST-1887": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: --git-dir と GIT_DIR（段の頭・env・export）は -C と同じに送る clone の場所として読み、公開の clone からの送りを止める",
+  "runner": "contract"
+ },
+ "TST-1888": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 床 — 公開の clone にフックが無い・印の無いフック・実行できない・core.hooksPath が在るなら、清い中身でも no_hook で止め、入れ方を添える。非公開の clone と gh だけの命令には当てない",
+  "runner": "contract"
+ },
+ "TST-1889": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: フックを飛ばす引数（--no-verify・略し方・-n）・-c の core.hooksPath・pushurl・url・GIT_CONFIG_*（命令の中と門の env）のある送りは、非公開の clone でも hook_skip で止める。送りでない命令は止めない",
+  "runner": "contract"
+ },
+ "TST-1890": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ本当に送ると、語の入った clone は止まり行き先に何も届かない（--git-dir・GIT_DIR でも）。清い clone と非公開の行き先は届く",
+  "runner": "contract"
+ },
+ "TST-1891": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 公開の vicara へ語の一覧が無いまま送ると止める。公開の maynae へは名簿と commit の文で止める",
+  "runner": "contract"
+ },
+ "TST-1892": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 入れる台本は、印の無い pre-push を上書きせず、core.hooksPath が在れば止め、自分のフックの上には何度でも入れ直せる",
+  "runner": "contract"
+ },
+ "TST-1893": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 作業木が清くても、出ていく commit の木に語があれば止める（checkout していない枝・途中で足して消した語）。送る先の commit が手元に無ければ止める",
+  "runner": "contract"
+ },
+ "TST-1894": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中に、行き先・フック・読む設定を変える段（remote set-url・remote add・config の remote.*／core.hooksPath／branch.*.pushRemote・hooks の folder の消しと移し・-c include.path）があれば、非公開の clone でも止める。送りの無い設定の変更と、関係の無い設定は止めない",
+  "runner": "contract"
+ },
+ "TST-1895": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — UTF-16・UTF-32 の BOM で始まる file は、その向きで読み直して語を当てる。BOM の無い NUL 入りの file は binary のまま",
+  "runner": "contract"
+ },
+ "TST-1896": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 新しい枝の範囲は、送る先から本当に受け取った追跡 ref（reflog が fetch・pull・clone・push）だけで狭める。手で置いた追跡 ref では狭めない",
+  "runner": "contract"
+ },
+ "TST-1897": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で、git の dir（.git・--git-dir・GIT_DIR）の下を書く・消す・移す・属性を変える段は、非公開の clone でも止める（.git/config への printf >>・sed -i・chmod -R a-x .git・find -delete）。.git を名指す読むだけの段（cat・grep・ls・git log）は、送りと一緒でも一緒でなくても止めない",
+  "runner": "contract"
+ },
+ "TST-1898": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める",
+  "runner": "contract"
+ },
+ "TST-1899": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 送りの命令は、許す段（cd・git の読む・積む段・付け替えも glob も代入も $ も無い cat・grep・ls・echo・pwd・包み・gh）だけから成るときに通す。ほかの段が 1 つでもあれば、非公開の clone でも公開でも send_not_alone で止める",
+  "runner": "contract"
+ },
+ "TST-1900": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前の行から継いだ cat",
+  "runner": "contract"
+ },
+ "TST-1901": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 行を継いだ次の行のプロセス置換（3 巡目の査読）",
+  "runner": "contract"
+ },
+ "TST-1902": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: cat >> f <<EOF の形",
+  "runner": "contract"
+ },
+ "TST-1903": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: file に書いて続けて走らせる cat",
+  "runner": "contract"
+ },
+ "TST-1904": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: file に書かない cat の本文",
+  "runner": "contract"
+ },
+ "TST-1905": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: tee f <<EOF の形",
+  "runner": "contract"
+ },
+ "TST-1906": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: git commit -F - の本文",
+  "runner": "contract"
+ },
+ "TST-1907": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 殻に渡す heredoc の本文",
+  "runner": "contract"
+ },
+ "TST-1908": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: heredoc の本文の -C の行（引用なし）",
+  "runner": "contract"
+ },
+ "TST-1909": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: python3 - の本文（os.system）",
+  "runner": "contract"
+ },
+ "TST-1910": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **データの中の綴りは push でない**: 二重引用の中の文字列",
+  "runner": "contract"
+ },
+ "TST-1911": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前に命令が付いた bash -c",
+  "runner": "contract"
+ },
+ "TST-1912": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 前に命令が付いた eval",
+  "runner": "contract"
+ },
+ "TST-1913": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 二重引用の中の $(…)",
+  "runner": "contract"
+ },
+ "TST-1914": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: source /dev/stdin の本文",
+  "runner": "contract"
+ },
+ "TST-1915": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 閉じない引用の後",
+  "runner": "contract"
+ },
+ "TST-1916": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **引用の中の綴りがあっても、refspec の宛先の枝で判じる**",
+  "runner": "contract"
+ },
+ "TST-1917": {
+  "name": "TS の試験 test_send.ts: (d) the committed list equals a fresh build / 名簿が作り直したものと同じ",
+  "runner": "contract"
+ },
+ "TST-1918": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 送る環境の HOME・USER・NODE_OPTIONS・PATH・GIT_EXEC_PATH を変えても判定は変わらず、先に読む file も偽の git も走らない（3 巡目の査読 T1・T2）",
+  "runner": "contract"
+ },
+ "TST-1919": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — noreply の形・PR の題と本文の読み方・commit の問題の並べ方",
   "runner": "contract"
  }
 }
