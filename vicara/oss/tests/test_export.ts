@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,6 +78,8 @@ function setup(t: { after: (f: () => void) => void }, row: Record<string, unknow
   //   Nested and dot-folder overlay files (the intro pages and their Pages workflow) / 入れ子と点の folder の overlay（紹介の頁と Pages の流れ）
   put(src, "overlay/site/en/index.md", "# intro\n");
   put(src, "overlay/.github/workflows/pages.yml", "name: Pages\n");
+  //   An executable overlay file (site/build.sh lost +x twice, 2026-12-18) / 実行の印の付いた overlay の file（2026-12-18 に 2 度印を失った）
+  put(src, "overlay/site/build.sh", "#!/bin/sh\n"); chmodSync(join(src, "overlay/site/build.sh"), 0o755);
   //   The \u escape hides a word in the table; it must stay an escape in the copy / 表は \u の逃がしで語を隠す。写しでも逃がしのまま
   put(src, TARGETS, `[\n {\n  "file": "lib/a.txt",\n  "find": "hello",\n  "replace": "h\\u0065y",\n  "expect_red": "x"\n },\n`
     + ` {\n  "file": "secret/x.txt",\n  "find": "a",\n  "replace": "b",\n  "expect_red": "y"\n },\n`
@@ -99,6 +101,7 @@ test("export: the copy holds no word of the list and no excluded path; the overl
   assert.equal(readFileSync(join(clone, "README.md"), "utf-8"), "# public readme\n");
   assert.equal(readFileSync(join(clone, "site/en/index.md"), "utf-8"), "# intro\n");
   assert.equal(readFileSync(join(clone, ".github/workflows/pages.yml"), "utf-8"), "name: Pages\n");
+  assert.equal(sh(clone, "ls-files", "-s", "site/build.sh").slice(0, 6), "100755", "the overlay lost +x / overlay の実行の印が落ちた");
   assert.ok(existsSync(join(clone, SNAPSHOT_MARK)));
   const own = JSON.parse(readFileSync(join(clone, ".vicara/publish.json"), "utf-8"));
   assert.ok(own.targets.length === 1 && own.targets[0].repo === "o/pub" && own.targets[0].export === undefined, JSON.stringify(own));

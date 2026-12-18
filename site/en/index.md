@@ -7,7 +7,7 @@ description: vicara checks that maynae's gates, bodies and manners still work, a
 
 **A tool that mixes in mistakes on purpose, to see whether the checks that should catch them really work.**
 
-It is built to apply to all three worlds: computers, AI, and the real world. Today it is applied to system requirements (world 1) and to the gate code of [maynae](https://github.com/son-risa/maynae) (the entrance to world 3). It is being tried on AI behavior too.
+It is built to apply to all three worlds: computers, AI, and the real world. Today it is applied to system requirements (world 1), to the code of the AI app AMATE (world 2), and to the gate code of [maynae](https://github.com/son-risa/maynae) (the entrance to world 3); AMATE gets the most. It is also being tried on AI behavior, by removing an AI agent's manners and instructions one paragraph at a time.
 
 maynae's gates, bodies and manners keep an AI agent from repeating the failures it has already made. vicara checks that those mechanisms still work, and finds the next ones to build. It takes maynae in at a pinned version and tests it in its own CI.
 

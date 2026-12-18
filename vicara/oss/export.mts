@@ -35,7 +35,7 @@
 //
 // 発見者: オーナー —— 2026-12-16「公開を続け、更新は毎回門で確かめてから送る」
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -150,16 +150,19 @@ function buildIn(dir: string, src: string, t: Target, ref: string, overlay: stri
   if (tar.status !== 0) throw new Error(`tar: ${(tar.stderr ?? "").toString().trim()}`);
   const ov = overlay ? overlay.replace(/\/+$/u, "") + "/" : null;
   //   The overlay's files, read before the folder goes / overlay の file を、folder を消す前に読む
-  const layer = new Map<string, Buffer>();
+  //   With the file mode, so an executable stays executable (2026-12-18: site/build.sh lost +x twice and Pages failed) /
+  //   file の mode も持つ: 実行の印を落とさない（2026-12-18: site/build.sh が 2 度 +x を失い Pages が落ちた）
+  const layer = new Map<string, { b: Buffer; mode: number }>();
   for (const p of walk(dir)) {
-    if (ov && p.startsWith(ov)) layer.set(p.slice(ov.length), readFileSync(join(dir, p)));
+    if (ov && p.startsWith(ov)) layer.set(p.slice(ov.length), { b: readFileSync(join(dir, p)), mode: statSync(join(dir, p)).mode & 0o777 });
     if (excluded(p, t.exclude) || (ov && p.startsWith(ov))) unlinkSync(join(dir, p));
   }
   if (ov && !layer.size) throw new Error(`overlay ${ov} holds no file at ${ref}`);
-  for (const [p, b] of layer) {
+  for (const [p, { b, mode }] of layer) {
     if (excluded(p, t.exclude)) throw new Error(`overlay file ${p} is in exclude`);
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), b);
+    chmodSync(join(dir, p), mode);
   }
   //   Replace (step 4). No table named → stop here too, not only in runExport (review 6ff21859 F4) /
   //   置き換え（段 4）。表の名が無ければここでも止める（runExport だけでなく。査読 F4）
