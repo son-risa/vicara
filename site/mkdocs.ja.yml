@@ -1,6 +1,6 @@
 # 日本語版。英語版の出力の下（site/public/ja/）へ出す。site/build.sh が英語版の後に build する。
 site_name: vicara
-site_description: maynae を育てて見張るための研究所。
+site_description: わざと間違いを混ぜて、間違いに気づく仕組みが働いているかを確かめる道具。
 site_url: !ENV [SITE_URL_JA, "https://docs.amate.ai/vicara/ja/"]
 repo_url: https://github.com/son-risa/vicara
 repo_name: son-risa/vicara

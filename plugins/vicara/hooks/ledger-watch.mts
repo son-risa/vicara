@@ -574,7 +574,7 @@ export const PATH_IN_CMD = new RegExp(`(?:^|(?<=[${PY_WS}='"(:]))((?:~|/)[^${PY_
 
 /** The roots of the repos watched: the session's folder, cwd, and the paths that appear as letters in the tool's input (absolute and
  *  `~` paths in Bash, the paths of Write and Edit) / 見張る repo の根。セッションの置き場・cwd・道具の入力に字で現れる道（Bash の絶対の道と ~、Write・Edit の道） */
-function rootsOf(d: Payload, extra: unknown = []): string[] {
+export function rootsOf(d: Payload, extra: unknown = [], skip: Set<string> = exportClones()): string[] {
   const inp0 = get(d, "tool_input");
   const inp = falsy(inp0) ? {} : inp0;
   const cands: unknown[] = [process.env.CLAUDE_PROJECT_DIR || "", falsy(get(d, "cwd")) ? "" : get(d, "cwd")];
@@ -588,9 +588,32 @@ function rootsOf(d: Payload, extra: unknown = []): string[] {
   const out: string[] = [];
   for (const c of [...pyIter(extra), ...cands]) {
     const r = !falsy(c) ? repoRoot(c) : null;
-    if (r && !out.includes(r) && Object.keys(GATES).some((k) => coreFor(r, k) !== null)) out.push(r);
+    if (r && !out.includes(r) && !skip.has(r) && Object.keys(GATES).some((k) => coreFor(r, k) !== null)) out.push(r);
   }
   return out.slice(0, MAX_ROOTS);
+}
+
+/** The export clones named in the plugin's own publish config (`targets[].export.clone`), as real paths. Only the export script writes
+ *  them, and their content is checked before every push, so they are not watched (2026-12-18, the owner). The list comes from the
+ *  plugin's own `.vicara/publish.json`, itself watched as an anchor file: a marker file inside a repo cannot turn the watch off /
+ *  plugin 自身の公開の設定に書いた書き出しの clone（`targets[].export.clone`）の実の道。書くのは書き出しの台本だけで、中身は push の前に毎回
+ *  点検するので見張らない（2026-12-18、オーナーの決め）。一覧は plugin 自身の `.vicara/publish.json`（錨として見張る file）から読む:
+ *  repo の中に印の file を置いても見張りは外れない */
+export function exportClones(cfg = pyJoin(OWN_ROOT, PUBLISH_REL)): Set<string> {
+  const out = new Set<string>();
+  try {
+    const j = JSON.parse(readFileSync(cfg, "utf8")) as { targets?: { export?: { clone?: unknown } }[] };
+    for (const t of Array.isArray(j?.targets) ? j.targets : []) {
+      const c = t?.export?.clone;
+      if (typeof c === "string" && c.trim()) {
+        //   Only a real folder that is not a link (review, 2026-12-18): a link at the clone's path would take any repo out of the watch /
+        //   link でない本物の folder だけ（査読）: clone の道に link を置くと、どの repo でも見張りから外れてしまう
+        const p = pyAbspath(pyExpanduser(c.trim()));
+        if (pyIsdir(p) && pyRealpath(p) === p) out.add(p);
+      }
+    }
+  } catch { /* unreadable: watch everything / 読めない: 全部を見張る */ }
+  return out;
 }
 
 //   The plugin's own tree (three folders up from hooks/) / plugin 自身の木（hooks/ から 3 つ上）

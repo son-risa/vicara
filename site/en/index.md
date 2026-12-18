@@ -1,11 +1,13 @@
 ---
-title: vicara — the lab that grows and watches maynae
+title: vicara — break it on purpose, and see whether the checks notice
 description: vicara checks that maynae's gates, bodies and manners still work, and finds the next ones to build. It runs as a Claude Code plugin.
 ---
 
 # vicara
 
-**The lab that grows and watches [maynae](https://github.com/son-risa/maynae).**
+**A tool that mixes in mistakes on purpose, to see whether the checks that should catch them really work.**
+
+It is built to apply to all three worlds: computers, AI, and the real world. Today it is applied to system requirements (world 1) and to the gate code of [maynae](https://github.com/son-risa/maynae) (the entrance to world 3). It is being tried on AI behavior too.
 
 maynae's gates, bodies and manners keep an AI agent from repeating the failures it has already made. vicara checks that those mechanisms still work, and finds the next ones to build. It takes maynae in at a pinned version and tests it in its own CI.
 
@@ -23,7 +25,7 @@ A new gate is built and tried in vicara first. The ones chosen for publication g
 
 A gate has rotted when it still looks green but no longer guards anything.
 
-Mutation testing breaks the code on purpose and checks that a test turns red. vicara applies the same idea to the AI's behavior: a skill's manners and a body's instructions are removed one paragraph at a time, and runs on the same scenes show which paragraphs still change what the AI does.
+Mutation testing breaks the code on purpose and checks that a test turns red. vicara is also trying the same idea on the AI's behavior: a skill's manners and a body's instructions are removed one paragraph at a time, and runs on the same scenes show which paragraphs still change what the AI does.
 
 ### 3. Check other systems' promises
 

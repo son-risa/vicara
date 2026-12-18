@@ -2260,3 +2260,29 @@ test("**ledger-watch: req-lists・spec-qa の形のシステムの台帳も、pl
   }
   assert.deepEqual(res, []);
 });
+
+test("**書き出しの clone は見張らない**: plugin の公開の設定の export.clone の実の道だけを外し、無い道・形の違う設定・読めない設定では何も外さない（2026-12-18、オーナーの決め）", async () => {
+  const { exportClones } = await import("../hooks/ledger-watch.mts");
+  const d = realpathSync(mkdtempSync(join(tmpdir(), "lw-clone-")));
+  const clone = join(d, "pub"); mkdirSync(clone);
+  const cfg = join(d, "publish.json");
+  writeFileSync(cfg, JSON.stringify({ targets: [{ repo: "o/a", export: { clone } }, { repo: "o/b", export: { clone: join(d, "missing") } }, { repo: "o/c" }] }));
+  assert.deepEqual([...exportClones(cfg)], [clone]);
+  //   A link at the clone's path takes nothing out (review, 2026-12-18) / clone の道に link を置いても何も外れない（査読）
+  const other = join(d, "other"); mkdirSync(other);
+  rmSync(clone, { recursive: true }); symlinkSync(other, clone);
+  assert.equal(exportClones(cfg).size, 0);
+  writeFileSync(cfg, "{ not json");
+  assert.equal(exportClones(cfg).size, 0);
+  writeFileSync(cfg, JSON.stringify({ targets: "x" }));
+  assert.equal(exportClones(cfg).size, 0);
+  assert.equal(exportClones(join(d, "none.json")).size, 0);
+  rmSync(d, { recursive: true, force: true });
+});
+
+test("**書き出しの clone は見張る repo の一覧から落ちる**: rootsOf は外す一覧に在る根を返さず、一覧が空なら返す（2026-12-18、査読: 外す行を縛る）", async () => {
+  const { rootsOf } = await import("../hooks/ledger-watch.mts");
+  const own = realpathSync(fileURLToPath(new URL("../../../", import.meta.url)));
+  assert.ok(rootsOf({ cwd: own }, [], new Set()).includes(own));
+  assert.ok(!rootsOf({ cwd: own }, [own], new Set([own])).includes(own));
+});

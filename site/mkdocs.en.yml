@@ -1,6 +1,6 @@
 # English (default) build. Output goes to site/public/. Built with Zensical (reads mkdocs.yml); see site/build.sh.
 site_name: vicara
-site_description: The lab that grows and watches maynae.
+site_description: A tool that mixes in mistakes on purpose, to see whether the checks that should catch them really work.
 # Only canonical links and the sitemap use this. Links to other files point at GitHub, so the
 # built site works under any path (the GitHub Pages origin, or docs.amate.ai/vicara/ in front of it).
 site_url: !ENV [SITE_URL, "https://docs.amate.ai/vicara/"]
