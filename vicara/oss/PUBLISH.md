@@ -54,6 +54,9 @@
 - `~/vicara-data/publish.log`: 行ごとの結果（`pushed`・`checked`・`stopped`）。
 - 止めたときは、門の判定の記録にも 1 行入る（`hook` は publish-guard、`x_gate` は watch）。オーナーへの朝の 1 通に載る。
 - 覚えた先端: `~/.local/state/vicara/publish/<owner>_<name>.sha`。止めた先端も覚えるので、同じ先端を 10 分ごとにやり直さない。次の合流でやり直す。手でやり直すときは、この file を消す。
+- 手元 CI の間は、その回を飛ばす（2026-12-19）。CI の横で node を回すと、CI の隔離の検査が赤になることがあるため。手元 CI の間とは、予約の印 `~/.local/state/peer-review/ci-reserve.txt`（終わりの UNIX 秒。今より先で 24 時間以内）があるときと、最初の語が node で ci_local.mts を走らせている過程があるとき。飛ばした回は `~/vicara-data/publish-watch.out` に `skipped:` の 1 行が出る。
+- 予約の印による飛ばしは、印の終わりまで（最大 24 時間）続き、記録には何も残らない。CI が早く終わったのに公開が止まって見えたら、`ci-reserve.txt` を見て、終わりの時刻を消すか縮める。
+- 過程の一致による飛ばしが 2 時間を超えたら、取り違えと読み、`publish.log` に `went on:` の 1 行を書いてから進む。公開が止まって見えたら、この 2 つの記録を見る。飛ばし始めの時刻は `~/.local/state/vicara/publish/ci-skip-since.sha` にある。
 
 ## 止める・外す
 

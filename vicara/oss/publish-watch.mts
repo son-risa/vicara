@@ -181,6 +181,47 @@ function rowsAt(tipDir: string, tip: string, rows: PublishConfig["targets"], dry
   return { rc: out.some((o) => o.status === "stopped") ? 1 : 0, rows: out };
 }
 
+/** Whether local CI is going (2026-12-19): the reservation mark (its end in UNIX seconds, ahead of now and at most 24 h ahead) or a
+ *  running ci_local process. The reason, or null. A run during CI starts node and git, and a node run beside CI has turned its
+ *  isolation check red (12-10), so the watch skips the round; the next round, 10 minutes on, tries again /
+ *  手元 CI が走っているか: 予約の印（終わりの UNIX 秒が今より先で 24 時間以内）か、走っている ci_local の過程。理由か null。
+ *  CI の横で node を回すと隔離の検査が赤になった（12-10）ので、その回は飛ばす。10 分後の回でやり直す */
+/** The ci_local process: node itself as the first word (a shell whose command text names ci_local.mts, such as a loop waiting for CI,
+ *  begins with the shell and does not count — review ae6880f8 F1) /
+ *  ci_local の過程: 最初の語が node のもの（ci_local.mts の名を文に含むシェル、CI を待つ輪などは数えない。査読 ae6880f8 F1） */
+export const CI_PROC = "^[^ ]*/?node [^ ]*ci_local\\.mts";
+/** Skipping on a process match for longer than this means a wrong match: the watch writes it in the log and goes on (review ae6880f8 F2) /
+ *  過程の一致でこれより長く飛ばし続けたら、取り違えと読み、記録に書いて先へ進む（査読 ae6880f8 F2） */
+export const SKIP_MAX_SEC = 2 * 3600;
+/** The head of the reason a reservation gives / 予約による理由の頭 */
+export const RESERVED = "CI の予約が";
+/** Whether to skip this round: while CI is busy, skip, remembering when skipping began; past SKIP_MAX_SEC (a process match only), log and go on.
+ *  Not busy: forget the start / この回を飛ばすか。CI の間は飛ばし、飛ばし始めを覚える。SKIP_MAX_SEC を超えたら記録に書いて進む */
+export function skipRound(busy: string | null, env: NodeJS.ProcessEnv = process.env, nowSec = Date.now() / 1000): boolean {
+  const since = statePath("ci-skip-since", env);
+  if (!busy) { rmSync(since, { force: true }); return false; }
+  //   A reservation is already bounded (at most 24 h ahead): no limit, or a CI longer than two hours would run beside the watch
+  //   (review b37a2efa F5) / 予約は 24 時間で縛ってある。上限をかけると 2 時間を超える CI の横で見張りが動く（査読 F5）
+  if (busy.startsWith(RESERVED)) return true;
+  let t = NaN;
+  try { t = Number(readFileSync(since, "utf-8").trim()); } catch { /* first skip / 初めて */ }
+  if (!Number.isFinite(t)) { mkdirSync(dirname(since), { recursive: true }); writeFileSync(since, String(Math.floor(nowSec))); return true; }
+  if (nowSec - t <= SKIP_MAX_SEC) return true;
+  mkdirSync(dirname(publishLog(env)), { recursive: true });
+  appendFileSync(publishLog(env), `${stamp()} went on: skipped for ${Math.round((nowSec - t) / 60)} min (${busy}); a wrong match\n`);
+  return false;
+}
+
+export function ciBusy(env: NodeJS.ProcessEnv = process.env, nowSec = Date.now() / 1000,
+  running: () => boolean = () => spawnSync("pgrep", ["-f", CI_PROC], { encoding: "utf-8" }).status === 0): string | null {
+  const mark = env.VICARA_CI_RESERVE || join(env.HOME || homedir(), ".local", "state", "peer-review", "ci-reserve.txt");
+  try {
+    const t = Number((readFileSync(mark, "utf-8").trim().split(/\s+/u)[0]) || NaN);
+    if (Number.isFinite(t) && nowSec < t && t <= nowSec + 86400) return `${RESERVED} ${new Date(t * 1000).toTimeString().slice(0, 5)} まで`;
+  } catch { /* no mark: no reservation / 印が無ければ予約なし */ }
+  return running() ? "手元 CI が走っている" : null;
+}
+
 function main(argv: string[]): number {
   let repo = "", dry = false;
   for (let i = 0; i < argv.length; i++) {
@@ -189,6 +230,8 @@ function main(argv: string[]): number {
     else { process.stderr.write(`unknown argument: ${argv[i]}\n`); return 2; }
   }
   if (!repo) { process.stderr.write("usage: publish-watch.mts --repo <source clone> [--dry]\n"); return 2; }
+  const busy = dry ? null : ciBusy();
+  if (skipRound(busy)) { process.stdout.write(`skipped: ${busy}\n`); return 0; }
   const { rc, rows } = watchOnce(resolve(repo), { dry });
   for (const r of rows) process.stdout.write(`${r.status} ${r.repo} ${r.tip.slice(0, 12)}${r.why ? ": " + r.why.slice(0, 5).join(" | ") : ""}\n`);
   return rc;

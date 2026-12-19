@@ -7570,5 +7570,17 @@
  "TST-1922": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
   "runner": "contract"
+ },
+ "TST-1923": {
+  "name": "TS の試験 test_export.ts: watch: skips the round while local CI is going (a reservation ahead within 24 h, or a running ci_local); a past, far or unreadable mark does not / 手元 CI の間はその回を飛ばす（2026-12-19）",
+  "runner": "contract"
+ },
+ "TST-1924": {
+  "name": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping past the limit is logged once and the round goes on; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "runner": "contract"
+ },
+ "TST-1925": {
+  "name": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "runner": "contract"
  }
 }

@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arraySpans, buildCopy, deadTargets, dropElements, excluded, parseReplace, runExport, TARGETS } from "../export.mts";
-import { outgoing, statePath, watchOnce } from "../publish-watch.mts";
+import { CI_PROC, ciBusy, outgoing, RESERVED, SKIP_MAX_SEC, skipRound, statePath, watchOnce } from "../publish-watch.mts";
 import { verifyWritten } from "../blob-check.mts";
 import { loadPublishConfig, type Target } from "../publish-config.mts";
 import { GIT_NO_SWAP, GIT_PLACE_VARS } from "../check_oss.mts";
@@ -497,4 +497,47 @@ test("GIT_PLACE_VARS and the two fixed by GIT_NO_SWAP are together the list git 
   const r = spawnSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf-8" });
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual([...GIT_PLACE_VARS, ...Object.keys(GIT_NO_SWAP)].sort(), r.stdout.split("\n").filter(Boolean).sort());
+});
+
+test("watch: skips the round while local CI is going (a reservation ahead within 24 h, or a running ci_local); a past, far or unreadable mark does not / 手元 CI の間はその回を飛ばす（2026-12-19）", () => {
+  const d = mkdtempSync(join(tmpdir(), "pw-ci-"));
+  try {
+    const mark = join(d, "ci-reserve.txt"), env = { VICARA_CI_RESERVE: mark, HOME: d };
+    const no = () => false, yes = () => true, at = 1_800_000_000;
+    assert.equal(ciBusy(env, at, no), null, "印が無い");
+    writeFileSync(mark, String(at + 600));
+    assert.match(ciBusy(env, at, no) ?? "", /CI の予約/u, "先の予約");
+    writeFileSync(mark, String(at - 1));
+    assert.equal(ciBusy(env, at, no), null, "過ぎた予約");
+    writeFileSync(mark, String(at + 86_401));
+    assert.equal(ciBusy(env, at, no), null, "24 時間より先は書き違い");
+    writeFileSync(mark, "abc");
+    assert.equal(ciBusy(env, at, no), null, "読めない印");
+    assert.match(ciBusy(env, at, yes) ?? "", /走っている/u, "走っている ci_local");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線", () => {
+  const re = new RegExp(CI_PROC, "u");
+  for (const c of ["node plugins/vicara/scripts/ci_local.mts --fast", "/opt/homebrew/bin/node /x/ci_local.mts"]) assert.ok(re.test(c), c);
+  for (const c of ["/bin/zsh -c until ! pgrep -f ci_local.mts; do sleep 15; done", "tail -f ci_local.mts", "node other.mts ci_local.mts"]) assert.ok(!re.test(c), c);
+  const d = mkdtempSync(join(tmpdir(), "pw-skip-"));
+  try {
+    const log = join(d, "publish.log"), env = { VICARA_PUBLISH_STATE: join(d, "st"), VICARA_PUBLISH_LOG: log, HOME: d };
+    const at = 1_800_000_000;
+    assert.equal(skipRound("CI", env, at), true, "初めて飛ばす");
+    assert.equal(skipRound("CI", env, at + SKIP_MAX_SEC), true, "上限まで飛ばす");
+    assert.equal(existsSync(log), false, "上限までは記録しない");
+    assert.equal(skipRound("CI", env, at + SKIP_MAX_SEC + 1), false, "上限を超えたら進む");
+    assert.match(readFileSync(log, "utf-8"), /went on: skipped for/u);
+    assert.equal(skipRound(null, env, at + SKIP_MAX_SEC + 2), false, "CI が終われば飛ばさない");
+    assert.equal(skipRound("CI", env, at + SKIP_MAX_SEC + 3), true, "忘れた後は改めて数える");
+    assert.equal(skipRound(`${RESERVED} 21:00 まで`, env, at + SKIP_MAX_SEC * 5), true, "予約の間は上限なく飛ばす（査読 F5）");
+    const mark = join(d, "ci-reserve.txt");
+    writeFileSync(mark, String(Math.floor(Date.now() / 1000) + 600));
+    const w = fileURLToPath(new URL("../publish-watch.mts", import.meta.url));
+    const r = spawnSync(process.execPath, [w, "--repo", join(d, "no-such-repo")], { encoding: "utf-8", env: { ...process.env, ...env, VICARA_CI_RESERVE: mark } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^skipped: CI の予約が/u);
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });

@@ -9218,7 +9218,7 @@
   ],
   "origin": {
    "repo": "ratchet",
-   "commit": "670daf9",
+   "commit": "b49d1b4",
    "date": "2026-12-19",
    "subject": "送りは引用の中も数えるので（H1）、git commit -m の文の中の push・フック・GIT_DIR の語で commit を止めた（12-19 に 3 回）。2026-12-19 オーナーの allow PROMISE"
   },

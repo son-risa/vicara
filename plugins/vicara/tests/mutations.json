@@ -10896,5 +10896,53 @@
   "why": "★ echo や printf で別のシェルへ渡す commit の語は、段も語の数も変わらないので、段が git の commit かを見ないと送りを空白にする（査読 044f4b1e F4）",
   "by": "skill",
   "promise": "PRM-461"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "if (Number.isFinite(t) && nowSec < t && t <= nowSec + 86400) return",
+  "replace": "if (false) return",
+  "expect_red": "TS の試験 test_export.ts: watch: skips the round while local CI is going (a reservation ahead within 24 h, or a running ci_local); a past, far or unreadable mark does not / 手元 CI の間はその回を飛ばす（2026-12-19）",
+  "why": "★ 予約の印を読まないと、CI の最中に見張りが node と git を起こし、CI の隔離の検査を赤にしうる（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "return running() ? \"手元 CI が走っている\" : null;",
+  "replace": "return null;",
+  "expect_red": "TS の試験 test_export.ts: watch: skips the round while local CI is going (a reservation ahead within 24 h, or a running ci_local); a past, far or unreadable mark does not / 手元 CI の間はその回を飛ばす（2026-12-19）",
+  "why": "★ 予約を書かずに起こした手元 CI の最中にも見張りが動く（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "if (skipRound(busy)) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "why": "★ 入口で飛ばす判断を呼ばないと、CI の最中にも見張りが動く（査読 ae6880f8 F3）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "if (nowSec - t <= SKIP_MAX_SEC) return true;",
+  "replace": "return true;",
+  "expect_red": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "why": "★ 飛ばす長さに上限が無いと、古い印や取り違えで公開が黙って止まり続ける（査読 ae6880f8 F2）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "export const CI_PROC = \"^[^ ]*/?node [^ ]*ci_local\\\\.mts\";",
+  "replace": "export const CI_PROC = \"ci_local\\\\.mts\";",
+  "expect_red": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "why": "★ 命令の文に ci_local.mts を含むだけのシェル（CI を待つ輪など）に当たると、見張りが飛ばし続ける（査読 ae6880f8 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/publish-watch.mts",
+  "find": "if (busy.startsWith(RESERVED)) return true;",
+  "replace": "",
+  "expect_red": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
+  "why": "★ 予約による飛ばしにも 2 時間の上限をかけると、2 時間を超える CI の最中に見張りが node と git を起こす（査読 b37a2efa F5）",
+  "by": "skill"
  }
 ]
