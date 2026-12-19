@@ -15799,5 +15799,53 @@
   ],
   "why": "★ 見分けが正しくても、runRow の注に渡さなければ時間切れは書かれない（査読 ffae74bf の小）",
   "by": "skill"
+ },
+ {
+  "key": "9b477c66ce9775fe",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const cmd = typeof c0 === \"string\" ? commitTextSafe(c0) : \"\";",
+  "replace": "const cmd = typeof c0 === \"string\" ? c0 : \"\";",
+  "expect_red": [
+   "TST-1922"
+  ],
+  "why": "★ commit の文の中の push の語で commit を止めると、門の直しを commit できない（2026-12-19、送りは引用の中も数える H1 の副作用）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "key": "eeee6e08e8505adf",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const plain = q === \"'\" || !/[$`\\\\]/u.test(body);",
+  "replace": "const plain = true;",
+  "expect_red": [
+   "TST-1922"
+  ],
+  "why": "★ $( ) の置換は commit の文の中でも走るので、空白にすると中の送りを見落とす（2026-12-19）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "key": "fa660cafd8da62d0",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (a === null || z === null || a.length !== z.length) return cmd;",
+  "replace": "return b;",
+  "expect_red": [
+   "TST-1922"
+  ],
+  "why": "★ commit の字が別の引用・heredoc の中に在ると、閉じの引用を開きと読み、本物の送りを空白にする（査読 eb07cbdc F1）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "key": "171410477dce0110",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (!msg || gitStep(a[i])?.sub !== \"commit\") return cmd;",
+  "replace": "if (!msg) return cmd;",
+  "expect_red": [
+   "TST-1922"
+  ],
+  "why": "★ echo や printf で別のシェルへ渡す commit の語は、段も語の数も変わらないので、段が git の commit かを見ないと送りを空白にする（査読 044f4b1e F4）",
+  "by": "skill",
+  "promise": "PRM-461"
  }
 ]

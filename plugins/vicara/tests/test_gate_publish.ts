@@ -12,7 +12,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitProblems, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { commitProblems, commitTextBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
 
@@ -331,6 +331,41 @@ test("publish-guard: bash -c・sh -c・eval の中の push もほどいて行き
   }
   if (!blocked(odd.out) || odd.rows.at(-1)?.rule !== "unreadable") bad.push(`読めない: ${odd.out.slice(0, 160)} ${JSON.stringify(odd.rows.at(-1))}`);
   assert.deepEqual(bad, []);
+});
+
+test("publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）", () => {
+  const { d, man } = repo(PRIV, `# x\nsee ${SHOP}\n`, "clean");
+  git(d, ["remote", "add", "public", PUBV]);
+  const go = (c: string) => run(d, man, c, vEnv());
+  const bad = [
+    ...passes([["二重の引用", go('git commit -qm "the git push guard reads hooks/pre-push, install-pre-push.sh and GIT_DIR"')],
+      ["一重の引用", go("git commit -q -m 'git push public b; GIT_CONFIG_COUNT=1'")],
+      ["--message=", go("git commit -q --message='git push --no-verify public b'")],
+      ["-am と 2 つの -m", go("git -C . commit -am 'a' -m \"git push public b\"")]]),
+    ...stops([["文の外の送り", go('git commit -qm "x" && git push public b')],
+      ["置換の中の送り", go('git commit -qm "$(git push public b)"')],
+      ["繋いだ語の中の送り", go("git commit -qm 'a'\"$(git push public b)\"")],
+      ["包みの中の後ろの送り", go("bash -c 'git commit -m \"x\"; git push public b'")],
+      ["commit でない段の引用", go("git log -1 'git push public b'")],
+      //   The commit words inside another quote, a message, $'…' or a heredoc must not blank a real send (review eb07cbdc F1) /
+      //   別の引用・文・$'…'・heredoc の中の commit の字で、本物の送りを空白にしない（査読 eb07cbdc F1）
+      ["引用の中の commit の字", go("echo 'git commit -m ' ; git push public b ; echo ' done'")],
+      ["文の中の commit の字", go("git commit -m \"git commit -m '\" ; git push public b ; echo \"' x\"")],
+      ["$'…' の中の \\'", go("git commit -m $'a\\' -m ' ; git push public b ; echo ' z'")],
+      ["heredoc の中の commit の字", go("cat <<'E'\ngit commit -m '\nE\ngit push public b\necho ' x'")],
+      //   A commit step written as words for another shell: the step is not a git commit, so its quoted word stays (review 044f4b1e F4) /
+      //   別のシェルへ渡す語として書いた commit: 段は git の commit でないので、引用の語は残す（査読 044f4b1e F4）
+      ["echo で sh へ渡す", go("echo git commit -m '; git push public b' | sh")],
+      ["printf で bash へ渡す", go("printf '%s\\n' git commit -m '; git push public b' | bash")]]),
+  ];
+  assert.deepEqual(bad, []);
+  //   The blanked command keeps its length and newlines; only the message text goes / 空白にした命令は長さと改行を保ち、文の中身だけ消える
+  const c = "git commit -m 'a\nb push' && git push x";
+  const b = commitTextBlanked(c);
+  assert.equal(b.length, c.length);
+  assert.equal(b, "git commit -m ' \n" + " ".repeat("b push".length) + "' && git push x");
+  assert.equal(commitTextBlanked('git commit -m "a\\" push"'), 'git commit -m "a\\" push"');
+  assert.equal(commitTextBlanked("git commit -m 'unclosed push"), "git commit -m 'unclosed push");
 });
 
 test("publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む", () => {

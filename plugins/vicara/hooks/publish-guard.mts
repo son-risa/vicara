@@ -563,11 +563,95 @@ export function sendNotAlone(steps: string[][], sends: boolean): string | null {
 //   門は自分の環境で読むが、フックは命令の環境で走る
 const LIST_ENV = /(?<![\w${])VICARA_[A-Z_]*(?![\w])|(?<![\w${])HOME=/u;
 
+//   A git commit step's head: git, then only -c/-C with one plain word each, then commit / git commit の段の頭: git、-c・-C と素の語 1 つずつだけ、commit
+const COMMIT_HEAD = /(?<![\w.-])git(?:\s+-[cC]\s+[^\s;&|'"`$()<>]+)*\s+commit(?![\w-])/gu;
+const MSG_FLAG = /^(?:-[a-z]*m|--message)$/u;
+
+/** The command with the text of each plain commit message blanked to spaces (2026-12-19: `git commit -m "… push …"` was counted as a
+ *  send because sends are counted in quotes too (H1), and the checks for a send's setup then stopped the commit). A message is blanked
+ *  only when it is the whole word after -m, -am or --message (or after --message=), in single quotes, or in double quotes with no $,
+ *  backquote or backslash, and the quote is followed by a space, the end or ; & |. Anything else (a word built of several pieces, a
+ *  heredoc, a substitution) is kept for the gate to read. Newlines and the length stay, so every position read later is the same /
+ *  素の commit の文の中身を空白にした命令（2026-12-19: 送りは引用の中も数えるので（H1）、`git commit -m "… push …"` を送りと数え、送りの設定の
+ *  確かめが commit を止めた）。空白にするのは、-m・-am・--message の後ろ（--message= の後ろも）の語が丸ごと 1 つの引用のときだけ: 一重の引用か、
+ *  $・逆引用符・\ の無い二重の引用で、閉じた後ろが空白・終わり・; & | のとき。ほかの形（いくつかの切れを繋いだ語・heredoc・置換）は残して門が読む。
+ *  改行と長さは変えないので、後で読む位置は同じ */
+export function commitTextBlanked(cmd: string): string {
+  const out = cmd.split("");
+  for (const m of cmd.matchAll(COMMIT_HEAD)) {
+    let i = (m.index ?? 0) + m[0].length;
+    let prev = "";
+    while (i < cmd.length) {
+      while (i < cmd.length && (cmd[i] === " " || cmd[i] === "\t")) i++;
+      if (i >= cmd.length || ";&|\n".includes(cmd[i])) break;
+      let start = i;
+      const eq = cmd.startsWith("--message=", i);
+      if (eq) start = i + "--message=".length;
+      const flagged = eq || MSG_FLAG.test(prev);
+      const q = cmd[start];
+      if (flagged && (q === "'" || q === '"')) {
+        const close = cmd.indexOf(q, start + 1);
+        if (close < 0) break;
+        const body = cmd.slice(start + 1, close);
+        const after = cmd[close + 1];
+        const plain = q === "'" || !/[$`\\]/u.test(body);
+        if (plain && (after === undefined || " \t;&|\n".includes(after))) {
+          for (let k = start + 1; k < close; k++) if (cmd[k] !== "\n") out[k] = " ";
+          prev = "";
+          i = close + 1;
+          continue;
+        }
+      }
+      //   Any other word: walk it whole, quotes included; an unclosed quote ends the walk / ほかの語: 引用ごと丸ごと進む。閉じない引用で止める
+      let w = "";
+      let open = true;
+      while (i < cmd.length && !" \t;&|\n".includes(cmd[i])) {
+        const c = cmd[i];
+        if (c === "'" || c === '"') {
+          const close = cmd.indexOf(c, i + 1);
+          if (close < 0) { open = false; break; }
+          w += cmd.slice(i, close + 1);
+          i = close + 1;
+        } else { w += c; i++; }
+      }
+      if (!open) break;
+      prev = w;
+    }
+  }
+  return out.join("");
+}
+
+/** The blanked command only when the gate's own reader agrees that nothing but commit messages changed, else the command as written
+ *  (review eb07cbdc F1: the blanking starts wherever `git commit -m` is written, so inside another quote, a heredoc or a comment it read
+ *  a closing quote as an opening one and blanked a real send). Closed: the steps and their words, read by flatSteps before and after,
+ *  must be the same except words right after -m/-am/--message (or a --message= word) in a step whose git subcommand is commit /
+ *  空白にした命令は、門の読み手が「commit の文のほかは変わっていない」と認めたときだけ使う。そうでなければ書いたままの命令（査読 eb07cbdc F1:
+ *  空白は `git commit -m` の字の在る所から始まるので、別の引用・heredoc・注釈の中だと閉じの引用を開きと読み、本物の送りを空白にした）。閉じる向き:
+ *  flatSteps で読んだ前後の段と語は、git の commit の段の -m・-am・--message の直後の語（と --message= の語）のほかは同じであること */
+export function commitTextSafe(cmd: string): string {
+  const b = commitTextBlanked(cmd);
+  if (b === cmd) return cmd;
+  const a = flatSteps(cmd), z = flatSteps(b);
+  if (a === null || z === null || a.length !== z.length) return cmd;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].length !== z[i].length) return cmd;
+    for (let j = 0; j < a[i].length; j++) {
+      if (a[i][j] === z[i][j]) continue;
+      const msg = a[i][j].startsWith("--message=") || (j > 0 && MSG_FLAG.test(a[i][j - 1]));
+      //   The changed word must be a message of a commit step, and blank after the change / 変わった語は commit の段の文で、変えた後は空白だけ
+      if (!msg || gitStep(a[i])?.sub !== "commit") return cmd;
+      if (/\S/u.test(z[i][j].replace(/^--message=/u, ""))) return cmd;
+    }
+  }
+  return b;
+}
+
 export function main(d: Payload): void {
   if (d.hook_event_name !== "PreToolUse" || d.tool_name !== "Bash") return;
   const ti = d.tool_input;
   const c0 = pyGet(falsy(ti) ? {} : ti, "command");
-  const cmd = typeof c0 === "string" ? c0 : "";
+  //   A plain commit message is not read as part of the command (2026-12-19) / 素の commit の文は命令として読まない（2026-12-19）
+  const cmd = typeof c0 === "string" ? commitTextSafe(c0) : "";
   let cwd: unknown = falsy(d.cwd) ? process.cwd() : d.cwd;
   const cdm = CD.exec(unquoted(cmd));
   if (cdm) {

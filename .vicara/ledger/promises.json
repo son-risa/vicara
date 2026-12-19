@@ -9206,5 +9206,22 @@
    "subject": "査読 88e553fd L2: 命令で VICARA_DENY_WORDS を別の file に差し替えると、門は通し、フックはその一覧で判じて送った"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数（VICARA_ の名前・HOME）を変えれば、非公開の clone でも止める。$NAME で読むだけなら止めない。フックは、入れた時に決めた一覧と違う一覧を名指す環境で走れば止める"
+ },
+ "PRM-461": {
+  "text": "publish-guard は、素の commit の文（git の commit の段の -m・-am・--message の後ろの、丸ごと 1 つの一重の引用か、$・逆引用符・\\ の無い二重の引用）の中身を、命令として読まない。ただし、門の読み手で読み直して commit の文のほかに違いが出るとき（別の引用・heredoc・$'…' の中の commit の字、echo や printf で別のシェルへ渡す語）と、文の外の送り、置換や繋いだ語の中の送りは、これまでどおり止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "670daf9",
+   "date": "2026-12-19",
+   "subject": "送りは引用の中も数えるので（H1）、git commit -m の文の中の push・フック・GIT_DIR の語で commit を止めた（12-19 に 3 回）。2026-12-19 オーナーの allow PROMISE"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）"
  }
 }

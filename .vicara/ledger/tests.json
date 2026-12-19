@@ -7566,5 +7566,9 @@
  "TST-1921": {
   "name": "TS の試験 test_contract_parts.ts: 傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）",
   "runner": "contract"
+ },
+ "TST-1922": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
+  "runner": "contract"
  }
 }

@@ -10860,5 +10860,41 @@
   "expect_red": "TS の試験 test_contract_parts.ts: 傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）",
   "why": "★ 見分けが正しくても、runRow の注に渡さなければ時間切れは書かれない（査読 ffae74bf の小）",
   "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const cmd = typeof c0 === \"string\" ? commitTextSafe(c0) : \"\";",
+  "replace": "const cmd = typeof c0 === \"string\" ? c0 : \"\";",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
+  "why": "★ commit の文の中の push の語で commit を止めると、門の直しを commit できない（2026-12-19、送りは引用の中も数える H1 の副作用）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const plain = q === \"'\" || !/[$`\\\\]/u.test(body);",
+  "replace": "const plain = true;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
+  "why": "★ $( ) の置換は commit の文の中でも走るので、空白にすると中の送りを見落とす（2026-12-19）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (a === null || z === null || a.length !== z.length) return cmd;",
+  "replace": "return b;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
+  "why": "★ commit の字が別の引用・heredoc の中に在ると、閉じの引用を開きと読み、本物の送りを空白にする（査読 eb07cbdc F1）",
+  "by": "skill",
+  "promise": "PRM-461"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (!msg || gitStep(a[i])?.sub !== \"commit\") return cmd;",
+  "replace": "if (!msg) return cmd;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
+  "why": "★ echo や printf で別のシェルへ渡す commit の語は、段も語の数も変わらないので、段が git の commit かを見ないと送りを空白にする（査読 044f4b1e F4）",
+  "by": "skill",
+  "promise": "PRM-461"
  }
 ]
