@@ -368,6 +368,30 @@ test("publish-guard: 素の commit の文の中の push・フック・GIT_DIR �
   assert.equal(commitTextBlanked("git commit -m 'unclosed push"), "git commit -m 'unclosed push");
 });
 
+test("publish-guard: 査読の記録の道具の --inputs・--note の素の文の中の push・フック・GIT_DIR の語では止めない。ほかの node の台本の文、文の外の送り、置換の中の送りは止める（2026-12-19）", () => {
+  const { d, man } = repo(PRIV, `# x\nsee ${SHOP}\n`, "clean");
+  git(d, ["remote", "add", "public", PUBV]);
+  const go = (c: string) => run(d, man, c, vEnv());
+  const R = "node packages/core/bin/review-record.ts --by peer";
+  const bad = [
+    ...passes([["--inputs の二重の引用", go(`${R} --inputs "the git push guard, hooks/pre-push and GIT_DIR"`)],
+      ["--note の一重の引用", go(`${R} --note 'git push public b; GIT_CONFIG_COUNT=1'`)],
+      ["別の置き場の道具", go("node ~/.claude/plugins/local/vicara/packages/core/bin/review-record.ts --inputs 'git push public b'")]]),
+    ...stops([["ほかの node の台本", go("node scripts/run.ts --inputs 'git push public b'")],
+      ["node -e の中の送り", go("node -e \"git push public b\" review-record.ts")],
+      //   The step is node, but its script is -e that runs the last argument; a later `node review-record.ts` word must not blank it (review c0fed207 F1) /
+      //   段は node でも台本は最後の引数を走らせる -e。後ろの `node review-record.ts` の語で空白にしない（査読 c0fed207 F1）
+      //   A step whose head is a variable named node, set to eval (review 3fa32532 F2) / 頭が eval を入れた node という名の変数の段（査読 3fa32532 F2）
+      ["$node の段", go("node=eval; $node review-record.ts --note '; git push public b'")],
+      ["node -e の後ろの記録の道具の字",go("node -e \"require('child_process').execSync(process.argv.at(-1))\" node review-record.ts --note 'git push public b'")],
+      ["文の外の送り", go(`${R} --note "x" && git push public b`)],
+      ["置換の中の送り", go(`${R} --note "$(git push public b)"`)],
+      ["ほかの旗の文", go(`${R} --by "git push public b"`)],
+      ["echo で sh へ渡す", go("echo node review-record.ts --note '; git push public b' | sh")]]),
+  ];
+  assert.deepEqual(bad, []);
+});
+
 test("publish-guard: remote でない語にも insteadOf を当て、user の無い host:owner/repo も URL として読む", () => {
   const { d, man } = repo(PRIV, `# x\nsee ${SHOP}\n`, "clean");
   const go = (c: string) => run(d, man, c, vEnv());

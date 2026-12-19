@@ -10890,8 +10890,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "if (!msg || gitStep(a[i])?.sub !== \"commit\") return cmd;",
-  "replace": "if (!msg) return cmd;",
+  "find": " && gitStep(a[i])?.sub === \"commit\";",
+  "replace": ";",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 素の commit の文の中の push・フック・GIT_DIR の語では止めない。文の外の送りと、置換や繋いだ語の中の送りは止める（2026-12-19）",
   "why": "★ echo や printf で別のシェルへ渡す commit の語は、段も語の数も変わらないので、段が git の commit かを見ないと送りを空白にする（査読 044f4b1e F4）",
   "by": "skill",
@@ -10943,6 +10943,38 @@
   "replace": "",
   "expect_red": "TS の試験 test_export.ts: watch: the ci_local match is node's own process, not a shell or a tail naming it; skipping on a process match past the limit is logged and the round goes on, a reservation is not limited; main skips under a reservation (review ae6880f8 F1–F3) / CI の過程は node だけ・飛ばしすぎは記録して進む・入口の配線",
   "why": "★ 予約による飛ばしにも 2 時間の上限をかけると、2 時間を超える CI の最中に見張りが node と git を起こす（査読 b37a2efa F5）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const recordText = j > 1 && RECORD_FLAG.test(a[i][j - 1]) && RECORD_STEP(a[i]);",
+  "replace": "const recordText = false;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 査読の記録の道具の --inputs・--note の素の文の中の push・フック・GIT_DIR の語では止めない。ほかの node の台本の文、文の外の送り、置換の中の送りは止める（2026-12-19）",
+  "why": "★ 査読の記録の道具の --inputs・--note の文の中の push の語で記録の命令を止めると、査読の係が記録を書けず言い換えに逃げる（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "node\\s+[^\\s;&|'\"`$()<>]*review-record\\.ts",
+  "replace": "node\\s+review-record\\.ts",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 査読の記録の道具の --inputs・--note の素の文の中の push・フック・GIT_DIR の語では止めない。ほかの node の台本の文、文の外の送り、置換の中の送りは止める（2026-12-19）",
+  "why": "★ 台本の前の道を許さないと、packages/core/bin/ からの本来の呼び方の記録の命令が止まる（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "/(?:^|\\/)review-record\\.ts$/u.test(seg[1])",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 査読の記録の道具の --inputs・--note の素の文の中の push・フック・GIT_DIR の語では止めない。ほかの node の台本の文、文の外の送り、置換の中の送りは止める（2026-12-19）",
+  "why": "★ 段の 2 つ目の語が記録の道具かを見ないと、node -e の後ろに記録の道具の字を並べた命令の送りを空白にして見落とす（査読 c0fed207 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "seg[0] === \"node\" && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 査読の記録の道具の --inputs・--note の素の文の中の push・フック・GIT_DIR の語では止めない。ほかの node の台本の文、文の外の送り、置換の中の送りは止める（2026-12-19）",
+  "why": "★ 段の頭が node かを見ないと、eval を入れた $node の段の送りを空白にして見落とす（査読 3fa32532 F2）",
   "by": "skill"
  }
 ]

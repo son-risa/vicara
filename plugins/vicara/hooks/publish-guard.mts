@@ -566,6 +566,13 @@ const LIST_ENV = /(?<![\w${])VICARA_[A-Z_]*(?![\w])|(?<![\w${])HOME=/u;
 //   A git commit step's head: git, then only -c/-C with one plain word each, then commit / git commit の段の頭: git、-c・-C と素の語 1 つずつだけ、commit
 const COMMIT_HEAD = /(?<![\w.-])git(?:\s+-[cC]\s+[^\s;&|'"`$()<>]+)*\s+commit(?![\w-])/gu;
 const MSG_FLAG = /^(?:-[a-z]*m|--message)$/u;
+//   The review record tool's step (2026-12-19): node, the script by a plain path, then its free text after --inputs or --note. Only this
+//   tool: a node script may in general run the text it is given, and this one only writes it into a record /
+//   査読の記録の道具の段（2026-12-19）: node・素の道の台本・--inputs と --note の後ろの文。この道具だけ: node の台本は一般には受けた文を走らせうるが、
+//   これは記録に書くだけ
+const RECORD_HEAD = /(?<![\w./-])node\s+[^\s;&|'"`$()<>]*review-record\.ts(?![\w.-])/gu;
+const RECORD_FLAG = /^--(?:inputs|note)$/u;
+const RECORD_STEP = (seg: string[]): boolean => seg.length > 1 && seg[0] === "node" && /(?:^|\/)review-record\.ts$/u.test(seg[1]);
 
 /** The command with the text of each plain commit message blanked to spaces (2026-12-19: `git commit -m "… push …"` was counted as a
  *  send because sends are counted in quotes too (H1), and the checks for a send's setup then stopped the commit). A message is blanked
@@ -578,16 +585,18 @@ const MSG_FLAG = /^(?:-[a-z]*m|--message)$/u;
  *  改行と長さは変えないので、後で読む位置は同じ */
 export function commitTextBlanked(cmd: string): string {
   const out = cmd.split("");
-  for (const m of cmd.matchAll(COMMIT_HEAD)) {
+  const heads = [...[...cmd.matchAll(COMMIT_HEAD)].map((m) => ({ m, flag: MSG_FLAG, eqOk: true })),
+    ...[...cmd.matchAll(RECORD_HEAD)].map((m) => ({ m, flag: RECORD_FLAG, eqOk: false }))];
+  for (const { m, flag, eqOk } of heads) {
     let i = (m.index ?? 0) + m[0].length;
     let prev = "";
     while (i < cmd.length) {
       while (i < cmd.length && (cmd[i] === " " || cmd[i] === "\t")) i++;
       if (i >= cmd.length || ";&|\n".includes(cmd[i])) break;
       let start = i;
-      const eq = cmd.startsWith("--message=", i);
+      const eq = eqOk && cmd.startsWith("--message=", i);
       if (eq) start = i + "--message=".length;
-      const flagged = eq || MSG_FLAG.test(prev);
+      const flagged = eq || flag.test(prev);
       const q = cmd[start];
       if (flagged && (q === "'" || q === '"')) {
         const close = cmd.indexOf(q, start + 1);
@@ -637,9 +646,11 @@ export function commitTextSafe(cmd: string): string {
     if (a[i].length !== z[i].length) return cmd;
     for (let j = 0; j < a[i].length; j++) {
       if (a[i][j] === z[i][j]) continue;
-      const msg = a[i][j].startsWith("--message=") || (j > 0 && MSG_FLAG.test(a[i][j - 1]));
-      //   The changed word must be a message of a commit step, and blank after the change / 変わった語は commit の段の文で、変えた後は空白だけ
-      if (!msg || gitStep(a[i])?.sub !== "commit") return cmd;
+      const commitMsg = (a[i][j].startsWith("--message=") || (j > 0 && MSG_FLAG.test(a[i][j - 1]))) && gitStep(a[i])?.sub === "commit";
+      const recordText = j > 1 && RECORD_FLAG.test(a[i][j - 1]) && RECORD_STEP(a[i]);
+      //   The changed word must be a message of a commit step or the free text of the record tool, and blank after the change /
+      //   変わった語は commit の段の文か記録の道具の文で、変えた後は空白だけ
+      if (!commitMsg && !recordText) return cmd;
       if (/\S/u.test(z[i][j].replace(/^--message=/u, ""))) return cmd;
     }
   }
