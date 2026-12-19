@@ -13722,14 +13722,26 @@
   "promise": "PRM-444"
  },
  {
-  "key": "432c423e67af3bf1",
+  "key": "36ad40406794bc3e",
   "file": "vicara/oss/pre-push.mts",
-  "find": "const revs = known ? [local, \"--not\", remote] : [local];",
-  "replace": "const revs = known ? [local, \"--not\", remote] : [local, \"--not\", \"--remotes\"];",
+  "find": "const base = known ? [remote] : published.filter((s) => git(\"cat-file\", \"-e\", `${s}^{commit}`) !== null);",
+  "replace": "const base = known ? [remote] : [\"--remotes\"];",
   "expect_red": [
    "TST-1896"
   ],
   "why": "★ **新しい枝の範囲を追跡 ref で狭めると、手で置いた ref・別の場所からの fetch・insteadOf で別の場所から取った ref で範囲が空になり、語の commit を読まない**（2026-12-17、査読 ade3f2e8 K3・まとめた枝の査読 R2・2 巡目の査読 S1）",
+  "by": "skill",
+  "promise": "PRM-444"
+ },
+ {
+  "key": "bd51926b47d401d7",
+  "file": "vicara/oss/pre-push.mts",
+  "find": "const r = spawnSync(GIT, [\"ls-remote\", \"--heads\", url], { cwd: \"/\", env, encoding: \"utf-8\", timeout: 20_000 });",
+  "replace": "const r = spawnSync(GIT, [\"ls-remote\", \"--heads\", url], { cwd: process.env.TMPDIR ?? \"/\", env, encoding: \"utf-8\", timeout: 20_000 });",
+  "expect_red": [
+   "TST-1920"
+  ],
+  "why": "★ **公開の枝の先端を聞く ls-remote を誰でも書ける一時の folder で走らせると、そこに置いた .git の insteadOf で偽の先端が返り、新しい枝の範囲が空になる**（2026-12-18、査読 779018a9 P1・067e49b8 Q1）",
   "by": "skill",
   "promise": "PRM-444"
  },
@@ -15765,5 +15777,27 @@
   "why": "★ **既定の器（1 MiB）だと、初めての送りの全部の履歴が読めない**（2026-12-17、5 巡目の査読 V1）",
   "by": "skill",
   "promise": "PRM-385"
+ },
+ {
+  "key": "25d8e914da30f270",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": "  return (err as NodeJS.ErrnoException | undefined)?.code === \"ETIMEDOUT\" ? (limit ?? null) : null;",
+  "replace": "  return null;",
+  "expect_red": [
+   "TST-1921"
+  ],
+  "why": "★ 時間切れを言わないと、傘は「落ちたのに落ちた試験が無い」とだけ残り、点検は 4 版続けて理由の読めない「判定できない」を出した（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "key": "fc642602cb547047",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": "  return umbrellaNote(rc, out, timedOutSec(err, limit));",
+  "replace": "  return umbrellaNote(rc, out, null);",
+  "expect_red": [
+   "TST-1921"
+  ],
+  "why": "★ 見分けが正しくても、runRow の注に渡さなければ時間切れは書かれない（査読 ffae74bf の小）",
+  "by": "skill"
  }
 ]

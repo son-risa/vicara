@@ -139,7 +139,7 @@ export function decodeBom(b: Buffer): Buffer {
  *  sends nothing. null when a line cannot be read (closed) /
  *  1 回の送りで出ていく commit。送る先の commit（git が本物の送りの接続で得た sha）が手元に在れば その先..手元、無ければ（新しい枝・手元に無い）
  *  先端から届く commit 全部。消す送り（手元の sha が 0）は何も出さない。行が読めないなら null（閉じる向き） */
-export function sentCommits(lines: string[]): string[] | null {
+export function sentCommits(lines: string[], published: string[] = []): string[] | null {
   const out = new Set<string>();
   for (const l of lines) {
     const f = l.trim().split(/\s+/u);
@@ -151,12 +151,31 @@ export function sentCommits(lines: string[]): string[] | null {
     //   Only git's own remote sha narrows it / 追跡 ref・ls-remote・reflog で範囲を狭めない（2 巡目の査読 S1: ls-remote は insteadOf に従うので、
     //   insteadOf と pushInsteadOf を置くと送りは公開へ、ls-remote は別の場所を読み、そこから取った ref が範囲を空にした）。狭めるのは git が渡す送る先の sha だけ
     const known = !ZERO.test(remote) && git("cat-file", "-e", `${remote}^{commit}`) !== null;
-    const revs = known ? [local, "--not", remote] : [local];
+    //   A new branch (or a destination sha not here) stops at the public repo's own branch tips that are here (publicTips: asked of
+    //   github.com with no local config) / 新しい枝（送る先の sha が手元に無い）は、手元に在る公開の repo の枝の先端で止める（publicTips: 手元の設定なしで github.com に聞く）
+    const base = known ? [remote] : published.filter((s) => git("cat-file", "-e", `${s}^{commit}`) !== null);
+    const revs = base.length ? [local, "--not", ...base] : [local];
     const r = git("rev-list", ...revs);
     if (r === null) return null;
     for (const c of r.split("\n")) if (c) out.add(c);
   }
   return [...out];
+}
+
+/** The branch tips of the public `owner/name` on github.com, asked by git itself over https with no local config: run outside the repo,
+ *  no global or system config (so no insteadOf, proxy or helper from them), no GIT_* or proxy variable from the send. Empty on any
+ *  failure (the range then is everything, closed). A local tracking ref is never used (second review S1) /
+ *  github.com の公開の `owner/name` の枝の先端。git 自身が https で、手元の設定なしで聞く: repo の外で走らせ、global・system の設定を読まず
+ *  （insteadOf・proxy・helper が効かない）、送る環境の GIT_*・proxy の変数を渡さない。失敗なら空（範囲は全部で閉じる向き）。手元の追跡 ref は使わない（2 巡目の査読 S1） */
+export const githubUrl = (repo: string): string => `https://github.com/${repo}.git`;
+export function publicTips(repo: string, url = githubUrl(repo)): string[] {
+  if (!/^[a-z0-9._-]+\/[a-z0-9._-]+$/iu.test(repo)) return [];
+  //   Run at `/` with HOME `/` (review 779018a9 P1: under tmpdir() anyone could place a .git whose insteadOf moved the question) /
+  //   `/` で走らせ HOME も `/`（査読 779018a9 P1: tmpdir() の下には誰でも .git を置け、その insteadOf で聞く先が動いた）
+  const env: Record<string, string> = { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: "/", GIT_CEILING_DIRECTORIES: "/", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_TERMINAL_PROMPT: "0" };
+  const r = spawnSync(GIT, ["ls-remote", "--heads", url], { cwd: "/", env, encoding: "utf-8", timeout: 20_000 });
+  if (r.status !== 0) return [];
+  return (r.stdout ?? "").split("\n").map((l) => l.split("\t")[0]).filter((s) => /^[0-9a-f]{40,64}$/u.test(s));
 }
 
 /** Every commit's tree, not the working tree: each path and each file's bytes once (a blob seen in an earlier commit is not read again) /
@@ -240,7 +259,7 @@ export function prePush(name: string, url: string, lines: string[], fixed: Fixed
     if ("missing" in w) return { rc: 1, out: [`publish-guard pre-push: the word list for the public ${t.repo} is missing or empty / 公開の ${t.repo} へ当てる語の一覧が無いか空: ${w.missing}`] };
     //   The commits that go out, from git's own lines (review e0f810c5 J1: the working tree was read, not what is sent) /
     //   出ていく commit は git が渡す行から出す（査読 e0f810c5 J1: 作業木を読み、送る物を読んでいなかった）
-    const commits = sentCommits(lines);
+    const commits = sentCommits(lines, publicTips(t.repo));
     if (commits === null) return { rc: 1, out: [`publish-guard pre-push: which commits go to the public ${t.repo} cannot be told (a ref line git gave cannot be read) / 公開の ${t.repo} へ出ていく commit の範囲が分からない（git の行が読めない）`] };
     probs.push(...treeProblems(t, commits, w.words));
     //   The working tree too (as the gate), and each commit's message and author / 作業木も（門と同じ）。commit の文と作者も

@@ -93,6 +93,31 @@ export type Problem = { kind: string; path: string; line?: number; word?: string
 
 const COPIED = /^copied from (.+)$/;
 
+/** The variables that tell git which repo to use, as `git rev-parse --local-env-vars` lists them (git 2.x). A pre-push hook in a
+ *  linked worktree gets an absolute GIT_DIR, and that wins over -C: reading the config of another root (the plugin's copy)
+ *  then read the repo being sent, and the push stopped as "differs from HEAD" (2026-12-19). Known limit: a send that names the git dir
+ *  and a work tree without its own .git now looks upward from the work tree, and may stop where it passed before (it stops, it does
+ *  not let through) / git に使う repo を教える変数（`git rev-parse --local-env-vars` の一覧）。作業用の木の pre-push は絶対の GIT_DIR を受け、
+ *  -C より強い: 別の根（プラグインの写し）の設定を読む git が送る repo を読み、「HEAD と違う」で止めた（2026-12-19）。既知の限界: git の dir と
+ *  .git の無い作業木を名指して送ると、作業木から上を探し、前は通った所で止まることがある（止める向きで、通す向きではない） */
+export const GIT_PLACE_VARS = ["GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+  "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE",
+  "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_COMMON_DIR"];
+/** The two of git's list that are not dropped but fixed: no replace refs and no grafts, so a commit cannot be shown as another one
+ *  (the pre-push sets the same, NO_SWAP; review 903df97e H1: dropping them let a replace ref hide a message's words) /
+ *  git の一覧のうち外さずに決めた値に置く 2 つ: replace と graft で commit を別の物に見せさせない（pre-push の NO_SWAP と同じ。査読 H1: 外すと
+ *  replace で文の語を隠せた） */
+export const GIT_NO_SWAP = { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null" } as const;
+/** This process's environment without GIT_PLACE_VARS and with GIT_NO_SWAP, for the git that reads a publish config (the sent tree's
+ *  and the plugin copy's alike). The checks of the sent repo's files and commits (tracked, commitProblems) keep the hook's GIT_DIR,
+ *  which a send with --git-dir needs (review df66c2ed I1) / 公開の設定を読む git に渡す環境（送る木の設定も、プラグインの写しの設定も）。
+ *  送る repo の file と commit の点検（tracked・commitProblems）は、フックの GIT_DIR を残す（--git-dir で送る形が要る。査読 I1） */
+export function gitEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const k of GIT_PLACE_VARS) delete env[k];
+  return { ...env, ...GIT_NO_SWAP };
+}
+
 function git(cwd: string, args: string[]): Buffer {
   const r = spawnSync("git", ["-C", cwd, ...args], { maxBuffer: 1 << 28 });
   if (r.status !== 0) throw new Error(`git ${args.join(" ")} failed in ${cwd}: ${r.stderr.toString().trim()}`);

@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mutKey, type Mutation } from "../../../packages/core/src/ledger.ts";
-import { realStateToo, notLedger, realLeaks, PH, TEST_BY, TEST_SID, someoneElse, TABLE, rowNames, rowsFor, planFor, onlyFor, onlyPattern, rowArgs, planOnly, onlyLines, NONE_RAN, eachName, namesFromOutput, wholePlan, WHOLE_HEADS, failReasons, umbrellaNote } from "./run_contract.mts";
+import { realStateToo, timedOutSec, rowNote, notLedger, realLeaks, PH, TEST_BY, TEST_SID, someoneElse, TABLE, rowNames, rowsFor, planFor, onlyFor, onlyPattern, rowArgs, planOnly, onlyLines, NONE_RAN, eachName, namesFromOutput, wholePlan, WHOLE_HEADS, failReasons, umbrellaNote } from "./run_contract.mts";
 import * as CT from "./contract_tools.mts";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -679,6 +679,16 @@ test("束ね役の傘の注: node の「✖ failing tests:」の節から、落�
     assert.ok(!note.includes("\n"), "注が 2 行になった（名前の一覧に混ざる）");
     assert.equal(umbrellaNote("0", "✔ 通る\n"), "rc=0 ／ 落ちた試験: []");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）", () => {
+  //   spawnSync reports a timeout as error.code ETIMEDOUT; built here so the test starts no child / spawnSync は時間切れを error.code ETIMEDOUT で返す。子を起こさずに同じ形を作る
+  const late = Object.assign(new Error("spawnSync node ETIMEDOUT"), { code: "ETIMEDOUT" });
+  const other = Object.assign(new Error("spawnSync node ENOENT"), { code: "ENOENT" });
+  assert.equal(timedOutSec(late, 180), 180, "時間切れを見分ける");
+  assert.equal(rowNote("None SIGTERM", "", late, 180), "rc=None SIGTERM ／ 落ちた試験: [] ／ 時間切れ 180 秒（表の timeout を超えた）");
+  assert.equal(timedOutSec(other, 180), null, "ほかの誤りは時間切れにしない");
+  assert.equal(rowNote("1", "", undefined, 180), "rc=1 ／ 落ちた試験: []", "ふつうに落ちた行");
 });
 
 test("隔離の検査: 手元 CI が渡す本物の置き場も見る（一時の置き場と同じなら二重に見ない）・node の控えは比べない（2026-12-15、査読 F1）", () => {

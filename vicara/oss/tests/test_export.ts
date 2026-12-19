@@ -15,6 +15,7 @@ import { arraySpans, buildCopy, deadTargets, dropElements, excluded, parseReplac
 import { outgoing, statePath, watchOnce } from "../publish-watch.mts";
 import { verifyWritten } from "../blob-check.mts";
 import { loadPublishConfig, type Target } from "../publish-config.mts";
+import { GIT_NO_SWAP, GIT_PLACE_VARS } from "../check_oss.mts";
 import { PRIVATE_ONLY, SNAPSHOT_MARK, skipInSnapshot } from "../public-snapshot.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -471,4 +472,29 @@ test("watch: names the file system itself folds (ſ and s, ß and ss, a folder t
     }
     if (ba === W1 || folds) assert.equal(sh(pub, "for-each-ref").length, 0, `pushed / push した: ${at}`);
   }
+});
+
+test("loadPublishConfig: a GIT_DIR naming another repo (as a pre-push hook in a linked worktree gets) does not change which repo is read / 別の repo を指す GIT_DIR（作業用の木の pre-push が受ける形）があっても、読む repo は変わらない", (t) => {
+  const base = mkdtempSync(join(tmpdir(), "pubcfg-gitdir-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const a = join(base, "a"), b = join(base, "b");
+  for (const d of [a, b]) { mkdirSync(d); sh(d, "init", "-q"); }
+  put(a, ".vicara/publish.json", JSON.stringify({ version: 1, targets: [] }));
+  sh(a, "add", "-A"); sh(a, "commit", "-qm", "config");
+  put(b, "x.txt", "x\n");
+  sh(b, "add", "-A"); sh(b, "commit", "-qm", "other");
+  const before = process.env.GIT_DIR;
+  process.env.GIT_DIR = join(b, ".git");
+  try {
+    const cfg = loadPublishConfig({ root: a });
+    assert.ok(!("error" in cfg), JSON.stringify(cfg));
+  } finally {
+    if (before === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = before;
+  }
+});
+
+test("GIT_PLACE_VARS and the two fixed by GIT_NO_SWAP are together the list git itself gives (git rev-parse --local-env-vars) / 外す一覧と決めた値に置く 2 つで、git 自身の一覧と同じ", () => {
+  const r = spawnSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf-8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual([...GIT_PLACE_VARS, ...Object.keys(GIT_NO_SWAP)].sort(), r.stdout.split("\n").filter(Boolean).sort());
 });

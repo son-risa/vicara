@@ -10199,11 +10199,20 @@
  },
  {
   "file": "vicara/oss/pre-push.mts",
-  "find": "const revs = known ? [local, \"--not\", remote] : [local];",
-  "replace": "const revs = known ? [local, \"--not\", remote] : [local, \"--not\", \"--remotes\"];",
+  "find": "const base = known ? [remote] : published.filter((s) => git(\"cat-file\", \"-e\", `${s}^{commit}`) !== null);",
+  "replace": "const base = known ? [remote] : [\"--remotes\"];",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 新しい枝の範囲は、送る先から本当に受け取った追跡 ref（reflog が fetch・pull・clone・push）だけで狭める。手で置いた追跡 ref では狭めない",
   "promise": "PRM-444",
   "why": "★ **新しい枝の範囲を追跡 ref で狭めると、手で置いた ref・別の場所からの fetch・insteadOf で別の場所から取った ref で範囲が空になり、語の commit を読まない**（2026-12-17、査読 ade3f2e8 K3・まとめた枝の査読 R2・2 巡目の査読 S1）",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/pre-push.mts",
+  "find": "const r = spawnSync(GIT, [\"ls-remote\", \"--heads\", url], { cwd: \"/\", env, encoding: \"utf-8\", timeout: 20_000 });",
+  "replace": "const r = spawnSync(GIT, [\"ls-remote\", \"--heads\", url], { cwd: process.env.TMPDIR ?? \"/\", env, encoding: \"utf-8\", timeout: 20_000 });",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 新しい枝は、公開の repo に git が直に聞いた枝の先端で止める（手元の設定・追跡 ref は使わない）",
+  "promise": "PRM-444",
+  "why": "★ **公開の枝の先端を聞く ls-remote を誰でも書ける一時の folder で走らせると、そこに置いた .git の insteadOf で偽の先端が返り、新しい枝の範囲が空になる**（2026-12-18、査読 779018a9 P1・067e49b8 Q1）",
   "by": "skill"
  },
  {
@@ -10834,6 +10843,22 @@
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — noreply の形・PR の題と本文の読み方・commit の問題の並べ方",
   "promise": "PRM-385",
   "why": "★ **既定の器（1 MiB）だと、初めての送りの全部の履歴が読めない**（2026-12-17、5 巡目の査読 V1）",
+  "by": "skill"
+ },
+ {
+  "file": "tests/run_contract.mts",
+  "find": "  return (err as NodeJS.ErrnoException | undefined)?.code === \"ETIMEDOUT\" ? (limit ?? null) : null;",
+  "replace": "  return null;",
+  "expect_red": "TS の試験 test_contract_parts.ts: 傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）",
+  "why": "★ 時間切れを言わないと、傘は「落ちたのに落ちた試験が無い」とだけ残り、点検は 4 版続けて理由の読めない「判定できない」を出した（2026-12-19）",
+  "by": "skill"
+ },
+ {
+  "file": "tests/run_contract.mts",
+  "find": "  return umbrellaNote(rc, out, timedOutSec(err, limit));",
+  "replace": "  return umbrellaNote(rc, out, null);",
+  "expect_red": "TS の試験 test_contract_parts.ts: 傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）",
+  "why": "★ 見分けが正しくても、runRow の注に渡さなければ時間切れは書かれない（査読 ffae74bf の小）",
   "by": "skill"
  }
 ]

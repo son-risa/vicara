@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "c8a546eeb4b33c66a469f255c847082b3488a667",
+  "commit": "78c12a706bd089426e0b06088d56421967165f28",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -47,7 +47,7 @@
    "hooks/body-guard.mts": "58a381141cc75620e8ba082de8bdd387952a76f8e2c6dc9bb1e6b4091433a3ec",
    "hooks/branch-guard.mts": "518362730abc8497322d6ac222447e8320fa6930c34cdc46473ff57c077646f7",
    "hooks/compact-note.mts": "c203ec3d5934ab3d94a01a48cdf2dbb5f80e487b072738d69f7e263336eed8d2",
-   "hooks/cut-note.mts": "48355270915c8c528bc03b410acb246f9890229cf16dfccf2510df7651b62284",
+   "hooks/cut-note.mts": "4c7a9463fcab03caeb6b35c5d9368d7e8d69506ab55c4644ee4a29c583d2de21",
    "hooks/discard-guard.mts": "aed5862e57b8713ffdaeb00fe75686a2a624750ff3f90c87f63c28d99f431fcd",
    "hooks/dispatch.mts": "14ddd8d03f58c351cdfac023692184f83186b25d4e34ad3d9083525f17dd5063",
    "hooks/hearsay-guard.mts": "ff0729d097ad7122c28f5a15ad034ecdfe2fc8300e0d90a22386d179bec5a229",
@@ -82,7 +82,7 @@
    "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
    "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
    "hooks/transcript-guard.mts": "33bb7ab6be47defd514465d5a0c9b9c977f2cbb4323828d4966b59cda8bd36d3",
-   "data/gate_messages.json": "b5d6b4b1968685c836baac9e81f1c035b643162207b080f410e0aeb7f40f26b8",
+   "data/gate_messages.json": "51a506aeffef868b20d50f9cd7e77b12a84e4c032b14032459fdf856a78b6fb9",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
    "agents/clusterer.md": "1f0194dfd7327027c9afb0c6be5234cc103567ad15d364e2081f505346350a8c",

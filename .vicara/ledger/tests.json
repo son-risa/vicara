@@ -7558,5 +7558,13 @@
  "TST-1919": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — noreply の形・PR の題と本文の読み方・commit の問題の並べ方",
   "runner": "contract"
+ },
+ "TST-1920": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック — 新しい枝は、公開の repo に git が直に聞いた枝の先端で止める（手元の設定・追跡 ref は使わない）",
+  "runner": "contract"
+ },
+ "TST-1921": {
+  "name": "TS の試験 test_contract_parts.ts: 傘の注: 表の上限を超えて止められた行は「時間切れ N 秒」と書く。出力が空でも理由が読める（12-18 の点検で 4 版判定できなかった）",
+  "runner": "contract"
  }
 }

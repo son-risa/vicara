@@ -22,13 +22,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
-import { check, checkVicara, denyHits, format, loadDenyWords, loadPublic, tracked, vicaraHits, type Manifest } from "./check_oss.mts";
+import { check, checkVicara, denyHits, format, gitEnv, loadDenyWords, loadPublic, tracked, vicaraHits, type Manifest } from "./check_oss.mts";
 
 export * from "./publish-shape.mts";
 import { CONFIG_PATH, parseConfig, repoNameOfUrl, type PublishConfig, type Root, type Target, type TargetResult, type TargetRow } from "./publish-shape.mts";
 
 function gitOut(cwd: string, ...a: string[]): string | null {
-  const r = spawnSync("git", ["-C", cwd, ...a], { encoding: "utf-8", timeout: 5000 });
+  const r = spawnSync("git", ["-C", cwd, ...a], { encoding: "utf-8", timeout: 5000, env: gitEnv() });
   return r.status === 0 ? r.stdout ?? "" : null;
 }
 

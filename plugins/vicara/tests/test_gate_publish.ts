@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { commitProblems, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
+import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "publish-guard.mts");
@@ -1194,4 +1195,50 @@ test("publish-guard: 送りの命令は、許す段（cd・git の読む・積�
     ["公開の bash -c と PR", gp(`bash -c 'git status' && git ${P} origin b && gh pr create --title t --body b`)],
   ]));
   assert.deepEqual(bad, []);
+});
+
+test("publish-guard: pre-push フック — 新しい枝は、公開の repo に git が直に聞いた枝の先端で止める（手元の設定・追跡 ref は使わない）", () => {
+  const d = mkdtempSync(join(tmpdir(), "pp-tips-"));
+  const g = (cwd: string, a: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd, encoding: "utf-8" });
+  const w = join(d, "w"), pub = join(d, "pub.git"), other = join(d, "other.git");
+  g(d, ["init", "-q", "-b", "main", w]);
+  writeFileSync(join(w, "a.txt"), "old\n"); g(w, ["add", "."]); g(w, ["commit", "-qm", "old"]);
+  const old = g(w, ["rev-parse", "HEAD"]).stdout.trim();
+  g(d, ["clone", "-q", "--bare", w, pub]);
+  writeFileSync(join(w, "a.txt"), "new\n"); g(w, ["commit", "-qam", "new"]);
+  const tip = g(w, ["rev-parse", "HEAD"]).stdout.trim();
+  g(d, ["init", "-q", "--bare", other]);
+  //   insteadOf in the repo must not move the question / repo の insteadOf で聞く先が動かない
+  g(w, ["config", `url.${other}.insteadOf`, pub]);
+  const line = [`refs/heads/b ${tip} refs/heads/b ${"0".repeat(40)}`];
+  const here = process.cwd();
+  process.chdir(w);
+  try {
+    const tips = publicTips("x/pub", pub);
+    assert.deepEqual(tips, [old], "公開の repo の先端");
+    assert.deepEqual(sentCommits(line, tips), [tip], "公開済みの old は読まない");
+    assert.deepEqual(sentCommits(line, []).sort(), [old, tip].sort(), "聞けないときは全部");
+    assert.deepEqual(publicTips("x/pub", join(d, "none.git")), [], "聞けないときは空");
+    assert.deepEqual(publicTips("bad name", pub), [], "名の形が違えば聞かない");
+    //   Review 779018a9 P2: config from the send's environment (GIT_CONFIG_COUNT, a global file) must not move the question either /
+    //   送る環境の設定（GIT_CONFIG_COUNT・global の file）でも聞く先が動かない
+    const gfile = join(d, "global.cfg");
+    writeFileSync(gfile, `[url "${other}"]\n\tinsteadOf = ${pub}\n`);
+    const keep = { ...process.env };
+    Object.assign(process.env, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `url.${other}.insteadOf`, GIT_CONFIG_VALUE_0: pub, GIT_CONFIG_GLOBAL: gfile, HOME: d });
+    writeFileSync(join(d, ".gitconfig"), `[url "${other}"]\n\tinsteadOf = ${pub}\n`);
+    try { assert.deepEqual(publicTips("x/pub", pub), [old], "送る環境の設定で聞く先が動いた"); }
+    finally { for (const k of Object.keys(process.env)) if (!(k in keep)) delete process.env[k]; Object.assign(process.env, keep); }
+    //   Review 067e49b8 Q1: a .git placed in the temp folder (anyone can write there) must not move the question: the query runs at `/` /
+    //   査読 067e49b8 Q1: 一時の folder（誰でも書ける）に置いた .git で聞く先が動かない。問い合わせは `/` で走る
+    const tmpRepo = join(d, "tmp");
+    g(d, ["init", "-q", tmpRepo]);
+    g(tmpRepo, ["config", `url.${other}.insteadOf`, pub]);
+    const keepTmp = process.env.TMPDIR;
+    process.env.TMPDIR = tmpRepo;
+    try { assert.deepEqual(publicTips("x/pub", pub), [old], "一時の folder の .git で聞く先が動いた"); }
+    finally { if (keepTmp === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = keepTmp; }
+    //   P3: the default URL is github.com's / 既定の URL は github.com
+    assert.equal(githubUrl("son-risa/maynae"), "https://github.com/son-risa/maynae.git");
+  } finally { process.chdir(here); rmSync(d, { recursive: true, force: true }); }
 });

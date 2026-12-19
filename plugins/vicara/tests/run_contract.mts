@@ -69,7 +69,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_gate_push_vicara.ts"], "umb": "**push-guard の命令の読み方の試験（TypeScript）が通る**（heredoc の本文と引用の中の文字列は push と読まず、本物の push は止まったまま。門は取り込んだ maynae の file）", "each": "test_gate_push_vicara.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_pr_vicara.ts"], "umb": "**test_gate_pr.ts が通る**（PR を作る前に、HEAD の査読の記録を確かめる門。門は取り込んだ maynae の file）", "each": "test_gate_pr_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_promo.ts"], "umb": "**promo-guard の試験（TypeScript）が通る**（候補を昇格させる着地に、判定者の査読の記録を求める門。2026-12-05 に pr-guard から切り出した）", "each": "test_gate_promo.ts", "timeout": 300},
-  {"files": ["plugins/vicara/tests/test_gate_publish.ts"], "umb": "**publish-guard の試験（TypeScript）が通る**（公開の maynae への push・PR の前に、木・commit の文と作者・PR の文を点検して止める）", "each": "test_gate_publish.ts", "timeout": 180},
+  {"files": ["plugins/vicara/tests/test_gate_publish.ts"], "umb": "**publish-guard の試験（TypeScript）が通る**（公開の maynae への push・PR の前に、木・commit の文と作者・PR の文を点検して止める）", "each": "test_gate_publish.ts", "timeout": 600},
   {"files": ["plugins/vicara/tests/test_gate_idle-note.ts"], "umb": "**idle-note の試験（TypeScript）が通る**（会話の始めに、知らせ先のセッションへ、まだ読まれていない空いている時の点検の便を知らせる門。止めない）", "each": "test_gate_idle-note.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_policy.ts"], "umb": "**policy-guard の試験（TypeScript）が通る**（返事の終わりに、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡したかを数える門。止めない）", "each": "test_gate_policy.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_progress-judge.ts"], "umb": "**progress-judge の試験（TypeScript）が通る**（進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く門。止めない）", "each": "test_gate_progress-judge.ts", "timeout": 120},
@@ -296,10 +296,24 @@ export function onlyLines(r: Row, only: string, each: [boolean, string][]): [boo
 }
 
 /** The note under a row's umbrella: rc, the failed tests' lines, and why they failed (failReasons) ／ 傘の下の注: rc・落ちた試験の行・落ちた理由 */
-export function umbrellaNote(rc: string, out: string): string {
+export function umbrellaNote(rc: string, out: string, timedOutSec: number | null = null): string {
   const failed = out.split("\n").filter((l) => l.trimStart().startsWith("✖")).map((l) => l.trim()).slice(0, 5);
   const why = failReasons(out);
-  return `rc=${rc} ／ 落ちた試験: ${JSON.stringify(failed)}` + (why.length ? ` ／ 理由: ${JSON.stringify(why)}` : "");
+  //   A timeout leaves no output at all; say so, or the note reads as "failed, but nothing failed" (idle 12-18: 4 versions unjudged) /
+  //   時間切れは出力を 1 行も残さない。言わないと「落ちたのに落ちた試験が無い」と読める（12-18 の点検で 4 版判定できなかった）
+  const late = timedOutSec !== null ? ` ／ 時間切れ ${timedOutSec} 秒（表の timeout を超えた）` : "";
+  return `rc=${rc} ／ 落ちた試験: ${JSON.stringify(failed)}` + (why.length ? ` ／ 理由: ${JSON.stringify(why)}` : "") + late;
+}
+
+//   The row's limit in seconds when spawnSync stopped the child for running past it, else null /
+//   spawnSync が上限を超えた子を止めたときは表の秒、そうでなければ null
+export function timedOutSec(err: Error | undefined, limit: number | undefined): number | null {
+  return (err as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT" ? (limit ?? null) : null;
+}
+
+//   The umbrella's note for one row's run, a timeout included (what runRow writes) / 1 行の走りの傘の注。時間切れも含む（runRow が書く物）
+export function rowNote(rc: string, out: string, err: Error | undefined, limit: number | undefined): string {
+  return umbrellaNote(rc, out, timedOutSec(err, limit));
 }
 
 function runRow(r: Row, env: NodeJS.ProcessEnv, only: string | null = null): void {
@@ -310,7 +324,7 @@ function runRow(r: Row, env: NodeJS.ProcessEnv, only: string | null = null): voi
   const out = p.stdout ?? "";
   const rc = p.status === null ? `None${p.signal ? " " + p.signal : ""}` : String(p.status);
   const [umb, ...each] = rowNames(r, out, p.status);
-  check(umb[0], "機構", umb[1], umbrellaNote(rc, out));
+  check(umb[0], "機構", umb[1], rowNote(rc, out, p.error, r.timeout));
   for (const [ok, nm] of only ? onlyLines(r, only, each) : each) check(ok, "機構", nm);
 }
 
