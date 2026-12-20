@@ -517,7 +517,8 @@ async function main(argv: string[]): Promise<number> {
   process.env.GATE_REPLAY_PLUGIN = plugin;
   const repo = resolve(opt("--repo", OWN_ROOT));
   const headArg = opt("--head", OWN_ROOT);
-  const gates = opt("--gates", PRE_GATES.join(",")).split(",").filter(Boolean);
+  const named = argv.includes("--gates");
+  let gates = opt("--gates", PRE_GATES.join(",")).split(",").filter(Boolean);
   const projects = opt("--projects", join(homedir(), ".claude", "projects"));
   const since = opt("--since", "");
   const sinceT = since ? epoch(since + "T00:00:00Z") : Date.now() - 7 * DAY;
@@ -542,7 +543,13 @@ async function main(argv: string[]): Promise<number> {
     }
     const wb = preWiring(before, gates), wa = preWiring(after, gates);
     const unknown = gates.filter((g) => !wb.has(g) && !wa.has(g));
-    if (unknown.length) { process.stderr.write(`どちらの版でも道具の前に配線されていない門 / not wired before a tool: ${unknown.join(",")}\n`); return 2; }
+    //   without --gates, the default list shrinks to the gates either version wires (maynae has no publish-guard or promise-guard);
+    //   a gate named with --gates and wired nowhere stays a usage error /
+    //   --gates 無しなら、既定の一覧をどちらかの版が配線する門に絞る（maynae に publish-guard・promise-guard は無い）。名指した門が無いのは使い方の誤りのまま
+    if (!named && unknown.length < gates.length) {
+      if (unknown.length) process.stderr.write(`どちらの版にも無いので流さない門 / not in either version, skipped: ${unknown.join(",")}\n`);
+      gates = gates.filter((g) => !unknown.includes(g));
+    } else if (unknown.length) { process.stderr.write(`どちらの版でも道具の前に配線されていない門 / not wired before a tool: ${unknown.join(",")}\n`); return 2; }
     const want = (t: string) => [...wb.values(), ...wa.values()].some((w) => w.tool(t));
     const found = transcripts(projects, sinceT);
     //   The calls are dealt round-robin into `jobs` input files; each version runs one child per file (2 × jobs children) /

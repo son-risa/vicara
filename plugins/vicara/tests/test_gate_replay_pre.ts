@@ -435,3 +435,29 @@ test("gate_replay_pre: 配線は版の registry.json の PreToolUse から読む
     assert.ok(w.get("c-guard")!.tool("Anything"));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("gate_replay_pre: --gates 無しなら、既定の門の一覧をどちらかの版が配線する門に絞る。名指した門がどちらの版にも無ければ rc 2 のまま", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    //   only one of the default gates is wired (as in maynae, which lacks the vicara-only gates); the later version stops rm /
+    //   既定の門のうち 1 つだけを配線する（vicara にしか無い門を持たない maynae と同じ）。後の版は rm を止める
+    const reg = JSON.stringify({ PreToolUse: [{ matcher: "Bash", script: "push-guard.mts", role: "判定" }] });
+    const r = repoOf(dir, { "registry.json": reg, "push-guard.mts": "export function main(d) {}\n" },
+      { "push-guard.mts": `export function main(d) { if (/\\brm\\b/u.test(String(d.tool_input?.command ?? ""))) ${DENY}; }\n` });
+    const run = (extra: string[]) => {
+      const out = join(dir, `out-${mid++}.json`);
+      const p = spawnSync(process.execPath, [SCRIPT, ...extra, "--repo", r, "--base", "HEAD", "--head", r, "--projects", join(dir, "projects"), "--since", "2026-12-01", "--out", out],
+        { encoding: "utf8", env: { ...process.env, MAYNAE_GUARD_LOG: join(dir, "real-guard.jsonl"), MAYNAE_STATE_DIR: join(dir, "real-state") } });
+      return { rc: p.status, stderr: p.stderr, j: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null };
+    };
+    const x = run([]);
+    assert.equal(x.rc, 1, x.stderr);
+    assert.deepEqual(Object.keys(x.j.tally), ["push-guard"]);
+    assert.equal(x.j.tally["push-guard"].overstop, 1);
+    assert.match(x.stderr, /流さない門/u);
+    const named = run(["--gates", "push-guard,publish-guard"]);
+    assert.equal(named.rc, 2, named.stderr);
+    assert.match(named.stderr, /配線されていない門/u);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
