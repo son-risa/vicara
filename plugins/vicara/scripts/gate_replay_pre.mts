@@ -28,6 +28,8 @@
 //     the same order, from the same state as the first (review 9bad7d3c, G2) / PATH の先の gh はネットに出ずに失敗する偽物（push-guard・
 //     pr-guard が呼ぶ）。版で答えの割れた回は両方の版にもう 1 度当て、**2 回とも同じ差のときだけ数える**。ほかは揺れとして別に数える
 //     （査読 dfdd4c32 の F1）。2 度目は、割れた回を含む入力の file を丸ごと、同じ順で、1 度目と同じ状態から当てる（査読 9bad7d3c の G2）
+//     **Time: one differing call replays its whole file, so with --jobs 1 a run can take about twice as long** /
+//     **時間: 割れた回が 1 つでもあれば、その file を丸ごと当て直す。--jobs 1 では走りがおよそ 2 倍になりうる**
 //   Counted per gate / 門ごとに数えるもの:
 //     overstop  before: not stopped, after: stopped — **the gate stops more** (rc 1 when any) / 前は通し後は止める（止めすぎが増えた）
 //     loosened  before: stopped, after: not stopped — the gate stops less / 前は止め後は通す（止める力が減った）
@@ -111,8 +113,9 @@ const keyRun = (s: string): boolean => (s.match(/[A-Za-z0-9+/=_-]{24,}/gu) ?? []
   .some((r) => r.split("/").some((p) => p.length >= 24 && /[A-Z]/u.test(p) && /[a-z]/u.test(p) && /[0-9]/u.test(p)));
 export const secretLike = (s: string): boolean => SECRET_FORMS.some((re) => re.test(s)) || keyRun(s);
 
-/** Split a line at `|`, `||`, `&&`, `;` and `&` outside quotes: the stages and the marks between them /
- *  引用の外の |・||・&&・;・& で 1 行を段に分ける（段と、段の間の印） */
+/** Split a command at `|`, `||`, `&&`, `;`, `&` and a line end outside quotes: the stages and the marks between them. **The quote state
+ *  is carried across lines**, so a line break inside quotes stays in its word (review 66b8f590, H1) /
+ *  引用の外の |・||・&&・;・&・改行で命令を段に分ける（段と、段の間の印）。**引用の状態は行をまたいで持ち越す**（引用の中の改行は語の一部。査読 66b8f590 の H1） */
 function stages(line: string): { text: string; op: string }[] {
   const out: { text: string; op: string }[] = [];
   let cur = "", q: string | null = null;
@@ -124,8 +127,8 @@ function stages(line: string): { text: string; op: string }[] {
     const two = line.slice(i, i + 2);
     //   `2>&1`・`&>f`・`<&3` are redirections, not marks / リダイレクトの & は段の印でない
     const redirect = c === "&" && (line[i - 1] === ">" || line[i - 1] === "<" || line[i + 1] === ">");
-    const op = two === "||" || two === "&&" ? two : c === "|" || c === ";" || c === "&" && !redirect ? c : "";
-    if (op) { out.push({ text: cur, op }); cur = ""; i += op.length - 1; continue; }
+    const op = two === "||" || two === "&&" ? two : c === "|" || c === ";" || c === "&" && !redirect ? c : c === "\n" ? ";" : "";
+    if (op) { out.push({ text: cur, op }); cur = ""; i += c === "\n" ? 0 : op.length - 1; continue; }
     cur += c;
   }
   out.push({ text: cur, op: "" });
@@ -133,41 +136,57 @@ function stages(line: string): { text: string; op: string }[] {
 }
 /** Words of a stage, split at blanks outside quotes / 段の語（引用の外の空白で分ける） */
 function words(stage: string): string[] {
-  return stage.match(/(?:[^\s'"]+|'[^']*'?|"(?:[^"\\]|\\.)*"?)+/gu) ?? [];
+  return stage.match(/(?:[^\s'"]+|'[^']*'?|"(?:[^"\\]|\\[\s\S])*"?)+/gu) ?? [];
 }
+/** The programs whose second word is a subcommand, the only ones whose second word is shown. **A list of what may be shown, not of
+ *  secret forms**: for any other program the second word is its first argument, a value (review 66b8f590, H2) /
+ *  2 つ目の語がサブコマンドであるプログラム。2 つ目の語を出すのはこれだけ。**出してよい物の一覧で、秘密の形の一覧ではない**: ほかのプログラムでは
+ *  2 つ目の語は最初の引数（値）だから（査読 66b8f590 の H2） */
+const WITH_SUBCOMMANDS = new Set(["git", "gh", "npm", "pnpm", "yarn", "docker", "brew", "cargo", "go", "kubectl", "launchctl", "pip", "pip3",
+  "uv", "apt", "apt-get", "systemctl", "security", "claude"]);
 /** **The heads of a command, and nothing else**: per stage the program's name and its first subcommand, with marks for a heredoc (`<<`),
  *  `-c`, and the marks between stages (`|`, `&&`, `||`, `;`, `&`). Every other argument is left out, and so are the lines of a heredoc's
- *  body. A subcommand is shown only when it is a lower-case word (letters and `-`), and a name only when it has no quote, `$`, `=` or `/`
+ *  body. A subcommand is shown only for a program in WITH_SUBCOMMANDS and only when it is a lower-case word (letters and `-`); a line
+ *  continued with `\` is one line, and a line break inside quotes is part of its word. A name is shown only when it has no quote, `$`, `=` or `/`
  *  left after its folder is taken off. **No list of secret forms decides what is shown** (review 9bad7d3c, G1, the owner's direction on
  *  12-20: do not keep adding forms) /
  *  **命令の頭だけ**: 段ごとにプログラムの名と最初のサブコマンド、heredoc（`<<`）と `-c` の印、段の間の印（|・&&・||・;・&）。ほかの引数と、
- *  heredoc の本文の行は出さない。サブコマンドは小文字の語（字と -）のときだけ、名は folder を外した後に引用・$・=・/ が無いときだけ出す。
+ *  heredoc の本文の行は出さない。サブコマンドは WITH_SUBCOMMANDS のプログラムで、小文字の語（字と -）のときだけ出す。行末の \ で続けた行は 1 行、
+ *  引用の中の改行は語の一部。名は folder を外した後に引用・$・=・/ が無いときだけ出す。
  *  **秘密の形の一覧で出す物を決めない**（査読 9bad7d3c の G1、12-20 のオーナーの方針: 形ごとの例外を足さない） */
 export function heads(command: string): string {
-  const parts: string[] = [];
+  //   1. the heredoc bodies taken out, line by line / heredoc の本文を行ごとに外す
+  const kept: string[] = [];
   let until: string | null = null;
   for (const line of command.split("\n")) {
     if (until !== null) { if (line.trim() === until) until = null; continue; }
+    kept.push(line);
     const doc = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/u.exec(line);
-    for (const { text, op } of stages(line)) {
-      const ws = words(text);
-      let k = 0;
-      while (k < ws.length && /^[A-Za-z_][A-Za-z0-9_]*=/u.test(ws[k])) k++;   // leading VAR=value / 頭の 変数=値
-      const name = ws[k]?.replace(/^.*\//u, "") ?? "";
-      const shown: string[] = [];
-      if (name) shown.push(/^[A-Za-z0-9._+-]{1,40}$/u.test(name) ? name : "?");
-      const sub = ws[k + 1];
-      if (sub !== undefined && /^[a-z][a-z-]{1,19}$/u.test(sub)) shown.push(sub);
-      if (ws.slice(k + 1).includes("-c")) shown.push("-c");
-      if (text.includes("<<")) shown.push("<<");
-      if (shown.length) parts.push(shown.join(" "));
-      if (op) parts.push(op);
-    }
     if (doc) until = doc[2];
-    parts.push(";");
   }
-  while (parts.length && /^(?:[|;&]|&&|\|\|)$/u.test(parts[parts.length - 1])) parts.pop();
-  return parts.join(" ").replace(/(?: ;)+/gu, " ;");
+  //   2. the whole command split at once: a `\` before a line end joins the lines (stages keeps an escaped character in its word), and the
+  //   quote state is carried across lines (review 66b8f590, H1) / 命令全体を一度に分ける: 行末の \ は行をつなぎ（stages は逃がした字を語に残す）、
+  //   引用の状態は行をまたぐ
+  const parts: string[] = [];
+  for (const { text, op } of stages(kept.join("\n"))) {
+    const ws = words(text);
+    let k = 0;
+    while (k < ws.length && /^[A-Za-z_][A-Za-z0-9_]*=/u.test(ws[k])) k++;   // leading VAR=value / 頭の 変数=値
+    const name = ws[k]?.replace(/^.*\//u, "") ?? "";
+    const shown: string[] = [];
+    if (name) shown.push(/^[A-Za-z0-9._+-]{1,40}$/u.test(name) ? name : "?");
+    const sub = ws[k + 1];
+    if (WITH_SUBCOMMANDS.has(name) && sub !== undefined && /^[a-z][a-z-]{1,19}$/u.test(sub)) shown.push(sub);
+    if (ws.slice(k + 1).includes("-c")) shown.push("-c");
+    if (text.includes("<<")) shown.push("<<");
+    if (shown.length) parts.push(shown.join(" "));
+    if (op) parts.push(op);
+  }
+  //   no mark at the end, and no mark twice in a row / 末尾の印と、続けて並ぶ印は落とす
+  const isMark = (x: string) => /^(?:[|;&]|&&|\|\|)$/u.test(x);
+  const out = parts.filter((x, i) => !isMark(x) || i > 0 && !isMark(parts[i - 1]));
+  while (out.length && isMark(out[out.length - 1])) out.pop();
+  return out.join(" ");
 }
 
 /** The command as an example: **only its heads** (see heads), hidden whole when anything in it is key- or value-like, cut to `max`
@@ -509,6 +528,8 @@ async function main(argv: string[]): Promise<number> {
     //   同じ経緯を見るので、それに依る本当の差を揺れと取り違えない
     const diff = differing(b1, a1, gates);
     let again: { b: Answers; a: Answers } | undefined;
+    //   the calls actually replayed on the second pass, and from how many files (review 66b8f590, H3) / 2 度目に実際に当て直した呼び出しと file の数
+    let rerun = 0, rerunFiles = 0;
     if (diff.size) {
       const ks = inputs.map((_, k) => k).filter((k) => [...readAnswers([ob[k]]).keys()].some((i) => diff.has(i)));
       const ob2 = ks.map((k) => join(tmp, `before-again-${k}.jsonl`)), oa2 = ks.map((k) => join(tmp, `after-again-${k}.jsonl`));
@@ -516,18 +537,20 @@ async function main(argv: string[]): Promise<number> {
       const bad2 = rs2.find((x) => x.rc !== 0);
       if (bad2) { process.stderr.write(`2 度目の子が落ちた / a second-pass child failed: rc=${bad2.rc}\n${bad2.err.slice(-1500)}\n`); return 2; }
       again = { b: readAnswers(ob2), a: readAnswers(oa2) };
+      rerun = again.b.size;
+      rerunFiles = ks.length;
     }
     const r = compare(b1, a1, calls, gates, keep, again);
     const headName = existsSync(headArg) && statSync(headArg).isDirectory() ? "作業木" : headArg;
     const notRead = Object.values(found.skipped).reduce((x, y) => x + y, 0);
     const md = report(r, headName) + `\n前 ${base} ／ 後 ${headName} ／ ${new Date(sinceT).toISOString().slice(0, 10)} から ／ 会話の記録 ${found.files.length} 本`
-      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回（割れて 2 度目に当てた ${diff.size} 回） ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`;
+      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回（割れた回 ${diff.size}・2 度目に当て直した呼び出し ${rerun}（file ${rerunFiles} 本）） ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`;
     process.stdout.write(md);
     const out = opt("--out", "");
     if (out) {
       mkdirSync(dirname(resolve(out)), { recursive: true });
       writeFileSync(out, JSON.stringify({ base, head: headName, since: new Date(sinceT).toISOString(), files: found.files.length, not_read: notRead,
-        calls: calls.length, second_pass: diff.size, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing }) + "\n");
+        calls: calls.length, differing: diff.size, second_pass: rerun, second_pass_files: rerunFiles, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing }) + "\n");
     }
     return [...r.tally.values()].some((c) => c.overstop > 0) ? 1 : 0;
   } finally { rmSync(tmp, { recursive: true, force: true }); }

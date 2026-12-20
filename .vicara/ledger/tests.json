@@ -7690,5 +7690,9 @@
  "TST-1952": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **worker の門は、終わった後に流れてきた判定も読む**",
   "runner": "contract"
+ },
+ "TST-1953": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**",
+  "runner": "contract"
  }
 }

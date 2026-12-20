@@ -11313,5 +11313,32 @@
   "promise": "PRM-465",
   "why": "worker の終わりで答えると、その後に流れてきた判定を落とし、止めた門を通したと数える（査読 9bad7d3c の G3）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (c === \"\\\\\") { cur += c + (line[++i] ?? \"\"); continue; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**",
+  "promise": "PRM-466",
+  "why": "行末の \\ を逃がしと読まないと、続けた行の先頭の語（値）がプログラムの名として例に出る（査読 66b8f590 の H1）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (WITH_SUBCOMMANDS.has(name) && sub !== undefined",
+  "replace": "if (sub !== undefined",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**",
+  "promise": "PRM-466",
+  "why": "サブコマンドを持たないプログラムの 2 つ目の語は最初の引数（値）。それを出すと、小文字だけの値が例に出る（査読 66b8f590 の H2）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "rerun = again.b.size;",
+  "replace": "rerun = diff.size;",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**",
+  "promise": "PRM-465",
+  "why": "2 度目に当て直した数を割れた回の数で書くと、file 丸ごとの当て直し（時間がおよそ 2 倍）が数に出ない（査読 66b8f590 の H3）",
+  "by": "skill"
  }
 ]

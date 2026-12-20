@@ -186,8 +186,28 @@ test("gate_replay_pre: **例の命令は頭の語だけ**（査読 9bad7d3c の 
   assert.equal(heads(cat("security add-generic-password -a a -s s -w ", pw)), "security add-generic-password");
   assert.equal(heads("cat > f.txt <<'EOF'\nbody line\nEOF\nnode x.mts"), "cat << ; node");
   assert.equal(heads("bash -c 'echo hi'"), "bash -c");
-  assert.equal(heads("FOO=bar /usr/bin/env node --test a.ts 2>&1 | tail -5"), "env node | tail");
+  assert.equal(heads("FOO=bar /usr/bin/env node --test a.ts 2>&1 | tail -5"), "env | tail");
   assert.equal(heads("git -C /x commit -m 'a b' && ls"), "git && ls");
+});
+
+test("gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**（査読 66b8f590 の H1・H2）: 小文字だけの値も出ない", () => {
+  //   built from pieces: one value with a digit, one of lower-case letters only / 断片から組み立てる: 数字を含む値と、小文字だけの値
+  const cat = (...p: string[]) => p.join("");
+  const pw = cat("Zq", "7v", "wK"), low = cat("hunt", "erpa", "ss");
+  const cmds = [
+    cat("sshpass -p \\\n  ", pw, " ssh host"),               // H1: a continued line / 行末の \ で続けた行
+    cat("htpasswd -b f.txt \\\n  user ", low),
+    cat("printf 'a\n", low, " x' | base64"),                 // H1: a line break inside quotes / 引用の中の改行
+    cat("echo \"x\n", low, " y\" > f.txt"),
+    cat("echo ", low, " | sudo -S apt update"),               // H2: the first argument of a program with no subcommands / サブコマンドの無いプログラムの最初の引数
+    cat("cd ", low, " && ls"),
+    cat("ssh ", low),
+  ];
+  for (const c of cmds) for (const shown of [heads(c), preview(c)]) assert.ok(!shown.includes(pw) && !shown.includes(low), `出た: ${shown}`);
+  assert.equal(heads(cat("sshpass -p \\\n  ", pw, " ssh host")), "sshpass");
+  assert.equal(heads("git commit -m 'a\nb' && ls"), "git commit && ls");
+  assert.equal(heads(cat("echo ", low, " | sudo -S apt update")), "echo | sudo");
+  assert.equal(heads("npm test\nls"), "npm test ; ls");
 });
 
 test("gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**（査読 9bad7d3c の G2）: 前の呼び出しの数で判じる門の本当の差は揺れにしない", () => {
@@ -208,7 +228,9 @@ export function main(d) {
     const r = repoOf(dir, oneGate(counting(2)), { "a-guard.mts": counting(3) });
     const x = replayEnv(dir, r, [], {});
     assert.equal(x.rc, 1, x.stderr);
-    assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady, x.j.second_pass], [1, 1, 0, 2]);
+    //   2 calls differ; the whole file (3 calls) is replayed (review 66b8f590, H3) / 割れた回は 2、当て直したのは file 丸ごとの 3 回
+    assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady, x.j.differing, x.j.second_pass, x.j.second_pass_files], [1, 1, 0, 2, 3, 1]);
+    assert.match(x.stdout, /割れた回 2・2 度目に当て直した呼び出し 3（file 1 本）/u);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -286,7 +308,7 @@ export function main(d) { try { mkdirSync(join(process.env.FLIP_DIR, String(d.to
     assert.equal(x.rc, 0, x.stderr);
     assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady, x.j.second_pass], [0, 0, 3, 3]);
     assert.match(x.stdout, /a-guard \| 3 \| [^|]+\| \d \| \d \| \*\*0\*\* \| 0 \| 3 \|/u);
-    assert.match(x.stdout, /割れて 2 度目に当てた 3 回/u);
+    assert.match(x.stdout, /割れた回 3・2 度目に当て直した呼び出し 3（file 1 本）/u);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
