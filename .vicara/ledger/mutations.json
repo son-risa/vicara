@@ -16453,5 +16453,29 @@
   "why": "置き場の道の検査を外すと、版の外（絶対の道・..・環境変数で渡した値）の配線を読み、別の木の門を流し直す（2026-12-21、査読 R1・R2）",
   "by": "skill",
   "promise": "PRM-465"
+ },
+ {
+  "key": "1d343a1060eb2150",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "    if (!named && unknown.length < gates.length) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-1956"
+  ],
+  "why": "既定の一覧を版にある門へ絞らないと、vicara にしか無い門を持たない maynae の版を --gates 無しで流せず、使い方の誤りで止まる（2026-12-21）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "437a093b0ed085c0",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "      skipped = unknown;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1956"
+  ],
+  "why": "外した門を結果に残さないと、表に無い門を「止めすぎ 0」と読み、流していない門を確かめたことにする（2026-12-21、査読 F1）",
+  "by": "skill",
+  "promise": "PRM-465"
  }
 ]
