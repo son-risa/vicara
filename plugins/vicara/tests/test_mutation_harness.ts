@@ -350,7 +350,7 @@ test("**GitHub の CI: 本線への push は、同じ中身を PR が緑で通�
     && w.includes("        id: seen\n        if: github.event_name == 'push'\n")
     && noif.length === 0
     && w.includes('else\n            echo "skip=0" >> "$GITHUB_OUTPUT"')
-    && w.includes('(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success")')
+    && w.includes('(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success") and (.head_repository.full_name == "${{ github.repository }}")')
     && w.includes('[ "$ok" = "true" ] || run_id=""')
     && w.split("if: github.event_name == 'pull_request' && success()").length - 1 === 2,
   `権限=${JSON.stringify(perm.trim())} ／ 条件の無い重い段=${noif}`);

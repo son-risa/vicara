@@ -1160,6 +1160,14 @@
   "by": "skill"
  },
  {
+  "file": ".github/workflows/check-skills.yml",
+  "find": " and (.head_repository.full_name == \"${{ github.repository }}\")'",
+  "replace": "'",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 本線への push は、同じ中身を PR が緑で通したときだけ重い段を飛ばす",
+  "why": "★ **外の fork の PR の走行を当てにすると、workflow を書き換えた PR が試験なしの印を上げ、本線の重い段を黙って飛ばせる。**（2026-12-20、公開にしたので塞いだ）",
+  "by": "skill"
+ },
+ {
   "file": "hooks/dispatch.mts",
   "find": "  if (EVENT === \"PostToolUseFailure\") {\n",
   "replace": "  if (false) {\n",

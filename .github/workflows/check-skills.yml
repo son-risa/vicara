@@ -154,11 +154,12 @@ jobs:
             --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch != "main")][0].workflow_run.id // empty' 2>/dev/null || true)
           #   **当てにする走行の出どころを確かめる**（macreview の査読）。成果物の欄だけでは、どの workflow が上げたか・
           #   緑で終わったか・PR の走行かが分からない。走行の記録を読み、3 つとも合うときだけ当てにする。
-          #   **塞げない形**: PR の途中の版で workflow そのものを書き換え、試験なしで成果物を上げる形。
-          #   この repo は非公開で書ける人が限られるので、この形は受け入れる（公開するなら見直すこと）
+          #   **外の fork の PR は当てにしない**（2026-12-20、公開にしたので塞いだ）: fork の PR は workflow そのものを
+          #   書き換え、試験なしで成果物を上げられる。走行の head の repo がこの repo と同じときだけ当てにする。
+          #   同じ repo の枝へ送れるのは書ける人だけなので、残る形はその人たちの中に閉じる
           if [ -n "$run_id" ]; then
             ok=$(gh api "repos/${{ github.repository }}/actions/runs/$run_id" \
-              --jq '(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success")' 2>/dev/null || true)
+              --jq '(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success") and (.head_repository.full_name == "${{ github.repository }}")' 2>/dev/null || true)
             [ "$ok" = "true" ] || run_id=""
           fi
           if [ -n "$run_id" ]; then
