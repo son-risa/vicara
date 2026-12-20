@@ -9242,7 +9242,7 @@
   "check": "約束カードの origin.commit は、いまの履歴に在る"
  },
  "PRM-463": {
-  "text": "GitHub の CI は、PR の回に base との差分に関係する変異の的を当て（持ち越しは積まない）、週 1 回の定期と mutations: true の手動の回に全件を当てる。本線への push と手動の既定の回では当てず、飛ばしたことを印字する。同時に走らせる組は行事ごとに分け、取り消すのは PR の回だけ",
+  "text": "GitHub の CI は、本線への push では変異を当てず、PR と週 1 回の定期では当てる。PR の回は差分の的に絞り、全件の回には絞りを付けない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -9257,7 +9257,7 @@
   "check": "TS の試験 test_mutation_harness.ts: GitHub の CI: 変異を当てる回を両側から確かめる（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）"
  },
  "PRM-464": {
-  "text": "vicara は手元 CI の段を ci_local に置き、push の門は手元 CI の印を求めない（合流は GitHub の check で決まる）。走らせ役は ci が無ければ ci_local を読み、両方あれば落ちる",
+  "text": "手元 CI の走らせ役は、段を ci_local から読み、ci と ci_local が両方あれば落ちる",
   "state": "active",
   "kind": "own",
   "source": "requirement",
