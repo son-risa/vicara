@@ -9270,5 +9270,35 @@
    "subject": "公開の vicara の CI を GitHub へ寄せる（枝 ci-on-github-2、2026-12-20 オーナーの allow PROMISE）"
   },
   "check": "TS の試験 test_ci_local.ts: 段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる（2026-12-20）"
+ },
+ "PRM-465": {
+  "text": "道具の前の門を流し直す器は、同じ入力を 2 つの版（--base の rev と、作業木か --head）の門に当て、前は通し後は止めた回（止めすぎ）と、前は止め後は通した回（止める力の減り）を門ごとに数え、止めすぎが 1 件でもあれば rc 1 を返す。版は 2 つとも git の clone を一時の置き場に作り（作業木なら commit していない変更を重ねる）、門は版ごとの hooks/registry.json の PreToolUse の配線で選ぶ（同じ門の行は道具を足し合わせる）。main() を export しない門は入口と同じく worker thread で起こす。門の台帳と状態の置き場は一時の置き場に移して本物の台帳には書かず、命令は走らせない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "gate-replay",
+  "spec": ["D-22"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e47e251",
+   "date": "2026-12-20",
+   "subject": "オーナーの決め（2026-12-20）: 門を変える PR は merge の前に直近 1 週間の会話の記録の pass と deny を新しい門で流し直し、止めすぎが増えたら merge しない（枝 gate-replay-pre）"
+  },
+  "check": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 止めすぎが増える版: 前は rm だけ止め、後（作業木）は rm と curl を止める → 増えた数と例を出して rc 1"
+ },
+ "PRM-466": {
+  "text": "道具の前の門の流し直しの入力は、会話の記録の tool_use ごとに PreToolUse の形で組み立てる（子の記録は agent_id と親の transcript_path、同じ tool_use id は 1 回、どちらの版でも配線の無い道具は飛ばす、--since より前の呼び出しは当てない）。例に出す命令は、秘密らしい語を伏せてから 120 字で切る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "gate-replay",
+  "spec": ["D-22"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e47e251",
+   "date": "2026-12-20",
+   "subject": "オーナーの決め（2026-12-20）: 門を変える PR は merge の前に直近 1 週間の会話の記録の pass と deny を新しい門で流し直し、止めすぎが増えたら merge しない（枝 gate-replay-pre）"
+  },
+  "check": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 記録から PreToolUse の入力を組み立てる"
  }
 }

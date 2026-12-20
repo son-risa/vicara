@@ -7626,5 +7626,77 @@
  "TST-1936": {
   "name": "TS の試験 test_ci_local.ts: **段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）",
   "runner": "contract"
+ },
+ "TST-1937": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "runner": "contract"
+ },
+ "TST-1938": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止める力が減る版**",
+  "runner": "contract"
+ },
+ "TST-1939": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 配線は版の registry.json の PreToolUse から読む",
+  "runner": "contract"
+ },
+ "TST-1940": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 記録から PreToolUse の入力を組み立てる",
+  "runner": "contract"
+ },
+ "TST-1941": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --since より前の呼び出しは当てない",
+  "runner": "contract"
+ },
+ "TST-1942": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は秘密らしい語を伏せてから 120 字で切る",
+  "runner": "contract"
+ },
+ "TST-1943": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は、鍵や値らしい物が 1 つでもあれば丸ごと伏せる",
+  "runner": "contract"
+ },
+ "TST-1944": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 版の門の台帳が一時の置き場を指さなければ rc 2",
+  "runner": "contract"
+ },
+ "TST-1945": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 親に CLAUDE_PROJECT_DIR があっても、子の門には見えない",
+  "runner": "contract"
+ },
+ "TST-1946": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **後の版の門が落ちたら止めたと数える**",
+  "runner": "contract"
+ },
+ "TST-1947": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **子の PATH の先の gh は偽物**",
+  "runner": "contract"
+ },
+ "TST-1948": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **割れた回は 2 度当て、2 度目に差が変わったら揺れと数える**",
+  "runner": "contract"
+ },
+ "TST-1949": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: main を直に呼ぶ門も入口と同じ時間で切る",
+  "runner": "contract"
+ },
+ "TST-1950": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の命令は頭の語だけ**",
+  "runner": "contract"
+ },
+ "TST-1951": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**",
+  "runner": "contract"
+ },
+ "TST-1952": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **worker の門は、終わった後に流れてきた判定も読む**",
+  "runner": "contract"
+ },
+ "TST-1953": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**",
+  "runner": "contract"
+ },
+ "TST-1954": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の語は閉じた語彙だけ**",
+  "runner": "contract"
  }
 }

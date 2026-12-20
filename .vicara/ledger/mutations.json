@@ -16117,5 +16117,305 @@
   ],
   "why": "★ ci_local を読まないと、段を ci_local に移した vicara で defer-guard が判じなくなり、古い持ち越しのまま押せる（2026-12-20）",
   "by": "skill"
+ },
+ {
+  "key": "7d84b49caf590fc2",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (!sp && sq) { c.overstop++;",
+  "replace": "if (false) { c.overstop++;",
+  "expect_red": [
+   "TST-1937"
+  ],
+  "why": "前は通し後は止めた回を数えないと、門を変える PR の止めすぎが 0 に見えて merge される（2026-12-20、オーナーの決め）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "361a76d83b517c07",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": ".some((c) => c.overstop > 0) ? 1 : 0",
+  "replace": ".some((c) => c.overstop > 0) ? 0 : 0",
+  "expect_red": [
+   "TST-1937"
+  ],
+  "why": "止めすぎを数えても rc が 0 なら、merge の前の段が通ってしまう",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "e5105d678a787604",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (sp && !sq) { c.loosened++;",
+  "replace": "if (false) { c.loosened++;",
+  "expect_red": [
+   "TST-1938"
+  ],
+  "why": "止める力の減りを数えないと、誤検知の直しが本当に止めるべき物まで通したかを読めない",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "7253bf2d0e67ecf0",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "  if (overlay) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-1937"
+  ],
+  "why": "作業木の commit していない変更を重ねないと、後の版が前の版と同じになり、直しかけの門の差が 0 に見える",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "210525e54490497f",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "} else mains.set(g, (d) => inWorker(w.script, d));",
+  "replace": "} else mains.set(g, async () => ({ said: \"\", threw: false }));",
+  "expect_red": [
+   "TST-1937"
+  ],
+  "why": "main() を export しない門（promise-guard）を起こさないと、その門はいつも通したと数えられ、差が 0 に見える",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "19f715f334d78d9c",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "tool: prev ? ((a, b) => (t: string) => a(t) || b(t))(prev.tool, test) : test",
+  "replace": "tool: test",
+  "expect_red": [
+   "TST-1939"
+  ],
+  "why": "同じ門の行が 2 つある配線（promise-guard は Bash と Write|Edit）で後の行だけを読むと、Bash の呼び出しを当てなくなる",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "9e6331aa04c07dfe",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "MAYNAE_GUARD_LOG: join(state, \"guard.jsonl\"),",
+  "replace": "",
+  "expect_red": [
+   "TST-1937"
+  ],
+  "why": "子に一時の台帳を渡さないと、門が本物の台帳に流し直しの行を書く（子は渡されなければ始めずに落ちる）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "9ec7ffd15b66db84",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "...(so ? { agent_id: so.agentId } : {})",
+  "replace": "...{}",
+  "expect_red": [
+   "TST-1940"
+  ],
+  "why": "子の呼び出しに agent_id を渡さないと、子と本筋で判じ方の違う門が live と違って判じる",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "016361bcf34d86d2",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (!want(name) || seen.has(id) || t < since) continue;",
+  "replace": "if (!want(name) || seen.has(id)) continue;",
+  "expect_red": [
+   "TST-1941"
+  ],
+  "why": "file の時刻だけで切ると、長い会話の 1 週間より前の呼び出しまで当てる",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "822fb529e158a8b8",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (secretLike(s)) return HIDDEN;",
+  "replace": "",
+  "expect_red": [
+   "TST-1943"
+  ],
+  "why": "鍵や値らしい物を含む命令を伏せないと、例の命令に秘密が出る（語ごとに伏せる形は Authorization の値・-p<パスワード>・user:pass@host を出していた。査読 dfdd4c32 の F2）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "650a78a6f23319e1",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (typeof l.logPath === \"function\" && l.logPath() !== log)",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-1944"
+  ],
+  "why": "版の共通部が一時の台帳を指すかを確かめないと、置き場を自前で決める版の門が本物の台帳に流し直しの行を書く（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "7312fb78026ed2fa",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "  delete env.CLAUDE_PROJECT_DIR;",
+  "replace": "",
+  "expect_red": [
+   "TST-1945"
+  ],
+  "why": "CLAUDE_PROJECT_DIR を外さないと、2 つの版の門がともに今の repo の file を読み、版の差が消える（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "60a847c89bb2aa3e",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const stops = (a: Answer | undefined) => a === \"deny\" || a === \"crash\";",
+  "replace": "const stops = (a: Answer | undefined) => a === \"deny\";",
+  "expect_red": [
+   "TST-1946"
+  ],
+  "why": "live では道具の前の門が落ちたら拒否する。落ちたのを止めと数えないと、後の版で落ちるようになった門の止めすぎが 0 に見える（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "f6233c483d439605",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "PATH: `${stubGh(tmp)}:${process.env.PATH ?? \"\"}`",
+  "replace": "PATH: process.env.PATH",
+  "expect_red": [
+   "TST-1947"
+  ],
+  "why": "門がネット越しに聞いた答えは 2 つの版の呼び出しで割れうる。偽物を先に置かないと、門の差でない止めすぎで rc 1 になる（査読 dfdd4c32 の F1）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "79f383b3e01b02db",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (sp !== sq && again && (",
+  "replace": "if (false && again && (",
+  "expect_red": [
+   "TST-1948"
+  ],
+  "why": "2 度目に差が変わった回を止めすぎと数えると、門の差でない揺れで rc 1 になる（査読 dfdd4c32 の F1）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "24b42e9cea21ba53",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "timer = setTimeout(() => { cut = true; ok(); }, CUT_MS);",
+  "replace": "",
+  "expect_red": [
+   "TST-1949"
+  ],
+  "why": "入口は門 1 つを 10 秒で切って通す。直に呼ぶ門を切らないと、止まった門で流し直しが終わらない（査読 dfdd4c32 の F5）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "d6d366a5ad4b559a",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const m = command ? heads(s) : s.replace(/\\s+/gu, \" \");",
+  "replace": "const m = s.replace(/\\s+/gu, \" \");",
+  "expect_red": [
+   "TST-1950"
+  ],
+  "why": "命令を頭の語に縮めないと、秘密の形の一覧に無い形（curl -u・sshpass -p・-w など）の値が例に出る（査読 9bad7d3c の G1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "5386468f778c10a7",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "[...readAnswers([ob[k]]).keys()].some((i) => diff.has(i))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1951"
+  ],
+  "why": "割れた回を含む file を 2 度目に当てないと、どの差も揺れに数えられ、本当の止めすぎがあっても rc 0 になる（査読 9bad7d3c の G2）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "252e065ecb4d7c98",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (exited !== null && ended) end(",
+  "replace": "if (exited !== null) end(",
+  "expect_red": [
+   "TST-1952"
+  ],
+  "why": "worker の終わりで答えると、その後に流れてきた判定を落とし、止めた門を通したと数える（査読 9bad7d3c の G3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "a44289f5969aabcf",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (c === \"\\\\\") { cur += c + (line[++i] ?? \"\"); continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-1953"
+  ],
+  "why": "行末の \\ を逃がしと読まないと、続けた行の先頭の語（値）がプログラムの名として例に出る（査読 66b8f590 の H1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "0f0361d2098b9a28",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (WITH_SUBCOMMANDS.has(name) && sub !== undefined",
+  "replace": "if (sub !== undefined",
+  "expect_red": [
+   "TST-1953"
+  ],
+  "why": "サブコマンドを持たないプログラムの 2 つ目の語は最初の引数（値）。それを出すと、小文字だけの値が例に出る（査読 66b8f590 の H2）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "17ea345087876884",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "rerun = again.b.size;",
+  "replace": "rerun = diff.size;",
+  "expect_red": [
+   "TST-1951"
+  ],
+  "why": "2 度目に当て直した数を割れた回の数で書くと、file 丸ごとの当て直し（時間がおよそ 2 倍）が数に出ない（査読 66b8f590 の H3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "d3e6a1a4292adda6",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (name) shown.push(PROGRAMS.has(name) ? name : \"?\");",
+  "replace": "if (name) shown.push(name);",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "段の頭の語を一覧に無くても出すと、分け損ねた命令の値がプログラムの名として例に出る（4 巡続いた漏れの元。査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "314b41b0ee487eec",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "PROGRAMS.get(name)!.includes(sub) ? sub : \"?\"",
+  "replace": "sub",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "サブコマンドの位置の語を一覧に無くても出すと、git の後ろに置いた値が例に出る（査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "3f03701a03cba8b8",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const doc = /<<(?!<)-?\\s*\\\\?(['\"]?)",
+  "replace": "const doc = /<<(?!<)-?\\s*(['\"]?)",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "<<\\EOF の区切りを読めないと、本文の後の命令まで外す（または本文を命令として読む）（査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
  }
 ]

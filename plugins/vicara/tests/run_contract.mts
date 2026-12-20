@@ -61,6 +61,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_gate_rate.ts"], "umb": "**門ごとの止めた率の器の試験（TypeScript）が通る**（モデルと門の版で分け、分母は門の対象の回）", "each": "test_gate_rate.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_model_review.ts"], "umb": "**新しいモデルの門の測り直しの器の試験（TypeScript）が通る**（14 日たったモデルを 1 回、2 台で測る）", "each": "test_model_review.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_replay.ts"], "umb": "**会話の記録で門を流し直す器の試験（TypeScript）が通る**（いまの門に当て、モデルで分け、組み立てられない回を数え、本物の台帳に書かない）", "each": "test_gate_replay.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_gate_replay_pre.ts"], "umb": "**道具の前の門を 2 つの版に流し直して比べる器の試験（TypeScript）が通る**（止めすぎが増えたら rc 1・止める力の減りを数える・main の門も worker の門も・本物の台帳に書かない）", "each": "test_gate_replay_pre.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_abspath.ts"], "umb": "**abspath-guard の試験（TypeScript）が通る**（配布物に、この機械でしか通らないパスを書く前と終了点で止める門）", "each": "test_gate_abspath.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_track.ts"], "umb": "**track-guard の試験（TypeScript）が通る**（宣言の外を触ったら・事前登録が無いまま結果を書いたら止める門）", "each": "test_gate_track.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_branch_vicara.ts"], "umb": "**branch-guard の試験（TypeScript）が通る**（マージ済みの枝に押す・本流の上で commit するのを止める門）", "each": "test_gate_branch_vicara.ts", "timeout": 300},
