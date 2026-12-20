@@ -126,7 +126,7 @@ jobs:
       matrix:
         part: [contract, reach, rest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # **履歴を全部取る。**
           #   変異試験は本線との差分で的を絞り、約束カードの origin.commit も履歴を引く。
@@ -168,13 +168,13 @@ jobs:
             echo "同じ中身（木 $tree）を緑で通した PR の走行が見つからない。全部走らせる"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
       # **`.ts` を node で直に走らせるので 23.6 以上が要る**（型を落として走らせる既定。2026-09-28）。
       #   ubuntu-latest の既定の node は 20 で、`.ts` を読めない
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -386,7 +386,7 @@ jobs:
         run: |
           echo "test: ${{ needs.test.result }}"
           [ "${{ needs.test.result }}" = success ] || { echo "::error::分けた試験の仕事が通っていない（${{ needs.test.result }}）"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # **試した中身の印を残す（PR だけ・全部の段が通ったときだけ）**（2026-09-29、B）。本線への push が、これを読んで重い段を飛ばす
       - name: 試した中身の印を用意する（PR だけ）
         if: github.event_name == 'pull_request' && success()
