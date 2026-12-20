@@ -1583,6 +1583,17 @@
   "by": "skill"
  },
  {
+  "key": "6f174e99dac2247e",
+  "file": ".github/workflows/check-skills.yml",
+  "find": " and (.head_repository.full_name == \"${{ github.repository }}\")'",
+  "replace": "'",
+  "expect_red": [
+   "TST-1117"
+  ],
+  "why": "★ **外の fork の PR の走行を当てにすると、workflow を書き換えた PR が試験なしの印を上げ、本線の重い段を黙って飛ばせる。**（2026-12-20、公開にしたので塞いだ）",
+  "by": "skill"
+ },
+ {
   "key": "03e5cac2f9ab4f5f",
   "file": "plugins/vicara/hooks/dispatch.mts",
   "find": "  if (EVENT === \"PostToolUseFailure\") {\n",
