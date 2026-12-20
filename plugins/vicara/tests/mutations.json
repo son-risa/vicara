@@ -11286,5 +11286,32 @@
   "promise": "PRM-465",
   "why": "入口は門 1 つを 10 秒で切って通す。直に呼ぶ門を切らないと、止まった門で流し直しが終わらない（査読 dfdd4c32 の F5）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "const m = command ? heads(s) : s.replace(/\\s+/gu, \" \");",
+  "replace": "const m = s.replace(/\\s+/gu, \" \");",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の命令は頭の語だけ**",
+  "promise": "PRM-466",
+  "why": "命令を頭の語に縮めないと、秘密の形の一覧に無い形（curl -u・sshpass -p・-w など）の値が例に出る（査読 9bad7d3c の G1）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "[...readAnswers([ob[k]]).keys()].some((i) => diff.has(i))",
+  "replace": "false",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**",
+  "promise": "PRM-465",
+  "why": "割れた回を含む file を 2 度目に当てないと、どの差も揺れに数えられ、本当の止めすぎがあっても rc 0 になる（査読 9bad7d3c の G2）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (exited !== null && ended) end(",
+  "replace": "if (exited !== null) end(",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **worker の門は、終わった後に流れてきた判定も読む**",
+  "promise": "PRM-465",
+  "why": "worker の終わりで答えると、その後に流れてきた判定を落とし、止めた門を通したと数える（査読 9bad7d3c の G3）",
+  "by": "skill"
  }
 ]

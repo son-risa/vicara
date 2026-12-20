@@ -24,8 +24,10 @@
 //   Answers that are not the gate's own / 門そのものでない答えを除く:
 //     `gh` is a stub on PATH that fails without touching the network (push-guard and pr-guard call it), and every call whose answer differs
 //     between the versions is replayed once more on both: **a difference counts only when the second pass gives the same difference**;
-//     the others are counted as unsteady (review dfdd4c32, F1) / PATH の先の gh はネットに出ずに失敗する偽物（push-guard・pr-guard が呼ぶ）。
-//     版で答えの割れた回は両方の版にもう 1 度当て、**2 回とも同じ差のときだけ数える**。ほかは揺れとして別に数える（査読 dfdd4c32 の F1）
+//     the others are counted as unsteady (review dfdd4c32, F1). The second pass replays each input file that holds such a call whole, in
+//     the same order, from the same state as the first (review 9bad7d3c, G2) / PATH の先の gh はネットに出ずに失敗する偽物（push-guard・
+//     pr-guard が呼ぶ）。版で答えの割れた回は両方の版にもう 1 度当て、**2 回とも同じ差のときだけ数える**。ほかは揺れとして別に数える
+//     （査読 dfdd4c32 の F1）。2 度目は、割れた回を含む入力の file を丸ごと、同じ順で、1 度目と同じ状態から当てる（査読 9bad7d3c の G2）
 //   Counted per gate / 門ごとに数えるもの:
 //     overstop  before: not stopped, after: stopped — **the gate stops more** (rc 1 when any) / 前は通し後は止める（止めすぎが増えた）
 //     loosened  before: stopped, after: not stopped — the gate stops less / 前は止め後は通す（止める力が減った）
@@ -36,9 +38,10 @@
 //     versions read the same state, so a difference between them is the gates' own. A cwd that is gone is passed as it was.
 //     門は今日の状態（cwd の置き場・枝・remote・いまの会話の記録・今日の語の一覧）を読む。2 つの版は同じ状態を読むので、差は門そのものの差。
 //     消えた cwd もそのまま渡す。
-//   **It stays on this machine's own records**: the examples it prints carry the command cut to 120 characters, or 〔伏せた〕 when anything
-//   in it is key- or value-like. Run it here; do not send the output elsewhere / **この機械の記録だけを読む**。例には命令を 120 字で切って出し、
-//   鍵や値らしい物が 1 つでもあれば丸ごと〔伏せた〕にする
+//   **It stays on this machine's own records**: the examples it prints carry only the heads of the command (per stage the program and its
+//   first subcommand, and marks for heredoc, -c and pipes; no other argument), or 〔伏せた〕 when anything in it is key- or value-like.
+//   Run it here; do not send the output elsewhere / **この機械の記録だけを読む**。例には命令の頭だけ（段ごとのプログラムの名と最初の
+//   サブコマンド、heredoc・-c・パイプの印。ほかの引数は出さない）を出し、鍵や値らしい物が 1 つでもあれば丸ごと〔伏せた〕にする
 //
 //   Usage / 使い方:
 //     node plugins/vicara/scripts/gate_replay_pre.mts --base <rev> [--head <dir|rev>] [--repo <dir>] [--gates a,b] [--since YYYY-MM-DD]
@@ -50,7 +53,7 @@ import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFi
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { Worker } from "node:worker_threads";
+import { Worker, type WorkerOptions } from "node:worker_threads";
 import { epoch, lines } from "./gate_rate.mts";
 import { subOf, sweepStale, TMP_PREFIX, transcripts } from "./gate_replay.mts";
 import { gateName } from "./gate_files.mts";
@@ -108,11 +111,71 @@ const keyRun = (s: string): boolean => (s.match(/[A-Za-z0-9+/=_-]{24,}/gu) ?? []
   .some((r) => r.split("/").some((p) => p.length >= 24 && /[A-Z]/u.test(p) && /[a-z]/u.test(p) && /[0-9]/u.test(p)));
 export const secretLike = (s: string): boolean => SECRET_FORMS.some((re) => re.test(s)) || keyRun(s);
 
-/** The command as an example: hidden whole when anything in it is key- or value-like, else cut to `max` characters /
- *  例に出す命令: 鍵や値らしい物が 1 つでもあれば丸ごと伏せ、無ければ max 字で切る */
-export function preview(s: string, max = 120): string {
+/** Split a line at `|`, `||`, `&&`, `;` and `&` outside quotes: the stages and the marks between them /
+ *  引用の外の |・||・&&・;・& で 1 行を段に分ける（段と、段の間の印） */
+function stages(line: string): { text: string; op: string }[] {
+  const out: { text: string; op: string }[] = [];
+  let cur = "", q: string | null = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === q) q = null; else if (c === "\\" && q === '"') { cur += c + (line[++i] ?? ""); continue; } cur += c; continue; }
+    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === "\\") { cur += c + (line[++i] ?? ""); continue; }
+    const two = line.slice(i, i + 2);
+    //   `2>&1`・`&>f`・`<&3` are redirections, not marks / リダイレクトの & は段の印でない
+    const redirect = c === "&" && (line[i - 1] === ">" || line[i - 1] === "<" || line[i + 1] === ">");
+    const op = two === "||" || two === "&&" ? two : c === "|" || c === ";" || c === "&" && !redirect ? c : "";
+    if (op) { out.push({ text: cur, op }); cur = ""; i += op.length - 1; continue; }
+    cur += c;
+  }
+  out.push({ text: cur, op: "" });
+  return out;
+}
+/** Words of a stage, split at blanks outside quotes / 段の語（引用の外の空白で分ける） */
+function words(stage: string): string[] {
+  return stage.match(/(?:[^\s'"]+|'[^']*'?|"(?:[^"\\]|\\.)*"?)+/gu) ?? [];
+}
+/** **The heads of a command, and nothing else**: per stage the program's name and its first subcommand, with marks for a heredoc (`<<`),
+ *  `-c`, and the marks between stages (`|`, `&&`, `||`, `;`, `&`). Every other argument is left out, and so are the lines of a heredoc's
+ *  body. A subcommand is shown only when it is a lower-case word (letters and `-`), and a name only when it has no quote, `$`, `=` or `/`
+ *  left after its folder is taken off. **No list of secret forms decides what is shown** (review 9bad7d3c, G1, the owner's direction on
+ *  12-20: do not keep adding forms) /
+ *  **命令の頭だけ**: 段ごとにプログラムの名と最初のサブコマンド、heredoc（`<<`）と `-c` の印、段の間の印（|・&&・||・;・&）。ほかの引数と、
+ *  heredoc の本文の行は出さない。サブコマンドは小文字の語（字と -）のときだけ、名は folder を外した後に引用・$・=・/ が無いときだけ出す。
+ *  **秘密の形の一覧で出す物を決めない**（査読 9bad7d3c の G1、12-20 のオーナーの方針: 形ごとの例外を足さない） */
+export function heads(command: string): string {
+  const parts: string[] = [];
+  let until: string | null = null;
+  for (const line of command.split("\n")) {
+    if (until !== null) { if (line.trim() === until) until = null; continue; }
+    const doc = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/u.exec(line);
+    for (const { text, op } of stages(line)) {
+      const ws = words(text);
+      let k = 0;
+      while (k < ws.length && /^[A-Za-z_][A-Za-z0-9_]*=/u.test(ws[k])) k++;   // leading VAR=value / 頭の 変数=値
+      const name = ws[k]?.replace(/^.*\//u, "") ?? "";
+      const shown: string[] = [];
+      if (name) shown.push(/^[A-Za-z0-9._+-]{1,40}$/u.test(name) ? name : "?");
+      const sub = ws[k + 1];
+      if (sub !== undefined && /^[a-z][a-z-]{1,19}$/u.test(sub)) shown.push(sub);
+      if (ws.slice(k + 1).includes("-c")) shown.push("-c");
+      if (text.includes("<<")) shown.push("<<");
+      if (shown.length) parts.push(shown.join(" "));
+      if (op) parts.push(op);
+    }
+    if (doc) until = doc[2];
+    parts.push(";");
+  }
+  while (parts.length && /^(?:[|;&]|&&|\|\|)$/u.test(parts[parts.length - 1])) parts.pop();
+  return parts.join(" ").replace(/(?: ;)+/gu, " ;");
+}
+
+/** The command as an example: **only its heads** (see heads), hidden whole when anything in it is key- or value-like, cut to `max`
+ *  characters. A path (not a command) is shown as it is unless key- or value-like /
+ *  例に出す命令: **頭だけ**（heads を見よ）。鍵や値らしい物が 1 つでもあれば丸ごと伏せ、max 字で切る。命令でない道はそのまま（鍵や値らしければ伏せる） */
+export function preview(s: string, max = 120, command = true): string {
   if (secretLike(s)) return HIDDEN;
-  const m = s.replace(/\s+/gu, " ");
+  const m = command ? heads(s) : s.replace(/\s+/gu, " ");
   const a = [...m];
   return a.length > max ? a.slice(0, max).join("") + "…" : m;
 }
@@ -146,11 +209,13 @@ export function* preCalls(src: Iterable<string>, path: string, want: (tool: stri
       if (!want(name) || seen.has(id) || t < since) continue;
       seen.add(id);
       const input = b.input && typeof b.input === "object" && !Array.isArray(b.input) ? (b.input as Payload) : {};
-      const shown = typeof input.command === "string" ? input.command : String(input.file_path ?? input.path ?? input.pattern ?? "");
+      //   a command shows its heads; otherwise the path (a search pattern is not shown) / 命令は頭だけ、ほかは道（探す語は出さない）
+      const isCommand = typeof input.command === "string";
+      const shown = isCommand ? String(input.command) : String(input.file_path ?? input.path ?? "");
       yield {
         payload: { session_id: session, transcript_path: transcript, cwd, hook_event_name: "PreToolUse", tool_name: name, tool_input: input,
           tool_use_id: id, ...(mode !== undefined ? { permission_mode: mode } : {}), ...(so ? { agent_id: so.agentId } : {}) },
-        session, line: n, tool: name, t, preview: preview(shown),
+        session, line: n, tool: name, t, preview: preview(shown, 120, isCommand),
       };
     }
   }
@@ -279,9 +344,12 @@ export const CUT_MS = Number(process.env.GATE_REPLAY_CUT_MS) || 10_000;
  *  the worker has exited **and** its output has ended, so a verdict printed just before the exit is not lost (review dfdd4c32, F5) /
  *  入口と同じく門を起こす: worker thread・workerData に入力・CUT_MS で切る（live では切った門は通す）。worker が終わり**かつ**出力が流れ終わってから
  *  答える（終わる直前に刷った判定を落とさない。査読 dfdd4c32 の F5） */
-function inWorker(script: string, d: Payload): Promise<Said> {
+//   `make` is for the tests: on node 26 a real worker's output has always been read by its exit (8 forms × 20 runs, 12-20), so only a
+//   stand-in can send the verdict after the exit (review 9bad7d3c, G3) /
+//   make は試験のため: node 26 の本物の worker は、終わりの時点で出力をいつも読み終えていた（8 形 × 20 回、12-20）。終わりの後に判定を流すのは代役だけ
+export function inWorker(script: string, d: Payload, make: (script: string, o: WorkerOptions) => Worker = (s, o) => new Worker(s, o)): Promise<Said> {
   return new Promise((done) => {
-    const w = new Worker(script, { workerData: { gate: script, raw: JSON.stringify(d) }, stdout: true, stderr: true });
+    const w = make(script, { workerData: { gate: script, raw: JSON.stringify(d) }, stdout: true, stderr: true });
     let said = "", finished = false, exited: boolean | null = null, ended = false;
     w.stdout.setEncoding("utf8");
     w.stdout.on("data", (c: string) => { said += c; });
@@ -307,8 +375,12 @@ export function stubGh(tmp: string): string {
   return bin;
 }
 
-function runWorker(root: string, input: string, output: string, gates: string[], tmp: string): Promise<{ rc: number | null; err: string }> {
+/** One child on one version. Its state folder starts as a copy of `seed`, the state taken before the first pass, so the first and the
+ *  second pass start from the same state (review 9bad7d3c, G2) /
+ *  版 1 つに子 1 つ。状態の置き場は seed（最初の走りの前に取った状態）の写しから始める。1 度目と 2 度目が同じ状態から始まる（査読 9bad7d3c の G2） */
+function runWorker(root: string, input: string, output: string, gates: string[], tmp: string, seed: string): Promise<{ rc: number | null; err: string }> {
   const state = mkdtempSync(join(tmp, "state-"));
+  cpSync(seed, join(state, "state"), { recursive: true });
   const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_GUARD_LOG: join(state, "guard.jsonl"), MAYNAE_STATE_DIR: join(state, "state"),
     CLAUDE_PLUGIN_ROOT: join(root, PLUGIN), PATH: `${stubGh(tmp)}:${process.env.PATH ?? ""}` };
   delete env.CLAUDE_PROJECT_DIR;
@@ -424,22 +496,26 @@ async function main(argv: string[]): Promise<number> {
     } finally { for (const fd of fds) closeSync(fd); }
     process.stderr.write(`会話の記録 ${found.files.length} 本・道具の呼び出し ${calls.length} 回を 2 つの版に当てる（子 ${2 * jobs}）\n`);
     const ob = inputs.map((_, k) => join(tmp, `before-${k}.jsonl`)), oa = inputs.map((_, k) => join(tmp, `after-${k}.jsonl`));
-    const rs = await Promise.all(inputs.flatMap((f, k) => [runWorker(before, f, ob[k], gates, tmp), runWorker(after, f, oa[k], gates, tmp)]));
+    //   the state before the first pass, copied into every child of both passes / 最初の走りの前の状態。2 度とも、どの子もこの写しから始める
+    const seed = mkdtempSync(join(tmp, "seed-"));
+    const rs = await Promise.all(inputs.flatMap((f, k) => [runWorker(before, f, ob[k], gates, tmp, seed), runWorker(after, f, oa[k], gates, tmp, seed)]));
     const bad = rs.find((x) => x.rc !== 0);
     if (bad) { process.stderr.write(`版の子が落ちた / a version's child failed: rc=${bad.rc}\n${bad.err.slice(-1500)}\n`); return 2; }
     const b1 = readAnswers(ob), a1 = readAnswers(oa);
-    //   The second pass: the differing calls once more on both versions / 2 度目: 割れた回を両方の版にもう 1 度
+    //   The second pass: every input file that holds a differing call, **whole and in the same order, from the same state**, on both
+    //   versions. A gate that reads its state (what earlier calls left) then sees the same history, so a real difference that depends on
+    //   it is not taken for unsteady (review 9bad7d3c, G2) /
+    //   2 度目: 割れた回を含む入力の file を、**丸ごと・同じ順・同じ状態から**両方の版にもう 1 度。状態（前の呼び出しが残した物）を読む門も
+    //   同じ経緯を見るので、それに依る本当の差を揺れと取り違えない
     const diff = differing(b1, a1, gates);
     let again: { b: Answers; a: Answers } | undefined;
     if (diff.size) {
-      const in2 = join(tmp, "again.jsonl"), fd2 = openSync(in2, "w");
-      try { for (const f of inputs) for (const raw of lines(f)) if (raw.trim() && diff.has((JSON.parse(raw) as { i: number }).i)) writeSync(fd2, raw + "\n"); }
-      finally { closeSync(fd2); }
-      const ob2 = join(tmp, "before-again.jsonl"), oa2 = join(tmp, "after-again.jsonl");
-      const rs2 = await Promise.all([runWorker(before, in2, ob2, gates, tmp), runWorker(after, in2, oa2, gates, tmp)]);
+      const ks = inputs.map((_, k) => k).filter((k) => [...readAnswers([ob[k]]).keys()].some((i) => diff.has(i)));
+      const ob2 = ks.map((k) => join(tmp, `before-again-${k}.jsonl`)), oa2 = ks.map((k) => join(tmp, `after-again-${k}.jsonl`));
+      const rs2 = await Promise.all(ks.flatMap((k, j) => [runWorker(before, inputs[k], ob2[j], gates, tmp, seed), runWorker(after, inputs[k], oa2[j], gates, tmp, seed)]));
       const bad2 = rs2.find((x) => x.rc !== 0);
       if (bad2) { process.stderr.write(`2 度目の子が落ちた / a second-pass child failed: rc=${bad2.rc}\n${bad2.err.slice(-1500)}\n`); return 2; }
-      again = { b: readAnswers([ob2]), a: readAnswers([oa2]) };
+      again = { b: readAnswers(ob2), a: readAnswers(oa2) };
     }
     const r = compare(b1, a1, calls, gates, keep, again);
     const headName = existsSync(headArg) && statSync(headArg).isDirectory() ? "作業木" : headArg;

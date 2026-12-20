@@ -7678,5 +7678,17 @@
  "TST-1949": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: main を直に呼ぶ門も入口と同じ時間で切る",
   "runner": "contract"
+ },
+ "TST-1950": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の命令は頭の語だけ**",
+  "runner": "contract"
+ },
+ "TST-1951": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**",
+  "runner": "contract"
+ },
+ "TST-1952": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **worker の門は、終わった後に流れてきた判定も読む**",
+  "runner": "contract"
  }
 }

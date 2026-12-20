@@ -7,7 +7,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HIDDEN, preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
+import type { Worker } from "node:worker_threads";
+import { HIDDEN, heads, inWorker, preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, "..", "scripts", "gate_replay_pre.mts");
@@ -90,7 +93,7 @@ test("gate_replay_pre: **止めすぎが増える版**: 前は rm だけ止め�
     assert.deepEqual([x.j.tally["b-guard"].calls, x.j.tally["b-guard"].before, x.j.tally["b-guard"].after, x.j.tally["b-guard"].overstop, x.j.tally["b-guard"].loosened],
       [4, 1, 3, 2, 0]);
     assert.deepEqual(x.j.overstop.map((e: { gate: string; command: string }) => `${e.gate}:${e.command}`).sort(),
-      ["a-guard:curl https://example.invalid", "b-guard:/x/curl.txt", "b-guard:curl https://example.invalid"]);
+      ["a-guard:curl", "b-guard:/x/curl.txt", "b-guard:curl"]);
     assert.match(x.stdout, /止めすぎが増えた/u);
     assert.equal(x.j.calls, 4, "Read はどの門にも配線されていないので組み立てない");
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -152,12 +155,73 @@ test("gate_replay_pre: 例の命令は、鍵や値らしい物が 1 つでもあ
     cat("echo ", "aB3".repeat(10)),
   ];
   for (const s of secrets) assert.equal(preview(s), HIDDEN, `伏せなかった: ${s.slice(0, 12)}…`);
-  //   not key-like: find's predicates, mkdir -p, a commit hash, a long folder name / 鍵らしくない物は伏せない
+  //   not key-like: find's predicates, mkdir -p, a commit hash, a long folder name / 鍵らしくない物は丸ごとは伏せない
   for (const s of ["find . -path './a/*' -prune -print", "mkdir -p build && ls -la", `git show ${hex}01234567`,
-    "ls /Users/someone/projects/a-rather-long-folder-name-here/x"]) assert.equal(preview(s), s);
-  const long = preview("echo " + "あ".repeat(200));
+    "ls /Users/someone/projects/a-rather-long-folder-name-here/x"]) assert.notEqual(preview(s), HIDDEN, s);
+  const long = preview(Array.from({ length: 40 }, (_, k) => `echo${k}`).join(" | "));
   assert.equal([...long].length, 121);
   assert.ok(long.endsWith("…"));
+  //   a path that is not a command is shown as it is / 命令でない道はそのまま
+  assert.equal(preview("/x/curl.txt", 120, false), "/x/curl.txt");
+});
+
+test("gate_replay_pre: **例の命令は頭の語だけ**（査読 9bad7d3c の G1）: 秘密の形の一覧に無い形でも、引数に置いた秘密らしい字は例に出ない", () => {
+  //   built from pieces; each has a digit, so it is never shown as a subcommand / 断片から組み立てる。数字を含むのでサブコマンドとしても出ない
+  const cat = (...p: string[]) => p.join("");
+  const pw = cat("Zq", "7v", "wK"), tok = cat("tk", "9", "xQ", "e");
+  const cmds = [
+    cat("curl -u alice:", pw, " https://example.invalid"),
+    cat("sshpass -p ", pw, " ssh host"),
+    cat("htpasswd -b f.txt user ", pw),
+    cat("security add-generic-password -a a -s s -w ", pw),
+    cat("git clone https://", tok, "@example.invalid/r"),
+    cat("echo ", pw, " | base64"),
+    cat("bash -c 'mysql -p", pw, "'"),
+    cat("cat > f.txt <<'EOF'\n", pw, " ", tok, "\nEOF\nls"),
+  ];
+  for (const c of cmds) for (const shown of [heads(c), preview(c)]) {
+    assert.ok(!shown.includes(pw) && !shown.includes(tok), `出た: ${shown}`);
+  }
+  //   the heads: program, first subcommand, marks / 頭の形: プログラム・最初のサブコマンド・印
+  assert.equal(heads(cat("security add-generic-password -a a -s s -w ", pw)), "security add-generic-password");
+  assert.equal(heads("cat > f.txt <<'EOF'\nbody line\nEOF\nnode x.mts"), "cat << ; node");
+  assert.equal(heads("bash -c 'echo hi'"), "bash -c");
+  assert.equal(heads("FOO=bar /usr/bin/env node --test a.ts 2>&1 | tail -5"), "env node | tail");
+  assert.equal(heads("git -C /x commit -m 'a b' && ls"), "git && ls");
+});
+
+test("gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**（査読 9bad7d3c の G2）: 前の呼び出しの数で判じる門の本当の差は揺れにしない", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    //   counts the calls in its state folder and stops the n-th: before the 2nd, after the 3rd /
+    //   状態の置き場で呼び出しを数え、n 回目を止める門: 前は 2 回目、後は 3 回目
+    const counting = (n: number) => `import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+export function main(d) {
+  const dir = process.env.MAYNAE_STATE_DIR; mkdirSync(dir, { recursive: true });
+  const f = join(dir, "n"), k = (existsSync(f) ? Number(readFileSync(f, "utf8")) : 0) + 1;
+  writeFileSync(f, String(k));
+  if (k === ${n}) ${DENY};
+}
+`;
+    const r = repoOf(dir, oneGate(counting(2)), { "a-guard.mts": counting(3) });
+    const x = replayEnv(dir, r, [], {});
+    assert.equal(x.rc, 1, x.stderr);
+    assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady, x.j.second_pass], [1, 1, 0, 2]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: **worker の門は、終わった後に流れてきた判定も読む**（査読 9bad7d3c の G3: 出力が流れ終わるまで答えない）", async () => {
+  //   a stand-in worker that exits first and sends its verdict afterwards / 先に終わり、後から判定を流す代役
+  const late = () => {
+    const w = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stderr: new PassThrough(), terminate: async () => 0 });
+    setImmediate(() => { w.emit("exit", 0); setImmediate(() => { w.stdout.end('{"hookSpecificOutput":{"permissionDecision":"deny"}}\n'); }); });
+    return w as unknown as Worker;
+  };
+  const r = await inWorker("/nowhere/x-guard.mts", {}, late);
+  assert.match(r.said, /"permissionDecision":"deny"/u);
+  assert.deepEqual([r.threw, r.cut], [false, undefined]);
 });
 
 // ---- review dfdd4c32: F1 (answers that are not the gate's own), F3 (the guards), F5 (the cut) ----

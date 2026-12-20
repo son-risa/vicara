@@ -16309,5 +16309,41 @@
   "why": "入口は門 1 つを 10 秒で切って通す。直に呼ぶ門を切らないと、止まった門で流し直しが終わらない（査読 dfdd4c32 の F5）",
   "by": "skill",
   "promise": "PRM-465"
+ },
+ {
+  "key": "d6d366a5ad4b559a",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const m = command ? heads(s) : s.replace(/\\s+/gu, \" \");",
+  "replace": "const m = s.replace(/\\s+/gu, \" \");",
+  "expect_red": [
+   "TST-1950"
+  ],
+  "why": "命令を頭の語に縮めないと、秘密の形の一覧に無い形（curl -u・sshpass -p・-w など）の値が例に出る（査読 9bad7d3c の G1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "5386468f778c10a7",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "[...readAnswers([ob[k]]).keys()].some((i) => diff.has(i))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1951"
+  ],
+  "why": "割れた回を含む file を 2 度目に当てないと、どの差も揺れに数えられ、本当の止めすぎがあっても rc 0 になる（査読 9bad7d3c の G2）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "252e065ecb4d7c98",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (exited !== null && ended) end(",
+  "replace": "if (exited !== null) end(",
+  "expect_red": [
+   "TST-1952"
+  ],
+  "why": "worker の終わりで答えると、その後に流れてきた判定を落とし、止めた門を通したと数える（査読 9bad7d3c の G3）",
+  "by": "skill",
+  "promise": "PRM-465"
  }
 ]
