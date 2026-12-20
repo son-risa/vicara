@@ -1,9 +1,7 @@
 ---
 name: estimation-manners
 description: >-
-  Steps for giving people an estimate of time, count or cost, and for the moment before starting a long job.
-  Derive the estimate from a formula and today's numbers, and check it against the 11 NG items before replying.
-  Use before saying "it will take N minutes" or "there are N items", and before starting a long run or collection.
+  Steps for estimating time, count or cost from a formula and today's numbers, checked against the 11 NG items before replying. Use before saying "it will take N minutes" or "there are N items", and before starting a long run or collection.
 egress: none   # nothing leaves; reads only the job being estimated and this skill
 purpose: return an estimate in a form that shows what it came from (the formula and today's numbers put into it)
 goals:

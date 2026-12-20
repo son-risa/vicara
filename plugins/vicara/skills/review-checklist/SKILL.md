@@ -1,10 +1,7 @@
 ---
 name: review-checklist
 description: >-
-  A checklist to read when reviewing a PR (when starting fresh each time as a subagent).
-  From 323 review records (244 findings) of 2026-10-06 to 10-20, lists the 12 forms most often missed, most frequent first (plus a 13th added on 2026-11-06 from amate's reviews),
-  each with "what to look for, a one-line real case, and a quick way to check". Also holds the rule for choosing depth by risk.
-  Use before starting a review and before writing a review request.
+  A checklist for reviewing a PR as a fresh subagent: the 13 most-missed forms from past review records, each with what to look for, a real case and a quick check, plus choosing depth by risk. Use before starting a review and before writing a review request.
 egress: none   # nothing leaves; reads only the diff under review and this skill
 purpose: pass the forms of oversight that a long-running reviewer remembered on to reviewers that start fresh every time
 goals:
