@@ -436,7 +436,9 @@ test("dispatch: **名指しの観測の旗: 名指しの門と名指しでない
   assert.ok(stopped(out), `名指しでない門の止めまで消えた: ${out.slice(0, 160)}`);
   assert.ok(dispRows(rows).some((r) => r.rule === "observe_gate_pass" && JSON.stringify(r.would_block).includes("rc-guard")
     && !JSON.stringify(r.would_block).includes("push-guard")), JSON.stringify(dispRows(rows).map((r) => [r.rule, r.would_block, r.by])));
-  assert.ok(dispRows(rows).some((r) => r.rule === "block" && JSON.stringify(r.by).includes("push-guard") && !JSON.stringify(r.by).includes("rc-guard")),
+  //   Which unnamed gate stops it may change (vicara's push-guard no longer asks for the local CI stamp, 2026-12-20) /
+  //   どの名指しでない門が止めるかは変わりうる（vicara の push-guard は手元 CI の印を求めなくなった。2026-12-20）
+  assert.ok(dispRows(rows).some((r) => r.rule === "block" && JSON.stringify(r.by) !== "[]" && JSON.stringify(r.by) !== "null" && !JSON.stringify(r.by).includes("rc-guard")),
     JSON.stringify(dispRows(rows).map((r) => [r.rule, r.by])));
 });
 test("dispatch: **名指しの観測の旗: 暦に無い日付や 31 日より先の日付は受けず、どの門も止める**（置き忘れても 1 か月で切れる）", () => {
