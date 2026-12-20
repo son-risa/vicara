@@ -9249,7 +9249,7 @@
   "module": "ci",
   "spec": ["D-30"],
   "origin": {
-   "repo": "vicara",
+   "repo": "ratchet",
    "commit": "6c2a4ec",
    "date": "2026-12-20",
    "subject": "公開の vicara の CI を GitHub へ寄せる（枝 ci-on-github-2、2026-12-20 オーナーの allow PROMISE）"
@@ -9264,7 +9264,7 @@
   "module": "ci",
   "spec": ["D-30"],
   "origin": {
-   "repo": "vicara",
+   "repo": "ratchet",
    "commit": "6c2a4ec",
    "date": "2026-12-20",
    "subject": "公開の vicara の CI を GitHub へ寄せる（枝 ci-on-github-2、2026-12-20 オーナーの allow PROMISE）"
