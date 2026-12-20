@@ -1,0 +1,2541 @@
+{
+ "_why": [
+  "**決定名は、属する規則がちょうど1つ。**（2026-08-30）",
+  "",
+  "規則と決定名は**1対1にならない**。1つの規則は、性質の違う結末を出す。",
+  "  例: 「門番の照合」は `deny_no_marker`（照合できない）／",
+  "      `deny_no_verdict`（通していない）／`deny_no_launch`（断られた）を出す。",
+  "  **1つに潰すと台帳で数えられなくなり、規則を割ると規則が結末の言い換えになる。**",
+  "",
+  "だから置く不変条件は**1対1ではなく、こちら**である。",
+  "  ① 宣言された決定名は、**すべて**どれか1つの規則に属する（漏れ 0）",
+  "  ② **2つ以上の規則に属する決定名は無い**（重複 0）",
+  "",
+  "`peer-guard` の規則は `docs/12` が**条1〜条10**として定義している。",
+  "他のフックは番号を持たない。**規則の数と「止める理由」の数は一致しない。**",
+  "",
+  "  実測（2026-08-30）: 規則 42件 ／ 規則の中の `deny_` **44件**。",
+  "  `deny_` をちょうど1つ持つ規則は 39件で、残る3件はこうである。",
+  "    条2               **3個**（`deny_no_marker` / `deny_no_verdict` / `deny_no_launch`）",
+  "    条8               **2個**",
+  "    review-recorder   **0個**（**止めない機構**。数えるのが仕事）",
+  "",
+  "  **この一文は、3行上の例が自分で反証していた**（条2 の3つを挙げている）。",
+  "  2026-08-30 に独立レビューが指摘するまで、書いた側は気づいていない。",
+  "  → **規則は「止める理由」ではなく「止める場所」で割る。**",
+  "    1つの場所が、性質の違う結末を複数出す。それが上の①②の理由である。",
+  "",
+  "**横断**は規則ではない。どのフックでも起きる約束・仕掛けである。"
+ ],
+ "横断": {
+  "落ちたら止める": [
+   "hook_crashed"
+  ],
+  "宣言に無い名前": [
+   "decision_undeclared"
+  ],
+  "受け口": [
+   "deny_base_missing",
+   "base_missing_pass",
+   "dispatch_block",
+   "dispatch_crashed",
+   "dispatch_guard_broken",
+   "dispatch_missing_script",
+   "dispatch_spawn_failed",
+   "dispatch_timeout",
+   "translated",
+   "gate_version",
+   "killed_stragglers",
+   "env_defaults_bad"
+  ],
+  "観測腕": [
+   "observe_pass",
+   "observe_crashed",
+   "observe_undated",
+   "observe_expired",
+   "observe_gate_pass",
+   "observe_gates_bad",
+   "observe_gates_expired"
+  ]
+ },
+ "規則": {
+  "peer-guard/条1 name を渡させない": [
+   "deny_name",
+   "peer_unknown_agent"
+  ],
+  "peer-guard/条2 門番を通していない起動を止める": [
+   "deny_no_marker",
+   "deny_no_verdict",
+   "deny_no_launch",
+   "gate_recorded",
+   "gate_recorded_async",
+   "gate_unparsed",
+   "gate_async_pending",
+   "gate_sub_noted",
+   "gate_sub_ambiguous",
+   "gate_sub_note_failed",
+   "pass_cheap",
+   "pass_verdict"
+  ],
+  "peer-guard/条3 突き合わせを、自分でさせない": [
+   "deny_self_merged",
+   "pending_bump",
+   "pending_cleared",
+   "peer_nothing_pending",
+   "peer_no_pending_dir"
+  ],
+  "peer-guard/条4 起動を2体で打ち切る": [
+   "deny_over_bodies"
+  ],
+  "peer-guard/条5 起動する前に、門番をもう一度通す": [
+   "deny_need_second",
+   "axis_split_defaulted"
+  ],
+  "peer-guard/条6 古い判定を使わせない": [
+   "deny_stale"
+  ],
+  "peer-guard/条7 材料の由来を照合する": [
+   "deny_foreign_material"
+  ],
+  "peer-guard/条8 申告と記録を突き合わせる": [
+   "deny_unbacked_report",
+   "report_unbacked",
+   "trace_undecidable",
+   "deny_unreadable"
+  ],
+  "peer-guard/条9 要約だけを渡させない": [
+   "deny_relay_truncated"
+  ],
+  "peer-guard/条10 起こした実行系を、止めずに終わらせない": [
+   "deny_vm_left",
+   "vm_baseline",
+   "vm_none",
+   "vm_undecidable",
+   "pass_allow_vm"
+  ],
+  "peer-guard/条12 変更の査読の課題文は、最初に見る file を名指し、diff を貼らず、短く書かせる": [
+   "deny_task_no_first",
+   "deny_task_diff_pasted",
+   "deny_task_too_long"
+  ],
+  "peer-guard/条11 査読の巡を、助言を見ずに続けさせない": [
+   "deny_round_advice",
+   "deny_round_problems",
+   "deny_round_no_record",
+   "deny_round_malformed",
+   "deny_round_other_tree",
+   "deny_round_crash",
+   "pass_allow_round",
+   "pass_round_off",
+   "pass_round_cause_ci",
+   "deny_round_cause_unverified",
+   "pass_round_continue",
+   "round_core_missing"
+  ],
+  "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える": [
+   "presearch_added",
+   "presearch_no_keys",
+   "presearch_failed"
+  ],
+  "peer-guard/点検の知らせを会話の始めに出す": [
+   "idle_never_ran",
+   "idle_unread"
+  ],
+  "push-guard/マージ済みの枝へ押さない": [
+   "deny_push_merged_branch",
+   "push_not_merged",
+   "push_undecidable"
+  ],
+  "push-guard/押していない commit を抱えて終わらない": [
+   "deny_push_held",
+   "push_held_draft_only",
+   "push_held_no_pr",
+   "push_nothing_held",
+   "push_pr_unknown"
+  ],
+  "push-guard/手元で CI と同じものを通してから押す": [
+   "deny_push_unchecked",
+   "push_checked",
+   "push_fast_stamp",
+   "push_key_unknown",
+   "push_no_ci_mirror"
+  ],
+  "push-guard/走っている CI が在れば、溜めてから押す": [
+   "deny_push_ci_running",
+   "push_runs_unknown",
+   "push_ok_after_runs"
+  ],
+  "defer-guard/持ち越した変異試験を古いままにして押さない": [
+   "deny_push_allow_deferred_invalid",
+   "deny_push_deferred_stale",
+   "push_allow_deferred",
+   "push_defer_self_fix",
+   "push_deferred_fresh",
+   "push_deferred_undecidable"
+  ],
+  "push-guard/main が進んだ後の PR の走行を走り直さない": [
+   "deny_push_rerun_stale",
+   "push_rerun_not_pr",
+   "push_rerun_ok",
+   "push_rerun_unknown"
+  ],
+  "lang-guard/利用者への返事を、決めた言語で書く": [
+   "deny_lang_english",
+   "lang_english_observed",
+   "lang_english_description",
+   "lang_english_midturn",
+   "deny_lang_chinese",
+   "lang_chinese_midturn",
+   "deny_lang_midturn_held",
+   "lang_chinese_observed",
+   "lang_japanese",
+   "lang_short",
+   "lang_off",
+   "lang_no_message",
+   "pass_allow_lang"
+  ],
+  "hearsay-guard/切った出力で網羅を主張しない": [
+   "deny_truncated_claim"
+  ],
+  "hearsay-guard/探索の範囲を書く": [
+   "deny_scope_unstated"
+  ],
+  "hearsay-guard/確かめていない根拠で断定しない": [
+   "deny_unverified_hearsay",
+   "web_lookups"
+  ],
+  "hearsay-guard/代理指標を本体の測定として出さない": [
+   "deny_proxy_metric"
+  ],
+  "hearsay-guard/一部だけ走らせて全部と言わない": [
+   "deny_partial_test_claim"
+  ],
+  "abspath-guard/配布物に機械依存のパスを書かない": [
+   "deny_abs_path",
+   "abspath_ok"
+  ],
+  "abspath-guard/終わる前に、触った配布物を見る": [
+   "deny_abs_path_at_stop",
+   "abspath_ok_at_stop"
+  ],
+  "abspath-guard/他所の器を持ち込ませない": [
+   "deny_foreign_script"
+  ],
+  "payload-guard/渡すと役が消えるものを弾く": [
+   "deny_payload"
+  ],
+  "payload-guard/課題文を先頭に置かせない": [
+   "deny_leading_task"
+  ],
+  "payload-guard/在らない材料を渡させない": [
+   "deny_missing_material"
+  ],
+  "branch-guard/本流の上で commit しない": [
+   "deny_commit_on_trunk",
+   "branch_commit_ok"
+  ],
+  "branch-guard/マージ済みの枝に積んで押さない": [
+   "deny_merged_branch",
+   "branch_new",
+   "branch_ok"
+  ],
+  "stall-watch/残った仕事を動かす物が無い返事の終わりを数える": [
+   "stall_would_stop",
+   "stall_ok_running",
+   "stall_ok_waiting",
+   "stall_no_rows",
+   "stall_no_transcript"
+  ],
+  "rc-guard/パイプの後ろで $? を読まない": [
+   "deny_rc_after_pipe",
+   "rc_escaped",
+   "rc_ok"
+  ],
+  "rc-guard/在らない旗を既定値で覆わない": [
+   "deny_missing_flag"
+  ],
+  "run-guard/測定が走っている間、計器を動かさない": [
+   "deny_run_in_progress"
+  ],
+  "run-guard/変異試験の走行中、この版を動かさない": [
+   "run_guard_ok"
+  ],
+  "body-guard/目隠しの体に、答えを読ませない": [
+   "deny_blind"
+  ],
+  "body-guard/体に会話の記録を読ませない": [
+   "deny_transcript",
+   "tool_ok",
+   "body_transcript_unbound"
+  ],
+  "body-guard/文脈が大きくなった体に便を書かせる": [
+   "deny_context_full",
+   "body_context_unread"
+  ],
+  "anchor-guard/錨の file を人の一言なしに書き換えさせない": [
+   "deny_anchor_edit",
+   "anchor_allow"
+  ],
+  "npm-age-guard/npm の 7 日待ちを人の一言なしに外させない": [
+   "deny_npm_age_bypass",
+   "npm_age_allow"
+  ],
+  "transcript-guard/会話の記録に AI に書かせない": [
+   "deny_transcript_write"
+  ],
+  "heavy-guard/空きの少ないときの重い build と cargo の 2 本目を止める": [
+   "deny_low_disk",
+   "deny_cargo_running",
+   "heavy_ok",
+   "heavy_unseen"
+  ],
+  "promise-guard/約束を人の一言なしに弱めさせない": [
+   "deny_promise_weaken",
+   "deny_promise_unknown",
+   "deny_promise_gate_edit",
+   "promise_deferred_bash",
+   "promise_allow",
+   "promise_add",
+   "ledger_add",
+   "deny_ledger_shrink",
+   "deny_ledger_unknown",
+   "promise_upstream_removed"
+  ],
+  "analogy-guard/人が妥当と判じていないたとえを書き込ませない": [
+   "deny_analogy_held",
+   "deny_card_readonly",
+   "deny_analogy_gate_edit",
+   "analogy_allow_card",
+   "analogy_clear",
+   "analogy_no_ledger",
+   "analogy_ledger_unreadable"
+  ],
+  "bell-guard/中身をメッセージに書かせない": [
+   "deny_bell_no_letter",
+   "bell_ok",
+   "bell_tail",
+   "bell_tail_loose",
+   "bell_to_parent"
+  ],
+  "discard-guard/未コミットの作業を git で消さない": [
+   "deny_discard_uncommitted",
+   "discard_nothing",
+   "discard_unknown",
+   "pass_allow_discard"
+  ],
+  "fixit-guard/失敗を認めたら、機構を1つは触る": [
+   "deny_fixit",
+   "fixit_ok",
+   "fixit_no_admit",
+   "fixit_touched",
+   "fixit_asleep"
+  ],
+  "intent-guard/意図を言うなら、否定する側を先に見る": [
+   "deny_intent_unprobed",
+   "intent_probed",
+   "intent_hedged",
+   "pass_allow_intent"
+  ],
+  "secret-guard/秘密の在る場所を読ませない・書かせない": [
+   "deny_secret",
+   "secret_ok",
+   "pass_allow_secret"
+  ],
+  "track-guard/宣言した仕事の外を触らない": [
+   "deny_off_track",
+   "track_ok",
+   "track_asleep"
+  ],
+  "cut-note/切った結果に、全体の行数と見ていない範囲を添える": [
+   "cut_rewrote",
+   "cut_noted",
+   "cut_searched"
+  ],
+  "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる": [
+   "compact_wrote",
+   "compact_write_failed",
+   "compact_injected",
+   "compact_no_note"
+  ],
+  "token-advice/起動時に自動圧縮の設定を確かめる": [
+   "token_advised",
+   "token_setting_ok",
+   "token_setting_failed"
+  ],
+  "token-advice/文脈の大きさを知らせる": [
+   "token_context_noted",
+   "token_context_small",
+   "token_context_seen",
+   "token_no_usage",
+   "token_context_failed"
+  ],
+  "progress-note/進み具合を聞かれたら返し方を差し込む": [
+   "progress_noted",
+   "progress_plans_noted",
+   "progress_no_words",
+   "progress_note_failed"
+  ],
+  "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる": [
+   "deny_progress_off_form",
+   "progress_form_ok",
+   "progress_no_work",
+   "progress_no_turn",
+   "progress_check_failed"
+  ],
+  "ledger-watch/守る台帳を門に見せずに書き換えさせない": [
+   "watch_snapshot",
+   "watch_no_snapshot",
+   "watch_unchanged",
+   "watch_gate_passed",
+   "watch_user_allowed",
+   "watch_git_moved",
+   "watch_git_union",
+   "watch_git_remote_main",
+   "watch_core_compared",
+   "watch_publish_tightened",
+   "deny_watch_promise_reverted",
+   "watch_restored",
+   "watch_worktree_gone",
+   "deny_watch_unwatched_change",
+   "deny_watch_stop_unresolved",
+   "watch_stop_reentry",
+   "watch_lock_busy"
+  ],
+  "plain-note/文面の相談で、読み手・使い道と文面の囲みを促す": [
+   "plain_prompt_noted"
+  ],
+  "plain-note/返事と文書の文を手筋で確かめて記録する": [
+   "plain_reply_found",
+   "plain_reply_clean",
+   "plain_reply_empty",
+   "plain_file_found",
+   "plain_file_clean",
+   "plain_no_core",
+   "plain_check_failed"
+  ],
+  "review-recorder/審査の起動を数える": [
+   "review_recorded",
+   "review_unnamed"
+  ],
+  "pr-guard/着地の前にレビューを終える": [
+   "deny_pr_other_repo",
+   "deny_pr_unreviewed",
+   "deny_pr_author_record",
+   "deny_pr_cd_unreadable",
+   "pass_allow_noreview",
+   "pr_allow_in_quotes",
+   "pr_draft",
+   "pr_reviewed",
+   "pr_same_repo",
+   "pr_unreviewed_not_required"
+  ],
+  "publish-guard/公開の maynae へ出す物を出ていく前に点検する": [
+   "deny_publish_problems",
+   "deny_publish_no_check",
+   "deny_publish_no_list",
+   "deny_publish_no_hook",
+   "deny_publish_hook_skip",
+   "deny_publish_setup_in_send",
+   "deny_publish_send_not_alone",
+   "deny_publish_unreadable",
+   "deny_publish_no_config",
+   "deny_publish_bad_config",
+   "publish_clean"
+  ],
+  "promo-guard/昇格は判定者の記録を要する": [
+   "deny_pr_promotion_unreviewed",
+   "pr_promotion_reviewed",
+   "pr_promotion_unjudged"
+  ],
+  "pr-guard/直してからの指摘が残る記録で着地させない": [
+   "deny_pr_repair_left",
+   "pass_allow_repair"
+  ],
+  "pr-guard/着地は PR の HEAD の中身で記録を引く": [
+   "deny_pr_head_missing",
+   "pr_head"
+  ],
+  "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える": [
+   "policy_ask_reversible",
+   "policy_ask_irreversible",
+   "policy_ask_off_form",
+   "policy_ask_permission",
+   "policy_hand_back",
+   "policy_owner_wait",
+   "policy_peer_wait",
+   "policy_plain",
+   "policy_check_failed"
+  ],
+  "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く": [
+   "pjudge_rule_yes",
+   "pjudge_rule_no",
+   "pjudge_clf_yes",
+   "pjudge_clf_no",
+   "pjudge_haiku_cache",
+   "pjudge_haiku_asked",
+   "pjudge_haiku_yes",
+   "pjudge_haiku_no",
+   "pjudge_haiku_timeout",
+   "pjudge_haiku_failed",
+   "pjudge_no_claude",
+   "pjudge_judge_failed"
+  ]
+ },
+ "管轄外": {
+  "_why": "**自分の入口ではない。** 規則に属さないが、通した段の分母になる",
+  "names": [
+   "anchor_not_anchor",
+   "npm_age_not_npm_age",
+   "transcript_not_transcript",
+   "heavy_not_heavy",
+   "promise_not_promise",
+   "analogy_not_write",
+   "analogy_not_applied",
+   "compact_not_applicable",
+   "compact_not_compact",
+   "token_not_applicable",
+   "token_not_start",
+   "progress_not_applicable",
+   "progress_guard_not_applicable",
+   "progress_not_asked",
+   "progress_second_stop",
+   "watch_not_applicable",
+   "watch_not_watched",
+   "plain_not_applicable",
+   "plain_prompt_plain",
+   "plain_not_doc",
+   "abspath_no_text",
+   "abspath_not_write",
+   "abspath_outside",
+   "bell_no_letters",
+   "bell_not_text",
+   "body_main_thread",
+   "body_not_ours",
+   "branch_commit_elsewhere",
+   "branch_not_applicable",
+   "branch_not_bash",
+   "branch_not_push",
+   "cut_not_applicable",
+   "cut_not_cut",
+   "cut_not_bypass",
+   "discard_not_applicable",
+   "discard_not_bash",
+   "discard_not_destructive",
+   "fixit_no_write",
+   "fixit_other",
+   "hearsay_no_message",
+   "hearsay_second_stop",
+   "intent_no_message",
+   "intent_none",
+   "payload_no_rules",
+   "pr_no_repo",
+   "pr_not_applicable",
+   "pr_not_bash",
+   "pr_not_create",
+   "push_no_repo",
+   "push_not_applicable",
+   "push_not_push",
+   "defer_not_push",
+   "defer_no_ci",
+   "publish_not_public",
+   "promo_no_promotion",
+   "promo_not_landing",
+   "promo_no_repo",
+   "promo_allow_noreview",
+   "promo_other_repo",
+   "promo_head_missing",
+   "promo_no_record",
+   "push_on_trunk",
+   "rc_no_question",
+   "rc_not_applicable",
+   "stall_not_applicable",
+   "run_guard_no_trees",
+   "run_guard_not_bash",
+   "run_guard_not_git",
+   "run_guard_other_repo",
+   "secret_no_target",
+   "secret_not_applicable",
+   "policy_not_applicable",
+   "policy_second_stop",
+   "pjudge_not_applicable",
+   "pjudge_child"
+  ]
+ },
+ "旧名": {
+  "_why": "**実装から消えた名前。**台帳には残る。混ぜて数えない",
+  "deny_unmerged": "→ deny_self_merged（2026-08-23 改名）",
+  "deny_mutation_running": "run-guard の変異試験の走行中の面を外したとき消えた（2026-11-20、Exit Zero 3 の E の 2 本目）",
+  "run_unparsable": "run-guard の変異試験の走行中の面を外したとき消えた（2026-11-20、Exit Zero 3 の E の 2 本目）",
+  "run_writes_outside": "run-guard の変異試験の走行中の面を外したとき消えた（2026-11-20、Exit Zero 3 の E の 2 本目）",
+  "run_cd_outside": "run-guard の変異試験の走行中の面を外したとき消えた（2026-11-20、Exit Zero 3 の E の 2 本目）",
+  "pass_exempt": "免除の一覧。**条2 の境目を身元から費用へ変えたとき消えた**（165e22f）",
+  "pass_gate": "同上（a731bde で消えた）",
+  "push_ok": "→ push_ok_after_runs",
+  "deny_no_bodies": "門番が体数を言わなかった。**78e29bb「型が体を決める。体数を判断の対象から外す（0 か 2）」で消えた**（導入は 8566867）",
+  "deny_axis_split": "軸の割りが既定に落ちた。**f395dce「軸を型から独立させる」で消えた**（同じ回に条7 の正規表現も引っ込めた）",
+  "deny_no_axis": "軸が書かれていなかった。**f395dce で消えた**（軸は型と独立になり、既定に落として `axis_split_defaulted` として数えるようにした）"
+ },
+ "全体": {
+  "_why": [
+   "**規則ではなく、フック全体に属する名前。**（2026-08-31）",
+   "",
+   "`hearsay_ok` は5つの規則を**全部当てて当たり無し**、`payload_ok` は3つ、",
+   "`hearsay_hedged` は5つに**先立つ免除**である。1つの規則に帰属させると嘘になる。",
+   "",
+   "**管轄外ではない。** 管轄外は「判定しなかった」、これは「判定して通した」。",
+   "実測（2026-08-31）: 管轄外45種のうち**5種がここに紛れていた**。",
+   "",
+   "台帳では `rule` を**空**にする（＝この機構の判定を全部通った）。"
+  ],
+  "hearsay-guard": [
+   "hearsay_ok",
+   "hearsay_hedged",
+   "deny_hearsay_words_unreadable"
+  ],
+  "intent-guard": [
+   "deny_intent_words_unreadable"
+  ],
+  "payload-guard": [
+   "payload_ok"
+  ]
+ },
+ "_綴り": {
+  "_why": [
+   "**台帳の地点の表。**（2026-08-31。段取り6）",
+   "",
+   "台帳は `[decision][hook][rule][extra]` の4欄。**鍵は実装の地点** `hook/rule`。",
+   "",
+   "## なぜ鍵を変えたか —— 旧名を鍵にすると、2つの歪みが出る",
+   "",
+   "```",
+   "① 横断する枝が、代表1フックしか持てない",
+   "   `hook_crashed` / `decision_undeclared` は**20本すべてが出す**が、",
+   "   旧名は一意なので表には1行しか書けなかった",
+   "② 旧名が鍵として残り続ける",
+   "   変換が済めば要らないものが、表の骨格に居座る",
+   "```",
+   "",
+   "→ **地点を鍵にする。** 横断する枝は `横断` に分け、全フックが宣言する。",
+   "旧名は各行の**参考の欄**に落ちる（過去の台帳を読むときだけ使う）。",
+   "",
+   "## 欄",
+   "",
+   "```",
+   "decision  結果の6語。**全フック共通**",
+   "            deny  止めた            pass  判定して通した",
+   "            skip  管轄外            note  数えただけ",
+   "            idle  前提が立たない    crash 機構が仕事をできなかった",
+   "条        どの規則に属するか（5層の鎖 規則 → 手筋P を切らないため。段2.6）",
+   "旧名      **参考。** 2026-08-31 より前の台帳を読むときだけ使う",
+   "```",
+   "",
+   "**この語彙は考えたものではない。** `evals/tally5.py` が既に使っていた5区分",
+   "（判定した／管轄外／溜めた／器の事故／資格なし）＋ `deny` である。",
+   "分析が実際に区別してきたものが、そのまま語彙になった。"
+  ],
+  "地点": {
+   "promise-guard/allow_promise": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_allow"
+   },
+   "promise-guard/upstream_removed": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_upstream_removed"
+   },
+   "promise-guard/promise_add": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_add"
+   },
+   "promise-guard/promise_weaken": {
+    "decision": "deny",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "deny_promise_weaken"
+   },
+   "promise-guard/promise_unknown": {
+    "decision": "deny",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "deny_promise_unknown"
+   },
+   "promise-guard/promise_deferred": {
+    "decision": "note",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_deferred_bash"
+   },
+   "promise-guard/ledger_add": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "ledger_add"
+   },
+   "promise-guard/ledger_shrink": {
+    "decision": "deny",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "deny_ledger_shrink"
+   },
+   "promise-guard/ledger_unknown": {
+    "decision": "deny",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "deny_ledger_unknown"
+   },
+   "promise-guard/gate_edit": {
+    "decision": "deny",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "deny_promise_gate_edit"
+   },
+   "promise-guard/not_promise": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promise_not_promise"
+   },
+   "analogy-guard/allow_card": {
+    "decision": "pass",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "analogy_allow_card"
+   },
+   "analogy-guard/analogy_clear": {
+    "decision": "pass",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "analogy_clear"
+   },
+   "analogy-guard/analogy_held": {
+    "decision": "deny",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "deny_analogy_held"
+   },
+   "analogy-guard/card_readonly": {
+    "decision": "deny",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "deny_card_readonly"
+   },
+   "analogy-guard/gate_edit": {
+    "decision": "deny",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "deny_analogy_gate_edit"
+   },
+   "analogy-guard/no_ledger": {
+    "decision": "idle",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "analogy_no_ledger"
+   },
+   "analogy-guard/ledger_unreadable": {
+    "decision": "idle",
+    "条": "analogy-guard/人が妥当と判じていないたとえを書き込ませない",
+    "旧名": "analogy_ledger_unreadable"
+   },
+   "analogy-guard/not_write": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "analogy_not_write"
+   },
+   "analogy-guard/not_applied": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "analogy_not_applied"
+   },
+   "anchor-guard/allow_anchor": {
+    "decision": "pass",
+    "条": "anchor-guard/錨の file を人の一言なしに書き換えさせない",
+    "旧名": "anchor_allow"
+   },
+   "anchor-guard/anchor_edit": {
+    "decision": "deny",
+    "条": "anchor-guard/錨の file を人の一言なしに書き換えさせない",
+    "旧名": "deny_anchor_edit"
+   },
+   "anchor-guard/not_anchor": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "anchor_not_anchor"
+   },
+   "npm-age-guard/allow_npm": {
+    "decision": "pass",
+    "条": "npm-age-guard/npm の 7 日待ちを人の一言なしに外させない",
+    "旧名": "npm_age_allow"
+   },
+   "npm-age-guard/npm_age_bypass": {
+    "decision": "deny",
+    "条": "npm-age-guard/npm の 7 日待ちを人の一言なしに外させない",
+    "旧名": "deny_npm_age_bypass"
+   },
+   "npm-age-guard/not_npm_age": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "npm_age_not_npm_age"
+   },
+   "transcript-guard/transcript_write": {
+    "decision": "deny",
+    "条": "transcript-guard/会話の記録に AI に書かせない",
+    "旧名": "deny_transcript_write"
+   },
+   "transcript-guard/not_transcript": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "transcript_not_transcript"
+   },
+   "heavy-guard/low_disk": {
+    "decision": "deny",
+    "条": "heavy-guard/空きの少ないときの重い build と cargo の 2 本目を止める",
+    "旧名": "deny_low_disk"
+   },
+   "heavy-guard/cargo_running": {
+    "decision": "deny",
+    "条": "heavy-guard/空きの少ないときの重い build と cargo の 2 本目を止める",
+    "旧名": "deny_cargo_running"
+   },
+   "heavy-guard/heavy_ok": {
+    "decision": "pass",
+    "条": "heavy-guard/空きの少ないときの重い build と cargo の 2 本目を止める",
+    "旧名": "heavy_ok"
+   },
+   "heavy-guard/unseen": {
+    "decision": "note",
+    "条": "heavy-guard/空きの少ないときの重い build と cargo の 2 本目を止める",
+    "旧名": "heavy_unseen"
+   },
+   "heavy-guard/not_heavy": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "heavy_not_heavy"
+   },
+   "abspath-guard/abs_path": {
+    "decision": "deny",
+    "条": "abspath-guard/配布物に機械依存のパスを書かない",
+    "旧名": "deny_abs_path"
+   },
+   "abspath-guard/abs_path_at_stop": {
+    "decision": "deny",
+    "条": "abspath-guard/終わる前に、触った配布物を見る",
+    "旧名": "deny_abs_path_at_stop"
+   },
+   "abspath-guard/foreign_script": {
+    "decision": "deny",
+    "条": "abspath-guard/他所の器を持ち込ませない",
+    "旧名": "deny_foreign_script"
+   },
+   "abspath-guard/no_text": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "abspath_no_text"
+   },
+   "abspath-guard/not_write": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "abspath_not_write"
+   },
+   "abspath-guard/ok": {
+    "decision": "pass",
+    "条": "abspath-guard/配布物に機械依存のパスを書かない",
+    "旧名": "abspath_ok"
+   },
+   "abspath-guard/ok_at_stop": {
+    "decision": "pass",
+    "条": "abspath-guard/終わる前に、触った配布物を見る",
+    "旧名": "abspath_ok_at_stop"
+   },
+   "abspath-guard/outside": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "abspath_outside"
+   },
+   "bell-guard/no_letter": {
+    "decision": "deny",
+    "条": "bell-guard/中身をメッセージに書かせない",
+    "旧名": "deny_bell_no_letter"
+   },
+   "bell-guard/no_letters": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "bell_no_letters"
+   },
+   "bell-guard/not_text": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "bell_not_text"
+   },
+   "bell-guard/ok": {
+    "decision": "pass",
+    "条": "bell-guard/中身をメッセージに書かせない",
+    "旧名": "bell_ok"
+   },
+   "bell-guard/tail": {
+    "decision": "pass",
+    "条": "bell-guard/中身をメッセージに書かせない",
+    "旧名": "bell_tail"
+   },
+   "bell-guard/tail_loose": {
+    "decision": "pass",
+    "条": "bell-guard/中身をメッセージに書かせない",
+    "旧名": "bell_tail_loose"
+   },
+   "bell-guard/to_parent": {
+    "decision": "pass",
+    "条": "bell-guard/中身をメッセージに書かせない",
+    "旧名": "bell_to_parent"
+   },
+   "body-guard/blind": {
+    "decision": "deny",
+    "条": "body-guard/目隠しの体に、答えを読ませない",
+    "旧名": "deny_blind"
+   },
+   "body-guard/context_full": {
+    "decision": "deny",
+    "条": "body-guard/文脈が大きくなった体に便を書かせる",
+    "旧名": "deny_context_full"
+   },
+   "body-guard/context_unread": {
+    "decision": "note",
+    "条": "body-guard/文脈が大きくなった体に便を書かせる",
+    "旧名": "body_context_unread"
+   },
+   "body-guard/main_thread": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "body_main_thread"
+   },
+   "body-guard/not_ours": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "body_not_ours"
+   },
+   "body-guard/tool_ok": {
+    "decision": "pass",
+    "条": "body-guard/体に会話の記録を読ませない",
+    "旧名": "tool_ok"
+   },
+   "body-guard/transcript": {
+    "decision": "deny",
+    "条": "body-guard/体に会話の記録を読ませない",
+    "旧名": "deny_transcript"
+   },
+   "body-guard/transcript_unbound": {
+    "decision": "pass",
+    "条": "body-guard/体に会話の記録を読ませない",
+    "旧名": "body_transcript_unbound"
+   },
+   "branch-guard/commit_elsewhere": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "branch_commit_elsewhere"
+   },
+   "branch-guard/commit_ok": {
+    "decision": "pass",
+    "条": "branch-guard/本流の上で commit しない",
+    "旧名": "branch_commit_ok"
+   },
+   "branch-guard/commit_on_trunk": {
+    "decision": "deny",
+    "条": "branch-guard/本流の上で commit しない",
+    "旧名": "deny_commit_on_trunk"
+   },
+   "branch-guard/merged_branch": {
+    "decision": "deny",
+    "条": "branch-guard/マージ済みの枝に積んで押さない",
+    "旧名": "deny_merged_branch"
+   },
+   "branch-guard/new": {
+    "decision": "pass",
+    "条": "branch-guard/マージ済みの枝に積んで押さない",
+    "旧名": "branch_new"
+   },
+   "branch-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "branch_not_applicable"
+   },
+   "branch-guard/not_bash": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "branch_not_bash"
+   },
+   "branch-guard/not_push": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "branch_not_push"
+   },
+   "branch-guard/ok": {
+    "decision": "pass",
+    "条": "branch-guard/マージ済みの枝に積んで押さない",
+    "旧名": "branch_ok"
+   },
+   "compact-note/injected": {
+    "decision": "note",
+    "条": "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる",
+    "旧名": "compact_injected"
+   },
+   "compact-note/no_note": {
+    "decision": "idle",
+    "条": "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる",
+    "旧名": "compact_no_note"
+   },
+   "compact-note/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "compact_not_applicable"
+   },
+   "compact-note/not_compact": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "compact_not_compact"
+   },
+   "compact-note/write_failed": {
+    "decision": "crash",
+    "条": "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる",
+    "旧名": "compact_write_failed"
+   },
+   "compact-note/wrote": {
+    "decision": "note",
+    "条": "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる",
+    "旧名": "compact_wrote"
+   },
+   "cut-note/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "cut_not_applicable"
+   },
+   "cut-note/not_cut": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "cut_not_cut"
+   },
+   "cut-note/not_bypass": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "cut_not_bypass"
+   },
+   "cut-note/noted": {
+    "decision": "note",
+    "条": "cut-note/切った結果に、全体の行数と見ていない範囲を添える",
+    "旧名": "cut_noted"
+   },
+   "cut-note/rewrote": {
+    "decision": "note",
+    "条": "cut-note/切った結果に、全体の行数と見ていない範囲を添える",
+    "旧名": "cut_rewrote"
+   },
+   "cut-note/searched": {
+    "decision": "note",
+    "条": "cut-note/切った結果に、全体の行数と見ていない範囲を添える",
+    "旧名": "cut_searched"
+   },
+   "discard-guard/allow_discard": {
+    "decision": "pass",
+    "条": "discard-guard/未コミットの作業を git で消さない",
+    "旧名": "pass_allow_discard"
+   },
+   "discard-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "discard_not_applicable"
+   },
+   "discard-guard/not_bash": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "discard_not_bash"
+   },
+   "discard-guard/not_destructive": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "discard_not_destructive"
+   },
+   "discard-guard/nothing": {
+    "decision": "pass",
+    "条": "discard-guard/未コミットの作業を git で消さない",
+    "旧名": "discard_nothing"
+   },
+   "discard-guard/uncommitted": {
+    "decision": "deny",
+    "条": "discard-guard/未コミットの作業を git で消さない",
+    "旧名": "deny_discard_uncommitted"
+   },
+   "discard-guard/unknown": {
+    "decision": "pass",
+    "条": "discard-guard/未コミットの作業を git で消さない",
+    "旧名": "discard_unknown"
+   },
+   "dispatch/base_missing": {
+    "decision": "deny",
+    "条": "dispatch/土台が無いなら本体を呼ばずに閉じる",
+    "旧名": "deny_base_missing"
+   },
+   "dispatch/base_missing_pass": {
+    "decision": "skip",
+    "条": "dispatch/土台が無いなら本体を呼ばずに閉じる（通す行事）",
+    "旧名": "base_missing_pass"
+   },
+   "dispatch/block": {
+    "decision": "deny",
+    "条": "受け口",
+    "旧名": "dispatch_block"
+   },
+   "dispatch/crashed": {
+    "decision": "crash",
+    "条": "受け口",
+    "旧名": "dispatch_crashed"
+   },
+   "dispatch/guard_broken": {
+    "decision": "crash",
+    "条": "受け口",
+    "旧名": "dispatch_guard_broken"
+   },
+   "dispatch/missing_script": {
+    "decision": "crash",
+    "条": "受け口",
+    "旧名": "dispatch_missing_script"
+   },
+   "dispatch/observe_crashed": {
+    "decision": "crash",
+    "条": "観測腕",
+    "旧名": "observe_crashed"
+   },
+   "dispatch/observe_pass": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_pass"
+   },
+   "dispatch/observe_undated": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_undated"
+   },
+   "dispatch/observe_expired": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_expired"
+   },
+   "dispatch/observe_gate_pass": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_gate_pass"
+   },
+   "dispatch/observe_gates_bad": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_gates_bad"
+   },
+   "dispatch/observe_gates_expired": {
+    "decision": "note",
+    "条": "観測腕",
+    "旧名": "observe_gates_expired"
+   },
+   "dispatch/gate_version": {
+    "decision": "note",
+    "条": "受け口",
+    "旧名": "gate_version"
+   },
+   "dispatch/env_defaults_bad": {
+    "decision": "note",
+    "条": "受け口",
+    "旧名": "env_defaults_bad"
+   },
+   "dispatch/killed_stragglers": {
+    "decision": "note",
+    "条": "受け口",
+    "旧名": "killed_stragglers"
+   },
+   "dispatch/translated": {
+    "decision": "note",
+    "条": "受け口",
+    "旧名": "translated"
+   },
+   "dispatch/spawn_failed": {
+    "decision": "crash",
+    "条": "受け口",
+    "旧名": "dispatch_spawn_failed"
+   },
+   "dispatch/timeout": {
+    "decision": "crash",
+    "条": "受け口",
+    "旧名": "dispatch_timeout"
+   },
+   "fixit-guard/asleep": {
+    "decision": "idle",
+    "条": "fixit-guard/失敗を認めたら、機構を1つは触る",
+    "旧名": "fixit_asleep"
+   },
+   "fixit-guard/fixit": {
+    "decision": "deny",
+    "条": "fixit-guard/失敗を認めたら、機構を1つは触る",
+    "旧名": "deny_fixit"
+   },
+   "fixit-guard/no_admit": {
+    "decision": "pass",
+    "条": "fixit-guard/失敗を認めたら、機構を1つは触る",
+    "旧名": "fixit_no_admit"
+   },
+   "fixit-guard/no_write": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "fixit_no_write"
+   },
+   "fixit-guard/ok": {
+    "decision": "pass",
+    "条": "fixit-guard/失敗を認めたら、機構を1つは触る",
+    "旧名": "fixit_ok"
+   },
+   "fixit-guard/other": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "fixit_other"
+   },
+   "fixit-guard/touched": {
+    "decision": "note",
+    "条": "fixit-guard/失敗を認めたら、機構を1つは触る",
+    "旧名": "fixit_touched"
+   },
+   "hearsay-guard/hedged": {
+    "decision": "pass",
+    "条": "",
+    "旧名": "hearsay_hedged"
+   },
+   "hearsay-guard/no_message": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "hearsay_no_message"
+   },
+   "hearsay-guard/second_stop": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "hearsay_second_stop"
+   },
+   "hearsay-guard/ok": {
+    "decision": "pass",
+    "条": "",
+    "旧名": "hearsay_ok"
+   },
+   "hearsay-guard/partial_test_claim": {
+    "decision": "note",
+    "条": "hearsay-guard/一部だけ走らせて全部と言わない",
+    "旧名": "deny_partial_test_claim"
+   },
+   "hearsay-guard/proxy_metric": {
+    "decision": "deny",
+    "条": "hearsay-guard/代理指標を本体の測定として出さない",
+    "旧名": "deny_proxy_metric"
+   },
+   "hearsay-guard/scope_unstated": {
+    "decision": "note",
+    "条": "hearsay-guard/探索の範囲を書く",
+    "旧名": "deny_scope_unstated"
+   },
+   "hearsay-guard/truncated_claim": {
+    "decision": "note",
+    "条": "hearsay-guard/切った出力で網羅を主張しない",
+    "旧名": "deny_truncated_claim"
+   },
+   "hearsay-guard/unverified_hearsay": {
+    "decision": "deny",
+    "条": "hearsay-guard/確かめていない根拠で断定しない",
+    "旧名": "deny_unverified_hearsay"
+   },
+   "hearsay-guard/words_unreadable": {
+    "decision": "deny",
+    "条": "",
+    "旧名": "deny_hearsay_words_unreadable"
+   },
+   "hearsay-guard/web_lookups": {
+    "decision": "note",
+    "条": "hearsay-guard/確かめていない根拠で断定しない",
+    "旧名": "web_lookups"
+   },
+   "intent-guard/allow_intent": {
+    "decision": "pass",
+    "条": "intent-guard/意図を言うなら、否定する側を先に見る",
+    "旧名": "pass_allow_intent"
+   },
+   "intent-guard/hedged": {
+    "decision": "pass",
+    "条": "intent-guard/意図を言うなら、否定する側を先に見る",
+    "旧名": "intent_hedged"
+   },
+   "intent-guard/no_message": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "intent_no_message"
+   },
+   "intent-guard/none": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "intent_none"
+   },
+   "intent-guard/probed": {
+    "decision": "pass",
+    "条": "intent-guard/意図を言うなら、否定する側を先に見る",
+    "旧名": "intent_probed"
+   },
+   "intent-guard/words_unreadable": {
+    "decision": "deny",
+    "条": "",
+    "旧名": "deny_intent_words_unreadable"
+   },
+   "intent-guard/unprobed": {
+    "decision": "deny",
+    "条": "intent-guard/意図を言うなら、否定する側を先に見る",
+    "旧名": "deny_intent_unprobed"
+   },
+   "payload-guard/leading_task": {
+    "decision": "deny",
+    "条": "payload-guard/課題文を先頭に置かせない",
+    "旧名": "deny_leading_task"
+   },
+   "payload-guard/missing_material": {
+    "decision": "deny",
+    "条": "payload-guard/在らない材料を渡させない",
+    "旧名": "deny_missing_material"
+   },
+   "payload-guard/no_rules": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "payload_no_rules"
+   },
+   "payload-guard/ok": {
+    "decision": "pass",
+    "条": "",
+    "旧名": "payload_ok"
+   },
+   "payload-guard/payload": {
+    "decision": "deny",
+    "条": "payload-guard/渡すと役が消えるものを弾く",
+    "旧名": "deny_payload"
+   },
+   "peer-guard/allow_round": {
+    "decision": "pass",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "pass_allow_round"
+   },
+   "peer-guard/round_off": {
+    "decision": "pass",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "pass_round_off"
+   },
+   "peer-guard/round_cause_ci": {
+    "decision": "pass",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "pass_round_cause_ci"
+   },
+   "peer-guard/round_cause_unverified": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_cause_unverified"
+   },
+   "peer-guard/round_advice": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_advice"
+   },
+   "peer-guard/presearch_added": {
+    "decision": "note",
+    "条": "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える",
+    "旧名": "presearch_added"
+   },
+   "peer-guard/presearch_failed": {
+    "decision": "note",
+    "条": "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える",
+    "旧名": "presearch_failed"
+   },
+   "peer-guard/presearch_no_keys": {
+    "decision": "note",
+    "条": "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える",
+    "旧名": "presearch_no_keys"
+   },
+   "peer-guard/round_continue": {
+    "decision": "pass",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "pass_round_continue"
+   },
+   "peer-guard/round_core_missing": {
+    "decision": "note",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "round_core_missing"
+   },
+   "peer-guard/round_crash": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_crash"
+   },
+   "peer-guard/round_no_record": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_no_record"
+   },
+   "peer-guard/round_malformed": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_malformed"
+   },
+   "peer-guard/task_no_first": {
+    "decision": "deny",
+    "条": "peer-guard/条12 変更の査読の課題文は、最初に見る file を名指し、diff を貼らず、短く書かせる",
+    "旧名": "deny_task_no_first"
+   },
+   "peer-guard/task_diff_pasted": {
+    "decision": "deny",
+    "条": "peer-guard/条12 変更の査読の課題文は、最初に見る file を名指し、diff を貼らず、短く書かせる",
+    "旧名": "deny_task_diff_pasted"
+   },
+   "peer-guard/task_too_long": {
+    "decision": "deny",
+    "条": "peer-guard/条12 変更の査読の課題文は、最初に見る file を名指し、diff を貼らず、短く書かせる",
+    "旧名": "deny_task_too_long"
+   },
+   "peer-guard/round_other_tree": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_other_tree"
+   },
+   "peer-guard/round_problems": {
+    "decision": "deny",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "deny_round_problems"
+   },
+   "peer-guard/allow_vm": {
+    "decision": "pass",
+    "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+    "旧名": "pass_allow_vm"
+   },
+   "peer-guard/axis_split_defaulted": {
+    "decision": "note",
+    "条": "peer-guard/条5 起動する前に、門番をもう一度通す",
+    "旧名": "axis_split_defaulted"
+   },
+   "peer-guard/cheap": {
+    "decision": "pass",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "pass_cheap"
+   },
+   "peer-guard/foreign_material": {
+    "decision": "deny",
+    "条": "peer-guard/条7 材料の由来を照合する",
+    "旧名": "deny_foreign_material"
+   },
+   "peer-guard/gate_async_pending": {
+    "decision": "note",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_async_pending"
+   },
+   "peer-guard/gate_recorded": {
+    "decision": "note",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_recorded"
+   },
+   "peer-guard/gate_recorded_async": {
+    "decision": "note",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_recorded_async"
+   },
+   "peer-guard/gate_sub_ambiguous": {
+    "decision": "note",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_sub_ambiguous"
+   },
+   "peer-guard/gate_sub_note_failed": {
+    "decision": "crash",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_sub_note_failed"
+   },
+   "peer-guard/gate_sub_noted": {
+    "decision": "note",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_sub_noted"
+   },
+   "peer-guard/gate_unparsed": {
+    "decision": "crash",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "gate_unparsed"
+   },
+   "peer-guard/name": {
+    "decision": "deny",
+    "条": "peer-guard/条1 name を渡させない",
+    "旧名": "deny_name"
+   },
+   "peer-guard/need_second": {
+    "decision": "deny",
+    "条": "peer-guard/条5 起動する前に、門番をもう一度通す",
+    "旧名": "deny_need_second"
+   },
+   "peer-guard/no_launch": {
+    "decision": "deny",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "deny_no_launch"
+   },
+   "peer-guard/no_marker": {
+    "decision": "deny",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "deny_no_marker"
+   },
+   "peer-guard/no_pending_dir": {
+    "decision": "skip",
+    "条": "peer-guard/条3 突き合わせを、自分でさせない",
+    "旧名": "peer_no_pending_dir"
+   },
+   "peer-guard/no_verdict": {
+    "decision": "deny",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "deny_no_verdict"
+   },
+   "peer-guard/nothing_pending": {
+    "decision": "skip",
+    "条": "peer-guard/条3 突き合わせを、自分でさせない",
+    "旧名": "peer_nothing_pending"
+   },
+   "peer-guard/over_bodies": {
+    "decision": "deny",
+    "条": "peer-guard/条4 起動を2体で打ち切る",
+    "旧名": "deny_over_bodies"
+   },
+   "peer-guard/pending_bump": {
+    "decision": "note",
+    "条": "peer-guard/条3 突き合わせを、自分でさせない",
+    "旧名": "pending_bump"
+   },
+   "peer-guard/pending_cleared": {
+    "decision": "note",
+    "条": "peer-guard/条3 突き合わせを、自分でさせない",
+    "旧名": "pending_cleared"
+   },
+   "peer-guard/relay_truncated": {
+    "decision": "deny",
+    "条": "peer-guard/条9 要約だけを渡させない",
+    "旧名": "deny_relay_truncated"
+   },
+   "peer-guard/report_unbacked": {
+    "decision": "note",
+    "条": "peer-guard/条8 申告と記録を突き合わせる",
+    "旧名": "report_unbacked"
+   },
+   "peer-guard/trace_undecidable": {
+    "decision": "skip",
+    "条": "peer-guard/条8 申告と記録を突き合わせる",
+    "旧名": "trace_undecidable"
+   },
+   "peer-guard/self_merged": {
+    "decision": "deny",
+    "条": "peer-guard/条3 突き合わせを、自分でさせない",
+    "旧名": "deny_self_merged"
+   },
+   "peer-guard/stale": {
+    "decision": "deny",
+    "条": "peer-guard/条6 古い判定を使わせない",
+    "旧名": "deny_stale"
+   },
+   "peer-guard/unbacked_report": {
+    "decision": "deny",
+    "条": "peer-guard/条8 申告と記録を突き合わせる",
+    "旧名": "deny_unbacked_report"
+   },
+   "peer-guard/unknown_agent": {
+    "decision": "note",
+    "条": "peer-guard/条1 name を渡させない",
+    "旧名": "peer_unknown_agent"
+   },
+   "peer-guard/unreadable": {
+    "decision": "deny",
+    "条": "peer-guard/条8 申告と記録を突き合わせる",
+    "旧名": "deny_unreadable"
+   },
+   "peer-guard/verdict": {
+    "decision": "pass",
+    "条": "peer-guard/条2 門番を通していない起動を止める",
+    "旧名": "pass_verdict"
+   },
+   "idle-note/idle_never_ran": {
+    "decision": "note",
+    "条": "idle-note/点検の知らせを会話の始めに出す",
+    "旧名": "idle_never_ran"
+   },
+   "idle-note/idle_unread": {
+    "decision": "note",
+    "条": "idle-note/点検の知らせを会話の始めに出す",
+    "旧名": "idle_unread"
+   },
+   "peer-guard/vm_baseline": {
+    "decision": "note",
+    "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+    "旧名": "vm_baseline"
+   },
+   "peer-guard/vm_left": {
+    "decision": "deny",
+    "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+    "旧名": "deny_vm_left"
+   },
+   "peer-guard/vm_none": {
+    "decision": "pass",
+    "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+    "旧名": "vm_none"
+   },
+   "peer-guard/vm_undecidable": {
+    "decision": "skip",
+    "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+    "旧名": "vm_undecidable"
+   },
+   "pr-guard/allow_repair": {
+    "decision": "pass",
+    "条": "pr-guard/直してからの指摘が残る記録で着地させない",
+    "旧名": "pass_allow_repair"
+   },
+   "pr-guard/repair_left": {
+    "decision": "deny",
+    "条": "pr-guard/直してからの指摘が残る記録で着地させない",
+    "旧名": "deny_pr_repair_left"
+   },
+   "pr-guard/head_missing": {
+    "decision": "deny",
+    "条": "pr-guard/着地は PR の HEAD の中身で記録を引く",
+    "旧名": "deny_pr_head_missing"
+   },
+   "pr-guard/head": {
+    "decision": "note",
+    "条": "pr-guard/着地は PR の HEAD の中身で記録を引く",
+    "旧名": "pr_head"
+   },
+   "pr-guard/allow_in_quotes": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_allow_in_quotes"
+   },
+   "pr-guard/allow_noreview": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pass_allow_noreview"
+   },
+   "pr-guard/draft": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_draft"
+   },
+   "pr-guard/no_repo": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pr_no_repo"
+   },
+   "pr-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pr_not_applicable"
+   },
+   "pr-guard/not_bash": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pr_not_bash"
+   },
+   "pr-guard/not_create": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pr_not_create"
+   },
+   "pr-guard/other_repo": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_other_repo"
+   },
+   "pr-guard/reviewed": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_reviewed"
+   },
+   "pr-guard/same_repo": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_same_repo"
+   },
+   "pr-guard/unreviewed": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_unreviewed"
+   },
+   "pr-guard/author_record": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_author_record"
+   },
+   "pr-guard/cd_unreadable": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_cd_unreadable"
+   },
+   "pr-guard/unreviewed_not_required": {
+    "decision": "note",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_unreviewed_not_required"
+   },
+   "lang-guard/allow_lang": {
+    "decision": "pass",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "pass_allow_lang"
+   },
+   "lang-guard/english": {
+    "decision": "deny",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "deny_lang_english"
+   },
+   "lang-guard/english_description": {
+    "decision": "note",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_english_description"
+   },
+   "lang-guard/english_midturn": {
+    "decision": "note",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_english_midturn"
+   },
+   "lang-guard/english_observed": {
+    "decision": "note",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_english_observed"
+   },
+   "lang-guard/chinese": {
+    "decision": "deny",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "deny_lang_chinese"
+   },
+   "lang-guard/chinese_midturn": {
+    "decision": "note",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_chinese_midturn"
+   },
+   "lang-guard/midturn_held": {
+    "decision": "deny",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "deny_lang_midturn_held"
+   },
+   "lang-guard/chinese_observed": {
+    "decision": "note",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_chinese_observed"
+   },
+   "lang-guard/japanese": {
+    "decision": "pass",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_japanese"
+   },
+   "lang-guard/no_message": {
+    "decision": "skip",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_no_message"
+   },
+   "lang-guard/off": {
+    "decision": "skip",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_off"
+   },
+   "lang-guard/short": {
+    "decision": "skip",
+    "条": "lang-guard/利用者への返事を、決めた言語で書く",
+    "旧名": "lang_short"
+   },
+   "defer-guard/allow_deferred": {
+    "decision": "pass",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "push_allow_deferred"
+   },
+   "defer-guard/allow_deferred_invalid": {
+    "decision": "deny",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "deny_push_allow_deferred_invalid"
+   },
+   "defer-guard/defer_self_fix": {
+    "decision": "pass",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "push_defer_self_fix"
+   },
+   "defer-guard/deferred_fresh": {
+    "decision": "pass",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "push_deferred_fresh"
+   },
+   "defer-guard/deferred_stale": {
+    "decision": "deny",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "deny_push_deferred_stale"
+   },
+   "defer-guard/deferred_undecidable": {
+    "decision": "skip",
+    "条": "defer-guard/持ち越した変異試験を古いままにして押さない",
+    "旧名": "push_deferred_undecidable"
+   },
+   "push-guard/checked": {
+    "decision": "pass",
+    "条": "push-guard/手元で CI と同じものを通してから押す",
+    "旧名": "push_checked"
+   },
+   "push-guard/ci_running": {
+    "decision": "deny",
+    "条": "push-guard/走っている CI が在れば、溜めてから押す",
+    "旧名": "deny_push_ci_running"
+   },
+   "push-guard/fast_stamp": {
+    "decision": "pass",
+    "条": "push-guard/手元で CI と同じものを通してから押す",
+    "旧名": "push_fast_stamp"
+   },
+   "push-guard/held": {
+    "decision": "deny",
+    "条": "push-guard/押していない commit を抱えて終わらない",
+    "旧名": "deny_push_held"
+   },
+   "push-guard/held_draft_only": {
+    "decision": "pass",
+    "条": "push-guard/押していない commit を抱えて終わらない",
+    "旧名": "push_held_draft_only"
+   },
+   "push-guard/held_no_pr": {
+    "decision": "pass",
+    "条": "push-guard/押していない commit を抱えて終わらない",
+    "旧名": "push_held_no_pr"
+   },
+   "push-guard/key_unknown": {
+    "decision": "pass",
+    "条": "push-guard/手元で CI と同じものを通してから押す",
+    "旧名": "push_key_unknown"
+   },
+   "push-guard/merged_branch": {
+    "decision": "deny",
+    "条": "push-guard/マージ済みの枝へ押さない",
+    "旧名": "deny_push_merged_branch"
+   },
+   "push-guard/no_ci_mirror": {
+    "decision": "skip",
+    "条": "push-guard/手元で CI と同じものを通してから押す",
+    "旧名": "push_no_ci_mirror"
+   },
+   "push-guard/no_repo": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "push_no_repo"
+   },
+   "push-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "push_not_applicable"
+   },
+   "push-guard/not_merged": {
+    "decision": "pass",
+    "条": "push-guard/マージ済みの枝へ押さない",
+    "旧名": "push_not_merged"
+   },
+   "defer-guard/no_ci": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "defer_no_ci"
+   },
+   "defer-guard/not_push": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "defer_not_push"
+   },
+   "push-guard/not_push": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "push_not_push"
+   },
+   "push-guard/nothing_held": {
+    "decision": "pass",
+    "条": "push-guard/押していない commit を抱えて終わらない",
+    "旧名": "push_nothing_held"
+   },
+   "push-guard/ok_after_runs": {
+    "decision": "pass",
+    "条": "push-guard/走っている CI が在れば、溜めてから押す",
+    "旧名": "push_ok_after_runs"
+   },
+   "push-guard/on_trunk": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "push_on_trunk"
+   },
+   "push-guard/pr_unknown": {
+    "decision": "pass",
+    "条": "push-guard/押していない commit を抱えて終わらない",
+    "旧名": "push_pr_unknown"
+   },
+   "push-guard/rerun_not_pr": {
+    "decision": "pass",
+    "条": "push-guard/main が進んだ後の PR の走行を走り直さない",
+    "旧名": "push_rerun_not_pr"
+   },
+   "push-guard/rerun_ok": {
+    "decision": "pass",
+    "条": "push-guard/main が進んだ後の PR の走行を走り直さない",
+    "旧名": "push_rerun_ok"
+   },
+   "push-guard/rerun_stale": {
+    "decision": "deny",
+    "条": "push-guard/main が進んだ後の PR の走行を走り直さない",
+    "旧名": "deny_push_rerun_stale"
+   },
+   "push-guard/rerun_unknown": {
+    "decision": "pass",
+    "条": "push-guard/main が進んだ後の PR の走行を走り直さない",
+    "旧名": "push_rerun_unknown"
+   },
+   "push-guard/runs_unknown": {
+    "decision": "pass",
+    "条": "push-guard/走っている CI が在れば、溜めてから押す",
+    "旧名": "push_runs_unknown"
+   },
+   "push-guard/unchecked": {
+    "decision": "deny",
+    "条": "push-guard/手元で CI と同じものを通してから押す",
+    "旧名": "deny_push_unchecked"
+   },
+   "push-guard/undecidable": {
+    "decision": "pass",
+    "条": "push-guard/マージ済みの枝へ押さない",
+    "旧名": "push_undecidable"
+   },
+   "stall-watch/would_stop": {
+    "decision": "note",
+    "条": "stall-watch/残った仕事を動かす物が無い返事の終わりを数える",
+    "旧名": "stall_would_stop"
+   },
+   "stall-watch/ok_running": {
+    "decision": "note",
+    "条": "stall-watch/残った仕事を動かす物が無い返事の終わりを数える",
+    "旧名": "stall_ok_running"
+   },
+   "stall-watch/ok_waiting": {
+    "decision": "note",
+    "条": "stall-watch/残った仕事を動かす物が無い返事の終わりを数える",
+    "旧名": "stall_ok_waiting"
+   },
+   "stall-watch/no_rows": {
+    "decision": "note",
+    "条": "stall-watch/残った仕事を動かす物が無い返事の終わりを数える",
+    "旧名": "stall_no_rows"
+   },
+   "stall-watch/no_transcript": {
+    "decision": "idle",
+    "条": "stall-watch/残った仕事を動かす物が無い返事の終わりを数える",
+    "旧名": "stall_no_transcript"
+   },
+   "stall-watch/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "stall_not_applicable"
+   },
+   "rc-guard/after_pipe": {
+    "decision": "deny",
+    "条": "rc-guard/パイプの後ろで $? を読まない",
+    "旧名": "deny_rc_after_pipe"
+   },
+   "rc-guard/escaped": {
+    "decision": "pass",
+    "条": "rc-guard/パイプの後ろで $? を読まない",
+    "旧名": "rc_escaped"
+   },
+   "rc-guard/missing_flag": {
+    "decision": "deny",
+    "条": "rc-guard/在らない旗を既定値で覆わない",
+    "旧名": "deny_missing_flag"
+   },
+   "rc-guard/no_question": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "rc_no_question"
+   },
+   "rc-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "rc_not_applicable"
+   },
+   "rc-guard/ok": {
+    "decision": "pass",
+    "条": "rc-guard/パイプの後ろで $? を読まない",
+    "旧名": "rc_ok"
+   },
+   "review-recorder/review_recorded": {
+    "decision": "note",
+    "条": "review-recorder/審査の起動を数える",
+    "旧名": "review_recorded"
+   },
+   "review-recorder/review_unnamed": {
+    "decision": "note",
+    "条": "review-recorder/審査の起動を数える",
+    "旧名": "review_unnamed"
+   },
+   "run-guard/guard_no_trees": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "run_guard_no_trees"
+   },
+   "run-guard/guard_not_bash": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "run_guard_not_bash"
+   },
+   "run-guard/guard_not_git": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "run_guard_not_git"
+   },
+   "run-guard/guard_ok": {
+    "decision": "pass",
+    "条": "run-guard/変異試験の走行中、この版を動かさない",
+    "旧名": "run_guard_ok"
+   },
+   "run-guard/guard_other_repo": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "run_guard_other_repo"
+   },
+   "run-guard/in_progress": {
+    "decision": "deny",
+    "条": "run-guard/測定が走っている間、計器を動かさない",
+    "旧名": "deny_run_in_progress"
+   },
+   "secret-guard/allow_secret": {
+    "decision": "pass",
+    "条": "secret-guard/秘密の在る場所を読ませない・書かせない",
+    "旧名": "pass_allow_secret"
+   },
+   "secret-guard/no_target": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "secret_no_target"
+   },
+   "secret-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "secret_not_applicable"
+   },
+   "secret-guard/ok": {
+    "decision": "pass",
+    "条": "secret-guard/秘密の在る場所を読ませない・書かせない",
+    "旧名": "secret_ok"
+   },
+   "secret-guard/secret": {
+    "decision": "deny",
+    "条": "secret-guard/秘密の在る場所を読ませない・書かせない",
+    "旧名": "deny_secret"
+   },
+   "token-advice/advised": {
+    "decision": "note",
+    "条": "token-advice/起動時に自動圧縮の設定を確かめる",
+    "旧名": "token_advised"
+   },
+   "token-advice/context_failed": {
+    "decision": "crash",
+    "条": "token-advice/文脈の大きさを知らせる",
+    "旧名": "token_context_failed"
+   },
+   "token-advice/context_noted": {
+    "decision": "note",
+    "条": "token-advice/文脈の大きさを知らせる",
+    "旧名": "token_context_noted"
+   },
+   "token-advice/context_seen": {
+    "decision": "pass",
+    "条": "token-advice/文脈の大きさを知らせる",
+    "旧名": "token_context_seen"
+   },
+   "token-advice/context_small": {
+    "decision": "pass",
+    "条": "token-advice/文脈の大きさを知らせる",
+    "旧名": "token_context_small"
+   },
+   "token-advice/no_usage": {
+    "decision": "idle",
+    "条": "token-advice/文脈の大きさを知らせる",
+    "旧名": "token_no_usage"
+   },
+   "token-advice/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "token_not_applicable"
+   },
+   "token-advice/not_start": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "token_not_start"
+   },
+   "token-advice/setting_failed": {
+    "decision": "crash",
+    "条": "token-advice/起動時に自動圧縮の設定を確かめる",
+    "旧名": "token_setting_failed"
+   },
+   "token-advice/setting_ok": {
+    "decision": "pass",
+    "条": "token-advice/起動時に自動圧縮の設定を確かめる",
+    "旧名": "token_setting_ok"
+   },
+   "progress-guard/off_form": {
+    "decision": "deny",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "deny_progress_off_form"
+   },
+   "progress-guard/form_ok": {
+    "decision": "pass",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "progress_form_ok"
+   },
+   "progress-guard/no_work": {
+    "decision": "pass",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "progress_no_work"
+   },
+   "progress-guard/no_turn": {
+    "decision": "idle",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "progress_no_turn"
+   },
+   "progress-guard/check_failed": {
+    "decision": "crash",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "progress_check_failed"
+   },
+   "progress-guard/not_asked": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "progress_not_asked"
+   },
+   "progress-guard/second_stop": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "progress_second_stop"
+   },
+   "progress-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "progress_guard_not_applicable"
+   },
+   "progress-note/noted": {
+    "decision": "note",
+    "条": "progress-note/進み具合を聞かれたら返し方を差し込む",
+    "旧名": "progress_noted"
+   },
+   "progress-note/plans_noted": {
+    "decision": "note",
+    "条": "progress-note/進み具合を聞かれたら返し方を差し込む",
+    "旧名": "progress_plans_noted"
+   },
+   "progress-note/no_words": {
+    "decision": "pass",
+    "条": "progress-note/進み具合を聞かれたら返し方を差し込む",
+    "旧名": "progress_no_words"
+   },
+   "progress-note/note_failed": {
+    "decision": "crash",
+    "条": "progress-note/進み具合を聞かれたら返し方を差し込む",
+    "旧名": "progress_note_failed"
+   },
+   "progress-note/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "progress_not_applicable"
+   },
+   "track-guard/asleep": {
+    "decision": "idle",
+    "条": "track-guard/宣言した仕事の外を触らない",
+    "旧名": "track_asleep"
+   },
+   "track-guard/off_track": {
+    "decision": "deny",
+    "条": "track-guard/宣言した仕事の外を触らない",
+    "旧名": "deny_off_track"
+   },
+   "track-guard/ok": {
+    "decision": "pass",
+    "条": "track-guard/宣言した仕事の外を触らない",
+    "旧名": "track_ok"
+   },
+   "publish-guard/publish_problems": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_problems"
+   },
+   "publish-guard/no_check": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_check"
+   },
+   "publish-guard/no_list": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_list"
+   },
+   "publish-guard/no_hook": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_hook"
+   },
+   "publish-guard/hook_skip": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_hook_skip"
+   },
+   "publish-guard/setup_in_send": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_setup_in_send"
+   },
+   "publish-guard/send_not_alone": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_send_not_alone"
+   },
+   "publish-guard/unreadable": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_unreadable"
+   },
+   "publish-guard/no_config": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_no_config"
+   },
+   "publish-guard/bad_config": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_bad_config"
+   },
+   "publish-guard/publish_clean": {
+    "decision": "pass",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "publish_clean"
+   },
+   "publish-guard/not_public": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "publish_not_public"
+   },
+   "promo-guard/promotion_unreviewed": {
+    "decision": "deny",
+    "条": "promo-guard/昇格は判定者の記録を要する",
+    "旧名": "deny_pr_promotion_unreviewed"
+   },
+   "promo-guard/promotion_reviewed": {
+    "decision": "pass",
+    "条": "promo-guard/昇格は判定者の記録を要する",
+    "旧名": "pr_promotion_reviewed"
+   },
+   "promo-guard/promotion_unjudged": {
+    "decision": "note",
+    "条": "promo-guard/昇格は判定者の記録を要する",
+    "旧名": "pr_promotion_unjudged"
+   },
+   "promo-guard/no_promotion": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_no_promotion"
+   },
+   "promo-guard/not_landing": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_not_landing"
+   },
+   "promo-guard/no_repo": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_no_repo"
+   },
+   "promo-guard/allow_noreview": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_allow_noreview"
+   },
+   "promo-guard/other_repo": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_other_repo"
+   },
+   "promo-guard/head_missing": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_head_missing"
+   },
+   "promo-guard/no_record": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "promo_no_record"
+   },
+   "ledger-watch/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "watch_not_applicable"
+   },
+   "ledger-watch/not_watched": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "watch_not_watched"
+   },
+   "ledger-watch/snapshot": {
+    "decision": "note",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_snapshot"
+   },
+   "ledger-watch/no_snapshot": {
+    "decision": "idle",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_no_snapshot"
+   },
+   "ledger-watch/unchanged": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_unchanged"
+   },
+   "ledger-watch/gate_passed": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_gate_passed"
+   },
+   "ledger-watch/user_allowed": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_user_allowed"
+   },
+   "ledger-watch/git_moved": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_git_moved"
+   },
+   "ledger-watch/git_union": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_git_union"
+   },
+   "ledger-watch/git_remote_main": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_git_remote_main"
+   },
+   "ledger-watch/core_compared": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_core_compared"
+   },
+   "ledger-watch/publish_tightened": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_publish_tightened"
+   },
+   "ledger-watch/promise_reverted": {
+    "decision": "deny",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "deny_watch_promise_reverted"
+   },
+   "ledger-watch/restored": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_restored"
+   },
+   "ledger-watch/worktree_gone": {
+    "decision": "pass",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_worktree_gone"
+   },
+   "ledger-watch/unwatched_change": {
+    "decision": "deny",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "deny_watch_unwatched_change"
+   },
+   "ledger-watch/stop_unresolved": {
+    "decision": "deny",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "deny_watch_stop_unresolved"
+   },
+   "ledger-watch/stop_reentry": {
+    "decision": "note",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_stop_reentry"
+   },
+   "ledger-watch/lock_busy": {
+    "decision": "note",
+    "条": "ledger-watch/守る台帳を門に見せずに書き換えさせない",
+    "旧名": "watch_lock_busy"
+   },
+   "plain-note/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "plain_not_applicable"
+   },
+   "plain-note/prompt_plain": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "plain_prompt_plain"
+   },
+   "plain-note/not_doc": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "plain_not_doc"
+   },
+   "plain-note/prompt_noted": {
+    "decision": "note",
+    "条": "plain-note/文面の相談で、読み手・使い道と文面の囲みを促す",
+    "旧名": "plain_prompt_noted"
+   },
+   "plain-note/reply_found": {
+    "decision": "note",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_reply_found"
+   },
+   "plain-note/reply_clean": {
+    "decision": "pass",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_reply_clean"
+   },
+   "plain-note/reply_empty": {
+    "decision": "idle",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_reply_empty"
+   },
+   "plain-note/file_found": {
+    "decision": "note",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_file_found"
+   },
+   "plain-note/file_clean": {
+    "decision": "pass",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_file_clean"
+   },
+   "plain-note/no_core": {
+    "decision": "idle",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_no_core"
+   },
+   "plain-note/check_failed": {
+    "decision": "crash",
+    "条": "plain-note/返事と文書の文を手筋で確かめて記録する",
+    "旧名": "plain_check_failed"
+   },
+   "policy-guard/ask_reversible": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_ask_reversible"
+   },
+   "policy-guard/ask_irreversible": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_ask_irreversible"
+   },
+   "policy-guard/ask_off_form": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_ask_off_form"
+   },
+   "policy-guard/ask_permission": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_ask_permission"
+   },
+   "policy-guard/hand_back": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_hand_back"
+   },
+   "policy-guard/owner_wait": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_owner_wait"
+   },
+   "policy-guard/peer_wait": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_peer_wait"
+   },
+   "policy-guard/plain": {
+    "decision": "note",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_plain"
+   },
+   "policy-guard/second_stop": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "policy_second_stop"
+   },
+   "policy-guard/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "policy_not_applicable"
+   },
+   "policy-guard/check_failed": {
+    "decision": "crash",
+    "条": "policy-guard/方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える",
+    "旧名": "policy_check_failed"
+   },
+   "progress-judge/rule_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_rule_yes"
+   },
+   "progress-judge/rule_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_rule_no"
+   },
+   "progress-judge/clf_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_clf_yes"
+   },
+   "progress-judge/clf_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_clf_no"
+   },
+   "progress-judge/haiku_cache": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_cache"
+   },
+   "progress-judge/haiku_asked": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_asked"
+   },
+   "progress-judge/haiku_yes": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_yes"
+   },
+   "progress-judge/haiku_no": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_no"
+   },
+   "progress-judge/haiku_timeout": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_timeout"
+   },
+   "progress-judge/haiku_failed": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_haiku_failed"
+   },
+   "progress-judge/no_claude": {
+    "decision": "note",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_no_claude"
+   },
+   "progress-judge/child": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pjudge_child"
+   },
+   "progress-judge/not_applicable": {
+    "decision": "skip",
+    "条": "",
+    "旧名": "pjudge_not_applicable"
+   },
+   "progress-judge/judge_failed": {
+    "decision": "crash",
+    "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
+    "旧名": "pjudge_judge_failed"
+   }
+  },
+  "横断": {
+   "decision_undeclared": {
+    "decision": "crash",
+    "条": "宣言に無い名前",
+    "旧名": "decision_undeclared"
+   },
+   "hook_crashed": {
+    "decision": "crash",
+    "条": "落ちたら止める",
+    "旧名": "hook_crashed"
+   }
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "_why": [
+  "Fields vicara accepts from send/model_log.mts (which model each conversation and subagent ran on). Hand-written: seven fields.",
+  "send/model_log.mts の行（会話と子の体ごとのモデル）から vicara が受け取る欄。手で書く（7 欄）。",
+  "session・agent_id は門の台帳と同じ塩で仮名にする（collect.mts が同じ道具で隠す）。受ける側で門の行と結べる。",
+  "model の値は send/model_log.mts の FAMILIES と同じ。名に無い系統は other になる。"
+ ],
+ "fields": {
+  "agent_id": {"kind": "C"},
+  "at": {"kind": "time"},
+  "decision": {"kind": "A", "values": ["model"]},
+  "event": {"kind": "A", "values": ["model"]},
+  "hook": {"kind": "A", "values": ["model-timeline"]},
+  "model": {"kind": "A", "values": ["fable-5-2", "fable-5-1", "fable-5", "opus-5-5", "opus-5", "sonnet-5-5", "sonnet-5", "haiku", "other"]},
+  "session": {"kind": "C"}
+ }
+}

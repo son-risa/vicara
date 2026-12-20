@@ -1,0 +1,19 @@
+{
+  "_why": [
+    "全件に戻る条件の地図（`src/deps-map.ts`）が使う決め（2026-09-30、段3 の一切れ目）。",
+    "threshold: 土台の読み手（的の file＝tests/mutations.json の各行の file の中身に、その綴りが在るもの）の数がこれ以上なら、一覧に入れる根拠がある。器の reads_base と同じ母集団で数える。",
+    "harness: 器そのもの。綴りでは数えず、理由の宣言で持つ。",
+    "not_readers: 読み手に数えない的の file（道、または / で終わる頭）。**頭でまとめず、道を 1 つずつ並べる**（契約試験が / で終わる項目を赤にする）。並べ忘れた「一覧を持つ file」は読み手に数えられ、片向きでは甘い側（根拠ありと出やすい側）に倒れる。頭でまとめると逆に、本当に土台を読む file を黙って外す。前者を取った（段3 で TS の部品が的になったとき、本当に土台を読む file まで黙って外れないように。ratchetreview の査読）。一覧そのものを持つ file（器・的の一覧・この地図と約束の一覧）は、土台を使うからでなく一覧を書くから名前が出てくるだけなので、数えると根拠が自分を数える形になる（2026-09-30、ledger_read の 6 本のうち 4 本がこれだった）。",
+    "declared: 読み手の数によらず一覧に入れる理由。読み手が閾値に届かない土台を一覧に入れるなら、ここに理由を書く。",
+    "片向きだけ（オーナーさんの決め）: 一覧に入っている土台の根拠だけを見る。読み手が多いのに一覧に無い土台は、数を見てから決める。"
+  ],
+  "threshold": 5,
+  "not_readers": ["tests/contract_tools.mts", "tests/run_contract.mts", "tests/mutations.json", "packages/core/data/full-when.json", "packages/core/src/deps-map.ts", ".vicara/ledger/promises.json", "packages/core/promises/hook_points.json"],
+  "harness": ["tests/contract_tools.mts", "tests/run_contract.mts"],
+  "declared": {
+    "tests/contract_tools.mts": "的の選び方・絞り・鍵（2026-10-06 に test_mutations.py から移し、2026-11-12（P4 段3-2）に .py から .mts に書き直した）。ここを変えると、どの的が選ばれるか・持ち越しに積むかが変わる（2026-10-06、切り替えの PR。ratchetreview の勧め）",
+    "tests/run_contract.mts": "契約試験の束ね役＝変異の器の走らせ役 `contract`（2026-11-11、P4 段3-1 で test_contract.py から移した）。表・名前の作り方・土台の検査・短い台本の口を持つので、変えるとどの名前が刷られ、どの的が当たるかが変わる（段3-1 の査読）",
+    "evals/ledger_read.mts": "台帳の読み手（旧名の読み替え・行の形）。的の file で数えると読み手は閾値に届かないが、変えると台帳の数の出方（止めた回数・旧名の読み替え）が変わる（2026-09-30、オーナーさんの決め: 理由を書いて一覧に残す）。評価の器（tally5・deny_series・latency ほか）は 2026-11-09 に maynae-evals へ移って自分の写しを持ち、契約試験も 2026-11-12（P4 段3-4）からは読まない。いまここを import して縛るのは tests/test_decisions.ts で、これは的の file でないので読み手に数えない。理由は変えずに一覧に残す",
+    "evals/ledger_names.mts": "台帳の名前の表（decision の語・旧名の読み替えの元）。`evals/ledger_read.mts` がこれを import して行を読むので、変えると ledger_read の出方を通して契約試験と変異の器の台帳の読みが変わる。読み手は evals の器を maynae-evals へ移したとき（2026-11-09）に 3 本になり閾値 5 を下回ったが、ledger_read と同じ理由で一覧に残す。2026-11-12（P4 段3-4）に .py を .mts に書き直した（読むのは tests/test_decisions.ts。理由は変えずに道だけ替えた）"
+  }
+}

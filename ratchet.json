@@ -1,0 +1,152 @@
+{
+  "_why": [
+    "repo 直下の宣言。ratchet の走らせ役（plugins/vicara/scripts/ci_local.mts）がこれを読んで CI と同じ段を手元で回し、印（ci-local.json）を押す。",
+    "push-guard／branch-guard は『この file が木の根に在るか』だけで自分の repo かを決める（2026-09-08、移行の 2 本目で置き、5 本目で旧い目印を落とした）。2026-12-02 から push-guard は maynae のコードにそろえ、在るだけでなく `ci` の鍵を求める。",
+    "`ci.defer_self`（2026-12-02）: 持ち越しが古くても、それだけを直す枝なら defer-guard が通す file（2026-12-04 までは push-guard）。もとは push-guard の定数 DEFER_SELF（同じ 3 つの道）。maynae のコードが設定 file から読む形になったので、ここへ移した。",
+    "`review.candidates`（2026-12-02）: pr-guard の昇格の門が読む候補の file。もとは pr-guard の定数 CAND_REL（同じ道）。同じ理由でここへ移した。査読を求めるか（`review.required`）は書かない。vicara の門の既定が true なので、どの repo でも止めるまま。",
+    "宣言が無い木では機構は skip する（外の repo も、この repo の古い作業木も同じ。rebase すれば効く）。段の名前と命令はこの file だけが持つ。走らせ役は中身を持たない。"
+  ],
+  "corpus": {
+    "_why": [
+      "**研究の記録が、この木に在るという宣言。**（2026-09-19。利用者の判断「事前登録は凍らす」を受けて）",
+      "事前登録 `*prereg*.md` は**走らせ終わった実験の記録**で、`check_prereg_conformance` が『貼った写しが登録した §3 と1文字も違わない』＝**登録したとおりに実験した**ことを担保する。照合の相手は2つ、別々の側に在る —— 記録（ここ）と `plugins/vicara/evals/arms/*.py` の写し。**境目をまたぐ検査である。**",
+      "**ratchet だけを取り出した木には、この記録が無い。** そこでは照合すべきものが 0 件で、『通る』でも『落ちる』でもなく**担当外**である。持ち主は ratchet ではなく**記録の側**。",
+      "**欄が在って実物が無いときは落とす。**（fail-closed）宣言だけ残して記録を消すと、検査が黙って素通りする —— 族 `I-11` 落ちても通る ／ `I-13` 検査が何も主張していない。**欄そのものを消せば担当外になるが、それは『消した』という1手が記録に残る。**",
+      "**`evals` を足した。**（2026-09-21、R1-5）**これだけ、材料が file ではなく『履歴』である。**評価集合（`plugins/vicara/evals/cases.json`）は『不具合を直したコミットの**親ツリー**』を材料に使う —— **13 事例の親が 13/13 ともこの木の履歴に在る**（実測）。**`cases.json` は ratchet と一緒に配られるが、材料は付いてこない。**値は**材料が在るリポジトリの名**で、単独の木の読み手が『どこへ行けば材料が在るか』を辿れるようにしてある。",
+      "**★ この履歴は消してはならない。**（2026-09-21、利用者の判断）移行の段6 を『private-skills を削除』から『**凍結**（archived・読み取り専用）』に変えた。**実測: 13 事例の親ツリーを実体化すると 9.2 MB。履歴ぜんぶは 8.62 MiB** —— **材料だけ取り出すより、履歴を丸ごと残すほうが小さい。**そして**評価集合を増やす案（N を 10 → 約 38 にする）も、同じ履歴の 50 本の候補を材料にする。**消すと、その道が永久に閉じる。",
+      "**`theory` を足した。**（2026-09-21、R1-3。**同じ形が 3 つ目だったので、種類にした**）理論の文書（`10_families_across_domains` `11_topology` `12_ratchet_elements`）は skill-ops 側に在り、**ratchet の契約試験がその中身を読んでいる** —— ① §1.7 が名前を付けた族が台帳に在るか ② 日誌の切り出しの印 ③ 族・手筋の表との照合。**どれも境目をまたぐ。**",
+      "**`prereg` との違いは、壊れ方である。**`prereg` の器は道を組み立てて開くので、無ければ落ちる。**`theory` の検査は正規表現で切り出すので、文書が無いと `''` になり、名前を付けた族が 0 件で『全部台帳に在る』と読める** —— **黙って緑になる**（族 `I-23`「0 件が 2 通りに読める」）。**だから宣言で分ける必要が、こちらのほうが強い。**",
+      "**道そのものは `plugins/vicara/data/claims.json` が持つ**（`D-TOPO` など）。ここが持つのは『**この木に在るか**』だけ。**道は ratchet と一緒に配られ、宣言は木ごとに違う。**",
+      "**`journal` を足した。**（2026-09-25、段2 の B）skill-ops を ratchet の中へ移したとき、**日誌（`NNa_*_log.md` 7 本）は移さず private-skills（非公開アーカイブ）に残した**（利用者の計画: 整理した記録は ② の層）。日誌を読む検査は 2 つ（行番号の錨・切り出しの進み）。**宣言の在る木（private-skills）では今までどおり確かめ、宣言の無い木（新しい ratchet の repo）では担当外と言う。** **この木（新しい ratchet の repo）では、欄を外した**（2026-09-26、切り出しの 1 commit）。 **`evals` も外した**（2026-09-26。評価集合の材料＝直したコミットの親は、切り出し元の private-skills の履歴にしか無い。**手元の写しには履歴が残っていて通り、GitHub の 1 commit の木で落ちた** —— 族 `I-16`「手元だけ通る」。検査の文面どおり、材料が無い木では宣言を消して担当外にする）。",
+      "**`prereg` を外した。**（2026-11-09、evals を maynae-evals に移す段 2）事前登録の文書 13 本と照合の器（`check_prereg_conformance.py`・`test_prereg_conformance.py`）を、照合の相手の `evals/arms/*.py` と一緒に maynae-evals（非公開）へ移した。照合はこの木では担当外。上の『欄そのものを消せば担当外になるが、それは『消した』という1手が記録に残る』の 1 手がこれ"
+    ],
+    "theory": "plugins/vicara/skills/skill-ops/docs/"
+  },
+  "floors": {
+    "_why": [
+      "**この木の大きさ。**（2026-09-21、R1-5）**木ごとに違う数を、ratchet の code に直書きしない。**",
+      "`tests` —— 追跡下の試験 file の下限。**床は上げる一方**（試験を足したら上げる）。**下げるときは、なぜ減らしてよいかを書くこと。**上の突き合わせは『消えた』を捕まえない —— 追跡からも実体からも消すと 2 つの集合が一緒に縮むので差が出ない（2026-09-13、独立レビューの実演）。",
+      "`skill_rc` —— `check_skill --all .` がこの木全体に対して返す終了コード。**0=全部 PASS ／ 3=WARN のみ ／ 1=FAIL 在り。**どのスキルが入っているかで変わるので、**木が宣言する。**",
+      "**欄が無ければ落とす**（fail-closed）。宣言を消せば床も消える、という形にしない —— 族 `I-11`「落ちても通る」。**減らすなら『減らした』という 1 手が記録に残る。**",
+      "**実測（2026-09-22。測り直した）**: この木（private-skills 全体）は 試験 **37 本** / rc **3**。ratchet だけを取り出した木は 試験 **16 本** / rc **0**。**同じ物差しでは測れない。** ★ **もとは「実測（2026-09-21）: 33 本」と書いていた。日付は書いた日で、数は 09-14 のものだった**（指摘と測定は codereview、2026-09-22）—— **09-15 に collection の試験が 4 本足って 33 → 37 になったのに、床を上げていなかった**（`--diff-filter=A` で全数: `test_drop_columns.js` `test_map_template.py` `test_measure_is_not_collection.js` `test_sweep_launch.js`）。**註が自分で「床は上げる一方。試験を足したらこの数を上げる」と書いているのに、7 日間 4 本ぶん緩んでいた。** **一度出した数を、繰り返すときに測り直していない** —— 今日この木で 3 度目の形（配布物の「17 commit 遅れ」／記録「43 件」／これ）。**ratchet だけの木の 16 は実測で一致したので動かさない。**",
+      "**16 → 17（2026-09-28）**: `packages/core/test/test_content_key.ts` を足した（TypeScript の包みの最初の試験。`.ts` も `.js` と同じく node で走らせる）。",
+      "**17 → 55（2026-10-27）**: 09-28 から上げていなかった（その間に TS の試験が 1 → 40 本に増え、py・js は 16 → 15 本に減って、合わせて 55 本になっていた。数えたのは test_ci_declaration.py の「いま N 本」。#210 の作業で気づいた）。床は上げる一方なので、いまの本数まで上げる。オーナーさんの了承（10-27）",
+      "**55 → 56（2026-10-29）**: P4（契約試験を TypeScript に）の最初の節で `plugins/vicara/tests/test_gate_fixit.ts` を足した。床は上げる一方",
+      "**56 → 60（2026-10-29）**: P4 の続きで `plugins/vicara/tests/test_gate_recall.ts`・`test_gate_progress.ts`・`test_gate_bell.ts`・`test_gate_lang.ts` を足した。床は上げる一方",
+      "**60 → 61（2026-10-30）**: P4 の続きで `plugins/vicara/tests/test_gate_analogy.ts` を足した。床は上げる一方",
+      "**61 → 62（2026-10-31）**: P4 の続きで `plugins/vicara/tests/test_gate_rc.ts` を足した。床は上げる一方",
+      "**62 → 68（2026-11-09）**: P4 の続きで `plugins/vicara/tests/test_gate_discard.ts`・`test_gate_intent.ts`・`test_gate_payload.ts`・`test_gate_abspath.ts` を足した。11-06 に足した `test_gate_pr.ts`・`test_gate_peer.ts` の 2 本ぶんは上げていなかったので、いまの本数（test_ci_declaration.py の「いま 68 本」）まで上げる。床は上げる一方",
+      "**68 → 74（2026-11-09）**: P4 の続きで `plugins/vicara/tests/test_gate_secret.ts`・`test_gate_hearsay.ts`・`test_gate_verify.ts`・`test_gate_track.ts`・`test_gate_branch.ts`・`test_gate_anchor.ts` を足した。床は上げる一方",
+      "**74 → 67（2026-11-09、下げた）**: evals を maynae-evals（非公開）へ移したとき、evals だけを試す試験 7 本（`test_evals.py`・`test_arms.py`・`test_blind.py`・`test_handoff.py`・`test_irr_cases.py`・`test_normalize.py`・`test_prereg_conformance.py`）を一緒に移した。試験は消えたのではなく、試す相手と同じ repo へ移った。いまの本数（追跡下の test_*.py・.js・.ts）は 67",
+      "**67 → 73（2026-11-10）**: P4 の続きで `plugins/vicara/tests/test_gate_cut-note.ts`・`test_gate_compact-note.ts`・`test_gate_token-advice.ts`・`test_gate_plain-note.ts`・`test_gate_review-recorder.ts` を足した。#266 で足した `vicara/send/tests/test_send.py` の 1 本ぶんは上げていなかったので、いまの本数（test_ci_declaration.py の「いま 73 本」）まで上げる。床は上げる一方",
+      "**73 → 77（2026-11-10）**: P4 の続きで `plugins/vicara/tests/test_gate_push.ts`・`test_gate_ledger-watch.ts`・`test_gate_promise.ts`・`test_gate_progress-note.ts` を足した。床は上げる一方",
+      "**77 → 79（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_gate_body.ts`・`test_gate_run.ts` を足した。床は上げる一方",
+      "**79 → 80（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_gate_dispatch.ts` を足した。床は上げる一方",
+      "**80 → 82（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_wiring.ts`（束 H1）と `plugins/vicara/tests/test_decisions.ts`（束 C）を足した。床は上げる一方",
+      "**82 → 84（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_docs_and_points.ts`（束 H2）と `plugins/vicara/tests/test_mutation_harness.ts`（束 F）を足した。床は上げる一方",
+      "**84 → 87（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_topology_families.ts`（束 D1）・`plugins/vicara/tests/test_topology_candidates.ts`（束 D2）・`plugins/vicara/tests/test_topology_data.ts`（topology_data の TS 版と Python 版の突き合わせ）を足した。床は上げる一方",
+      "**87 → 89（2026-11-11）**: P4 の続きで `plugins/vicara/tests/test_ci_local.ts`（束 E、手元 CI の走らせ役）・`plugins/vicara/tests/test_mutation_idle.ts`（束 G、空いている時の点検）を足した。床は上げる一方",
+      "**89 → 91（2026-11-11）**: P4 の段2 で `plugins/vicara/tests/test_contract_parts.ts`（全件に戻る条件の地図・的の鍵）・`plugins/vicara/tests/test_defer_and_record.ts`（持ち越しの台帳・走行の記録）を足した。床は上げる一方",
+      "**91 → 92（2026-11-11）**: P4 の段3-1 で `plugins/vicara/tests/test_run_contract.ts`（契約試験の束ね役 run_contract.mts の表・名前から行を引く・行の読み方・指紋）を足した。床は上げる一方",
+      "**92 → 91（2026-11-13、下げた）**: P4 の段3-6 で Python の試験 2 本を消した。`plugins/vicara/tests/test_contract.py` は検査を全部 TS の試験と束ね役 run_contract.mts へ移し終えた入口の名残（束ね役は test_* の名前でないので数に入らない。段「残してある試験」の contract が名指しで走らせる）。`plugins/vicara/tests/test_reachability.py` は同じ検査を `plugins/vicara/tests/test_reachability.ts` に作り直した（93 本 → 91 本。作り直した TS の 1 本ぶんの床は上げていなかった）。検査は減っていない",
+      "**91 → 92（2026-11-17）**: OSS の再構築の C5 で `vicara/oss/tests/test_oss_check.ts`（OSS maynae に入れてよい物の名簿と検査 check_oss.mts の試験）を足した。床は上げる一方",
+      "**92 → 93（2026-11-19）**: Exit Zero 3 の成績表の器で `plugins/vicara/tests/test_scorecard.ts`（門ごとの本物の率を 70% の線と比べる器 scorecard.mts の試験）を足した。床は上げる一方"
+    ],
+    "tests": 93,
+    "skill_rc": 0
+  },
+  "ci": {
+    "stages": [
+      {
+        "name": "配布可能性",
+        "cmd": [
+          "node",
+          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "--all",
+          ".",
+          "--platform",
+          "qm"
+        ],
+        "ok": [
+          0,
+          3
+        ]
+      },
+      {
+        "name": "呼び出しの引数",
+        "cmd": [
+          "node",
+          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "--check-invocations",
+          ".github/workflows"
+        ]
+      },
+      {
+        "name": "規約と検査器",
+        "cmd": [
+          "node",
+          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "--self-check"
+        ]
+      },
+      {
+        "name": "実行系すべて",
+        "cmd": [
+          "node",
+          "plugins/vicara/skills/ratchet-tools/scripts/check_platforms.mts"
+        ]
+      },
+      {
+        "name": ".js の構文",
+        "cmd": [
+          "node",
+          "plugins/vicara/scripts/check_js_syntax.mts"
+        ]
+      },
+      {
+        "name": "maynae の原本との見比べ",
+        "_why": "共通の門の写しの指紋（vicara/oss/maynae-pin.json。数は表の files）が、この機械の maynae の clone の記した版と同じかを見る。2026-12-02 に maynae を公開してからは、GitHub の CI も同じ確かめを回す（son-risa/maynae を取り出して見る）。clone は MAYNAE_OSS、無ければ ~/projects/maynae-oss。無ければ赤（飛ばさない）。版が clone に無ければ 1 回 fetch する",
+        "cmd": [
+          "node",
+          "vicara/oss/maynae_pin.mts",
+          "--local"
+        ]
+      },
+      {
+        "name": "型の検査（TypeScript）",
+        "_why": "packages/core の型を検査する（2026-10-05、オーナーさんの決め: 型の検査器は開発のときだけ使う）。走らせるのに依存は要らない（node が型を落として直に走らせる）。入っていなければ `npm ci --prefix packages/core` で入れる。入っていなければこの段は落ちる（黙って飛ばさない）",
+        "cmd": [
+          "node",
+          "packages/core/node_modules/typescript/bin/tsc",
+          "-p",
+          "packages/core"
+        ]
+      },
+      {
+        "name": "残してある試験",
+        "kind": "tests",
+        "_why_contract": "契約試験の走り（2026-11-13、P4 段3-6）。束ね役 run_contract.mts は test_* の名前でないので、段が拾う試験の輪には入らない。ここで名指し、.py の試験の後・node の試験の前に 1 回走らせて秒を測る（変異試験の見込みの材料）。もとは tests/test_contract.py を .py の試験の 1 本として拾っていた",
+        "contract": ["node", "plugins/vicara/tests/run_contract.mts"]
+      },
+      {
+        "name": "変異試験",
+        "kind": "mutations"
+      },
+      {
+        "name": "生成物",
+        "kind": "no_pycache"
+      }
+    ],
+    "fast_env": {
+      "MAYNAE_MUT_SINCE": "origin/main"
+    },
+    "defer_self": [
+      "plugins/vicara/scripts/mutation_idle.mts",
+      "plugins/vicara/scripts/mutation_defer.mts",
+      "plugins/vicara/hooks/defer-guard.mts"
+    ]
+  },
+  "review": {
+    "candidates": "plugins/vicara/data/candidates.json"
+  }
+}

@@ -1,0 +1,516 @@
+{
+ "_why": [
+  "The shared gate files: vicara keeps copies, maynae is the source of truth. vicara/oss/maynae_pin.mts checks each copy against code_sha256 / 共通の門の file。vicara は写しを持ち、正本は maynae。maynae_pin.mts が写しを指紋と比べる",
+  "allow: [vicara text, maynae text] pairs put back before the fingerprint. Only names that differ on purpose: the default state folder, the event field, the crash text of dispatch (vicara still counts the gates by number), the settings file's names, the deferral ledger's folder and the idle check's folder / 指紋の前に戻す違い。わざと違う名前だけ: 状態の置き場の既定・行事の欄・受け口の落ちた文・設定 file の名前・持ち越しの台帳の置き場・点検の置き場",
+  "One pair is a behaviour, not a name: REVIEW_DEFAULT true in vicara, false in maynae. vicara keeps stopping a landing without a review record in any repository (as since 2026-08-30); maynae stops only where the settings file asks (2026-12-02) / 1 対だけは名前でなく振る舞いの違い: REVIEW_DEFAULT が vicara は true、maynae は false。vicara は 2026-08-30 からと同じく、どの repo でも査読の記録の無い着地を止める。maynae は設定 file が求めた所だけ止める（2026-12-02）",
+  "2026-12-02: maynae is public (son-risa/maynae, one commit). push-guard and pr-guard are no longer pinned: vicara keeps the deferred-mutation check and the candidate-promotion flow that public maynae left out, so the copies differ in code on purpose. hearsay-guard keeps the session name qm in vicara (one allowed pair) / 2026-12-02: maynae を公開した（1 commit）。push-guard と pr-guard は縛らない（vicara は公開版が抜いた持ち越しの検査と昇格の流れを残すので、コードが意図して違う）。hearsay-guard は vicara だけ qm の名前を残す（許した違い 1 組）",
+  "2026-12-03 案 B の段 2: cut-note は写しをやめ、maynae の hooks/ と data/ を版ごと取り込んだ木（vendor）の file を registry.json から呼ぶ。取り込みは 1 字も変えない（vendor.files の指紋）",
+  "2026-12-03 案 B の段 3: 残りの門 9 本と部品 3 つも写しをやめ、取り込んだ木の file を呼ぶ。写しは入口と lib/gate.mts の 2 本。branch の宣言の名前と hearsay の qm は data/env-defaults.json で渡す（maynae #4）。残る写しに無い許しの組は外した",
+  "2026-12-05: pr-guard also runs from the taken-in file; the promotion check is vicara's own gate promo-guard. The REVIEW_DEFAULT pair is gone: vicara passes MAYNAE_REVIEW_DEFAULT=1 in data/env-defaults.json (maynae 0.21.1), so a repo's own \"required\": false still wins / 2026-12-05: pr-guard も取り込んだ file から動く。昇格の検査は vicara の門 promo-guard。REVIEW_DEFAULT の違いは無くなった: vicara は data/env-defaults.json で MAYNAE_REVIEW_DEFAULT=1 を渡す（maynae 0.21.1）。repo の \"required\": false はこれより先に効く"
+ ],
+ "commit": "81bb92c3c1c96c5e29089284298cdd9ef1659d5d",
+ "allow": [
+  [
+   "\".local\", \"state\"), \"ratchet\")",
+   "\".local\", \"state\"), \"maynae\")"
+  ],
+  [
+   "**9本の機構がまとめて消える**",
+   "**登録した門がまとめて止まる**"
+  ]
+ ],
+ "files": [
+  {
+   "maynae": "dist/claude-code/hooks/lib/gate.mts",
+   "vicara": "plugins/vicara/hooks/lib/gate.mts",
+   "code_sha256": "88279f08593ba46ba1a0b31752405bcc28934149a60f07732064099bd4d04c5b"
+  },
+  {
+   "maynae": "dist/claude-code/hooks/dispatch.mts",
+   "vicara": "plugins/vicara/hooks/dispatch.mts",
+   "code_sha256": "45dcbba139e7752f6051a10e9c08147bb202a90ec3585ddbbc402e102402d7ca"
+  }
+ ],
+ "vendor": {
+  "commit": "fc9f61614d0d4ea5b198eabaadb48d79c0ba5bfb",
+  "from": [
+   "dist/claude-code/hooks",
+   "dist/claude-code/data",
+   "dist/claude-code/bin",
+   "dist/claude-code/agents",
+   "dist/claude-code/skills",
+   "dist/claude-code/slot"
+  ],
+  "dir": "plugins/vicara/vendor/maynae",
+  "files": {
+   "hooks/bell-guard.mts": "f5b03fe7978354ecf86bfdb74334fec24026f1dc36b359a66d98a17a1711579a",
+   "hooks/body-guard.mts": "58a381141cc75620e8ba082de8bdd387952a76f8e2c6dc9bb1e6b4091433a3ec",
+   "hooks/branch-guard.mts": "518362730abc8497322d6ac222447e8320fa6930c34cdc46473ff57c077646f7",
+   "hooks/compact-note.mts": "c203ec3d5934ab3d94a01a48cdf2dbb5f80e487b072738d69f7e263336eed8d2",
+   "hooks/cut-note.mts": "4c7a9463fcab03caeb6b35c5d9368d7e8d69506ab55c4644ee4a29c583d2de21",
+   "hooks/discard-guard.mts": "aed5862e57b8713ffdaeb00fe75686a2a624750ff3f90c87f63c28d99f431fcd",
+   "hooks/dispatch.mts": "14ddd8d03f58c351cdfac023692184f83186b25d4e34ad3d9083525f17dd5063",
+   "hooks/hearsay-guard.mts": "ff0729d097ad7122c28f5a15ad034ecdfe2fc8300e0d90a22386d179bec5a229",
+   "hooks/heavy-guard.mts": "dccbc459c6c1dab792a5f4f62899688bdaf9ab48f906b94ad140cb073d0eb73c",
+   "hooks/hooks.json": "63cb19d56a99a68863b624a82ce883a9bab45f4d86e257c000378caed4618f5e",
+   "hooks/intent-guard.mts": "1438fe9532e407c7d76af9f584f18d076c479d2754e1b2b7b74de15c3f7ccd87",
+   "hooks/lang-guard.mts": "b234bd664755410bbf4c03b1bd1e3ecf9da1b2690d02c965a37783b263f1d2ed",
+   "hooks/lib/evaluate.mts": "d1ed61e5cc3fc32b9394d0bd801f1cf18172921c75bd2d3f0f503fbef793c13c",
+   "hooks/lib/gate.mts": "bd01684a7a3ba857eac0819549b15eb33c118130a63722e76120546e46e447c6",
+   "hooks/lib/npm-age-gate.mts": "7d8aa6332dffa38c7bc801d6ebe44ba3f98c01e0264a5f5d0e079fb5ada10013",
+   "hooks/lib/plans.mts": "627a8a5eae2895bbc2708f15740ba7d22b5c7d0e065d9d6ae95260832d1b900f",
+   "hooks/lib/repo-words.mts": "5c3404000b602d16bd6339d8f66f4c6c372031c0f301b60fe715e462c461916b",
+   "hooks/lib/span-book.mts": "825bda067782ce56c25c33f1937ab6ccb97d7210f00f66afdd8da63cd7be14c6",
+   "hooks/lib/span-transcript.mts": "001ff43732cced17bb1f48a2bd21be53a5d9e744c6918735e3c4e3f74e90db57",
+   "hooks/lib/turn.mts": "4d3bd78ab3106ec1ca61955ccc50341af9115fe7a28b528f902792e0a9f1eae6",
+   "hooks/lib/watch-core.mts": "f9a33454b9cad78f3c0c26babfdabfc526ca7b5695265ac0e262c40bb3de705d",
+   "hooks/list-guard.mts": "f16e0dccb72bd27654d0b3be8943ad8db0c7d362b641b6a5f64f5f35192bd341",
+   "hooks/npm-age-guard.mts": "44ea7a2505579ffad5c77376bbb4319d9293d3c85f8399717546fa93c938bee2",
+   "hooks/payload-guard.mts": "ec245b7e829df051884f30daf264074cec54863d564b0f361c0e234d1d04cde6",
+   "hooks/peer-guard.mts": "d966bc9b6854b3d17f6f3c8228584f74d9a96601a89300c74ca4fc8bfbbe2464",
+   "hooks/plain-note.mts": "758c2de013da724e8f717a625264d557b32ccfe53688299a1558e16d9ea87ea8",
+   "hooks/pr-guard.mts": "0f184e4870349fa18ba697d1b1370676e158aa90e9515e6d2024b93e09ed3c5a",
+   "hooks/progress-guard.mts": "c8150a8d835c1d886a899d81dc699c3bb392896b128ef2309efb3641a9ee5ad2",
+   "hooks/progress-note.mts": "564c11ed7cd9eb9fd0346e2eb7271fff1cedc7ee256e490dac79da9563acfa96",
+   "hooks/push-guard.mts": "8c1500a22f2ce820b3a4e6fc7626dc247feb7541c5897687f65d49aca88820b7",
+   "hooks/rc-guard.mts": "5bda86cee5bcb2f93ca0c292c4f8f2a02705bc7636300b445a0e91a8506db9e6",
+   "hooks/registry.json": "7fe8c01992b98d590e9a1521a208cf759acaedb8e10aa3cd2fcb1d9ed48434c7",
+   "hooks/review-recorder.mts": "fb2538bae3fb5bb5e896b5abba813ec055054941cb8513ba077eab145a1e679c",
+   "hooks/secret-guard.mts": "78681fa1128530f47a58bbca2f628caf74d0740e56e2807b8fb74fcec99b9436",
+   "hooks/span-policies.mts": "cf6ae9af866b6999e397809305312de6af0c28b132b9e0b486ad62328614f263",
+   "hooks/span-watch.mts": "54e1bd98a3a665fb72108c3700b288aa4ade72b70bae3506b556fb0ccb1af614",
+   "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
+   "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
+   "hooks/transcript-guard.mts": "33bb7ab6be47defd514465d5a0c9b9c977f2cbb4323828d4966b59cda8bd36d3",
+   "data/gate_messages.json": "51a506aeffef868b20d50f9cd7e77b12a84e4c032b14032459fdf856a78b6fb9",
+   "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
+   "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
+   "agents/clusterer.md": "1f0194dfd7327027c9afb0c6be5234cc103567ad15d364e2081f505346350a8c",
+   "agents/gatekeeper.md": "f88a6b4ee127e9724ab00fa5968deda91ddc35d14a38101f18fe34236d302be2",
+   "agents/peer.md": "6cd9a9b5f8144128f81ca372d55385f954479f750fbbd6dd28cdd8131aab5feb",
+   "agents/replicator.md": "38beb017f83c711e20c78140f751c04eb78dcd3b6e75d0ae6f6896543661015d",
+   "skills/plain-writing/SKILL.md": "1abdd2cb1f5a06c217fd8f6fd92be46cd2cae6ffd45d42df88d903e09176b63d",
+   "skills/report-manners/SKILL.md": "46bf46f0f0278f75f5f083f16cde81b95d13378d6f81b865d53ace92ad404436",
+   "skills/requirements-manners/SKILL.md": "6b5c2c335622d27ecce1ce7df76733fde7dd307b16af4ce6d1a3286db3321ec6",
+   "skills/research-manners/SKILL.md": "4c5212efc7a203158d2e82bf3861fa913c57b20b58f115d65ed6ee5db9c70a1b",
+   "slot/slot.ts": "df8ad0996fe3a509c6688716d6faf77a94e75705b13e5af3fbe3d131b0e5605b"
+  },
+  "targets": {
+   "bin/plain-lint.mjs": 11,
+   "data/gate_messages.json": 13,
+   "hooks/bell-guard.mts": 20,
+   "hooks/body-guard.mts": 7,
+   "hooks/branch-guard.mts": 20,
+   "hooks/compact-note.mts": 13,
+   "hooks/cut-note.mts": 17,
+   "hooks/discard-guard.mts": 4,
+   "hooks/hearsay-guard.mts": 91,
+   "hooks/heavy-guard.mts": 26,
+   "hooks/intent-guard.mts": 3,
+   "hooks/lang-guard.mts": 27,
+   "hooks/lib/gate.mts": 18,
+   "hooks/lib/npm-age-gate.mts": 25,
+   "hooks/lib/plans.mts": 2,
+   "hooks/lib/span-book.mts": 2,
+   "hooks/lib/span-transcript.mts": 2,
+   "hooks/lib/turn.mts": 1,
+   "hooks/lib/watch-core.mts": 2,
+   "hooks/list-guard.mts": 4,
+   "hooks/npm-age-guard.mts": 1,
+   "hooks/payload-guard.mts": 5,
+   "hooks/peer-guard.mts": 43,
+   "hooks/plain-note.mts": 5,
+   "hooks/pr-guard.mts": 39,
+   "hooks/progress-guard.mts": 8,
+   "hooks/progress-note.mts": 5,
+   "hooks/push-guard.mts": 58,
+   "hooks/rc-guard.mts": 10,
+   "hooks/review-recorder.mts": 1,
+   "hooks/secret-guard.mts": 215,
+   "hooks/span-policies.mts": 43,
+   "hooks/span-watch.mts": 14,
+   "hooks/stall-watch.mts": 3,
+   "hooks/token-advice.mts": 16,
+   "hooks/transcript-guard.mts": 16
+  },
+  "tests": {
+   "hooks/bell-guard.mts": [
+    "tests/test_gate_bell.ts"
+   ],
+   "hooks/body-guard.mts": [
+    "tests/test_gate_body.ts"
+   ],
+   "hooks/branch-guard.mts": [
+    "tests/test_gate_branch.ts"
+   ],
+   "hooks/compact-note.mts": [
+    "tests/test_gate_compact-note.ts"
+   ],
+   "hooks/cut-note.mts": [
+    "tests/test_gate_cut-note.ts"
+   ],
+   "hooks/discard-guard.mts": [
+    "tests/test_gate_discard.ts"
+   ],
+   "hooks/hearsay-guard.mts": [
+    "tests/test_gate_hearsay.ts"
+   ],
+   "hooks/heavy-guard.mts": [
+    "tests/test_gate_heavy.ts"
+   ],
+   "hooks/intent-guard.mts": [
+    "tests/test_gate_intent.ts"
+   ],
+   "hooks/lang-guard.mts": [
+    "tests/test_gate_lang.ts"
+   ],
+   "hooks/npm-age-guard.mts": [
+    "tests/test_gate_npm_age.ts"
+   ],
+   "hooks/payload-guard.mts": [
+    "tests/test_gate_payload.ts"
+   ],
+   "hooks/peer-guard.mts": [
+    "tests/test_gate_peer.ts"
+   ],
+   "hooks/plain-note.mts": [
+    "tests/test_gate_plain-note.ts"
+   ],
+   "hooks/pr-guard.mts": [
+    "tests/test_gate_pr.ts"
+   ],
+   "hooks/progress-guard.mts": [
+    "tests/test_gate_progress.ts"
+   ],
+   "hooks/progress-note.mts": [
+    "tests/test_gate_progress-note.ts",
+    "tests/test_gate_progress.ts"
+   ],
+   "hooks/push-guard.mts": [
+    "tests/test_gate_push.ts"
+   ],
+   "hooks/rc-guard.mts": [
+    "tests/test_gate_rc.ts"
+   ],
+   "hooks/review-recorder.mts": [
+    "tests/test_gate_review-recorder.ts"
+   ],
+   "hooks/secret-guard.mts": [
+    "tests/test_gate_secret.ts"
+   ],
+   "hooks/span-policies.mts": [
+    "tests/test_gate_span-policies.ts"
+   ],
+   "hooks/stall-watch.mts": [
+    "tests/test_gate_stall.ts"
+   ],
+   "hooks/token-advice.mts": [
+    "tests/test_gate_token-advice.ts"
+   ],
+   "hooks/transcript-guard.mts": [
+    "tests/test_gate_transcript.ts"
+   ]
+  },
+  "reached": {
+   "hooks/bell-guard.mts": [
+    "crash/hook_crashed",
+    "deny/no_letter",
+    "pass/ok",
+    "pass/tail",
+    "pass/tail_loose",
+    "pass/to_parent",
+    "skip/no_letters",
+    "skip/not_text"
+   ],
+   "hooks/body-guard.mts": [
+    "deny/blind",
+    "deny/context_full",
+    "deny/transcript",
+    "note/context_unread",
+    "pass/tool_ok",
+    "pass/transcript_unbound",
+    "skip/main_thread",
+    "skip/not_ours"
+   ],
+   "hooks/branch-guard.mts": [
+    "deny/commit_on_trunk",
+    "deny/merged_branch",
+    "pass/commit_ok",
+    "pass/new",
+    "pass/ok",
+    "skip/commit_elsewhere",
+    "skip/not_applicable",
+    "skip/not_bash",
+    "skip/not_push"
+   ],
+   "hooks/compact-note.mts": [
+    "crash/write_failed",
+    "idle/no_note",
+    "note/injected",
+    "note/wrote",
+    "skip/not_applicable",
+    "skip/not_compact"
+   ],
+   "hooks/cut-note.mts": [
+    "note/noted",
+    "note/rewrote",
+    "note/searched",
+    "skip/not_applicable",
+    "skip/not_bypass",
+    "skip/not_cut"
+   ],
+   "hooks/discard-guard.mts": [
+    "deny/uncommitted",
+    "pass/allow_discard",
+    "pass/nothing",
+    "skip/not_applicable",
+    "skip/not_bash",
+    "skip/not_destructive"
+   ],
+   "hooks/dispatch.mts": [
+    "deny/block",
+    "note/env_defaults_bad",
+    "note/gate_version",
+    "note/observe_gate_pass",
+    "note/translated"
+   ],
+   "hooks/hearsay-guard.mts": [
+    "deny/partial_test_claim",
+    "deny/proxy_metric",
+    "deny/scope_unstated",
+    "deny/truncated_claim",
+    "deny/unverified_hearsay",
+    "deny/words_unreadable",
+    "note/partial_test_claim",
+    "note/scope_unstated",
+    "note/truncated_claim",
+    "note/web_lookups",
+    "pass/hedged",
+    "pass/ok",
+    "skip/no_message",
+    "skip/second_stop"
+   ],
+   "hooks/heavy-guard.mts": [
+    "deny/cargo_running",
+    "deny/low_disk",
+    "note/unseen",
+    "pass/heavy_ok",
+    "skip/not_heavy"
+   ],
+   "hooks/intent-guard.mts": [
+    "deny/unprobed",
+    "deny/words_unreadable",
+    "pass/allow_intent",
+    "pass/hedged",
+    "pass/probed",
+    "skip/no_message",
+    "skip/none"
+   ],
+   "hooks/lang-guard.mts": [
+    "deny/chinese",
+    "deny/english",
+    "deny/midturn_held",
+    "note/chinese_midturn",
+    "note/chinese_observed",
+    "note/english_description",
+    "note/english_midturn",
+    "note/english_observed",
+    "pass/allow_lang",
+    "pass/japanese",
+    "skip/no_message",
+    "skip/off",
+    "skip/short"
+   ],
+   "hooks/list-guard.mts": [
+    "deny/list_readonly",
+    "deny/unlisted",
+    "idle/list_unreadable",
+    "idle/no_list",
+    "pass/clear",
+    "skip/not_applied",
+    "skip/not_write"
+   ],
+   "hooks/npm-age-guard.mts": [
+    "deny/npm_age_bypass",
+    "skip/not_npm_age"
+   ],
+   "hooks/payload-guard.mts": [
+    "deny/leading_task",
+    "deny/missing_material",
+    "deny/payload",
+    "pass/ok",
+    "skip/no_rules"
+   ],
+   "hooks/peer-guard.mts": [
+    "crash/gate_sub_note_failed",
+    "crash/gate_unparsed",
+    "crash/hook_crashed",
+    "deny/foreign_material",
+    "deny/name",
+    "deny/need_second",
+    "deny/no_launch",
+    "deny/no_marker",
+    "deny/no_verdict",
+    "deny/over_bodies",
+    "deny/relay_truncated",
+    "deny/round_advice",
+    "deny/round_cause_unverified",
+    "deny/round_crash",
+    "deny/round_malformed",
+    "deny/round_no_record",
+    "deny/round_other_tree",
+    "deny/round_problems",
+    "deny/self_merged",
+    "deny/stale",
+    "deny/task_diff_pasted",
+    "deny/task_no_first",
+    "deny/task_too_long",
+    "deny/unbacked_report",
+    "deny/unreadable",
+    "deny/vm_left",
+    "note/axis_split_defaulted",
+    "note/gate_async_pending",
+    "note/gate_recorded",
+    "note/gate_recorded_async",
+    "note/gate_sub_ambiguous",
+    "note/gate_sub_noted",
+    "note/pending_bump",
+    "note/pending_cleared",
+    "note/presearch_added",
+    "note/presearch_failed",
+    "note/presearch_no_keys",
+    "note/report_unbacked",
+    "note/round_core_missing",
+    "note/unknown_agent",
+    "note/vm_baseline",
+    "pass/allow_round",
+    "pass/allow_vm",
+    "pass/cheap",
+    "pass/round_cause_ci",
+    "pass/round_continue",
+    "pass/round_off",
+    "pass/verdict",
+    "pass/vm_none",
+    "skip/no_pending_dir",
+    "skip/nothing_pending",
+    "skip/trace_undecidable"
+   ],
+   "hooks/plain-note.mts": [
+    "crash/check_failed",
+    "idle/no_core",
+    "idle/reply_empty",
+    "note/file_found",
+    "note/prompt_noted",
+    "note/reply_found",
+    "pass/file_clean",
+    "pass/reply_clean",
+    "skip/not_applicable",
+    "skip/not_doc",
+    "skip/prompt_plain"
+   ],
+   "hooks/pr-guard.mts": [
+    "deny/author_record",
+    "deny/cd_unreadable",
+    "deny/head_missing",
+    "deny/other_repo",
+    "deny/repair_left",
+    "deny/unreviewed",
+    "note/head",
+    "note/unreviewed_not_required",
+    "pass/allow_in_quotes",
+    "pass/allow_noreview",
+    "pass/allow_repair",
+    "pass/draft",
+    "pass/reviewed",
+    "pass/same_repo",
+    "skip/no_repo",
+    "skip/not_applicable",
+    "skip/not_bash",
+    "skip/not_create"
+   ],
+   "hooks/progress-guard.mts": [
+    "crash/check_failed",
+    "deny/off_form",
+    "idle/no_turn",
+    "pass/form_ok",
+    "pass/no_work",
+    "skip/not_applicable",
+    "skip/not_asked",
+    "skip/second_stop"
+   ],
+   "hooks/progress-note.mts": [
+    "crash/note_failed",
+    "note/noted",
+    "note/plans_noted",
+    "pass/no_words",
+    "skip/not_applicable"
+   ],
+   "hooks/push-guard.mts": [
+    "deny/ci_running",
+    "deny/held",
+    "deny/merged_branch",
+    "deny/rerun_stale",
+    "deny/unchecked",
+    "pass/checked",
+    "pass/held_draft_only",
+    "pass/held_no_pr",
+    "pass/key_unknown",
+    "pass/not_merged",
+    "pass/ok_after_runs",
+    "pass/pr_unknown",
+    "pass/rerun_not_pr",
+    "pass/rerun_ok",
+    "pass/rerun_unknown",
+    "pass/undecidable",
+    "skip/no_ci_mirror",
+    "skip/not_applicable",
+    "skip/not_push",
+    "skip/on_trunk"
+   ],
+   "hooks/rc-guard.mts": [
+    "deny/after_pipe",
+    "pass/escaped",
+    "pass/ok",
+    "skip/no_question",
+    "skip/not_applicable"
+   ],
+   "hooks/review-recorder.mts": [
+    "crash/hook_crashed",
+    "note/review_recorded",
+    "note/review_unnamed"
+   ],
+   "hooks/secret-guard.mts": [
+    "deny/secret",
+    "pass/allow_secret",
+    "pass/ok",
+    "skip/no_target",
+    "skip/not_applicable"
+   ],
+   "hooks/span-policies.mts": [
+    "note/no_stall",
+    "skip/no_span"
+   ],
+   "hooks/stall-watch.mts": [
+    "crash/hook_crashed",
+    "idle/no_transcript",
+    "skip/not_applicable"
+   ],
+   "hooks/token-advice.mts": [
+    "crash/context_failed",
+    "crash/setting_failed",
+    "idle/no_usage",
+    "note/advised",
+    "note/context_noted",
+    "pass/context_seen",
+    "pass/context_small",
+    "pass/setting_ok",
+    "skip/not_applicable",
+    "skip/not_start"
+   ],
+   "hooks/transcript-guard.mts": [
+    "deny/transcript_write",
+    "skip/not_transcript"
+   ]
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "_why": "ledger-watch watches these files in the anchor group though no gate core lists them (2026-12-06, decision E; rust-idp's d). The table lives here, not in ledger-watch.mts, so that changing it needs the user's allow ANCHOR in that turn; ledger-watch.mts itself is kept by review and the merge to main. This file is watched by the code itself. A test pins the names / どの門の芯の一覧にも無いが、ledger-watch が錨の組で見張る file。表は ledger-watch.mts でなくここに置き、変えるにはそのターンの利用者の allow ANCHOR が要る。ledger-watch.mts 自身は査読と main への合流で守る。この file 自身はコードが見張る。名前は試験が縛る",
+  "plugins/vicara/data/gate-words.json": "anchor",
+  "plugins/vicara/data/env-defaults.json": "anchor"
+}

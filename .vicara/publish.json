@@ -1,0 +1,36 @@
+{
+ "_why": [
+  "公開先ごとの点検の設定（2026-12-16）。門 publish-guard が vicara/oss/publish-config.mts で読む。",
+  "2026-12-20 から、この公開の repo が正本（非公開の写しの書き出しはやめた）。exclude は、木に在れば止める道（外した物を戻さない）。",
+  "The publish settings per public repo. Since 2026-12-20 this public repo is the canonical one; exclude lists paths that must not be in the tree."
+ ],
+ "version": 1,
+ "targets": [
+  {
+   "repo": "son-risa/vicara",
+   "kind": "words",
+   "words": "~/.config/vicara/deny-words.txt",
+   "exclude": [
+    "plugins/vicara/data/deny_words.txt",
+    "plugins/vicara/tests/fixture_notes/case_5d1a.md",
+    "plugins/vicara/tests/fixture_notes/case_5d1a_synth.mts",
+    "plugins/vicara/tests/fixtures/case_3b9f/",
+    "plugins/vicara/tests/fixtures/case_4c6e/",
+    "plugins/vicara/tests/fixtures/case_5d1a/",
+    "plugins/vicara/tests/fixtures/case_71c4/",
+    "plugins/vicara/tests/fixtures/case_e08b/",
+    "systems/README.md",
+    "vicara/launchd/",
+    "vicara/oss/public-overlay/"
+   ]
+  },
+  {
+   "repo": "son-risa/maynae",
+   "kind": "manifest",
+   "manifest": "vicara/oss/manifest.json",
+   "public": "vicara/oss/public.json",
+   "words": "~/.config/vicara/maynae-deny-words.txt",
+   "exclude": []
+  }
+ ]
+}

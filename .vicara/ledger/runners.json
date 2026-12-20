@@ -1,0 +1,16 @@
+{
+ "_why": [
+  "走らせ役（今の Python の器が走らせる試験の file ごと）。出力は ratchet の ✓／✗ の行で、packages/core/src/contract-adapter.ts が JSONL に訳す",
+  "時間の上限は今の器の実測の目安（契約試験は 1 本 2 分前後）より長めに置いた。測った数ではない",
+  "contract の上限は 1800 秒（10-16）。短い台本を作れない的は丸ごとの契約試験を走らせ、空いている時の点検（並列 3・後ろで静かに走る設定）では 1 本が 900 秒を超えて時間切れになり、12 本が判定できなかった。同じ的を並列 1 で手で当てると 234 秒で赤",
+  "contract の slice（段6 B、2026-10-05）: 狙いの検査に要る節だけの短い台本（Python の器の contract_slice を呼ぶ入口 scripts/contract_slice.py）。契約試験・変異の器・切り出しの入口そのものへの変異には使わない。--slice のときだけ",
+  "2026-11-11（P4 段3-1）: contract の命令を束ね役 plugins/vicara/tests/run_contract.mts に替えた（id は contract のまま。束ね役が TS の試験の表を走らせ、残りの test_contract.py を子で走らせて行を流す）。slice は束ね役の --plan が、TS の試験の行ならその行だけの計画を、そうでなければ contract_slice.py の短い台本を子にする計画を書く",
+  "2026-11-12（P4 段3-2）: Python の切り出し（contract_slice.py・contract_tools.py）を消した。--plan は TS の行ならその行だけ、契約試験に名前が在ればその file を丸ごと子にする計画を書く。短い台本 _slice_contract.py はもう作らない",
+  "2026-11-13（P4 段3-6）: tests/test_contract.py を消した（束ね役が子で走らせるのをやめたのは 11-12）。slice の skip_files からその道を外した（残るのは束ね役だけ）",
+  "2026-11-13: contract の slice に wide_cmd（2 段め）を足した。cmd は狙う試験 1 本だけの計画（--test-name-pattern）、それが変異なしで緑でなければ wide_cmd の計画（--whole-file: その試験の file を丸ごと）をもう 1 回確かめ、通った方を使う（runner.ts の sliceOk）。同じ file の前の試験が台帳に残した行に頼る試験（的の名前 332 本中 12 本）が、丸ごとへ落ちないように",
+  "2026-11-14（変異をさらに速くする設計 1）: 束ね役 run_contract.mts を skip_files から pristine に移した。束ね役への変異も短い台本を使い、台本は隣の壊していない写し（_pristine_run_contract.mts）が作り走らせる（壊した束ね役が狙いを誤って ✗ と刷れない）。束ね役を import する TS の試験には変異が届く。束ね役が自分で刷る検査（expect_red の数え・約束の一覧）は表に行が無いので、今までどおり丸ごと",
+  "2026-11-14（変異をさらに速くする設計 2、オーナーさんの決め B）: slice に base_out を足し、cmd・wide_cmd に --base を渡す。走らせ役が土台の生の出力を写しの _base_contract.txt に置き、束ね役は狙いが全体の検査（名前は一意・約束の一覧・expect_red はちょうど 1 件・実在する）なら、その出力から走った名前を読み、全体の検査だけを走らせる計画を書く（wholePlan）。台帳の file（約束の一覧・的の一覧）を壊す的が、全部の試験に回らない"
+ ],
+ "contract": {"cmd": ["node", "plugins/vicara/tests/run_contract.mts"], "timeout_s": 2700, "output": "ratchet-contract", "env": {"MAYNAE_LANG": "ja"},
+  "slice": {"cmd": ["node", "plugins/vicara/tests/run_contract.mts", "--plan", "{{name}}", "--base", "plugins/vicara/tests/_base_contract.txt", "--out", "plugins/vicara/tests/_slice_contract.json"], "wide_cmd": ["node", "plugins/vicara/tests/run_contract.mts", "--plan", "{{name}}", "--whole-file", "--base", "plugins/vicara/tests/_base_contract.txt", "--out", "plugins/vicara/tests/_slice_contract.json"], "run": ["node", "plugins/vicara/tests/run_contract.mts", "--from", "plugins/vicara/tests/_slice_contract.json"], "pristine": ["plugins/vicara/tests/run_contract.mts"], "base_out": "plugins/vicara/tests/_base_contract.txt", "files": ["plugins/vicara/tests/_slice_contract.json"]}}
+}

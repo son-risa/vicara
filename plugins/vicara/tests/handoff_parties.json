@@ -1,0 +1,38 @@
+{
+ "_why": [
+  "test_handoff_letters.ts が読む見本の名簿（2026-09-29）。本物の名簿は ratchet の外（~/handoff/parties.json）に置く。",
+  "当事者の名前は本物と同じ形にした（割り方の試験が名前に依る）。置き場は見本の folder 名で、利用者の道を入れない。"
+ ],
+ "parties": [
+  "skill",
+  "qm",
+  "measure2",
+  "measure",
+  "team-lead",
+  "rv-i18n",
+  "rv-broker",
+  "rv-final",
+  "review",
+  "rvchat",
+  "reviewer",
+  "codereview",
+  "next",
+  "rongo",
+  "macreview",
+  "mypcreview",
+  "amate",
+  "ratchet",
+  "ratchetreview",
+  "amatereview"
+ ],
+ "who": {
+  "skill": "-home-user-projects-skill",
+  "qm": "-home-user-projects-qm",
+  "measure": "-home-user-projects-measure",
+  "codereview": "-home-user-projects-codereview",
+  "review": "-home-user-projects-review",
+  "macreview": "-home-user-projects-macreview",
+  "ratchet": "-home-user-projects-ratchet",
+  "ratchetreview": "-home-user-projects-ratchetreview"
+ }
+}

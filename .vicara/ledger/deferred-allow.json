@@ -1,0 +1,4 @@
+{
+  "_why": "2026-11-18 (Exit Zero 2): push-guard passes a stale deferral only with `allow DEFERRED 理由=… 担当=… 期限=YYYY-MM-DD` in the command AND the same three as a row here, committed. The deadline is at most 14 days ahead; once past, the pass stops working. Rows are kept after they expire as the record. / 持ち越しが古いときに押すには、命令の許しの語と同じ理由・担当・期限の行をここに commit する。期限は 14 日まで。過ぎた行も記録として残す。",
+  "rows": []
+}

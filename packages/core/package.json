@@ -1,0 +1,17 @@
+{
+  "name": "@ratchet/core",
+  "private": true,
+  "type": "module",
+  "description": "maynae（旧名 ratchet）の部品（TypeScript）。走らせるのに依存は要らない（node が型を落として直に走らせる）。開発のときだけ、型の検査器（typescript）と node の型（@types/node）を入れて `npm run typecheck` で型を検査する",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "test": "node --test test/test_*.ts",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "25.9.9",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "skill-ops summary",
+  "$comment": [
+    "分析の出力の形。**表示側との契約**であって、内部表現ではない。",
+    "",
+    "なぜ要るか (2026-08-14 に実際に踏んだ):",
+    "  update_claude_md.py が `if data['weak_skills']:` と書いていた。",
+    "  未測定を表す null と、測って0件を表す [] が、どちらも偽になる。",
+    "  **消費側が区別を失った。** 出す側は分けていたのに、契約が無いため",
+    "  読む側が同じ扱いにした。",
+    "",
+    "中心となる規約:",
+    "  **判定の結果は、値そのものではなく Result 形で持つ。**",
+    "    { status: 'measured',     value: <結果> }",
+    "    { status: 'not_measured', reason: <理由>, missing: [<足りないもの>] }",
+    "  キーの不在で欠測を表さない。不在にすると、描画側が独立に",
+    "  『どう見せないか』を決め、たいてい 0 と描く。",
+    "",
+    "  Rust でいえば Option<T> ではなく Result<T, E>。",
+    "  『無い』だけでは足りず、『なぜ無いか』が要る。"
+  ],
+  "type": "object",
+  "required": [
+    "generated_at",
+    "input",
+    "skills",
+    "judgements"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "input": {
+      "$comment": "何を入力にしたか。網羅性と観測期間はここに出す",
+      "type": "object",
+      "required": [
+        "entries",
+        "observation_days"
+      ],
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "harness": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observation_days": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coverage_verifiable": {
+          "$comment": "打ち切りが起きていないと言い切れるか。言えなければ false",
+          "type": "boolean"
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "count_7d": {
+            "type": "integer"
+          },
+          "count_30d": {
+            "type": "integer"
+          },
+          "count_90d": {
+            "type": "integer"
+          },
+          "supplied_30d": {
+            "type": "integer"
+          },
+          "observed_30d": {
+            "$comment": "使用の有無を観測できた行数。0 ならこの店の使用は判定できない",
+            "type": "integer"
+          },
+          "success_rate": {
+            "$comment": "スキル単位の成否が測れないハーネスでは null。0 ではない",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avg_elapsed_sec": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last_used": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "judgements": {
+      "$comment": "判定名 → Result。全判定を必ず載せる。載せないことで欠測を表さない",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/result"
+      }
+    }
+  },
+  "$defs": {
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "value"
+          ],
+          "properties": {
+            "status": {
+              "const": "measured"
+            },
+            "value": {
+              "not": {
+                "type": "null"
+              },
+              "$comment": "**null を許さない。** measured かつ null は「測った」と主張しながら中身が無い第三の状態で、not_measured より悪い。値が出せないなら not_measured にする"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "not_measured"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "missing": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+ "D-01": {
+  "text": "The promise of the port (checkpoints, information passed, where the ledger lives, how judgments are returned)",
+  "ja": "口の約束（関所・渡す情報・台帳の置き場・判定の返し方）",
+  "source": "docs/design/00_index.md row D-01 (ja: the same row before #346)"
+ },
+ "D-03": {
+  "text": "The promise card (text, state, kind, source, origin)",
+  "ja": "約束カード（文・状態・種類・出どころ・由来）",
+  "source": "docs/design/00_index.md row D-03 (ja: the same row before #346)"
+ },
+ "D-04": {
+  "text": "The rules for state changes and for how the ledger changes (do not delete, do not reuse, do not rewrite the text of an active card, do not lower the schema)",
+  "ja": "状態の移り方と台帳の変わり方の決まり（消さない・使い回さない・現役の文を書き換えない・schema を下げない）",
+  "source": "docs/design/00_index.md row D-04 (ja: the same row before #346)"
+ },
+ "D-05": {
+  "text": "The 3 kinds of approval for retirement (own, expert, dual) and the allow PROMISE gate",
+  "ja": "引退の承認の 3 通り（own・expert・dual）と allow PROMISE の門",
+  "source": "docs/design/00_index.md row D-05 (ja: the same row before #346)"
+ },
+ "D-06": {
+  "text": "The function formulas (check(promise) → check function, check function(subject, state) → judgment) and the 2-layer structure (the doing may be probabilistic, the gate is deterministic)",
+  "ja": "関数の式（検査（約束）→ 検査関数、検査関数（対象，状態）→ 判定）と 2 層の構造（遂行は確率的でよい、門は決定的）",
+  "source": "docs/design/00_index.md row D-06 (ja: the same row before #346)"
+ },
+ "D-09": {
+  "text": "Second-kind mutations (breaking the check itself)",
+  "ja": "第 2 の壊し方（検査そのものを壊す）",
+  "source": "docs/design/00_index.md row D-09 (ja: the same row before #346)"
+ },
+ "D-10": {
+  "text": "How to make mutations (one small change in one place, many from one promise, mixed with spot checks)",
+  "ja": "壊し方の作り方（1 か所の小さな変化・1 つの約束から何通りも・抜き打ちを混ぜる）",
+  "source": "docs/design/00_index.md row D-10 (ja: the same row before #346)"
+ },
+ "D-11": {
+  "text": "One-to-one measurement (the table of mutations × checks, run to the end)",
+  "ja": "1 対 1 の測り（壊し方 × 検査の表、最後まで走らせる）",
+  "source": "docs/design/00_index.md row D-11 (ja: the same row before #346)"
+ },
+ "D-12": {
+  "text": "Naming per promise (missing, not reacting, overlap)",
+  "ja": "約束ごとの名指し（足りない・反応しない・重なり）",
+  "source": "docs/design/00_index.md row D-12 (ja: the same row before #346)"
+ },
+ "D-13": {
+  "text": "The 4 causes of overlap (coarse mutation, coarse check, duplicate promises, shared structure)",
+  "ja": "重なりの原因の 4 分け（壊し方が粗い・検査が粗い・約束の重複・作りの共有）",
+  "source": "docs/design/00_index.md row D-13 (ja: the same row before #346)"
+ },
+ "D-14": {
+  "text": "Declaring intended overlap (defense in depth)",
+  "ja": "意図した重なりの宣言（多層防御）",
+  "source": "docs/design/00_index.md row D-14 (ja: the same row before #346)"
+ },
+ "D-15": {
+  "text": "Granularity fixes (propose merging, splitting, widening the range, declaring dependencies; confirm with mutations and adopt)",
+  "ja": "粒度の直し（まとめる・分ける・範囲を広げる・依存の宣言の候補を出し、壊し方で確かめて採る）",
+  "source": "docs/design/00_index.md row D-15 (ja: the same row before #346)"
+ },
+ "D-16": {
+  "text": "Naming promises that cannot both hold (conflicts)",
+  "ja": "両立しない約束（矛盾）の名指し",
+  "source": "docs/design/00_index.md row D-16 (ja: the same row before #346)"
+ },
+ "D-17": {
+  "text": "Anchors (targets with a fixed answer) and the anchor gate",
+  "ja": "錨（答えの決まった的）と錨の門",
+  "source": "docs/design/00_index.md row D-17 (ja: the same row before #346)"
+ },
+ "D-19": {
+  "text": "The input of experience (records of current judgments, records of past failures, lists, existing work products)",
+  "ja": "経験の入力（現在の判定の記録・過去の失敗の記録・列挙・既存の成果物）",
+  "source": "docs/design/00_index.md row D-19 (ja: the same row before #346)"
+ },
+ "D-20": {
+  "text": "Cells (slice of the subject × way of checking) and computing the empty cells",
+  "ja": "升（対象の区切り × 確かめ方）と空いた升の計算",
+  "source": "docs/design/00_index.md row D-20 (ja: the same row before #346)"
+ },
+ "D-21": {
+  "text": "Adopting or rejecting candidates, and pairing retirement with addition",
+  "ja": "候補の採否と、引退と追加の組",
+  "source": "docs/design/00_index.md row D-21 (ja: the same row before #346)"
+ },
+ "D-22": {
+  "text": "Gates for AI agents (gates at the checkpoints)",
+  "ja": "AI エージェントの門（関所の門）",
+  "source": "docs/design/00_index.md row D-22 (ja: the same row before #346)"
+ },
+ "D-23": {
+  "text": "The document port (from our own design document and an earlier outline) and promises about expression",
+  "ja": "文書の口（自社の設計書・以前の骨子から）と表現の約束",
+  "source": "docs/design/00_index.md row D-23 (ja: the same row before #346)"
+ },
+ "D-24": {
+  "text": "The migration port (CardDemo; the unit of a promise is output field × condition)",
+  "ja": "移行の口（CardDemo、約束の単位は出力の欄 × 条件）",
+  "source": "docs/design/00_index.md row D-24 (ja: the same row before #346)"
+ },
+ "D-28": {
+  "text": "Forms observable from outside (ledger files, gate display, report output, CI stages)",
+  "ja": "外から観測できる形（台帳の file・門の表示・報告の出力・CI の段）",
+  "source": "docs/design/00_index.md row D-28 (ja: the same row before #346)"
+ },
+ "D-29": {
+  "text": "Syncing the design document and the promise cards (the `spec` field and the contract checks)",
+  "ja": "設計書と約束カードの同期（`spec` 欄と契約の検査）",
+  "source": "docs/design/00_index.md row D-29 (ja: the same row before #346)"
+ },
+ "D-30": {
+  "text": "Running the measuring tool (copies, marks, narrowing, parallelism, keys, progress and records, CI stages)",
+  "ja": "測る器の運用（写し・印・絞り・並列・鍵・進捗と記録・CI の段）",
+  "source": "docs/design/00_index.md row D-30 (ja: the same row before #346)"
+ },
+ "D-31": {
+  "text": "Declaring equivalent mutations (a reason, not counted as a failure, red means the declaration is wrong)",
+  "ja": "意味の同じ変異の宣言（理由・失敗に数えない・赤なら宣言の誤り）",
+  "source": "docs/design/00_index.md row D-31 (ja: the same row before #346)"
+ },
+ "D-32": {
+  "text": "Records and advice for the review loop (counting rounds with follows, pointing at findings by their text, place by blame, the advice table)",
+  "ja": "査読の輪の記録と助言（follows で巡を数える・指摘は字面で指す・場所は blame・助言の表）",
+  "source": "docs/design/00_index.md row D-32 (ja: the same row before #346)"
+ },
+ "D-33": {
+  "text": "The mark for things not released to OSS, and the check for leaks into the OSS tree",
+  "ja": "OSS に出さない物の印と、OSS 側の木への写り込みの検査",
+  "source": "docs/design/00_index.md row D-33 (ja: the same row before #346)"
+ }
+}

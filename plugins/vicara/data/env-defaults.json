@@ -1,0 +1,14 @@
+{
+ "_why": "Settings for the gates taken in from maynae (plan B, 2026-12-03). The entry puts each MAYNAE_* value in the environment when the environment does not set it. vicara's repos declare themselves in ratchet.json (the old name); hearsay counts the qm session as an outside source / maynae から取り込んだ門の設定（案 B）。入口が、環境に無いときだけ置く。vicara の repo は古い名前の ratchet.json で宣言する。hearsay は qm の会話を外の出どころに数える。2026-12-03 の作法の門 8 本から: 知らせの頭は今の名前 ratchet のまま、plain-note の芯と bell-guard の便の器は vendor/maynae から見た vicara の道 / From the eight manners gates (2026-12-03): notices keep the head name ratchet; plain-note's core and bell-guard's letter tool are vicara's paths as seen from vendor/maynae",
+ "MAYNAE_CONFIG_NAMES": "ratchet.json",
+ "MAYNAE_WORDS_FILE": "data/gate-words.json",
+ "MAYNAE_REVIEW_DEFAULT": "1",
+ "MAYNAE_HEARSAY_SOURCES": "qm",
+ "MAYNAE_BRAND": "ratchet",
+ "MAYNAE_PLAIN_CORE": "../../../../packages/core/src/plain-check.ts",
+ "MAYNAE_HANDOFF_TOOL": "../../scripts/handoff.mts",
+ "MAYNAE_AGENT_NS": "vicara",
+ "MAYNAE_REVIEW_UNNAMED_AGENTS": "peer-review:peer,peer,ratchet:peer,vicara:peer",
+ "MAYNAE_ROUNDS_CORE_PROJECT": "packages/core/bin/review-rounds.ts",
+ "MAYNAE_ROUNDS_CORE": "../../../../packages/core/bin/review-rounds.ts"
+}
