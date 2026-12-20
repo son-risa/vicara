@@ -369,7 +369,7 @@ test("**GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保
   };
   assert.ok(Object.values(parts).every(Boolean), `欠けた形=${JSON.stringify(Object.keys(parts).filter((k) => !parts[k as keyof typeof parts]))}`);
 });
-test("**PR のときだけ絞る**（main への push では全件当たる）", () => {
+test("**PR のときだけ絞る**（全件は週 1 回の定期と手動。main への push では当てない）", () => {
   assert.ok(wt().includes("pull_request") && wt().includes("github.base_ref"));
 });
 test("**CI が「変異を飛ばすか」を渡している**（`SKIP_MUTATIONS`）", () => {
