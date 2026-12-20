@@ -75,7 +75,7 @@ export const PRE_GATES = ["publish-guard", "promise-guard", "push-guard", "pr-gu
 let PLUGIN = process.env.GATE_REPLAY_PLUGIN || join("plugins", "vicara");
 const DAY = 86400_000;
 
-/** One version's before-a-tool wiring of the chosen gates: gate → script path and tool test, read from <root>/plugins/vicara/hooks/registry.json.
+/** One version's before-a-tool wiring of the chosen gates: gate → script path and tool test, read from <root>/<PLUGIN>/hooks/registry.json (plugins/vicara by default, see --plugin).
  *  A gate not wired in a version is absent (that version never sees the call) /
  *  1 つの版の、選んだ門の道具の前の配線。版の registry.json から読む。配線の無い門は入れない（その版では呼ばれない） */
 export function preWiring(root: string, gates: readonly string[]): Map<string, { script: string; tool: (t: string) => boolean }> {
@@ -510,12 +510,11 @@ async function main(argv: string[]): Promise<number> {
   const opt = (name: string, dflt: string) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
   const base = opt("--base", "");
   if (!base) { process.stderr.write("--base <rev> が要る / --base is required\n"); return 2; }
-  const plugin = opt("--plugin", "");
-  if (plugin) {
-    if (isAbsolute(plugin) || plugin.split(/[\\/]/u).includes("..")) { process.stderr.write(`--plugin は版の中の相対の道 / --plugin must be relative inside the version: ${plugin}\n`); return 2; }
-    PLUGIN = plugin;
-    process.env.GATE_REPLAY_PLUGIN = plugin;
-  }
+  //   the same check whether the place came from --plugin or from GATE_REPLAY_PLUGIN / --plugin でも環境変数でも同じ検査を掛ける
+  const plugin = opt("--plugin", "") || PLUGIN;
+  if (isAbsolute(plugin) || plugin.split(/[\\/]/u).includes("..")) { process.stderr.write(`--plugin は版の中の相対の道 / --plugin must be relative inside the version: ${plugin}\n`); return 2; }
+  PLUGIN = plugin;
+  process.env.GATE_REPLAY_PLUGIN = plugin;
   const repo = resolve(opt("--repo", OWN_ROOT));
   const headArg = opt("--head", OWN_ROOT);
   const gates = opt("--gates", PRE_GATES.join(",")).split(",").filter(Boolean);

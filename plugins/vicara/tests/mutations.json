@@ -11370,7 +11370,7 @@
  },
  {
   "file": "scripts/gate_replay_pre.mts",
-  "find": "    PLUGIN = plugin;\n",
+  "find": "  PLUGIN = plugin;\n",
   "replace": "",
   "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --plugin で版の中のプラグインの置き場を変える",
   "promise": "PRM-465",
@@ -11384,6 +11384,15 @@
   "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --plugin で版の中のプラグインの置き場を変える",
   "promise": "PRM-465",
   "why": "置き場に配線の無い版を使い方の誤りにしないと、落ちた走りが rc 1（止めすぎが増えた）と同じ顔になる（2026-12-21）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "  if (isAbsolute(plugin) || plugin.split(/[\\\\/]/u).includes(\"..\")) {",
+  "replace": "  if (false) {",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --plugin で版の中のプラグインの置き場を変える",
+  "promise": "PRM-465",
+  "why": "置き場の道の検査を外すと、版の外（絶対の道・..・環境変数で渡した値）の配線を読み、別の木の門を流し直す（2026-12-21、査読 R1・R2）",
   "by": "skill"
  }
 ]

@@ -144,8 +144,18 @@ test("gate_replay_pre: --plugin で版の中のプラグインの置き場を変
     const none = replay(dir, r);
     assert.equal(none.rc, 2, none.stderr);
     assert.match(none.stderr, /registry\.json/u);
-    assert.equal(replay(dir, r, ["--plugin", "../x"]).rc, 2);
-    assert.equal(replay(dir, r, ["--plugin", "/abs"]).rc, 2);
+    //   a place outside the version is refused by the path check itself, even when wiring sits there; the same for the env value /
+    //   版の外の置き場は、そこに配線があっても道の検査で断る。環境変数で渡した値も同じ
+    mkdirSync(join(dir, "x", "hooks"), { recursive: true });
+    writeFileSync(join(dir, "x", "hooks", "registry.json"), "{}");
+    for (const p of [join("..", "x"), join(dir, "x")]) {
+      const bad = replay(dir, r, ["--plugin", p]);
+      assert.equal(bad.rc, 2, bad.stderr);
+      assert.match(bad.stderr, /相対の道/u, p);
+    }
+    const envBad = replayEnv(dir, r, [], { GATE_REPLAY_PLUGIN: join("..", "x") });
+    assert.equal(envBad.rc, 2, envBad.stderr);
+    assert.match(envBad.stderr, /相対の道/u);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
