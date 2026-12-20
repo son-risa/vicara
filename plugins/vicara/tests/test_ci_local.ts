@@ -716,6 +716,25 @@ test("**宣言の名前**: 走らせ役は maynae.json だけの木も読み、r
   assert.deepEqual([...CI.CONFIG_NAMES], ["maynae.json", "ratchet.json"]);
 });
 
+//   The stages may sit under "ci_local" (2026-12-20, the owner's decision): push-guard (maynae's code) asks for this runner's stamp only where
+//   the settings have "ci". Moved here from test_ci_declaration.ts, which the mutation runner's bundle does not run (no TS row) /
+//   段は "ci_local" に置いてもよい（2026-12-20、オーナーの決め）: push-guard（maynae のコード）は設定に "ci" が在る所でだけ印を求める。
+//   変異の走らせ役の束が走らせない test_ci_declaration.ts（台本の表に行が無い）からここへ移した
+test("**段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）", () => {
+  const d = freshDir("cilocal");
+  put(join(d, "ratchet.json"), '{"ci_local": {"stages": [{"name": "下見", "kind": "no_pycache"}]}}\n');
+  assert.equal(CI.loadDecl(d).ci.stages[0].name, "下見");
+  const both = freshDir("cilocal-both");
+  put(join(both, "ratchet.json"), JSON.stringify({ ci: { stages: [{ name: "x", kind: "no_pycache" }] }, ci_local: { stages: [{ name: "y", kind: "no_pycache" }] } }));
+  assert.throws(() => CI.loadDecl(both), (e: Error) => e instanceof CI.SystemExit && e.message.includes("ci と ci_local が両方ある"));
+});
+
+test("**vicara の宣言は段を \"ci\" でなく \"ci_local\" に置く**（push-guard は手元の CI の印を求めず、走らせ役は同じ段を走らせる。2026-12-20）", () => {
+  const dj = JSON.parse(readFileSync(join(REPO, "ratchet.json"), "utf-8"));
+  assert.ok(!Object.hasOwn(dj, "ci") && Array.isArray(dj.ci_local?.stages) && dj.ci_local.stages.length > 0,
+    `ci=${Object.hasOwn(dj, "ci")} ／ ci_local の段=${dj.ci_local?.stages?.length}`);
+});
+
 test("宣言の contract が命令の形でなければ落ちる（空や壊れた形を「走らせない」と読まない）。命令の形なら通す", () => {
   const decl = (c: string): string => `{"ci": {"stages": [{"name": "試験", "kind": "tests", "contract": ${c}}]}}`;
   for (const c of ["[]", '["node"]', '"node x.mts"', "null", '["node", 3]', '["node", ""]']) {

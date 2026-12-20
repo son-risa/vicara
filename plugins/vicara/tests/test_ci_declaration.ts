@@ -80,10 +80,8 @@ const stages = (decl.ci ?? decl.ci_local ?? { stages: [] }).stages;
 //   every PR; push and merge pass by GitHub's check). push-guard (maynae's code) asks for the stamp only where the settings have "ci" /
 //   **vicara の push は手元の CI の印で止めない**（2026-12-20、オーナーの決め: 重い試験と変異試験は GitHub が PR のたびに走らせ、push と合流は GitHub の検査で
 //   通す）。push-guard（maynae のコード）は設定に "ci" が在る所でだけ印を求める
-test("**vicara の宣言は段を \"ci\" でなく \"ci_local\" に置く**（push-guard は手元の CI の印を求めず、走らせ役は同じ段を走らせる。2026-12-20）", () => {
-  assert.ok(!Object.hasOwn(decl, "ci") && Array.isArray(decl.ci_local?.stages) && decl.ci_local!.stages.length > 0,
-    `ci=${Object.hasOwn(decl, "ci")} ／ ci_local の段=${decl.ci_local?.stages?.length}`);
-});
+//   The check that the real declaration has no "ci" lives in test_ci_local.ts (the mutation runner's bundle runs that file) /
+//   本物の宣言に "ci" が無いことの検査は test_ci_local.ts に在る（変異の走らせ役の束が走らせる file）
 const names = stages.map((s) => s.name);
 //   2026-10-08 (P3): the "変異試験" stage was added (the Python harness removed; the TS entry called with `--production`, kind `mutations`) /
 //   2026-10-08（P3）: 「変異試験」の段を足した（Python の器を消し、TS の入口を `--production` で直に呼ぶ。kind `mutations`）
@@ -204,24 +202,16 @@ for (const [markers, wantOwn] of MARKS) {
     assert.ok(own === wantOwn && other === !wantOwn && blocked === wantOwn, `rules=${JSON.stringify(rules)} blocked=${blocked}`);
   });
 }
-//   A tree whose settings keep the stages under "ci_local" (2026-12-20): push-guard does not ask for the stamp (no_ci_mirror, not unchecked),
-//   the runner lists the same stages, and a tree with both keys fails (nothing is guessed) /
-//   段を "ci_local" に置く木（2026-12-20）: push-guard は印を求めず（unchecked でなく no_ci_mirror）、走らせ役は同じ段を出し、両方の鍵がある木では落ちる
-test("**段を \"ci_local\" に置いた木: push-guard は手元の CI の印を求めず、走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）", () => {
+//   A tree whose settings keep the stages under "ci_local" (2026-12-20): push-guard does not ask for the stamp (no_ci_mirror, not unchecked) /
+//   段を "ci_local" に置く木（2026-12-20）: push-guard は印を求めない（unchecked でなく no_ci_mirror）
+test("**段を \"ci_local\" に置いた木: push-guard は手元の CI の印を求めない**（unchecked でなく no_ci_mirror。走らせ役の読み方は test_ci_local.ts。2026-12-20）", () => {
   const d = repo([]);
   writeFileSync(join(d, "ratchet.json"), '{"ci_local": {"stages": [{"name": "下見", "kind": "no_pycache"}]}}\n');
   git("-C", d, "add", "-A");
   git("-C", d, "commit", "-q", "-m", "ci_local");
   git("-C", d, "checkout", "-q", "-b", "topic");
   const [blocked, rules] = runGuard("push-guard.mts", d, "git push origin topic");
-  const listed = node([RUNNER, "--list"], { cwd: d, env: { MAYNAE_CI_ROOT: d } });
-  const t = tmp("ratchet-cid-both-");
-  writeFileSync(join(t, "ratchet.json"), JSON.stringify({ ci: { stages: [{ name: "x", kind: "no_pycache" }] }, ci_local: { stages: [{ name: "y", kind: "no_pycache" }] } }));
-  const both = node([RUNNER, "--list"], { cwd: t, env: { MAYNAE_CI_ROOT: t } });
-  assert.ok(!blocked && rules.includes("no_ci_mirror") && !rules.includes("unchecked")
-    && listed.status === 0 && listed.stdout.startsWith("下見")
-    && both.status !== 0 && (both.stderr + both.stdout).includes("ci_local"),
-  `blocked=${blocked} rules=${JSON.stringify(rules)} ／ --list rc=${listed.status} ${listed.stdout.slice(0, 40)} ／ 両方 rc=${both.status} ${(both.stderr + both.stdout).slice(-120)}`);
+  assert.ok(!blocked && rules.includes("no_ci_mirror") && !rules.includes("unchecked"), `blocked=${blocked} rules=${JSON.stringify(rules)}`);
 });
 //   --list returns before the guard (another process's mutation-run mark). Even with the mark on a live PID (1) the list prints /
 //   --list は番人（他の過程の変異走行の印）より前に返す。印を生きた PID（1）で置いても一覧が出る

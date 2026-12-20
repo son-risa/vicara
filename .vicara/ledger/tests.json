@@ -7618,5 +7618,13 @@
  "TST-1934": {
   "name": "TS の試験 test_gate_defer.ts: defer-guard: **設定に \"ci\" が無くても \"ci_local\" が在れば持ち越しを判じ、defer_self も \"ci_local\" から読む**（2026-12-20）",
   "runner": "contract"
+ },
+ "TST-1935": {
+  "name": "TS の試験 test_ci_local.ts: **vicara の宣言は段を \"ci\" でなく \"ci_local\" に置く**（push-guard は手元の CI の印を求めず、走らせ役は同じ段を走らせる。2026-12-20）",
+  "runner": "contract"
+ },
+ "TST-1936": {
+  "name": "TS の試験 test_ci_local.ts: **段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）",
+  "runner": "contract"
  }
 }

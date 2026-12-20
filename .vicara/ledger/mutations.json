@@ -16059,34 +16059,34 @@
   "by": "skill"
  },
  {
-  "key": "74e06e71a005cce0",
+  "key": "412b2b0a1d7947c0",
   "file": "ratchet.json",
   "find": "\n  \"ci_local\": {\n",
   "replace": "\n  \"ci\": {\n",
   "expect_red": [
-   "TST-1932"
+   "TST-1935"
   ],
   "why": "★ 段を \"ci\" に置くと、push-guard（maynae のコード）は手元の CI の印が無い push を止め、GitHub の検査で通す決め（2026-12-20）が効かない",
   "by": "skill"
  },
  {
-  "key": "c8585b0b0cc5f369",
+  "key": "65d7172b40dbcf80",
   "file": "plugins/vicara/scripts/ci_local.mts",
   "find": "  if (d.ci === undefined && d.ci_local !== undefined) d.ci = d.ci_local as Decl[\"ci\"];\n",
   "replace": "",
   "expect_red": [
-   "TST-1933"
+   "TST-1936"
   ],
   "why": "★ 走らせ役が ci_local を読まないと、段を ci_local に移した木では「ci.stages が無い」で落ち、並べて走らせる間の手元の CI が走らない（2026-12-20）",
   "by": "skill"
  },
  {
-  "key": "7836f9e9d73cb431",
+  "key": "53f3fed97ce92210",
   "file": "plugins/vicara/scripts/ci_local.mts",
   "find": "  if (d.ci !== undefined && d.ci_local !== undefined) throw new SystemExit(",
   "replace": "  if (false) throw new SystemExit(",
   "expect_red": [
-   "TST-1933"
+   "TST-1936"
   ],
   "why": "★ 両方の鍵がある木で落ちないと、走らせ役は ci を、push-guard も ci を読み、ci_local に書いた段は黙って使われない（推測で片方を選ばない）",
   "by": "skill"
