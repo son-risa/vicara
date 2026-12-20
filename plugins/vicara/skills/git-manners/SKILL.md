@@ -1,10 +1,7 @@
 ---
 name: git-manners
 description: >-
-  Steps for commit, merge, rebase, CI, push and cleanup with git.
-  Checks the forms actually hit in this workplace ("it hit something other than what I meant to name", "green only locally",
-  "the stamp or review record came off") with an order to follow before acting and 15 NG items.
-  Use before a commit, before a long CI run, before a merge or rebase, and before deleting or overwriting a worktree or document.
+  Steps and 15 NG items for commit, merge, rebase, CI, push and cleanup with git, from forms actually hit here. Use before a commit, a long CI run, a merge or rebase, and before deleting or overwriting a worktree or document.
 egress: none   # nothing leaves; reads only the repo being worked on and this skill
 purpose: in git operations, do not silently hit something else, go green only locally, or redo a long run
 goals:

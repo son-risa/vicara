@@ -1,12 +1,7 @@
 ---
 name: ratchet-tools
 description: >-
-  Tools that check whether a skill is in a distributable state (binaries mixed in, leftover personal information or
-  case-specific names, references in SKILL.md that do not match the files), confirm that analysis passes on every declared
-  runtime, and import usage logs and aggregate them weekly.
-  Use when adding or revising a skill, before taking one to another environment, when adding a runtime,
-  and when you want to measure usage.
-  **The rules and know-how documents belong to `skill-ops`. This skill holds only the tools.**
+  Tools that check a skill is distributable (binaries, personal or case-specific names, SKILL.md references that do not match), that analysis passes on every declared runtime, and that aggregate usage logs weekly. Use when adding or revising a skill, before moving one, when adding a runtime, and to measure usage. Rules and know-how live in skill-ops.
 egress: none   # nothing leaves; reads only local skills and usage records
 purpose: measure skills and check that they are in a distributable state
 goals:

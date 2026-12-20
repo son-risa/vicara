@@ -1,12 +1,7 @@
 ---
 name: skill-ops
 description: >-
-  A documents-only skill that holds the rules and know-how of skill operations in chapters people can read.
-  Holds, as the canonical documents, how to make skills, distribution hygiene, the contract for executable skills,
-  the patterns for consolidation, and the theory of the mechanisms.
-  Read it when making a skill, when checking a rule, and when looking up past accidents and how they were handled.
-  **The tools (checks, aggregation) belong to `ratchet-tools`. This skill holds only documents.**
-  **Data that machines read, such as tables, has its canonical source in ratchet's `data/`; this skill refers to it.**
+  Documents holding the rules and know-how of skill operations: making skills, distribution hygiene, the executable-skill contract, consolidation patterns and mechanism theory. Read when making a skill, checking a rule, or looking up past accidents. Tools live in ratchet-tools; machine-read tables in ratchet's data/.
 egress: none   # nothing leaves; holds only documents
 purpose: hold the rules and know-how of skill operations as the canonical source, in a form people can read
 # **On 2026-09-15 (②2b), all 5 goals of the tools moved to `ratchet-tools`.**

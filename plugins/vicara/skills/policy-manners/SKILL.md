@@ -1,11 +1,7 @@
 ---
 name: policy-manners
 description: >-
-  Steps for choosing among options by the owner's policies instead of stopping to ask.
-  Before asking the owner to choose, read the policy list, choose by the policy that applies, and ask only
-  when no policy settles it (or the step cannot be undone, or money, law or data are at stake).
-  When asking, name the policy that came closest. Use before asking a person to choose, and before ending a turn
-  while the task list still has a next step.
+  Choose among options by the owner's policies instead of stopping to ask; ask only when no policy settles it (or the step cannot be undone, or money, law or data are at stake), naming the closest policy. Use before asking a person to choose, and before ending a turn while the task list still has a next step.
 egress: none   # nothing leaves; reads only the policy list and the task at hand
 purpose: keep long work moving while the owner is away, and make every choice traceable to a policy the owner can judge
 goals:
