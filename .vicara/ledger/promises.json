@@ -9235,10 +9235,40 @@
   "spec": ["D-05"],
   "origin": {
    "repo": "ratchet",
-   "commit": "208a6f6",
+   "commit": "6c2a4ec",
    "date": "2026-12-20",
-   "subject": "公開の repo を正本にした。前の日付のカードの commit は公開の履歴に無いので、PRM-151 の試験が公開の木で赤になった（2026-12-20 オーナーの allow PROMISE）"
+   "subject": "公開の repo を正本にした。前の日付のカードの commit は公開の履歴に無いので、PRM-151 の試験が公開の木で赤になった（2026-12-20 オーナーの allow PROMISE）。同じ日に履歴を作り直したので、出所を新しい最初の commit 6c2a4ec に替えた"
   },
   "check": "約束カードの origin.commit は、いまの履歴に在る"
+ },
+ "PRM-463": {
+  "text": "GitHub の CI は、本線への push では変異を当てず、PR と週 1 回の定期では当てる。PR の回は差分の的に絞り、全件の回には絞りを付けない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "6c2a4ec",
+   "date": "2026-12-20",
+   "subject": "公開の vicara の CI を GitHub へ寄せる（枝 ci-on-github-2、2026-12-20 オーナーの allow PROMISE）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: GitHub の CI: 変異を当てる回を両側から確かめる（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）"
+ },
+ "PRM-464": {
+  "text": "手元 CI の走らせ役は、段を ci_local から読み、ci と ci_local が両方あれば落ちる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "6c2a4ec",
+   "date": "2026-12-20",
+   "subject": "公開の vicara の CI を GitHub へ寄せる（枝 ci-on-github-2、2026-12-20 オーナーの allow PROMISE）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる（2026-12-20）"
  }
 }

@@ -201,6 +201,13 @@ export function loadDecl(root: string): Decl {
   if (hit.length > 1) throw new SystemExit(`maynae.json と ratchet.json が両方ある（${root}）。どちらかに`);
   const p = hit[0];
   const d = JSON.parse(readFileSync(p, "utf-8")) as Decl;
+  //   **The stages may sit under `ci_local`** (2026-12-20, the owner's decision): push-guard (maynae's code) asks for this runner's stamp
+  //   only in a tree whose settings have `ci`. A repo whose push and merge are gated by GitHub's check keeps its stages under
+  //   `ci_local`, so the runner still runs them (side by side with GitHub for a while) without push-guard asking for the stamp /
+  //   **段は `ci_local` に置いてもよい**（2026-12-20、オーナーの決め）: push-guard（maynae のコード）は設定に `ci` が在る木でだけ、この走らせ役の
+  //   印を求める。push と合流を GitHub の検査で通す repo は段を `ci_local` に置き、走らせ役は（しばらく GitHub と並べて）走らせ、push-guard は印を求めない
+  if (d.ci !== undefined && d.ci_local !== undefined) throw new SystemExit(`ratchet.json: ci と ci_local が両方ある（${p}）。どちらかに`);
+  if (d.ci === undefined && d.ci_local !== undefined) d.ci = d.ci_local as Decl["ci"];
   const ci = (d.ci || {}) as Decl["ci"];
   const stages = ci.stages;
   if (!Array.isArray(stages) || !stages.length) throw new SystemExit(`ratchet.json: ci.stages が無い（${p}）`);

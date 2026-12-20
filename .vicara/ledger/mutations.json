@@ -1583,6 +1583,17 @@
   "by": "skill"
  },
  {
+  "key": "6f174e99dac2247e",
+  "file": ".github/workflows/check-skills.yml",
+  "find": " and (.head_repository.full_name == \"${{ github.repository }}\")'",
+  "replace": "'",
+  "expect_red": [
+   "TST-1117"
+  ],
+  "why": "★ **外の fork の PR の走行を当てにすると、workflow を書き換えた PR が試験なしの印を上げ、本線の重い段を黙って飛ばせる。**（2026-12-20、公開にしたので塞いだ）",
+  "by": "skill"
+ },
+ {
   "key": "03e5cac2f9ab4f5f",
   "file": "plugins/vicara/hooks/dispatch.mts",
   "find": "  if (EVENT === \"PostToolUseFailure\") {\n",
@@ -15892,10 +15903,10 @@
   "by": "skill"
  },
  {
-  "key": "4b51299d0b4128ac",
+  "key": "cde688ae4009b618",
   "file": ".vicara/ledger/promises.json",
-  "find": "\"commit\": \"208a6f6\",\n   \"date\": \"2026-12-20\",",
-  "replace": "\"commit\": \"0000000\",",
+  "find": "\"commit\": \"6c2a4ec\",\n   \"date\": \"2026-12-20\",\n   \"subject\": \"公開の repo を正本にした。",
+  "replace": "\"commit\": \"0000000\",\n   \"subject\": \"公開の repo を正本にした。",
   "expect_red": [
    "TST-1143"
   ],
@@ -15968,6 +15979,143 @@
    "TST-1928"
   ],
   "why": "★ 書いたままの行で見つけた語を逃がしの中でも数えると、同じ語を 2 度止める",
+  "by": "skill"
+ },
+ {
+  "key": "2718effa7365e2ca",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "            ${{ (github.event_name == 'pull_request'\n                 || github.event_name == 'schedule'\n",
+  "replace": "            ${{ (false\n                 || github.event_name == 'schedule'\n",
+  "expect_red": [
+   "TST-1929"
+  ],
+  "why": "★ 当てる回に PR が無いと、GitHub の CI は PR の変異を 1 本も当てず、手元の CI をやめた後は差分の的を誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "key": "262c102b0e140e7a",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  schedule:\n    - cron: '13 18 * * 0'\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1929"
+  ],
+  "why": "★ 週 1 回の定期が無いと、PR の回が標本だけ当てて残した的（共有の土台・変異の器を触った PR）を GitHub では誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "key": "005f5a1ec298853a",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          MAYNAE_MUT_DEFER: '0'\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1929"
+  ],
+  "why": "★ 持ち越しを積む既定のままだと、GitHub の走行は使い捨ての置き場に積み、積んだつもりで誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "key": "53be4fb9f9f06f33",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"push\" ] && [ \"$RUN_MUTATIONS\" = \"1\" ]; then\n",
+  "replace": "          if false; then\n",
+  "expect_red": [
+   "TST-1930"
+  ],
+  "why": "★ 本線への push で当てたら赤にする確かめが無いと、式が真に倒れたとき、PR の回が当てた中身をもう一度全件で当てる（2026-12-20）",
+  "by": "skill",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "e4046121fdf92a5a",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if { [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] || [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ]; } \\\n",
+  "replace": "          if false \\\n",
+  "expect_red": [
+   "TST-1930"
+  ],
+  "why": "★ PR と定期で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
+  "by": "skill",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "be1915e497baceb0",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ -z \"$MAYNAE_MUT_SINCE\" ]; then\n",
+  "replace": "          if false; then\n",
+  "expect_red": [
+   "TST-1930"
+  ],
+  "why": "★ PR の絞りが空なら赤にする確かめが無いと、絞りの式が外れたとき、PR のたびに全件を当てる（2026-12-20）",
+  "by": "skill",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "faa771cf59711f57",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  group: check-skills-${{ github.event_name }}-${{ github.ref }}\n",
+  "replace": "  group: check-skills-${{ github.ref }}\n",
+  "expect_red": [
+   "TST-1931"
+  ],
+  "why": "★ 組に行事の名が無いと、週 1 回の定期と本線への push が同じ組に入り、待っていた週 1 回の全件が合流 1 つで取り消される（査読 F5）",
+  "by": "skill"
+ },
+ {
+  "key": "f26effc868fc6084",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+  "replace": "  cancel-in-progress: true\n",
+  "expect_red": [
+   "TST-1931"
+  ],
+  "why": "★ 取り消しを全部の回に効かせると、走っている手動の全件が同じ組の次の走行で消える（査読 F1）",
+  "by": "skill"
+ },
+ {
+  "key": "412b2b0a1d7947c0",
+  "file": "ratchet.json",
+  "find": "\n  \"ci_local\": {\n",
+  "replace": "\n  \"ci\": {\n",
+  "expect_red": [
+   "TST-1935"
+  ],
+  "why": "★ 段を \"ci\" に置くと、push-guard（maynae のコード）は手元の CI の印が無い push を止め、GitHub の検査で通す決め（2026-12-20）が効かない",
+  "by": "skill"
+ },
+ {
+  "key": "65d7172b40dbcf80",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "  if (d.ci === undefined && d.ci_local !== undefined) d.ci = d.ci_local as Decl[\"ci\"];\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1936"
+  ],
+  "why": "★ 走らせ役が ci_local を読まないと、段を ci_local に移した木では「ci.stages が無い」で落ち、並べて走らせる間の手元の CI が走らない（2026-12-20）",
+  "by": "skill",
+  "promise": "PRM-464"
+ },
+ {
+  "key": "53f3fed97ce92210",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "  if (d.ci !== undefined && d.ci_local !== undefined) throw new SystemExit(",
+  "replace": "  if (false) throw new SystemExit(",
+  "expect_red": [
+   "TST-1936"
+  ],
+  "why": "★ 両方の鍵がある木で落ちないと、走らせ役は ci を、push-guard も ci を読み、ci_local に書いた段は黙って使われない（推測で片方を選ばない）",
+  "by": "skill",
+  "promise": "PRM-464"
+ },
+ {
+  "key": "76cb76989fcdc8a8",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "Object.hasOwn(cfg, \"ci_local\") ? cfg.ci_local : undefined",
+  "replace": "undefined",
+  "expect_red": [
+   "TST-1934"
+  ],
+  "why": "★ ci_local を読まないと、段を ci_local に移した vicara で defer-guard が判じなくなり、古い持ち越しのまま押せる（2026-12-20）",
   "by": "skill"
  }
 ]

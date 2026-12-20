@@ -12,10 +12,10 @@
 //   どの押しを判じるかは maynae の pushTargets から受け取り、押す命令の読み方を 2 か所に持たない。
 //
 //   PreToolUse(Bash)
-//       Only a push into a tree whose settings file has "ci" (maynae.json or ratchet.json). Then, per target, as push-guard did:
+//       Only a push into a tree whose settings file has "ci", or "ci_local" (2026-12-20) (maynae.json or ratchet.json). Then, per target, as push-guard did:
 //       the oldest deferral merged into main is DEFER_MAX_DAYS days old or less: pass. A branch that only fixes the files in "ci".defer_self:
 //       pass. `allow DEFERRED 理由=… 担当=… 期限=…` outside quotes with a row in DEFER_LEDGER: pass once. Otherwise stop.
-//       設定 file に "ci" が在る木への押しだけ。押す先ごとに、push-guard と同じく判じる。
+//       設定 file に "ci"（か "ci_local"。2026-12-20）が在る木への押しだけ。押す先ごとに、push-guard と同じく判じる。
 //
 //   Not bound: a ledger that cannot be read counts as no deferral. A command that is not a push, or a push into a tree without "ci",
 //   writes one skip row (the denominator) and nothing else.
@@ -62,8 +62,14 @@ export const DEFER_MAX_DAYS = 14;
 //   2026-12-02). None named: no branch passes this way /
 //   持ち越しが古くても、それだけを直す枝なら通す file（点検の器・台帳の決まり・この門）。repo が設定 file の
 //   `"ci": {"defer_self": [道]}` で名指す（vicara は ratchet.json。2026-12-02 まで定数が持っていた 3 つの道）。無ければ、この形で通る枝は無い
+//   **`ci`, or else `ci_local`** (2026-12-20): a repo gated by GitHub's check keeps its local CI under `ci_local` so that push-guard does
+//   not ask for the local stamp; the deferral of the mutation tests still applies there / **`ci`、無ければ `ci_local`**（2026-12-20）:
+//   GitHub の検査で通す repo は、push-guard が手元の印を求めないよう手元の CI を `ci_local` に置く。変異試験の持ち越しはそこでも見る
+export function ciSection(cfg: Payload): unknown {
+  return Object.hasOwn(cfg, "ci") ? cfg.ci : Object.hasOwn(cfg, "ci_local") ? cfg.ci_local : undefined;
+}
 export function deferSelf(cfg: Payload): string[] {
-  const ci = cfg.ci;
+  const ci = ciSection(cfg);
   const v = isDict(ci) ? ci.defer_self : undefined;
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
@@ -222,7 +228,7 @@ export function main(d: Payload): void {
   if (t.targets === null) { record(d, "skip", "not_push"); return; }
   for (const [where, branch] of t.targets) {
     const cfg = repoConfig(pyStrip(git(where, "rev-parse", "--show-toplevel") || ""));
-    if (!Object.hasOwn(cfg, "ci")) { record(d, "skip", "no_ci", { branch }); continue; }
+    if (ciSection(cfg) === undefined) { record(d, "skip", "no_ci", { branch }); continue; }
     if (deferGate(d, where, branch, cmd, cfg)) return;
   }
 }

@@ -72,8 +72,16 @@ const readRules = (p: string): unknown[] =>
 /** Python's repr of a list of strings, as the names were written / 名前に使っていた Python の list の repr */
 const pyList = (xs: readonly string[]): string => "[" + xs.map((x) => `'${x}'`).join(", ") + "]";
 
-const decl = JSON.parse(readFileSync(join(ROOT, "ratchet.json"), "utf-8")) as { ci: { stages: { name: string; cmd?: string[]; kind?: string }[] }; floors?: Record<string, unknown> };
-const stages = decl.ci.stages;
+type Stages = { stages: { name: string; cmd?: string[]; kind?: string }[] };
+const decl = JSON.parse(readFileSync(join(ROOT, "ratchet.json"), "utf-8")) as { ci?: Stages; ci_local?: Stages; floors?: Record<string, unknown> };
+//   The stages sit under ci_local since 2026-12-20 (push and merge are gated by GitHub's check) / 2026-12-20 から段は ci_local の下
+const stages = (decl.ci ?? decl.ci_local ?? { stages: [] }).stages;
+//   **vicara's push is not gated by the local CI's stamp** (2026-12-20, the owner's decision: GitHub runs the heavy tests and the mutations on
+//   every PR; push and merge pass by GitHub's check). push-guard (maynae's code) asks for the stamp only where the settings have "ci" /
+//   **vicara の push は手元の CI の印で止めない**（2026-12-20、オーナーの決め: 重い試験と変異試験は GitHub が PR のたびに走らせ、push と合流は GitHub の検査で
+//   通す）。push-guard（maynae のコード）は設定に "ci" が在る所でだけ印を求める
+//   The check that the real declaration has no "ci" lives in test_ci_local.ts (the mutation runner's bundle runs that file) /
+//   本物の宣言に "ci" が無いことの検査は test_ci_local.ts に在る（変異の走らせ役の束が走らせる file）
 const names = stages.map((s) => s.name);
 //   2026-10-08 (P3): the "変異試験" stage was added (the Python harness removed; the TS entry called with `--production`, kind `mutations`) /
 //   2026-10-08（P3）: 「変異試験」の段を足した（Python の器を消し、TS の入口を `--production` で直に呼ぶ。kind `mutations`）
@@ -194,6 +202,17 @@ for (const [markers, wantOwn] of MARKS) {
     assert.ok(own === wantOwn && other === !wantOwn && blocked === wantOwn, `rules=${JSON.stringify(rules)} blocked=${blocked}`);
   });
 }
+//   A tree whose settings keep the stages under "ci_local" (2026-12-20): push-guard does not ask for the stamp (no_ci_mirror, not unchecked) /
+//   段を "ci_local" に置く木（2026-12-20）: push-guard は印を求めない（unchecked でなく no_ci_mirror）
+test("**段を \"ci_local\" に置いた木: push-guard は手元の CI の印を求めない**（unchecked でなく no_ci_mirror。走らせ役の読み方は test_ci_local.ts。2026-12-20）", () => {
+  const d = repo([]);
+  writeFileSync(join(d, "ratchet.json"), '{"ci_local": {"stages": [{"name": "下見", "kind": "no_pycache"}]}}\n');
+  git("-C", d, "add", "-A");
+  git("-C", d, "commit", "-q", "-m", "ci_local");
+  git("-C", d, "checkout", "-q", "-b", "topic");
+  const [blocked, rules] = runGuard("push-guard.mts", d, "git push origin topic");
+  assert.ok(!blocked && rules.includes("no_ci_mirror") && !rules.includes("unchecked"), `blocked=${blocked} rules=${JSON.stringify(rules)}`);
+});
 //   --list returns before the guard (another process's mutation-run mark). Even with the mark on a live PID (1) the list prints /
 //   --list は番人（他の過程の変異走行の印）より前に返す。印を生きた PID（1）で置いても一覧が出る
 test("印が生きていても --list は通る（段を走らせないので番人の前）", () => {

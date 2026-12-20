@@ -1160,6 +1160,14 @@
   "by": "skill"
  },
  {
+  "file": ".github/workflows/check-skills.yml",
+  "find": " and (.head_repository.full_name == \"${{ github.repository }}\")'",
+  "replace": "'",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 本線への push は、同じ中身を PR が緑で通したときだけ重い段を飛ばす",
+  "why": "★ **外の fork の PR の走行を当てにすると、workflow を書き換えた PR が試験なしの印を上げ、本線の重い段を黙って飛ばせる。**（2026-12-20、公開にしたので塞いだ）",
+  "by": "skill"
+ },
+ {
   "file": "hooks/dispatch.mts",
   "find": "  if (EVENT === \"PostToolUseFailure\") {\n",
   "replace": "  if (false) {\n",
@@ -10978,8 +10986,8 @@
  },
  {
   "file": ".vicara/ledger/promises.json",
-  "find": "\"commit\": \"208a6f6\",\n   \"date\": \"2026-12-20\",",
-  "replace": "\"commit\": \"0000000\",",
+  "find": "\"commit\": \"6c2a4ec\",\n   \"date\": \"2026-12-20\",\n   \"subject\": \"公開の repo を正本にした。",
+  "replace": "\"commit\": \"0000000\",\n   \"subject\": \"公開の repo を正本にした。",
   "expect_red": "TS の試験 test_docs_and_points.ts: **約束カードの origin.commit は、いまの履歴に在る**（載せ直しで commit の名前が変わったら、カードの origin も直す）",
   "promise": "PRM-462",
   "why": "★ 切り替えの日（2026-12-20）より後のカードの origin が履歴に無い commit を指しても、本線に入れてしまう。日付を消して確かめるので、日付の無いカードを飛ばす取り違えも赤（査読 09d428cf F2）",
@@ -11032,6 +11040,107 @@
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: **公開の門は、\\u の逃がしで書いた語も見つけ、同じ語を 2 度数えない**（2026-12-20、査読 F2）",
   "why": "★ 書いたままの行で見つけた語を逃がしの中でも数えると、同じ語を 2 度止める",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "            ${{ (github.event_name == 'pull_request'\n                 || github.event_name == 'schedule'\n",
+  "replace": "            ${{ (false\n                 || github.event_name == 'schedule'\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
+  "why": "★ 当てる回に PR が無いと、GitHub の CI は PR の変異を 1 本も当てず、手元の CI をやめた後は差分の的を誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  schedule:\n    - cron: '13 18 * * 0'\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
+  "why": "★ 週 1 回の定期が無いと、PR の回が標本だけ当てて残した的（共有の土台・変異の器を触った PR）を GitHub では誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          MAYNAE_MUT_DEFER: '0'\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
+  "why": "★ 持ち越しを積む既定のままだと、GitHub の走行は使い捨ての置き場に積み、積んだつもりで誰も当てない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"push\" ] && [ \"$RUN_MUTATIONS\" = \"1\" ]; then\n",
+  "replace": "          if false; then\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
+  "promise": "PRM-463",
+  "why": "★ 本線への push で当てたら赤にする確かめが無いと、式が真に倒れたとき、PR の回が当てた中身をもう一度全件で当てる（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if { [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] || [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ]; } \\\n",
+  "replace": "          if false \\\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
+  "promise": "PRM-463",
+  "why": "★ PR と定期で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ -z \"$MAYNAE_MUT_SINCE\" ]; then\n",
+  "replace": "          if false; then\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
+  "promise": "PRM-463",
+  "why": "★ PR の絞りが空なら赤にする確かめが無いと、絞りの式が外れたとき、PR のたびに全件を当てる（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  group: check-skills-${{ github.event_name }}-${{ github.ref }}\n",
+  "replace": "  group: check-skills-${{ github.ref }}\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 同時に走らせる組は行事ごとに分け、取り消すのは PR の回だけ**（週 1 回の定期と手動の重い走行を合流で消さない。2026-12-20）",
+  "why": "★ 組に行事の名が無いと、週 1 回の定期と本線への push が同じ組に入り、待っていた週 1 回の全件が合流 1 つで取り消される（査読 F5）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+  "replace": "  cancel-in-progress: true\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 同時に走らせる組は行事ごとに分け、取り消すのは PR の回だけ**（週 1 回の定期と手動の重い走行を合流で消さない。2026-12-20）",
+  "why": "★ 取り消しを全部の回に効かせると、走っている手動の全件が同じ組の次の走行で消える（査読 F1）",
+  "by": "skill"
+ },
+ {
+  "file": "ratchet.json",
+  "find": "\n  \"ci_local\": {\n",
+  "replace": "\n  \"ci\": {\n",
+  "expect_red": "TS の試験 test_ci_local.ts: **vicara の宣言は段を \"ci\" でなく \"ci_local\" に置く**（push-guard は手元の CI の印を求めず、走らせ役は同じ段を走らせる。2026-12-20）",
+  "why": "★ 段を \"ci\" に置くと、push-guard（maynae のコード）は手元の CI の印が無い push を止め、GitHub の検査で通す決め（2026-12-20）が効かない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/ci_local.mts",
+  "find": "  if (d.ci === undefined && d.ci_local !== undefined) d.ci = d.ci_local as Decl[\"ci\"];\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_ci_local.ts: **段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）",
+  "promise": "PRM-464",
+  "why": "★ 走らせ役が ci_local を読まないと、段を ci_local に移した木では「ci.stages が無い」で落ち、並べて走らせる間の手元の CI が走らない（2026-12-20）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/ci_local.mts",
+  "find": "  if (d.ci !== undefined && d.ci_local !== undefined) throw new SystemExit(",
+  "replace": "  if (false) throw new SystemExit(",
+  "expect_red": "TS の試験 test_ci_local.ts: **段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）",
+  "promise": "PRM-464",
+  "why": "★ 両方の鍵がある木で落ちないと、走らせ役は ci を、push-guard も ci を読み、ci_local に書いた段は黙って使われない（推測で片方を選ばない）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/defer-guard.mts",
+  "find": "Object.hasOwn(cfg, \"ci_local\") ? cfg.ci_local : undefined",
+  "replace": "undefined",
+  "expect_red": "TS の試験 test_gate_defer.ts: defer-guard: **設定に \"ci\" が無くても \"ci_local\" が在れば持ち越しを判じ、defer_self も \"ci_local\" から読む**（2026-12-20）",
+  "why": "★ ci_local を読まないと、段を ci_local に移した vicara で defer-guard が判じなくなり、古い持ち越しのまま押せる（2026-12-20）",
   "by": "skill"
  }
 ]

@@ -429,14 +429,16 @@ test("dispatch: **名指しの観測の旗: 日付を過ぎた・日付が無い
 test("dispatch: **名指しの観測の旗: 名指しの門と名指しでない門が同じ呼び出しで止めたら、名指しでない門の止めだけを届ける**", () => {
   //   rc-guard (named) and push-guard (not named) both stop this; built from pieces (2026-11-19 review, medium 2) /
   //   rc-guard（名指し）と push-guard（名指しでない）が両方止める形。字面を組み立てる
-  const both = BADCMD + "; git pu" + "sh --for" + "ce origin main";
+  //   secret-guard stands in for the unnamed gate (vicara's push-guard no longer asks for the local CI stamp, 2026-12-20) /
+  //   名指しでない門は secret-guard にする（vicara の push-guard は手元 CI の印を求めなくなった。2026-12-20）
+  const both = BADCMD + "; cat ~/.s" + "sh/id_ed" + "25519";
   const [out0] = obsG(`${SOON}:abspath-guard`, both);
   assert.ok(out0.includes("rc-guard") || out0.includes("2つ") || out0.includes("同時"), `陽性対照: 2 つの門が止めていない: ${out0.slice(0, 160)}`);
   const [out, rows] = obsG(`${new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)}:rc-guard`, both);
   assert.ok(stopped(out), `名指しでない門の止めまで消えた: ${out.slice(0, 160)}`);
   assert.ok(dispRows(rows).some((r) => r.rule === "observe_gate_pass" && JSON.stringify(r.would_block).includes("rc-guard")
-    && !JSON.stringify(r.would_block).includes("push-guard")), JSON.stringify(dispRows(rows).map((r) => [r.rule, r.would_block, r.by])));
-  assert.ok(dispRows(rows).some((r) => r.rule === "block" && JSON.stringify(r.by).includes("push-guard") && !JSON.stringify(r.by).includes("rc-guard")),
+    && !JSON.stringify(r.would_block).includes("secret-guard")), JSON.stringify(dispRows(rows).map((r) => [r.rule, r.would_block, r.by])));
+  assert.ok(dispRows(rows).some((r) => r.rule === "block" && JSON.stringify(r.by).includes("secret-guard") && !JSON.stringify(r.by).includes("rc-guard")),
     JSON.stringify(dispRows(rows).map((r) => [r.rule, r.by])));
 });
 test("dispatch: **名指しの観測の旗: 暦に無い日付や 31 日より先の日付は受けず、どの門も止める**（置き忘れても 1 か月で切れる）", () => {

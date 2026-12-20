@@ -350,7 +350,7 @@ test("**GitHub の CI: 本線への push は、同じ中身を PR が緑で通�
     && w.includes("        id: seen\n        if: github.event_name == 'push'\n")
     && noif.length === 0
     && w.includes('else\n            echo "skip=0" >> "$GITHUB_OUTPUT"')
-    && w.includes('(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success")')
+    && w.includes('(.path == ".github/workflows/check-skills.yml") and (.event == "pull_request") and (.conclusion == "success") and (.head_repository.full_name == "${{ github.repository }}")')
     && w.includes('[ "$ok" = "true" ] || run_id=""')
     && w.split("if: github.event_name == 'pull_request' && success()").length - 1 === 2,
   `権限=${JSON.stringify(perm.trim())} ／ 条件の無い重い段=${noif}`);
@@ -369,21 +369,55 @@ test("**GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保
   };
   assert.ok(Object.values(parts).every(Boolean), `欠けた形=${JSON.stringify(Object.keys(parts).filter((k) => !parts[k as keyof typeof parts]))}`);
 });
-test("**PR のときだけ絞る**（main への push では全件当たる）", () => {
+test("**PR のときだけ絞る**（全件は週 1 回の定期と手動。main への push では当てない）", () => {
   assert.ok(wt().includes("pull_request") && wt().includes("github.base_ref"));
 });
 test("**CI が「変異を飛ばすか」を渡している**（`SKIP_MUTATIONS`）", () => {
   assert.ok(wt().includes("SKIP_MUTATIONS"), "外れると、PR のたびに17分かかる");
 });
-//   No schedule: mutations run in the local CI per PR and on GitHub by hand only (2026-09-26) /
-//   定期走行は置かない。変異を当てる場所は手元の CI と GitHub の手動（2026-09-26）
-test("**変異を当てる場所が在る**（手元の CI が PR ごとに当て、GitHub は手動だけ。定期走行は置かない）", () => {
+//   Since 2026-12-20 (owner's decision: the public repo's Actions are free) GitHub hits the mutations on every PR (only the targets the diff
+//   touches), and all of them weekly and by hand with `mutations: true`; never on a push to main. The local CI keeps its stage while both
+//   run side by side (1 to 2 weeks) /
+//   2026-12-20 から（オーナーの決め: 公開の repo の Actions は無料）GitHub が PR ごとに差分に関係する的を当て、週 1 回の定期と `mutations: true` の
+//   手動で全件を当てる。本線への push では当てない。並べて走らせる間（1〜2 週間）は手元の CI の段も残す
+test("**変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）", () => {
   const w = wt();
-  const decl = ((JSON.parse(read(join(ROOT, "ratchet.json"))).ci ?? {}).stages ?? []) as Row[];
-  const stage = decl.some((s) => s.kind === "mutations");
-  const manual = w.includes("node packages/core/bin/run-mutation.ts --repo . --production");
-  assert.ok(!w.includes("schedule:") && w.includes("inputs.mutations == true") && stage && manual,
-    `schedule が在る=${w.includes("schedule:")} ／ 手動の口=${w.includes("inputs.mutations == true")} ／ 手元の CI に変異試験の段=${stage} ／ GitHub の手動で TS の入口を呼ぶ=${manual}`);
+  const rj = JSON.parse(read(join(ROOT, "ratchet.json")));
+  const decl = (((rj.ci ?? rj.ci_local) ?? {}).stages ?? []) as Row[];
+  const parts = {
+    stage: decl.some((s) => s.kind === "mutations"),
+    call: w.includes("node packages/core/bin/run-mutation.ts --repo . --production || fail=1"),
+    when: w.includes("            ${{ (github.event_name == 'pull_request'\n                 || github.event_name == 'schedule'\n"
+      + "                 || (github.event_name == 'workflow_dispatch'\n                     && inputs.mutations == true)) && '1' || '0' }}\n"),
+    since: w.includes("            ${{ github.event_name == 'pull_request'\n                && format('origin/{0}', github.base_ref) || '' }}\n"),
+    weekly: /\n  schedule:\n    - cron: '\d+ \d+ \* \* \d'\n/u.test(w),
+    noDefer: w.includes("          MAYNAE_MUT_DEFER: '0'\n"),
+  };
+  assert.ok(Object.values(parts).every(Boolean), `欠けた形=${JSON.stringify(Object.keys(parts).filter((k) => !parts[k as keyof typeof parts]))}`);
+});
+//   The machine checks both sides of "when to hit" (2026-09-09, rewritten 2026-12-20 for the new events): a push to main never hits; a PR and
+//   the weekly run always hit; a PR is narrowed; a run that hits all is not narrowed /
+//   「当てる回」を両側から機械が見る（2026-09-09。2026-12-20 に新しい回に合わせて書き直した）: 本線への push は当てない・PR と定期は必ず当てる・
+//   PR は絞る・全件の回は絞らない
+test("**GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）", () => {
+  const w = wt();
+  const parts = {
+    push: w.includes('          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$RUN_MUTATIONS" = "1" ]; then\n'),
+    must: w.includes('          if { [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; } \\\n'
+      + '             && [ "$RUN_MUTATIONS" != "1" ]; then\n'),
+    prNarrow: w.includes('          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ -z "$MAYNAE_MUT_SINCE" ]; then\n'),
+    fullWide: w.includes('          if [ "$RUN_MUTATIONS" = "1" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ -n "$MAYNAE_MUT_SINCE" ]; then\n'),
+  };
+  assert.ok(Object.values(parts).every(Boolean), `欠けた形=${JSON.stringify(Object.keys(parts).filter((k) => !parts[k as keyof typeof parts]))}`);
+});
+//   One concurrency group per event, and only PR runs are cancelled (2026-12-20, the weekly-ci review's F1 and F5): GitHub cancels the
+//   pending run of a group when a newer one comes, so the weekly run must not share main's group with pushes /
+//   組は行事ごと・取り消すのは PR の回だけ（2026-12-20、週 1 回の枝の査読 F1・F5）。GitHub は組の中で待っている走行を新しい走行が来ると
+//   取り消すので、週 1 回の定期は本線への push と組を分ける
+test("**GitHub の CI: 同時に走らせる組は行事ごとに分け、取り消すのは PR の回だけ**（週 1 回の定期と手動の重い走行を合流で消さない。2026-12-20）", () => {
+  const w = wt();
+  assert.ok(w.includes("  group: check-skills-${{ github.event_name }}-${{ github.ref }}\n")
+    && w.includes("  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n"), /concurrency:\n(?:.*\n){0,3}/u.exec(w)?.[0] ?? "concurrency が無い");
 });
 test("**飛ばした事実を印字する**（黙って減らさない）", () => {
   assert.ok(wt().includes("飛ばした"), "印字が無いと「当てた」と「飛ばした」が区別できない（族 I-23）");
