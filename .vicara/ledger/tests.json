@@ -7626,5 +7626,29 @@
  "TST-1936": {
   "name": "TS の試験 test_ci_local.ts: **段を \"ci_local\" に置いた木: 走らせ役は段を読み、\"ci\" と両方あれば落ちる**（2026-12-20）",
   "runner": "contract"
+ },
+ "TST-1937": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "runner": "contract"
+ },
+ "TST-1938": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止める力が減る版**",
+  "runner": "contract"
+ },
+ "TST-1939": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 配線は版の registry.json の PreToolUse から読む",
+  "runner": "contract"
+ },
+ "TST-1940": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 記録から PreToolUse の入力を組み立てる",
+  "runner": "contract"
+ },
+ "TST-1941": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --since より前の呼び出しは当てない",
+  "runner": "contract"
+ },
+ "TST-1942": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は秘密らしい語を伏せてから 120 字で切る",
+  "runner": "contract"
  }
 }

@@ -11142,5 +11142,95 @@
   "expect_red": "TS の試験 test_gate_defer.ts: defer-guard: **設定に \"ci\" が無くても \"ci_local\" が在れば持ち越しを判じ、defer_self も \"ci_local\" から読む**（2026-12-20）",
   "why": "★ ci_local を読まないと、段を ci_local に移した vicara で defer-guard が判じなくなり、古い持ち越しのまま押せる（2026-12-20）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (!sp && sq) { c.overstop++;",
+  "replace": "if (false) { c.overstop++;",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "promise": "PRM-465",
+  "why": "前は通し後は止めた回を数えないと、門を変える PR の止めすぎが 0 に見えて merge される（2026-12-20、オーナーの決め）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": ".some((c) => c.overstop > 0) ? 1 : 0",
+  "replace": ".some((c) => c.overstop > 0) ? 0 : 0",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "promise": "PRM-465",
+  "why": "止めすぎを数えても rc が 0 なら、merge の前の段が通ってしまう",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (sp && !sq) { c.loosened++;",
+  "replace": "if (false) { c.loosened++;",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止める力が減る版**",
+  "promise": "PRM-465",
+  "why": "止める力の減りを数えないと、誤検知の直しが本当に止めるべき物まで通したかを読めない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "  if (overlay) {",
+  "replace": "  if (false) {",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "promise": "PRM-465",
+  "why": "作業木の commit していない変更を重ねないと、後の版が前の版と同じになり、直しかけの門の差が 0 に見える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "} else mains.set(g, (d) => inWorker(w.script, d));",
+  "replace": "} else mains.set(g, async () => ({ said: \"\", threw: false }));",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "promise": "PRM-465",
+  "why": "main() を export しない門（promise-guard）を起こさないと、その門はいつも通したと数えられ、差が 0 に見える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "tool: prev ? ((a, b) => (t: string) => a(t) || b(t))(prev.tool, test) : test",
+  "replace": "tool: test",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 配線は版の registry.json の PreToolUse から読む",
+  "promise": "PRM-465",
+  "why": "同じ門の行が 2 つある配線（promise-guard は Bash と Write|Edit）で後の行だけを読むと、Bash の呼び出しを当てなくなる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "MAYNAE_GUARD_LOG: join(state, \"guard.jsonl\"),",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **止めすぎが増える版**",
+  "promise": "PRM-465",
+  "why": "子に一時の台帳を渡さないと、門が本物の台帳に流し直しの行を書く（子は渡されなければ始めずに落ちる）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "...(so ? { agent_id: so.agentId } : {})",
+  "replace": "...{}",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 記録から PreToolUse の入力を組み立てる",
+  "promise": "PRM-466",
+  "why": "子の呼び出しに agent_id を渡さないと、子と本筋で判じ方の違う門が live と違って判じる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "if (!want(name) || seen.has(id) || t < since) continue;",
+  "replace": "if (!want(name) || seen.has(id)) continue;",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --since より前の呼び出しは当てない",
+  "promise": "PRM-466",
+  "why": "file の時刻だけで切ると、長い会話の 1 週間より前の呼び出しまで当てる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/gate_replay_pre.mts",
+  "find": "\"$1***\")",
+  "replace": "\"$1$2\")",
+  "expect_red": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は秘密らしい語を伏せてから 120 字で切る",
+  "promise": "PRM-466",
+  "why": "token= や PASSWORD= の値を伏せないと、例の命令に秘密が出る",
+  "by": "skill"
  }
 ]
