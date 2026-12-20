@@ -7594,5 +7594,17 @@
  "TST-1928": {
   "name": "TS の試験 test_gate_publish.ts: **公開の門は、\\u の逃がしで書いた語も見つけ、同じ語を 2 度数えない**（2026-12-20、査読 F2）",
   "runner": "contract"
+ },
+ "TST-1929": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
+  "runner": "contract"
+ },
+ "TST-1930": {
+  "name": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
+  "runner": "contract"
+ },
+ "TST-1931": {
+  "name": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 同時に走らせる組は行事ごとに分け、取り消すのは PR の回だけ**（週 1 回の定期と手動の重い走行を合流で消さない。2026-12-20）",
+  "runner": "contract"
  }
 }

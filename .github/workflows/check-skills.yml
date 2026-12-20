@@ -32,9 +32,13 @@ permissions:
 #   **効きは小さいはず** —— 1.9 分の走行は、次を押す前に終わっていることが多い。
 #   **それでも入れる**: 押し直しが増える回（今日のような赤の連鎖）でだけ効き、**害が無い**。
 #   `cancel-in-progress` は**枝ごと**。本線には効かせない（`github.ref` が枝名を含む）。
+#   **組は行事ごとに分け、取り消すのは PR の回だけ**（2026-12-20。週 1 回の枝の査読 F1・F5 を引き継いだ）。
+#   F5: 週 1 回の定期・手動・本線への push は、どれも ref が main で同じ組に入っていた。GitHub は組の中で待っている走行を
+#   新しい走行が来ると取り消すので、合流 1 つで待っていた週 1 回の全件が黙って消える。→ 組の名前に行事の名を入れる。
+#   F1: 取り消しを全部の回に効かせると、走っている週 1 回・手動の重い走行も消える。→ 取り消すのは PR の回（古い押しの走行）だけ
 concurrency:
-  group: check-skills-${{ github.ref }}
-  cancel-in-progress: true
+  group: check-skills-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
   pull_request:
@@ -90,6 +94,17 @@ on:
   #   変異は **手元の CI（ci_local）が PR ごとに当てる**（差分に関係する的だけ。変異の器か共有の土台を変えたら全件）。
   #   押すのを止める門（push-guard）が手元の CI の印を求めるので、当てずに押すことはできない。
   #   実測: 週 1 の走行 15 回（8/28〜9/20）で、**全件でしか捕まらなかったものは 0 件**（落ちた 4 回は当てる前の確認の段）
+  # **重い試験と変異試験を GitHub で PR のたびに走らせる**（2026-12-20、オーナーの決め。公開の repo は Actions が無料）
+  #   重い 3 本（contract・reach・rest）は前から PR ごとに走っている。足したのは変異試験: PR の回は `origin/<base>` との差分に関係する的だけを当てる
+  #   （下の RUN_MUTATIONS と MAYNAE_MUT_SINCE）。本線への push では当てない（同じ中身を PR の回が当てた）。
+  #   push と合流の門は手元の CI の印でなく、この workflow の `check` が緑かで通す（branch の保護が求める）。手元の CI は 1〜2 週間並べて走らせ、
+  #   食い違いが無いのを見てからやめる。手元に残すのは数分の下見・送り出すときの publish-guard・作法と体の変異試験（サブスクのログインを使う）
+  # **週 1 回の定期は補いとして戻す**（2026-12-20）。主の確かめは PR の回。定期が拾うのは 2 つだけ:
+  #   ① PR の回は差分に絞り、共有の土台や変異の器を触ったときは標本だけ当てて残りを持ち越す。GitHub の走行の持ち越しは積まない（下の
+  #     MAYNAE_MUT_DEFER）ので、残りは週 1 回の全件が当てる。② 本線に push が無い週の、GitHub の走らせる環境の変わり
+  #   月曜 03:13（日本時間）
+  schedule:
+    - cron: '13 18 * * 0'
   workflow_dispatch:
     inputs:
       mutations:
@@ -238,7 +253,8 @@ jobs:
           MAYNAE_MUT_SINCE: >-
             ${{ github.event_name == 'pull_request'
                 && format('origin/{0}', github.base_ref) || '' }}
-          # **変異が当たるのは、週 1 の cron と `mutations: true` の手動だけ。**
+          # **変異が当たるのは、PR の回（差分だけ）・週 1 回の定期と `mutations: true` の手動（全件）。**（2026-12-20、オーナーの決め）
+          #   本線への push と手動の既定では飛ばす。下の 2026-09-09 の経緯は、Actions の枠が有料だった非公開の頃のもの
           #   （2026-09-09。**PR・手動の既定・main への push で飛ばす**）
           #   （2026-08-30）**Actions の枠は `private-skills` と `qm` で共有**
           #   （同一アカウントの私設リポジトリ。3,000分/月が1つの財布）。
@@ -254,8 +270,13 @@ jobs:
           #   引用符つきの `'0'` は GitHub の falsy 一覧（false / 0 / -0 / '' / "" / null）に無いので
           #   真のはずだが、**走らせて確かめていない。**倒れても気づけない形をやめる。
           RUN_MUTATIONS: >-
-            ${{ (github.event_name == 'workflow_dispatch'
-                 && inputs.mutations == true) && '1' || '0' }}
+            ${{ (github.event_name == 'pull_request'
+                 || github.event_name == 'schedule'
+                 || (github.event_name == 'workflow_dispatch'
+                     && inputs.mutations == true)) && '1' || '0' }}
+          # **GitHub の走行は持ち越しを積まない**（2026-12-20）。積む先は走らせ役の使い捨ての置き場で、走り終えると消える。
+          #   積んだつもりで誰も当てない形を作らない。PR の回が標本だけ当てた残りは、週 1 回の定期の全件が当てる
+          MAYNAE_MUT_DEFER: '0'
         run: |
           # **試験は残すだけでなく走らせる** (ops/skill-ops/docs/00)。
           # 走らない試験は、残していないのと同じ
@@ -272,16 +293,27 @@ jobs:
           #   上の主張が守るのは「**当てるはずなのに当たらない**」＝**安い側**（週 1 が空振り）。
           #   **実際に枠を焼いたのは逆の向き** —— `push` が 13 日間、黙って全件を当てていた。
           #   そちらは 09-09 13:08 JST に **job が起動しなくなる**まで誰も気づかなかった。
-          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] \
-             && [ "$RUN_MUTATIONS" = "1" ]; then
-            echo "::error::当てない回なのに変異を当てる —— 1 回 86〜110 分を払う（$GITHUB_EVENT_NAME）"
+          # **2026-12-20 から当てる回が変わった**（PR・定期・手動の mutations: true）。当てない回は本線への push だけ
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$RUN_MUTATIONS" = "1" ]; then
+            echo "::error::本線への push なのに変異を当てる —— 同じ中身は PR の回が当てた（$GITHUB_EVENT_NAME）"
+            exit 1
+          fi
+          #   安い側: PR と週 1 回の定期は必ず当てる。式が偽に倒れると、PR の変異が黙って 0 本になる
+          if { [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; } \
+             && [ "$RUN_MUTATIONS" != "1" ]; then
+            echo "::error::当てる回なのに変異を当てない（$GITHUB_EVENT_NAME）"
+            exit 1
+          fi
+          #   PR の回は差分に絞る。絞りが空だと、PR のたびに全件を当てる
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ -z "$MAYNAE_MUT_SINCE" ]; then
+            echo "::error::PR の回なのに MAYNAE_MUT_SINCE が空（差分に絞らず全件を当てる）"
             exit 1
           fi
           # **絞られた走行を「全件」と誤認しない。**（註を検査に合わせた。2026-09-09）
           #   `MAYNAE_MUT_SINCE` は `pull_request` のときだけ絞る。**当てる回に空でなければ、
           #   全件のつもりで差分ぶんしか当てていない** ＝ 偽の緑。
           #   （**費用の側は上の 1 つ目が見る。**ここは費用でなく判定を見ている）
-          if [ "$RUN_MUTATIONS" = "1" ] && [ -n "$MAYNAE_MUT_SINCE" ]; then
+          if [ "$RUN_MUTATIONS" = "1" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ -n "$MAYNAE_MUT_SINCE" ]; then
             echo "::error::変異を当てる回なのに MAYNAE_MUT_SINCE が空でない（全件にならない）: $MAYNAE_MUT_SINCE"
             exit 1
           fi
@@ -309,7 +341,7 @@ jobs:
             echo "── 変異試験（packages/core/bin/run-mutation.ts --production）"
             node packages/core/bin/run-mutation.ts --repo . --production || fail=1
           else
-            echo "── 変異試験  **飛ばした**（変異は手元の CI が PR ごとに当てる。GitHub では `mutations: true` の手動だけ）"
+            echo "── 変異試験  **飛ばした**（本線への push と手動の既定では当てない。PR の回が差分を、週 1 回の定期と mutations: true の手動が全件を当てる）"
           fi
           # node の試験。**依存を入れずに走るものだけを置く決まり**
           #   `.ts` も同じ決まりで node が直に走らせる（2026-09-28。packages/core）
