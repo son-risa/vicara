@@ -138,21 +138,44 @@ function stages(line: string): { text: string; op: string }[] {
 function words(stage: string): string[] {
   return stage.match(/(?:[^\s'"]+|'[^']*'?|"(?:[^"\\]|\\[\s\S])*"?)+/gu) ?? [];
 }
-/** The programs whose second word is a subcommand, the only ones whose second word is shown. **A list of what may be shown, not of
- *  secret forms**: for any other program the second word is its first argument, a value (review 66b8f590, H2) /
- *  2 つ目の語がサブコマンドであるプログラム。2 つ目の語を出すのはこれだけ。**出してよい物の一覧で、秘密の形の一覧ではない**: ほかのプログラムでは
- *  2 つ目の語は最初の引数（値）だから（査読 66b8f590 の H2） */
-const WITH_SUBCOMMANDS = new Set(["git", "gh", "npm", "pnpm", "yarn", "docker", "brew", "cargo", "go", "kubectl", "launchctl", "pip", "pip3",
-  "uv", "apt", "apt-get", "systemctl", "security", "claude"]);
+/** **The closed vocabulary of an example** (review bd0e04e8, I1: values leaked through four rounds because the heads were words taken from
+ *  the command). A program is shown by its name only when it is a key here, else as `?`; its second word only when it is in the
+ *  program's list, else as `?`. However a command is split or misread, nothing outside these lists and MARKS is printed /
+ *  **例の閉じた語彙**（査読 bd0e04e8 の I1: 命令から取り出した語を出す形だったので、値の漏れが 4 巡続いた）。プログラムはここの鍵にあれば名、
+ *  無ければ ?。2 つ目の語は、そのプログラムの一覧にあれば名、無ければ ?。どう分け損ねても、この一覧と MARKS の外の字は出ない */
+const words_ = (s: string) => s.split(" ");
+const PROGRAMS = new Map<string, readonly string[]>([
+  ["git", words_("status diff log show add commit push pull fetch checkout switch branch merge rebase reset restore stash tag remote clone init worktree rev-parse ls-files grep blame cherry-pick config describe clean apply mv rm submodule bisect revert shortlog reflog archive")],
+  ["gh", words_("pr issue run api repo release workflow auth secret search gist browse label cache")],
+  ["npm", words_("install ci run test exec init publish view ls list update uninstall audit outdated pack version")],
+  ["pnpm", words_("install add remove run test exec")], ["yarn", words_("install add remove run test exec")],
+  ["docker", words_("run build ps images exec logs pull push compose stop rm rmi inspect")],
+  ["brew", words_("install upgrade update list info search uninstall services doctor")],
+  ["cargo", words_("build test run check fmt clippy install add doc")], ["go", words_("build test run mod get vet fmt install")],
+  ["kubectl", words_("get describe apply delete logs exec")], ["launchctl", words_("list load unload bootstrap bootout kickstart print")],
+  ["systemctl", words_("status start stop restart enable disable")], ["apt", words_("install update upgrade remove")], ["apt-get", words_("install update upgrade remove")],
+  ["pip", words_("install uninstall list show freeze")], ["pip3", words_("install uninstall list show freeze")], ["uv", words_("pip run sync add")],
+  ["security", words_("find-generic-password add-generic-password delete-generic-password find-internet-password list-keychains")],
+  ["defaults", words_("read write delete")], ["claude", words_("mcp config plugin doctor update")],
+  ...words_("npx node tsc python python3 bash sh zsh cat grep rg sed awk head tail wc sort uniq cut tr ls cd pwd mkdir rm cp mv ln touch chmod "
+    + "find xargs echo printf test diff jq curl wget ssh scp rsync tar gzip unzip zip open env sudo time timeout sleep kill pgrep ps lsof date which make "
+    + "sshpass htpasswd mysql psql sqlite3 base64 tee mktemp basename dirname realpath stat du df file less").map((p) => [p, []] as [string, readonly string[]]),
+]);
+/** The marks: a heredoc, `-c`, a redirection, and those between stages / 印: heredoc・-c・リダイレクト・段の間 */
+const MARKS = ["<<", "-c", ">", "|", "&&", "||", ";", "&"] as const;
+/** Every word an example of a command can hold / 命令の例に出うる語のすべて */
+export const HEAD_WORDS: ReadonlySet<string> = new Set(["?", ...MARKS, ...PROGRAMS.keys(), ...[...PROGRAMS.values()].flat()]);
+/** The programs whose second word is a subcommand / 2 つ目の語がサブコマンドであるプログラム（査読 66b8f590 の H2） */
+const WITH_SUBCOMMANDS = new Set([...PROGRAMS].filter(([, subs]) => subs.length).map(([p]) => p));
 /** **The heads of a command, and nothing else**: per stage the program's name and its first subcommand, with marks for a heredoc (`<<`),
  *  `-c`, and the marks between stages (`|`, `&&`, `||`, `;`, `&`). Every other argument is left out, and so are the lines of a heredoc's
- *  body. A subcommand is shown only for a program in WITH_SUBCOMMANDS and only when it is a lower-case word (letters and `-`); a line
- *  continued with `\` is one line, and a line break inside quotes is part of its word. A name is shown only when it has no quote, `$`, `=` or `/`
- *  left after its folder is taken off. **No list of secret forms decides what is shown** (review 9bad7d3c, G1, the owner's direction on
- *  12-20: do not keep adding forms) /
- *  **命令の頭だけ**: 段ごとにプログラムの名と最初のサブコマンド、heredoc（`<<`）と `-c` の印、段の間の印（|・&&・||・;・&）。ほかの引数と、
- *  heredoc の本文の行は出さない。サブコマンドは WITH_SUBCOMMANDS のプログラムで、小文字の語（字と -）のときだけ出す。行末の \ で続けた行は 1 行、
- *  引用の中の改行は語の一部。名は folder を外した後に引用・$・=・/ が無いときだけ出す。
+ *  body. **Every word printed is in HEAD_WORDS**: a program not in PROGRAMS and a second word not in its program's list print as `?`, so
+ *  a misread command can print only `?` (review bd0e04e8, I1). A line continued with `\` is one line, and a line break inside quotes is
+ *  part of its word. **No list of secret forms decides what is shown** (review 9bad7d3c, G1, the owner's direction on 12-20: do not keep
+ *  adding forms) /
+ *  **命令の頭だけ**: 段ごとにプログラムの名と最初のサブコマンド、heredoc（`<<`）・`-c`・`>` の印、段の間の印（|・&&・||・;・&）。ほかの引数と、
+ *  heredoc の本文の行は出さない。**出す語はみな HEAD_WORDS の中**: PROGRAMS に無いプログラムと、そのプログラムの一覧に無い 2 つ目の語は ? と出す。
+ *  読み損ねても ? が出るだけ（査読 bd0e04e8 の I1）。行末の \ で続けた行は 1 行、引用の中の改行は語の一部。
  *  **秘密の形の一覧で出す物を決めない**（査読 9bad7d3c の G1、12-20 のオーナーの方針: 形ごとの例外を足さない） */
 export function heads(command: string): string {
   //   1. the heredoc bodies taken out, line by line / heredoc の本文を行ごとに外す
@@ -161,8 +184,11 @@ export function heads(command: string): string {
   for (const line of command.split("\n")) {
     if (until !== null) { if (line.trim() === until) until = null; continue; }
     kept.push(line);
-    const doc = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/u.exec(line);
-    if (doc) until = doc[2];
+    //   `<<EOF`・`<<'EOF'`・`<<"END-OF-FILE"`・`<<\EOF`; a heredoc whose end word cannot be read drops every later line (review bd0e04e8, I1) /
+    //   区切りの語が読めない heredoc は、後の行を全部外す
+    if (!/<<(?!<)/u.test(line)) continue;
+    const doc = /<<(?!<)-?\s*\\?(['"]?)([^\s'"<>;|&()]+)\1/u.exec(line);
+    until = doc ? doc[2] : "\0";
   }
   //   2. the whole command split at once: a `\` before a line end joins the lines (stages keeps an escaped character in its word), and the
   //   quote state is carried across lines (review 66b8f590, H1) / 命令全体を一度に分ける: 行末の \ は行をつなぎ（stages は逃がした字を語に残す）、
@@ -174,11 +200,13 @@ export function heads(command: string): string {
     while (k < ws.length && /^[A-Za-z_][A-Za-z0-9_]*=/u.test(ws[k])) k++;   // leading VAR=value / 頭の 変数=値
     const name = ws[k]?.replace(/^.*\//u, "") ?? "";
     const shown: string[] = [];
-    if (name) shown.push(/^[A-Za-z0-9._+-]{1,40}$/u.test(name) ? name : "?");
+    //   only words of the closed vocabulary / 閉じた語彙の語だけ
+    if (name) shown.push(PROGRAMS.has(name) ? name : "?");
     const sub = ws[k + 1];
-    if (WITH_SUBCOMMANDS.has(name) && sub !== undefined && /^[a-z][a-z-]{1,19}$/u.test(sub)) shown.push(sub);
+    if (WITH_SUBCOMMANDS.has(name) && sub !== undefined) shown.push(PROGRAMS.get(name)!.includes(sub) ? sub : "?");
     if (ws.slice(k + 1).includes("-c")) shown.push("-c");
     if (text.includes("<<")) shown.push("<<");
+    else if (text.includes(">")) shown.push(">");
     if (shown.length) parts.push(shown.join(" "));
     if (op) parts.push(op);
   }

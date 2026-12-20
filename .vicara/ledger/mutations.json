@@ -16381,5 +16381,41 @@
   "why": "2 度目に当て直した数を割れた回の数で書くと、file 丸ごとの当て直し（時間がおよそ 2 倍）が数に出ない（査読 66b8f590 の H3）",
   "by": "skill",
   "promise": "PRM-465"
+ },
+ {
+  "key": "d3e6a1a4292adda6",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (name) shown.push(PROGRAMS.has(name) ? name : \"?\");",
+  "replace": "if (name) shown.push(name);",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "段の頭の語を一覧に無くても出すと、分け損ねた命令の値がプログラムの名として例に出る（4 巡続いた漏れの元。査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "314b41b0ee487eec",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "PROGRAMS.get(name)!.includes(sub) ? sub : \"?\"",
+  "replace": "sub",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "サブコマンドの位置の語を一覧に無くても出すと、git の後ろに置いた値が例に出る（査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "3f03701a03cba8b8",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const doc = /<<(?!<)-?\\s*\\\\?(['\"]?)",
+  "replace": "const doc = /<<(?!<)-?\\s*(['\"]?)",
+  "expect_red": [
+   "TST-1954"
+  ],
+  "why": "<<\\EOF の区切りを読めないと、本文の後の命令まで外す（または本文を命令として読む）（査読 bd0e04e8 の I1）",
+  "by": "skill",
+  "promise": "PRM-466"
  }
 ]

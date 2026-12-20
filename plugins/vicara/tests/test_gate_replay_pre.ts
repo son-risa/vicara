@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { Worker } from "node:worker_threads";
-import { HIDDEN, heads, inWorker, preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
+import { HEAD_WORDS, HIDDEN, heads, inWorker, preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, "..", "scripts", "gate_replay_pre.mts");
@@ -186,8 +186,8 @@ test("gate_replay_pre: **例の命令は頭の語だけ**（査読 9bad7d3c の 
   assert.equal(heads(cat("security add-generic-password -a a -s s -w ", pw)), "security add-generic-password");
   assert.equal(heads("cat > f.txt <<'EOF'\nbody line\nEOF\nnode x.mts"), "cat << ; node");
   assert.equal(heads("bash -c 'echo hi'"), "bash -c");
-  assert.equal(heads("FOO=bar /usr/bin/env node --test a.ts 2>&1 | tail -5"), "env | tail");
-  assert.equal(heads("git -C /x commit -m 'a b' && ls"), "git && ls");
+  assert.equal(heads("FOO=bar /usr/bin/env node --test a.ts 2>&1 | tail -5"), "env > | tail");
+  assert.equal(heads("git -C /x commit -m 'a b' && ls"), "git ? && ls");
 });
 
 test("gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**（査読 66b8f590 の H1・H2）: 小文字だけの値も出ない", () => {
@@ -208,6 +208,37 @@ test("gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・�
   assert.equal(heads("git commit -m 'a\nb' && ls"), "git commit && ls");
   assert.equal(heads(cat("echo ", low, " | sudo -S apt update")), "echo | sudo");
   assert.equal(heads("npm test\nls"), "npm test ; ls");
+});
+
+test("gate_replay_pre: **例の語は閉じた語彙だけ**（査読 bd0e04e8 の I1）: どの形に値を置いても、出る語はみな一覧の名・一覧のサブコマンド・? ・印", () => {
+  //   built from pieces / 断片から組み立てる
+  const cat = (...p: string[]) => p.join("");
+  const pw = cat("Zq", "7v", "wK"), low = cat("hunt", "erpa", "ss"), hex = "0123456789abcdef".repeat(2);
+  const cmds = [
+    //   I1: heredocs whose end word the old reading missed / I1: 前の読みが区切りを読み損ねた heredoc
+    cat("cat <<\\EOF > .env\n", pw, "\nEOF"),
+    cat("cat <<'END-OF-FILE' > f.txt\n", low, " ", pw, "\nEND-OF-FILE\nls"),
+    cat("cat << \"A.B\"\n", low, "\nA.B"),
+    cat("cat <<", "\n", low, " x\n", pw),
+    //   rounds 1-3 / 1〜3 巡の形
+    cat("curl -H 'Author", "ization: to", "ken ", hex, "' https://example.invalid"),
+    cat("mysql -u root -p", low), cat("git clone https://u", ":", pw, "@example.invalid/r"), cat("psql --pass", "word ", low),
+    cat("curl -u alice:", pw, " https://example.invalid"), cat("sshpass -p ", pw, " ssh host"), cat("htpasswd -b f.txt user ", low),
+    cat("security add-generic-password -a a -s s -w ", pw), cat("echo ", low, " | base64"), cat("bash -c 'mysql -p", pw, "'"),
+    cat("sshpass -p \\\n  ", pw, " ssh host"), cat("printf 'a\n", low, " x' | base64"), cat("echo \"x\n", low, " y\" > f.txt"),
+    cat("echo ", low, " | sudo -S apt update"), cat("cd ", low, " && ls"), cat("ssh ", low),
+    //   misreadings: an open quote, a command substitution, a value alone, a value as the program / 読み損ね: 閉じない引用・置換・値だけ・値がプログラムの位置
+    cat("echo \"abc ", pw), cat("$(", low, ") ", pw), low, cat(low, " ", pw, " | ", pw, " ", low), cat("git ", low, " ", pw),
+  ];
+  for (const c of cmds) {
+    for (const w of heads(c).split(" ").filter(Boolean)) assert.ok(HEAD_WORDS.has(w), `語彙の外の語: ${w}（${heads(c)}）`);
+    const p = preview(c);
+    if (p !== HIDDEN) for (const w of p.replace(/…$/u, "").split(" ").filter(Boolean)) assert.ok(HEAD_WORDS.has(w), `語彙の外の語: ${w}（${p}）`);
+    for (const shown of [heads(c), p]) assert.ok(!shown.includes(pw) && !shown.includes(low), `出た: ${shown}`);
+  }
+  assert.equal(heads(cat("cat <<\\EOF > .env\n", pw, "\nEOF\nls")), "cat << ; ls");
+  assert.equal(heads(cat("git ", low, " ", pw)), "git ?");
+  assert.equal(heads(low), "?");
 });
 
 test("gate_replay_pre: **2 度目は割れた回を含む file を丸ごと、同じ状態から当てる**（査読 9bad7d3c の G2）: 前の呼び出しの数で判じる門の本当の差は揺れにしない", () => {

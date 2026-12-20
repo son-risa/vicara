@@ -7694,5 +7694,9 @@
  "TST-1953": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **続けた行と引用の中の改行も 1 つの段・サブコマンドはサブコマンドを持つプログラムだけ**",
   "runner": "contract"
+ },
+ "TST-1954": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の語は閉じた語彙だけ**",
+  "runner": "contract"
  }
 }
