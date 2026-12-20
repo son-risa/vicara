@@ -14,10 +14,18 @@
 //     **その版の**門（その版の hooks/registry.json の配線）を読み込み、入力ごとに門の main() を呼ぶ。命令は走らせない（門は命令を読むだけ）。
 //     子ごとに一時の台帳と状態の置き場を持ち、CLAUDE_PROJECT_DIR は外す（門が自分の版の file を見つけるように）。
 //   A version / 版:
-//     --base <rev>   a git revision of --repo, written out with `git archive` to a temporary folder (the repo is not touched)
-//                    --repo の git の rev。git archive で一時の置き場に書き出す（repo には触らない）
+//     --base <rev>   a git revision of --repo / --repo の git の rev
 //     --head <dir|rev>  a folder (a work tree with uncommitted changes, the default: the repo this script is in) or a revision
 //                    作業木（既定はこの台本のある repo）か rev
+//     Both are made the same way: `git clone --shared --no-checkout` into a temporary folder and the revision checked out; for a folder,
+//     its changed and untracked files are copied over. The source repo and work tree are only read (see materialize) /
+//     2 つとも同じ形で作る: 一時の置き場へ git clone --shared --no-checkout し、rev を checkout。作業木なら変えた file と未追跡の file を重ねる。
+//     元の repo と作業木は読むだけ（materialize を見よ）
+//   Answers that are not the gate's own / 門そのものでない答えを除く:
+//     `gh` is a stub on PATH that fails without touching the network (push-guard and pr-guard call it), and every call whose answer differs
+//     between the versions is replayed once more on both: **a difference counts only when the second pass gives the same difference**;
+//     the others are counted as unsteady (review dfdd4c32, F1) / PATH の先の gh はネットに出ずに失敗する偽物（push-guard・pr-guard が呼ぶ）。
+//     版で答えの割れた回は両方の版にもう 1 度当て、**2 回とも同じ差のときだけ数える**。ほかは揺れとして別に数える（査読 dfdd4c32 の F1）
 //   Counted per gate / 門ごとに数えるもの:
 //     overstop  before: not stopped, after: stopped — **the gate stops more** (rc 1 when any) / 前は通し後は止める（止めすぎが増えた）
 //     loosened  before: stopped, after: not stopped — the gate stops less / 前は止め後は通す（止める力が減った）
@@ -28,8 +36,9 @@
 //     versions read the same state, so a difference between them is the gates' own. A cwd that is gone is passed as it was.
 //     門は今日の状態（cwd の置き場・枝・remote・いまの会話の記録・今日の語の一覧）を読む。2 つの版は同じ状態を読むので、差は門そのものの差。
 //     消えた cwd もそのまま渡す。
-//   **It stays on this machine's own records**: the examples it prints carry the command cut to 120 characters, with secret-like words
-//   masked. Run it here; do not send the output elsewhere / **この機械の記録だけを読む**。例には命令を 120 字で切り、秘密らしい語を伏せて出す
+//   **It stays on this machine's own records**: the examples it prints carry the command cut to 120 characters, or 〔伏せた〕 when anything
+//   in it is key- or value-like. Run it here; do not send the output elsewhere / **この機械の記録だけを読む**。例には命令を 120 字で切って出し、
+//   鍵や値らしい物が 1 つでもあれば丸ごと〔伏せた〕にする
 //
 //   Usage / 使い方:
 //     node plugins/vicara/scripts/gate_replay_pre.mts --base <rev> [--head <dir|rev>] [--repo <dir>] [--gates a,b] [--since YYYY-MM-DD]
@@ -76,15 +85,34 @@ export function preWiring(root: string, gates: readonly string[]): Map<string, {
   return out;
 }
 
-/** Secret-like words masked, then cut to `max` characters (masked first, so a cut never leaves half a secret) /
- *  秘密らしい語を伏せてから max 字で切る（先に伏せるので、切った端に秘密の半分が残らない） */
+/** What an example shows instead of a command that holds anything key- or value-like / 鍵や値らしい物を含む命令の代わりに出す字 */
+export const HIDDEN = "〔伏せた〕";
+//   Key- or value-like forms. **One hit hides the whole example**: masking word by word missed Authorization values, -p<password>,
+//   user:pass@host and `--password <value>` (review dfdd4c32, F2; the same idea as maynae's PRM-469) /
+//   鍵や値らしい形。**1 つでも当たれば例を丸ごと伏せる**: 語ごとに伏せる形は Authorization の値・-p<パスワード>・user:pass@host・
+//   `--password <値>` を出していた（査読 dfdd4c32 の F2。maynae の PRM-469 と同じ考え）
+const SECRET_FORMS: readonly RegExp[] = [
+  /\b(?:gh[pousr]_|github_pat_|glpat-|xox[abprs]-|sk-|AKIA[0-9A-Z]{8})/u,
+  /\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\./u,
+  /-----BEGIN [A-Z ]*PRIVATE KEY/u,
+  /\bauthorization\b|\bbearer\b|\bbasic\s+[A-Za-z0-9+/=]{8,}/iu,
+  /(?:pass(?:word|wd|phrase)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth|salt|cookie|session)["']?\s*[=:]/iu,
+  /--(?:password|passwd|pass|token|secret|api-key|auth)\b/iu,
+  /(?:^|\s)-p(?!\s|ath\b|rint|rune\b|erm\b|ipefail\b)\S/u,   // mysql's -p<password>; find's -path・-print・-prune・-perm are not / find の述語は除く
+  /[A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s/:@]+:[^\s/@]+@/u,
+];
+/** Whether a run of key-like characters looks like a key: a piece between slashes of 24+ characters with upper case, lower case and
+ *  digits (a commit hash and a folder name do not have all three) / 鍵らしい字の並び: 「/」の間に 24 字以上で、大文字・小文字・数字を全部含む
+ *  （commit の名前や folder の名前は 3 つは揃わない） */
+const keyRun = (s: string): boolean => (s.match(/[A-Za-z0-9+/=_-]{24,}/gu) ?? [])
+  .some((r) => r.split("/").some((p) => p.length >= 24 && /[A-Z]/u.test(p) && /[a-z]/u.test(p) && /[0-9]/u.test(p)));
+export const secretLike = (s: string): boolean => SECRET_FORMS.some((re) => re.test(s)) || keyRun(s);
+
+/** The command as an example: hidden whole when anything in it is key- or value-like, else cut to `max` characters /
+ *  例に出す命令: 鍵や値らしい物が 1 つでもあれば丸ごと伏せ、無ければ max 字で切る */
 export function preview(s: string, max = 120): string {
-  const m = s
-    .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}|glpat-[A-Za-z0-9_-]{16,})/gu, "***")
-    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/gu, "***")
-    .replace(/((?:pass(?:word|wd)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|auth|bearer|salt)["']?\s*[=:]\s*["']?|Bearer\s+)([^\s"'&;|]+)/giu, "$1***")
-    .replace(/[A-Za-z0-9+/_-]{40,}={0,2}/gu, "***")
-    .replace(/\s+/gu, " ");
+  if (secretLike(s)) return HIDDEN;
+  const m = s.replace(/\s+/gu, " ");
   const a = [...m];
   return a.length > max ? a.slice(0, max).join("") + "…" : m;
 }
@@ -189,16 +217,20 @@ async function worker(root: string, input: string, output: string, gates: string
   //   A gate that exports main() is called in this process; one that does not (promise-guard) is started the entry's way, in a worker
   //   thread with the payload in workerData (dispatch.mts), and its printed verdict is read /
   //   main() を export する門はこの過程で呼ぶ。しない門（promise-guard）は入口と同じく worker thread に workerData で入力を渡して起こし、出した判定を読む
-  const mains = new Map<string, (d: Payload) => Promise<{ said: string; threw: boolean }>>();
+  const mains = new Map<string, (d: Payload) => Promise<Said>>();
   for (const [g, w] of wiring) {
     const m = await import(pathToFileURL(w.script).href);
     if (typeof m.main === "function") {
+      //   cut at CUT_MS as the entry does (review dfdd4c32, F5) / 入口と同じく CUT_MS で切る
       mains.set(g, async (d) => {
-        let said = "", threw = false;
+        let said = "", threw = false, cut = false, timer: NodeJS.Timeout | undefined;
         const write = process.stdout.write;
-        process.stdout.write = ((s: string | Uint8Array) => { said += typeof s === "string" ? s : Buffer.from(s).toString("utf8"); return true; }) as typeof process.stdout.write;
-        try { await m.main(d); } catch { threw = true; } finally { process.stdout.write = write; }
-        return { said, threw };
+        process.stdout.write = ((s: string | Uint8Array) => { if (!cut) said += typeof s === "string" ? s : Buffer.from(s).toString("utf8"); return true; }) as typeof process.stdout.write;
+        try {
+          await Promise.race([Promise.resolve().then(() => m.main(d)),
+            new Promise<void>((ok) => { timer = setTimeout(() => { cut = true; ok(); }, CUT_MS); })]);
+        } catch { threw = true; } finally { clearTimeout(timer); process.stdout.write = write; }
+        return cut ? { said: "", threw: false, cut } : { said, threw };
       });
     } else mains.set(g, (d) => inWorker(w.script, d));
   }
@@ -221,8 +253,9 @@ async function worker(root: string, input: string, output: string, gates: string
       const ans: Record<string, [Answer, string | null]> = {};
       for (const [g, w] of wiring) {
         if (!w.tool(String(payload.tool_name))) continue;
-        const { said, threw: thrown } = await mains.get(g)!(structuredClone(payload));
+        const { said, threw: thrown, cut } = await mains.get(g)!(structuredClone(payload));
         const rows = fresh().filter((r) => r.hook === g);
+        if (cut) { ans[g] = ["pass", "cut"]; continue; }
         const threw = thrown || rows.some((r) => r.decision === "crash");
         const denyRow = rows.find((r) => r.decision === "deny");
         const rule = (denyRow ?? rows.find((r) => r.decision !== "skip") ?? rows[0])?.rule;
@@ -237,28 +270,47 @@ async function worker(root: string, input: string, output: string, gates: string
   return 0;
 }
 
-/** Start a gate as the entry does: a worker thread, the payload in workerData, cut at 10 s (live: a cut gate passes) /
- *  入口と同じく門を起こす: worker thread・workerData に入力・10 秒で切る（live では切った門は通す） */
-function inWorker(script: string, d: Payload): Promise<{ said: string; threw: boolean }> {
+/** What a gate printed, whether it threw, and whether it was cut / 門が刷った物・落ちたか・切ったか */
+type Said = { said: string; threw: boolean; cut?: boolean };
+/** The entry's cut for one gate (dispatch.mts PER_GUARD_TIMEOUT_MS) / 入口が門 1 つに与える時間 */
+export const CUT_MS = Number(process.env.GATE_REPLAY_CUT_MS) || 10_000;
+
+/** Start a gate as the entry does: a worker thread, the payload in workerData, cut at CUT_MS (live: a cut gate passes). It answers when
+ *  the worker has exited **and** its output has ended, so a verdict printed just before the exit is not lost (review dfdd4c32, F5) /
+ *  入口と同じく門を起こす: worker thread・workerData に入力・CUT_MS で切る（live では切った門は通す）。worker が終わり**かつ**出力が流れ終わってから
+ *  答える（終わる直前に刷った判定を落とさない。査読 dfdd4c32 の F5） */
+function inWorker(script: string, d: Payload): Promise<Said> {
   return new Promise((done) => {
     const w = new Worker(script, { workerData: { gate: script, raw: JSON.stringify(d) }, stdout: true, stderr: true });
-    let said = "", finished = false;
+    let said = "", finished = false, exited: boolean | null = null, ended = false;
     w.stdout.setEncoding("utf8");
     w.stdout.on("data", (c: string) => { said += c; });
     w.stderr.resume();
-    const end = (threw: boolean) => { if (finished) return; finished = true; clearTimeout(timer); done({ said, threw }); };
-    const timer = setTimeout(() => { void w.terminate(); end(false); }, 10_000);
-    w.on("error", () => end(true));
-    w.on("exit", (code) => end(code !== 0));
+    const end = (r: Said) => { if (finished) return; finished = true; clearTimeout(timer); done(r); };
+    const settle = () => { if (exited !== null && ended) end({ said, threw: exited }); };
+    const timer = setTimeout(() => { void w.terminate(); end({ said: "", threw: false, cut: true }); }, CUT_MS);
+    w.stdout.on("end", () => { ended = true; settle(); });
+    w.on("error", () => { exited = true; settle(); });
+    w.on("exit", (code) => { if (exited === null) exited = code !== 0; settle(); });
   });
 }
 
 // ---- the parent / 親 ----
 
+/** A `gh` that fails at once without touching the network, put first on the children's PATH: push-guard and pr-guard call gh, and an
+ *  answer from the network can differ between the two versions' calls (review dfdd4c32, F1) /
+ *  ネットに出ずにすぐ失敗する gh。子の PATH の先頭に置く: push-guard・pr-guard は gh を呼び、ネットの答えは 2 つの版の呼び出しで割れうる */
+export function stubGh(tmp: string): string {
+  const bin = join(tmp, "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "gh"), "#!/bin/sh\necho 'gate_replay_pre: gh is not run in a replay' >&2\nexit 1\n", { mode: 0o755 });
+  return bin;
+}
+
 function runWorker(root: string, input: string, output: string, gates: string[], tmp: string): Promise<{ rc: number | null; err: string }> {
   const state = mkdtempSync(join(tmp, "state-"));
   const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_GUARD_LOG: join(state, "guard.jsonl"), MAYNAE_STATE_DIR: join(state, "state"),
-    CLAUDE_PLUGIN_ROOT: join(root, PLUGIN) };
+    CLAUDE_PLUGIN_ROOT: join(root, PLUGIN), PATH: `${stubGh(tmp)}:${process.env.PATH ?? ""}` };
   delete env.CLAUDE_PROJECT_DIR;
   delete env.NODE_TEST_CONTEXT;
   return new Promise((done) => {
@@ -269,19 +321,30 @@ function runWorker(root: string, input: string, output: string, gates: string[],
   });
 }
 
-export type Tally = { calls: number; target_before: number; target_after: number; before: number; after: number; overstop: number; loosened: number; crash_before: number; crash_after: number };
+export type Tally = { calls: number; target_before: number; target_after: number; before: number; after: number; overstop: number; loosened: number;
+  unsteady: number; crash_before: number; crash_after: number };
+type Answers = Map<number, Record<string, [Answer, string | null]>>;
 export type Example = { gate: string; session: string; line: number; tool: string; before: string; after: string; command: string };
 
-/** Compare the two answer files line by line / 2 つの答えの file を行ごとに比べる */
-export function compare(beforeFiles: string[], afterFiles: string[], calls: Call[], gates: readonly string[], keep = 5) {
-  const read = (fs: string[]) => {
-    const m = new Map<number, Record<string, [Answer, string | null]>>();
-    for (const f of fs) for (const raw of lines(f)) if (raw.trim()) { const o = JSON.parse(raw); m.set(o.i, o.a); }
-    return m;
-  };
-  const beforeFile = beforeFiles, afterFile = afterFiles;
-  const b = read(beforeFile), a = read(afterFile);
-  const tally = new Map<string, Tally>(gates.map((g) => [g, { calls: 0, target_before: 0, target_after: 0, before: 0, after: 0, overstop: 0, loosened: 0, crash_before: 0, crash_after: 0 }]));
+/** The answer files of one version, by call / 1 つの版の答えの file を呼び出しごとに */
+export function readAnswers(files: string[]): Answers {
+  const m: Answers = new Map();
+  for (const f of files) if (existsSync(f)) for (const raw of lines(f)) if (raw.trim()) { const o = JSON.parse(raw); m.set(o.i, o.a); }
+  return m;
+}
+/** The calls whose answer differs between the versions for any gate (stopped or not) / どれかの門で止めたかどうかが版で割れた呼び出し */
+export function differing(b: Answers, a: Answers, gates: readonly string[]): Set<number> {
+  const out = new Set<number>();
+  for (const [i, x] of b) { const y = a.get(i); if (y && gates.some((g) => stops(x[g]?.[0]) !== stops(y[g]?.[0]))) out.add(i); }
+  return out;
+}
+
+/** Compare the two versions call by call. With `again` (the second pass over the differing calls), **a difference counts only when the
+ *  second pass gives the same difference**; any other is counted as unsteady, not as overstop or loosened /
+ *  2 つの版を呼び出しごとに比べる。again（割れた回の 2 度目）があれば、**2 度目も同じ差のときだけ数え**、ほかは揺れとして数える */
+export function compare(b: Answers, a: Answers, calls: Call[], gates: readonly string[], keep = 5, again?: { b: Answers; a: Answers }) {
+  const tally = new Map<string, Tally>(gates.map((g) => [g, { calls: 0, target_before: 0, target_after: 0, before: 0, after: 0, overstop: 0, loosened: 0,
+    unsteady: 0, crash_before: 0, crash_after: 0 }]));
   const over: Example[] = [], loose: Example[] = [];
   let missing = 0;
   for (let i = 0; i < calls.length; i++) {
@@ -301,6 +364,7 @@ export function compare(beforeFiles: string[], afterFiles: string[], calls: Call
       if (q?.[0] === "crash") c.crash_after++;
       const ex = (): Example => ({ gate: g, session: calls[i].session, line: calls[i].line, tool: calls[i].tool,
         before: `${p?.[0] ?? "unwired"}${p?.[1] ? " " + p[1] : ""}`, after: `${q?.[0] ?? "unwired"}${q?.[1] ? " " + q[1] : ""}`, command: calls[i].preview });
+      if (sp !== sq && again && (stops(again.b.get(i)?.[g]?.[0]) !== sp || stops(again.a.get(i)?.[g]?.[0]) !== sq)) { c.unsteady++; continue; }
       if (!sp && sq) { c.overstop++; if (over.filter((e) => e.gate === g).length < keep) over.push(ex()); }
       if (sp && !sq) { c.loosened++; if (loose.filter((e) => e.gate === g).length < keep) loose.push(ex()); }
     }
@@ -309,9 +373,9 @@ export function compare(beforeFiles: string[], afterFiles: string[], calls: Call
 }
 
 export function report(r: ReturnType<typeof compare>, head: string): string {
-  const rows = [...r.tally].map(([g, c]) => `${g} | ${c.calls} | ${c.target_before} → ${c.target_after} | ${c.before} | ${c.after} | **${c.overstop}** | ${c.loosened} | ${c.crash_before} → ${c.crash_after}`);
+  const rows = [...r.tally].map(([g, c]) => `${g} | ${c.calls} | ${c.target_before} → ${c.target_after} | ${c.before} | ${c.after} | **${c.overstop}** | ${c.loosened} | ${c.unsteady} | ${c.crash_before} → ${c.crash_after}`);
   const ex = (xs: Example[]) => xs.length ? xs.map((e) => `- ${e.gate} ${e.tool} ${e.session.slice(0, 8)}:${e.line}  前 ${e.before} → 後 ${e.after}  \`${e.command.replace(/`/gu, "'")}\``).join("\n") : "（なし）";
-  return [`門 | 当てた回 | 門の対象（前 → 後） | 前に止めた | 後に止めた | 止めすぎが増えた | 止める力が減った | 落ちた（前 → 後）`, "---|---|---|---|---|---|---|---", ...rows, "",
+  return [`門 | 当てた回 | 門の対象（前 → 後） | 前に止めた | 後に止めた | 止めすぎが増えた | 止める力が減った | 揺れ（2 度目で差が変わった） | 落ちた（前 → 後）`, "---|---|---|---|---|---|---|---|---", ...rows, "",
     `止めすぎが増えた例（前は通し、${head} は止める）:`, ex(r.over), "", "止める力が減った例（前は止め、後は通す）:", ex(r.loose),
     ...(r.missing ? ["", `答えが揃わなかった回 ${r.missing}（片方の子が途中で落ちた）`] : [])].join("\n") + "\n";
 }
@@ -363,17 +427,31 @@ async function main(argv: string[]): Promise<number> {
     const rs = await Promise.all(inputs.flatMap((f, k) => [runWorker(before, f, ob[k], gates, tmp), runWorker(after, f, oa[k], gates, tmp)]));
     const bad = rs.find((x) => x.rc !== 0);
     if (bad) { process.stderr.write(`版の子が落ちた / a version's child failed: rc=${bad.rc}\n${bad.err.slice(-1500)}\n`); return 2; }
-    const r = compare(ob, oa, calls, gates, keep);
+    const b1 = readAnswers(ob), a1 = readAnswers(oa);
+    //   The second pass: the differing calls once more on both versions / 2 度目: 割れた回を両方の版にもう 1 度
+    const diff = differing(b1, a1, gates);
+    let again: { b: Answers; a: Answers } | undefined;
+    if (diff.size) {
+      const in2 = join(tmp, "again.jsonl"), fd2 = openSync(in2, "w");
+      try { for (const f of inputs) for (const raw of lines(f)) if (raw.trim() && diff.has((JSON.parse(raw) as { i: number }).i)) writeSync(fd2, raw + "\n"); }
+      finally { closeSync(fd2); }
+      const ob2 = join(tmp, "before-again.jsonl"), oa2 = join(tmp, "after-again.jsonl");
+      const rs2 = await Promise.all([runWorker(before, in2, ob2, gates, tmp), runWorker(after, in2, oa2, gates, tmp)]);
+      const bad2 = rs2.find((x) => x.rc !== 0);
+      if (bad2) { process.stderr.write(`2 度目の子が落ちた / a second-pass child failed: rc=${bad2.rc}\n${bad2.err.slice(-1500)}\n`); return 2; }
+      again = { b: readAnswers([ob2]), a: readAnswers([oa2]) };
+    }
+    const r = compare(b1, a1, calls, gates, keep, again);
     const headName = existsSync(headArg) && statSync(headArg).isDirectory() ? "作業木" : headArg;
     const notRead = Object.values(found.skipped).reduce((x, y) => x + y, 0);
     const md = report(r, headName) + `\n前 ${base} ／ 後 ${headName} ／ ${new Date(sinceT).toISOString().slice(0, 10)} から ／ 会話の記録 ${found.files.length} 本`
-      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回 ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`;
+      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回（割れて 2 度目に当てた ${diff.size} 回） ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`;
     process.stdout.write(md);
     const out = opt("--out", "");
     if (out) {
       mkdirSync(dirname(resolve(out)), { recursive: true });
       writeFileSync(out, JSON.stringify({ base, head: headName, since: new Date(sinceT).toISOString(), files: found.files.length, not_read: notRead,
-        calls: calls.length, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing }) + "\n");
+        calls: calls.length, second_pass: diff.size, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing }) + "\n");
     }
     return [...r.tally.values()].some((c) => c.overstop > 0) ? 1 : 0;
   } finally { rmSync(tmp, { recursive: true, force: true }); }

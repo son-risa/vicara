@@ -7650,5 +7650,33 @@
  "TST-1942": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は秘密らしい語を伏せてから 120 字で切る",
   "runner": "contract"
+ },
+ "TST-1943": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 例の命令は、鍵や値らしい物が 1 つでもあれば丸ごと伏せる",
+  "runner": "contract"
+ },
+ "TST-1944": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 版の門の台帳が一時の置き場を指さなければ rc 2",
+  "runner": "contract"
+ },
+ "TST-1945": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 親に CLAUDE_PROJECT_DIR があっても、子の門には見えない",
+  "runner": "contract"
+ },
+ "TST-1946": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **後の版の門が落ちたら止めたと数える**",
+  "runner": "contract"
+ },
+ "TST-1947": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **子の PATH の先の gh は偽物**",
+  "runner": "contract"
+ },
+ "TST-1948": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **割れた回は 2 度当て、2 度目に差が変わったら揺れと数える**",
+  "runner": "contract"
+ },
+ "TST-1949": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: main を直に呼ぶ門も入口と同じ時間で切る",
+  "runner": "contract"
  }
 }

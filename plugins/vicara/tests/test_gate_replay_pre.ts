@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
+import { HIDDEN, preCalls, preview, preWiring } from "../scripts/gate_replay_pre.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, "..", "scripts", "gate_replay_pre.mts");
@@ -109,7 +109,8 @@ test("gate_replay_pre: **止める力が減る版**: 前は rm と curl、後は
     const same = spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "HEAD", "--head", "HEAD", "--gates", "a-guard,b-guard", "--projects", join(dir, "projects"),
       "--since", "2026-12-01"], { encoding: "utf8", env: { ...process.env, MAYNAE_GUARD_LOG: join(dir, "real-guard.jsonl"), MAYNAE_STATE_DIR: join(dir, "real-state") } });
     assert.equal(same.status, 0, same.stderr);
-    assert.match(same.stdout, /a-guard \| 3 \| [^|]+\| 2 \| 2 \| \*\*0\*\* \| 0 \|/u);
+    //   …and the unsteady column is 0 / 揺れの列も 0
+    assert.match(same.stdout, /a-guard \| 3 \| [^|]+\| 2 \| 2 \| \*\*0\*\* \| 0 \| 0 \|/u);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -137,13 +138,142 @@ test("gate_replay_pre: 記録から PreToolUse の入力を組み立てる（子
   assert.deepEqual([sub[0].payload.agent_id, sub[0].payload.transcript_path, sub[0].session], ["abc", "/p/proj/s1.jsonl", "s1"]);
 });
 
-test("gate_replay_pre: 例の命令は秘密らしい語を伏せてから 120 字で切る", () => {
-  const tok = "ghp_" + "a".repeat(36);
-  assert.equal(preview(`curl -H "Authorization: Bearer ${"x".repeat(30)}" -d token=abc123 ${tok}`), 'curl -H "Authorization: Bearer ***" -d token=*** ***');
-  assert.equal(preview("export PASSWORD=hunter2; ls"), "export PASSWORD=***; ls");
+test("gate_replay_pre: 例の命令は、鍵や値らしい物が 1 つでもあれば丸ごと伏せる（査読 dfdd4c32 の F2）。無ければ 120 字で切る", () => {
+  //   secret-like text is built from pieces, so this file holds none / 秘密らしい字は断片から組み立てる（この file には置かない）
+  const cat = (...p: string[]) => p.join("");
+  const hex = "0123456789abcdef".repeat(2);
+  const secrets = [
+    cat("curl -H 'Author", "ization: to", "ken ", hex, "' https://example.invalid"),
+    cat("mysql -u root -p", "hun", "ter2 db"),
+    cat("git clone https://u", ":", "p", "w", "@example.invalid/r"),
+    cat("psql --pass", "word ", "hun", "ter2"),
+    cat("echo ", "g", "hp_", "A1b2".repeat(9)),
+    cat("export PASS", "WORD=", "hun", "ter2; ls"),
+    cat("echo ", "aB3".repeat(10)),
+  ];
+  for (const s of secrets) assert.equal(preview(s), HIDDEN, `伏せなかった: ${s.slice(0, 12)}…`);
+  //   not key-like: find's predicates, mkdir -p, a commit hash, a long folder name / 鍵らしくない物は伏せない
+  for (const s of ["find . -path './a/*' -prune -print", "mkdir -p build && ls -la", `git show ${hex}01234567`,
+    "ls /Users/someone/projects/a-rather-long-folder-name-here/x"]) assert.equal(preview(s), s);
   const long = preview("echo " + "あ".repeat(200));
   assert.equal([...long].length, 121);
   assert.ok(long.endsWith("…"));
+});
+
+// ---- review dfdd4c32: F1 (answers that are not the gate's own), F3 (the guards), F5 (the cut) ----
+
+const DENY = `process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "no" } }) + "\\n")`;
+
+/** A git repo whose plugins/vicara/hooks holds `files` (committed) and then `after` written over them (uncommitted) /
+ *  plugins/vicara/hooks に files を commit し、after を上書きした（commit しない）repo */
+function repoOf(dir: string, files: Record<string, string>, after: Record<string, string> = {}): string {
+  const r = join(dir, "repo"), hooks = join(r, "plugins", "vicara", "hooks");
+  const put = (fs: Record<string, string>) => { for (const [f, s] of Object.entries(fs)) { mkdirSync(dirname(join(hooks, f)), { recursive: true }); writeFileSync(join(hooks, f), s); } };
+  put(files);
+  const g = (...a: string[]) => { const x = spawnSync("git", ["-C", r, ...a], { encoding: "utf8" }); assert.equal(x.status, 0, x.stderr); };
+  g("init", "-q");
+  g("add", "-A");
+  g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "v1");
+  put(after);
+  return r;
+}
+const oneGate = (body: string) => ({ "registry.json": JSON.stringify({ PreToolUse: [{ matcher: "Bash", script: "a-guard.mts", role: "判定" }] }), "a-guard.mts": body });
+const tallyOf = (x: ReturnType<typeof replayEnv>) => x.j.tally["a-guard"];
+
+function replayEnv(dir: string, r: string, extra: string[], env: Record<string, string>, timeout?: number) {
+  const out = join(dir, `out-${mid++}.json`);
+  const p = spawnSync(process.execPath, [SCRIPT, ...extra, "--repo", r, "--base", "HEAD", "--head", r, "--gates", "a-guard", "--projects", join(dir, "projects"),
+    "--since", "2026-12-01", "--out", out], { encoding: "utf8", timeout,
+    env: { ...process.env, MAYNAE_GUARD_LOG: join(dir, "real-guard.jsonl"), MAYNAE_STATE_DIR: join(dir, "real-state"), ...env } });
+  assert.ok(!existsSync(join(dir, "real-guard.jsonl")) && !existsSync(join(dir, "real-state")), "本物の台帳と状態の置き場に書いた");
+  return { rc: p.status, stdout: p.stdout, stderr: p.stderr, j: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null };
+}
+
+test("gate_replay_pre: **子の PATH の先の gh は偽物**（F1）: 親の PATH に成功する gh があっても、門が呼ぶ gh は失敗する。同じ版どうしは差 0", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "gh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    //   stops when gh answers / gh が答えたら止める門
+    const r = repoOf(dir, oneGate(`import { spawnSync } from "node:child_process";
+export function main(d) { if (spawnSync("gh", ["auth", "status"]).status === 0) ${DENY}; }
+`));
+    const x = replayEnv(dir, r, ["--head", "HEAD"], { PATH: `${bin}:${process.env.PATH ?? ""}` });
+    assert.equal(x.rc, 0, x.stderr);
+    assert.deepEqual([tallyOf(x).calls, tallyOf(x).before, tallyOf(x).after, tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady], [3, 0, 0, 0, 0, 0]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: **割れた回は 2 度当て、2 度目に差が変わったら揺れと数える**（F1）: 先に来た版だけが止める門 → 揺れ 3・止めすぎ 0・rc 0", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const flip = join(dir, "flip");
+    mkdirSync(flip);
+    //   the first version to see a call stops it, the other passes; on the second pass both pass /
+    //   呼び出しを先に見た版だけが止め、もう一方は通す。2 度目は両方とも通す
+    const r = repoOf(dir, oneGate(`import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+export function main(d) { try { mkdirSync(join(process.env.FLIP_DIR, String(d.tool_use_id))); } catch { return; } ${DENY}; }
+`));
+    const x = replayEnv(dir, r, ["--head", "HEAD"], { FLIP_DIR: flip });
+    assert.equal(x.rc, 0, x.stderr);
+    assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).unsteady, x.j.second_pass], [0, 0, 3, 3]);
+    assert.match(x.stdout, /a-guard \| 3 \| [^|]+\| \d \| \d \| \*\*0\*\* \| 0 \| 3 \|/u);
+    assert.match(x.stdout, /割れて 2 度目に当てた 3 回/u);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: 版の門の台帳が一時の置き場を指さなければ rc 2（F3: 本物の台帳に書かない守り）", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const r = repoOf(dir, { ...oneGate(gateWithMain(["rm"])), "lib/gate.mts": `export function logPath() { return "/nowhere/guard.jsonl"; }\n` });
+    const x = replayEnv(dir, r, ["--head", "HEAD"], {});
+    assert.equal(x.rc, 2, x.stdout);
+    assert.match(x.stderr, /一時の置き場でない/u);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: 親に CLAUDE_PROJECT_DIR があっても、子の門には見えない（F3）", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const r = repoOf(dir, oneGate(`export function main(d) { if (process.env.CLAUDE_PROJECT_DIR) ${DENY}; }\n`));
+    const x = replayEnv(dir, r, ["--head", "HEAD"], { CLAUDE_PROJECT_DIR: dir });
+    assert.equal(x.rc, 0, x.stderr);
+    assert.deepEqual([tallyOf(x).calls, tallyOf(x).before, tallyOf(x).after], [3, 0, 0]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: **後の版の門が落ちたら止めたと数える**（F3）: 止めすぎ 1・落ちた 0 → 1・rc 1", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const r = repoOf(dir, oneGate(gateWithMain(["rm"])),
+      { "a-guard.mts": `export function main(d) { const c = String((d.tool_input || {}).command || ""); if (c.includes("curl")) throw new Error("x"); if (c.includes("rm")) ${DENY}; }\n` });
+    const x = replayEnv(dir, r, [], {});
+    assert.equal(x.rc, 1, x.stderr);
+    assert.deepEqual([tallyOf(x).overstop, tallyOf(x).loosened, tallyOf(x).crash_before, tallyOf(x).crash_after], [1, 0, 0, 1]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: main を直に呼ぶ門も入口と同じ時間で切る（F5）: 30 秒止まる門 → 切って通し、走りは終わる", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const r = repoOf(dir, oneGate(`export async function main(d) {
+  if (String((d.tool_input || {}).command || "").includes("curl")) await new Promise((ok) => setTimeout(ok, 30_000));
+  ${DENY};
+}
+`));
+    const x = replayEnv(dir, r, ["--head", "HEAD"], { GATE_REPLAY_CUT_MS: "300" }, 20_000);
+    assert.equal(x.rc, 0, `切らずに待った: ${x.stderr}`);
+    //   rm and ls are stopped, curl is cut and passes / rm と ls は止め、curl は切って通す
+    assert.deepEqual([tallyOf(x).calls, tallyOf(x).before, tallyOf(x).after, tallyOf(x).overstop], [3, 2, 2, 0]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("gate_replay_pre: 配線は版の registry.json の PreToolUse から読む（同じ門の行は道具を足し合わせる）", () => {

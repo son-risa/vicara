@@ -16227,15 +16227,87 @@
   "promise": "PRM-466"
  },
  {
-  "key": "f286b35185d9dde7",
+  "key": "822fb529e158a8b8",
   "file": "plugins/vicara/scripts/gate_replay_pre.mts",
-  "find": "\"$1***\")",
-  "replace": "\"$1$2\")",
+  "find": "if (secretLike(s)) return HIDDEN;",
+  "replace": "",
   "expect_red": [
-   "TST-1942"
+   "TST-1943"
   ],
-  "why": "token= や PASSWORD= の値を伏せないと、例の命令に秘密が出る",
+  "why": "鍵や値らしい物を含む命令を伏せないと、例の命令に秘密が出る（語ごとに伏せる形は Authorization の値・-p<パスワード>・user:pass@host を出していた。査読 dfdd4c32 の F2）",
   "by": "skill",
   "promise": "PRM-466"
+ },
+ {
+  "key": "650a78a6f23319e1",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (typeof l.logPath === \"function\" && l.logPath() !== log)",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-1944"
+  ],
+  "why": "版の共通部が一時の台帳を指すかを確かめないと、置き場を自前で決める版の門が本物の台帳に流し直しの行を書く（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "7312fb78026ed2fa",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "  delete env.CLAUDE_PROJECT_DIR;",
+  "replace": "",
+  "expect_red": [
+   "TST-1945"
+  ],
+  "why": "CLAUDE_PROJECT_DIR を外さないと、2 つの版の門がともに今の repo の file を読み、版の差が消える（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "60a847c89bb2aa3e",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "const stops = (a: Answer | undefined) => a === \"deny\" || a === \"crash\";",
+  "replace": "const stops = (a: Answer | undefined) => a === \"deny\";",
+  "expect_red": [
+   "TST-1946"
+  ],
+  "why": "live では道具の前の門が落ちたら拒否する。落ちたのを止めと数えないと、後の版で落ちるようになった門の止めすぎが 0 に見える（査読 dfdd4c32 の F3）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "f6233c483d439605",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "PATH: `${stubGh(tmp)}:${process.env.PATH ?? \"\"}`",
+  "replace": "PATH: process.env.PATH",
+  "expect_red": [
+   "TST-1947"
+  ],
+  "why": "門がネット越しに聞いた答えは 2 つの版の呼び出しで割れうる。偽物を先に置かないと、門の差でない止めすぎで rc 1 になる（査読 dfdd4c32 の F1）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "79f383b3e01b02db",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "if (sp !== sq && again && (",
+  "replace": "if (false && again && (",
+  "expect_red": [
+   "TST-1948"
+  ],
+  "why": "2 度目に差が変わった回を止めすぎと数えると、門の差でない揺れで rc 1 になる（査読 dfdd4c32 の F1）",
+  "by": "skill",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "24b42e9cea21ba53",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "timer = setTimeout(() => { cut = true; ok(); }, CUT_MS);",
+  "replace": "",
+  "expect_red": [
+   "TST-1949"
+  ],
+  "why": "入口は門 1 つを 10 秒で切って通す。直に呼ぶ門を切らないと、止まった門で流し直しが終わらない（査読 dfdd4c32 の F5）",
+  "by": "skill",
+  "promise": "PRM-465"
  }
 ]
