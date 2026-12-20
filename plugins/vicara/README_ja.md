@@ -146,7 +146,8 @@ TypeScript の部品は、リポジトリの根の `packages/core/` に在る（
 
 ```
 手元の CI        `node plugins/vicara/scripts/ci_local.mts --fast`
-                 段は根の `ratchet.json`。押す前に通す（push-guard が印を見る）
+                 段は根の `ratchet.json` の `ci_local`。push と合流は GitHub の検査 `check` で通す
+                 （PR ごとに試験と差分の変異を当てる）。push-guard は手元の CI の印を求めない
 変異の絞り        `--fast` は本線との差分に関わる的だけを当てる。共有の土台や器に触れたときは、
                  読む的から標本だけを当て、残りは持ち越す（`scripts/mutation_defer.mts`）
 空いている時の点検  `scripts/mutation_idle.mts`（launchd で 10 分ごと）。電源・人の入力・会話の記録・

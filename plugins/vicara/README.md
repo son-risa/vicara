@@ -57,7 +57,9 @@ The dispatcher is a single point of failure for 21 gates, so contract tests chec
 
 ```
 Local CI          node plugins/vicara/scripts/ci_local.mts --fast
-                  Stages are declared in ratchet.json. Run it before pushing (push-guard checks the stamp)
+                  Stages are declared under ci_local in ratchet.json. Push and merge pass by GitHub's
+                  check `check` (tests and the diff's mutations on every PR); push-guard does not ask
+                  for the local CI's stamp
 Narrowing         --fast only runs targets related to the diff against main. When a shared base or the
                   harness changes, it runs a sample of the targets that read it and defers the rest
 Idle-time checks  scripts/mutation_idle.mts (launchd, every 10 minutes). When the machine is idle (power,
