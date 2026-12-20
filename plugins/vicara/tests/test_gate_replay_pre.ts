@@ -124,9 +124,10 @@ test("gate_replay_pre: --since より前の呼び出しは当てない。版の�
     const r = repo(dir, ["rm"], ["rm", "curl"]);
     const later = replay(dir, r, ["--since", "2026-12-12"]);   // only the subagent's Write is on 12-12 / 12-12 は子の Write だけ
     assert.equal(later.j.calls, 1);
-    assert.equal(spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "no-such-rev", "--projects", join(dir, "projects")], { encoding: "utf8" }).status, 2);
+    const iso = { ...process.env, MAYNAE_GUARD_LOG: join(dir, "real-guard.jsonl"), MAYNAE_STATE_DIR: join(dir, "real-state") };
+    assert.equal(spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "no-such-rev", "--projects", join(dir, "projects")], { encoding: "utf8", env: iso }).status, 2);
     assert.equal(spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "HEAD", "--head", r, "--gates", "z-guard", "--projects", join(dir, "projects")],
-      { encoding: "utf8" }).status, 2);
+      { encoding: "utf8", env: iso }).status, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
