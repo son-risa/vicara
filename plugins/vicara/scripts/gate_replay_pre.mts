@@ -517,7 +517,9 @@ async function main(argv: string[]): Promise<number> {
   process.env.GATE_REPLAY_PLUGIN = plugin;
   const repo = resolve(opt("--repo", OWN_ROOT));
   const headArg = opt("--head", OWN_ROOT);
-  const named = argv.includes("--gates");
+  //   named only with a value: an empty or trailing --gates means the default list / 値のある --gates だけを名指しと読む（空や末尾の --gates は既定の一覧）
+  const named = opt("--gates", "") !== "";
+  let skipped: string[] = [];
   let gates = opt("--gates", PRE_GATES.join(",")).split(",").filter(Boolean);
   const projects = opt("--projects", join(homedir(), ".claude", "projects"));
   const since = opt("--since", "");
@@ -548,6 +550,7 @@ async function main(argv: string[]): Promise<number> {
     //   --gates 無しなら、既定の一覧をどちらかの版が配線する門に絞る（maynae に publish-guard・promise-guard は無い）。名指した門が無いのは使い方の誤りのまま
     if (!named && unknown.length < gates.length) {
       if (unknown.length) process.stderr.write(`どちらの版にも無いので流さない門 / not in either version, skipped: ${unknown.join(",")}\n`);
+      skipped = unknown;
       gates = gates.filter((g) => !unknown.includes(g));
     } else if (unknown.length) { process.stderr.write(`どちらの版でも道具の前に配線されていない門 / not wired before a tool: ${unknown.join(",")}\n`); return 2; }
     const want = (t: string) => [...wb.values(), ...wa.values()].some((w) => w.tool(t));
@@ -595,13 +598,16 @@ async function main(argv: string[]): Promise<number> {
     const headName = existsSync(headArg) && statSync(headArg).isDirectory() ? "作業木" : headArg;
     const notRead = Object.values(found.skipped).reduce((x, y) => x + y, 0);
     const md = report(r, headName) + `\n前 ${base} ／ 後 ${headName} ／ ${new Date(sinceT).toISOString().slice(0, 10)} から ／ 会話の記録 ${found.files.length} 本`
-      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回（割れた回 ${diff.size}・2 度目に当て直した呼び出し ${rerun}（file ${rerunFiles} 本）） ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`;
+      + `（読まなかった .jsonl ${notRead} 本・中を見られなかった ${found.unreadable}） ／ 道具の呼び出し ${calls.length} 回（割れた回 ${diff.size}・2 度目に当て直した呼び出し ${rerun}（file ${rerunFiles} 本）） ／ ${Math.round((Date.now() - started) / 1000)} 秒\n`
+      //   the gates left out stay in the report, so a quiet table is not read as "those gates stop no more" /
+      //   外した門は表の後にも残す。表に無い門を「止めすぎ 0」と読ませないため
+      + (skipped.length ? `流さなかった門（どちらの版にも無い） / gates not replayed (in neither version): ${skipped.join(",")}\n` : "");
     process.stdout.write(md);
     const out = opt("--out", "");
     if (out) {
       mkdirSync(dirname(resolve(out)), { recursive: true });
       writeFileSync(out, JSON.stringify({ base, head: headName, since: new Date(sinceT).toISOString(), files: found.files.length, not_read: notRead,
-        calls: calls.length, differing: diff.size, second_pass: rerun, second_pass_files: rerunFiles, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing }) + "\n");
+        calls: calls.length, differing: diff.size, second_pass: rerun, second_pass_files: rerunFiles, tally: Object.fromEntries(r.tally), overstop: r.over, loosened: r.loose, missing: r.missing, skipped }) + "\n");
     }
     return [...r.tally.values()].some((c) => c.overstop > 0) ? 1 : 0;
   } finally { rmSync(tmp, { recursive: true, force: true }); }

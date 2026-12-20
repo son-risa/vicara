@@ -16465,5 +16465,17 @@
   "why": "既定の一覧を版にある門へ絞らないと、vicara にしか無い門を持たない maynae の版を --gates 無しで流せず、使い方の誤りで止まる（2026-12-21）",
   "by": "skill",
   "promise": "PRM-465"
+ },
+ {
+  "key": "437a093b0ed085c0",
+  "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+  "find": "      skipped = unknown;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1956"
+  ],
+  "why": "外した門を結果に残さないと、表に無い門を「止めすぎ 0」と読み、流していない門を確かめたことにする（2026-12-21、査読 F1）",
+  "by": "skill",
+  "promise": "PRM-465"
  }
 ]
