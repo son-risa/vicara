@@ -15903,10 +15903,10 @@
   "by": "skill"
  },
  {
-  "key": "4b51299d0b4128ac",
+  "key": "cde688ae4009b618",
   "file": ".vicara/ledger/promises.json",
-  "find": "\"commit\": \"208a6f6\",\n   \"date\": \"2026-12-20\",",
-  "replace": "\"commit\": \"0000000\",",
+  "find": "\"commit\": \"6c2a4ec\",\n   \"date\": \"2026-12-20\",\n   \"subject\": \"公開の repo を正本にした。",
+  "replace": "\"commit\": \"0000000\",\n   \"subject\": \"公開の repo を正本にした。",
   "expect_red": [
    "TST-1143"
   ],
@@ -16023,7 +16023,8 @@
    "TST-1930"
   ],
   "why": "★ 本線への push で当てたら赤にする確かめが無いと、式が真に倒れたとき、PR の回が当てた中身をもう一度全件で当てる（2026-12-20）",
-  "by": "skill"
+  "by": "skill",
+  "promise": "PRM-463"
  },
  {
   "key": "e4046121fdf92a5a",
@@ -16034,7 +16035,8 @@
    "TST-1930"
   ],
   "why": "★ PR と定期で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
-  "by": "skill"
+  "by": "skill",
+  "promise": "PRM-463"
  },
  {
   "key": "be1915e497baceb0",
@@ -16045,7 +16047,8 @@
    "TST-1930"
   ],
   "why": "★ PR の絞りが空なら赤にする確かめが無いと、絞りの式が外れたとき、PR のたびに全件を当てる（2026-12-20）",
-  "by": "skill"
+  "by": "skill",
+  "promise": "PRM-463"
  },
  {
   "key": "faa771cf59711f57",
@@ -16089,7 +16092,8 @@
    "TST-1936"
   ],
   "why": "★ 走らせ役が ci_local を読まないと、段を ci_local に移した木では「ci.stages が無い」で落ち、並べて走らせる間の手元の CI が走らない（2026-12-20）",
-  "by": "skill"
+  "by": "skill",
+  "promise": "PRM-464"
  },
  {
   "key": "53f3fed97ce92210",
@@ -16100,7 +16104,8 @@
    "TST-1936"
   ],
   "why": "★ 両方の鍵がある木で落ちないと、走らせ役は ci を、push-guard も ci を読み、ci_local に書いた段は黙って使われない（推測で片方を選ばない）",
-  "by": "skill"
+  "by": "skill",
+  "promise": "PRM-464"
  },
  {
   "key": "76cb76989fcdc8a8",
