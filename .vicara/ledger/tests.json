@@ -7698,5 +7698,9 @@
  "TST-1954": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: **例の語は閉じた語彙だけ**",
   "runner": "contract"
+ },
+ "TST-1955": {
+  "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --plugin で版の中のプラグインの置き場を変える",
+  "runner": "contract"
  }
 }
