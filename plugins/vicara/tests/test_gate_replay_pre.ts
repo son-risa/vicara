@@ -41,8 +41,8 @@ const registry = JSON.stringify({ PreToolUse: [
 
 /** A git repo with the two fake gates committed (stopping `words`), and a work tree changed to `after` (uncommitted) /
  *  2 つの作りの門を commit した git の repo（words を止める）。作業木は after に変えたまま（commit しない） */
-function repo(dir: string, words: string[], after: string[]): string {
-  const r = join(dir, "repo"), hooks = join(r, "plugins", "vicara", "hooks");
+function repo(dir: string, words: string[], after: string[], plugin = join("plugins", "vicara")): string {
+  const r = join(dir, "repo"), hooks = join(r, plugin, "hooks");
   mkdirSync(hooks, { recursive: true });
   writeFileSync(join(hooks, "registry.json"), registry);
   writeFileSync(join(hooks, "a-guard.mts"), gateWithMain(words));
@@ -128,6 +128,24 @@ test("gate_replay_pre: --since より前の呼び出しは当てない。版の�
     assert.equal(spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "no-such-rev", "--projects", join(dir, "projects")], { encoding: "utf8", env: iso }).status, 2);
     assert.equal(spawnSync(process.execPath, [SCRIPT, "--repo", r, "--base", "HEAD", "--head", r, "--gates", "z-guard", "--projects", join(dir, "projects")],
       { encoding: "utf8", env: iso }).status, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("gate_replay_pre: --plugin で版の中のプラグインの置き場を変える（maynae は dist/claude-code）。置き場に配線が無い・置き場が版の外なら rc 2", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-replay-pre-t-"));
+  try {
+    records(dir);
+    const r = repo(dir, ["rm"], ["rm", "curl"], join("dist", "claude-code"));
+    const x = replay(dir, r, ["--plugin", "dist/claude-code"]);
+    assert.equal(x.rc, 1, x.stderr);
+    assert.deepEqual([x.j.tally["a-guard"].overstop, x.j.tally["b-guard"].overstop], [1, 2]);
+    //   without --plugin the default place has no wiring: a usage error, not "it stops more" (rc 1) /
+    //   --plugin 無しでは既定の置き場に配線が無い。使い方の誤りで、「止めすぎが増えた」（rc 1）ではない
+    const none = replay(dir, r);
+    assert.equal(none.rc, 2, none.stderr);
+    assert.match(none.stderr, /registry\.json/u);
+    assert.equal(replay(dir, r, ["--plugin", "../x"]).rc, 2);
+    assert.equal(replay(dir, r, ["--plugin", "/abs"]).rc, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

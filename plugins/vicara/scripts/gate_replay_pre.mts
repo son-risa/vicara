@@ -47,13 +47,15 @@
 //
 //   Usage / 使い方:
 //     node plugins/vicara/scripts/gate_replay_pre.mts --base <rev> [--head <dir|rev>] [--repo <dir>] [--gates a,b] [--since YYYY-MM-DD]
-//                                                     [--projects <dir>] [--examples N] [--jobs N] [--out <json>]
+//                                                     [--projects <dir>] [--examples N] [--jobs N] [--out <json>] [--plugin <rel>]
+//     --plugin <rel>  where the plugin sits inside each version (default plugins/vicara; maynae: dist/claude-code) /
+//                     版の中のプラグインの置き場（既定 plugins/vicara。maynae は dist/claude-code）
 //     --jobs N   children per version (default 1; 2 × N processes run at once) / 版ごとの子の数（既定 1。同時に 2 × N の過程）
 //   rc: 0 no overstop / 1 overstop / 2 usage or a version that cannot be loaded
 import { spawn, spawnSync } from "node:child_process";
 import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Worker, type WorkerOptions } from "node:worker_threads";
 import { epoch, lines } from "./gate_rate.mts";
@@ -66,7 +68,11 @@ const SCRIPT = fileURLToPath(import.meta.url);
 export const OWN_ROOT = resolve(dirname(SCRIPT), "..", "..", "..");
 /** The before-a-tool gates replayed by default (Bash first) / 既定で流し直す道具の前の門（まず Bash に掛かるもの） */
 export const PRE_GATES = ["publish-guard", "promise-guard", "push-guard", "pr-guard", "secret-guard", "discard-guard"] as const;
-const PLUGIN = join("plugins", "vicara");
+//   Where a version keeps its plugin (hooks/registry.json, hooks/lib, data/), relative to the version's root: vicara's by default;
+//   maynae's is dist/claude-code (--plugin, handed to the children through GATE_REPLAY_PLUGIN) /
+//   版の中のプラグインの置き場（hooks/registry.json・hooks/lib・data/）。既定は vicara の置き方。maynae は dist/claude-code
+//   （--plugin。子へは GATE_REPLAY_PLUGIN で渡す）
+let PLUGIN = process.env.GATE_REPLAY_PLUGIN || join("plugins", "vicara");
 const DAY = 86400_000;
 
 /** One version's before-a-tool wiring of the chosen gates: gate → script path and tool test, read from <root>/plugins/vicara/hooks/registry.json.
@@ -504,6 +510,12 @@ async function main(argv: string[]): Promise<number> {
   const opt = (name: string, dflt: string) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
   const base = opt("--base", "");
   if (!base) { process.stderr.write("--base <rev> が要る / --base is required\n"); return 2; }
+  const plugin = opt("--plugin", "");
+  if (plugin) {
+    if (isAbsolute(plugin) || plugin.split(/[\\/]/u).includes("..")) { process.stderr.write(`--plugin は版の中の相対の道 / --plugin must be relative inside the version: ${plugin}\n`); return 2; }
+    PLUGIN = plugin;
+    process.env.GATE_REPLAY_PLUGIN = plugin;
+  }
   const repo = resolve(opt("--repo", OWN_ROOT));
   const headArg = opt("--head", OWN_ROOT);
   const gates = opt("--gates", PRE_GATES.join(",")).split(",").filter(Boolean);
@@ -524,6 +536,11 @@ async function main(argv: string[]): Promise<number> {
       after = existsSync(headArg) && statSync(headArg).isDirectory() ? materialize(resolve(headArg), "HEAD", tmp, resolve(headArg))
         : materialize(repo, headArg, tmp);
     } catch (e) { process.stderr.write(String((e as Error).message) + "\n"); return 2; }
+    //   a version without wiring at PLUGIN is a usage error (rc 2), not a crash that reads as rc 1 / 置き場に配線の無い版は使い方の誤り（rc 2）
+    for (const v of [before, after]) {
+      const reg = join(v, PLUGIN, "hooks", "registry.json");
+      if (!existsSync(reg)) { process.stderr.write(`版に配線の file が無い（--plugin を見よ） / no wiring in a version (see --plugin): ${join(PLUGIN, "hooks", "registry.json")}\n`); return 2; }
+    }
     const wb = preWiring(before, gates), wa = preWiring(after, gates);
     const unknown = gates.filter((g) => !wb.has(g) && !wa.has(g));
     if (unknown.length) { process.stderr.write(`どちらの版でも道具の前に配線されていない門 / not wired before a tool: ${unknown.join(",")}\n`); return 2; }
