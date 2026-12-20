@@ -806,7 +806,8 @@ test("**本物の宣言と workflow が、契約試験の束ね役を名指し�
   //   own (2026-11-13, P4 stage 3-6: removing either, or `|| true`, stayed green) / 束ね役は test_* の名前でないので、どの輪も名前では
   //   拾わない。単独で走るのは、この名指しの 2 行だけ（どちらを外しても、`|| true` に替えても緑のままだった）
   const declP = existsSync(join(REPO, "maynae.json")) ? join(REPO, "maynae.json") : join(REPO, "ratchet.json");
-  const stages = JSON.parse(readFileSync(declP, "utf-8")).ci.stages as { name?: string; kind?: string; contract?: unknown }[];
+  const dj = JSON.parse(readFileSync(declP, "utf-8"));   // the stages sit under ci_local since 2026-12-20 / 2026-12-20 から段は ci_local の下
+  const stages = (dj.ci ?? dj.ci_local).stages as { name?: string; kind?: string; contract?: unknown }[];
   const tests = stages.filter((s) => s.kind === "tests");
   assert.equal(tests.length, 1, JSON.stringify(tests.map((s) => s.name)));
   const c = tests[0].contract;

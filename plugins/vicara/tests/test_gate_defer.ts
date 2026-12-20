@@ -35,7 +35,7 @@ mkdirSync(process.env.HOME, { recursive: true });
 after(() => { rmSync(wk, { recursive: true, force: true }); });
 
 type Main = (d: Record<string, unknown>) => void;
-const { main } = await import(pathToFileURL(GATE).href) as { main: Main };
+const { main, deferSelf } = await import(pathToFileURL(GATE).href) as { main: Main; deferSelf: (cfg: Record<string, unknown>) => string[] };
 
 const git = (...a: string[]) => spawnSync("git", a, { encoding: "utf-8" });
 const bashPayload = (command: string, cwd: string, sid = "T-dg") =>
@@ -66,10 +66,10 @@ let pgdN = 0;
 const CI_CFG = JSON.stringify({ ci: { defer_self: ["plugins/vicara/scripts/mutation_idle.mts", "plugins/vicara/scripts/mutation_defer.mts",
   "plugins/vicara/hooks/defer-guard.mts"] } });
 /** A repository with `ratchet.json` (with `"ci"`) and `origin/main`; its main commit / 押しの検査の一時の git の木（`"ci"` 入りの `ratchet.json` と `origin/main` を持つ） */
-function pgdRepo(): [string, string] {
+function pgdRepo(cfg = CI_CFG): [string, string] {
   const d = join(wk, `pgd${pgdN++}`);
   git("init", "-q", "-b", "main", d);
-  writeFileSync(join(d, "ratchet.json"), CI_CFG);
+  writeFileSync(join(d, "ratchet.json"), cfg);
   git("-C", d, "add", "-A");
   git("-C", d, "commit", "-q", "-m", "main");
   git("-C", d, "update-ref", "refs/remotes/origin/main", "HEAD");
@@ -90,8 +90,8 @@ function deferCall(idle: string, cmd: string, cwd: string): [unknown[], string] 
     [process.env.MAYNAE_STATE_DIR, process.env.MAYNAE_GUARD_LOG, process.env.MAYNAE_IDLE_STATE] = keep;
   }
 }
-function pgDefer(ageDays: number, cmd = "git push origin x", merged = true, at?: unknown): [unknown[], string] {
-  const [d, mainC] = pgdRepo();
+function pgDefer(ageDays: number, cmd = "git push origin x", merged = true, at?: unknown, cfg = CI_CFG): [unknown[], string] {
+  const [d, mainC] = pgdRepo(cfg);
   const idle = join(d, ".idle");
   mkdirSync(idle);
   writeFileSync(join(idle, "deferred.json"), JSON.stringify({ rows: [{ branch: "b", commit: merged ? mainC : "0".repeat(40),
@@ -102,6 +102,16 @@ test("defer-guard: **持ち越しが 14 日を超えて当たっていなけれ�
   const [rules, out] = pgDefer(20);
   assert.ok(JSON.stringify(rules) === JSON.stringify(["deferred_stale"]) && out.includes("--force --deferred") && out.includes("allow DEFERRED"),
     `台帳=${JSON.stringify(rules)}`);
+});
+//   A repo gated by GitHub's check keeps its local CI under "ci_local" (2026-12-20, so push-guard does not ask for the local stamp); the
+//   deferral is still judged there, and defer_self is read from it / GitHub の検査で通す repo は手元の CI を "ci_local" に置く（2026-12-20。
+//   push-guard が手元の印を求めないように）。持ち越しはそこでも判じ、defer_self もそこから読む
+test("defer-guard: **設定に \"ci\" が無くても \"ci_local\" が在れば持ち越しを判じ、defer_self も \"ci_local\" から読む**（2026-12-20）", () => {
+  const [rules] = pgDefer(20, undefined, true, undefined, CI_CFG.replace('{"ci":', '{"ci_local":'));
+  const self = deferSelf({ ci_local: { defer_self: ["a.mts"] } });
+  const first = deferSelf({ ci: { defer_self: ["a.mts"] }, ci_local: { defer_self: ["b.mts"] } });
+  assert.ok(JSON.stringify(rules) === JSON.stringify(["deferred_stale"]) && JSON.stringify(self) === '["a.mts"]' && JSON.stringify(first) === '["a.mts"]',
+    `台帳=${JSON.stringify(rules)} ／ ci_local の defer_self=${JSON.stringify(self)} ／ 両方あるとき=${JSON.stringify(first)}`);
 });
 test("defer-guard: **持ち越しが新しければ、持ち越しでは止めない**", () => {
   const [rules] = pgDefer(1);

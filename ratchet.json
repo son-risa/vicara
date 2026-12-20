@@ -4,7 +4,8 @@
     "push-guard／branch-guard は『この file が木の根に在るか』だけで自分の repo かを決める（2026-09-08、移行の 2 本目で置き、5 本目で旧い目印を落とした）。2026-12-02 から push-guard は maynae のコードにそろえ、在るだけでなく `ci` の鍵を求める。",
     "`ci.defer_self`（2026-12-02）: 持ち越しが古くても、それだけを直す枝なら defer-guard が通す file（2026-12-04 までは push-guard）。もとは push-guard の定数 DEFER_SELF（同じ 3 つの道）。maynae のコードが設定 file から読む形になったので、ここへ移した。",
     "`review.candidates`（2026-12-02）: pr-guard の昇格の門が読む候補の file。もとは pr-guard の定数 CAND_REL（同じ道）。同じ理由でここへ移した。査読を求めるか（`review.required`）は書かない。vicara の門の既定が true なので、どの repo でも止めるまま。",
-    "宣言が無い木では機構は skip する（外の repo も、この repo の古い作業木も同じ。rebase すれば効く）。段の名前と命令はこの file だけが持つ。走らせ役は中身を持たない。"
+    "宣言が無い木では機構は skip する（外の repo も、この repo の古い作業木も同じ。rebase すれば効く）。段の名前と命令はこの file だけが持つ。走らせ役は中身を持たない。",
+    "**段の宣言は `ci` でなく `ci_local` に置く**（2026-12-20、オーナーの決め）。公開の vicara は重い試験と変異試験を GitHub で PR のたびに走らせ、push と合流の門は手元の CI の印でなく GitHub の検査 `check` が緑か（branch の保護）で通す。push-guard（maynae のコード）は `ci` の鍵が在る木でだけ手元の CI の印を求めるので、鍵の名を変えて印を求めなくした。走らせ役（ci_local.mts）と defer-guard は `ci` が無ければ `ci_local` を読む。手元の CI は 1〜2 週間 GitHub と並べて走らせ、食い違いが無いのを見てからやめる。"
   ],
   "corpus": {
     "_why": [
@@ -55,7 +56,7 @@
     "tests": 93,
     "skill_rc": 0
   },
-  "ci": {
+  "ci_local": {
     "stages": [
       {
         "name": "配布可能性",
