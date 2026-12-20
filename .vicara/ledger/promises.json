@@ -9284,7 +9284,7 @@
    "date": "2026-12-20",
    "subject": "オーナーの決め（2026-12-20）: 門を変える PR は merge の前に直近 1 週間の会話の記録の pass と deny を新しい門で流し直し、止めすぎが増えたら merge しない（枝 gate-replay-pre）"
   },
-  "check": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 止めすぎが増える版で rc 1、止める力が減る版で数えて rc 0"
+  "check": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 止めすぎが増える版: 前は rm だけ止め、後（作業木）は rm と curl を止める → 増えた数と例を出して rc 1"
  },
  "PRM-466": {
   "text": "道具の前の門の流し直しの入力は、会話の記録の tool_use ごとに PreToolUse の形で組み立てる（子の記録は agent_id と親の transcript_path、同じ tool_use id は 1 回、どちらの版でも配線の無い道具は飛ばす、--since より前の呼び出しは当てない）。例に出す命令は、秘密らしい語を伏せてから 120 字で切る",
