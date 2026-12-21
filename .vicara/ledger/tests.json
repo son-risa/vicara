@@ -7706,5 +7706,9 @@
  "TST-1956": {
   "name": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: --gates 無しなら、既定の門の一覧をどちらかの版が配線する門に絞る",
   "runner": "contract"
+ },
+ "TST-1958": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 二重引用の中の $(cd … && …)",
+  "runner": "contract"
  }
 }
