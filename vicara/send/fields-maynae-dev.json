@@ -644,6 +644,7 @@
    "values": [
     "abs_path",
     "abs_path_at_stop",
+    "admin_merge",
     "advised",
     "after_pipe",
     "allow_anchor",
@@ -759,6 +760,7 @@
     "hook_skip",
     "idle_never_ran",
     "idle_unread",
+    "idle_with_work",
     "in_progress",
     "injected",
     "japanese",
@@ -955,6 +957,7 @@
     "transcript_write",
     "translated",
     "truncated_claim",
+    "trunk_push",
     "unbacked_report",
     "unchanged",
     "unchecked",
