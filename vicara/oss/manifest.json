@@ -265,6 +265,7 @@
   "tests/test_gate_heavy.ts": "own",
   "tests/test_gate_intent.ts": "own",
   "tests/test_gate_lang.ts": "own",
+  "tests/test_gate_log_input.ts": "own",
   "tests/test_gate_messages.ts": "own",
   "tests/test_gate_npm_age.ts": "own",
   "tests/test_gate_payload.ts": "own",
