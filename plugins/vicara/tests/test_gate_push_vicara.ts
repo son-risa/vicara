@@ -79,6 +79,9 @@ const REAL: [string, string][] = [
   ["file に書かない cat の本文", `cat <<'EOF'\ngit ${P} origin work\nEOF`],
   ["file に書いて続けて走らせる cat", `cat > ${wk}/r.sh <<'EOF' && bash ${wk}/r.sh\ngit ${P} origin work\nEOF`],
   ["二重引用の中の $(…)", `echo "$(git ${P} origin work)"`],
+  //   Only this form reaches the masking of a double-quoted `$(`: the steps do not read a push after `cd … &&` inside it (2026-12-21) /
+  //   二重引用の `$(` を伏せない句に届くのはこの形だけ: 中の `cd … &&` の後の push は段が読まない（2026-12-21）
+  ["二重引用の中の $(cd … && …)", `echo "$(cd ${wk} && git ${P} origin work)"`],
 ];
 for (const [name, cmd] of REAL) {
   test(`push-guard: **本物の push は止まったまま**: ${name}`, () => {

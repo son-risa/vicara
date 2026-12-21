@@ -144,7 +144,8 @@
   "push-guard/マージ済みの枝へ押さない": [
    "deny_push_merged_branch",
    "push_not_merged",
-   "push_undecidable"
+   "push_undecidable",
+   "trunk_push"
   ],
   "push-guard/押していない commit を抱えて終わらない": [
    "deny_push_held",
@@ -380,7 +381,8 @@
    "progress_form_ok",
    "progress_no_work",
    "progress_no_turn",
-   "progress_check_failed"
+   "progress_check_failed",
+   "idle_with_work"
   ],
   "ledger-watch/守る台帳を門に見せずに書き換えさせない": [
    "watch_snapshot",
@@ -427,7 +429,8 @@
    "pr_draft",
    "pr_reviewed",
    "pr_same_repo",
-   "pr_unreviewed_not_required"
+   "pr_unreviewed_not_required",
+   "admin_merge"
   ],
   "publish-guard/公開の maynae へ出す物を出ていく前に点検する": [
    "deny_publish_problems",
@@ -2523,6 +2526,21 @@
     "decision": "crash",
     "条": "progress-judge/進み具合の問いを 3 段で見分けて progress-guard の差し込み口に書く",
     "旧名": "pjudge_judge_failed"
+   },
+   "push-guard/trunk_push": {
+    "decision": "deny",
+    "条": "push-guard/マージ済みの枝へ押さない",
+    "旧名": "trunk_push"
+   },
+   "pr-guard/admin_merge": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "admin_merge"
+   },
+   "progress-guard/idle_with_work": {
+    "decision": "deny",
+    "条": "progress-guard/進み具合を聞かれた返事は報告の作法の形で返させる",
+    "旧名": "idle_with_work"
    }
   },
   "横断": {
