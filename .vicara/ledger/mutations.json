@@ -15391,9 +15391,9 @@
   "by": "skill"
  },
  {
-  "key": "ff83030389e47ed3",
+  "key": "4cb1076223bb5a3a",
   "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
-  "find": "const FILE_NAME = String.raw`[^\\s()\\\\|;&$\\x60'\"<>]+`;",
+  "find": "const FILE_NAME = String.raw`[^\\s()\\\\|;&\\x60'\"<>]+`;",
   "replace": "const FILE_NAME = String.raw`\\S+`;",
   "expect_red": [
    "TST-1901"
@@ -15523,9 +15523,9 @@
   "by": "skill"
  },
  {
-  "key": "274d59a485e1512b",
+  "key": "a177adbbbc350dda",
   "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
-  "find": "(c === '\"' && /\\$\\(|`/u.test(inner))",
+  "find": "(c === '\"' && /(?<!\\\\)(?:\\\\\\\\)*(?:\\$\\(|`)/u.test(inner))",
   "replace": "false",
   "expect_red": [
    "TST-1913"
