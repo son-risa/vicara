@@ -453,6 +453,9 @@
     "transcript-guard"
    ]
   },
+  "input": {
+   "kind": "D"
+  },
   "ja": {
    "kind": "D"
   },
