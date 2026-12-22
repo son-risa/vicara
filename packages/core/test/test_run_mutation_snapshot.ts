@@ -8,6 +8,10 @@ import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 
 const BIN = join(import.meta.dirname, "..", "bin", "run-mutation.ts");
+//   Both tests need the second target to start after the first, so they pass -j 1. The idle check sets MAYNAE_MUT_JOBS; when it leaked in,
+//   both targets started at once and the rows came out of order (red in the check only, 2026-12)
+//   どちらの試験も 2 本目が 1 本目の後に始まることが前提なので、-j 1 を渡す。点検は MAYNAE_MUT_JOBS を立てるので、それが漏れると
+//   2 本が同時に始まり、行の順も入れ替わった（点検の時だけ赤、2026-12）
 
 test("走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる", async () => {
   const repo = mkdtempSync(join(tmpdir(), "snap-target-"));
@@ -39,7 +43,7 @@ test("走行中に木の file を書き換えても、後の的はまだ走り�
     const git = (...a: string[]) => spawnSync("git", ["-C", repo, ...a], { encoding: "utf-8" });
     git("init", "-q"); git("config", "user.email", "t@example.invalid"); git("config", "user.name", "t");
     git("add", "-A"); git("commit", "-qm", "one");
-    const p = spawn(process.execPath, [BIN, "--repo", repo, "--ledger", "L", "--no-record", "--no-anchors", "0", "1"],
+    const p = spawn(process.execPath, [BIN, "--repo", repo, "--ledger", "L", "--no-record", "--no-anchors", "-j", "1", "0", "1"],
       { env: { ...process.env, MAYNAE_LANG: "en", MAYNAE_STATE_DIR: state, TMPDIR: priv } });
     let out = "";
     p.stdout.on("data", (b) => { out += b; });
@@ -105,7 +109,7 @@ test("走行中に元で HEAD を巻き戻して gc で object を消しても�
     //   Pack the original first, so the copy must take objects out of the original's pack (repack without -a would leave them borrowed)
     //   先に元を pack にまとめる。写しは元の pack から object を取り出さなければならない（-a の無い repack では借りたまま）
     assert.equal(git("g" + "c", "-q").status, 0);
-    const p = spawn(process.execPath, [BIN, "--repo", repo, "--ledger", "L", "--no-record", "--no-anchors", "0", "1"],
+    const p = spawn(process.execPath, [BIN, "--repo", repo, "--ledger", "L", "--no-record", "--no-anchors", "-j", "1", "0", "1"],
       { env: { ...process.env, MAYNAE_LANG: "en", MAYNAE_STATE_DIR: state, TMPDIR: priv } });
     let out = "";
     p.stdout.on("data", (b) => { out += b; });
