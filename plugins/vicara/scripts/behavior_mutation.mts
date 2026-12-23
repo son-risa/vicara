@@ -41,8 +41,8 @@ export type Spec = {
 export type Row = {
   key: string; spec: string; variant: string; scene: string; i: number; model: string;
   pass: boolean | null; why: string; sec: number; cost: number; tokens: number; error?: string; answer?: string; at: string;
-  sys?: string;   // hash of the system text this row ran with; rows from before 12-14 evening have none: the summary leaves them out (except variant none, whose text is empty), and a run does not repeat them /
-                  // この行が走った本文の hash。12-14 夜より前の行には無い。要約では数えず（本文がいつも空の none は数える）、走り直しもしない
+  sys?: string;   // hash of the system text this row ran with; rows from before 12-14 evening have none: the summary leaves them out (except variant none, whose text is empty), and a run does not repeat them, so the summary may count fewer runs than --n /
+                  // この行が走った本文の hash。12-14 夜より前の行には無い。要約では数えず（本文がいつも空の none は数える）、走り直しもしない。だから要約の回数が --n に届かないことがある
   first?: string; stopped?: boolean;   // with a gate in the loop: the answer the gate stopped / 門を掛けた場面: 門が止めた最初の答え
   //   What the run used, beside how it did (12-19, idp's plan step 1): output tokens, cache-read tokens, turns. Rows from before have none /
   //   出来と並べて消費も残す（12-19、idp の計画の段 1）: 出力トークン・読み込み（cache read）トークン・ターン数。前の行には無い
