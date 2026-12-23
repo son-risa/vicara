@@ -295,7 +295,7 @@ const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+(?:[A-Za-z]|-R|--repo(?![\w-]))/gu;
 //   cd) loses nothing, so they are not counted. One gh word outside the list → counted as before /
 //   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
 //   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
-const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*[\w./-]+\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
+const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*(?:[\w./-]+|"[\w./${}-]+")\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
 //   gh right after an escape (`\ngh`, `\tgh`): printf, echo -e or $'…' makes it a word of its own, so it is not "only reads" (review, 2026-12-23) /
 //   逃がし字のすぐ後の gh（`\ngh`・`\tgh`）。printf・echo -e・$'…' が 1 つの語に開くので、読むだけとは言わない（査読、2026-12-23）
 const GH_ESCAPED = /\\\w+gh(?![\w-])/u;
@@ -336,8 +336,12 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
     else words.push(a);
   }
   const verb = words.slice(0, 2).join(" ");
-  //   `gh -R o/r pr create`, `gh pr -R o/r create` and the alias `new` open a PR too (2026-12-24) / 旗が先の形と、別名の new も PR を作る
-  const creates = words[0] === "pr" && words.some((w) => w === "create" || w === "new");
+  //   `gh -R o/r pr create`, `gh pr -R o/r create` and the alias `new` open a PR too (2026-12-24). The word right after `pr` decides, so a
+  //   value (`gh pr edit 1 --add-label new`) does not; only when another flag stands there or before `pr` are the later words read /
+  //   旗が先の形と、別名の new も PR を作る。pr のすぐ後の語で決め、値の new は数えない。ほかの旗が pr の前か後に立つときだけ、後ろの語も見る
+  const makes = (w: string | undefined): boolean => w === "create" || w === "new";
+  const pr = words[0]?.startsWith("-") ? words.indexOf("pr") : words[0] === "pr" ? 0 : -1;
+  const creates = pr >= 0 && (makes(words[pr + 1]) || (!!words[pr + 1]?.startsWith("-") && words.slice(pr + 2).some(makes)));
   const no = { verb, creates, byDefault: false, graphql: false, args };
   if (words[0] === "api") {
     if (args.includes("graphql")) return { ...no, repo, graphql: true };

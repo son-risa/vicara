@@ -9330,5 +9330,20 @@
    "subject": "repo の旗を先に書くと、輪や $( ) の中の PR 作りが数えられず、素の形でも木と commit の点検を抜けた（vicara が #18 の後に見つけた）。オーナーの許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す"
+ },
+ "PRM-469": {
+  "text": "publish-guard は、値に create・new と書いただけの gh pr（edit の札・comment の本文・list の探す語・view の枝の名）を PR を作る形と読まず、手元の木と commit の問題では止めない。PR を作る形かどうかは pr のすぐ後の語で決め、ほかの旗が pr の前か後に立つときだけ後ろの語も見る",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "87395ff",
+   "date": "2026-12-24",
+   "subject": "PRM-468 の直しの初めの形は全部の語から create・new を探し、gh pr edit 1 --add-label new などを新しく止めた（合流前の査読で見つけた）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない"
  }
 }

@@ -16551,9 +16551,9 @@
   "promise": "PRM-468"
  },
  {
-  "key": "f0b24bd674c24d1f",
+  "key": "c945ff00bbcf6b71",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "(?:(?:-R|--repo)[=\\s]\\s*[\\w./-]+\\s+)?(?:pr",
+  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
   "replace": "(?:pr",
   "expect_red": [
    "TST-1961"
@@ -16595,6 +16595,54 @@
    "TST-1962"
   ],
   "why": "PR を作る形で木と commit を足さないと、語だけを見て中身の問題を通す",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "6077cccf57a286bc",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
+  "replace": "(?:[\\w./-]+)\\s+)?(?:pr",
+  "expect_red": [
+   "TST-1961"
+  ],
+  "why": "引用した変数の repo を読まないと、輪の中で repo ごとに様子を見るだけの命令が止まる（査読、2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "a1c5119508eaa696",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(makes(words[pr + 1]) || (",
+  "replace": "(words.some(makes) || (",
+  "expect_red": [
+   "TST-1963"
+  ],
+  "why": "後ろの語まで全部見ると、値の new や create で、PR を作らない命令が木の問題で止まる（査読、2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "a2d5abc828684ced",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "words[0]?.startsWith(\"-\") ? words.indexOf(\"pr\") : words[0] === \"pr\" ? 0 : -1",
+  "replace": "words[0] === \"pr\" ? 0 : -1",
+  "expect_red": [
+   "TST-1962"
+  ],
+  "why": "ほかの旗が pr の前に立つ形を読まないと、その形の PR 作りが木と commit の点検を抜ける（査読、2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "35caa623ef05212e",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(!!words[pr + 1]?.startsWith(\"-\") && words.slice(pr + 2).some(makes))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1962"
+  ],
+  "why": "pr と create の間にほかの旗が立つ形を読まないと、その形の PR 作りが木と commit の点検を抜ける（査読、2026-12-24）",
   "by": "skill",
   "promise": "PRM-468"
  }

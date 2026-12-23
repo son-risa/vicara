@@ -11469,7 +11469,7 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "(?:(?:-R|--repo)[=\\s]\\s*[\\w./-]+\\s+)?(?:pr",
+  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
   "replace": "(?:pr",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す",
   "promise": "PRM-468",
@@ -11501,6 +11501,42 @@
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗をサブコマンドの前や間に書いた gh pr create と、別名の gh pr new でも、出ていく木と commit を確かめる",
   "promise": "PRM-468",
   "why": "PR を作る形で木と commit を足さないと、語だけを見て中身の問題を通す",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
+  "replace": "(?:[\\w./-]+)\\s+)?(?:pr",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す",
+  "promise": "PRM-468",
+  "why": "引用した変数の repo を読まないと、輪の中で repo ごとに様子を見るだけの命令が止まる（査読、2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(makes(words[pr + 1]) || (",
+  "replace": "(words.some(makes) || (",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない",
+  "promise": "PRM-469",
+  "why": "後ろの語まで全部見ると、値の new や create で、PR を作らない命令が木の問題で止まる（査読、2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "words[0]?.startsWith(\"-\") ? words.indexOf(\"pr\") : words[0] === \"pr\" ? 0 : -1",
+  "replace": "words[0] === \"pr\" ? 0 : -1",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗をサブコマンドの前や間に書いた gh pr create と、別名の gh pr new でも、出ていく木と commit を確かめる",
+  "promise": "PRM-468",
+  "why": "ほかの旗が pr の前に立つ形を読まないと、その形の PR 作りが木と commit の点検を抜ける（査読、2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(!!words[pr + 1]?.startsWith(\"-\") && words.slice(pr + 2).some(makes))",
+  "replace": "false",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗をサブコマンドの前や間に書いた gh pr create と、別名の gh pr new でも、出ていく木と commit を確かめる",
+  "promise": "PRM-468",
+  "why": "pr と create の間にほかの旗が立つ形を読まないと、その形の PR 作りが木と commit の点検を抜ける（査読、2026-12-24）",
   "by": "skill"
  }
 ]

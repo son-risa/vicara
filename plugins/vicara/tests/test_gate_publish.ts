@@ -709,6 +709,7 @@ test("publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、�
     ["輪の -R の pr view", go("for n in 1 2; do gh -R son-risa/vicara pr view $n; done")],
     ["$( ) の --repo の run list", go("echo $(gh --repo son-risa/vicara run list --limit 1)")],
     ["$( ) の --version", go("echo $(gh --version)")],
+    ["輪の、引用した変数の -R の pr list", go('for r in a/b c/d; do gh -R "$r" pr list; done')],
   ])], []);
 });
 
@@ -716,10 +717,20 @@ test("publish-guard: repo の旗をサブコマンドの前や間に書いた gh
   const { d, man } = repo(PUBV, `# x\nsee ${SHOP}\n`, "clean");
   const go = (c: string) => run(d, man, c, vEnv());
   const rs: [string, R][] = [["gh -R", go("gh -R son-risa/vicara pr create --title t --body b")],
-    ["gh pr -R", go("gh pr -R son-risa/vicara create --title t --body b")], ["gh pr new", go("gh pr new --title t --body b")]];
+    ["gh pr -R", go("gh pr -R son-risa/vicara create --title t --body b")], ["gh pr new", go("gh pr new --title t --body b")],
+    ["gh --title", go("gh --title t pr create --body b")], ["gh pr --title", go("gh pr --title t create --body b")]];
   const bad = stops(rs);
   for (const [n, r] of rs) if (r.rows.at(-1)?.rule !== "publish_problems") bad.push(`木を確かめていない ${n}: ${JSON.stringify(r.rows.at(-1))}`);
   assert.deepEqual(bad, []);
+});
+
+test("publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない", () => {
+  const { d, man } = repo(PUBV, `# x\nsee ${SHOP}\n`, "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  assert.deepEqual([...passes([
+    ["edit の札の new", go("gh pr edit 1 --add-label new")], ["comment の本文の new", go("gh pr comment 1 --body new")],
+    ["list の探す語の create", go("gh pr list --search create")], ["枝の名の new", go("gh pr view new")],
+  ]), ...stops([["対照: 同じ木の gh pr create", go("gh pr create --title t --body b")]])], []);
 });
 
 test("publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す", () => {

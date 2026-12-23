@@ -7726,5 +7726,9 @@
  "TST-1962": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗をサブコマンドの前や間に書いた gh pr create と、別名の gh pr new でも、出ていく木と commit を確かめる",
   "runner": "contract"
+ },
+ "TST-1963": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない",
+  "runner": "contract"
  }
 }
