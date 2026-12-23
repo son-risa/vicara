@@ -1033,6 +1033,12 @@ export function mark_read(led: Dict): string[] {
 
 // ---------------------------------------------------------------- the entry / 入口
 export type Lock = { close(): void };
+//   O_EXLOCK (0x20 in <sys/fcntl.h>, macOS) takes a flock lock in open(2): the same lock as Python's fcntl.flock on the same file.
+//   The flags stand outside take_lock so that a test on Linux can see them too (GitHub's CI, 2026-12-23) /
+//   O_EXLOCK（macOS）は open(2) の中で flock の錠を取る。同じ file への Python の fcntl.flock と同じ錠。
+//   旗を take_lock の外に出すのは、Linux の試験からも見えるようにするため（GitHub の CI。2026-12-23）
+const O_EXLOCK = 0x20;
+export const MAC_LOCK_FLAGS = FS.O_WRONLY | FS.O_CREAT | FS.O_TRUNC | O_EXLOCK | FS.O_NONBLOCK;
 
 /** **The lock between checks**, held for the whole run, `--force` included. Without it a second check's sweep (removes the temp folder)
  *  and prepare_tree (reset, clean) act under a running batch. **null when it cannot be taken** /
@@ -1040,11 +1046,8 @@ export type Lock = { close(): void };
 export function take_lock(): Lock | null {
   mkdirSync(C.STATE, { recursive: true });
   if (process.platform === "darwin") {
-    //   O_EXLOCK (0x20 in <sys/fcntl.h>) takes a flock lock in open(2): the same lock as Python's fcntl.flock on the same file
-    //   O_EXLOCK は open(2) の中で flock の錠を取る。同じ file への Python の fcntl.flock と同じ錠
-    const O_EXLOCK = 0x20;
     let fd: number;
-    try { fd = openSync(join(C.STATE, "lock"), FS.O_WRONLY | FS.O_CREAT | FS.O_TRUNC | O_EXLOCK | FS.O_NONBLOCK); } catch { return null; }
+    try { fd = openSync(join(C.STATE, "lock"), MAC_LOCK_FLAGS); } catch { return null; }
     return { close: () => { try { closeSync(fd); } catch { /* closed */ } } };
   }
   //   No flock in node elsewhere: a PID file. It is written in full to a private file first and then linked into place (link fails

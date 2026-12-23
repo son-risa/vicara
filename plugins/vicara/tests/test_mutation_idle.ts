@@ -506,6 +506,9 @@ test("空いている時の点検: 点検どうしの錠を、走行の間ずっ
   const l3 = await patched({}, { STATE: d }, () => mi.take_lock());
   assert.notEqual(l3, null, "閉じた後は取れる");
   l3?.close();
+  //   The macOS flags are seen on every OS: a run on Linux takes the other lock and never opens with them /
+  //   macOS の旗は、どの OS の走行でも見る。Linux の走行は別の錠を取り、この旗では開かない
+  assert.equal(mi.MAC_LOCK_FLAGS & 0x20, 0x20, "macOS の錠の旗（O_EXLOCK）を持つ");
 });
 
 test("空いている時の点検: macOS 以外の錠（lock.pid）も 2 本目を止め、死んだ持ち主の錠は引き継ぐ（GitHub の CI の Linux の形）", async () => {
