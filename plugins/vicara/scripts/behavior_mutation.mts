@@ -41,8 +41,8 @@ export type Spec = {
 export type Row = {
   key: string; spec: string; variant: string; scene: string; i: number; model: string;
   pass: boolean | null; why: string; sec: number; cost: number; tokens: number; error?: string; answer?: string; at: string;
-  sys?: string;   // hash of the system text this row ran with; rows from before 12-14 evening have none and count as current /
-                  // この行が走った本文の hash。12-14 夜より前の行には無く、いまの本文の行として数える
+  sys?: string;   // hash of the system text this row ran with; rows from before 12-14 evening have none: the summary leaves them out (except variant none, whose text is empty), and a run does not repeat them /
+                  // この行が走った本文の hash。12-14 夜より前の行には無い。要約では数えず（本文がいつも空の none は数える）、走り直しもしない
   first?: string; stopped?: boolean;   // with a gate in the loop: the answer the gate stopped / 門を掛けた場面: 門が止めた最初の答え
   //   What the run used, beside how it did (12-19, idp's plan step 1): output tokens, cache-read tokens, turns. Rows from before have none /
   //   出来と並べて消費も残す（12-19、idp の計画の段 1）: 出力トークン・読み込み（cache read）トークン・ターン数。前の行には無い
@@ -94,6 +94,8 @@ export function currentRows(spec: Spec, paras: string[], rows: Row[]): { rows: R
   const out = rows.filter((r) => {
     if (!ids.has(r.scene)) { goneScene++; return false; }
     // A row without the hash cannot be shown to describe the current body / hash の無い行は、いまの本文の成績だと示せない
+    // The text of variant none is always empty, so such a row is current / none の本文はいつも空なので、印が無くても今の行
+    if (r.sys === undefined && r.variant === "none") return true;
     if (r.sys !== hashOf(r.variant)) { staleBody++; return false; }
     return true;
   });
@@ -350,7 +352,10 @@ export function gateTurn(prompt: string, answer: string, stop: string): string {
 
 /** The runs not yet recorded for the current text, round by round / いまの本文でまだ記録の無い回。回ごとの順 */
 export function pending(spec: Spec, paras: string[], vs: string[], n: number, model: string, rows: Row[]): [string, Scene, number][] {
-  const done = new Set(currentRows(spec, paras, rows).rows.filter((r) => r.pass !== null).map((r) => r.key));
+  // Rows without the hash are not in the summary, but repeating them all would cost about 11,000 runs; skip them here /
+  // hash の無い行は要約では数えないが、全部を走り直すと約 11,000 回になるので、ここでは済みとして飛ばす
+  const old = rows.filter((r) => r.sys === undefined && spec.scenes.some((s) => s.id === r.scene));
+  const done = new Set([...currentRows(spec, paras, rows).rows, ...old].filter((r) => r.pass !== null).map((r) => r.key));
   const todo: [string, Scene, number][] = [];
   for (let i = 0; i < n; i++) for (const v of vs) for (const s of spec.scenes)
     if (!done.has(keyOf(spec.name, v, s.id, i, model))) todo.push([v, s, i]);
