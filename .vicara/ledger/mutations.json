@@ -16551,10 +16551,10 @@
   "promise": "PRM-468"
  },
  {
-  "key": "c945ff00bbcf6b71",
+  "key": "5209acdf04eca182",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
-  "replace": "(?:pr",
+  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:",
+  "replace": "(?:(?:-NONE)[=\\s]\\s*(?:",
   "expect_red": [
    "TST-1961"
   ],
@@ -16599,10 +16599,10 @@
   "promise": "PRM-468"
  },
  {
-  "key": "6077cccf57a286bc",
+  "key": "2d94fcb2b7a415ce",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
-  "replace": "(?:[\\w./-]+)\\s+)?(?:pr",
+  "find": "|\"[\\w./${}-]+\")",
+  "replace": ")",
   "expect_red": [
    "TST-1961"
   ],

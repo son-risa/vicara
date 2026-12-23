@@ -11469,8 +11469,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
-  "replace": "(?:pr",
+  "find": "(?:(?:-R|--repo)[=\\s]\\s*(?:",
+  "replace": "(?:(?:-NONE)[=\\s]\\s*(?:",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す",
   "promise": "PRM-468",
   "why": "旗が先の読むだけの形を外さないと、輪の中で様子を見るだけの命令が止まる",
@@ -11505,8 +11505,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "(?:[\\w./-]+|\"[\\w./${}-]+\")\\s+)?(?:pr",
-  "replace": "(?:[\\w./-]+)\\s+)?(?:pr",
+  "find": "|\"[\\w./${}-]+\")",
+  "replace": ")",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す",
   "promise": "PRM-468",
   "why": "引用した変数の repo を読まないと、輪の中で repo ごとに様子を見るだけの命令が止まる（査読、2026-12-24）",
