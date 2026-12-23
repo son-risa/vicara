@@ -294,7 +294,10 @@ const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+[A-Za-z]/gu;
 //   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
 //   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
 const GH_READ = /(?<![\w.-])gh\s+(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
-const ghOnlyReads = (cmd: string): boolean => !/(?<![\w-])gh(?![\w-])/u.test(cmd.replace(GH_READ, " "));
+//   gh right after an escape (`\ngh`, `\tgh`): printf, echo -e or $'…' makes it a word of its own, so it is not "only reads" (review, 2026-12-23) /
+//   逃がし字のすぐ後の gh（`\ngh`・`\tgh`）。printf・echo -e・$'…' が 1 つの語に開くので、読むだけとは言わない（査読、2026-12-23）
+const GH_ESCAPED = /\\\w+gh(?![\w-])/u;
+const ghOnlyReads = (cmd: string): boolean => !GH_ESCAPED.test(cmd) && !/(?<![\w-])gh(?![\w-])/u.test(cmd.replace(GH_READ, " "));
 //   A remote or -C word is read only when it is plain (no $, backquote, braces or globs) / remote・-C の語は、素のとき（$・逆引用符・波括弧・glob が無い）だけ読む
 const PLAIN = /^[A-Za-z0-9_.@:/~+%=,-]+$/u;
 //   cd, pushd and popd anywhere (in quotes too) / どこかの cd・pushd・popd（引用の中も）

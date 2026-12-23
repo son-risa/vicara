@@ -693,6 +693,8 @@ test("publish-guard: 読むだけと言えない gh（create・merge・edit・co
     ["読めない edit", go("gh pr view 1; gh pr edit 1 --body 'oops")],
     ["変数の副命令", go("for v in create; do gh pr $v --title t --body b; done")],
     ["読めない push", go("gh pr view 1; git push origin b 'oops")],
+    ["\\n の後の create", go("printf 'gh pr view 1\\ngh pr create --title t --body b\\n' | sh")],
+    ["\\t の後の create", go("echo -e 'gh pr view 1;\\tgh pr create --title t --body b' | sh")],
   ]), []);
 });
 
