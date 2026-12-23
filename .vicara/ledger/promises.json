@@ -9300,5 +9300,20 @@
    "subject": "オーナーの決め（2026-12-20）: 門を変える PR は merge の前に直近 1 週間の会話の記録の pass と deny を新しい門で流し直し、止めすぎが増えたら merge しない（枝 gate-replay-pre）"
   },
   "check": "TS の試験 test_gate_replay_pre.ts: gate_replay_pre: 記録から PreToolUse の入力を組み立てる"
+ },
+ "PRM-467": {
+  "text": "publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks と gh run view・list・watch を素の字で書いた形）なら、段で読めない gh の数え（PRM-432・PRM-437・PRM-438）に入れない。輪・$( )・2 つ目の cd の中でも、命令が読めない形でも同じ。それ以外の gh の語が 1 つでも在れば、前と同じに数える。送り（git push）の数えは変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "207df4f",
+   "date": "2026-12-23",
+   "subject": "公開の clone で、PR や CI の様子を輪や $( ) の中で読むだけの命令が unreadable で止まった（12-22〜12-23 に 7 件ほど）。オーナーの許し（2026-12-23）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す"
  }
 }

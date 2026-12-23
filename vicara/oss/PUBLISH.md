@@ -16,6 +16,17 @@
 
 点検は門（publish-guard）と同じ `checkTarget`（`vicara/oss/publish-config.mts`）を使う。台本は commit の前と後に、見張りは push の前に、それぞれ当てる。見張りは、設定・台本・中身を、同じ先端の commit から取る（設定は `git show <先端>:.vicara/publish.json`、台本は先端の一時の作業木で走らせる）。push の前には、公開先の枝から出ていく commit を全部、1 つずつ木ごと点検する。出ていく範囲が分からなければ止める。見張りは Claude の外で走るので、フックの門は効かない。そのため点検を自分で呼ぶ。
 
+## 門が gh を読むとき
+
+門（publish-guard）は、公開の repo に触れる命令の gh を 1 つずつ段で読み、出ていく文を点検する。輪・`$( )`・2 つ目の `cd` の中の gh は段で読めないので、止める。
+
+ただし、読むだけの gh は文を送らないので、読めなくても止めない（PRM-467、2026-12-23）。
+
+- 読むだけと数える形: `gh pr list`・`gh pr view`・`gh pr checks`・`gh run view`・`gh run list`・`gh run watch`。副命令を素の字で、`gh` のすぐ後に書いたもの。
+- 命令の中の gh が全部この形のときだけ通す。`gh pr create`・`merge`・`edit`・`comment`・`gh api`・変数の副命令が 1 つでも混ざれば、前と同じに止める。
+- 前からの限界: 輪や `$( )` の中で `gh -R <repo> pr …` のように旗を先に書いた形は、数えに入らないので止まらない（この直しの前も同じ）。
+- `git push` の読み方は変わらない。
+
 ## 書き出しで写しに起きること
 
 1. 元の `origin/main`（見張りからは、見張りが読んだ先端）を `git archive` で撮る。追跡下の file だけが入る。

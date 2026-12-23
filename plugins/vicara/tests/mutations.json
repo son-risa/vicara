@@ -11412,5 +11412,41 @@
   "promise": "PRM-465",
   "why": "外した門を結果に残さないと、表に無い門を「止めすぎ 0」と読み、流していない門を確かめたことにする（2026-12-21、査読 F1）",
   "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "steps === null ? !onlyReads && /",
+  "replace": "steps === null ? /",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
+  "promise": "PRM-467",
+  "why": "読めない命令で読むだけの形を外さないと、引用の閉じ忘れで読めない gh pr view が止まる",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const rawGh = onlyReads ? 0 : (cmd",
+  "replace": "const rawGh = (cmd",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
+  "promise": "PRM-467",
+  "why": "読むだけの gh を数えると、輪・$( )・2 つ目の cd の中の gh pr view が止まる（2026-12-23）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "!/(?<![\\w-])gh(?![\\w-])/u.test(cmd.replace(GH_READ, \" \"));",
+  "replace": "cmd.search(GH_READ) >= 0;",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
+  "promise": "PRM-467",
+  "why": "読むだけの gh が 1 つ在れば通す形にすると、並べて書いた gh pr create が輪の中で素通りする",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(?:list|view|checks)|run",
+  "replace": "(?:list|view|checks|comment)|run",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
+  "promise": "PRM-467",
+  "why": "一覧に文を送る副命令が混ざると、$( ) の中の gh pr comment が確かめずに通る",
+  "by": "skill"
  }
 ]

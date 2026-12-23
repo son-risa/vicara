@@ -669,6 +669,33 @@ test("publish-guard: 公開の名前・公開の clone・公開の remote のど
   assert.deepEqual(bad, []);
 });
 
+test("publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す", () => {
+  const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  assert.deepEqual(passes([
+    ["輪の pr view", go("for n in 1 2; do gh pr view $n --json state; done")],
+    ["$( ) の pr list", go('x="$(gh pr list --limit 3)"; echo "$x"')],
+    ["$( ) の run list", go("echo $(gh run list --limit 1)")],
+    ["2 つ目の cd", go(`cd ${d} && gh pr checks 1; cd /tmp && gh run view 5`)],
+    ["輪の run watch", go("while true; do gh run watch 5; done")],
+    ["読めない形", go("gh pr view 1 --jq '.title")],
+  ]), []);
+});
+
+test("publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める", () => {
+  const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  assert.deepEqual(stops([
+    ["輪の create", go("for n in 1 2; do gh pr view $n; gh pr create --title t --body b; done")],
+    ["$( ) の comment", go('gh pr view 1; x="$(gh pr comment 1 --body b)"')],
+    ["輪の api", go("for n in 1 2; do gh api repos/son-risa/vicara/pulls/$n; done")],
+    ["2 つ目の cd の merge", go(`cd ${d} && gh pr view 1; cd /tmp && gh pr merge 1`)],
+    ["読めない edit", go("gh pr view 1; gh pr edit 1 --body 'oops")],
+    ["変数の副命令", go("for v in create; do gh pr $v --title t --body b; done")],
+    ["読めない push", go("gh pr view 1; git push origin b 'oops")],
+  ]), []);
+});
+
 test("publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す", () => {
   const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
   const go = (c: string) => run(d, man, c, vEnv());

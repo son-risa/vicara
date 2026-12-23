@@ -289,6 +289,12 @@ export function flatSteps(cmd: string, depth = 0): string[][] | null {
 //   読めた送りより多ければ読めない（H1）
 const SEND_RAW = /(?<![\w.-])git(?![\w.-])[^;&|\n]*?(?<![\w-])(?:push|send-pack)(?![\w-])/gu;
 const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+[A-Za-z]/gu;
+//   gh calls that only read and send no text. When every gh word of a command is one of these, not reading them (a loop, $( ), a second
+//   cd) loses nothing, so they are not counted. One gh word outside the list → counted as before /
+//   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
+//   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
+const GH_READ = /(?<![\w.-])gh\s+(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
+const ghOnlyReads = (cmd: string): boolean => !/(?<![\w-])gh(?![\w-])/u.test(cmd.replace(GH_READ, " "));
 //   A remote or -C word is read only when it is plain (no $, backquote, braces or globs) / remote・-C の語は、素のとき（$・逆引用符・波括弧・glob が無い）だけ読む
 const PLAIN = /^[A-Za-z0-9_.@:/~+%=,-]+$/u;
 //   cd, pushd and popd anywhere (in quotes too) / どこかの cd・pushd・popd（引用の中も）
@@ -732,7 +738,8 @@ export function main(d: Payload): void {
     : rawSends > pushes.length || (!!targets?.length && !pushes.length) || aliasSend;
   //   Where a command with a send runs is read from one leading cd only: a second cd, pushd, popd or a cd in a subshell or a wrapper
   //   cannot be read (H4) / 送りを含む命令の場所は、頭の cd 1 つだけから読む。2 つ目の cd・pushd・popd・サブシェルや包みの中の cd は読めない（H4）
-  const rawGh = (cmd.match(GH_RAW) ?? []).length;
+  const onlyReads = ghOnlyReads(cmd);
+  const rawGh = onlyReads ? 0 : (cmd.match(GH_RAW) ?? []).length;
   const cds = (cmd.match(CD_ANY) ?? []).length;
   const cdShape = (rawSends > 0 || rawGh > 0 || pushes.length > 0) && (cds > 1 || (cds === 1 && !/^\s*cd\s/u.test(cmd)));
   //   The counts above stop a command only when it touches a public repo (review e29c3b55 I1): a public name or a URL rewrite rule in
@@ -790,7 +797,7 @@ export function main(d: Payload): void {
   //   A gh call the steps did not read (the command cannot be read, or gh is written somewhere no step has it at the head): stopped
   //   when a public name shows, GH_REPO or gh's default repo is public (closed) / 段で読めない gh（命令が読めない・頭でない所に gh が在る）は、
   //   公開の名前が見えるか、GH_REPO か gh の既定の repo が公開なら止める（閉じる向き）
-  const ghMissed = steps === null ? /(?:^|[^\w-])gh(?:\s|$)/u.test(cmd) : rawGh > readGh;
+  const ghMissed = steps === null ? !onlyReads && /(?:^|[^\w-])gh(?:\s|$)/u.test(cmd) : rawGh > readGh;
   const ghUnread = stdinBody || (ghMissed && touches());
   //   A send that skips the pre-push hook, or rewrites where it sends inside the command, is stopped whatever the destination (review
   //   e0f810c5 J2): the hook is where a send's real destination is judged, so these shapes would leave nothing to judge it /
