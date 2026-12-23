@@ -14,7 +14,7 @@
 //
 // ---
 //
-// 本体は ratchet の repo（`son-risa/ratchet`）に在る。便の置き場には置かない。
+// 本体は vicara の repo（`son-risa/vicara`）に在る。便の置き場には置かない。
 //
 // ## なぜこれが在るか（2026-08-21 → 2026-08-30）
 //
@@ -62,7 +62,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 //   **mtime が測るのは「この disk にいつ書かれたか」で、「どちらの版が歴史で後か」ではない。**
 //   → **印を中に持つ。** 木にも disk にも依らない全順序になる。
 //   7 (2026-11-16): the body and the loader are TypeScript; the candidates name handoff.mts / 本体と呼び出し器を TS にし、候補は handoff.mts を指す
-export const LOADER_VERSION = 10;   // 2026-12-20: 公開の repo が正本になり、注の名前が変わった版を配り直した（9 は 0.65.41: 改名の切り替えの間だけ足していた旧い置き場（local/ratchet・plugins/ratchet）を外した（8 は 2026-11-17: 探す置き場を plugins/vicara・local/vicara・projects/vicara に（7 は 11-16 に TS に、6 は 10-26 に環境変数を MAYNAE_ に）））
+export const LOADER_VERSION = 11;   // 2026-12-23: 案内の repo の名前を son-risa/vicara に（10 は 2026-12-20: 公開の repo が正本になり、注の名前が変わった版を配り直した。9 は 0.65.41: 改名の切り替えの間だけ足していた旧い置き場（local/ratchet・plugins/ratchet）を外した（8 は 2026-11-17: 探す置き場を plugins/vicara・local/vicara・projects/vicara に（7 は 11-16 に TS に、6 は 10-26 に環境変数を MAYNAE_ に）））
 
 /** os.path.join / os.path.join と同じ（"/" で始まる部分からやり直す） */
 function join(...ps: string[]): string {
@@ -137,7 +137,7 @@ export async function main(): Promise<number | null> {
       + "\n**古い版で動かすより、落ちるほうがよい。**\n"
       + "  9日ぶんの直しが届かないまま動き、便を6本落とした\n"
       + "  （2026-08-30 の実測）。\n\n"
-      + "  ratchet の repo（son-risa/ratchet）を取得してから、もう一度。\n");
+      + "  vicara の repo（son-risa/vicara）を取得してから、もう一度。\n");
     return 2;
   }
   // **どれを走らせたかを言う。**（2026-09-12。指摘は独立レビュー）

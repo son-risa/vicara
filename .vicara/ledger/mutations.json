@@ -16477,5 +16477,53 @@
   "why": "外した門を結果に残さないと、表に無い門を「止めすぎ 0」と読み、流していない門を確かめたことにする（2026-12-21、査読 F1）",
   "by": "skill",
   "promise": "PRM-465"
+ },
+ {
+  "key": "2f067d8fb63a89cf",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "steps === null ? !onlyReads && /",
+  "replace": "steps === null ? /",
+  "expect_red": [
+   "TST-1959"
+  ],
+  "why": "読めない命令で読むだけの形を外さないと、引用の閉じ忘れで読めない gh pr view が止まる",
+  "by": "skill",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "505f590f848661df",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const rawGh = onlyReads ? 0 : (cmd",
+  "replace": "const rawGh = (cmd",
+  "expect_red": [
+   "TST-1959"
+  ],
+  "why": "読むだけの gh を数えると、輪・$( )・2 つ目の cd の中の gh pr view が止まる（2026-12-23）",
+  "by": "skill",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "25d00626e6674fab",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!/(?<![\\w-])gh(?![\\w-])/u.test(cmd.replace(GH_READ, \" \"));",
+  "replace": "cmd.search(GH_READ) >= 0;",
+  "expect_red": [
+   "TST-1960"
+  ],
+  "why": "読むだけの gh が 1 つ在れば通す形にすると、並べて書いた gh pr create が輪の中で素通りする",
+  "by": "skill",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "7266d9107a6ac1dd",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(?:list|view|checks)|run",
+  "replace": "(?:list|view|checks|comment)|run",
+  "expect_red": [
+   "TST-1960"
+  ],
+  "why": "一覧に文を送る副命令が混ざると、$( ) の中の gh pr comment が確かめずに通る",
+  "by": "skill",
+  "promise": "PRM-467"
  }
 ]

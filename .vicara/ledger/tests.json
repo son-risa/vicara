@@ -7710,5 +7710,13 @@
  "TST-1958": {
   "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: 二重引用の中の $(cd … && …)",
   "runner": "contract"
+ },
+ "TST-1959": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
+  "runner": "contract"
+ },
+ "TST-1960": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
+  "runner": "contract"
  }
 }

@@ -235,7 +235,7 @@ export const C = {
   //   The morning collect's log (vicara/send/collect.mts, launchd at 5:30); a log unwritten this long means the collect stopped /
   //   毎朝の記録集めの記録。これだけ書かれなければ、集めが止まっている
   COLLECT_LOG: pyExpanduser(env("VICARA_COLLECT_LOG", "~/vicara-data/collect.log")),
-  REMOTE: env("MAYNAE_IDLE_REMOTE", "https://github.com/son-risa/ratchet.git"),
+  REMOTE: env("MAYNAE_IDLE_REMOTE", "https://github.com/son-risa/vicara.git"),
   //   **Other repos' ledgers, hit in the same check** (2026-12-12, policy P29): "name=remote" separated by spaces; empty turns it off.
   //   maynae holds the canonical ledger of its gates (.vicara/ledger/), and nothing else hits it automatically
   //   **ほかの repo の台帳も同じ点検で当てる**（2026-12-12、方針 P29）。「名前=remote」を空白で区切る。空なら当てない。
@@ -1033,6 +1033,12 @@ export function mark_read(led: Dict): string[] {
 
 // ---------------------------------------------------------------- the entry / 入口
 export type Lock = { close(): void };
+//   O_EXLOCK (0x20 in <sys/fcntl.h>, macOS) takes a flock lock in open(2): the same lock as Python's fcntl.flock on the same file.
+//   The flags stand outside take_lock so that a test on Linux can see them too (GitHub's CI, 2026-12-23) /
+//   O_EXLOCK（macOS）は open(2) の中で flock の錠を取る。同じ file への Python の fcntl.flock と同じ錠。
+//   旗を take_lock の外に出すのは、Linux の試験からも見えるようにするため（GitHub の CI。2026-12-23）
+const O_EXLOCK = 0x20;
+export const MAC_LOCK_FLAGS = FS.O_WRONLY | FS.O_CREAT | FS.O_TRUNC | O_EXLOCK | FS.O_NONBLOCK;
 
 /** **The lock between checks**, held for the whole run, `--force` included. Without it a second check's sweep (removes the temp folder)
  *  and prepare_tree (reset, clean) act under a running batch. **null when it cannot be taken** /
@@ -1040,11 +1046,8 @@ export type Lock = { close(): void };
 export function take_lock(): Lock | null {
   mkdirSync(C.STATE, { recursive: true });
   if (process.platform === "darwin") {
-    //   O_EXLOCK (0x20 in <sys/fcntl.h>) takes a flock lock in open(2): the same lock as Python's fcntl.flock on the same file
-    //   O_EXLOCK は open(2) の中で flock の錠を取る。同じ file への Python の fcntl.flock と同じ錠
-    const O_EXLOCK = 0x20;
     let fd: number;
-    try { fd = openSync(join(C.STATE, "lock"), FS.O_WRONLY | FS.O_CREAT | FS.O_TRUNC | O_EXLOCK | FS.O_NONBLOCK); } catch { return null; }
+    try { fd = openSync(join(C.STATE, "lock"), MAC_LOCK_FLAGS); } catch { return null; }
     return { close: () => { try { closeSync(fd); } catch { /* closed */ } } };
   }
   //   No flock in node elsewhere: a PID file. It is written in full to a private file first and then linked into place (link fails
