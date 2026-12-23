@@ -16563,16 +16563,16 @@
   "promise": "PRM-468"
  },
  {
-  "key": "00277efa15d4f2cf",
+  "key": "f75a07929bad8364",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "    else words.push(a);\n",
   "replace": "    words.push(a);\n",
   "expect_red": [
-   "TST-1962"
+   "TST-1963"
   ],
-  "why": "repo の旗を除かずにサブコマンドを読むと、旗が先の PR 作りが木と commit の点検を抜ける（2026-12-24）",
+  "why": "repo の旗を除かずにサブコマンドを読むと、旗をはさんだ gh pr edit の値の new まで PR を作る形と数え、木の問題で止める（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-468"
+  "promise": "PRM-469"
  },
  {
   "key": "7b559702bfa43de5",

@@ -730,6 +730,7 @@ test("publish-guard: 値に create・new と書いただけの gh pr（edit・co
   assert.deepEqual([...passes([
     ["edit の札の new", go("gh pr edit 1 --add-label new")], ["comment の本文の new", go("gh pr comment 1 --body new")],
     ["list の探す語の create", go("gh pr list --search create")], ["枝の名の new", go("gh pr view new")],
+    ["repo の旗をはさんだ edit の札の new", go("gh pr -R son-risa/vicara edit 1 --add-label new")],
   ]), ...stops([["対照: 同じ木の gh pr create", go("gh pr create --title t --body b")]])], []);
 });
 
