@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "5e99e99bf0f9eb36afb84e22f494ee6dd4be717d",
+  "commit": "2ec3b6ab91b8b2341277a2b8c301ae5310fe4ff8",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -85,7 +85,7 @@
    "data/gate_messages.json": "80b6968700f78e761d9d34065d1d102f2f9f72b4d33e2d7a0aa0ea4c91fca3d7",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
-   "agents/clusterer.md": "720fa5efe9caf811fc3e12cf99753987c648fce2f8b23b00b4ce09a02838edc9",
+   "agents/clusterer.md": "fb9a8f0ef2a50b7a9fee46299b5233cb6ad4d5e81b5e415fcac569ffcd94fdc0",
    "agents/gatekeeper.md": "1b6f8a6b6979f1c36bf27ca10e770c8ad40e7ee8a239fc94d1f4aac1691a4f62",
    "agents/peer.md": "50a4a145e22b291fb66886757dd9945f007378c981c696813af7be80e53dd078",
    "agents/replicator.md": "38beb017f83c711e20c78140f751c04eb78dcd3b6e75d0ae6f6896543661015d",

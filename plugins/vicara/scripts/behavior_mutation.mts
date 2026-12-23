@@ -93,7 +93,8 @@ export function currentRows(spec: Spec, paras: string[], rows: Row[]): { rows: R
   let staleBody = 0, goneScene = 0;
   const out = rows.filter((r) => {
     if (!ids.has(r.scene)) { goneScene++; return false; }
-    if (r.sys !== undefined && r.sys !== hashOf(r.variant)) { staleBody++; return false; }
+    // A row without the hash cannot be shown to describe the current body / hash の無い行は、いまの本文の成績だと示せない
+    if (r.sys !== hashOf(r.variant)) { staleBody++; return false; }
     return true;
   });
   return { rows: out, staleBody, goneScene };
