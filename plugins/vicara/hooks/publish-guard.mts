@@ -337,8 +337,8 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   }
   const verb = words.slice(0, 2).join(" ");
   //   `gh -R o/r pr create`, `gh pr -R o/r create` and the alias `new` open a PR too (2026-12-24). The word right after `pr` decides, so a
-  //   value (`gh pr edit 1 --add-label new`) does not; only when another flag stands there or before `pr` are the later words read /
-  //   旗が先の形と、別名の new も PR を作る。pr のすぐ後の語で決め、値の new は数えない。ほかの旗が pr の前か後に立つときだけ、後ろの語も見る
+  //   value (`gh pr edit 1 --add-label new`) does not; only when another flag stands there are the later words read, values too /
+  //   旗が先の形と、別名の new も PR を作る。pr のすぐ後の語で決め、値の new は数えない。そこにほかの旗が立つときだけ、後ろの語も値も見る
   const makes = (w: string | undefined): boolean => w === "create" || w === "new";
   const pr = words[0]?.startsWith("-") ? words.indexOf("pr") : words[0] === "pr" ? 0 : -1;
   const creates = pr >= 0 && (makes(words[pr + 1]) || (!!words[pr + 1]?.startsWith("-") && words.slice(pr + 2).some(makes)));

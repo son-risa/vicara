@@ -9332,7 +9332,7 @@
   "check": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す"
  },
  "PRM-469": {
-  "text": "publish-guard は、値に create・new と書いただけの gh pr（edit の札・comment の本文・list の探す語・view の枝の名）を PR を作る形と読まず、手元の木と commit の問題では止めない。PR を作る形かどうかは pr のすぐ後の語で決め、ほかの旗が pr の前か後に立つときだけ後ろの語も見る",
+  "text": "publish-guard は、値に create・new と書いただけの gh pr（edit の札・comment の本文・list の探す語・view の枝の名）を PR を作る形と読まず、手元の木と commit の問題では止めない。PR を作る形かどうかは pr のすぐ後の語で決める。そこにほかの旗が立つときだけ後ろの語も見るので、その形では値の create・new も PR を作る形と読む",
   "state": "active",
   "kind": "own",
   "source": "failure",
