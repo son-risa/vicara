@@ -2,7 +2,7 @@
 
 ## いまの位置
 
-本線     #14 まで（maynae 6e0de9c の取り込み: 門番と整理役の体に omitClaudeMd・CLAUDE.md と MEMORY.md を読まない）
+本線     #15 まで（写しの試験に -j 1 を渡す・漏れた MAYNAE_MUT_JOBS で行が入れ替わらない）
 
 いまの枝 main
 
