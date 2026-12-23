@@ -22,9 +22,9 @@
 
 ただし、読むだけの gh は文を送らないので、読めなくても止めない（PRM-467、2026-12-23）。
 
-- 読むだけと数える形: `gh pr list`・`gh pr view`・`gh pr checks`・`gh run view`・`gh run list`・`gh run watch`。副命令を素の字で、`gh` のすぐ後に書いたもの。
+- 読むだけと数える形: `gh pr list`・`gh pr view`・`gh pr checks`・`gh run view`・`gh run list`・`gh run watch`。副命令を素の字で、`gh` か、`gh` と repo の旗のすぐ後に書いたもの。
 - 命令の中の gh が全部この形のときだけ通す。`gh pr create`・`merge`・`edit`・`comment`・`gh api`・変数の副命令が 1 つでも混ざれば、前と同じに止める。
-- 前からの限界: 輪や `$( )` の中で `gh -R <repo> pr …` のように旗を先に書いた形は、数えに入らないので止まらない（この直しの前も同じ）。
+- repo の旗（`-R`・`--repo`）は、サブコマンドの前や間に書いても、後ろに書いた形と同じに読む（PRM-468、2026-12-24）。輪の中なら数えて止め、読むだけの形なら通す。PR を作る形（別名の `new` も）では、出ていく木と commit も確かめる。
 - `git push` の読み方は変わらない。
 
 ## 書き出しで写しに起きること
