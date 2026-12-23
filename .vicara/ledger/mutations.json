@@ -16515,6 +16515,18 @@
   "promise": "PRM-467"
  },
  {
+  "key": "81b2ddf56a0358c5",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!GH_ESCAPED.test(cmd) && ",
+  "replace": "",
+  "expect_red": [
+   "TST-1960"
+  ],
+  "why": "逃がし字（\\n・\\t）のすぐ後の gh を見ないと、読むだけの gh の次の行に書いた送りが通る（#18 の査読）",
+  "by": "skill",
+  "promise": "PRM-467"
+ },
+ {
   "key": "7266d9107a6ac1dd",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "(?:list|view|checks)|run",
