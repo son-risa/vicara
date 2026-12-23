@@ -235,7 +235,7 @@ export const C = {
   //   The morning collect's log (vicara/send/collect.mts, launchd at 5:30); a log unwritten this long means the collect stopped /
   //   毎朝の記録集めの記録。これだけ書かれなければ、集めが止まっている
   COLLECT_LOG: pyExpanduser(env("VICARA_COLLECT_LOG", "~/vicara-data/collect.log")),
-  REMOTE: env("MAYNAE_IDLE_REMOTE", "https://github.com/son-risa/ratchet.git"),
+  REMOTE: env("MAYNAE_IDLE_REMOTE", "https://github.com/son-risa/vicara.git"),
   //   **Other repos' ledgers, hit in the same check** (2026-12-12, policy P29): "name=remote" separated by spaces; empty turns it off.
   //   maynae holds the canonical ledger of its gates (.vicara/ledger/), and nothing else hits it automatically
   //   **ほかの repo の台帳も同じ点検で当てる**（2026-12-12、方針 P29）。「名前=remote」を空白で区切る。空なら当てない。
