@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "f2c9e5350d16ff284248dc1a9ebb45ea51747f2b",
+  "commit": "293f59450ea04731c773269bee35d504f4c559e1",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -76,12 +76,12 @@
    "hooks/rc-guard.mts": "5bda86cee5bcb2f93ca0c292c4f8f2a02705bc7636300b445a0e91a8506db9e6",
    "hooks/registry.json": "7fe8c01992b98d590e9a1521a208cf759acaedb8e10aa3cd2fcb1d9ed48434c7",
    "hooks/review-recorder.mts": "fb2538bae3fb5bb5e896b5abba813ec055054941cb8513ba077eab145a1e679c",
-   "hooks/secret-guard.mts": "ef33516310c162fb030babdb5a9867523d107d88ce63afac6bee5cb37e276641",
+   "hooks/secret-guard.mts": "96e5250eeb0353e0edadca9645b4fa3f999574d09057ea3d2011df0b27b9d97e",
    "hooks/span-policies.mts": "cf6ae9af866b6999e397809305312de6af0c28b132b9e0b486ad62328614f263",
    "hooks/span-watch.mts": "54e1bd98a3a665fb72108c3700b288aa4ade72b70bae3506b556fb0ccb1af614",
    "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
    "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
-   "hooks/transcript-guard.mts": "33bb7ab6be47defd514465d5a0c9b9c977f2cbb4323828d4966b59cda8bd36d3",
+   "hooks/transcript-guard.mts": "58e9042592372a492d14db127d001bb9978163522609d8eef8290003c0b5d831",
    "data/gate_messages.json": "80b6968700f78e761d9d34065d1d102f2f9f72b4d33e2d7a0aa0ea4c91fca3d7",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
@@ -126,12 +126,12 @@
    "hooks/push-guard.mts": 80,
    "hooks/rc-guard.mts": 10,
    "hooks/review-recorder.mts": 1,
-   "hooks/secret-guard.mts": 216,
+   "hooks/secret-guard.mts": 221,
    "hooks/span-policies.mts": 43,
    "hooks/span-watch.mts": 14,
    "hooks/stall-watch.mts": 3,
    "hooks/token-advice.mts": 16,
-   "hooks/transcript-guard.mts": 16
+   "hooks/transcript-guard.mts": 25
   },
   "tests": {
    "hooks/bell-guard.mts": [

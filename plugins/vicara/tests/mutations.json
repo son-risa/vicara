@@ -11442,6 +11442,15 @@
  },
  {
   "file": "hooks/publish-guard.mts",
+  "find": "!GH_ESCAPED.test(cmd) && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
+  "promise": "PRM-467",
+  "why": "逃がし字（\\n・\\t）のすぐ後の gh を見ないと、読むだけの gh の次の行に書いた送りが通る（#18 の査読）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
   "find": "(?:list|view|checks)|run",
   "replace": "(?:list|view|checks|comment)|run",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
