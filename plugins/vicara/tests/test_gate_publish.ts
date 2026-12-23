@@ -698,6 +698,30 @@ test("publish-guard: 読むだけと言えない gh（create・merge・edit・co
   ]), []);
 });
 
+test("publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す", () => {
+  const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  assert.deepEqual([...stops([
+    ["輪の -R の create", go("for n in 1 2; do gh -R son-risa/vicara pr create --title t --body b; done")],
+    ["$( ) の --repo= の comment", go('x="$(gh --repo=son-risa/vicara pr comment 1 --body b)"')],
+    ["2 つ目の cd の --repo の merge", go(`cd ${d} && ls; cd /tmp && gh --repo son-risa/vicara pr merge 1`)],
+  ]), ...passes([
+    ["輪の -R の pr view", go("for n in 1 2; do gh -R son-risa/vicara pr view $n; done")],
+    ["$( ) の --repo の run list", go("echo $(gh --repo son-risa/vicara run list --limit 1)")],
+    ["$( ) の --version", go("echo $(gh --version)")],
+  ])], []);
+});
+
+test("publish-guard: repo の旗をサブコマンドの前や間に書いた gh pr create と、別名の gh pr new でも、出ていく木と commit を確かめる", () => {
+  const { d, man } = repo(PUBV, `# x\nsee ${SHOP}\n`, "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  const rs: [string, R][] = [["gh -R", go("gh -R son-risa/vicara pr create --title t --body b")],
+    ["gh pr -R", go("gh pr -R son-risa/vicara create --title t --body b")], ["gh pr new", go("gh pr new --title t --body b")]];
+  const bad = stops(rs);
+  for (const [n, r] of rs) if (r.rows.at(-1)?.rule !== "publish_problems") bad.push(`木を確かめていない ${n}: ${JSON.stringify(r.rows.at(-1))}`);
+  assert.deepEqual(bad, []);
+});
+
 test("publish-guard: 公開の clone でも、清い中身の読める形（timeout・頭の cd）は読めないとせず確かめて通す", () => {
   const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
   const go = (c: string) => run(d, man, c, vEnv());

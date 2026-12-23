@@ -16537,5 +16537,65 @@
   "why": "一覧に文を送る副命令が混ざると、$( ) の中の gh pr comment が確かめずに通る",
   "by": "skill",
   "promise": "PRM-467"
+ },
+ {
+  "key": "68ef7b42d86ef262",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(?:[A-Za-z]|-R|--repo(?![\\w-]))/gu",
+  "replace": "[A-Za-z]/gu",
+  "expect_red": [
+   "TST-1961"
+  ],
+  "why": "旗が先の形を数えないと、輪や $( ) の中で公開へ出す PR・コメントが確かめずに通る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "f0b24bd674c24d1f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(?:(?:-R|--repo)[=\\s]\\s*[\\w./-]+\\s+)?(?:pr",
+  "replace": "(?:pr",
+  "expect_red": [
+   "TST-1961"
+  ],
+  "why": "旗が先の読むだけの形を外さないと、輪の中で様子を見るだけの命令が止まる",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "00277efa15d4f2cf",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "    else words.push(a);\n",
+  "replace": "    words.push(a);\n",
+  "expect_red": [
+   "TST-1962"
+  ],
+  "why": "repo の旗を除かずにサブコマンドを読むと、旗が先の PR 作りが木と commit の点検を抜ける（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "7b559702bfa43de5",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "w === \"create\" || w === \"new\"",
+  "replace": "w === \"create\"",
+  "expect_red": [
+   "TST-1962"
+  ],
+  "why": "別名の new を読まないと、gh pr new で作る PR の木と commit を確かめない",
+  "by": "skill",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "93d34061f7165dd0",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (g.creates && top0)",
+  "replace": "if (false && top0)",
+  "expect_red": [
+   "TST-1962"
+  ],
+  "why": "PR を作る形で木と commit を足さないと、語だけを見て中身の問題を通す",
+  "by": "skill",
+  "promise": "PRM-468"
  }
 ]

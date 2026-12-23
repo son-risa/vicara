@@ -9315,5 +9315,20 @@
    "subject": "公開の clone で、PR や CI の様子を輪や $( ) の中で読むだけの命令が unreadable で止まった（12-22〜12-23 に 7 件ほど）。オーナーの許し（2026-12-23）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す"
+ },
+ "PRM-468": {
+  "text": "publish-guard は、repo の旗（-R・--repo）をサブコマンドの前や間に書いた gh も、後ろに書いた形と同じに扱う。段で読めない gh の数え（PRM-432・PRM-437・PRM-438）に入れ、読むだけの呼び出し（PRM-467）なら数えず、PR を作る形（gh pr create と別名の gh pr new）なら出ていく木と commit も確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "622d84a",
+   "date": "2026-12-24",
+   "subject": "repo の旗を先に書くと、輪や $( ) の中の PR 作りが数えられず、素の形でも木と commit の点検を抜けた（vicara が #18 の後に見つけた）。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: repo の旗を先に書いた gh（gh -R・--repo）も、輪・$( )・2 つ目の cd の中では読めない gh に数えて止め、読むだけの形は通す"
  }
 }

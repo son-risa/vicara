@@ -288,12 +288,14 @@ export function flatSteps(cmd: string, depth = 0): string[][] | null {
 //   命令のどこかに書いた送り（引用の中も）。読むより広く数える: git の後の同じ切れの中に push か send-pack（subtree の送りも、-c alias.x=push も数える）。
 //   読めた送りより多ければ読めない（H1）
 const SEND_RAW = /(?<![\w.-])git(?![\w.-])[^;&|\n]*?(?<![\w-])(?:push|send-pack)(?![\w-])/gu;
-const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+[A-Za-z]/gu;
+//   A flag may stand before the subcommand: `gh -R o/r pr create` (2026-12-24: uncounted, so a loop hid it) /
+//   サブコマンドの前に旗が立つ形も数える: `gh -R o/r pr create`（2026-12-24: 数えず、輪の中で見落とした）
+const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+(?:[A-Za-z]|-R|--repo(?![\w-]))/gu;
 //   gh calls that only read and send no text. When every gh word of a command is one of these, not reading them (a loop, $( ), a second
 //   cd) loses nothing, so they are not counted. One gh word outside the list → counted as before /
 //   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
 //   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
-const GH_READ = /(?<![\w.-])gh\s+(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
+const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*[\w./-]+\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
 //   gh right after an escape (`\ngh`, `\tgh`): printf, echo -e or $'…' makes it a word of its own, so it is not "only reads" (review, 2026-12-23) /
 //   逃がし字のすぐ後の gh（`\ngh`・`\tgh`）。printf・echo -e・$'…' が 1 つの語に開くので、読むだけとは言わない（査読、2026-12-23）
 const GH_ESCAPED = /\\\w+gh(?![\w-])/u;
@@ -318,22 +320,26 @@ export function revsFor(top: string, repo: string, tip: string): string[] {
 /** One step's gh call: the repo it names (-R in every spelling, the api path, GH_REPO) or that gh's default repo decides, and all of
  *  its words. Any subcommand (review 29cb8ac0 G3: issue, release, pr review and merge sent words unchecked). `gh api graphql` names no
  *  repo: graphql is set / 1 段の gh の呼び出し。サブコマンドを問わない。graphql は repo を名指さない */
-export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; repo: string | null; byDefault: boolean; graphql: boolean; args: string[] } | null {
+export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; creates: boolean; repo: string | null; byDefault: boolean; graphql: boolean; args: string[] } | null {
   const i = headIdx(seg);
   if (baseName(seg[i]) !== "gh" || i + 1 >= seg.length) return null;
   const local = { ...env };
   for (const w of seg.slice(0, i)) { const m = /^([A-Za-z_]\w*)=([\s\S]*)$/u.exec(w); if (m) local[m[1]] = m[2]; }
   const args = seg.slice(i + 1);
-  const verb = args.slice(0, 2).join(" ");
   let repo: string | null = null;
+  const words: string[] = [];   // the words that are not the repo flag / repo の旗を除いた語
   for (let k = 0; k < args.length; k++) {
     const a = args[k];
     if (a === "-R" || a === "--repo") repo = args[++k] ?? null;
     else if (a.startsWith("--repo=")) repo = a.slice(7);
     else if (/^-R./u.test(a)) repo = a.slice(2).replace(/^=/u, "");
+    else words.push(a);
   }
-  const no = { verb, byDefault: false, graphql: false, args };
-  if (args[0] === "api") {
+  const verb = words.slice(0, 2).join(" ");
+  //   `gh -R o/r pr create`, `gh pr -R o/r create` and the alias `new` open a PR too (2026-12-24) / 旗が先の形と、別名の new も PR を作る
+  const creates = words[0] === "pr" && words.some((w) => w === "create" || w === "new");
+  const no = { verb, creates, byDefault: false, graphql: false, args };
+  if (words[0] === "api") {
     if (args.includes("graphql")) return { ...no, repo, graphql: true };
     const path = args.find((a) => /^\/?repos\//u.test(a));
     if (path) repo = path.replace(/^\/?repos\//u, "").split("/").slice(0, 2).join("/");
@@ -783,7 +789,7 @@ export function main(d: Payload): void {
     const ts = asked.filter(Boolean).map((n) => found(targetOf(n, top0), n, top0)).filter((t): t is PublishConfig.Target => t !== null);
     for (const t of ts) {
       ghTargets.set(t.repo, t);
-      if (g.verb === "pr create" && top0) addRoot(top0, t, "HEAD");
+      if (g.creates && top0) addRoot(top0, t, "HEAD");
     }
     if (!ts.length) continue;
     //   All the words, and every file a word names (--body-file, -F, --notes-file, --input, key=@file) / 語を全部と、語が名指す file を全部
