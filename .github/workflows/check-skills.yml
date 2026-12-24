@@ -187,6 +187,18 @@ jobs:
           npm ci --prefix packages/core --no-audit --no-fund
           node packages/core/node_modules/typescript/bin/tsc -p packages/core
 
+      # **部品のコードを変えた PR は、その部品の約束も変える。**（2026-12-24、オーナーの決め: 変え忘れを機械で止める）
+      #   見るのは req-tools の `drift.ts --pr`（版は sha で決める）、どの file を見るかは `.vicara/follow.json`。動きが変わらない直しは、commit 文に `No-Change: <file>: <理由>` を書く。約束が変われば要件の覧も変わり、覧が古ければ試験が赤になる
+      - name: 要件がコードに付いてきているか
+        if: github.event_name == 'pull_request' && matrix.part == 'rest'
+        run: |
+          git init -q "$RUNNER_TEMP/req-tools"
+          git -C "$RUNNER_TEMP/req-tools" fetch -q --depth 1 https://github.com/son-risa/req-tools "$REQ_TOOLS"
+          git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
+          node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
+        env:
+          REQ_TOOLS: 2c87e9328c98b71d647c91ae980e280aaf408543
+
       # **maynae の原本との見比べは、手元 CI の段だけ。**（2026-12-02 に maynae の公開に合わせてここにも足し、2026-12-06 に
       #   maynae が非公開に戻ったので外した。合言葉なしでは取り出せない。読むだけの token を置くなら戻せる）
 

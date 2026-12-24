@@ -7746,5 +7746,69 @@
  "TST-1967": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
   "runner": "contract"
+ },
+ "TST-1968": {
+  "name": "TS の試験 test_contract_parts.ts: **変異の絞りは、プラグインの外の的も選ぶ**（`ops/` `collection/` `docs/` `.github/`。もとは plugin 相対だけを見ており、外の的 11 件は原理的に選ばれなかった）",
+  "runner": "contract"
+ },
+ "TST-1969": {
+  "name": "TS の試験 test_contract_parts.ts: **変異の絞りは、プラグインの中の的も今までどおり選ぶ**（陰性対照）",
+  "runner": "contract"
+ },
+ "TST-1970": {
+  "name": "TS の試験 test_runner.ts: 短い台本: 赤くならなければ丸ごとで当て直す／変異なしで緑でなければ使わない",
+  "runner": "contract"
+ },
+ "TST-1971": {
+  "name": "TS の試験 test_runner.ts: 写す段だけ: 作業木から写しても、HEAD・枝・リモートの参照・履歴が元と同じに見える",
+  "runner": "contract"
+ },
+ "TST-1972": {
+  "name": "TS の試験 test_runner.ts: baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
+  "runner": "contract"
+ },
+ "TST-1973": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異器が、道ごとの名前で印を置く**",
+  "runner": "contract"
+ },
+ "TST-1974": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異器が、走行中に印を置いて、終わりに消す**",
+  "runner": "contract"
+ },
+ "TST-1975": {
+  "name": "TS の試験 test_contract_parts.ts: 変異の器: 的の鍵は台帳の項目の中身から作る（欄の順に依らず、中身が 1 文字でも変われば別の鍵）",
+  "runner": "contract"
+ },
+ "TST-1976": {
+  "name": "TS の試験 test_mutation_idle.ts: 変異の器: SIGTERM でも後始末（印・写し）を通す（空いている時の点検は群れごと SIGTERM で止める）",
+  "runner": "contract"
+ },
+ "TST-1977": {
+  "name": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
+  "runner": "contract"
+ },
+ "TST-1978": {
+  "name": "TS の試験 test_requirements.ts: 要件の覧: 約束が変わって頁が古くなれば rc 1、作り直せば rc 0",
+  "runner": "contract"
+ },
+ "TST-1979": {
+  "name": "TS の試験 test_requirements.ts: 要件の覧: 要件の無い部品・約束の無い部品・片方の言語だけの要件を名指す",
+  "runner": "contract"
+ },
+ "TST-1980": {
+  "name": "TS の試験 test_requirements.ts: 要件の覧: 引退した約束を数えず、約束に結んでいない的の数を出す",
+  "runner": "contract"
+ },
+ "TST-1986": {
+  "name": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）",
+  "runner": "contract"
+ },
+ "TST-1988": {
+  "name": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる",
+  "runner": "contract"
+ },
+ "TST-1989": {
+  "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "runner": "contract"
  }
 }

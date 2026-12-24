@@ -1,0 +1,570 @@
+{
+ "_why": [
+  "One requirement in plain words per part (a `module` of the promise cards). A person writes these; the promises, tests, targets and files of each part are filled in from the ledger by `node packages/core/bin/requirements.ts overview --write`.",
+  "部品（約束カードの module）ごとに、ふつうの言葉の要件を 1 つ書く。ここだけを人が書き、約束・試験・的・file の欄は `node packages/core/bin/requirements.ts overview --write` が台帳から埋める。"
+ ],
+ "groups": {
+  "measure": {
+   "en": "Measure whether a check really catches a break",
+   "ja": "検査が本当に壊れを捕まえるかを測る"
+  },
+  "ledger": {
+   "en": "Keep promises, targets and their ties",
+   "ja": "約束・的・結びを台帳で守る"
+  },
+  "ci": {
+   "en": "Run the checks before a change goes out",
+   "ja": "変更を出す前に検査を走らせる"
+  },
+  "review": {
+   "en": "Keep reviews honest and finite",
+   "ja": "査読を確かに、終わる形で回す"
+  },
+  "gates": {
+   "en": "Stop an agent at the moment it slips",
+   "ja": "エージェントがつまずく瞬間に止める"
+  },
+  "boundary": {
+   "en": "Keep private things out of public repos",
+   "ja": "公開してはいけない物を外へ出さない"
+  },
+  "tune": {
+   "en": "Measure the gates and retire what no longer helps",
+   "ja": "門の効き目を測り、要らない物を退かせる"
+  },
+  "words": {
+   "en": "Check whether text is easy to understand",
+   "ja": "文がわかりやすいかを点検する"
+  }
+ },
+ "parts": {
+  "judge": {
+   "group": "measure",
+   "title": {
+    "en": "Judging a run",
+    "ja": "走行の判定"
+   },
+   "req": {
+    "en": "Tell a check that turned red from one that stayed green, never landed, or did not finish. An empty, killed or timed-out run is never read as a success.",
+    "ja": "壊したときに赤くなった検査を、緑のまま・当たらない・走り切らないと分けて判じる。空の回・殺された回・時間切れの回を、うまくいったと読まない。"
+   }
+  },
+  "schedule": {
+   "group": "measure",
+   "title": {
+    "en": "The baseline before breaking",
+    "ja": "壊す前の土台"
+   },
+   "req": {
+    "en": "Before breaking anything, confirm that the unbroken baseline is green and ran to the end. A target whose baseline cannot be trusted is not applied.",
+    "ja": "壊す前に、壊していない状態が緑で、最後まで走ったことを確かめる。土台が信用できない的は当てない。"
+   }
+  },
+  "runner": {
+   "group": "measure",
+   "title": {
+    "en": "Running the tests",
+    "ja": "試験の走らせ役"
+   },
+   "req": {
+    "en": "Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.",
+    "ja": "的に要る試験だけを短く走らせ、それで決まらなければ丸ごとで当て直す。途中で止めても、子の過程・写し・印を残さない。答えの決まった錨を先に確かめる。"
+   }
+  },
+  "workspace": {
+   "group": "measure",
+   "title": {
+    "en": "The working copy",
+    "ja": "壊すための写し"
+   },
+   "req": {
+    "en": "Break only a copy; the original does not change by one byte. The copy cannot push to the real repository.",
+    "ja": "壊すのは写しだけで、原本は 1 バイトも変えない。写しから本物の置き場へは送れない。"
+   }
+  },
+  "select": {
+   "group": "measure",
+   "title": {
+    "en": "Choosing the targets for a change",
+    "ja": "差分から的を選ぶ"
+   },
+   "req": {
+    "en": "For a pull request, apply the targets its changes can affect. When shared ground changes, apply a sample and carry the rest over, so nothing is dropped silently.",
+    "ja": "PR では、変えた所に関わる的を選んで当てる。共有の土台が変わったときは標本を当て、残りを持ち越しに積み、黙って落とさない。"
+   }
+  },
+  "lock": {
+   "group": "measure",
+   "title": {
+    "en": "The running mark",
+    "ja": "走行中の印"
+   },
+   "req": {
+    "en": "While targets are being applied, a mark says so, and it is removed at the end.",
+    "ja": "的を当てている間は印を置いて周りに知らせ、終わったら消す。"
+   }
+  },
+  "report": {
+   "group": "measure",
+   "title": {
+    "en": "The run record and the promise report",
+    "ja": "走行の記録と約束の報告"
+   },
+   "req": {
+    "en": "Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.",
+    "ja": "的ごとの結果を、記録だけから判定をやり直せる形で残す。約束ごとに、反応する・しない・まだ試していない・壊し方が無いを名指し、検査の重なりも出す。"
+   }
+  },
+  "target": {
+   "group": "measure",
+   "title": {
+    "en": "Targets and other repositories",
+    "ja": "的の宣言と、ほかの repo"
+   },
+   "req": {
+    "en": "Any repository can be measured by declaring its targets, tests and runners in its own ledger. A declaration that contradicts itself is named before anything is broken, and one target makes one small change.",
+    "ja": "どの repo も、自分の台帳に的・試験・走らせ方を宣言すれば測れる。食い違う宣言は、壊す前に名指す。1 つの的が変えるのは小さな 1 か所だけにする。"
+   }
+  },
+  "key": {
+   "group": "ledger",
+   "title": {
+    "en": "Keys",
+    "ja": "鍵"
+   },
+   "req": {
+    "en": "The same content always gets the same key, and other content gets another, so a record made for one content cannot be taken for another's.",
+    "ja": "同じ中身には必ず同じ鍵を、違う中身には違う鍵を付ける。別の中身の記録と取り違えないようにする。"
+   }
+  },
+  "ledger": {
+   "group": "ledger",
+   "title": {
+    "en": "Reading a ledger",
+    "ja": "台帳の読み方"
+   },
+   "req": {
+    "en": "Targets from another repository's ledger get a key by the same rule, so their results can be tied to the report.",
+    "ja": "ほかの repo の台帳の的にも同じ決まりで鍵を付け、結果を報告に結べるようにする。"
+   }
+  },
+  "promise-guard": {
+   "group": "ledger",
+   "title": {
+    "en": "Guarding the promises",
+    "ja": "約束の番人"
+   },
+   "req": {
+    "en": "A promise can be added freely, but not weakened, retired or removed without the owner's own word. A dated permission works until its last day and only when the owner typed it.",
+    "ja": "約束を足すのは自由だが、弱める・引退させる・消すには、オーナー自身の一言が要る。期限つきの許しは、本人が打った物だけを、その日の終わりまで認める。"
+   }
+  },
+  "ledger-watch": {
+   "group": "ledger",
+   "title": {
+    "en": "Watching the guarded files",
+    "ja": "守る file の見張り"
+   },
+   "req": {
+    "en": "If the ledger or a gate file changes by a route that skipped the gates, notice it and stop, or put it back when the change weakens a promise. Changes that came from the remote main or through a gate are not stopped.",
+    "ja": "台帳や門の file が、門を通らない道で変わったら気づいて止め、約束を弱める変更は元へ戻す。遠くの main から来た変更と、門を通った変更は止めない。"
+   }
+  },
+  "anchor-guard": {
+   "group": "ledger",
+   "title": {
+    "en": "Guarding the anchors",
+    "ja": "錨の番人"
+   },
+   "req": {
+    "en": "Anchors, the targets whose answers are fixed, are not rewritten without the owner's word: they are how the measuring tool itself is checked.",
+    "ja": "答えの決まった錨は、測る器そのものを確かめる物なので、オーナーの一言なしに書き換えさせない。"
+   }
+  },
+  "system-drift": {
+   "group": "ledger",
+   "title": {
+    "en": "Comparing another system's ledger",
+    "ja": "別のシステムの台帳のずれ"
+   },
+   "req": {
+    "en": "Name the places where another system's ledger no longer matches its code. What cannot be read is reported, not counted as matching.",
+    "ja": "別のシステムの台帳が、いまのコードと合わなくなった所を名指す。読めない物は、合っていると数えずに知らせる。"
+   }
+  },
+  "requirements": {
+   "group": "ledger",
+   "title": {
+    "en": "Requirements that follow the code",
+    "ja": "コードに付いてくる要件"
+   },
+   "req": {
+    "en": "Every part with an active promise has a requirement in plain words, and this overview matches the ledger. A pull request that changes a part's code (hooks, scripts, the core, the sending side) also changes one of its promises, or says why the behaviour is the same.",
+    "ja": "有効な約束を持つどの部品にも、ふつうの言葉の要件が在り、この覧は台帳と一致する。部品のコード（門・台本・芯・送り口など）を変える PR は、その部品の約束も変えるか、動きが同じ理由を書く。"
+   }
+  },
+  "ci": {
+   "group": "ci",
+   "title": {
+    "en": "Local and GitHub CI",
+    "ja": "手元と GitHub の CI"
+   },
+   "req": {
+    "en": "On GitHub every test file is run exactly once. Any failing stage fails the whole run. The result is tied to the content at the start, so work can go on during the run without spoiling it.",
+    "ja": "GitHub では、どの試験の file もちょうど 1 回走らせる。1 段でも落ちれば全体を落とす。結果は走り始めの中身に結ぶので、走行中に作業を続けても混ざらない。"
+   }
+  },
+  "run-guard": {
+   "group": "ci",
+   "title": {
+    "en": "Not disturbing a measurement",
+    "ja": "測定をじゃましない番人"
+   },
+   "req": {
+    "en": "While a measurement runs, keep its instruments still. Ordinary edits and commits are not stopped, because the run uses its own copy.",
+    "ja": "測定が走っている間は、測る器を動かさせない。ふつうの編集と commit は、走行が自分の写しを使うので止めない。"
+   }
+  },
+  "defer-guard": {
+   "group": "ci",
+   "title": {
+    "en": "Carried-over targets",
+    "ja": "持ち越した的の番人"
+   },
+   "req": {
+    "en": "Do not push while the carried-over mutation tests are left stale.",
+    "ja": "持ち越した変異試験を、古いまま残して送り出させない。"
+   }
+  },
+  "review": {
+   "group": "review",
+   "title": {
+    "en": "Counting review rounds",
+    "ja": "査読の巡の数え"
+   },
+   "req": {
+    "en": "Keep review records in one shape, count the rounds from them, and advise whether to go on. When findings keep coming in the same file, say so.",
+    "ja": "査読の記録を決まった形で残し、そこから巡を数えて、続けるかどうかを助言する。同じ file に指摘が続くときは、それを知らせる。"
+   }
+  },
+  "peer-guard": {
+   "group": "review",
+   "title": {
+    "en": "Limits on starting reviewers",
+    "ja": "査読役を起こす前の番人"
+   },
+   "req": {
+    "en": "Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, only the owner can let it go on.",
+    "ja": "門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているとき、続けてよいと言えるのはオーナーだけにする。"
+   }
+  },
+  "review-recorder": {
+   "group": "review",
+   "title": {
+    "en": "Recording reviews",
+    "ja": "査読の起動の記録"
+   },
+   "req": {
+    "en": "Count the reviews that were started.",
+    "ja": "査読を起こした回を数えて残す。"
+   }
+  },
+  "pr-guard": {
+   "group": "review",
+   "title": {
+    "en": "Merging with open findings",
+    "ja": "直していない指摘の番人"
+   },
+   "req": {
+    "en": "Do not let a pull request land while the review of its current content still has a finding that must be repaired, unless the owner allows it.",
+    "ja": "いまの中身の査読に、直すと決まった指摘が残っている PR は、オーナーの許しなしに合流させない。"
+   }
+  },
+  "drafts": {
+   "group": "review",
+   "title": {
+    "en": "Counting drafts",
+    "ja": "下書きの数え"
+   },
+   "req": {
+    "en": "When several readers draft promises, count only what the material supports, and keep opposite claims apart.",
+    "ja": "何人かの読み手が約束を下書きしたとき、材料に根拠の在る物だけを数え、逆のことを言う項目を分ける。"
+   }
+  },
+  "candidates": {
+   "group": "review",
+   "title": {
+    "en": "Adopting candidates",
+    "ja": "候補の採否"
+   },
+   "req": {
+    "en": "A candidate that is adopted names where it went, and that place exists. A candidate that is dropped keeps its reason.",
+    "ja": "採った候補は行き先を書き、行き先は実在する。捨てた候補は理由を残す。"
+   }
+  },
+  "grid": {
+   "group": "review",
+   "title": {
+    "en": "Finding empty cells",
+    "ja": "空いた升を見つける"
+   },
+   "req": {
+    "en": "Lay out what should be covered as cells, and show which are confirmed, unconfirmed, empty or not applicable.",
+    "ja": "見るべき範囲を升に並べ、確かめた・まだ確かめていない・空いている・当てはまらないを分けて見せる。"
+   }
+  },
+  "lang-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Language of replies",
+    "ja": "返事の言語"
+   },
+   "req": {
+    "en": "Replies to the user are written in the chosen language.",
+    "ja": "利用者への返事を、決めた言語で書かせる。"
+   }
+  },
+  "abspath-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Machine-dependent paths",
+    "ja": "機械に依存する道"
+   },
+   "req": {
+    "en": "Do not leave a path that works on only one machine in what is distributed.",
+    "ja": "配る物に、1 台の機械でしか通らない道を書かせず、終わる前にも確かめる。"
+   }
+  },
+  "fixit-guard": {
+   "group": "gates",
+   "title": {
+    "en": "A failure ends in a mechanism",
+    "ja": "失敗を仕組みで受ける"
+   },
+   "req": {
+    "en": "When a failure is admitted, at least one mechanism is changed, not only words.",
+    "ja": "失敗を認めたら、言葉だけで終わらせず、仕組みを 1 つは直させる。"
+   }
+  },
+  "track-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Declared work",
+    "ja": "宣言した仕事の範囲"
+   },
+   "req": {
+    "en": "Do not touch files outside the work that was declared.",
+    "ja": "宣言した仕事の範囲の外を触らせない。"
+   }
+  },
+  "promo-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Promotion needs a judge",
+    "ja": "昇格には判定者"
+   },
+   "req": {
+    "en": "A candidate is not promoted without the record of someone who judged it.",
+    "ja": "判じた人の記録が無い候補を、昇格させない。"
+   }
+  },
+  "hearsay-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Words shown by the gates",
+    "ja": "門の文と語"
+   },
+   "req": {
+    "en": "What a gate shows can be read in Japanese and in English, and words specific to vicara reach every conversation.",
+    "ja": "門が見せる文は日本語と英語のどちらでも読める。vicara だけの語も、どの会話の門にも渡る。"
+   }
+  },
+  "npm-age-gate": {
+   "group": "gates",
+   "title": {
+    "en": "The waiting period for npm",
+    "ja": "npm の待ちの日数"
+   },
+   "req": {
+    "en": "Unless the user allows it, a command may not shorten or remove the three-day wait before a newly published npm package is installed.",
+    "ja": "出たばかりの npm の package を入れるまでの 3 日の待ちを、利用者の許しなしに、命令で外したり短くしたりさせない。"
+   }
+  },
+  "policy-guard": {
+   "group": "gates",
+   "title": {
+    "en": "How each turn ends",
+    "ja": "ターンの終わり方の記録"
+   },
+   "req": {
+    "en": "Record in what form each turn ends: a question that can be undone, one that cannot, waiting, or none. It only counts and stops nothing, so needless stops can be found later.",
+    "ja": "ターンの終わり方（戻せることの問い・戻せないことの問い・待ち・どれでもない、など）を分けて記録し、要らない所で止まっていないかを後で見られるようにする。数えるだけで、止めない。"
+   }
+  },
+  "progress-judge": {
+   "group": "gates",
+   "title": {
+    "en": "Recognising a progress question",
+    "ja": "進み具合の問いの見分け"
+   },
+   "req": {
+    "en": "Tell whether the user is asking how the work is going, with fixed rules first and a small model only for the unclear cases.",
+    "ja": "利用者の文が進み具合を聞いているかを見分ける。確かな規則を先に当て、迷う所だけ小さなモデルに聞く。"
+   }
+  },
+  "plain-note": {
+   "group": "gates",
+   "title": {
+    "en": "Text for other people",
+    "ja": "人に渡す文"
+   },
+   "req": {
+    "en": "When the user is preparing text for someone else, remind Claude to confirm the reader and the purpose before writing.",
+    "ja": "利用者が人に渡す文を相談しているとき、書く前に、読み手と使い道を確かめるよう促す。"
+   }
+  },
+  "idle-note": {
+   "group": "gates",
+   "title": {
+    "en": "News from the idle checks",
+    "ja": "点検の知らせ"
+   },
+   "req": {
+    "en": "At the start of a conversation, tell the session in charge what the idle checks found, and also when they have never run.",
+    "ja": "会話の始めに、受け持ちのセッションへ点検の結果を知らせる。一度も回っていないときも、そう知らせる。"
+   }
+  },
+  "dispatch": {
+   "group": "gates",
+   "title": {
+    "en": "One entrance for the gates",
+    "ja": "門の受け口"
+   },
+   "req": {
+    "en": "All gates run through one entrance. A named gate can be put on observation until a date: it stops nothing, and what it would have stopped is kept.",
+    "ja": "門はどれも 1 つの受け口から走る。名指しした門は、期日まで止めずに数えるだけにでき、止めたはずの回は記録に残る。"
+   }
+  },
+  "compact-note": {
+   "group": "gates",
+   "title": {
+    "en": "Combining notes",
+    "ja": "注記を束ねる"
+   },
+   "req": {
+    "en": "When several gates add a note at once, all of them reach the agent as one.",
+    "ja": "いくつかの門が同時に注記を出しても、1 つに束ねて全部を届ける。"
+   }
+  },
+  "token-advice": {
+   "group": "gates",
+   "title": {
+    "en": "Combining notices",
+    "ja": "知らせを束ねる"
+   },
+   "req": {
+    "en": "When several gates notify the user at once, no notice is lost.",
+    "ja": "いくつかの門が同時に利用者へ知らせても、どの知らせも落とさない。"
+   }
+  },
+  "publish-guard": {
+   "group": "boundary",
+   "title": {
+    "en": "Before sending to a public repository",
+    "ja": "公開の repo へ送る前の番人"
+   },
+   "req": {
+    "en": "Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed.",
+    "ja": "公開の repo へ push や GitHub の命令が届く前に、中身・commit・文に秘密や出してはいけない名前が無いかを見る。公開の repo に触れる命令が読めないときは、通さずに止める。"
+   }
+  },
+  "oss-boundary": {
+   "group": "boundary",
+   "title": {
+    "en": "What does not go into maynae",
+    "ja": "maynae に入れない物"
+   },
+   "req": {
+    "en": "Things marked as private to vicara and words that are not public do not appear in the public maynae. Taken-in gates and their targets match the version they were taken from.",
+    "ja": "vicara だけの物の印が付いた file と、公開しない語を、公開の maynae に入れない。取り込んだ門と的は、取り込んだ版と一致させる。"
+   }
+  },
+  "gate-rate": {
+   "group": "tune",
+   "title": {
+    "en": "How often each gate stops",
+    "ja": "門ごとの止めた率"
+   },
+   "req": {
+    "en": "Count how often each gate stops, split by model and gate version, so a gate that a newer model no longer needs can be found. New models are measured again without being asked.",
+    "ja": "門ごとの止めた率を、モデルと門の版で分けて数え、新しいモデルには要らなくなった門を見つけられるようにする。新しいモデルが出たら、頼まれなくても測り直す。"
+   }
+  },
+  "gate-replay": {
+   "group": "tune",
+   "title": {
+    "en": "Replaying past conversations",
+    "ja": "過去の会話での流し直し"
+   },
+   "req": {
+    "en": "Run today's gates over past conversations and compare what they stop with an earlier version, without touching the real logs. What cannot be rebuilt is counted, not taken as zero.",
+    "ja": "過去の会話にいまの門を当て、前の版と止め方を比べる。本物の記録には触らない。組み立て直せない回は、0 件とせずに数えて出す。"
+   }
+  },
+  "scorecard": {
+   "group": "tune",
+   "title": {
+    "en": "The scorecard of the gates",
+    "ja": "門の成績表"
+   },
+   "req": {
+    "en": "Draw a fair sample of what each gate stopped, and show how much of it was right by people's judgment.",
+    "ja": "門が止めた回から偏りなく見本を抜き、人の判定で、正しい止めがどれだけかを示す。"
+   }
+  },
+  "usage": {
+   "group": "tune",
+   "title": {
+    "en": "Usage limits",
+    "ja": "使用量の表示"
+   },
+   "req": {
+    "en": "Show how much of the usage limits is spent, keep it over time, and warn when one conversation spends fast.",
+    "ja": "使用枠をどれだけ使ったかを画面に出して残し、1 つの会話の使い方が速いときは目立たせる。"
+   }
+  },
+  "plain": {
+   "group": "words",
+   "title": {
+    "en": "The plain-text check",
+    "ja": "わかりやすさの点検"
+   },
+   "req": {
+    "en": "Apply one and the same check to replies, letters and files, and name the parts that are hard to follow. General checks and checks for documents are kept apart.",
+    "ja": "返事・文面・file に同じ点検を当て、わかりにくい所を名指す。会話にも当てる点検と、文書だけの点検を分ける。"
+   }
+  },
+  "cards": {
+   "group": "words",
+   "title": {
+    "en": "Cards for judging analogies",
+    "ja": "たとえの判定カード"
+   },
+   "req": {
+    "en": "Whether an analogy is fit is answered by people only, and an AI's opinion is kept apart. Cards that replace each other in a circle are named.",
+    "ja": "たとえが伝わるかを答えるのは人だけで、AI の意見は別に置く。置き換えが輪になったカードは名指す。"
+   }
+  },
+  "analogy-gate": {
+   "group": "words",
+   "title": {
+    "en": "Stopping unfit analogies",
+    "ja": "合わないたとえを止める"
+   },
+   "req": {
+    "en": "An analogy that people have not judged fit cannot be added to a file, and the AI cannot write the judgments. A user can name analogies not to use.",
+    "ja": "人が妥当と判じていないたとえを、file に増やさせない。判定を AI には書かせない。使う人は、使わないたとえを自分で足せる。"
+   }
+  }
+ }
+}

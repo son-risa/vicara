@@ -1,0 +1,19 @@
+{
+ "_why": [
+  "Read by req-tools' `drift.ts --pr` in CI. The fields: https://github.com/son-risa/req-tools#looking-at-a-pull-request",
+  "CI で req-tools の drift.ts --pr が読む。欄の説明は上の頁"
+ ],
+ "mode": "fail",
+ "units": [
+  {
+   "code": "^(?:plugins/vicara/(?:hooks|scripts|evals|behavior|skills/ratchet-tools/scripts)/.+\\.mts|plugins/vicara/hooks/(?:hooks|registry)\\.json|packages/core/(?:bin|src)/.+\\.ts|vicara/(?:oss|send)/[^/]+\\.(?:mts|sh))$",
+   "name": "$0",
+   "needs": {
+    "promise": {
+     "by": "targets",
+     "part": "module"
+    }
+   }
+  }
+ ]
+}

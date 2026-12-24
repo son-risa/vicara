@@ -1,0 +1,90 @@
+// The overview equals the ledger, and CI runs req-tools' check that code does not change without its promise /
+// 要件の覧は台帳と同じ。コードだけが変わる PR を名指す req-tools の検査を、CI が走らせる
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { main, overview, partProblems, type Ledger, type Parts } from "../bin/requirements.ts";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const real = (p: string) => JSON.parse(readFileSync(join(ROOT, p), "utf-8"));
+const quiet = <T>(f: () => T): T => {
+  const log = console.log, err = console.error;
+  console.log = console.error = () => {};
+  try { return f(); } finally { console.log = log; console.error = err; }
+};
+const T = (s: string) => ({ en: s, ja: s });
+const PARTS: Parts = { groups: { g: T("G") }, parts: { a: { group: "g", title: T("A"), req: T("does a") }, b: { group: "g", title: T("B"), req: T("does b") } } };
+const FA = "packages/core/src/a.ts", FB = "packages/core/src/b.ts";
+const led = (extra: Ledger["promises"] = {}): Ledger => ({
+  promises: { "PRM-1": { state: "active", module: "a", text: "一（甲。乙）丙。二", spec: ["D-30"] }, "PRM-2": { state: "active", module: "b", text: "b" }, "PRM-3": { state: "retired", module: "a", text: "old" }, ...extra },
+  bindings: { "PRM-1": ["TST-1", "TST-2"], "PRM-2": ["TST-3"] },
+  targets: [{ file: FA, promise: "PRM-1" }, { file: "packages/core/test/x.ts", promise: "PRM-1" }, { file: FB, promise: "PRM-2" }, { file: FB }],
+});
+
+test("要件の覧: 本物の頁は、いまの台帳から作り直した物と同じで、有効な約束を持つどの部品にも要件が在る", () => {
+  const l = { promises: real(".vicara/ledger/promises.json"), bindings: real(".vicara/ledger/bindings.json"), targets: real(".vicara/ledger/mutations.json") };
+  assert.deepEqual(partProblems(real("docs/requirements/parts.json"), l), []);
+  assert.equal(quiet(() => main(["overview"], ROOT)), 0);
+});
+
+test("要件の覧: 要件の無い部品・約束の無い部品・片方の言語だけの要件を名指す", () => {
+  const bad = (p: Parts, l = led()) => partProblems(p, l).map((s) => s.split(":")[0]);
+  assert.deepEqual(bad(PARTS), []);
+  assert.deepEqual(bad({ ...PARTS, parts: { a: PARTS.parts.a } }), ["b"]);
+  assert.deepEqual(bad({ ...PARTS, parts: { ...PARTS.parts, c: PARTS.parts.a } }), ["c"]);
+  assert.deepEqual(bad({ ...PARTS, parts: { ...PARTS.parts, b: { ...PARTS.parts.b, req: { en: "x", ja: " " } } } }), ["b"]);
+});
+
+test("要件の覧: 約束が変わって頁が古くなれば rc 1、作り直せば rc 0", () => {
+  const d = mkdtempSync(join(tmpdir(), "req-overview-"));
+  const put = (f: string, v: unknown) => { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), JSON.stringify(v)); };
+  const run = (...a: string[]) => quiet(() => main(["overview", ...a], d));
+  try {
+    const l = led();
+    put("docs/requirements/parts.json", PARTS); put(".vicara/ledger/promises.json", l.promises);
+    put(".vicara/ledger/bindings.json", l.bindings); put(".vicara/ledger/mutations.json", l.targets);
+    assert.equal(run(), 1);   // no page yet / 頁がまだ無い
+    assert.equal(run("--write"), 0);
+    assert.equal(run(), 0);
+    put(".vicara/ledger/promises.json", { ...l.promises, "PRM-2": { ...l.promises["PRM-2"], text: "changed" } });
+    assert.equal(run(), 1);
+    assert.equal(run("--write"), 0);
+    assert.equal(run(), 0);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("要件の覧: 引退した約束を数えず、約束に結んでいない的の数を出す", () => {
+  const ja = overview(PARTS, led(), "ja"), en = overview(PARTS, led(), "en");
+  assert.match(ja, /- 約束 1・試験 2・的 2\n\n  - PRM-1: 一（甲。乙）丙\n/u);
+  assert.doesNotMatch(ja + en, /PRM-3/u);
+  assert.match(ja, /約束にまだ結んでいない的が 1 あります/u);
+  assert.match(en, /- Files the targets break: `packages\/core\/src\/a\.ts`\n/u);
+});
+
+test("要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）", () => {
+  const c = real(".vicara/follow.json") as { mode: string; units: { code: string; name: string; needs: unknown }[] };
+  assert.equal(c.mode, "fail");
+  assert.deepEqual(c.units.map((u) => [u.name, u.needs]), [["$0", { promise: { by: "targets", part: "module" } }]]);
+  const code = new RegExp(c.units[0].code, "u");
+  for (const f of [FA, "packages/core/bin/a.ts", "plugins/vicara/hooks/hooks.json", "plugins/vicara/hooks/registry.json", "plugins/vicara/hooks/a.mts", "plugins/vicara/scripts/a.mts",
+    "plugins/vicara/evals/a.mts", "plugins/vicara/behavior/a.mts", "plugins/vicara/skills/ratchet-tools/scripts/a.mts", "vicara/oss/a.mts", "vicara/send/a.sh"]) assert.match(f, code);
+  for (const f of ["README.md", "packages/core/test/x.ts", "plugins/vicara/tests/a.ts", "plugins/vicara/vendor/maynae/hooks/a.mts"]) assert.doesNotMatch(f, code);
+});
+
+test("要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる", () => {
+  const yml = readFileSync(join(ROOT, ".github/workflows/check-skills.yml"), "utf-8");
+  const step = /- name: 要件がコードに付いてきているか\n([\s\S]*?)\n\n/u.exec(yml)?.[1] ?? "";
+  assert.match(step, /^\s+if: github\.event_name == 'pull_request' && matrix\.part == 'rest'\n/u);
+  assert.match(step, /\n\s+node "\$RUNNER_TEMP\/req-tools\/drift\.ts" --pr "origin\/\$\{GITHUB_BASE_REF\}" --root \.\n/u);
+  assert.match(step, /\n\s+REQ_TOOLS: [0-9a-f]{40}$/u);
+});
+
+//   Lower it when targets get a promise; never raise it / 的を約束に結んだら下げる。上げない
+const LOOSE_TARGETS = 304;
+test("的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）", () => {
+  const loose = (real(".vicara/ledger/mutations.json") as { promise?: string }[]).filter((t) => !t.promise);
+  assert.equal(loose.length, LOOSE_TARGETS, "増えたなら新しい的に promise を書く。減ったなら LOOSE_TARGETS を下げる");
+});

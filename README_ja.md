@@ -25,6 +25,7 @@ plugins/vicara/vendor/maynae/        取り込んだ maynae の門（版は vica
 plugins/vicara/skills/               スキル（ratchet＝リーダーの手順、skill-ops＝理論と運用、作法のスキルなど）
 packages/core/                       TypeScript の部品（判定・台帳・記録・地図・鍵・変異試験の器）
 vicara/                              送り口（send）・公開の名簿（oss）
+docs/requirements/                   部品ごとの要件と約束（overview_ja.md は台帳から作る）
 docs/design/                         設計の文書
 .claude-plugin/marketplace.json      marketplace の宣言
 .github/workflows/                   GitHub の CI

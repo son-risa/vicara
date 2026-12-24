@@ -256,11 +256,12 @@ const muts = (): Row[] => (existsSync(MUT) ? JSON.parse(read(MUT)) as Row[] : []
 // ---- **変異器の印**（run-guard の節から残した。門でなく変異器 run-mutation.ts を読む）----
 const TSB = once(() => read(MUTR));
 test("**変異器が、道ごとの名前で印を置く**", () => {
-  assert.ok(TSB().includes("mutation-run-generic-") && TSB().includes('createHash("sha256")'), "1つに固定すると、2本目が1本目を消す");
+  assert.ok(TSB().includes('const treeKey = createHash("sha256").update(realpathSync(repo)).digest("hex").slice(0, 12);')
+    && TSB().includes("const mark = join(state, `mutation-run-generic-${treeKey}.txt`);"), "1つに固定すると、2本目が1本目を消す");
 });
 test("**変異器が、走行中に印を置いて、終わりに消す**", () => {
   const s = TSB();
-  assert.ok(s.includes("mutation-run-generic-") && s.includes("const unmark") &&
+  assert.ok(s.includes("writeFileSync(mark, ") && s.includes("const unmark = () => { for (const f of [groupsFile, mark]) { try { rmSync(f, { force: true }); }") &&
     s.includes('process.on("exit", () => { abortCurrent(); unmark(); });'), "終わりに消さないと、落ちたときに印が残って作業が止まる");
 });
 

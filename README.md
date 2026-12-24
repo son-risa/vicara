@@ -25,6 +25,7 @@ plugins/vicara/vendor/maynae/        The maynae gates taken in (version in vicar
 plugins/vicara/skills/               Skills (ratchet = the leader's procedure, skill-ops = theory and operations, the manners, ...)
 packages/core/                       TypeScript parts (judge, ledger, record, deps map, content key, mutation harness)
 vicara/                              The sender (send) and the public manifest (oss)
+docs/requirements/                   What each part must do, with its promises (overview.md is made from the ledger)
 docs/design/                         Design documents
 .claude-plugin/marketplace.json      Marketplace declaration
 .github/workflows/                   GitHub CI

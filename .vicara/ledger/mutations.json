@@ -3555,10 +3555,10 @@
   "promise": "PRM-1"
  },
  {
-  "key": "dcc2ea955e960b51",
+  "key": "00f29c39953ae15a",
   "file": "packages/core/src/judge.ts",
-  "find": "  return run.broke || run.rc === 0 || run.results.size >= need;",
-  "replace": "  return run.broke || run.results.size >= need;",
+  "find": "run.rc === 0 || ",
+  "replace": "",
   "expect_red": [
    "TST-397"
   ],
@@ -16897,5 +16897,245 @@
   "why": "★ **旗の後ろに api が在る形で `名=値` を file と読むと、清い呼び出しを止める**（2026-12-24、合流前の査読）",
   "by": "skill",
   "promise": "PRM-479"
+ },
+ {
+  "key": "969fb0b56cc2ad76",
+  "file": "packages/core/src/judge.ts",
+  "find": "run.broke || ",
+  "replace": "",
+  "expect_red": [
+   "TST-397"
+  ],
+  "why": "打ち切った回を完走と読まないと、赤くなった的が「走り切らない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-5"
+ },
+ {
+  "key": "ea1dd39ac32a5efd",
+  "file": "packages/core/src/judge.ts",
+  "find": "run.results.size >= need;",
+  "replace": "run.results.size > 0;",
+  "expect_red": [
+   "TST-397"
+  ],
+  "why": "件数が土台に届かない回まで完走と読むと、途中で死んだ子が「赤くならない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-6"
+ },
+ {
+  "key": "8a99e6fca85c4596",
+  "file": "plugins/vicara/tests/contract_tools.mts",
+  "find": "  for (const f of files) if (OUTSIDE.includes(f.split(\"/\", 1)[0])) touched.add(f);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1968"
+  ],
+  "why": "プラグインの外の file を落とすと、外の的は触っても選ばれない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-15"
+ },
+ {
+  "key": "2241ecdd6bb1bd35",
+  "file": "plugins/vicara/tests/contract_tools.mts",
+  "find": "files.filter((f) => f.startsWith(rel + \"/\")).map(",
+  "replace": "files.filter(() => false).map(",
+  "expect_red": [
+   "TST-1969"
+  ],
+  "why": "プラグインの中の file を落とすと、中の的が触っても選ばれない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-16"
+ },
+ {
+  "key": "d837d4bf7ba6e20a",
+  "file": "packages/core/src/runner.ts",
+  "find": "if (j.result === \"red\") return { ...j",
+  "replace": "return { ...j",
+  "expect_red": [
+   "TST-1970"
+  ],
+  "why": "短い台本で赤くならない回をそのまま答えにすると、台本が狙いを見ていない的が「効いていない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-25"
+ },
+ {
+  "key": "c3d7bbda6ee62e12",
+  "file": "packages/core/src/runner.ts",
+  "find": "  fail(\"HEAD\", sym.status === 0 ?",
+  "replace": "  if (sym.status !== 0) fail(\"HEAD\", sym.status === 0 ?",
+  "expect_red": [
+   "TST-1971"
+  ],
+  "why": "枝の上で HEAD の写し損ねを見ないと、履歴を見る試験が写しの中でだけ違う答えを出す（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-28"
+ },
+ {
+  "key": "538f7bfe1c5907b5",
+  "file": "packages/core/src/runner.ts",
+  "find": "const run = await runRunner(root, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "replace": "const run = await runRunner(repo, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "expect_red": [
+   "TST-1972"
+  ],
+  "why": "土台を原本の中で走らせると、試験の書く file が作業木に残る（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-31"
+ },
+ {
+  "key": "2494bb353b568c85",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "`mutation-run-generic-${treeKey}.txt`",
+  "replace": "\"mutation-run-generic-1.txt\"",
+  "expect_red": [
+   "TST-1973"
+  ],
+  "why": "印の名前が道ごとでないと、別の木の走行が互いの印を消し、重なりの番人が見落とす（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-36"
+ },
+ {
+  "key": "00abac114ca862f3",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "for (const f of [groupsFile, mark]) {",
+  "replace": "for (const f of [groupsFile]) {",
+  "expect_red": [
+   "TST-1974"
+  ],
+  "why": "終わりに印を消さないと、済んだ走行が走行中に見え、点検と手元 CI が始まらない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-37"
+ },
+ {
+  "key": "153adf48e57645be",
+  "file": "packages/core/src/ledger.ts",
+  "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
+  "replace": ".map((k) => JSON.stringify(k))",
+  "expect_red": [
+   "TST-1975"
+  ],
+  "why": "鍵から中身の値を落とすと、的の中身を変えても同じ鍵になり、古い結果が使い回される（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-39"
+ },
+ {
+  "key": "18737350945e2083",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\"] as const",
+  "replace": "[\"SIGINT\", \"SIGHUP\"] as const",
+  "expect_red": [
+   "TST-1976"
+  ],
+  "why": "SIGTERM の後始末を外すと、点検が止めた走行の印と写しが残る（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-43"
+ },
+ {
+  "key": "4a2e4d6430ffa061",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "await Promise.all(",
+  "replace": "void Promise.all(",
+  "expect_red": [
+   "TST-1216"
+  ],
+  "why": "当て終えるのを待たないと、判定が揃う前に file を書く段へ進む（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-40"
+ },
+ {
+  "key": "e76eca2b3281f36f",
+  "file": "packages/core/src/runner.ts",
+  "find": "if (!applyMutation(root, m)) return { result: \"unlanded\"",
+  "replace": "if (!applyMutation(root, m) || !applyMutation(repo, m)) return { result: \"unlanded\"",
+  "expect_red": [
+   "TST-1977"
+  ],
+  "why": "原本にも当てると、的を当てた跡が作業木に残り、次の走行と commit に混ざる（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill",
+  "promise": "PRM-480"
+ },
+ {
+  "key": "faee1d764f37221c",
+  "file": "packages/core/bin/requirements.ts",
+  "find": "if (now !== want)",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-1978"
+  ],
+  "why": "約束を直しても頁が古いままで、覧が実物と食い違う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-481"
+ },
+ {
+  "key": "3fb9a9e53841460e",
+  "file": "packages/core/bin/requirements.ts",
+  "find": "if (!parts.parts[m]) out.push(",
+  "replace": "if (false) out.push(",
+  "expect_red": [
+   "TST-1979"
+  ],
+  "why": "新しい部品に要件を書き忘れても気づけない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-481"
+ },
+ {
+  "key": "89e7d4858faafb58",
+  "file": "packages/core/bin/requirements.ts",
+  "find": "c.state === \"active\")",
+  "replace": "true)",
+  "expect_red": [
+   "TST-1980"
+  ],
+  "why": "引退した約束まで、いまの要件として並ぶ（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-481"
+ },
+ {
+  "key": "f910378c5fe35c6b",
+  "file": ".vicara/ledger/mutations.json",
+  "find": "\"promise\": \"PRM-480\"",
+  "replace": "\"promise\": \"\"",
+  "expect_red": [
+   "TST-1986"
+  ],
+  "why": "約束を指さない的が増えても気づけず、何を守っているか分からない的がたまる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-483"
+ },
+ {
+  "key": "c3a8ffb2ff9af77f",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "if: github.event_name == 'pull_request' && matrix.part == 'rest'\n        run: |\n          git init -q",
+  "replace": "if: false\n        run: |\n          git init -q",
+  "expect_red": [
+   "TST-1988"
+  ],
+  "why": "検査が在っても CI で走らなければ、忘れに気づけない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-482"
+ },
+ {
+  "key": "ca63e3630b4ee65a",
+  "file": ".vicara/follow.json",
+  "find": "\"mode\": \"fail\"",
+  "replace": "\"mode\": \"list\"",
+  "expect_red": [
+   "TST-1989"
+  ],
+  "why": "並べるだけになると、変え忘れた PR が緑で通る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-482"
+ },
+ {
+  "key": "eabf5f739a028c28",
+  "file": ".vicara/follow.json",
+  "find": "hooks|scripts|evals",
+  "replace": "hooks|evals",
+  "expect_red": [
+   "TST-1989"
+  ],
+  "why": "台本を変えた PR を見なくなる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-482"
  }
 ]

@@ -2,8 +2,6 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
-
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter is written in stages S2 and S3 (as of 2026-10-08 it is a skeleton).
 
 ## Items

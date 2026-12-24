@@ -7,8 +7,8 @@
 // 器（ここ）は種類と規則だけを持ち、具体の要件・約束・検査・変異は対象の repo の台帳（既定は `.ratchet/`）に置く。
 // The ledger's location can be replaced by a declaration (AMATE puts it under the layer, `deploy/layers/sonrisa/ratchet/`; owner-san's decision (a) of 10-02).
 // 台帳の置き場は宣言で差し替えられる（AMATE は層の下 `deploy/layers/sonrisa/ratchet/`、10-02 のオーナーさんの決め (a)）。
-// Design draft: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md` (before filing, so do not put it in public places).
-// 設計の下書き: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md`（出願の前なので、公開の場に出さない）。
+// Design draft: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md`.
+// 設計の下書き: `~/handoff/2026-10-02-ratchet-汎用の走らせ役-設計の下書き.md`。
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PROBES } from "./requires.ts";

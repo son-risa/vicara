@@ -2,8 +2,6 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
-
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter says where promise candidates come from and how we adopt them. The measuring core (chapter 03) "measures the current bundle". The candidate loop "grows the bundle".
 
 Words in this chapter:

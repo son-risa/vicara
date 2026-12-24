@@ -2629,8 +2629,8 @@
  },
  {
   "file": "packages/core/src/judge.ts",
-  "find": "  return run.broke || run.rc === 0 || run.results.size >= need;",
-  "replace": "  return run.broke || run.results.size >= need;",
+  "find": "run.rc === 0 || ",
+  "replace": "",
   "expect_red": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
   "promise": "PRM-7",
   "why": "★ **rc 0 の項を落とすと、検査の数を減らす変異が「子が完走しなかった」と書かれる**（2026-10-08、P3: Python の器の的 224 から移した）",
@@ -11726,6 +11726,186 @@
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
   "promise": "PRM-479",
   "why": "★ **旗の後ろに api が在る形で `名=値` を file と読むと、清い呼び出しを止める**（2026-12-24、合流前の査読）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/judge.ts",
+  "find": "run.broke || ",
+  "replace": "",
+  "expect_red": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
+  "promise": "PRM-5",
+  "why": "打ち切った回を完走と読まないと、赤くなった的が「走り切らない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/judge.ts",
+  "find": "run.results.size >= need;",
+  "replace": "run.results.size > 0;",
+  "expect_red": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
+  "promise": "PRM-6",
+  "why": "件数が土台に届かない回まで完走と読むと、途中で死んだ子が「赤くならない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "tests/contract_tools.mts",
+  "find": "  for (const f of files) if (OUTSIDE.includes(f.split(\"/\", 1)[0])) touched.add(f);\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_contract_parts.ts: **変異の絞りは、プラグインの外の的も選ぶ**（`ops/` `collection/` `docs/` `.github/`。もとは plugin 相対だけを見ており、外の的 11 件は原理的に選ばれなかった）",
+  "promise": "PRM-15",
+  "why": "プラグインの外の file を落とすと、外の的は触っても選ばれない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "tests/contract_tools.mts",
+  "find": "files.filter((f) => f.startsWith(rel + \"/\")).map(",
+  "replace": "files.filter(() => false).map(",
+  "expect_red": "TS の試験 test_contract_parts.ts: **変異の絞りは、プラグインの中の的も今までどおり選ぶ**（陰性対照）",
+  "promise": "PRM-16",
+  "why": "プラグインの中の file を落とすと、中の的が触っても選ばれない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "if (j.result === \"red\") return { ...j",
+  "replace": "return { ...j",
+  "expect_red": "TS の試験 test_runner.ts: 短い台本: 赤くならなければ丸ごとで当て直す／変異なしで緑でなければ使わない",
+  "promise": "PRM-25",
+  "why": "短い台本で赤くならない回をそのまま答えにすると、台本が狙いを見ていない的が「効いていない」に化ける（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "  fail(\"HEAD\", sym.status === 0 ?",
+  "replace": "  if (sym.status !== 0) fail(\"HEAD\", sym.status === 0 ?",
+  "expect_red": "TS の試験 test_runner.ts: 写す段だけ: 作業木から写しても、HEAD・枝・リモートの参照・履歴が元と同じに見える",
+  "promise": "PRM-28",
+  "why": "枝の上で HEAD の写し損ねを見ないと、履歴を見る試験が写しの中でだけ違う答えを出す（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "const run = await runRunner(root, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "replace": "const run = await runRunner(repo, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "expect_red": "TS の試験 test_runner.ts: baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
+  "promise": "PRM-31",
+  "why": "土台を原本の中で走らせると、試験の書く file が作業木に残る（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "`mutation-run-generic-${treeKey}.txt`",
+  "replace": "\"mutation-run-generic-1.txt\"",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異器が、道ごとの名前で印を置く**",
+  "promise": "PRM-36",
+  "why": "印の名前が道ごとでないと、別の木の走行が互いの印を消し、重なりの番人が見落とす（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "for (const f of [groupsFile, mark]) {",
+  "replace": "for (const f of [groupsFile]) {",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異器が、走行中に印を置いて、終わりに消す**",
+  "promise": "PRM-37",
+  "why": "終わりに印を消さないと、済んだ走行が走行中に見え、点検と手元 CI が始まらない（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/ledger.ts",
+  "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
+  "replace": ".map((k) => JSON.stringify(k))",
+  "expect_red": "TS の試験 test_contract_parts.ts: 変異の器: 的の鍵は台帳の項目の中身から作る（欄の順に依らず、中身が 1 文字でも変われば別の鍵）",
+  "promise": "PRM-39",
+  "why": "鍵から中身の値を落とすと、的の中身を変えても同じ鍵になり、古い結果が使い回される（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\"] as const",
+  "replace": "[\"SIGINT\", \"SIGHUP\"] as const",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 変異の器: SIGTERM でも後始末（印・写し）を通す（空いている時の点検は群れごと SIGTERM で止める）",
+  "promise": "PRM-43",
+  "why": "SIGTERM の後始末を外すと、点検が止めた走行の印と写しが残る（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "await Promise.all(",
+  "replace": "void Promise.all(",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 変異の器: 的ごとの判定の file は、全部当て終えた後にだけ書く",
+  "promise": "PRM-40",
+  "why": "当て終えるのを待たないと、判定が揃う前に file を書く段へ進む（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "if (!applyMutation(root, m)) return { result: \"unlanded\"",
+  "replace": "if (!applyMutation(root, m) || !applyMutation(repo, m)) return { result: \"unlanded\"",
+  "expect_red": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
+  "promise": "PRM-480",
+  "why": "原本にも当てると、的を当てた跡が作業木に残り、次の走行と commit に混ざる（2026-12-24、的の無い約束の棚卸し）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/requirements.ts",
+  "find": "if (now !== want)",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の覧: 約束が変わって頁が古くなれば rc 1、作り直せば rc 0",
+  "promise": "PRM-481",
+  "why": "約束を直しても頁が古いままで、覧が実物と食い違う（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/requirements.ts",
+  "find": "if (!parts.parts[m]) out.push(",
+  "replace": "if (false) out.push(",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の覧: 要件の無い部品・約束の無い部品・片方の言語だけの要件を名指す",
+  "promise": "PRM-481",
+  "why": "新しい部品に要件を書き忘れても気づけない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/requirements.ts",
+  "find": "c.state === \"active\")",
+  "replace": "true)",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の覧: 引退した約束を数えず、約束に結んでいない的の数を出す",
+  "promise": "PRM-481",
+  "why": "引退した約束まで、いまの要件として並ぶ（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/ledger/mutations.json",
+  "find": "\"promise\": \"PRM-480\"",
+  "replace": "\"promise\": \"\"",
+  "expect_red": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）",
+  "promise": "PRM-483",
+  "why": "約束を指さない的が増えても気づけず、何を守っているか分からない的がたまる（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "if: github.event_name == 'pull_request' && matrix.part == 'rest'\n        run: |\n          git init -q",
+  "replace": "if: false\n        run: |\n          git init -q",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる",
+  "promise": "PRM-482",
+  "why": "検査が在っても CI で走らなければ、忘れに気づけない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/follow.json",
+  "find": "\"mode\": \"fail\"",
+  "replace": "\"mode\": \"list\"",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "promise": "PRM-482",
+  "why": "並べるだけになると、変え忘れた PR が緑で通る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/follow.json",
+  "find": "hooks|scripts|evals",
+  "replace": "hooks|evals",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "promise": "PRM-482",
+  "why": "台本を変えた PR を見なくなる（2026-12-24）",
   "by": "skill"
  }
 ]

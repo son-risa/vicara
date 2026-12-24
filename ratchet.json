@@ -51,9 +51,10 @@
       "**91 → 92（2026-11-11）**: P4 の段3-1 で `plugins/vicara/tests/test_run_contract.ts`（契約試験の束ね役 run_contract.mts の表・名前から行を引く・行の読み方・指紋）を足した。床は上げる一方",
       "**92 → 91（2026-11-13、下げた）**: P4 の段3-6 で Python の試験 2 本を消した。`plugins/vicara/tests/test_contract.py` は検査を全部 TS の試験と束ね役 run_contract.mts へ移し終えた入口の名残（束ね役は test_* の名前でないので数に入らない。段「残してある試験」の contract が名指しで走らせる）。`plugins/vicara/tests/test_reachability.py` は同じ検査を `plugins/vicara/tests/test_reachability.ts` に作り直した（93 本 → 91 本。作り直した TS の 1 本ぶんの床は上げていなかった）。検査は減っていない",
       "**91 → 92（2026-11-17）**: OSS の再構築の C5 で `vicara/oss/tests/test_oss_check.ts`（OSS maynae に入れてよい物の名簿と検査 check_oss.mts の試験）を足した。床は上げる一方",
-      "**92 → 93（2026-11-19）**: Exit Zero 3 の成績表の器で `plugins/vicara/tests/test_scorecard.ts`（門ごとの本物の率を 70% の線と比べる器 scorecard.mts の試験）を足した。床は上げる一方"
+      "**92 → 93（2026-11-19）**: Exit Zero 3 の成績表の器で `plugins/vicara/tests/test_scorecard.ts`（門ごとの本物の率を 70% の線と比べる器 scorecard.mts の試験）を足した。床は上げる一方",
+      "**93 → 94（2026-12-24）**: 要件の覧と追従の検査で `packages/core/test/test_requirements.ts` を足した。床は上げる一方"
     ],
-    "tests": 93,
+    "tests": 94,
     "skill_rc": 0
   },
   "ci_local": {

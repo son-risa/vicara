@@ -2,11 +2,9 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (owner-san's decision A1, 2026-10-02). The patent parts (the claims, the differences from prior art, the steps toward filing) are not written here. They stay in the outline (in the local folder, `取りやめた計画出願の骨子_たたき台_…_7案17` and later).
+The name was changed from ratchet to maynae on 2026-10-11 (owner-san's decision). Earlier decisions and records that say ratchet mean today's maynae. On 2026-11-09 this repository, its plugin and its marketplace became vicara, and maynae is now the public plugin whose gates are taken in here. Some environment variables and file names still say ratchet.
 
-The name was changed from ratchet to maynae on 2026-10-11 (owner-san's decision). Earlier decisions and records that say ratchet mean today's maynae. The names of the plugin and the marketplace, the environment variables, and file names are still ratchet (they will be changed before release).
-
-This design document holds, in sync with the implementation, the part of the patent outline that is "what maynae implements" (2026-10-08, owner-san's decision: the outline becomes ratchet's design document).
+This design document describes what is implemented and what is planned; the table below says which is which. It grew out of the outline of a patent application (2026-10-08, owner-san's decision). The application was dropped on 2026-12-09 and this repository is public. What each part must do is in [the requirements](../requirements/overview.md).
 It holds 3 designs separately:
 - **(a) The current implementation**
 - **(b) The design when the generalization stages G1 to G9 are done** (the generalization design of 2026-10-07)
