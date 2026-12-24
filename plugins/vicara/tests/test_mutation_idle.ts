@@ -958,8 +958,8 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
     const r = await runMain(argv, {
       try_slot: (name: string) => { names.push(name); if (!room(++n)) return null; now += 1; return { release: () => { now -= 1; }, file: "/x/ticket" }; },
       sliced_new_due: () => ["k1"], pick: () => ["k1"], pick_full: () => ["k1"],
-      run_batch: async (keys: string[], _h: string, _f: boolean, slice: unknown = true) => {
-        did(slice === true ? "束" : String(slice));
+      run_batch: async (keys: string[]) => {
+        did("run");
         return [Object.fromEntries(keys.map((k) => [k, "red"])), {}, {}];
       },
       auto: { generate: () => [{}], pickAuto: () => [{}], runAuto: () => { did("auto"); return {}; }, recordAuto: (l: unknown) => l, loadLedger: () => ({}),
@@ -967,7 +967,7 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
     });
     return { ran, held, names: [...new Set(names)], out: r.out, left: now };
   };
-  const all = ["wide", "束", "full", "auto"];
+  const all = ["run", "run", "run", "auto"];
   const a = await go(["--max-batches", "1"], () => true);
   assert.deepEqual([a.ran, a.held, a.names, a.left], [all, [1, 1, 1, 1], ["mutation_idle vicara"], 0]);
   for (const [i, what] of ["新しい的の確かめ", "vicara の束", "全員で採点", "決まった壊し方の的"].entries()) {
@@ -975,7 +975,7 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
     assert.deepEqual([f.ran, f.left], [all.slice(0, i), 0], what);
     assert.ok(f.out.includes(`${what}を見送る: 重い走行の枠が空いていない`), f.out.slice(-300));
   }
-  assert.deepEqual((await go(["--force"], () => false)).ran, ["wide", "束"]);
+  assert.deepEqual((await go(["--force"], () => false)).ran, ["run", "run"]);
 });
 
 test("枠の札を待たずに取る: 空いていれば置いて返せば消え、埋まっていれば自分の札を残さず null、先祖が生きた札を持てば 2 枚目を取らない", () => {

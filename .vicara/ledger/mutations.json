@@ -8599,10 +8599,10 @@
   "promise": "PRM-219"
  },
  {
-  "key": "3fd6c38a8f7b0c82",
+  "key": "236de5ab99f50635",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "      const got = await M.run_batch(fresh, hd, a.force, \"wide\");",
-  "replace": "      const got = await M.run_batch(fresh, hd, a.force, true);",
+  "find": "M.run_batch(fresh, hd, a.force, \"wide\")",
+  "replace": "M.run_batch(fresh, hd, a.force, true)",
   "expect_red": [
    "TST-1223"
   ],
@@ -8683,10 +8683,10 @@
   "promise": "PRM-226"
  },
  {
-  "key": "6c992b29ed06c825",
+  "key": "ec72f88504eb9878",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "          const fg = await M.run_batch(fb, hd, false, \"full\");",
-  "replace": "          const fg = await M.run_batch(fb, hd, false, true);",
+  "find": "M.run_batch(fb, hd, false, \"full\")",
+  "replace": "M.run_batch(fb, hd, false, true)",
   "expect_red": [
    "TST-1303"
   ],
@@ -14311,10 +14311,10 @@
   "promise": "PRM-418"
  },
  {
-  "key": "93c0b3e9f9daabf4",
+  "key": "492597474a578c65",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "try { got = await M.run_batch(b, s.hd!, false, true, s.o); }",
-  "replace": "try { got = await M.run_batch(b, s.hd!, false, false, s.o); }",
+  "find": "return M.run_batch(b, s.hd!, false, true, s.o);",
+  "replace": "return M.run_batch(b, s.hd!, false, false, s.o);",
   "expect_red": [
    "TST-1831"
   ],
@@ -14359,10 +14359,10 @@
   "promise": "PRM-418"
  },
  {
-  "key": "ec7e06d97d424d6e",
+  "key": "98393c05b7d25c6d",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "    if (!slot) { say(",
-  "replace": "    if (false) { say(",
+  "find": "s.o);\n    });",
+  "replace": "s.o);\n    }, true);",
   "expect_red": [
    "TST-1831"
   ],
