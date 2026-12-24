@@ -607,12 +607,13 @@ export function gateStore(h: string, m: Match, session: unknown, ts: unknown = n
     const t = pyIntOf(falsy(ts) ? now() : ts);
     if (!Array.isArray(prev)) throw pyError("AttributeError", `'${pyType(prev)}' object has no attribute 'append'`);
     const at = stamp(new Date(t * 1000));
-    prev.push({ verdict: m[1], axis: na ? na[1].toLowerCase() : null,
+    const verdict = m[1].toUpperCase();   // `VERDICT: launch` is a LAUNCH / 小文字の launch も LAUNCH
+    prev.push({ verdict, axis: na ? na[1].toLowerCase() : null, detail: pyStrip(m[2]),
       //   **where it came from** (one source only cannot be told from none when it breaks) / どこから拾ったか
       via, at, ts: t,
       //   **whose session** (two sessions on one question would use each other's verdicts) / どのセッションの判定か
       session });
-    writeJson(p, { verdict: m[1], detail: pyStrip(m[2]), verdicts: prev, at, session });
+    writeJson(p, { verdict, detail: pyStrip(m[2]), verdicts: prev, at, session });
     return true;
   } catch { return false; }
 }
@@ -654,21 +655,31 @@ export function gateNoteAsync(h: string, out: unknown, session: unknown): boolea
  *  背景の体が報告を渡す道具。報告は `message` に入り、体が地の文を何も書かないことがある */
 const HANDBACK_TOOL = "SubagentHandback";
 
-/** One report that says both LAUNCH and NO_LAUNCH: one of the two is a quote, and which one cannot be told /
- *  1 つの報告に LAUNCH と NO_LAUNCH の両方がある。片方は引用で、どちらが自分の判定かは分からない */
-const verdictsDiffer = (t: string): boolean =>
-  new Set([...t.matchAll(new RegExp(VERDICT_RE.source, "giu"))].map((m) => m[1].toUpperCase())).size > 1;
+//   What follows the first word on a line that lists the choices (`VERDICT: LAUNCH|NO_LAUNCH`): only marks or a joining word between the
+//   two, and after the second nothing but marks or an axis. "LAUNCH, NO_LAUNCH does not apply" goes on with a reason and stays LAUNCH.
+//   The line read as LAUNCH until 2026-12-24 / 1 行に選択肢を並べた形の、最初の語の後ろ。2 つの間は記号かつなぎの語だけで、2 つ目の後ろは
+//   記号か axis だけ。「LAUNCH、NO_LAUNCH にする理由は無い」は理由が続くので LAUNCH のまま。2026-12-24 まで並びも LAUNCH と読んでいた
+const MARKS = "[^\\p{L}\\p{N}_]*";
+const LISTED = new RegExp(`^${MARKS}(?:(?:or|and|または|か|と)${MARKS})?NO_LAUNCH${NA}${MARKS}(?:axis${MARKS}=.*)?$`, "iu");
+/** The verdict of one text. **A text that says both LAUNCH and NO_LAUNCH counts as NO_LAUNCH**: one of the two is a quote, which one cannot
+ *  be told, and leaving no verdict would let two earlier LAUNCH verdicts stand (2026-12-24) /
+ *  1 つの文の判定。**LAUNCH と NO_LAUNCH の両方があれば NO_LAUNCH と読む。** 片方は引用で、どちらが自分の判定かは分からない。
+ *  判定なしにすると、先に記録した LAUNCH 2 つで通る（2026-12-24） */
+export const verdictIn = (t: string): RegExpExecArray | null => {
+  const all = [...t.matchAll(new RegExp(VERDICT_RE.source, "giu"))] as RegExpExecArray[];
+  for (const m of all) if (LISTED.test(m[2])) m[1] = "NO_LAUNCH";   // both on one line / 1 行に両方
+  return all.find((m) => m[1].toUpperCase() === "NO_LAUNCH") ?? all[0] ?? null;
+};
 
 /** The verdict from a body's record: **only what the assistant itself wrote**, its text and the report it hands back (the task text may
- *  hold `VERDICT:` too: the reviewed side would write the answer; other tools' inputs may quote it); the last one counts,
- *  and a handed-back report holding both verdicts leaves none ("split", so that it is not taken for "nothing written yet") /
+ *  hold `VERDICT:` too: the reviewed side would write the answer; other tools' inputs may quote it); the last text with a verdict counts /
  *  体の記録から判定を読む。**assistant 自身が書いた物だけ**（地の文と、渡した報告。課題文の `VERDICT:` は審査される側が書ける。ほかの道具の入力は
- *  写しかもしれない）。最後のものを採り、渡した報告の中で判定が割れていれば、判定なしにする（まだ書いていないのと分けて "split" を返す） */
-export function verdictFromOutput(p: unknown): RegExpExecArray | "split" | null {
+ *  写しかもしれない）。判定のある最後の文を採る */
+export function verdictFromOutput(p: unknown): RegExpExecArray | null {
   try {
     if (falsy(p) || typeof p !== "string" || !pyExists(p)) return null;
     if (statSync(p).size > 16 * 1024 * 1024) return null;
-    let found: RegExpExecArray | "split" | null = null;
+    let found: RegExpExecArray | null = null;
     const body = uni(readFileSync(p).toString("utf8"));
     const lines = body.split(/(?<=\n)/u);
     for (const line of lines) {
@@ -685,9 +696,8 @@ export function verdictFromOutput(p: unknown): RegExpExecArray | "split" | null 
           const inp = pyGet(b, "input");
           tx = isDict(inp) ? pyGet(inp, "message") : null;
           if (typeof tx !== "string") continue;
-          if (verdictsDiffer(tx)) { found = "split"; continue; }
         }
-        const mm = VERDICT_RE.exec(reText(falsy(tx) ? "" : tx));
+        const mm = verdictIn(reText(falsy(tx) ? "" : tx));
         if (mm) found = mm;
       }
     }
@@ -707,10 +717,9 @@ export function gateResolveAsync(h: string): string[] | null {
     const out = falsy(o0) ? "" : o0;
     let m = verdictFromOutput(out);
     let via = "output";
-    if (m === "split") continue;   // the noted line must not bring back one of the two / 控えた行から片方を戻さない
     if (!m && !falsy(pyGet(a, "verdict_line"))) {
       //   **The second source**: noted by SubagentStop (found even when the body's record cannot be read) / 第二の出どころ
-      m = VERDICT_RE.exec(reText(pyGet(a, "verdict_line")));
+      m = verdictIn(reText(pyGet(a, "verdict_line")));
       via = "subagent_stop";
     }
     if (!m) continue;   // **still running**: kept / まだ走っている
@@ -948,7 +957,7 @@ function subagentStop(d: Payload): void {
   const pend = allPending();
   if (!pend.length) return;   // no gatekeeper waiting: **out of scope** / 待っている門番が無い。管轄外
   const lm = pyGet(d, "last_assistant_message");
-  const m = VERDICT_RE.exec(reText(falsy(lm) ? "" : lm));
+  const m = verdictIn(reText(falsy(lm) ? "" : lm));
   if (!m) return;             // **this body is not a gatekeeper** / この体は門番ではない
   if (pend.length !== 1) {
     //   **No guessing**: the payload does not say which body ended / **推測しない**
@@ -1098,7 +1107,7 @@ function postTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | nul
     const resp = falsy(r0) ? {} : r0;
     const tx = respText(resp);
     const h = taskHash(pyGet(ti, "prompt"));
-    const m = VERDICT_RE.exec(tx);
+    const m = verdictIn(tx);
     if (h && m) {
       gateStore(h, m, pyGet(d, "session_id"));
       record(d, "note", "gate_recorded", { task_hash: h, verdict: m[1] }, ti, st);
@@ -1344,6 +1353,19 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
     for (const x of vs) { const t = pyGet(x, "ts"); const n = pyNum(falsy(t) ? 0 : t); if (old === null || n > old) old = n; }
     record(d, "deny", "stale", { task_hash: h, age_h: pyRound1((now() - old!) / 3600) }, ti, st);
     deny(text("peer-guard.stale", { hours: pyFixed1((now() - old!) / 3600), ns: ns().replace(/:+$/u, ""), gate: GATE }));
+    return;
+  }
+
+  //   **One NO_LAUNCH among the verdicts still in time stops it**, whatever came after (2026-12-24: asking again until two LAUNCH came let
+  //   the launch through) / **期限内の判定に NO_LAUNCH が 1 つでもあれば止める。** 後の LAUNCH では消えない（2026-12-24: LAUNCH が 2 つ出るまで
+  //   聞き直すと通った）
+  const refused = fresh.find((x) => !pyEq(pyGet(x, "verdict"), "LAUNCH"));
+  if (refused !== undefined) {
+    record(d, "deny", "no_launch", { task_hash: h, verdict: pyGet(refused, "verdict"), earlier: true }, ti, st);
+    //   when it was said, and its own words / いつの判定かと、その付記
+    const said = pyGet(refused, "detail");
+    deny(text("peer-guard.no_launch", { verdict: pyStr(pyGet(refused, "verdict")), hash: h,
+      detail: `${pyStr(pyGet(refused, "at"))} ${pyStr(falsy(said) ? text("peer-guard.none_paren") : said)}` }));
     return;
   }
 

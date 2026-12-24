@@ -58,15 +58,18 @@ test("付け直し: いまの判定で合否を付け直し、変わった行を
   assert.equal(changed, 1);
 });
 
-test("**本文が変わった行・消えた場面の行は数えない・hash の無い前の行は数える**", () => {
+test("**本文が変わった行・消えた場面の行は数えない・hash の無い前の行も数えないが、走り直しもしない**", () => {
   const sp: B.Spec = { name: "t", source: "x", scenes: [{ id: "s", prompt: "p" }], judge: () => ({ pass: true, why: "" }) };
   const paras = ["a", "b"];
   const row = (variant: string, scene: string, sys?: string): B.Row => ({ key: variant + scene + sys, spec: "t", variant, scene, i: 0, model: "opus", sec: 1, at: "", pass: true, why: "", cost: 0, tokens: 0, answer: "", sys });
   const cur = B.sysHash(B.systemText(sp, paras, "drop:0"));
-  const r = B.currentRows(sp, paras, [row("drop:0", "s", cur), row("drop:0", "s", "old"), row("drop:0", "gone", cur), row("drop:0", "s")]);
-  assert.equal(r.rows.length, 2);
-  assert.equal(r.staleBody, 1);
+  const r = B.currentRows(sp, paras, [row("drop:0", "s", cur), row("drop:0", "s", "old"), row("drop:0", "gone", cur), row("drop:0", "s"), row("none", "s")]);
+  assert.deepEqual(r.rows.map((x) => [x.variant, x.sys]), [["drop:0", cur], ["none", undefined]]);
+  assert.equal(r.staleBody, 2);
   assert.equal(r.goneScene, 1);
+  const key = B.keyOf("t", "drop:0", "s", 0, "opus");
+  assert.equal(B.pending(sp, paras, ["drop:0"], 1, "opus", [{ ...row("drop:0", "s"), key }]).length, 0);
+  assert.equal(B.pending(sp, paras, ["drop:0"], 1, "opus", [{ ...row("drop:0", "s", "old"), key }]).length, 1);
 });
 
 test("**走行中の錠: 生きた pid なら走行中・無い／死んだ pid なら null**", () => {
@@ -80,7 +83,7 @@ test("**走行中の錠: 生きた pid なら走行中・無い／死んだ pid 
 });
 
 test("要約: 回していない段落の版は出さない", () => {
-  const r = (variant: string, pass: boolean): B.Row => ({ key: variant, spec: "t", variant, scene: "s", i: 0, model: "opus", sec: 1, at: "", pass, why: "", cost: 0, tokens: 0, answer: "" });
+  const r = (variant: string, pass: boolean): B.Row => ({ key: variant, spec: "t", variant, scene: "s", i: 0, model: "opus", sec: 1, at: "", pass, why: "", cost: 0, tokens: 0, answer: "", sys: B.sysHash(B.systemText(spec, ["a", "b", "c"], variant)) });
   const out = B.summary(spec, [r("full", true), r("none", false), r("drop:1", true)], ["a", "b", "c"]);
   assert.equal(out.filter((l) => l.startsWith("段落")).length, 1);
   assert.ok(out.some((l) => l.startsWith("段落 1:")));

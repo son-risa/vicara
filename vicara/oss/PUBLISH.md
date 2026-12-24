@@ -22,9 +22,13 @@
 
 ただし、読むだけの gh は文を送らないので、読めなくても止めない（PRM-467、2026-12-23）。
 
-- 読むだけと数える形: `gh pr list`・`gh pr view`・`gh pr checks`・`gh run view`・`gh run list`・`gh run watch`。副命令を素の字で、`gh` のすぐ後に書いたもの。
+- 読むだけと数える形: `gh pr list`・`gh pr view`・`gh pr checks`・`gh run view`・`gh run list`・`gh run watch`。副命令を素の字で、`gh` か、`gh` と repo の旗のすぐ後に書いたもの。
 - 命令の中の gh が全部この形のときだけ通す。`gh pr create`・`merge`・`edit`・`comment`・`gh api`・変数の副命令が 1 つでも混ざれば、前と同じに止める。
-- 前からの限界: 輪や `$( )` の中で `gh -R <repo> pr …` のように旗を先に書いた形は、数えに入らないので止まらない（この直しの前も同じ）。
+- repo の旗（`-R`・`--repo`）は、サブコマンドの前や間に書いても、後ろに書いた形と同じに読む（PRM-468、2026-12-24）。輪の中なら数えて止め、読むだけの形なら通す。PR を作る形（別名の `new` も）では、出ていく木と commit も確かめる。
+- 数えない形（限界）: 輪・`$( )` の中で、repo の旗を引用で囲む（`gh "-R" …`）、`gh` の後で改行してから旗を書く、repo 以外の旗を先に書く（`gh --title t pr create`）。輪の外の素の形なら、どれも段で読んで確かめる。
+- 輪の外でも、出ていく木と commit を確かめない形（限界）: `pr` と `create` の間に旗でない語が入る（`gh pr 2>/dev/null create`、空の変数を挟む `gh pr $x create`）、同じ物が `gh` のすぐ後に入る（`gh 2>/dev/null pr create`、`gh $x pr create`）、旗の値が `pr`（`gh --title pr pr create`）。この 3 つでも、命令に書いた語と読めた本文は見る。
+- 同じ命令の輪の外に `gh --version` などを書くと、読めた gh の数が埋まり、輪の中の `gh pr create` は止まらない。この形では、木と commit だけでなく題と本文の語も見ない（限界）。
+- 逆に `gh pr --add-label new edit 1` のように、ほかの旗が `pr` のすぐ後に立つと、値の `create`・`new` も PR を作る形と数える。
 - `git push` の読み方は変わらない。
 
 ## 書き出しで写しに起きること
