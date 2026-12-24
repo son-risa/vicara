@@ -440,6 +440,7 @@
    "deny_publish_hook_skip",
    "deny_publish_setup_in_send",
    "deny_publish_send_not_alone",
+   "deny_publish_unread_file",
    "deny_publish_unreadable",
    "deny_publish_no_config",
    "deny_publish_bad_config",
