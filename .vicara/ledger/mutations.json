@@ -17269,5 +17269,185 @@
   "why": "引用した > の後の送る旗を、転送の先と読む（2026-12-24、査読 92153f75 の R5 から）",
   "by": "skill",
   "promise": "PRM-484"
+ },
+ {
+  "key": "6ea9bac54f9e0f7b",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "r.hook === \"dispatch\" || typeof",
+  "replace": "typeof",
+  "expect_red": [
+   "TST-1991"
+  ],
+  "why": "受け口の写しの行まで数え、止めが二重になる（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "a7f6bf2c89471663",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (t >= to || ",
+  "replace": "if (",
+  "expect_red": [
+   "TST-1991"
+  ],
+  "why": "次の週の行まで、この週に数える（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "24b7aa53c3b59db7",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " && r.observe !== true",
+  "replace": "",
+  "expect_red": [
+   "TST-1991"
+  ],
+  "why": "記録だけの行を、止めた回に数える（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "9230d4cb987ff4dc",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "k.calls[j].msg === k.calls[i].msg",
+  "replace": "false",
+  "expect_red": [
+   "TST-1992"
+  ],
+  "why": "同じ 1 通に並べた呼びを、止めへの反応と数える（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-486"
+ },
+ {
+  "key": "ffbc0f3e7abcaee8",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (k.denied.has(b.id)) s.chain++;",
+  "replace": "",
+  "expect_red": [
+   "TST-1992"
+  ],
+  "why": "続けて止まった回が出ず、直し方の伝わらない門が見つからない（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-486"
+ },
+ {
+  "key": "66c0ce1a7d67f9fe",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "b = q.filter((h) => K[h]?.kind === \"B\")",
+  "replace": "b = q",
+  "expect_red": [
+   "TST-1995"
+  ],
+  "why": "戻せない一手を守る門まで、引退の候補に出す（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-487"
+ },
+ {
+  "key": "912461e240d54e82",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "b.filter(old)",
+  "replace": "b",
+  "expect_red": [
+   "TST-1995"
+  ],
+  "why": "入れたばかりの門を、静かな門と読む（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-487"
+ },
+ {
+  "key": "eaa9d5226585d8c5",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "g.quietLooked > 0 && ",
+  "replace": "",
+  "expect_red": [
+   "TST-1995"
+  ],
+  "why": "一度も見ていない門を、効いていない門と読む（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-487"
+ },
+ {
+  "key": "170afbfd15798e9f",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (!existsSync(p)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-1996"
+  ],
+  "why": "置き場が無いのに、0 件の表を出す（2026-12-24、案 A）",
+  "by": "skill",
+  "promise": "PRM-488"
+ },
+ {
+  "key": "82ca857af8fe581d",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (child) s.child = true;",
+  "replace": "",
+  "expect_red": [
+   "TST-1997"
+  ],
+  "why": "子の止めの費用を、本体の無関係な 1 手に付ける（2026-12-24、査読 1 巡目）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "6f3fa7849c20e92a",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "child: \"agent_id\" in r || event.startsWith(\"SubagentStop\")",
+  "replace": "child: false",
+  "expect_red": [
+   "TST-1997"
+  ],
+  "why": "番号や行事で子と分かる止めまで、本体の費用に足す（2026-12-24、査読 1 巡目）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "5418f6c8d2096791",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " || d === \"crash\") g.quietFired++",
+  "replace": ") g.quietFired++",
+  "expect_red": [
+   "TST-1995"
+  ],
+  "why": "落ちてばかりの門を、静かな門と読む（2026-12-24、査読 1 巡目）",
+  "by": "skill",
+  "promise": "PRM-487"
+ },
+ {
+  "key": "11e9f3c67e2c2e74",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (!w.rows || !talks) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-1996"
+  ],
+  "why": "その週の行が 1 つも無いのに、0 件の表を出す（2026-12-24、査読 1 巡目）",
+  "by": "skill",
+  "promise": "PRM-488"
+ },
+ {
+  "key": "69934b8ec09d344a",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": ".includes((e as { code?: string }).code ?? \"\")) return [];",
+  "replace": ".length) return [];",
+  "expect_red": [
+   "TST-1996"
+  ],
+  "why": "読む権限の無い置き場を、空と数える（2026-12-24、査読 1 巡目）",
+  "by": "skill",
+  "promise": "PRM-488"
+ },
+ {
+  "key": "5b068b79d7325bb4",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
+  "replace": "void x;",
+  "expect_red": [
+   "TST-1997"
+  ],
+  "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
+  "by": "skill",
+  "promise": "PRM-485"
  }
 ]

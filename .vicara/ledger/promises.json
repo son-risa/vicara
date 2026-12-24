@@ -75,7 +75,8 @@
   "publish-guard": "門 publish-guard（公開の maynae へ出す前の点検。2026-12-07 から）",
   "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
   "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）",
-  "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）"
+  "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）",
+  "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表"
  },
  "_uninventoried": {},
  "PRM-1": {
@@ -9522,5 +9523,73 @@
    "subject": "公開の repo を gh api で読むだけでも、道の repo の名が一覧の語に当たって止まった。オーナーの許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる"
+ },
+ "PRM-485": {
+  "text": "部品の週の表は、門ごとに、見た回・止め・知らせ・本体の止めの直後の本体の次の 1 手の重みを、その週の行だけで数える。子の止め（子の記録に在る拒否と 3 秒以内で結べる行・agent_id の在る行・SubagentStop の行）は、本体の 1 手に足さずに別に数える。dispatch の写し・対象外（skip・idle）の行は数えず、記録だけ（observe）の止めは止めに数えない。読めない行は全期間の数を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない ／ 子の止めは、本体の次の 1 手に足さず、別に数える"
+ },
+ "PRM-486": {
+  "text": "部品の週の表は、止めた直後の同じ体の次の道具の呼びを、同じ呼び・入力を変えた・別の道具・次が無い、の 4 つに分け、次も止まった回を別に数える。止めた呼びと同じ 1 通に並べた呼びは反応に数えない。止めは、会話の記録の拒否の種類（permission-rule）で見分け、台帳の止めと 3 秒以内で結べない物は「?」に入れる。ターンの終わりなど、道具の呼びでない止めは入れず、その件数を表に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える"
+ },
+ "PRM-487": {
+  "text": "部品の週の表が引退の候補に出すのは B の門（AI の癖を直す門）だけで、決めた週の間、見た回が在るのに、止め（記録だけの止めも）・知らせ・落ちが 0 の門。A の門はどれだけ静かでも候補にせず、過去の事故を流し直す待ちに並べる。台帳に在る最初の行が窓の途中の門は、候補にせず、まだ若い門として並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない"
+ },
+ "PRM-488": {
+  "text": "部品の週の表は、台帳か会話の記録の置き場が無い・読めないとき、その週に台帳の行か会話の記録が 1 つも無いとき、旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない"
  }
 }

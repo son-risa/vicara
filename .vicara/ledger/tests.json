@@ -7814,5 +7814,25 @@
  "TST-1990": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる",
   "runner": "contract"
+ },
+ "TST-1991": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない",
+  "runner": "contract"
+ },
+ "TST-1992": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える",
+  "runner": "contract"
+ },
+ "TST-1995": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない",
+  "runner": "contract"
+ },
+ "TST-1996": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "runner": "contract"
+ },
+ "TST-1997": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "runner": "contract"
  }
 }

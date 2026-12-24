@@ -86,6 +86,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_ci_local.ts"], "umb": "**手元 CI の走らせ役の試験（TypeScript）が通る**（印・配布物の版・重なりの番人・段の一時の置き場が、走らせ役の振る舞いのまま保たれること）", "each": "test_ci_local.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_mutation_idle.ts"], "umb": "**空いている時の点検の試験（TypeScript）が通る**（点検の器が的の選び方・止め方・組の片づけを保つこと）", "each": "test_mutation_idle.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_mutation_auto.ts"], "umb": "**決まった壊し方の的の試験（TypeScript）が通る**（自動の的の作り方・当て方・戻し方と、点検が当てる条件を保つこと）", "each": "test_mutation_auto.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_weekly_parts.ts"], "umb": "**部品の週の表の試験（TypeScript）が通る**（門・作法・体の費用と、止めた後の動きを数え、引退の候補を癖を直す門に限ること）", "each": "test_weekly_parts.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_scorecard.ts"], "umb": "**門の成績表の器の試験（TypeScript）が通る**（門ごとに決まった種で抜き、本物の率を 95% の幅の下端で 70% の線と比べること）", "each": "test_scorecard.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_contract_parts.ts"], "umb": "**契約試験の部品の試験（TypeScript）が通る**（全件に戻る条件の地図と、的の鍵の作り方が保たれること）", "each": "test_contract_parts.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_defer_and_record.ts"], "umb": "**持ち越しの台帳と走行の記録の試験（TypeScript）が通る**（mutation_defer.mts・record.ts が台帳と記録の約束を保つこと）", "each": "test_defer_and_record.ts", "timeout": 300},

@@ -12006,5 +12006,140 @@
   "promise": "PRM-484",
   "why": "引用した > の後の送る旗を、転送の先と読む（2026-12-24、査読 92153f75 の R5 から）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "r.hook === \"dispatch\" || typeof",
+  "replace": "typeof",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない",
+  "promise": "PRM-485",
+  "why": "受け口の写しの行まで数え、止めが二重になる（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (t >= to || ",
+  "replace": "if (",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない",
+  "promise": "PRM-485",
+  "why": "次の週の行まで、この週に数える（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " && r.observe !== true",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない",
+  "promise": "PRM-485",
+  "why": "記録だけの行を、止めた回に数える（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "k.calls[j].msg === k.calls[i].msg",
+  "replace": "false",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える",
+  "promise": "PRM-486",
+  "why": "同じ 1 通に並べた呼びを、止めへの反応と数える（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (k.denied.has(b.id)) s.chain++;",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える",
+  "promise": "PRM-486",
+  "why": "続けて止まった回が出ず、直し方の伝わらない門が見つからない（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "b = q.filter((h) => K[h]?.kind === \"B\")",
+  "replace": "b = q",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない",
+  "promise": "PRM-487",
+  "why": "戻せない一手を守る門まで、引退の候補に出す（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "b.filter(old)",
+  "replace": "b",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない",
+  "promise": "PRM-487",
+  "why": "入れたばかりの門を、静かな門と読む（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "g.quietLooked > 0 && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない",
+  "promise": "PRM-487",
+  "why": "一度も見ていない門を、効いていない門と読む（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (!existsSync(p)) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "promise": "PRM-488",
+  "why": "置き場が無いのに、0 件の表を出す（2026-12-24、案 A）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (child) s.child = true;",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "promise": "PRM-485",
+  "why": "子の止めの費用を、本体の無関係な 1 手に付ける（2026-12-24、査読 1 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "child: \"agent_id\" in r || event.startsWith(\"SubagentStop\")",
+  "replace": "child: false",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "promise": "PRM-485",
+  "why": "番号や行事で子と分かる止めまで、本体の費用に足す（2026-12-24、査読 1 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " || d === \"crash\") g.quietFired++",
+  "replace": ") g.quietFired++",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない",
+  "promise": "PRM-487",
+  "why": "落ちてばかりの門を、静かな門と読む（2026-12-24、査読 1 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (!w.rows || !talks) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "promise": "PRM-488",
+  "why": "その週の行が 1 つも無いのに、0 件の表を出す（2026-12-24、査読 1 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": ".includes((e as { code?: string }).code ?? \"\")) return [];",
+  "replace": ".length) return [];",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "promise": "PRM-488",
+  "why": "読む権限の無い置き場を、空と数える（2026-12-24、査読 1 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
+  "replace": "void x;",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "promise": "PRM-485",
+  "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
+  "by": "skill"
  }
 ]
