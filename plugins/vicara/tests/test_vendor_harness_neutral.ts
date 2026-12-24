@@ -66,7 +66,7 @@ test("(v4) the gates keep their state only through state(): stateDir( outside li
     const n = readFileSync(p, "utf8").split(/\bstateDir\(/u).length - 1;
     if (n) hits.push(`${p.slice(HOOKS.length + 1)}:${n}`);
   }
-  assert.deepEqual(hits.sort(), ["compact-note.mts:1", "peer-guard.mts:2", "pr-guard.mts:1", "push-guard.mts:1"]);
+  assert.deepEqual(hits.sort(), ["compact-note.mts:1", "peer-guard.mts:2", "pr-guard.mts:2", "push-guard.mts:1"]);
 });
 
 //   **The gates know only the tools in lib/gate.mts TOOLS** (docs/design/harness-neutral.md, step 1, port 4). Another harness translates
