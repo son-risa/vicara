@@ -7922,5 +7922,9 @@
  "TST-2019": {
   "name": "TS の試験 test_typed_count.ts: typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない",
   "runner": "contract"
+ },
+ "TST-2020": {
+  "name": "TS の試験 test_contract_parts.ts: **的の一覧: 約束を指していない的が 1 個でも在れば、台帳を作る器は的の名を言って止まる**",
+  "runner": "contract"
  }
 }

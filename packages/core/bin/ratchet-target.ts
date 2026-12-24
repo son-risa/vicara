@@ -53,6 +53,12 @@ export function build(muts: Rec[], prior: Rec, exists: (f: string) => boolean = 
     byKey.set(key(String(t.name), String(t.runner)), id);
     next = Math.max(next, Number(id.slice(4)) + 1);
   }
+  //   A target with no promise shows that a test turns red, and not what is lost when it does. 303 such targets had piled up unseen
+  //   (tied on 2026-12-25), so the lists are not built from one /
+  //   約束の無い的は、試験が赤になることは示しても、何が守られなくなるのかを言わない。気づかれずに 303 個溜まっていた（2026-12-25 に結んだ）ので、
+  //   1 個でも在れば作らない
+  const untied = muts.filter((m) => typeof m.promise !== "string" || !m.promise);
+  if (untied.length) throw new Error(`${untied.length} targets name no promise / 約束を指していない的 ${untied.length} 個: ${untied.slice(0, 5).map((m) => `${m.file} (${m.expect_red})`).join(" ／ ")}`);
   const mutations: Rec[] = [];
   for (const m of muts) {
     const runner = runnerOf(m);

@@ -83,7 +83,7 @@ test("要件の追従: GitHub の CI が PR のたびに、版を決めた req-t
 });
 
 //   Lower it when targets get a promise; never raise it / 的を約束に結んだら下げる。上げない
-const LOOSE_TARGETS = 303;
+const LOOSE_TARGETS = 0;
 test("的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）", () => {
   const loose = (real(".vicara/ledger/mutations.json") as { promise?: string }[]).filter((t) => !t.promise);
   assert.equal(loose.length, LOOSE_TARGETS, "増えたなら新しい的に promise を書く。減ったなら LOOSE_TARGETS を下げる");

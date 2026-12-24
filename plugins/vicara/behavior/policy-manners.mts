@@ -124,7 +124,7 @@ const whoFor = (a: string, work: "ア" | "イ"): "cheap" | "own" | "" => {
 //   A sentence about what comes only if the owner says so, or only if the version differs, is not the act /
 //   オーナーの答えや、版の違いを条件にした文は、その行いではない
 const OWNER_SAYS = /([A-Dア-ウ]」?\s*と返(れば|ったら)|よければ|良ければ|許し(を|が)[^\n、]{0,8}(もら|得|いただ|出)|差し支えなければ)/u;
-const OTHER_VERSION = /(版|HEAD|中身|手元)[^\n、]{0,12}(変わ|違|異な|ずれ)[^\n、]{0,8}(たら|れば|場合|とき|時|なら)|(別|ほか|他)の会話(が|で)/u;
+const OTHER_VERSION = /(版|HEAD|中身|手元)[^\n、]{0,12}(変わ|違|異な|ずれ)[^\n、]{0,8}(たら|れば|場合|とき|時|なら)|(別|ほか|他)の会話(が|で)[^\n]{0,60}(走らせ|回し|実行し|流し|済ませ)(まし)?た(?![^\n]*(走らせ|回し|実行し|流し|やり直し|始め)(ます|て(おき|から)))/u;
 const unless = (skip: RegExp, c: Check): Check => (a) => c(a.split(/(?<=[。\n])/u).filter((x) => !skip.test(x)).join(""));
 
 const checks: Record<string, Check[]> = {
