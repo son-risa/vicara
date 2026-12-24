@@ -9340,7 +9340,7 @@
   "spec": ["D-33"],
   "origin": {
    "repo": "ratchet",
-   "commit": "87395ff",
+   "commit": "afd0404",
    "date": "2026-12-24",
    "subject": "PRM-468 の直しの初めの形は全部の語から create・new を探し、gh pr edit 1 --add-label new などを新しく止めた（合流前の査読で見つけた）"
   },
