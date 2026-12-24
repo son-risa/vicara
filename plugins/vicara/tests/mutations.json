@@ -12979,8 +12979,8 @@
  },
  {
   "file": "packages/core/bin/ledger-fit.ts",
-  "find": "loose.length > Number(max)",
-  "replace": "loose.length > Number(max) + 1e9",
+  "find": "loose.length !== Number(want)",
+  "replace": "loose.length < 0",
   "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: ",
   "promise": "PRM-888",
   "why": "約束に結ばない試験が増えても、誰も気づかない",
@@ -12997,11 +12997,20 @@
  },
  {
   "file": ".github/workflows/check-skills.yml",
-  "find": "--max-loose 1493 || fail=1",
-  "replace": "--max-loose 1493 || true",
+  "find": "ledger-fit.ts \"$RUNNER_TEMP/contract.txt\"",
+  "replace": "ledger-fit.ts \"$RUNNER_TEMP/none.txt\" || true ||",
   "expect_red": "TS の試験 test_ledger_fit.ts: CI: ",
   "promise": "PRM-888",
-  "why": "結ばない試験が上限を超えても、CI は緑のまま",
+  "why": "結ばない試験が増えても、CI は緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "!HEADINGS.has(r) && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験: ",
+  "promise": "PRM-888",
+  "why": "試験の file を足すたびに見出しが 1 本と数えられ、約束を付けても数が増える",
   "by": "skill"
  }
 ]

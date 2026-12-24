@@ -18463,10 +18463,10 @@
   "promise": "PRM-888"
  },
  {
-  "key": "8d9d5b81245dff79",
+  "key": "5252a132d2d8753c",
   "file": "packages/core/bin/ledger-fit.ts",
-  "find": "loose.length > Number(max)",
-  "replace": "loose.length > Number(max) + 1e9",
+  "find": "loose.length !== Number(want)",
+  "replace": "loose.length < 0",
   "expect_red": [
    "TST-2023"
   ],
@@ -18487,14 +18487,26 @@
   "promise": "PRM-888"
  },
  {
-  "key": "a74088c01b8b3efe",
+  "key": "db424fa031fad5ac",
   "file": ".github/workflows/check-skills.yml",
-  "find": "--max-loose 1493 || fail=1",
-  "replace": "--max-loose 1493 || true",
+  "find": "ledger-fit.ts \"$RUNNER_TEMP/contract.txt\"",
+  "replace": "ledger-fit.ts \"$RUNNER_TEMP/none.txt\" || true ||",
   "expect_red": [
    "TST-2024"
   ],
-  "why": "結ばない試験が上限を超えても、CI は緑のまま",
+  "why": "結ばない試験が増えても、CI は緑のまま",
+  "by": "skill",
+  "promise": "PRM-888"
+ },
+ {
+  "key": "b2df76d9f8935958",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "!HEADINGS.has(r) && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2022"
+  ],
+  "why": "試験の file を足すたびに見出しが 1 本と数えられ、約束を付けても数が増える",
   "by": "skill",
   "promise": "PRM-888"
  }
