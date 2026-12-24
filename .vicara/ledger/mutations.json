@@ -17920,10 +17920,10 @@
   "promise": "PRM-676"
  },
  {
-  "key": "a5eba8ce8f0ded44",
+  "key": "66b0317dbeb5a3b8",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": "(q) => q[0] + hide(q.slice(1, -1)) + q[0]",
-  "replace": "(q) => q",
+  "find": ": q[0] + hide(q.slice(1, -1)) + q[0]",
+  "replace": ": q",
   "expect_red": [
    "TST-2011"
   ],
@@ -18028,16 +18028,16 @@
   "promise": "PRM-675"
  },
  {
-  "key": "30b99231d981d9de",
+  "key": "e5fe10eb84b4a820",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": " || re.test(joined(cmd).replace(/[\\n;|&<>()]/gu, \" \"))",
-  "replace": "",
+  "find": "(odd && ",
+  "replace": "(false && ",
   "expect_red": [
    "TST-2018"
   ],
   "why": "引用の組を取り違えた命令を、黙って 0 回と言う（査読 V1）（2026-12-25、案 D）",
   "by": "skill",
-  "promise": "PRM-675"
+  "promise": "PRM-784"
  },
  {
   "key": "a28885da18ccdbe3",
@@ -18050,5 +18050,53 @@
   "why": "日本語の名の段が 2 つ赤のとき、後の全文が先の全文を消す（2026-12-25、案 C）",
   "by": "skill",
   "promise": "PRM-679"
+ },
+ {
+  "key": "48ec6824ec1c9c6c",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "const odd = /['\"]/u.test(noDocs(cmd).replace(TOKENS, \"\"));",
+  "replace": "const odd = true;",
+  "expect_red": [
+   "TST-2018"
+  ],
+  "why": "引用符に余りの無い命令でも別々の命令の語をつなぎ、開く記録が何十倍にも増える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-784"
+ },
+ {
+  "key": "d25d8463c5a12147",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "(?<=^|[\\s;|&()])#[^\\n]*|",
+  "replace": "",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "註の中のアポストロフィーが引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "40038cad9f71f1e0",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "/\\\\[\\s\\S]|",
+  "replace": "/",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "「\\」の後ろの引用符が引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "25078d9eb5a2d3c7",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "\\$'(?:\\\\[\\s\\S]|[^'\\\\])*'|",
+  "replace": "",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "$'…' の中の「\\'」で引用が切れ、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
  }
 ]

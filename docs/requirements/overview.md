@@ -188,7 +188,7 @@ Keep review records in one shape, count the rounds from them, and advise whether
 
 - Design: D-22, D-32
 - Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 5 promises, 11 tests, 35 targets
+- 5 promises, 12 tests, 39 targets
 - Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784
 
 ### Limits on starting reviewers (peer-guard)

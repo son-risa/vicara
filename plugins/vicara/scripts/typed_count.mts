@@ -39,17 +39,20 @@ export function joined(cmd: string): string {
   const d = noDocs(cmd);
   return cmd.replace(/[ \t]*\\\n[ \t]+|\\\n/gu, (m: string, at: number) => (d[at] === "\u0001" ? m : m === "\\\n" ? "" : " "));
 }
-/** The same length, with heredoc bodies and quoted text blanked / 長さは同じまま、heredoc の本文と引用の中を伏せた命令 */
+//   Read from the head, so that a quote in a comment or after a backslash opens nothing / 頭から順に読む。註の中と「\」の後ろの引用符は、引用を開かない
+const TOKENS = /\\[\s\S]|(?<=^|[\s;|&()])#[^\n]*|\$'(?:\\[\s\S]|[^'\\])*'|'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu;
+/** The same length, with heredoc bodies, quoted text and comments blanked / 長さは同じまま、heredoc の本文・引用の中・註を伏せた命令 */
 export function blanked(cmd: string): string {
-  return noDocs(cmd).replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + hide(q.slice(1, -1)) + q[0]);
+  return noDocs(cmd).replace(TOKENS, (q) => (q[0] === "\\" ? q : q[0] === "#" ? hide(q) : q[0] === "$" ? "$'" + hide(q.slice(2, -1)) + "'" : q[0] + hide(q.slice(1, -1)) + q[0]));
 }
 /** "typed": the form is there without the blanked parts, or it starts outside them (`cp a "$PWD/x"`: only an argument is quoted). "quoted": it
  *  starts inside them. Looked at as written and with broken lines joined; and also with the `;` `|` `&` and newlines inside quotes made spaces,
  *  because an expression usually stops at them (`sed -i 's|a|b|' "$PWD/x"`) /
  *  「typed」: 伏せた所を抜いても形が在るか、形の始まりが伏せた所の外に在る（引数だけを引用で囲んだ命令）。「quoted」: 始まりが中に在る。
  *  元の字のままと、継いだ行をつないだ物の両方を見る。式はふつう ; | & と改行で切れるので、引用の中のそれを空白に替えた物も見る。
- *  Before "not there", every separator is made a space: quotes paired wrongly (an apostrophe in a comment) then end as "quoted", which names the
- *  record to open, and not as 0 / 「無い」と言う前に、区切りを全部空白に替えて見る。引用の組を取り違えても（註の中の `'`）、0 回でなく、開く記録を名指す「quoted」になる */
+ *  A quote left without its pair means the pairs may be misread. Such a command is looked at once more with every separator made a space, and ends
+ *  as "quoted", which names the record to open, and not as 0 /
+ *  組にならない引用符が残った命令は、組を読み違えたかもしれない。区切りを全部空白に替えてもう一度見て、0 回でなく、開く記録を名指す「quoted」にする */
 export function look(re: RegExp, cmd: string): "typed" | "quoted" | null {
   let quoted = false;
   for (const text of new Set([cmd, joined(cmd)])) {
@@ -57,7 +60,8 @@ export function look(re: RegExp, cmd: string): "typed" | "quoted" | null {
     if (re.test(b.replaceAll("\u0001", ""))) return "typed";
     for (const x of [text, soft]) for (const m of x.matchAll(new RegExp(re.source, re.flags + "g"))) { if (b[m.index] !== "\u0001") return "typed"; quoted = true; }
   }
-  return quoted || re.test(joined(cmd).replace(/[\n;|&<>()]/gu, " ")) ? "quoted" : null;
+  const odd = /['"]/u.test(noDocs(cmd).replace(TOKENS, ""));
+  return quoted || (odd && re.test(joined(cmd).replace(/[\n;|&<>()]/gu, " "))) ? "quoted" : null;
 }
 
 /** Counts the forms in the records under `projects` since `from` / `projects` の下の記録で、`from` より後の分を数える */

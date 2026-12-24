@@ -7918,5 +7918,9 @@
  "TST-2018": {
   "name": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す",
   "runner": "contract"
+ },
+ "TST-2019": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない",
+  "runner": "contract"
  }
 }

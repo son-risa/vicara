@@ -12496,8 +12496,8 @@
  },
  {
   "file": "scripts/typed_count.mts",
-  "find": "(q) => q[0] + hide(q.slice(1, -1)) + q[0]",
-  "replace": "(q) => q",
+  "find": ": q[0] + hide(q.slice(1, -1)) + q[0]",
+  "replace": ": q",
   "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
   "promise": "PRM-675",
   "why": "引用の中の例を打った回に数え、打たれていない形を直すまで合流しない扱いにする（2026-12-25、案 D）",
@@ -12577,10 +12577,10 @@
  },
  {
   "file": "scripts/typed_count.mts",
-  "find": " || re.test(joined(cmd).replace(/[\\n;|&<>()]/gu, \" \"))",
-  "replace": "",
+  "find": "(odd && ",
+  "replace": "(false && ",
   "expect_red": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す",
-  "promise": "PRM-675",
+  "promise": "PRM-784",
   "why": "引用の組を取り違えた命令を、黙って 0 回と言う（査読 V1）（2026-12-25、案 D）",
   "by": "skill"
  },
@@ -12591,6 +12591,42 @@
   "expect_red": "TS の試験 test_precheck.ts: precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す",
   "promise": "PRM-679",
   "why": "日本語の名の段が 2 つ赤のとき、後の全文が先の全文を消す（2026-12-25、案 C）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "const odd = /['\"]/u.test(noDocs(cmd).replace(TOKENS, \"\"));",
+  "replace": "const odd = true;",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す",
+  "promise": "PRM-784",
+  "why": "引用符に余りの無い命令でも別々の命令の語をつなぎ、開く記録が何十倍にも増える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "(?<=^|[\\s;|&()])#[^\\n]*|",
+  "replace": "",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない",
+  "promise": "PRM-675",
+  "why": "註の中のアポストロフィーが引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "/\\\\[\\s\\S]|",
+  "replace": "/",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない",
+  "promise": "PRM-675",
+  "why": "「\\」の後ろの引用符が引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "\\$'(?:\\\\[\\s\\S]|[^'\\\\])*'|",
+  "replace": "",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない",
+  "promise": "PRM-675",
+  "why": "$'…' の中の「\\'」で引用が切れ、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
   "by": "skill"
  }
 ]
