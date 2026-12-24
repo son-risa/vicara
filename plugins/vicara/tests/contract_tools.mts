@@ -36,7 +36,9 @@ export const MACHINERY = ["tests/test_contract.py", "tests/mutations.json", "tes
 //   `ratchet.json` is in it too (without it `plugins/vicara/ratchet.json` was looked for; FileNotFoundError, 2026-09-19)
 //   **プラグインの外を指す道の頭。** `target()` と `narrow()` が同じ判定を使う（2 か所に書かない）。木の根の `ratchet.json` も入る
 //   `vicara` (2026-12-06): the public check vicara/oss/check_oss.mts got its first targets / 公開の点検に初めて的を置いた
-export const OUTSIDE = ["ops", "collection", "docs", ".github", "ratchet.json", "packages", ".ratchet-ledger", ".vicara", "vicara"];
+//   "plugins" is for plugins/vicara/docs/: a bare docs/ means the docs/ at the repository root (2026-12-24)
+//   "plugins" は plugins/vicara/docs/ のため。頭が docs/ だけの道は repo の根の docs/ を指す（2026-12-24）
+export const OUTSIDE = ["ops", "collection", "docs", "plugins", ".github", "ratchet.json", "packages", ".ratchet-ledger", ".vicara", "vicara"];
 
 //   ★★ **Going back to all targets only in two cases** (2026-09-26, the user's decision "plan 2", measured on 51 past PRs and 12 cases):
 //     (1) the mutation harness itself changed; (2) a shared baseline many gates use changed.

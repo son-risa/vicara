@@ -1,0 +1,5 @@
+{
+  "name": "skill-ops-weekly-analysis",
+  "cronExpression": "0 9 * * MON",
+  "prompt": "週次分析を実行してください: (1) node plugins/vicara/scripts/analyze_weekly.mts 実行、(2) node plugins/vicara/scripts/update_claude_md.mts で CLAUDE.md 更新、(3) 改善候補があれば提案文書を出力"
+}

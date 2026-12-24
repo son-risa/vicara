@@ -12,7 +12,7 @@ The tools ratchet reads at run time that are not hooks. **Moved here from skill-
 - `HANDOFF_LOGS` — where session records are kept. `handoff.mts` scans it **to work out whether a letter was read**. **Default: `.claude/projects/`.** Read only
 - `HANDOFF_DATE` — the date `handoff.mts new` uses in a letter's name. **Default: today.** It exists only to fix the date in tests
 - `MAYNAE_PLUGIN_DIR` / `MAYNAE_REPO_DIR` / `MAYNAE_WT_DIR` — **where `scripts/handoff_loader.mts` looks for the real tool**. **Default, under the user's home: `.claude/plugins/local/vicara` → `projects/vicara` → `projects/vicara-wt/*`.** (Moved from private-skills on 2026-09-26. The old `AMATE_SKILLS_DIR` and the like are **no longer read**.) Replace them when the install location differs — **so that no fixed path is written** (`check_skill`'s ABS_PATH caught one, 2026-08-30). If nothing is found, it **does not quietly run an old version; it fails with rc=2**
-- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept. The declaration also stays in skill-ops' runtime.json (because `check_wiring.mts` reads it)
+- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept. Declared in `../runtime.json` (`check_wiring.mts` reads it)
 - `MAYNAE_CI_ROOT` — where the runner starts looking for `ratchet.json` (default: upward from cwd; if none, above the tool)
 
 ## Tools for growing ratchet (moved from skill-ops on 2026-09-08, step 4 of the move)
@@ -32,3 +32,54 @@ The descriptions were copied as they were in skill-ops' SKILL.md (only the paths
   **Limit**: it can only see "**is the wiring right now**"; **it cannot see whether it was off in the past**. Run right after a fix, it reports "0". **An accident can only be read from the ledger's "day it stopped".**
 - Registration 22's tool `replay_transcripts.py` also moved to maynae-evals on the same day
 - `plugins/vicara/scripts/evidence_map.mts` — **builds the table of numbers and their sources** (docs/13). Rewritten from .py on 2026-11-14 (P4)
+
+## Tools that check and measure skills (the skill `ratchet-tools` until 2026-12-24)
+
+After adding or revising a skill, run `node plugins/vicara/scripts/check_skill.mts --all <skills_root>` and `--self-check` (the mapping between the rules and the checker). After adding a runtime, run `node plugins/vicara/scripts/check_platforms.mts`. The rules are in `plugins/vicara/docs/00_authoring.md`.
+
+### Tools
+
+| Tool | Role |
+|---|---|
+| `check_skill.mts` | **Distributability check** (binaries, personal information, reference consistency). `--platform <name>` adds runtime-specific findings |
+| `check_platforms.mts` | **Whether analysis passes on every declared runtime**. Checks by running through `analyze_weekly` |
+| `analyze_weekly.mts` | **Weekly aggregation** (usage log → summary) |
+| `import_usage.mts` | Imports usage records taken out of a runtime |
+| `preflight.mts` | Before running, checks that the declared environment variables are all set |
+| `check_prs.mts` | Finds PRs shown as "merged" that are not actually in main |
+
+
+| Tool | What it does |
+|---|---|
+| `log_usage.mts` | **Appends to the self-reported log** (jsonl). Does not write without `SKILL_OPS_DATA`, but **prints one line saying it did not write** |
+| `cc_logs.mts` | **Measures and extracts the records Claude Code leaves, per location** (survey / fields / extract / skills). **Measure "what is where" before the extractor** |
+| `update_claude_md.mts` | Replaces the `SKILL_STATS` section of `CLAUDE.md` |
+| `new_skill.mts` | **Expands the template and checks it on the spot** (uses `../templates/skill/`, then runs `check_skill.mts`) |
+| `adapters/claude_code.mts` | Converts Claude Code usage records to the `usage_log` format. **Also reports the items it cannot produce**. Reads `../platform/claude-code.json` from the plugin |
+| `adapters/claude_code_sessions.mts` | [Claude Code only] Detailed extraction from session logs |
+
+### Templates
+
+| Location | Contents |
+|---|---|
+| `../templates/skill/SKILL.md.tpl` | The template for a new skill. **Not stored under the name `SKILL.md`** (it would be picked up as a nested skill; `docs/00`) |
+| `../templates/weekly_report.md.tpl` | The weekly report template |
+| `../templates/scheduled_task.json` | The template for `scheduled_task` settings |
+
+### Data
+
+| Location | Contents |
+|---|---|
+| `../platform/*.json` | **Properties per runtime** (`claude-code` / `qm`). **Kept as data. Do not write branches into the tools** |
+| `../schema/summary.schema.json` | **The shape of the analysis output**. A contract with the display side. `analyze_weekly` validates against it before writing |
+
+### Exit codes of the checks
+
+```
+0  no WARN and no FAIL
+1  there is a FAIL
+2  argument error (**not a check result**)
+3  WARN only
+```
+
+**Do not mix `2` with check results.** `../tests/test_exit_codes.ts` fixes this contract.

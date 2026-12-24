@@ -403,12 +403,16 @@ test("**変異の絞り: 器（contract_tools.mts）から、外の的の頭の�
 //   The target is also in the base ledger (2026-11-11, the stage-2 review), so it can only be chosen as "a touched file", not as "new" /
 //   土台の台帳にも同じ的を置く（段2 の査読）。置けば「直した file」でしか選ばれない
 function nrTouch(touchRel: string): string[] | null {
-  const rel = CT.OUTSIDE.includes(touchRel.split("/", 1)[0]) ? touchRel : touchRel.replace(/^plugins\/vicara\//, "");
+  const rel = touchRel.replace(/^plugins\/vicara\/(?!docs\/)/, "");
   const mt = { file: rel, find: "x", replace: "z", expect_red: "x" } as CT.Target;
   return nrCase({ [touchRel]: "x = 1\n", "plugins/vicara/hooks/other.py": "x = 1\n" }, (d) => nrAppend(join(d, touchRel), "y = 2\n"), [mt]).kept;
 }
 test("**変異の絞りは、プラグインの外の的も選ぶ**（`ops/` `collection/` `docs/` `.github/`。もとは plugin 相対だけを見ており、外の的 11 件は原理的に選ばれなかった）", () => {
   const k = nrTouch("docs/11-topology.md");
+  assert.ok(k !== null && k.length === 1, `残った: ${JSON.stringify(k)}`);
+});
+test("**変異の絞りは、プラグインの docs/ の的も選ぶ**（頭が docs/ だけの道は根の docs/ なので、全体の道で書く）", () => {
+  const k = nrTouch("plugins/vicara/docs/11_topology.md");
   assert.ok(k !== null && k.length === 1, `残った: ${JSON.stringify(k)}`);
 });
 test("**変異の絞りは、プラグインの中の的も今までどおり選ぶ**（陰性対照）", () => {

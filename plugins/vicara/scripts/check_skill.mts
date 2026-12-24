@@ -1417,7 +1417,7 @@ export function checkInvocations(callersDir: string, scriptsDir: string): [Findi
 async function rulesDoc(): Promise<string | null> {
   //   **`topology_data.mts` を、上へ歩いて探す。**（2026-09-15。②2b で置き場が 2 度動いた）
   //     `<HERE>/topology_data` と決め打ちしていたが、この器は
-  //     `ops/skill-ops/scripts` → `plugins/vicara/scripts` → `plugins/vicara/skills/ratchet-tools/scripts`
+  //     `ops/skill-ops/scripts` → `plugins/vicara/scripts` → `plugins/vicara/scripts`
   //     と**同じ日に 2 度**動いた。**深さを数えるたびに外す**（今日 2 度外した）。
   //     → **決め打たずに探す。**見つからなければ `null`（族 `I-23`: 黙って既定に落ちない）
   let td: string | null = null;

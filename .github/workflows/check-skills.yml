@@ -3,7 +3,7 @@
 # なぜ CI に置くのか:
 #   「バイナリを置かない」「個人情報を入れない」を文章で書いても実行されない。
 #   実際、案件名や実行者名が入ったまま数か月運用されていた。
-#   検査は必ず実行される場所に置く (ops/skill-ops/docs/00)。
+#   検査は必ず実行される場所に置く (plugins/vicara/docs/00_authoring.md)。
 #
 # 合流を止めるのは main の保護（2026-12-20 に公開した。保護で check を必須にする）:
 #   保護が無いと、check が赤でも走っている途中でも合流できてしまう。
@@ -212,7 +212,7 @@ jobs:
           # PR #1〜#4 で検査が一度も走っていなかった。
           # **知らない終了コードは必ず落とす。** 通すのは 0 と 3 だけ
           set +e
-          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all . --platform qm
+          node plugins/vicara/scripts/check_skill.mts --all . --platform qm
           rc=$?
           set -e
           if [ "$rc" -eq 0 ]; then
@@ -234,7 +234,7 @@ jobs:
         run: |
           # **CI 自身が渡している引数を、スクリプトが受け付けるか。**
           # 改名で CI を直し忘れると、検査器が起動しないまま合格になる
-          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts \
+          node plugins/vicara/scripts/check_skill.mts \
             --check-invocations .github/workflows
 
       - name: 規約と検査器の対応
@@ -242,14 +242,14 @@ jobs:
         run: |
           # 規約にあって検査されていない / 検査していて規約に無い を検出する。
           # 対応は保証できないので、ずれを検出できる状態を保つ
-          node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --self-check
+          node plugins/vicara/scripts/check_skill.mts --self-check
 
       - name: 宣言した実行系すべてで通るか
         if: steps.seen.outputs.skip != '1'
         run: |
           # 「分離できている」は宣言では確かめられない。通していない経路は壊れる。
           # 実際 Claude Code 経路が KeyError で落ちていた (2026-08-14)
-          node plugins/vicara/skills/ratchet-tools/scripts/check_platforms.mts
+          node plugins/vicara/scripts/check_platforms.mts
 
       - name: 残してある試験
         if: steps.seen.outputs.skip != '1'
@@ -289,7 +289,7 @@ jobs:
           #   積んだつもりで誰も当てない形を作らない。PR の回が標本だけ当てた残りは、週 1 回の定期の全件が当てる
           MAYNAE_MUT_DEFER: '0'
         run: |
-          # **試験は残すだけでなく走らせる** (ops/skill-ops/docs/00)。
+          # **試験は残すだけでなく走らせる** (plugins/vicara/docs/00_authoring.md)。
           # 走らない試験は、残していないのと同じ
           # **PR では変異試験を飛ばす。**（2026-08-27）
           #   ここだけで 16分53秒（全体 17分9秒）を使っていた。

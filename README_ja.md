@@ -22,7 +22,7 @@ claude plugin install vicara@vicara
 ```
 plugins/vicara/                      本体の plugin（門・体・試験・データ・スキル）。marketplace と plugin の名前は vicara
 plugins/vicara/vendor/maynae/        取り込んだ maynae の門（版は vicara/oss/maynae-pin.json）
-plugins/vicara/skills/               スキル（ratchet＝リーダーの手順、skill-ops＝理論と運用、作法のスキルなど）
+plugins/vicara/skills/               スキル（作法と査読の点検表）
 packages/core/                       TypeScript の部品（判定・台帳・記録・地図・鍵・変異試験の器）
 vicara/                              送り口（send）・公開の名簿（oss）
 docs/requirements/                   部品ごとの要件と約束（overview_ja.md は台帳から作る）

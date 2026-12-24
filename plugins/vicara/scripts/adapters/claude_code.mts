@@ -37,7 +37,7 @@ import {
 } from "../cc_logs.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-//   **隣を見る。**（2026-09-16。②2b-2。この器が `ratchet-tools/` に入った）
+//   **隣を見る。**（2026-09-16。②2b-2。`platform/` と同じ包みに入った）
 //     `platform/` は同じ包みの中に在るので、**隣を見れば移動で腐らない**。
 //     `check_platforms.py:32`（`HERE/../platform`）・`check_skill.py:38`・
 //     `import_usage.py:35`・`analyze_weekly.py`（`schema`）と**同じ形**になった。

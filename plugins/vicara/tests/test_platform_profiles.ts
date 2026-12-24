@@ -14,7 +14,7 @@
 // 「実行系は打ち切りを知らせない」と出していた。**知らせていた。** 止まっていたのはこの 1 行だけで、相手側の指摘で分かった。
 // **中身の正しさは機械で見られないが、同じオブジェクトの中の矛盾は見られる。**
 //
-//   node --test plugins/vicara/skills/ratchet-tools/tests/test_platform_profiles.ts
+//   node --test plugins/vicara/tests/test_platform_profiles.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";

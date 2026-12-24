@@ -68,7 +68,7 @@ import {
   JSONDecodeErr, PyError, OSErr, UnicodeDecodeErr, cmpCp, cpLen, cpSlice, crashed, dget, dumps, exists, expanduser, isDir, isFile, isLink,
   listdirRaw, loads, pr, pyBasename, pyDirname, pyFixed, pyIter, pyJoin, pyRepr, pyStrip, pyTruthy, readText, reprStr,
   sortedStr, walk, PY_WS, type PyJ,
-} from "../skills/ratchet-tools/scripts/cc_logs.mts";
+} from "./cc_logs.mts";
 
 const SELF = fileURLToPath(import.meta.url);
 const HERE = pyDirname(SELF);

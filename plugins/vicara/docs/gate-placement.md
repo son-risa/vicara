@@ -76,7 +76,7 @@ git submodule.
 
 vicara alone holds the gates on its registry (promise, anchor, ledger-watch, run-guard, defer, promo, publish, idle-note,
 policy, analogy), the resting gates kept off the registry with their code and tests (track, fixit, verify, recall,
-abspath; see the table below), the verification manners (ratchet, ratchet-tools, skill-ops) and the drafter body, and grows the candidates before they go
+abspath; see the table below), the verification documents and tools (`docs/`, `scripts/`) and the drafter body, and grows the candidates before they go
 to maynae.
 
 **Turn or span (2026-12-16).** Agreed by the owner on 2026-12-16. "Turn is enough" means the gate can judge from one

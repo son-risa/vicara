@@ -8,7 +8,7 @@
 //   - a JS object puts integer-like keys first; a Python dict keeps the order of the text (Map here).
 //     JS の object は整数のような鍵を先に並べ替える。Python の dict は文の順（ここでは Map）
 //   - Python accepts NaN, Infinity and -Infinity. / Python は NaN・Infinity・-Infinity を受ける
-// The scanner follows the C scanner of Python's _json (plugins/vicara/skills/ratchet-tools/scripts/cc_logs.mts has the same,
+// The scanner follows the C scanner of Python's _json (plugins/vicara/scripts/cc_logs.mts has the same,
 // with Python's error words; here only "it is not JSON" matters).
 // 読み方は Python の _json（C）に合わせる（cc_logs.mts にも同じものが誤りの文面つきで在る。ここでは「JSON でない」だけが要る）
 import { closeSync, openSync, readSync } from "node:fs";

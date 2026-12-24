@@ -4,16 +4,16 @@ A skill is **something that gets distributed**. Running on your own machine and 
 This chapter covers both "what must not go in" and "how to write",
 and whatever a machine can check is turned into a check.
 
-**The checks are in `plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts`. Do not stop at reading this document.**
+**The checks are in `plugins/vicara/scripts/check_skill.mts`. Do not stop at reading this document.**
 A sentence saying "do not put in personal information" is never executed. In fact, skills ran for months with project names, operator names
 and specific store names left in them.
 
 ```bash
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all <skills_root>
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all <skills_root> --clean   # 生成物を消してから検査
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts <skill_dir> --deny-file deny.txt
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all <skills_root> --platform qm  # 実行系固有の指摘を上乗せ
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --self-check                      # 規約 (docs/00) との対応
+node plugins/vicara/scripts/check_skill.mts --all <skills_root>
+node plugins/vicara/scripts/check_skill.mts --all <skills_root> --clean   # 生成物を消してから検査
+node plugins/vicara/scripts/check_skill.mts <skill_dir> --deny-file deny.txt
+node plugins/vicara/scripts/check_skill.mts --all <skills_root> --platform qm  # 実行系固有の指摘を上乗せ
+node plugins/vicara/scripts/check_skill.mts --self-check                      # 規約 (docs/00) との対応
 # 終了コード 0=合格 / 1=FAIL / 2=WARN のみ
 ```
 

@@ -45,7 +45,7 @@ import { fileURLToPath } from "node:url";
 import {
   OSErr, PyError, cmpCp, cpSlice, crashed, dumps, exists, expanduser, isDir, loads, pr, pyDirname, pyJoin, pyStrip, pyTruthy, readText,
   sortedStr, typeName, type PyJ,
-} from "../skills/ratchet-tools/scripts/cc_logs.mts";
+} from "./cc_logs.mts";
 import { hooksDir, installRoot, pickInstall } from "./ci_local.mts";
 
 export { installRoot, pickInstall };

@@ -56,7 +56,7 @@ import { fileURLToPath } from "node:url";
 import {
   HELP_ACT, ArgExit, JSONDecodeErr, OSErr, PY_WS, PyError, UnicodeDecodeErr, crashed, dumps, exists, isDir, ljust, loads, parseArgs, pr,
   prErr, pyBasename, pyIter, pyJoin, pyStr, pyStrip, pyTruthy, readText, reprStr, rjust, sortedStr, typeName, utf8Bad, type ArgParser, type PyJ,
-} from "../skills/ratchet-tools/scripts/cc_logs.mts";
+} from "./cc_logs.mts";
 
 const SELF = fileURLToPath(import.meta.url);
 
@@ -127,7 +127,7 @@ function dataCount(root: string, name: string): number {
 }
 
 export function docsOf(root: string): string[] {
-  const d = pyJoin(root, "plugins", "vicara", "skills", "skill-ops", "docs");
+  const d = pyJoin(root, "plugins", "vicara", "docs");
   if (!isDir(d)) return [];
   return sortedStr(listdir(d)).filter((f) => f.endsWith(".md")).map((f) => pyJoin(d, f));
 }
@@ -279,7 +279,7 @@ export const normName = (s: string): string => pyStrip(s.replaceAll("**", "").re
 //     **名簿は移動のたびに腐る側**なので、外に出して**試験から見えるようにする**。
 //     `plugins/vicara/evals/arms` は 2026-11-09 に maynae-evals へ移したので外した
 export const SCAN_DIRS = ["plugins/vicara/hooks",
-  "plugins/vicara/skills/ratchet-tools/scripts",
+  "plugins/vicara/scripts",
   "plugins/vicara/tests"] as const;
 
 /** Python's SystemExit(1) after the message: no traceback, rc 1 / メッセージの後の SystemExit(1)。traceback なしで rc 1 */

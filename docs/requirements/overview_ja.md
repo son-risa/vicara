@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 49・有効な約束 281。約束にまだ結んでいない的が 304 あります。
+部品 49・有効な約束 281。約束にまだ結んでいない的が 303 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -283,8 +283,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 - 約束 3・試験 6・的 7
 
   - PRM-481: 要件の覧 docs/requirements/overview.md と overview\_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる
-  - PRM-482: 部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavio…
   - PRM-483: どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤
+  - PRM-490: 部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavio…
 
 ## 変更を出す前に検査を走らせる
 
@@ -620,7 +620,6 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 - 約束 13・試験 25・的 57
 
   - PRM-167: OSS に出さない物の印は、スキルなら SKILL.md の frontmatter の maynae-private: true の行、ほかの file なら先頭 5 行の中の註の maynae-private: true だけで読む（…
-  - PRM-169: OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 "true" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む
   - PRM-170: 契約試験が追跡下の file の一覧を取る入口（\_dn\_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない
   - PRM-373: 公開の maynae の点検は、オーナーさんが公開してよいと決めていない名前の門・agent・skill を、名前ごとに 1 回赤にする
   - PRM-384: 公開の maynae の点検は、12-07 の語（rust-idp・carddemo・spec-qa・req-lists・取りやめた計画・前・sonrisa・語としての qm）を出さない語として赤にする
@@ -632,6 +631,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-417: maynae が自分の門を判じる検査は vicara が持つ
   - PRM-449: OSS の境の検査（check\_oss）は、maynae に出さない語を repo の外の一覧から読み、一覧が無い・空なら CLI は rc 2 で止める
   - PRM-453: OSS の境の検査（check\_oss）は、maynae に出さない一覧の語を、行と語を NFKC と小文字にそろえてから当て、止めた文には語そのものでなく一覧の何番目かを出す
+  - PRM-489: OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 "true" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む
 
 ## 門の効き目を測り、要らない物を退かせる
 

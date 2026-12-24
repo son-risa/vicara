@@ -387,7 +387,7 @@ function judgementStatus(entries: PyVal[]): Status {
 //
 //   **隣を見る。**（2026-09-15。②2b-1 の直し）
 //     `parent×4` と書いて **`plugins/vicara/plugins/vicara/schema/` を指していた**
-//     （この器が `plugins/vicara/skills/ratchet-tools/scripts/` へ移ったため）。
+//     （この器が `plugins/vicara/scripts/` へ移ったため）。
 //     `schema/` は器と同じ包みに在るので、**隣を見れば移動で腐らない**。
 //     `check_platforms.py` の `PLATFORM_DIR`（`HERE/../platform`）と同じ形。
 //   **これは赤くならなかった** —— `validate()` は schema を読まず手で検めるので、
@@ -481,7 +481,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
       //   The path is joined as Python's os.path.join does, without folding ".." / ".." を畳まずに os.path.join と同じくつなぐ
       let known = false;
       try {
-        known = statSync(`${dirname(fileURLToPath(import.meta.url))}/../../../plugins/vicara/platform/${old}.json`).isFile();
+        known = statSync(`${dirname(fileURLToPath(import.meta.url))}/../platform/${old}.json`).isFile();
       } catch { /* 無い */ }
       if (known) {
         process.env.SKILL_PLATFORM = old;

@@ -61,6 +61,18 @@ The form the writer of the request follows. For reviews of changes started as a 
 - Do not paste the whole diff. Pass `git diff --stat` and the path of a file the diff was written to.
 - Keep the request within 4000 characters. Put materials in files and write their paths.
 
+Before putting a question to the gatekeeper and reviewers:
+
+- **If checking a fact settles the question, call the replicator directly**, not the gatekeeper. If you are unsure, put it to the gatekeeper once per task text; when it passes, launch 2 reviewers.
+- **Write your own answer to the question in a separate file first**, and pass it to the gatekeeper outside the markers. If you cannot answer, write "cannot write".
+- Pass the gatekeeper the full task text, not a summary. Do not tell it your view, the history, or the answer you expect.
+- Keep these out of the task text: your conclusion stated in the narrative, only some of the possible answers, a premise in a heading ("Why it needs deciding"), and claims you did not check.
+- Keep one sentence saying that "cannot decide" is an accepted verdict.
+- Give each reviewer and the replicator only the task text and where the materials are, not what others said or your view. Do not tell the replicator what the dispute is.
+- Launch the reviewers at the same time. One started after you have read the other's result is no longer independent.
+- Do not have the replicator check the gatekeeper's verdict. Open the line it cites yourself.
+- What the reviewers return are candidates. Have them reproduced, then let a person judge.
+
 ## 2. Checklist (most frequent first)
 
 ### 1. Silently skipping errors (46)

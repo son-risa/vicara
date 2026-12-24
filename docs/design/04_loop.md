@@ -7,7 +7,7 @@ The canonical source for item numbers and states is the table in [00_index.md](0
 Words in this chapter:
 - **Experience**: the material for promise candidates. What is happening now (present), and what has happened or what people know (past).
 - **Cell**: one box in the table "slice of the subject × way of checking".
-- **Family**: a group of failures with the same shape (when a second case appears, we make a family). **Tactic**: the way to fix or stop each family. Both live in the theory documents `plugins/vicara/skills/skill-ops/docs/` and in the ledgers `plugins/vicara/data/`.
+- **Family**: a group of failures with the same shape (when a second case appears, we make a family). **Tactic**: the way to fix or stop each family. Both live in the theory documents `plugins/vicara/docs/` and in the ledgers `plugins/vicara/data/`.
 
 ## Items
 

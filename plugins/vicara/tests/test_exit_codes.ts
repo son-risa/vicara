@@ -23,7 +23,7 @@
 // When a case is red, the CI branch may disagree: see .github/workflows/check-skills.yml /
 // 赤なら CI の分岐と食い違っている可能性がある。.github/workflows/check-skills.yml を見ること
 //
-//   node --test plugins/vicara/skills/ratchet-tools/tests/test_exit_codes.ts
+//   node --test plugins/vicara/tests/test_exit_codes.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

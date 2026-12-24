@@ -400,7 +400,7 @@ test("**check_prs は origin を `--repo` に渡して PR の一覧を引く**�
   write(join(bin, "gh"), "#!/bin/sh\ncase \" $* \" in *\" --repo https://github.com/son/x.git \"*) echo '[]';; *) exit 1;; esac\n");
   chmodSync(join(bin, "gh"), 0o755);
   //   check_prs then runs `git fetch origin`; do not go out to the real GitHub / check_prs は続けて git fetch origin する。本物の GitHub へ出さない
-  const cp = nd([join(PLUGIN, "skills", "ratchet-tools", "scripts", "check_prs.mts")],
+  const cp = nd([join(PLUGIN, "scripts", "check_prs.mts")],
     { cwd: r, env: { ...process.env, PATH: bin + ":" + (process.env.PATH ?? ""), GIT_ALLOW_PROTOCOL: "file", GIT_TERMINAL_PROMPT: "0" } });
   //   Strengthened: the tree was made (the merged branch is an ancestor of main) / 強めた: ツリーが作れていること（マージした枝が main の先祖）
   assert.equal(g("merge-base", "--is-ancestor", "done-branch", "main").status, 0, "一時の repo が作れていない");
@@ -453,7 +453,7 @@ test("TODO.md: **現在地の「本線 #N まで」が origin/main の最新 PR 
     + `（origin/main 第一親 60件の件名から。本線の上=${onMain}。錨が先行して見えるなら origin/main が古い: fetch してから）`);
 });
 // check_skill: without a path it says "0本" and is non-zero (N-65) / 道を渡さなければ「0本見た」と言って非0
-const CHECK_SKILL = join(REPO, "plugins", "vicara", "skills", "ratchet-tools", "scripts", "check_skill.mts");
+const CHECK_SKILL = join(REPO, "plugins", "vicara", "scripts", "check_skill.mts");
 test("check_skill: **道を渡さなければ「0本見た」と言って非0**（引数なしの 0本検査 rc=0 を「大丈夫」と2度読んだ。族 I-23）", () => {
   const r = nd([CHECK_SKILL], { timeout: 60_000 });
   assert.ok(r.status !== 0 && (r.stdout + r.stderr).includes("0本"), `rc=${r.status} out=${r.stdout.trim().slice(0, 60)}`);
@@ -842,8 +842,8 @@ test("K-30: **再開の回は基準を置き直す**（会話の外で起こし�
 
 // ---- **OSS に出さない物の印と、OSS 側の木に混ざらない検査**（2026-10-19）
 //   The mark: in SKILL.md a frontmatter line, in other files a note within the first 5 lines (in JSON the value of "_note"). How to write it:
-//   skill-ops docs/04_distribution_hygiene.md ⑦. The mark's word is built from two pieces here, so this file does not carry it whole /
-//   印: スキルは SKILL.md の frontmatter の行、ほかの file は先頭 5 行の中の註。書き方は skill-ops の docs/04_distribution_hygiene.md の ⑦。
+//   docs/04_distribution_hygiene.md ⑦. The mark's word is built from two pieces here, so this file does not carry it whole /
+//   印: スキルは SKILL.md の frontmatter の行、ほかの file は先頭 5 行の中の註。書き方は docs/04_distribution_hygiene.md の ⑦。
 //   印の字はここでは 2 つに分けて組み立てる（この file が印の字をそのまま持たないように）
 const PV_MARK = "maynae-" + "private";
 const PV_FM = new RegExp(`^[ \\t]*${PV_MARK}[ \\t]*:[ \\t]*(["']?)true\\1[ \\t]*$`, "mi");
@@ -882,7 +882,7 @@ function pvDrift(path: string): boolean {
 }
 //   Files whose job is to talk about the mark at their head (the canonical how-to) are out of the drift check /
 //   印に触れる文章を先頭に持つのが仕事の file は揺れの検査から外す
-const PV_DRIFT_SKIP = ["plugins/vicara/skills/skill-ops/docs/04_distribution_hygiene.md"];
+const PV_DRIFT_SKIP = ["plugins/vicara/docs/04_distribution_hygiene.md"];
 /** Every file under a made-up tree (the negative controls), .git left out / 作り物の木の file の一覧（.git を外す） */
 function pvFiles(root: string): string[] {
   const out: string[] = [];
@@ -1702,22 +1702,9 @@ test("**正しい形（頭で置き場を置く・env に直書き・手伝い�
   assert.deepEqual([a.starts.length, isoBad(a), b.starts.length, isoBad(b), c.starts.map((s) => s.kind), isoBad(c)], [3, [], 3, [], ["git", "other"], []]);
 });
 
-//   ---- Moved from the contract test (P4 段3-5, 2026-11-12): the skill-ops name, the plain-writing table, and the section "母集団の入口と
+//   ---- Moved from the contract test (P4 段3-5, 2026-11-12): the plain-writing table, and the section "母集団の入口と
 //   置き場の式" (the state-place formula in 2 files only, the entry's default word, the built paths exist, the two lists exist) ----
-//   ---- 契約試験から移した（P4 段3-5、2026-11-12）: skill-ops の名前・plain-writing の表・節「母集団の入口と置き場の式」 ----
-
-//   ★★ **The skill-ops name stays "skill-ops"** (qm's core writes its usage log only for a skill whose manifest `name` is skill-ops:
-//   qm's src/skills/usage-log.ts SKILL_USAGE_READER, by qm's letter of 2026-09-25; this side has not read qm's tree). Renaming it makes
-//   qm stop writing without an error (family I-23).
-//   ★★ **skill-ops の名前は「skill-ops」のまま。**qm の core は manifest の `name` が skill-ops のスキルにだけ使用記録を書く（qm の
-//   src/skills/usage-log.ts の SKILL_USAGE_READER。qm の便 2026-09-25 による。こちらは qm の木を見ていない）。変えると qm は黙って書かなくなる（族 I-23）
-test("**skill-ops の manifest の名前が「skill-ops」のまま**（qm の core がこの名前でだけ使用記録を書く）", () => {
-  const md = join(PLUGIN, "skills", "skill-ops", "SKILL.md");
-  const src = existsSync(md) ? read(md) : "";
-  const fm = src.startsWith("---") && src.split("---").length >= 3 ? src.split("---")[1] : "";
-  const names = [...fm.matchAll(/^name:[ \t]*(\S+)[ \t]*$/gm)].map((m) => m[1]);
-  assert.deepEqual(names, ["skill-ops"], `見つけた名前 ${JSON.stringify(names)}。**変えるなら、qm の SKILL_USAGE_READER を同時に変える**`);
-});
+//   ---- 契約試験から移した（P4 段3-5、2026-11-12）: plain-writing の表・節「母集団の入口と置き場の式」 ----
 
 //   **Only the base and the entry write the state-place formula themselves** (2026-09-16, ②2d). The default had split in two (17 files
 //   `ratchet`, 3 `peer-review`) and MAYNAE_STATE_DIR hid it: the review record fell where the gate does not look. The entry is exempt (it
@@ -1757,8 +1744,7 @@ test("**受け口の既定の置き場が、土台と同じ語**（免除した�
 //   grep に映らず、器を 1 階層深く移したとき 2 本が黙って壊れた。本は読み込まない（頭が印や置き場を作る）。Python の ast で、許した部品だけで
 //   __file__ から道を組み立てる代入を拾い、その式だけを __file__ を本物にして評価する（決め 3: 相手が .py なので python3 -c の ast）。
 //   絶対の道だけを見る。実体で比べ（macOS の /tmp は symlink）、範囲の外に落ちた数も出す
-const BP_DIRS = ["plugins/vicara/skills/ratchet-tools/scripts", "plugins/vicara/skills/ratchet-tools/scripts/adapters",
-  "plugins/vicara/scripts", "plugins/vicara/hooks"];
+const BP_DIRS = ["plugins/vicara/scripts", "plugins/vicara/scripts/adapters", "plugins/vicara/hooks"];
 //   The allowed callees; anything else in the expression is not evaluated / 許す部品。これ以外が式に出たら評価しない
 const BP_FUNCS = ["os.path.join", "os.path.dirname", "os.path.abspath", "os.path.realpath", "os.path.normpath", "Path"];
 const BP_PY = String.raw`

@@ -263,9 +263,8 @@ const MAT_TOK = new RegExp(`${B0}([a-z]+-guard)${B1}|${B0}(dispatch|ci_local|che
 function matExists(n: string): boolean {
   if (n === "review/<key>.json" || n === "ci-local.json") return true; // 状態の置き場の名（走行時にできる）
   return [`plugins/vicara/hooks/${n}.py`, `plugins/vicara/hooks/${n}.mts`, `plugins/vicara/hooks/${n}`, `plugins/vicara/vendor/maynae/hooks/${n}.mts`,
-    `plugins/vicara/scripts/${n}.py`, `plugins/vicara/scripts/${n}.mts`, `plugins/vicara/skills/ratchet-tools/scripts/${n}.py`, `plugins/vicara/skills/ratchet-tools/scripts/${n}.mts`,
-    `plugins/vicara/skills/ratchet-tools/scripts/adapters/${n}.py`, `plugins/vicara/${n}`, `plugins/vicara/tests/${n}`,
-    `plugins/vicara/skills/ratchet-tools/${n}`, `ops/skill-ops/${n}`].some((c) => existsSync(join(REPO, c)));
+    `plugins/vicara/scripts/${n}.py`, `plugins/vicara/scripts/${n}.mts`,
+    `plugins/vicara/scripts/adapters/${n}.py`, `plugins/vicara/${n}`, `plugins/vicara/tests/${n}`].some((c) => existsSync(join(REPO, c)));
 }
 const matNames: [string, string][] = Object.entries(TD.load("point"))
   .flatMap(([k, v]) => [...TD.pyStr(at(v, "material")).matchAll(MAT_TOK)].map((m) => [k, m[1] || m[2]] as [string, string]));

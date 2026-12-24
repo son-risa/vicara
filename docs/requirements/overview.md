@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-49 parts, 281 active promises. 304 targets are not tied to a promise yet.
+49 parts, 281 active promises. 303 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -149,7 +149,7 @@ Every part with an active promise has a requirement in plain words, and this ove
 - Design: D-29
 - Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
 - 3 promises, 6 tests, 7 targets
-- Promises: PRM-481, PRM-482, PRM-483
+- Promises: PRM-481, PRM-483, PRM-490
 
 ## Run the checks before a change goes out
 
@@ -391,7 +391,7 @@ Things marked as private to vicara and words that are not public do not appear i
 - Design: D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
 - 13 promises, 25 tests, 57 targets
-- Promises: PRM-167, PRM-169, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453
+- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489
 
 ## Measure the gates and retire what no longer helps
 

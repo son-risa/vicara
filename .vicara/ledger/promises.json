@@ -3444,7 +3444,19 @@
  },
  "PRM-169": {
   "text": "OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 \"true\" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む。印を読む範囲（SKILL.md は frontmatter、無ければ先頭 5 行。ほかの file は先頭 5 行）に maynae-private を大小無視で含むのに印と読めない file が dev 側の追跡下に 1 本でもあれば赤にし、黙って印なしとして OSS 側との突き合わせから落とさない（この試験と書き方の正本の skill-ops docs 04 は除く）",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "文が、除く file をスキル skill-ops の docs 04 と書いていた。skill-ops をスキルから外して文書を plugins/vicara/docs へ移したので、同じ約束を置き場だけ直して PRM-489 に移す（オーナーの許し、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-489"
+   ]
+  },
+  "no_target": "引退した。的は PRM-489 に移した（2026-12-24）",
   "kind": "own",
   "source": "failure",
   "module": "oss-boundary",
@@ -9475,7 +9487,19 @@
  },
  "PRM-482": {
   "text": "部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavior・ratchet-tools の台本、packages/core の bin と src、vicara/oss、vicara/send）を変えた PR は、GitHub の CI が、版を決めた req-tools の `drift.ts --pr` に当てる。その file を壊す的が指す部品の約束が 1 つも変わっていなければ赤（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "文が、見る置き場の 1 つを「ratchet-tools の台本」と書いていた。ratchet-tools をスキルから外して台本を plugins/vicara/scripts へ移したので、同じ約束を置き場だけ直して PRM-490 に移す（オーナーの許し、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-490"
+   ]
+  },
+  "no_target": "引退した。的は PRM-490 に移した（2026-12-24）",
   "kind": "own",
   "source": "failure",
   "module": "requirements",
@@ -9591,5 +9615,39 @@
    "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
   },
   "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない"
+ },
+ "PRM-489": {
+  "text": "OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 \"true\" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む。印を読む範囲（SKILL.md は frontmatter、無ければ先頭 5 行。ほかの file は先頭 5 行）に maynae-private を大小無視で含むのに印と読めない file が dev 側の追跡下に 1 本でもあれば赤にし、黙って印なしとして OSS 側との突き合わせから落とさない（この試験と、書き方の正本の plugins/vicara/docs/04_distribution_hygiene.md は除く）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "0e647ca",
+   "date": "2026-12-24",
+   "subject": "スキル skill-ops を外し、文書を plugins/vicara/docs へ移した。PRM-169 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
+  },
+  "check": "出願前の印の揺れ: 印を読む範囲に maynae-private を含むのに、印と読めない file が無い"
+ },
+ "PRM-490": {
+  "text": "部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavior、packages/core の bin と src、vicara/oss、vicara/send）を変えた PR は、GitHub の CI が、版を決めた req-tools の `drift.ts --pr` に当てる。その file を壊す的が指す部品の約束が 1 つも変わっていなければ赤（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "0e647ca",
+   "date": "2026-12-24",
+   "subject": "スキル ratchet-tools を外し、台本を plugins/vicara/scripts へ移した。PRM-482 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる"
  }
 }
