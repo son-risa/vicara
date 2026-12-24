@@ -51,8 +51,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, isEntry, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
-import { PUSH_LOOSE, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin } from "../vendor/maynae/hooks/push-guard.mts";
+import { deny, falsy, HEREDOC, isEntry, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
+import { PUSH_LOOSE, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin, writesFileOnly } from "../vendor/maynae/hooks/push-guard.mts";
 import { CD, git, PR_LOOSE, unquoted } from "../vendor/maynae/hooks/pr-guard.mts";
 import type * as PublishConfig from "../../../vicara/oss/publish-config.mts";
 
@@ -676,6 +676,101 @@ export function commitTextSafe(cmd: string): string {
   return b;
 }
 
+//   Steps that run nothing they are given (closed: a list of what is allowed). Only when every step of a command is one of these is a
+//   search pattern or a body written to a file surely data: nothing in the command can run it /
+//   渡された物を走らせない段（閉じる向き: 許す形の一覧）。命令の段が全部これのときだけ、検索の型と file に書く本文は確かにデータで、
+//   同じ命令の中でそれを走らせる物が無い
+const INERT = new Set(["cat", "tee", "grep", "egrep", "fgrep", "rg", "jq", "head", "tail", "wc", "ls", "echo", "printf", "mkdir", "cd",
+  "pwd", "true", "test", "[", "sort", "uniq", "cut", "tr", "date", "basename", "dirname", "diff", "for", "done", "fi"]);
+const LEAD_WORD = new Set(["do", "then", "else", "if", "while", "until", "!", "command"]);
+//   Options of the above that start a program, and variables that choose one / 上の段で別の道具を起こす旗と、道具を選ぶ変数
+const STARTS = /^--(?:pre|hostname-bin|compress-prog)/u;
+const PICKS = /PATH|ENV|^GIT_|^GH_|^LD_|^DYLD|PAGER|EDITOR|SHELL|HOME|IFS/u;
+//   A place git or a shell runs files from / git や殻が file を走らせる場所
+const RUN_PLACE = /(?:^|[/=])(?:\.git|\.husky|hooks|\.config|\.[a-z]*(?:rc|profile|env|config))(?:\/|$)/u;
+export function inertStep(seg0: string[]): boolean {
+  let k = 0;
+  while (k < seg0.length && LEAD_WORD.has(seg0[k])) k++;
+  const seg = seg0.slice(k);
+  const writes = seg.some((w, i) => i > 0 && WRITE_REDIR.test(seg[i - 1]) && RUN_PLACE.test(w));
+  if (writes) return false;
+  let h = seg[0] === "export" ? 1 : 0;
+  for (; h < seg.length && ASSIGN.test(seg[h]); h++) if (PICKS.test(seg[h].split("=")[0]) || RUN_PLACE.test(seg[h])) return false;
+  if (h >= seg.length) return true;
+  if (seg[0] === "export") return false;
+  const head = seg[h], rest = seg.slice(h + 1);
+  if (head === "git") {
+    const g = gitStep(seg);
+    if (!g || g.cs.length || g.gitDir !== null) return false;
+    return g.sub === "push" || (g.sub === "grep" ? !g.rest.some((w) => /^(?:-[A-Za-z]*O|--open|--ext)/u.test(w)) : gitOptsOk(g.sub, g.rest));
+  }
+  if (head === "gh") return Object.hasOwn(GH_OK, rest[0] ?? "") && GH_OK[rest[0]].includes(rest[1]);
+  if (head === "sed") return rest[0] === "-n" && /^[\d,$p;]+$/u.test(rest[1] ?? "") && !rest.slice(1).some((w) => w.startsWith("-"));
+  if ((head === "tee" || head === "cd") && rest.some((w) => RUN_PLACE.test(w))) return false;
+  return INERT.has(head) && !rest.some((w) => STARTS.test(w));
+}
+const SEARCH_HEAD = /^\s*(?:(?:do|then|else|if|while|until|!|command)\s+)*(?:grep|egrep|fgrep|rg|jq|git(?:\s+-C\s+[^\s'"$`\\]+)?\s+grep)\s/u;
+
+/** The command as the counts below read it (2026-12-24, the owner's choice): the spelling of a send or of gh is counted anywhere in the
+ *  text, so a search for the words, or a note holding them, was stopped. Blanked to spaces: the body of a heredoc with a quoted marker
+ *  that `cat`, `tee` or `git commit -F -` takes, and a word of a search (grep, rg, git grep, jq) that is one single-quoted string. Only
+ *  when every step is one that runs nothing it is given, with no substitution, no parenthesis and no other heredoc; otherwise the command
+ *  as written. Places and newlines do not move /
+ *  下の数えが読む命令（2026-12-24、オーナーの決め）。送りと gh の綴りは字の全体から数えるので、その語を探す命令や、その語を含む控えの本文で止まった。
+ *  空白にするのは、区切りの語を引用した heredoc の本文で `cat`・`tee`・`git commit -F -` が受ける物と、検索（grep・rg・git grep・jq）の、丸ごと
+ *  1 つの一重引用の語。命令の段が全部「渡された物を走らせない」段で、置換・括弧・ほかの heredoc が無いときだけ。でなければ書いたまま。
+ *  位置と改行は動かない */
+export function dataBlanked(cmd: string): string {
+  if (!cmd.includes("'") && !cmd.includes("<<")) return cmd;
+  const steps = flatSteps(cmd);
+  const docs = new Map([...cmd.matchAll(HEREDOC)].map((m) => [m.index!, m]));
+  //   The line that closes a heredoc is read as a step of one word / heredoc を閉じる行は、1 語の段と読まれる
+  const marks = new Set([...docs.values()].map((m) => m[1]));
+  if (steps === null || !steps.every((s) => (s.length === 1 && marks.has(s[0])) || inertStep(s))) return cmd;
+  const spans: [number, number][] = [];
+  let step = 0;   // where the step begins / 段の始まり
+  let i = 0;
+  while (i < cmd.length) {
+    const c = cmd[i], two = cmd.slice(i, i + 2);
+    if (c === "\\") { i += 2; continue; }
+    if (c === "`" || c === "(" || c === ")" || two === "$'" || two === '$"') return cmd;
+    if (c === "#" && (i === 0 || /[\s;&|]/u.test(cmd[i - 1]))) { while (i < cmd.length && cmd[i] !== "\n") i++; continue; }
+    if (";&|\n".includes(c)) { step = ++i; continue; }
+    if (two === "<<" && cmd[i + 2] !== "<") {
+      const m = docs.get(i);
+      if (!m || !/^<<[ \t]*(['"])\w+\1/u.test(m[0]) || !writesFileOnly(cmd, i, m[2])) return cmd;
+      const [a, b] = m.indices![3]!, end = i + m[0].length;
+      //   An empty body makes the pattern run on to a later marker; a line that only begins with the marker does not end the body /
+      //   本文が空だと、型は後ろの区切りまで読み進む。区切りの語で始まるだけの行は、本文の終わりではない
+      if (new RegExp(`^${m[1]}(?:\\n|$)`, "u").test(cmd.slice(a, b)) || (end < cmd.length && cmd[end] !== "\n")) return cmd;
+      spans.push([a, b]);
+      i = end;
+      continue;
+    }
+    if (c === "'") {
+      const j = cmd.indexOf("'", i + 1);
+      if (j < 0) return cmd;
+      if (/\s/u.test(cmd[i - 1] ?? "") && (j + 1 >= cmd.length || /[\s;&|]/u.test(cmd[j + 1])) && SEARCH_HEAD.test(cmd.slice(step, i))) spans.push([i + 1, j]);
+      i = j + 1;
+      continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      for (; j < cmd.length && cmd[j] !== '"'; j++) {
+        if (cmd[j] === "\\") j++;
+        else if (cmd[j] === "`" || cmd.startsWith("$(", j)) return cmd;
+      }
+      if (j >= cmd.length) return cmd;
+      i = j + 1;
+      continue;
+    }
+    i++;
+  }
+  let out = "", last = 0;
+  for (const [a, b] of spans) { out += cmd.slice(last, a) + cmd.slice(a, b).replace(/[^\n]/g, " "); last = b; }   // code units / 符号単位
+  return out + cmd.slice(last);
+}
+
 export function main(d: Payload): void {
   if (d.hook_event_name !== "PreToolUse" || d.tool_name !== "Bash") return;
   const ti = d.tool_input;
@@ -744,16 +839,17 @@ export function main(d: Payload): void {
   //   git dir word. One unread send stops the whole command, whatever the readable ones go to /
   //   送りは閉じる向きに読む（査読 89872653 H1）: 命令に書いた送りは全部、読める段で、remote・-C・git dir の語が素でなければならない。読めない送りが
   //   1 つでも在れば、読めた送りの行き先も問わず、命令ごと止める
-  const rawSends = (cmd.match(SEND_RAW) ?? []).length;
+  const said = dataBlanked(cmd);   // the counts read this, everything else the command as written / 数えはこれを読む。ほかは書いたままの命令
+  const rawSends = (said.match(SEND_RAW) ?? []).length;
   const plainWords = pushes.every((p) => (p.remote === null || PLAIN.test(p.remote)) && (p.dir === null || PLAIN.test(p.dir)) && (p.gitDir === null || pushTop(p) !== null) && !p.workTree);
   const countsUnread = steps === null
-    ? !!targets?.length || PUSH_LOOSE.test(cmd) || rawSends > 0
+    ? !!targets?.length || PUSH_LOOSE.test(said) || rawSends > 0
     : rawSends > pushes.length || (!!targets?.length && !pushes.length) || aliasSend;
   //   Where a command with a send runs is read from one leading cd only: a second cd, pushd, popd or a cd in a subshell or a wrapper
   //   cannot be read (H4) / 送りを含む命令の場所は、頭の cd 1 つだけから読む。2 つ目の cd・pushd・popd・サブシェルや包みの中の cd は読めない（H4）
-  const onlyReads = ghOnlyReads(cmd);
-  const rawGh = onlyReads ? 0 : (cmd.match(GH_RAW) ?? []).length;
-  const cds = (cmd.match(CD_ANY) ?? []).length;
+  const onlyReads = ghOnlyReads(said);
+  const rawGh = onlyReads ? 0 : (said.match(GH_RAW) ?? []).length;
+  const cds = (said.match(CD_ANY) ?? []).length;
   const cdShape = (rawSends > 0 || rawGh > 0 || pushes.length > 0) && (cds > 1 || (cds === 1 && !/^\s*cd\s/u.test(cmd)));
   //   The counts above stop a command only when it touches a public repo (review e29c3b55 I1): a public name or a URL rewrite rule in
   //   the command, a public GH_REPO, or any clone the command names (cwd, -C, --git-dir, GIT_DIR, every cd and pushd) that has a remote

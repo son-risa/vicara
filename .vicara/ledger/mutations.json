@@ -12681,9 +12681,9 @@
   "promise": "PRM-430"
  },
  {
-  "key": "4e1d0ceecfeec0c4",
+  "key": "6fc34300a471984d",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "? !!targets?.length || PUSH_LOOSE.test(cmd) || rawSends > 0",
+  "find": "? !!targets?.length || PUSH_LOOSE.test(said) || rawSends > 0",
   "replace": "? false",
   "expect_red": [
    "TST-1845"
@@ -16491,10 +16491,10 @@
   "promise": "PRM-467"
  },
  {
-  "key": "505f590f848661df",
+  "key": "020cda67ba2047b9",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "const rawGh = onlyReads ? 0 : (cmd",
-  "replace": "const rawGh = (cmd",
+  "find": "const rawGh = onlyReads ? 0 : (said",
+  "replace": "const rawGh = (said",
   "expect_red": [
    "TST-1959"
   ],
@@ -16645,5 +16645,101 @@
   "why": "pr と create の間にほかの旗が立つ形を読まないと、その形の PR 作りが木と commit の点検を抜ける（査読、2026-12-24）",
   "by": "skill",
   "promise": "PRM-468"
+ },
+ {
+  "key": "c6061b159befc426",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const said = dataBlanked(cmd);",
+  "replace": "const said = cmd;",
+  "expect_red": [
+   "TST-1964"
+  ],
+  "why": "データの字まで数えると、gh や push の字を探す・書き留めるだけの命令が止まる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "6bc95bb2bef31619",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!steps.every((s) => (s.length === 1 && marks.has(s[0])) || inertStep(s))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "渡された物を走らせる段が在っても空けると、書いて走らせる台本の gh が隠れる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "8c4caee3b3bbe24d",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (c === \"`\" || c === \"(\" || c === \")\" || two === \"$'\" || two === '$\"') return cmd;",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "置換と関数の括弧を見ないと、検索の結果を走らせる形が隠れる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "8b5b3221aaf127af",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!/^<<[ \\t]*(['\"])\\w+\\1/u.test(m[0]) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "区切りを引用しない heredoc の本文は、中の $( ) が走る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "bce8ed24e341172f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "new RegExp(`^${m[1]}(?:\\\\n|$)`, \"u\").test(cmd.slice(a, b)) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "空の本文を読み違えると、後ろの本物の gh を本文と読む（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "89fca32593919d96",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "  if (writes) return false;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "git の hooks へ書く本文は、後の commit が走らせる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "50635c64d786ac2b",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "&& !rest.some((w) => STARTS.test(w))",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "rg --pre は渡した語を走らせる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "5f8693bd1ef54b6c",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (PICKS.test(seg[h].split(\"=\")[0]) || RUN_PLACE.test(seg[h])) return false;",
+  "replace": ";",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "PATH を替えると、書いた file が ls の名で走る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
  }
 ]

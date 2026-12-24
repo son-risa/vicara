@@ -9345,5 +9345,22 @@
    "subject": "PRM-468 の直しの初めの形は全部の語から create・new を探し、gh pr edit 1 --add-label new などを新しく止めた（合流前の査読で見つけた）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない"
+ },
+ "PRM-477": {
+  "text": "publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない。データの字は、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語と、cat・tee・git commit -F - が受ける、区切りを引用した heredoc の本文の 2 つだけ。命令の段が全部、渡された物を走らせない段の一覧に在り、置換・括弧が無いときに限る。それ以外は前と同じに数えて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "3c9c294",
+   "date": "2026-12-24",
+   "subject": "7 日で止めた 137 命令のうち 63 は、gh・push の字が検索の型・引用・heredoc の本文だけに在った。オーナーの許し（2026-12-24、朝の 1 通の 2）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と file に書く本文（区切りを引用した heredoc）の中の gh・push・cd の字は数えず、公開の clone でも通す"
  }
 }

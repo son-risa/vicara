@@ -12,7 +12,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitProblems, commitTextBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
 
@@ -1375,4 +1375,56 @@ test("**公開の門は、\\u の逃がしで書いた語も見つけ、同じ�
   const both = vicaraHits(Buffer.from('{"a": "語句 \\u8a9e\\u53e5"}\n'), w, []);
   const none = vicaraHits(Buffer.from('{"a": "\\u3042\\u3044"}\n'), w, []);
   assert.ok(esc.length === 1 && esc[0][1].includes("逃がし") && both.length === 1 && none.length === 0, JSON.stringify({ esc, both, none }));
+});
+
+//   Words that are data (2026-12-24, the owner's choice): of 137 commands stopped in 7 days, 63 held gh or push only in a search pattern,
+//   a quoted word or a heredoc body / データの字（2026-12-24、オーナーの決め）: 7 日で止めた 137 命令のうち 63 は、gh・push の字が検索の型・引用・
+//   heredoc の本文だけに在った
+test("publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と file に書く本文（区切りを引用した heredoc）の中の gh・push・cd の字は数えず、公開の clone でも通す", () => {
+  const { d, man } = repo("https://github.com/son-risa/vicara.git", "# x\nclean\n", "clean");
+  const cases: [string, string][] = [
+    ["grep の型", "grep -n 'gh pr create' README.md"],
+    ["rg と後ろの head", "rg -n 'git push origin' . | head -3"],
+    ["git grep", "git grep -n 'gh pr merge' -- '*.md'"],
+    ["-C のある git grep と command", `git -C ${d} grep -n 'gh pr edit' ; command grep -c 'git push' README.md`],
+    ["jq の型", "cat a.json | jq '.[] | select(.c == \"gh pr create\")'"],
+    ["輪の中の grep", "for f in README.md a.md; do grep -c 'gh pr create' $f; done"],
+    ["file に書く本文", "cat > note.md <<'EOF'\n(cd x; git push public b)\ngh pr create --title t\nEOF\nwc -l note.md"],
+    ["tee で足す本文", "mkdir -p n && tee -a n/note.md <<'EOF'\ngh api repos/x/y -f body=z\nEOF"],
+    ["本文と commit", "cat > note.md <<'EOF'\ngh pr merge 3\nEOF\ngit add note.md && git status --short"],
+  ];
+  const bad = cases.filter(([, c]) => blocked(run(d, man, c).out)).map(([l]) => l);
+  assert.deepEqual(bad, [], "止めすぎ");
+  //   The length and the newlines stay / 長さと改行は変わらない
+  const c = "cat > a <<'EOF'\ngh x\nEOF\ngrep 'gh y' a";
+  assert.equal(dataBlanked(c), "cat > a <<'EOF'\n    \nEOF\ngrep '    ' a");
+});
+
+test("publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）", () => {
+  const { d, man } = repo("https://github.com/son-risa/vicara.git", "# x\nclean\n", "clean");
+  const doc = (head: string, tail = "", tag = "'EOF'"): string => `${head} <<${tag}\nfor i in 1; do gh pr create --title t --body b; done\nEOF${tail}`;
+  const cases: [string, string][] = [
+    ["殻へ流す heredoc", doc("bash")],
+    ["cat から殻へ", "cat <<'EOF' | sh\ngh pr create --title t\nEOF"],
+    ["python へ流す", "python3 - <<'EOF'\nimport os; os.system('gh pr create --title t')\nEOF"],
+    ["書いて走らせる", doc("cat > x.sh", "\nsh x.sh")],
+    ["書いて source", doc("cat > x.sh", "\n. ./x.sh")],
+    ["書いて道で走らせる", doc("cat > x.sh", "\nchmod +x x.sh; ./x.sh")],
+    ["書いて make", doc("cat > Makefile", "\nmake")],
+    ["区切りの引用なし", "cat > x.md <<EOF\n$(gh pr create --title t)\nEOF"],
+    ["空の本文の後ろ", "cat > x.md <<'EOF'\nEOF\nfor i in 1; do gh pr create --title t --body b; done\ncat > y.md <<'EOF'\nz\nEOF"],
+    ["git の hooks へ書く", doc("cat > .git/hooks/pre-commit", "\ngit commit -m x")],
+    ["型を殻へ流す", "grep -o 'gh pr create' README.md | sh"],
+    ["型を xargs へ", "grep -o 'gh pr create' README.md | xargs -I{} sh -c '{}'"],
+    ["置換の中の検索", "$(grep -o 'gh pr create' README.md)"],
+    ["rg の --pre", "rg --pre 'gh pr create' x ."],
+    ["検索でない引用", "node -e 'require(\"child_process\").execSync(\"gh pr create\")'"],
+    ["二重引用の置換", "grep \"$(gh pr create --title t)\" README.md"],
+    ["検索の後の本物", "grep 'x' README.md; for i in 1; do gh pr create --title t --body b; done"],
+    ["書き換えた関数", "cat() { sh; }; cat > x <<'EOF'\ngh pr create --title t\nEOF"],
+    ["括弧だけの関数（zsh）", "cat() sh\ncat > x <<'EOF'\ngh pr create --title t\nEOF"],
+    ["PATH を替える", "PATH=.:$PATH; " + doc("cat > ls", "\nls")],
+  ];
+  const bad = cases.filter(([, c]) => !blocked(run(d, man, c).out)).map(([l]) => l);
+  assert.deepEqual(bad, [], "通した");
 });
