@@ -85,6 +85,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_topology_candidates.ts"], "umb": "**候補・未決・文書の番号の試験（TypeScript）が通る**（登録した確かめ方がいまも同じ値を返し、候補の昇格が両側で食い違わないこと）", "each": "test_topology_candidates.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_ci_local.ts"], "umb": "**手元 CI の走らせ役の試験（TypeScript）が通る**（印・配布物の版・重なりの番人・段の一時の置き場が、走らせ役の振る舞いのまま保たれること）", "each": "test_ci_local.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_precheck.ts"], "umb": "**手元 CI の前の短い検査をまとめて走らせる道具の試験（TypeScript）が通る**（赤を全部並べ、走らせていない物を名指すこと）", "each": "test_precheck.ts", "timeout": 60},
+  {"files": ["plugins/vicara/tests/test_typed_count.ts"], "umb": "**命令の書き方が打たれた回数を数える道具の試験（TypeScript）が通る**（打った回と引用の中だけの回を分け、数えられなかったときに 0 回と言わないこと）", "each": "test_typed_count.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_mutation_idle.ts"], "umb": "**空いている時の点検の試験（TypeScript）が通る**（点検の器が的の選び方・止め方・組の片づけを保つこと）", "each": "test_mutation_idle.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_mutation_auto.ts"], "umb": "**決まった壊し方の的の試験（TypeScript）が通る**（自動の的の作り方・当て方・戻し方と、点検が当てる条件を保つこと）", "each": "test_mutation_auto.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_weekly_parts.ts"], "umb": "**部品の週の表の試験（TypeScript）が通る**（門・作法・体の費用と、止めた後の動きを数え、引退の候補を癖を直す門に限ること）", "each": "test_weekly_parts.ts", "timeout": 300},

@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-50 parts, 465 active promises. 303 targets are not tied to a promise yet.
+50 parts, 469 active promises. 303 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -186,10 +186,10 @@ Do not push while the carried-over mutation tests are left stale.
 
 Keep review records in one shape, count the rounds from them, and advise whether to go on. When findings keep coming in the same file, say so.
 
-- Design: D-32
-- Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`
-- 2 promises, 4 tests, 18 targets
-- Promises: PRM-131, PRM-383
+- Design: D-22, D-32
+- Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
+- 4 promises, 8 tests, 28 targets
+- Promises: PRM-131, PRM-383, PRM-675, PRM-676
 
 ### Limits on starting reviewers (peer-guard)
 
@@ -419,8 +419,8 @@ Show which promise each paragraph of a manner or body keeps, by taking the parag
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`
-- 179 promises, 8 tests, 17 targets
-- Promises: PRM-492, PRM-493, PRM-494, PRM-495, PRM-496, PRM-497, PRM-498, PRM-499, PRM-500, PRM-501, PRM-502, PRM-503, PRM-504, PRM-505, PRM-506, PRM-507, PRM-508, PRM-509, PRM-510, PRM-511, PRM-512, PRM-513, PRM-514, PRM-515, PRM-516, PRM-517, PRM-518, PRM-519, PRM-520, PRM-521, PRM-522, PRM-523, PRM-524, PRM-525, PRM-526, PRM-527, PRM-528, PRM-529, PRM-530, PRM-531, PRM-532, PRM-533, PRM-534, PRM-535, PRM-536, PRM-537, PRM-538, PRM-539, PRM-540, PRM-541, PRM-542, PRM-543, PRM-544, PRM-545, PRM-546, PRM-547, PRM-548, PRM-549, PRM-550, PRM-551, PRM-552, PRM-553, PRM-554, PRM-555, PRM-556, PRM-557, PRM-558, PRM-559, PRM-560, PRM-561, PRM-562, PRM-563, PRM-564, PRM-565, PRM-566, PRM-567, PRM-568, PRM-569, PRM-570, PRM-571, PRM-572, PRM-573, PRM-574, PRM-575, PRM-576, PRM-577, PRM-578, PRM-579, PRM-580, PRM-581, PRM-582, PRM-583, PRM-584, PRM-585, PRM-586, PRM-587, PRM-588, PRM-589, PRM-590, PRM-591, PRM-592, PRM-593, PRM-594, PRM-595, PRM-596, PRM-597, PRM-598, PRM-599, PRM-600, PRM-601, PRM-602, PRM-603, PRM-604, PRM-605, PRM-606, PRM-607, PRM-608, PRM-609, PRM-610, PRM-611, PRM-612, PRM-613, PRM-614, PRM-615, PRM-616, PRM-617, PRM-618, PRM-619, PRM-620, PRM-621, PRM-622, PRM-623, PRM-624, PRM-625, PRM-626, PRM-627, PRM-628, PRM-629, PRM-630, PRM-631, PRM-632, PRM-633, PRM-634, PRM-635, PRM-636, PRM-637, PRM-638, PRM-639, PRM-640, PRM-641, PRM-642, PRM-643, PRM-644, PRM-645, PRM-646, PRM-647, PRM-648, PRM-649, PRM-650, PRM-651, PRM-652, PRM-653, PRM-654, PRM-655, PRM-656, PRM-657, PRM-658, PRM-659, PRM-660, PRM-661, PRM-662, PRM-663, PRM-664, PRM-665, PRM-666, PRM-667, PRM-668, PRM-669, PRM-670
+- 181 promises, 8 tests, 17 targets
+- Promises: PRM-492, PRM-493, PRM-494, PRM-495, PRM-496, PRM-497, PRM-498, PRM-499, PRM-500, PRM-501, PRM-502, PRM-503, PRM-504, PRM-505, PRM-506, PRM-507, PRM-508, PRM-509, PRM-510, PRM-511, PRM-512, PRM-513, PRM-514, PRM-515, PRM-516, PRM-517, PRM-518, PRM-519, PRM-520, PRM-521, PRM-522, PRM-523, PRM-524, PRM-525, PRM-526, PRM-527, PRM-528, PRM-529, PRM-530, PRM-531, PRM-532, PRM-533, PRM-534, PRM-535, PRM-536, PRM-537, PRM-538, PRM-539, PRM-540, PRM-541, PRM-542, PRM-543, PRM-544, PRM-545, PRM-546, PRM-547, PRM-548, PRM-549, PRM-550, PRM-551, PRM-552, PRM-553, PRM-554, PRM-555, PRM-556, PRM-557, PRM-558, PRM-559, PRM-560, PRM-561, PRM-562, PRM-563, PRM-564, PRM-565, PRM-566, PRM-567, PRM-568, PRM-569, PRM-570, PRM-571, PRM-572, PRM-573, PRM-574, PRM-575, PRM-576, PRM-577, PRM-578, PRM-579, PRM-580, PRM-581, PRM-582, PRM-583, PRM-584, PRM-585, PRM-586, PRM-587, PRM-588, PRM-589, PRM-590, PRM-591, PRM-592, PRM-593, PRM-594, PRM-595, PRM-596, PRM-597, PRM-598, PRM-599, PRM-600, PRM-601, PRM-602, PRM-603, PRM-604, PRM-605, PRM-606, PRM-607, PRM-608, PRM-609, PRM-610, PRM-611, PRM-612, PRM-613, PRM-614, PRM-615, PRM-616, PRM-617, PRM-618, PRM-619, PRM-620, PRM-621, PRM-622, PRM-623, PRM-624, PRM-625, PRM-626, PRM-627, PRM-628, PRM-629, PRM-630, PRM-631, PRM-632, PRM-633, PRM-634, PRM-635, PRM-636, PRM-637, PRM-638, PRM-639, PRM-640, PRM-641, PRM-642, PRM-643, PRM-644, PRM-645, PRM-646, PRM-647, PRM-648, PRM-649, PRM-650, PRM-651, PRM-652, PRM-653, PRM-654, PRM-655, PRM-656, PRM-657, PRM-658, PRM-659, PRM-660, PRM-661, PRM-662, PRM-663, PRM-664, PRM-665, PRM-666, PRM-667, PRM-668, PRM-669, PRM-670, PRM-677, PRM-678
 
 ### The weekly table of the parts (weekly-parts)
 

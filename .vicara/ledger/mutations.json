@@ -17834,5 +17834,125 @@
   "why": "1 回目が残した物で、まっさらな置き場でだけ出る赤が緑に変わる（2026-12-25、案 C）",
   "by": "skill",
   "promise": "PRM-674"
+ },
+ {
+  "key": "69bc8231622dd445",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": ".replace(/(?<!\\$)'[^']*'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"/gu, (q) => q[0] + q[0]);",
+  "replace": ";",
+  "expect_red": [
+   "TST-2011"
+  ],
+  "why": "引用の中の例を打った回に数え、打たれていない形を直すまで合流しない扱いにする（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "a11def26d370de40",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "\"<<$2$3\")",
+  "replace": "\"$&\")",
+  "expect_red": [
+   "TST-2011"
+  ],
+  "why": "heredoc で書いた文書の中の例を、打った回に数える（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "ae33ac35249ef1e0",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "else if (re.test(cmd))",
+  "replace": "else if (false)",
+  "expect_red": [
+   "TST-2012"
+  ],
+  "why": "引用の中に在ることを言わず、ssh や bash -c に渡した命令を 0 回と読ませる（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "bfe07431d29a43a9",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": " || seen.has(c.id)",
+  "replace": "",
+  "expect_red": [
+   "TST-2011"
+  ],
+  "why": "開き直した会話の写しを二重に数える（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "fcd85c3b58872405",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "!(Date.parse(r?.timestamp ?? \"\") >= from) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2011"
+  ],
+  "why": "窓より前の呼びを足し、「直近 N 日」が偽になる（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "f995d83577ad82fd",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "for (const h of hosts) counts.push(countOn(h, forms, from));",
+  "replace": "",
+  "expect_red": [
+   "TST-2013"
+  ],
+  "why": "別の PC を黙って飛ばし、この PC だけの 0 回を両方の 0 回と読ませる（2026-12-25、強制の合流は片方で 0 回・もう片方で 2 回だった）",
+  "by": "skill",
+  "promise": "PRM-676"
+ },
+ {
+  "key": "03bcfda01e46b863",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "if (!new RegExp(f.re, \"imu\").test(f.example))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2014"
+  ],
+  "why": "綴りの違う式の 0 回を、打たれていないと読ませる（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-676"
+ },
+ {
+  "key": "2cf94aebe379b59d",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "if (r.status !== 0) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-2014"
+  ],
+  "why": "ssh が落ちた訳を言わない（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-676"
+ },
+ {
+  "key": "e21f3c4d9970c75b",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "if (blind) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-2014"
+  ],
+  "why": "命令を 1 本も読めない記録から 0 回を出す（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-676"
+ },
+ {
+  "key": "d25b2520b4a36487",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "console.error(`typed_count: ${why}。0 回とは数えない`); return 2;",
+  "replace": "console.error(`typed_count: ${why}。0 回とは数えない`); return 0;",
+  "expect_red": [
+   "TST-2014"
+  ],
+  "why": "数えられなかったのに、成功の rc で終わる（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-676"
  }
 ]

@@ -55,9 +55,10 @@
       "**93 → 94（2026-12-24）**: 要件の覧と追従の検査で `packages/core/test/test_requirements.ts` を足した。床は上げる一方",
       "**94 → 95（2026-12-24）**: 部品の週の表で `plugins/vicara/tests/test_weekly_parts.ts` を足した。床は上げる一方",
       "**95 → 97（2026-12-24）**: 作法と体の約束の場面で `plugins/vicara/tests/test_behavior_scenes_manners.ts` と `plugins/vicara/tests/test_behavior_scenes_bodies.ts` を足した。床は上げる一方",
-      "**97 → 98（2026-12-24）**: 手元 CI の前の短い検査をまとめて走らせる道具で `plugins/vicara/tests/test_precheck.ts` を足した。床は上げる一方"
+      "**97 → 98（2026-12-24）**: 手元 CI の前の短い検査をまとめて走らせる道具で `plugins/vicara/tests/test_precheck.ts` を足した。床は上げる一方",
+      "**98 → 99（2026-12-25）**: 命令の書き方が打たれた回数を数える道具で `plugins/vicara/tests/test_typed_count.ts` を足した。床は上げる一方"
     ],
-    "tests": 98,
+    "tests": 99,
     "skill_rc": 0
   },
   "ci_local": {

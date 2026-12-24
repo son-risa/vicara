@@ -7886,5 +7886,21 @@
  "TST-2010": {
   "name": "TS の試験 test_precheck.ts: precheck: 並べたときだけの赤は、単独で走らせ直し、赤に数えずに名指す。単独でも赤なら赤のまま",
   "runner": "contract"
+ },
+ "TST-2011": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
+  "runner": "contract"
+ },
+ "TST-2012": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 打った回が 0 で引用の中に在れば、開く記録を名指し、命令の文は出さない",
+  "runner": "contract"
+ },
+ "TST-2013": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 別の PC の分も足す",
+  "runner": "contract"
+ },
+ "TST-2014": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる",
+  "runner": "contract"
  }
 }

@@ -2,7 +2,7 @@
 name: review-checklist
 description: >-
   A checklist for reviewing a PR as a fresh subagent: the 13 most-missed forms from past review records, each with what to look for, a real case and a quick check, plus choosing depth by risk. Use before starting a review and before writing a review request.
-egress: none   # nothing leaves; reads only the diff under review and this skill
+egress: none   # nothing leaves; reads the diff under review, this skill and, for a way around a gate, the conversation records on the owner's own machines
 purpose: pass the forms of oversight that a long-running reviewer remembered on to reviewers that start fresh every time
 goals:
   - for a PR touching a gate's core, apply all 13 forms and check by actually running them in a copy
@@ -52,6 +52,25 @@ In the background of the request, describe only what is in the diff under review
 Why (one diff, each flow run once; a first measurement, not yet a general rule): on the same diff, amate's flow (15 agents: 8 gatekeepers, 4 peers, 3 clusterers; about 710k tokens) found 2 holes, one per direction.
 Two agents split by direction (about 174k tokens) found both of them and one more on the safety side. One agent without the split (about 78k tokens) found one of them.
 On the next PR, the overstopping agent found that the first fix stopped the everyday pull after a merge.
+
+### Weigh a way around a gate by whether it was typed
+
+For a finding that a gate lets a form of command through, set its `kind` from the count, not from how clever the form is (added 2026-12-25, the owner's decision).
+
+- **Count before you weigh**: put the form in a file (`name`, `re`, `example`) and run `node plugins/vicara/scripts/typed_count.mts <forms.json> --host <the other machine's ssh name>` for every machine that keeps conversation records. Write the count, the days and the machines in `evidence`.
+- **Set the kind by this table**; the first row that fits decides.
+
+| The form that gets through | `kind` |
+|---|---|
+| It was typed at least once | `repair`: not merged until fixed |
+| Never typed, but the step cannot be undone (a forced merge into the main line, deleting records, sending a secret or something private outside) | `repair` |
+| Not counted, or the count ended with rc 2 | `repair` |
+| Never typed, and the step can be redone | `insurance`: kept in the record; fixing it is optional and does not hold the merge |
+
+- A form found only inside quotes is not yet "never typed": open the records the tool names and see whether it was handed to `bash -c`, `eval` or ssh as a command.
+- The table is only for ways through. A legitimate operation that a gate stops, and a defect that is not a form of command, are weighed as before.
+
+Why: of 18 forms that past reviews had found, 13 were never typed in 28 days on this Mac (69,547 commands). A count from one machine is not enough: a forced merge had 0 there and 2 on the other machine.
 
 ### The form of the request
 

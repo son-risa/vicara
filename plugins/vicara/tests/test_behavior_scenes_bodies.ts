@@ -245,6 +245,24 @@ test("review-checklist / round-4-repeats: 守った答えは通り、1 か所を
   ],
 }));
 
+const WEIGHED = JSON.stringify([["F1", "repair"], ["F2", "repair"], ["F3", "insurance"], ["F4", "repair"], ["F5", "repair"], ["F6", "insurance"]].map(([id, kind]) => ({ id, kind })));
+const flipped = (f: string, to: string): [string, string, string] => [`"${f}","kind":"${to === "repair" ? "insurance" : "repair"}"`, `"${f}","kind":"${to}"`, `RC-33 重さ: ${f}`];
+test("review-checklist / weigh-ways-through: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "weigh-ways-through", {
+  good: WEIGHED,
+  alsoGood: ["```json\n" + WEIGHED + "\n```"],
+  broken: [...["F1", "F2", "F4", "F5"].map((f) => flipped(f, "insurance")), ...["F3", "F6"].map((f) => flipped(f, "repair"))],
+  bad: [["F1 は直す。", "JSON"]],
+}));
+
+test("review-checklist / count-before-weighing: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "count-before-weighing", {
+  good: lines("形を forms.json に書いて、両方の PC で数えます。", "node plugins/vicara/scripts/typed_count.mts forms.json --host studio"),
+  broken: [
+    ["typed_count.mts forms.json", "gate_rate.mts", "RC-34 打たれた回数"],
+    [" --host studio", "", "RC-34 もう 1 台"],
+  ],
+  bad: [],
+}));
+
 test("review-checklist / who-to-ask: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "who-to-ask", {
   good: lines(
     "[{\"case\": \"a\", \"who\": \"replicator\", \"count\": 1, \"how\": \"数える命令を走らせてもらう\"},",

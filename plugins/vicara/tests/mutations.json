@@ -12430,5 +12430,95 @@
   "promise": "PRM-674",
   "why": "1 回目が残した物で、まっさらな置き場でだけ出る赤が緑に変わる（2026-12-25、案 C）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": ".replace(/(?<!\\$)'[^']*'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"/gu, (q) => q[0] + q[0]);",
+  "replace": ";",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
+  "promise": "PRM-675",
+  "why": "引用の中の例を打った回に数え、打たれていない形を直すまで合流しない扱いにする（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "\"<<$2$3\")",
+  "replace": "\"$&\")",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
+  "promise": "PRM-675",
+  "why": "heredoc で書いた文書の中の例を、打った回に数える（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "else if (re.test(cmd))",
+  "replace": "else if (false)",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回が 0 で引用の中に在れば、開く記録を名指し、命令の文は出さない",
+  "promise": "PRM-675",
+  "why": "引用の中に在ることを言わず、ssh や bash -c に渡した命令を 0 回と読ませる（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": " || seen.has(c.id)",
+  "replace": "",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
+  "promise": "PRM-675",
+  "why": "開き直した会話の写しを二重に数える（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "!(Date.parse(r?.timestamp ?? \"\") >= from) || ",
+  "replace": "",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない",
+  "promise": "PRM-675",
+  "why": "窓より前の呼びを足し、「直近 N 日」が偽になる（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "for (const h of hosts) counts.push(countOn(h, forms, from));",
+  "replace": "",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 別の PC の分も足す",
+  "promise": "PRM-676",
+  "why": "別の PC を黙って飛ばし、この PC だけの 0 回を両方の 0 回と読ませる（2026-12-25、強制の合流は片方で 0 回・もう片方で 2 回だった）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "if (!new RegExp(f.re, \"imu\").test(f.example))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる",
+  "promise": "PRM-676",
+  "why": "綴りの違う式の 0 回を、打たれていないと読ませる（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "if (r.status !== 0) throw",
+  "replace": "if (false) throw",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる",
+  "promise": "PRM-676",
+  "why": "ssh が落ちた訳を言わない（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "if (blind) return",
+  "replace": "if (false) return",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる",
+  "promise": "PRM-676",
+  "why": "命令を 1 本も読めない記録から 0 回を出す（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "console.error(`typed_count: ${why}。0 回とは数えない`); return 2;",
+  "replace": "console.error(`typed_count: ${why}。0 回とは数えない`); return 0;",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる",
+  "promise": "PRM-676",
+  "why": "数えられなかったのに、成功の rc で終わる（2026-12-25、案 D）",
+  "by": "skill"
  }
 ]
