@@ -13105,8 +13105,8 @@
  },
  {
   "file": "scripts/behavior_mutation.mts",
-  "find": "slot: () => idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
-  "replace": "slot: () => idle.try_slot(\"mutation_idle night\", \"mutation_idle \")",
+  "find": "\"behavior_mutation night\"",
+  "replace": "\"mutation_idle night\"",
   "expect_red": "TS の試験 test_behavior_mutation.ts: **night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**",
   "promise": "PRM-890",
   "why": "夜の札が点検の札の名で立ち、ほかの走行が夜を点検と読み違える",
@@ -13132,8 +13132,8 @@
  },
  {
   "file": "scripts/behavior_mutation.mts",
-  "find": "idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
-  "replace": "idle.try_slot(\"behavior_mutation night\")",
+  "find": ", \"mutation_idle \")",
+  "replace": ")",
   "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
   "promise": "PRM-891",
   "why": "上限 1 本の機械で、点検が走る夜は作法と体の試験が 1 度も始まらない（PRM-497 が破れる）",

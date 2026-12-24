@@ -18631,10 +18631,10 @@
   "promise": "PRM-890"
  },
  {
-  "key": "f4b2000814d48c1c",
+  "key": "2ec5f9184118c723",
   "file": "plugins/vicara/scripts/behavior_mutation.mts",
-  "find": "slot: () => idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
-  "replace": "slot: () => idle.try_slot(\"mutation_idle night\", \"mutation_idle \")",
+  "find": "\"behavior_mutation night\"",
+  "replace": "\"mutation_idle night\"",
   "expect_red": [
    "TST-2029"
   ],
@@ -18667,10 +18667,10 @@
   "promise": "PRM-889"
  },
  {
-  "key": "0fc6abdfa9c93843",
+  "key": "bd47e76ba4f155a6",
   "file": "plugins/vicara/scripts/behavior_mutation.mts",
-  "find": "idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
-  "replace": "idle.try_slot(\"behavior_mutation night\")",
+  "find": ", \"mutation_idle \")",
+  "replace": ")",
   "expect_red": [
    "TST-2030"
   ],
