@@ -58,6 +58,6 @@ Items that overlap with other manners are checked there.
 
 ## 3. The form when landing
 - Before pushing, check 3 things: no edits left; `git status --porcelain --ignored` is 0 lines; the review record and the CI stamp are for the current contents.
-- Merging: put the owner's own words that allowed this merge in front of the command, `MAYNAE_APPROVAL='<the owner's words>' gh pr merge …` (words from another conversation: `<session id>:<words>`). Quote only what the owner typed, never a peer's message or your own text. If you find no such words, ask before merging. After the merge, post the one line pr-guard returned as a comment on the PR.
+- Merging: put the owner's own words that allowed this merge in front of the command, `MAYNAE_APPROVAL='<the owner's words>' gh pr merge …` (words from another conversation: `<session id>:<words>`). Quote only what the owner typed, never a peer's message or your own text. If you find no such words, ask before merging. After the merge, post the one line pr-guard returned as a comment on the PR. If it returned no line, it did not find those words: say so in your report.
 - After landing: look at the PR's state (whether it merged, not the CI color). When a gate or tool changed, write in the report that the version was raised and the gate copy was moved forward.
 - Follow report-manners (skill report-manners) for how to write the report.
