@@ -7870,5 +7870,21 @@
  "TST-2006": {
   "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、1 つの作法の途中でも、並列の数だけ回すごとに見直し、空いていなければ止める",
   "runner": "contract"
+ },
+ "TST-2007": {
+  "name": "TS の試験 test_precheck.ts: precheck: 赤が 1 本出ても止まらず、段の赤も試験の赤も全部並べて rc 1",
+  "runner": "contract"
+ },
+ "TST-2008": {
+  "name": "TS の試験 test_precheck.ts: precheck: 前の記録で長かった試験は走らせず、走らせていない物として名指す",
+  "runner": "contract"
+ },
+ "TST-2009": {
+  "name": "TS の試験 test_precheck.ts: precheck: 呼ぶ側の作者の変数と状態の置き場を、試験に渡さない",
+  "runner": "contract"
+ },
+ "TST-2010": {
+  "name": "TS の試験 test_precheck.ts: precheck: 並べたときだけの赤は、単独で走らせ直し、赤に数えずに名指す。単独でも赤なら赤のまま",
+  "runner": "contract"
  }
 }

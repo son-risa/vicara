@@ -54,9 +54,10 @@
       "**92 → 93（2026-11-19）**: Exit Zero 3 の成績表の器で `plugins/vicara/tests/test_scorecard.ts`（門ごとの本物の率を 70% の線と比べる器 scorecard.mts の試験）を足した。床は上げる一方",
       "**93 → 94（2026-12-24）**: 要件の覧と追従の検査で `packages/core/test/test_requirements.ts` を足した。床は上げる一方",
       "**94 → 95（2026-12-24）**: 部品の週の表で `plugins/vicara/tests/test_weekly_parts.ts` を足した。床は上げる一方",
-      "**95 → 97（2026-12-24）**: 作法と体の約束の場面で `plugins/vicara/tests/test_behavior_scenes_manners.ts` と `plugins/vicara/tests/test_behavior_scenes_bodies.ts` を足した。床は上げる一方"
+      "**95 → 97（2026-12-24）**: 作法と体の約束の場面で `plugins/vicara/tests/test_behavior_scenes_manners.ts` と `plugins/vicara/tests/test_behavior_scenes_bodies.ts` を足した。床は上げる一方",
+      "**97 → 98（2026-12-24）**: 手元 CI の前の短い検査をまとめて走らせる道具で `plugins/vicara/tests/test_precheck.ts` を足した。床は上げる一方"
     ],
-    "tests": 97,
+    "tests": 98,
     "skill_rc": 0
   },
   "ci_local": {
