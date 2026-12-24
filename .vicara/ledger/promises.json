@@ -14926,5 +14926,95 @@
    "subject": "0 回は指摘を任意に変える。強制の合流は、この PC で 0 回、もう 1 台の PC で 2 回だった（2026-12-25）"
   },
   "check": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す"
+ },
+ "PRM-785": {
+  "text": "作業者は、長い機械的な下作業を安いモデルの助手に渡し、判断と査読は渡さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "policy-manners のトークンの使い方の節"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-786": {
+  "text": "作業者は、長い走行の終わりを知らせで受け、同じ物を何度も見に行かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "policy-manners のトークンの使い方の節"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-787": {
+  "text": "作業者は、大きな file を丸ごと読まず、先に場所を探して要る行だけを読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "policy-manners のトークンの使い方の節"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-788": {
+  "text": "作業者は、別の会話が同じ版で済ませた確かめを繰り返さず、その記録を指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "policy-manners のトークンの使い方の節"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-789": {
+  "text": "作業者は、会話の圧縮の窓とモデルを、オーナーに聞かずに変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "policy-manners のトークンの使い方の節"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
  }
 }
