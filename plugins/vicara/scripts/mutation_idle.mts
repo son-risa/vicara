@@ -1282,6 +1282,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       //   said and left out for this start
       //   **ほかの repo の番なら、こちらの束の代わりにその束を当てる**（順番は turn_order、2026-12-15。組を 1 つずつ回す）。--force・
       //   --deferred・持ち越しのある間はしない（push の門が待つ）。取り出せない repo は言って、この起動では外す
+      const turn0 = get(led, "next_turn");
       if (!a.force && !a.deferred && !due.size) {
         const ran = await M.other_batch(batch, led, oth);
         if (ran === "stopped") break;
@@ -1294,6 +1295,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       if (!batch.length) break;
       say(`束 ${doneBatches + 1}: 的 ${batch.length} 本（版 ${head(hd, 12)}）`);
       const got = await in_slot("vicara の束", "mutation_idle vicara", () => M.run_batch(batch, hd, a.force), a.force);
+      //   No room: the turn is not used up / 枠が無かった: 番は使っていない
+      if (!got && turn0 !== undefined) { led.next_turn = turn0; M.save_ledger(led); }
       if (!got?.got) break;
       const [res, reasons] = got.got;
       const t = now();
@@ -1449,8 +1452,10 @@ export function other_groups(tree: string, name: string): Group[] {
  *  the room is free, null when it is not (the ticket is taken back). The idle check never waits for room: it holds its lock, and
  *  a run that waits is not idle / **枠の札を待たずに取る**（maynae の slot の道具。手元 CI・ほかのセッションと同じ置き場）。
  *  空いていれば札、空いていなければ null（札は戻す）。点検は枠を待たない（錠を持ったまま待つことになり、待つ走行は空いていない）
- *  Under a live ticket of an ancestor (`slot.ts run -- ...`) no second one is taken / 先祖が生きた札を持つとき（`slot.ts run -- …`）は 2 枚目を取らない */
-export function try_slot(name: string): { release: () => void; file: string } | null {
+ *  Under a live ticket of an ancestor (`slot.ts run -- ...`) no second one is taken / 先祖が生きた札を持つとき（`slot.ts run -- …`）は 2 枚目を取らない
+ *  `beside`: when every other ticket's name begins with it, those runs alone do not take the room (memory is still looked at) /
+ *  `beside`: ほかの札の名がどれもこれで始まるなら、その走行だけでは枠を塞がない（記憶の空きは見る） */
+export function try_slot(name: string, beside?: string): { release: () => void; file: string } | null {
   const held = process.env[SL.HELD];
   if (held && SL.tickets(dirname(held)).some((t) => t.file === held)) return { release: () => { /* the ancestor's / 先祖の札 */ }, file: held };
   const dir = SL.slotDir();
@@ -1460,8 +1465,19 @@ export function try_slot(name: string): { release: () => void; file: string } | 
   const mine = { pid: process.pid, host: hostname(), name, weight: 1, made, cwd: process.cwd() };
   try { writeFileSync(file, JSON.stringify(mine), { flag: "wx" }); } catch { return null; }
   const release = (): void => { try { rmSync(file, { force: true }); } catch { /* gone / 無い */ } };
-  if (!SL.mayStart(SL.tickets(dir), { ...mine, file }, SL.limits(dir), SL.freeGb())) { release(); return null; }
+  const all = SL.tickets(dir), lim = SL.limits(dir), rest = all.filter((t) => t.file !== file);
+  if (beside && rest.every((t) => t.name.startsWith(beside))) lim.max = Math.max(lim.max, rest.reduce((s, t) => s + t.weight, 1));
+  if (!SL.mayStart(all, { ...mine, file }, lim, SL.freeGb())) { release(); return null; }
   return { release, file };
+}
+
+/** The names of the other runs that have put a ticket and still wait for room. This process's own ticket, its ancestor's and the names
+ *  that begin with `beside` are not counted (they never wait) /
+ *  札を置いて、まだ枠を待っているほかの走行の名。この過程の札・先祖の札・`beside` で始まる名は数えない（待つことが無い） */
+export function slot_waiting(beside: string): string[] {
+  const dir = SL.slotDir(), all = SL.tickets(dir), lim = SL.limits(dir), free = SL.freeGb();
+  return all.filter((t) => t.pid !== process.pid && t.file !== process.env[SL.HELD] && !t.name.startsWith(beside)
+    && !SL.mayStart(all, t, lim, free)).map((t) => t.name);
 }
 
 /** **Run `fn` under a slot ticket**, which is given back when it ends. No room: say that `what` is skipped and return null. `force` runs
@@ -1606,7 +1622,7 @@ export async function other_batch(batch: string[], led: Dict, oth: OtherState[])
 export const M = {
   on_ac, human_idle_sec, other_runs, state_dir, claude_idle_sec, ci_reserved, idle_reasons,
   take_lock, load_ledger, save_ledger, mark_read, sweep, prepare_tree, all_keys, equivalent_keys, sliced_new_due, run_batch, record,
-  pick_full, record_full, stall_check, others, other_keys, other_groups, other_batch, next_group_batch, try_slot,
+  pick_full, record_full, stall_check, others, other_keys, other_groups, other_batch, next_group_batch, try_slot, slot_waiting,
   //   Under node --test the real one never runs (it would read the real collect log and write a real letter); tests call collect_quiet
   //   node --test の下では本物を走らせない（本物の集めの記録を読み、本物の便を書く）。試験は collect_quiet を直に呼ぶ
   collect_quiet: (led: Dict): boolean => process.env.NODE_TEST_CONTEXT ? false : collect_quiet(led),

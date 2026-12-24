@@ -13105,11 +13105,65 @@
  },
  {
   "file": "scripts/behavior_mutation.mts",
-  "find": "slot: () => idle.try_slot(\"behavior_mutation night\")",
-  "replace": "slot: () => ({ release() {} })",
+  "find": "slot: () => idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
+  "replace": "slot: () => idle.try_slot(\"mutation_idle night\", \"mutation_idle \")",
   "expect_red": "TS の試験 test_behavior_mutation.ts: **night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**",
   "promise": "PRM-890",
-  "why": "夜の走行が枠を見ず、ほかの重い走行と重なる",
+  "why": "夜の札が点検の札の名で立ち、ほかの走行が夜を点検と読み違える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "    if (held === undefined) delete process.env[SL.HELD]; else process.env[SL.HELD] = held;",
+  "replace": "",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
+  "promise": "PRM-889",
+  "why": "束の後に札の印が残り、後の子が無い札を自分の札と読む",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "if (!got && turn0 !== undefined)",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
+  "promise": "PRM-889",
+  "why": "見送っただけで番が進み、vicara の束が何度も飛ばされる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
+  "replace": "idle.try_slot(\"behavior_mutation night\")",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "promise": "PRM-891",
+  "why": "上限 1 本の機械で、点検が走る夜は作法と体の試験が 1 度も始まらない（PRM-497 が破れる）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (w.length) why.push(",
+  "replace": "if (false) why.push(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "promise": "PRM-891",
+  "why": "手元 CI が枠を待つ間、夜の走行が何時間も譲らない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "if (beside && rest.every((t) => t.name.startsWith(beside)))",
+  "replace": "if (beside)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "promise": "PRM-891",
+  "why": "ほかの重い走行が在っても枠を取る",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "t.pid !== process.pid && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "promise": "PRM-891",
+  "why": "夜の走行が自分の札を待つ走行と読み、自分に譲って何も回さない",
   "by": "skill"
  }
 ]

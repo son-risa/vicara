@@ -7962,5 +7962,9 @@
  "TST-2029": {
   "name": "TS の試験 test_behavior_mutation.ts: **night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**",
   "runner": "contract"
+ },
+ "TST-2030": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "runner": "contract"
  }
 }

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import * as B from "../scripts/behavior_mutation.mts";
 
@@ -346,7 +346,7 @@ test("**手で打つ run の数: 0 は上限なし・整数でなければ断る
 
 test("**night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**（査読 b1a3a1ea）", () => {
   const idle = { idle_reasons: () => ["r"], state_dir: () => "/st", other_runs: () => ["/st/mutation-run-ci-1.txt"],
-    ci_reserved: () => null, try_slot: (name: string) => ({ release() {}, name }), C: { STATE: "/idle" } };
+    ci_reserved: () => null, try_slot: (name: string) => ({ release() {}, name }), slot_waiting: () => [], C: { STATE: "/idle" } };
   const d = B.nightDeps(idle, () => {});
   assert.equal((d.slot() as unknown as { name: string }).name, "behavior_mutation night");
   assert.deepEqual([d.reasons(), d.markDir(), d.others(), d.lockOf("x")], [["r", "他の変異試験が走っている"], "/st", ["/st/mutation-run-ci-1.txt"], `${B.recordPath("x")}.lock`]);
@@ -366,7 +366,7 @@ function fakeIdle(o: { marks: string[]; state: string; person?: boolean; reserve
       if (a?.start !== false) why.push("負荷 7.7 が 4.0 以上", ...(o.marks.length ? ["他の変異試験が走っている"] : []));
       return why;
     },
-    state_dir: () => "/st", other_runs: () => o.marks, ci_reserved: () => o.reserved ?? null, try_slot: () => ({ release() {} }), C: { STATE: o.state },
+    state_dir: () => "/st", other_runs: () => o.marks, ci_reserved: () => o.reserved ?? null, try_slot: () => ({ release() {} }), slot_waiting: () => [], C: { STATE: o.state },
   };
 }
 
@@ -407,9 +407,34 @@ test("夜の走行は、手元 CI などの重い走行の印・人の入力・C
   assert.deepEqual(B.nightDeps(fakeIdle({ marks: [], state, reserved: "09:00" }), () => {}).reasons(), ["CI の予約が 09:00 まで"]);
 });
 
+test("夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る", async () => {
+  const I = await import("../scripts/mutation_idle.mts");
+  const d = mkdtempSync(join(tmpdir(), "bm-slot-")), dir = join(d, "slots");
+  mkdirSync(dir);                            // no slots.json beside it: one run at a time / 隣に slots.json が無いので同時に 1 本
+  const saved = [process.env.MAYNAE_SLOT_DIR, process.env.MAYNAE_SLOT_HELD];
+  //   tickets of a live process that is not this one / この過程ではない、生きた過程の札
+  const put = (made: number, name: string): void => writeFileSync(join(dir, `${made}-${process.ppid}.json`),
+    JSON.stringify({ pid: process.ppid, host: hostname(), name, weight: 1, made, cwd: d }));
+  try {
+    process.env.MAYNAE_SLOT_DIR = dir;
+    delete process.env.MAYNAE_SLOT_HELD;
+    const n = B.nightDeps({ ...fakeIdle({ marks: [], state: d }), try_slot: I.try_slot, slot_waiting: I.slot_waiting }, () => {});
+    put(1, "mutation_idle vicara");
+    const s = n.slot();
+    assert.ok(s, "点検の札だけでは見送らない");
+    assert.deepEqual(n.reasons(), [], "自分の札と点検の札は、待つ走行に数えない");
+    put(Date.now() + 1000, "ci_local");
+    assert.deepEqual(n.reasons(), ["枠を待っている走行が在る（ci_local）"]);
+    s.release();
+    assert.equal(n.slot(), null, "点検のほかの札が在れば見送る");
+  } finally {
+    for (const [i, k] of ["MAYNAE_SLOT_DIR", "MAYNAE_SLOT_HELD"].entries()) if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i];
+  }
+});
+
 test("夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）", async () => {
   const I = await import("../scripts/mutation_idle.mts");
-  for (const k of ["idle_reasons", "state_dir", "other_runs", "ci_reserved", "try_slot"] as const) assert.equal(typeof I[k], "function", k);
+  for (const k of ["idle_reasons", "state_dir", "other_runs", "ci_reserved", "try_slot", "slot_waiting"] as const) assert.equal(typeof I[k], "function", k);
   assert.equal(typeof I.C.STATE, "string");
 });
 

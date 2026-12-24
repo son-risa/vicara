@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 55・有効な約束 681。約束にまだ結んでいない的が 0 あります。
+部品 55・有効な約束 682。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -49,7 +49,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 - 設計: D-05, D-17, D-22, D-30, D-31
 - 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 32・試験 61・的 145
+- 約束 32・試験 61・的 147
 
   - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
   - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
@@ -833,8 +833,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 作法と体の文のどの段落がどの約束を守らせているかを、段落を抜いて約束の場面を回して見せる。結果は、いまの文と、いま答えるモデルの版で回した物だけを数える。
 
 - 設計: D-22
-- 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`
-- 約束 292・試験 12・的 22
+- 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 293・試験 13・的 26
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1128,6 +1128,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-789: 作業者は、会話の圧縮の窓とモデルを、オーナーに聞かずに変えない
   - PRM-809: 門番の段 1 は、設計のレンズを、主張に混ぜる物でなく別の欄に置く物として書く
   - PRM-890: 作法と体の夜の走行は、作法か体を 1 つ回すごとに重い走行の枠の札を 1 枚持ち、終われば返す（合図で止まるときも返す）
+  - PRM-891: 夜の走行は、上限が 1 本の機械でも、点検の札だけでは枠が空いていないと読まない（記憶の空きは見る）
 
 ### 部品の週の表 (weekly-parts)
 

@@ -18631,15 +18631,87 @@
   "promise": "PRM-890"
  },
  {
-  "key": "b4ede501a9f15ebd",
+  "key": "f4b2000814d48c1c",
   "file": "plugins/vicara/scripts/behavior_mutation.mts",
-  "find": "slot: () => idle.try_slot(\"behavior_mutation night\")",
-  "replace": "slot: () => ({ release() {} })",
+  "find": "slot: () => idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
+  "replace": "slot: () => idle.try_slot(\"mutation_idle night\", \"mutation_idle \")",
   "expect_red": [
    "TST-2029"
   ],
-  "why": "夜の走行が枠を見ず、ほかの重い走行と重なる",
+  "why": "夜の札が点検の札の名で立ち、ほかの走行が夜を点検と読み違える",
   "by": "skill",
   "promise": "PRM-890"
+ },
+ {
+  "key": "c720e30b9ff71e49",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "    if (held === undefined) delete process.env[SL.HELD]; else process.env[SL.HELD] = held;",
+  "replace": "",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "束の後に札の印が残り、後の子が無い札を自分の札と読む",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "edc1246400001d1b",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "if (!got && turn0 !== undefined)",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "見送っただけで番が進み、vicara の束が何度も飛ばされる",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "0fc6abdfa9c93843",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "idle.try_slot(\"behavior_mutation night\", \"mutation_idle \")",
+  "replace": "idle.try_slot(\"behavior_mutation night\")",
+  "expect_red": [
+   "TST-2030"
+  ],
+  "why": "上限 1 本の機械で、点検が走る夜は作法と体の試験が 1 度も始まらない（PRM-497 が破れる）",
+  "by": "skill",
+  "promise": "PRM-891"
+ },
+ {
+  "key": "b5545e1ec91b2aec",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (w.length) why.push(",
+  "replace": "if (false) why.push(",
+  "expect_red": [
+   "TST-2030"
+  ],
+  "why": "手元 CI が枠を待つ間、夜の走行が何時間も譲らない",
+  "by": "skill",
+  "promise": "PRM-891"
+ },
+ {
+  "key": "412e4c09e7f68767",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "if (beside && rest.every((t) => t.name.startsWith(beside)))",
+  "replace": "if (beside)",
+  "expect_red": [
+   "TST-2030"
+  ],
+  "why": "ほかの重い走行が在っても枠を取る",
+  "by": "skill",
+  "promise": "PRM-891"
+ },
+ {
+  "key": "4dc7f7ebb0fc6537",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "t.pid !== process.pid && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2030"
+  ],
+  "why": "夜の走行が自分の札を待つ走行と読み、自分に譲って何も回さない",
+  "by": "skill",
+  "promise": "PRM-891"
  }
 ]

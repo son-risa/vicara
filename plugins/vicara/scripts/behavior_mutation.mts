@@ -650,7 +650,7 @@ export async function night(opts: { n: number; wide: number; jobs: number; model
 
 export type IdleParts = {
   idle_reasons: (o?: { start?: boolean }) => string[]; state_dir: () => string; other_runs: () => string[];
-  ci_reserved: () => string | null; try_slot: (name: string) => { release: () => void } | null; C: { STATE: string };
+  ci_reserved: () => string | null; try_slot: (name: string, beside?: string) => { release: () => void } | null; slot_waiting: (beside: string) => string[]; C: { STATE: string };
 };
 
 /** A mark left by the idle check's own run-mutation: its first line (the tree) lies in the check's folder. A mark that cannot be read
@@ -671,12 +671,12 @@ const nightLog = (s: string): void => console.log(`${new Date().toISOString()} �
 /** The real wiring of night: the idle check's own parts and this file's records (review b1a3a1ea: a wrong wire was green).
  *  **"Free" here is not the idle check's "free"**: these runs only call `claude -p`, and the idle check works all night, so its load line
  *  and its own marks turned night away 7 times out of 7 (12-20, 12-21). Power, person, Claude by day, the CI reservation and heavy runs
- *  (local CI, a hand run-mutation, another night) still turn it away. So does a full slot folder (2026-12-25): the check and night take one
- *  ticket each, and both fit where two runs are allowed /
+ *  (local CI, a hand run-mutation, another night) still turn it away. So does a full slot folder (2026-12-25), but the
+ *  check's own ticket alone does not, and night gives way to a run that waits for room /
  *  night の本物の配線: 点検の部品とこの file の記録（査読 b1a3a1ea: 配線を違えても緑だった）。
  *  **ここの「空いている」は点検の「空いている」と違う**: この走行は `claude -p` を呼ぶだけで、点検は夜通し働くので、点検の負荷の線と
  *  点検自身の印で 7 回中 7 回見送っていた（12-20・12-21）。電源・人・昼の Claude・CI の予約・重い走行（手元 CI・手で打った run-mutation・
- *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検と night は 1 枚ずつ取るので、2 本まで許す機械では並ぶ */
+ *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検の札だけでは見送らず、枠を待つ走行が在れば譲る */
 export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog): NightDeps {
   const heavy = (): string[] => idle.other_runs().filter((p) => !isIdleCheckMark(p, idle.C.STATE));
   return {
@@ -685,12 +685,15 @@ export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog):
       if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push("他の変異試験が走っている");
       const r = idle.ci_reserved();
       if (r) why.push(`CI の予約が ${r} まで`);
+      //   A run that waits for room goes first; its own mark is not up yet / 枠を待つ走行に譲る。その走行の印はまだ無い
+      const w = idle.slot_waiting("mutation_idle ");
+      if (w.length) why.push(`枠を待っている走行が在る（${w.join("・")}）`);
       return why;
     },
     names: () => specNames(), load: loadSpec, rows: (n) => readRows(recordPath(n)),
     locked: (n) => runningPid(recordPath(n)) !== null, markDir: () => idle.state_dir(), others: heavy,
     lockOf: (n) => `${recordPath(n)}.lock`, modelId: probeModelId, run, log,
-    slot: () => idle.try_slot("behavior_mutation night"),
+    slot: () => idle.try_slot("behavior_mutation night", "mutation_idle "),
   };
 }
 

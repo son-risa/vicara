@@ -953,11 +953,13 @@ test("空いている時の点検: maynae の組の名簿は gate-placement.md �
 test("空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）", async () => {
   const go = async (argv: string[], room: (n: number) => boolean) => {
     const ran: string[] = [], held: number[] = [], names: string[] = [];
+    const led: Record<string, any> = { targets: { k1: { at: 0 } }, next_turn: "vicara" }, env0 = process.env.MAYNAE_SLOT_HELD;
     let n = 0, now = 0;
     const did = (what: string): void => { ran.push(what); held.push(now); };
     const r = await runMain(argv, {
       try_slot: (name: string) => { names.push(name); if (!room(++n)) return null; now += 1; return { release: () => { now -= 1; }, file: "/x/ticket" }; },
-      sliced_new_due: () => ["k1"], pick: () => ["k1"], pick_full: () => ["k1"],
+      sliced_new_due: () => ["k1"], pick: () => ["k1"], pick_full: () => ["k1"], load_ledger: () => led,
+      other_batch: async () => { led.next_turn = "maynae"; return "none"; },
       run_batch: async (keys: string[]) => {
         did("run");
         return [Object.fromEntries(keys.map((k) => [k, "red"])), {}, {}];
@@ -965,7 +967,8 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
       auto: { generate: () => [{}], pickAuto: () => [{}], runAuto: () => { did("auto"); return {}; }, recordAuto: (l: unknown) => l, loadLedger: () => ({}),
         saveLedger: () => {}, statusLines: () => [] },
     });
-    return { ran, held, names: [...new Set(names)], out: r.out, left: now };
+    assert.equal(process.env.MAYNAE_SLOT_HELD, env0, "札の env は束の後に元へ戻す");
+    return { ran, held, names: [...new Set(names)], out: r.out, left: now, turn: led.next_turn };
   };
   const all = ["run", "run", "run", "auto"];
   const a = await go(["--max-batches", "1"], () => true);
@@ -973,6 +976,7 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
   for (const [i, what] of ["新しい的の確かめ", "vicara の束", "全員で採点", "決まった壊し方の的"].entries()) {
     const f = await go(["--max-batches", "1"], (n) => n !== i + 1);
     assert.deepEqual([f.ran, f.left], [all.slice(0, i), 0], what);
+    if (i === 1) assert.equal(f.turn, "vicara", "見送った回は、vicara の番を使わない");
     assert.ok(f.out.includes(`${what}を見送る: 重い走行の枠が空いていない`), f.out.slice(-300));
   }
   assert.deepEqual((await go(["--force"], () => false)).ran, ["run", "run"]);
