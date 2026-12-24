@@ -479,7 +479,7 @@ test("配布の検査: 部品の文書・道具・雛形の置き場（docs・sc
   writeFileSync(join(d, "c.md"), "mail: taro" + "@corp" + ".jp\n");
   writeFileSync(join(d, "d.txt"), Buffer.from([0x61, 0, 0x62]));   // found by its bytes, not by its extension / 拡張子でなく中身で見つける
   const got = new Set((await distFindings(d)).map((f) => (JSON.parse(f) as { code: string }).code));
-  assert.deepEqual([...got].sort(), [...DIST_CODES].sort(), "入れた 4 つを 1 つずつ見つける");
+  assert.deepEqual([...got].sort(), ["ABS_PATH", "BINARY", "BINARY_EXT", "PII"], "入れた 4 つを 1 つずつ見つける");
   for (const x of ["docs", "scripts", "platform", "schema", "templates"]) assert.ok(DIST_DIRS.includes(x), `${x} を見ていない`);
   for (const x of DIST_DIRS) assert.deepEqual(await distFindings(join(REPO, "plugins", "vicara", x)), [], x);
 });

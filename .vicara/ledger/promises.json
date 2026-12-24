@@ -9627,7 +9627,7 @@
   ],
   "origin": {
    "repo": "ratchet",
-   "commit": "0e647ca",
+   "commit": "5a20478",
    "date": "2026-12-24",
    "subject": "スキル skill-ops を外し、文書を plugins/vicara/docs へ移した。PRM-169 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
   },
@@ -9644,7 +9644,7 @@
   ],
   "origin": {
    "repo": "ratchet",
-   "commit": "0e647ca",
+   "commit": "5a20478",
    "date": "2026-12-24",
    "subject": "スキル ratchet-tools を外し、台本を plugins/vicara/scripts へ移した。PRM-482 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
   },
@@ -9661,7 +9661,7 @@
   ],
   "origin": {
    "repo": "ratchet",
-   "commit": "0e647ca",
+   "commit": "5a20478",
    "date": "2026-12-24",
    "subject": "文書と道具を skills/ の外へ移すと、配布の検査の範囲から黙って外れた（査読の指摘 S1、2026-12-24）"
   },
