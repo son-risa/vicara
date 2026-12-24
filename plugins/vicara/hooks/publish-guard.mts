@@ -318,10 +318,14 @@ export function revsFor(top: string, repo: string, tip: string): string[] {
   return names.length ? [tip, "--not", ...names.map((n) => `--remotes=${n}`)] : [tip];
 }
 
+const API_PATH = /^\/?repos\//u;
+const pathRepo = (p: string): string => p.replace(API_PATH, "").split("/").slice(0, 2).join("/");
+/** `api` behind a flag, with a path or graphql in the call / 旗の後ろに api が在り、道か graphql を名指す */
+const apiLater = (words: string[]): boolean => !!words[0]?.startsWith("-") && words.includes("api") && words.some((a) => a === "graphql" || API_PATH.test(a));
 /** One step's gh call: the repo it names (-R in every spelling, the api path, GH_REPO) or that gh's default repo decides, and all of
  *  its words. Any subcommand (review 29cb8ac0 G3: issue, release, pr review and merge sent words unchecked). `gh api graphql` names no
  *  repo: graphql is set / 1 段の gh の呼び出し。サブコマンドを問わない。graphql は repo を名指さない */
-export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; creates: boolean; repo: string | null; byDefault: boolean; graphql: boolean; args: string[]; words: string[]; flagged: string[] } | null {
+export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; creates: boolean; repo: string | null; byDefault: boolean; graphql: boolean; args: string[]; words: string[]; flagged: string[]; also: string[] } | null {
   const i = headIdx(seg);
   if (baseName(seg[i]) !== "gh" || i + 1 >= seg.length) return null;
   const local = { ...env };
@@ -345,13 +349,15 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   const makes = (w: string | undefined): boolean => w === "create" || w === "new";
   const pr = words[0]?.startsWith("-") ? words.indexOf("pr") : words[0] === "pr" ? 0 : -1;
   const creates = pr >= 0 && (makes(words[pr + 1]) || (!!words[pr + 1]?.startsWith("-") && words.slice(pr + 2).some(makes)));
-  const no = { verb, creates, byDefault: false, graphql: false, args, words, flagged };
-  //   A flag may stand before `api` too; then only a call that names a path or graphql is read as one (a title may be the word api) /
-  //   api の前にも旗は立つ。そのときは、道か graphql を名指す呼び出しだけを api と読む（題が api という語のこともある）
-  if (words[0] === "api" || (words[0]?.startsWith("-") && words.includes("api") && args.some((a) => a === "graphql" || /^\/?repos\//u.test(a)))) {
+  //   A flag may stand before `api` too, and `api` may as well be that flag's value (`gh -t api pr create`). Which it is cannot be told here,
+  //   so the path (or graphql: every public name) is one more destination, and never takes the place of the first (review of 41a486ad) /
+  //   api の前にも旗は立つ。api がその旗の値のこともあり、ここでは見分けられない。道（graphql なら公開の名を全部）は送り先に足すだけで、置き換えない
+  const also = !apiLater(words) ? [] : args.includes("graphql") ? [...names] : args.filter((a) => API_PATH.test(a)).map(pathRepo);
+  const no = { verb, creates, byDefault: false, graphql: false, args, words, flagged, also };
+  if (words[0] === "api") {
     if (args.includes("graphql")) return { ...no, repo, graphql: true };
-    const path = args.find((a) => /^\/?repos\//u.test(a));
-    if (path) repo = path.replace(/^\/?repos\//u, "").split("/").slice(0, 2).join("/");
+    const path = args.find((a) => API_PATH.test(a));
+    if (path) repo = pathRepo(path);
     else if (!repo) return { ...no, repo: publicIn(names).exec(args.join(" "))?.[0] ?? null };
   }
   if (repo !== null && !repo.includes("{")) return { ...no, repo };
@@ -362,20 +368,21 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
 //   gh calls that send no text to the repo (closed: these alone, with nothing before them) / repo へ文を出さない gh（閉じる向き: これだけ。前に何も無い形）
 const GH_LOOKS: Record<string, string[]> = { pr: ["list", "view", "checks"], run: ["view", "list", "watch"] };
 //   The one-letter switches that may stand in front of `-F` in one word (`-dF b.md`) / 1 語の中で `-F` の前に立てる 1 字の切り替え
-const SWITCHES: Record<string, string> = { review: "acr", merge: "dmrs" };
+const SWITCHES: Record<string, string> = { review: "acr", merge: "dmrs", release: "dp" };
 /** The files a gh call takes its text from, "-" for standard input. `-F` names a file in every call but `gh api` and `gh workflow`, where
  *  it is a field, and a file only after `=@` (`-f` sends its value as written). A word that is the value of a text flag is not a flag /
  *  gh が文を取る file。標準入力は "-"。`-F` は file を指す。`gh api`・`gh workflow` だけは欄で、`=@` の後ろだけが file（`-f` は字のまま送る）。
- *  文の旗の値になっている語は、旗と読まない */
+ *  文の旗の値になっている語は、旗と読まない。旗の後ろに api が在る形は、`名=値` なら欄、ほかは file と読む */
 export function ghFiles(words: string[]): string[] {
   const out: string[] = [], field = words[0] === "api" || words[0] === "workflow", prose = ["pr", "issue", "release"].includes(words[0]);
-  const joined = new RegExp(`^-[${field ? "i" : SWITCHES[words[1]] ?? "defw"}]*F(?:=?([\\s\\S]+))?$`, "u");
+  const either = apiLater(words), verb = [words[0], ...(words[1]?.startsWith("-") ? words : words.slice(1, 2))].find((w) => Object.hasOwn(SWITCHES, w ?? ""));
+  const joined = new RegExp(`^-[${field ? "i" : verb ? SWITCHES[verb] : "defw"}]*F(?:=?([\\s\\S]+))?$`, "u");
   for (let k = 0; k < words.length; k++) {
     const a = words[k], long = /^(--body-file|--notes-file|--input|--field)(?:=([\s\S]*))?$/u.exec(a), short = joined.exec(a);
     if (prose && /^(?:--body|--title|--notes|--subject|-[btn])$/u.test(a)) { k++; continue; }
     if (!long && !short) continue;
     const v = (long ? long[2] : short![1]) ?? words[++k] ?? "";
-    const f = field && long?.[1] !== "--input" ? /^[^=\s]+=@([\s\S]+)$/u.exec(v)?.[1] : v;
+    const f = (field || (either && /^[^=\s]+=/u.test(v))) && long?.[1] !== "--input" ? /^[^=\s]+=@([\s\S]+)$/u.exec(v)?.[1] : v;
     if (f !== undefined) out.push(f);
   }
   return out;
@@ -910,7 +917,7 @@ export function main(d: Payload): void {
     readGh++;
     //   graphql names no repo: every public name is applied (closed) / graphql は repo を名指さないので、公開の名を全部当てる（閉じる向き）
     const asked = g.graphql ? names0 : g.byDefault ? (top0 ? [ghDefaultRepo(top0) ?? ""] : []) : g.repo ? [g.repo] : [];
-    const ts = asked.filter(Boolean).map((n) => found(targetOf(n, top0), n, top0)).filter((t): t is PublishConfig.Target => t !== null);
+    const ts = [...new Set([...asked, ...g.also])].filter(Boolean).map((n) => found(targetOf(n, top0), n, top0)).filter((t): t is PublishConfig.Target => t !== null);
     for (const t of ts) {
       ghTargets.set(t.repo, t);
       if (g.creates && top0) addRoot(top0, t, "HEAD");

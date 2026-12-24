@@ -644,7 +644,9 @@ test("publish-guard: 公開の repo への gh の文の file が無いか、同�
     ["在る file を書き直す", `echo x > ok.md; ${G} --body-file ok.md`], ["在る file を sed で直す", `sed -i '' s/a/b/ ok.md && ${G} --body-file ok.md`],
     ["在る file へ写す", `cp x.md ok.md && ${G} --body-file ${d}/ok.md`], ["gh api の欄の file", "gh api repos/son-risa/vicara/issues -F body=@none.md"],
     ["リリースの文", "gh release create v1 -R son-risa/vicara --notes-file none.md"], ["旗が先の -F", "gh -F none.md pr create -R son-risa/vicara --title t"],
-    ["旗が先の欄", "gh -F body=@none.md api repos/son-risa/vicara/issues"], ["ほかの語の -F", "gh discussion create -R son-risa/vicara --title t -F none.md"],
+    ["旗が先の欄", "gh -F body=@none.md api repos/son-risa/vicara/issues"], ["旗の値の api", "gh -t api pr create -R son-risa/vicara -b repos/foo/bar -F none.md"],
+    ["リリースのまとめた旗", "gh release create v1 -R son-risa/vicara -dpF none.md"],
+    ["pr の後ろの旗とまとめた旗", "gh pr -a review 1 -R son-risa/vicara -cF none.md"], ["ほかの語の -F", "gh discussion create -R son-risa/vicara --title t -F none.md"],
     ["まとめた旗", `${G} -dF none.md`], ["まとめた旗の直付け", "gh pr review 3 -R son-risa/vicara -aFnone.md"], ["題の値の後ろの -F", "gh pr create -R son-risa/vicara --title --body -F none.md"],
     ["大文字違いで書き直す", `echo x > OK.md; ${G} --body-file ok.md`]] as [string, string][]) {
     const r = go(c); if (!blocked(r.out) || r.rows.at(-1)?.rule !== "unread_file") bad.push(`${n}: ${JSON.stringify(r.rows.at(-1))}`);
@@ -655,6 +657,7 @@ test("publish-guard: 公開の repo への gh の文の file が無いか、同�
     .map((c) => [c, go(c.replace("@", `${G} --body-file ok.md`))] as [string, ReturnType<typeof go>])));
   bad.push(...passes([["在る file", go(`${G} --body-file ok.md`)], ["読んでから出す", go(`cat ok.md && ${G} --body-file ok.md`)],
     ["gh api の欄", go("gh api repos/son-risa/vicara/issues -F title=t -f body=b")],
+    ["旗が先の清い欄", go("gh -X POST api repos/son-risa/vicara/issues -F title=t")], ["旗が先の欄の file", go("gh -F body=@ok.md api repos/son-risa/vicara/issues")],
     ["-f は字のまま", go("gh api repos/son-risa/vicara/issues -f body='@x thanks' -f title=t=@none.md")], ["本文の頭が -F", go("gh issue create -R son-risa/vicara --title t --body '-F now reads a file'")],
     ["出した後に消す", go(`${G} --body-file ok.md && rm ok.md`)], ["2 度出す", go("gh pr comment 1 -R son-risa/vicara -F ok.md; gh pr comment 2 -R son-risa/vicara -F ok.md")],
     ["確かめてから出す", go(`test -s ok.md && ${G} --body-file ok.md`)], ["非公開へ", go(`${doc}gh pr create -R son-risa/req-tools --title t --body-file b.md`)]]));

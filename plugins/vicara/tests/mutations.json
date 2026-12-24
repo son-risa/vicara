@@ -9370,7 +9370,7 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "if (path) repo = path.replace(/^\\/?repos\\//u, \"\").split(\"/\").slice(0, 2).join(\"/\");",
+  "find": "if (path) repo = pathRepo(path);",
   "replace": "if (path) repo = null;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: gh は -R の直付け・GH_REPO・gh api の repos/ の道・pr edit と comment も見る（公開の vicara も maynae も）",
   "promise": "PRM-426",
@@ -11676,7 +11676,7 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "SWITCHES[words[1]] ?? \"defw\"",
+  "find": "verb ? SWITCHES[verb] : \"defw\"",
   "replace": "\"\"",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
   "promise": "PRM-479",
@@ -11694,11 +11694,11 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "words[0]?.startsWith(\"-\") && words.includes(\"api\")",
-  "replace": "false",
+  "find": "[...asked, ...g.also]",
+  "replace": "g.also.length ? g.also : asked",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
   "promise": "PRM-479",
-  "why": "★ **`api` の前に旗が立つと送り先を読めず、非公開の clone から公開の repo へ出る形を通す**（2026-12-24、合流前の査読）",
+  "why": "★ **旗の後ろの `api` の道で送り先を置き換えると、旗の値が api で本文の頭が `repos/` のとき、公開の repo へ出る文を照らさずに通す**（2026-12-24、合流前の査読）",
   "by": "skill"
  },
  {
@@ -11708,6 +11708,24 @@
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
   "promise": "PRM-479",
   "why": "★ **gh の後ろの段まで書き手に数えると、出した後に file を消す普通の命令を止める**（2026-12-24、合流前の査読）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const also = !apiLater(words) ? []",
+  "replace": "const also = apiLater(words) ? []",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
+  "promise": "PRM-479",
+  "why": "★ **`api` の前に旗が立つと送り先を読めず、非公開の clone から公開の repo へ出る形を通す**（2026-12-24、合流前の査読）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(either && /^[^=\\s]+=/u.test(v))",
+  "replace": "false",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）",
+  "promise": "PRM-479",
+  "why": "★ **旗の後ろに api が在る形で `名=値` を file と読むと、清い呼び出しを止める**（2026-12-24、合流前の査読）",
   "by": "skill"
  }
 ]

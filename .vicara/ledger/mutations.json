@@ -12561,9 +12561,9 @@
   "promise": "PRM-426"
  },
  {
-  "key": "0302e2790824c01a",
+  "key": "0479856a38fbdb41",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (path) repo = path.replace(/^\\/?repos\\//u, \"\").split(\"/\").slice(0, 2).join(\"/\");",
+  "find": "if (path) repo = pathRepo(path);",
   "replace": "if (path) repo = null;",
   "expect_red": [
    "TST-1847"
@@ -16827,9 +16827,9 @@
   "promise": "PRM-479"
  },
  {
-  "key": "c9fcae3c7c39dcd1",
+  "key": "28cb329728c94855",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "SWITCHES[words[1]] ?? \"defw\"",
+  "find": "verb ? SWITCHES[verb] : \"defw\"",
   "replace": "\"\"",
   "expect_red": [
    "TST-1967"
@@ -16851,14 +16851,14 @@
   "promise": "PRM-479"
  },
  {
-  "key": "4e3c72ee0e1889f5",
+  "key": "37c5b93987b7c62b",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "words[0]?.startsWith(\"-\") && words.includes(\"api\")",
-  "replace": "false",
+  "find": "[...asked, ...g.also]",
+  "replace": "g.also.length ? g.also : asked",
   "expect_red": [
    "TST-1967"
   ],
-  "why": "★ **`api` の前に旗が立つと送り先を読めず、非公開の clone から公開の repo へ出る形を通す**（2026-12-24、合流前の査読）",
+  "why": "★ **旗の後ろの `api` の道で送り先を置き換えると、旗の値が api で本文の頭が `repos/` のとき、公開の repo へ出る文を照らさずに通す**（2026-12-24、合流前の査読）",
   "by": "skill",
   "promise": "PRM-479"
  },
@@ -16871,6 +16871,30 @@
    "TST-1967"
   ],
   "why": "★ **gh の後ろの段まで書き手に数えると、出した後に file を消す普通の命令を止める**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "1e8bcdbd0e7cba31",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const also = !apiLater(words) ? []",
+  "replace": "const also = apiLater(words) ? []",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **`api` の前に旗が立つと送り先を読めず、非公開の clone から公開の repo へ出る形を通す**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "bba244778e4dc8a0",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(either && /^[^=\\s]+=/u.test(v))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **旗の後ろに api が在る形で `名=値` を file と読むと、清い呼び出しを止める**（2026-12-24、合流前の査読）",
   "by": "skill",
   "promise": "PRM-479"
  }
