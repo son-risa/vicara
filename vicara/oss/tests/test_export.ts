@@ -13,7 +13,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arraySpans, buildCopy, dropElements, excluded, parseReplace, runExport, TARGETS } from "../export.mts";
 import { CI_PROC, ciBusy, outgoing, RESERVED, SKIP_MAX_SEC, skipRound, statePath, watchOnce } from "../publish-watch.mts";
-import { verifyWritten } from "../blob-check.mts";
+import { type Entry, verifyWritten, writeExclusive } from "../blob-check.mts";
 import { loadPublishConfig } from "../publish-config.mts";
 import { GIT_NO_SWAP, GIT_PLACE_VARS } from "../check_oss.mts";
 import { PRIVATE_ONLY, SNAPSHOT_MARK, skipInSnapshot } from "../public-snapshot.mts";
@@ -429,6 +429,13 @@ function foldsNames(a: string, b: string, base = tmpdir()): boolean {
 }
 
 test("watch: names the file system itself folds (ſ and s, ß and ss, a folder too) stop where it folds them, and go out where it does not; a word in either still stops (review 4d09e73a J1, K1) / file system が重ねる名は、重ねる所では止め、重ねない所では出す", (t) => {
+  //   On any file system: a name that is already there is a problem, a file or a folder (Linux folds no names, so the cases below cannot show it) /
+  //   どの file system でも: 既に在る名は、file も folder も問題にする（Linux は名を重ねないので、下の場面では確かめられない）
+  const ent = (path: string): Entry => ({ mode: "100644", sha: "b", path }), same = new Map([["b", Buffer.from("same")]]);
+  const fresh = (): string => { const d = mkdtempSync(join(tmpdir(), "blob-wx-")); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
+  assert.equal(writeExclusive(fresh(), [ent("a.txt"), ent("a.txt")], same).length, 1, "the second file");
+  const held = fresh(); mkdirSync(join(held, "s"));
+  assert.equal(writeExclusive(held, [ent("s/a.txt")], same).length, 1, "the folder already there");
   const LS = "\u017F", SZ = "\u00DF";
   const ci = `git -c user.name=t -c user.email=${NOREPLY} commit -q`;
   const blob = (body: string): string => `$(printf '${body}' | git hash-object -w --stdin)`;
