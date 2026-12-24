@@ -38,11 +38,19 @@ export function blanked(cmd: string): string {
   return cmd.replace(/(<<-?[ \t]*(['"]?)([\w.-]+)\2[^\n]*\n)((?:[\s\S]*?\n)?[ \t]*\3)(?=\n|$)/gu, (_, head: string, _q, _t, body: string) => head + hide(body))
     .replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + hide(q.slice(1, -1)) + q[0]);
 }
-/** Typed: the form is there without the blanked parts, or it starts outside them (`cp a "$PWD/x"`: only an argument is quoted) /
- *  打った: 伏せた所を抜いても形が在るか、形の始まりが伏せた所の外に在る（引数だけを引用で囲んだ命令） */
-export function isTyped(re: RegExp, cmd: string): boolean {
-  const b = blanked(cmd);
-  return re.test(b.replaceAll("\u0001", "")) || [...cmd.matchAll(new RegExp(re.source, re.flags + "g"))].some((m) => b[m.index] !== "\u0001");
+/** "typed": the form is there without the blanked parts, or it starts outside them (`cp a "$PWD/x"`: only an argument is quoted). "quoted": it
+ *  starts inside them. Looked at as written and with broken lines joined; and also with the `;` `|` `&` and newlines inside quotes made spaces,
+ *  because an expression usually stops at them (`sed -i 's|a|b|' "$PWD/x"`) /
+ *  「typed」: 伏せた所を抜いても形が在るか、形の始まりが伏せた所の外に在る（引数だけを引用で囲んだ命令）。「quoted」: 始まりが中に在る。
+ *  元の字のままと、継いだ行をつないだ物の両方を見る。式はふつう ; | & と改行で切れるので、引用の中のそれを空白に替えた物も見る */
+export function look(re: RegExp, cmd: string): "typed" | "quoted" | null {
+  let quoted = false;
+  for (const text of new Set([cmd, joined(cmd)])) {
+    const b = blanked(text), soft = text.replace(/[\n;|&]/gu, (c, at: number) => (b[at] === "\u0001" ? " " : c));
+    if (re.test(b.replaceAll("\u0001", ""))) return "typed";
+    for (const x of [text, soft]) for (const m of x.matchAll(new RegExp(re.source, re.flags + "g"))) { if (b[m.index] !== "\u0001") return "typed"; quoted = true; }
+  }
+  return quoted ? "quoted" : null;
 }
 
 /** Counts the forms in the records under `projects` since `from` / `projects` の下の記録で、`from` より後の分を数える */
@@ -64,10 +72,11 @@ export async function countIn(projects: string, forms: Form[], from: number): Pr
         if (c?.type !== "tool_use" || c.name !== "Bash" || (c.id && seen.has(c.id))) continue;
         seen.add(c.id);
         out.commands++;
-        const cmd = joined(String(c.input?.command ?? ""));
+        const cmd = String(c.input?.command ?? "");
         res.forEach((re, i) => {
-          if (isTyped(re, cmd)) { out.hits[i].typed++; talks[i].add(f); }
-          else if (re.test(cmd)) { out.hits[i].quoted++; out.hits[i].open.push(`${path} ${c.id}`); }
+          const how = look(re, cmd);
+          if (how === "typed") { out.hits[i].typed++; talks[i].add(f); }
+          else if (how === "quoted") { out.hits[i].quoted++; out.hits[i].open.push(`${path} ${c.id}`); }
         });
       }
     }

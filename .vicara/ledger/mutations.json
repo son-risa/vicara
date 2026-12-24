@@ -17836,9 +17836,9 @@
   "promise": "PRM-674"
  },
  {
-  "key": "ae33ac35249ef1e0",
+  "key": "1bbe36996adda996",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": "else if (re.test(cmd))",
+  "find": "else if (how === \"quoted\")",
   "replace": "else if (false)",
   "expect_red": [
    "TST-2012"
@@ -17956,21 +17956,9 @@
   "promise": "PRM-675"
  },
  {
-  "key": "382f55b82c0aeaeb",
+  "key": "48e500ba8466a938",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": "const cmd = joined(String(c.input?.command ?? \"\"));",
-  "replace": "const cmd = String(c.input?.command ?? \"\");",
-  "expect_red": [
-   "TST-2015"
-  ],
-  "why": "行を継いだ命令を、打った 0 回・引用 0 回と読む（査読 T1）（2026-12-25、案 D）",
-  "by": "skill",
-  "promise": "PRM-675"
- },
- {
-  "key": "9ff8cb890604902a",
-  "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": " || [...cmd.matchAll(new RegExp(re.source, re.flags + \"g\"))].some((m) => b[m.index] !== \"\\u0001\")",
+  "find": "if (b[m.index] !== \"\\u0001\") return \"typed\"; ",
   "replace": "",
   "expect_red": [
    "TST-2015"
@@ -17988,6 +17976,42 @@
    "TST-2012"
   ],
   "why": "4 件目からを名指さず、命令として渡した 1 件が見られない（査読 T3）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "44b7f1744c6db5e0",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "[cmd, joined(cmd)]",
+  "replace": "[joined(cmd)]",
+  "expect_red": [
+   "TST-2016"
+  ],
+  "why": "継ぎで語を割る形そのものを、いつも 0 回と読む（査読 U1）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "2b0036170452eb0f",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "for (const x of [text, soft])",
+  "replace": "for (const x of [text])",
+  "expect_red": [
+   "TST-2016"
+  ],
+  "why": "引用の中の ; や | で式が切れ、打った命令を 0 回と読む（査読 U2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "f773e1c85f86a4eb",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "cmd.replace(/[ \\t]*\\\\\\n[ \\t]+/gu, \" \").replace(/\\\\\\n/gu, \"\")",
+  "replace": "cmd",
+  "expect_red": [
+   "TST-2015"
+  ],
+  "why": "行を継いだ命令を、打った 0 回・引用 0 回と読む（査読 T1）（2026-12-25、案 D）",
   "by": "skill",
   "promise": "PRM-675"
  }

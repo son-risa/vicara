@@ -7906,5 +7906,9 @@
  "TST-2015": {
   "name": "TS の試験 test_typed_count.ts: typed_count: 行を継いだ命令と、引数だけを引用で囲んだ命令も、打った回に数える",
   "runner": "contract"
+ },
+ "TST-2016": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 継ぎそのものの形と、引用の中に区切りの字が在る命令も、打った回に数える",
+  "runner": "contract"
  }
 }

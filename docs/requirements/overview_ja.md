@@ -341,7 +341,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-22, D-32
 - 的が壊す file: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 約束 4・試験 9・的 31
+- 約束 4・試験 10・的 33
 
   - PRM-131: 査読の記録は、follows の最長の鎖で巡を数え、指摘の行を字面で指して git blame で場所（base・this\_pr・prior\_round）を出し、助言の表を上から当てて最初に合った行を採る
   - PRM-383: 査読の巡の道具は、4 巡目から、巡の鎖（巡を数えるのと同じ最長の鎖）で最後の巡まで 3 巡以上続けて指摘のあった file を、続いた巡の数・指摘のあった巡の数・指摘の数とともに出す

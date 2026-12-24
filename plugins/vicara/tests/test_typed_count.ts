@@ -53,6 +53,13 @@ test("typed_count: 行を継いだ命令と、引数だけを引用で囲んだ�
   assert.ok(r.out.includes("| cp TODO | 1 | 1 | 1 |"), r.out);
 });
 
+test("typed_count: 継ぎそのものの形と、引用の中に区切りの字が在る命令も、打った回に数える", () => {
+  const r = go({ "a.jsonl": [call("1", "rm \\\n -rf d"), call("2", `sed -i '' 's|a|b|' "$PWD/TODO.md"`), call("3", `python3 -c 'a\nb' "$PWD/TODO.md"`)] },
+    [{ name: "split rm", re: "\\brm\\s*\\\\\\n\\s*-rf", example: "rm \\\n -rf d" }, { name: "sed TODO", re: "\\bsed -i[^\\n;|]*TODO\\.md", example: "sed -i '' s/a/b/ TODO.md" },
+      { name: "py TODO", re: "\\bpython3 -c[^\\n;|]*TODO\\.md", example: "python3 -c 1 TODO.md" }]);
+  for (const n of ["split rm", "sed TODO", "py TODO"]) assert.ok(r.out.includes(`| ${n} | 1 | 1 | 0 |`), r.out);
+});
+
 test("typed_count: 別の PC の分も足す", () => {
   const r = go({ "a.jsonl": [call("1", "ls")] }, [FORM], ["--host", "other"], { "c.jsonl": [call("7", T)] });
   assert.equal(r.rc, 0, r.out);

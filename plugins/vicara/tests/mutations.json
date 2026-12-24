@@ -12433,7 +12433,7 @@
  },
  {
   "file": "scripts/typed_count.mts",
-  "find": "else if (re.test(cmd))",
+  "find": "else if (how === \"quoted\")",
   "replace": "else if (false)",
   "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回が 0 で引用の中に在れば、開く記録を名指し、命令の文は出さない",
   "promise": "PRM-675",
@@ -12523,16 +12523,7 @@
  },
  {
   "file": "scripts/typed_count.mts",
-  "find": "const cmd = joined(String(c.input?.command ?? \"\"));",
-  "replace": "const cmd = String(c.input?.command ?? \"\");",
-  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 行を継いだ命令と、引数だけを引用で囲んだ命令も、打った回に数える",
-  "promise": "PRM-675",
-  "why": "行を継いだ命令を、打った 0 回・引用 0 回と読む（査読 T1）（2026-12-25、案 D）",
-  "by": "skill"
- },
- {
-  "file": "scripts/typed_count.mts",
-  "find": " || [...cmd.matchAll(new RegExp(re.source, re.flags + \"g\"))].some((m) => b[m.index] !== \"\\u0001\")",
+  "find": "if (b[m.index] !== \"\\u0001\") return \"typed\"; ",
   "replace": "",
   "expect_red": "TS の試験 test_typed_count.ts: typed_count: 行を継いだ命令と、引数だけを引用で囲んだ命令も、打った回に数える",
   "promise": "PRM-675",
@@ -12546,6 +12537,33 @@
   "expect_red": "TS の試験 test_typed_count.ts: typed_count: 打った回が 0 で引用の中に在れば、開く記録を名指し、命令の文は出さない",
   "promise": "PRM-675",
   "why": "4 件目からを名指さず、命令として渡した 1 件が見られない（査読 T3）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "[cmd, joined(cmd)]",
+  "replace": "[joined(cmd)]",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 継ぎそのものの形と、引用の中に区切りの字が在る命令も、打った回に数える",
+  "promise": "PRM-675",
+  "why": "継ぎで語を割る形そのものを、いつも 0 回と読む（査読 U1）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "for (const x of [text, soft])",
+  "replace": "for (const x of [text])",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 継ぎそのものの形と、引用の中に区切りの字が在る命令も、打った回に数える",
+  "promise": "PRM-675",
+  "why": "引用の中の ; や | で式が切れ、打った命令を 0 回と読む（査読 U2）（2026-12-25、案 D）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/typed_count.mts",
+  "find": "cmd.replace(/[ \\t]*\\\\\\n[ \\t]+/gu, \" \").replace(/\\\\\\n/gu, \"\")",
+  "replace": "cmd",
+  "expect_red": "TS の試験 test_typed_count.ts: typed_count: 行を継いだ命令と、引数だけを引用で囲んだ命令も、打った回に数える",
+  "promise": "PRM-675",
+  "why": "行を継いだ命令を、打った 0 回・引用 0 回と読む（査読 T1）（2026-12-25、案 D）",
   "by": "skill"
  }
 ]
