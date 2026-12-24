@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-50 parts, 461 active promises. 303 targets are not tied to a promise yet.
+50 parts, 465 active promises. 303 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -157,10 +157,10 @@ Every part with an active promise has a requirement in plain words, and this ove
 
 On GitHub every test file is run exactly once. Any failing stage fails the whole run. The result is tied to the content at the start, so work can go on during the run without spoiling it.
 
-- Design: D-09, D-30
-- Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/ci_local.mts`
-- 10 promises, 13 tests, 25 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464
+- Design: D-09, D-22, D-30
+- Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`
+- 14 promises, 17 tests, 38 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674
 
 ### Not disturbing a measurement (run-guard)
 

@@ -17678,5 +17678,161 @@
   "why": "作法 1 つを回し始めると、人が戻っても CI の予約が入っても終わりまで続ける（2026-12-24、査読の指摘 I6）",
   "by": "skill",
   "promise": "PRM-495"
+ },
+ {
+  "key": "8e002378341a8720",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "out.push(d); tell(d);",
+  "replace": "out.push(d); tell(d); if (!d.good) return;",
+  "expect_red": [
+   "TST-2007"
+  ],
+  "why": "最初の赤で残りを走らせず、2 つ目の赤が CI まで見えない（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-671"
+ },
+ {
+  "key": "664016bbc89e2d37",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "jobs.push({ name: s.name, cmd: s.cmd.map((x, i) => (i === 1 ? join(root, x) : x)), cwd: root, ok: (s.ok as number[] | undefined) ?? [0] });",
+  "replace": "",
+  "expect_red": [
+   "TST-2007"
+  ],
+  "why": "宣言の命令の段を走らせず、段の赤が CI まで見えない（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-671"
+ },
+ {
+  "key": "6a2433472dc9be21",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "return red.length ? 1 : 0;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-2007"
+  ],
+  "why": "赤が在るのに 0 で終わる（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-671"
+ },
+ {
+  "key": "9fa2a77c07005781",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "{ skipped.push(`${rel}（前の記録で ${maxSec} 秒より長い）`); continue; }",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-2008"
+  ],
+  "why": "走らせなかった長い試験を黙って落とし、緑と読まれる（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-672"
+ },
+ {
+  "key": "be93617d7bffe80d",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if ((secs[rel] ?? 0) > maxSec)",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2008"
+  ],
+  "why": "長い試験まで走らせ、先に見る道具が CI と同じだけ待たせる（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-672"
+ },
+ {
+  "key": "92a7069ed23bae57",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "skipped.push(`段「${s.name}」`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2008"
+  ],
+  "why": "命令でない段を黙って落とす。最初の版は「生成物」の段を落としていた（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-672"
+ },
+ {
+  "key": "46414496014d32f8",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if (s.contract) skipped.push(\"契約試験の束ね\");",
+  "replace": "",
+  "expect_red": [
+   "TST-2008"
+  ],
+  "why": "契約試験の束ねを走らせていないことを言わない（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-672"
+ },
+ {
+  "key": "9a08c2d4d99ac5be",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "delete process.env[k];",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-2009"
+  ],
+  "why": "呼ぶ側の作者の変数が試験に渡り、関係の無い赤が出る（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-673"
+ },
+ {
+  "key": "b0d99860e85c6490",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "return { MAYNAE_STATE_DIR: join(d, \"state\"), XDG_STATE_HOME: join(d, \"xdg\"), NODE_COMPILE_CACHE: join(state, \"cache\") };",
+  "replace": "return { NODE_COMPILE_CACHE: join(state, \"cache\") };",
+  "expect_red": [
+   "TST-2009"
+  ],
+  "why": "試験が本物の状態の置き場に書く（2026-12-24、案 C）",
+  "by": "skill",
+  "promise": "PRM-673"
+ },
+ {
+  "key": "9fe6ebec3ea10cd9",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if (!again.good) { Object.assign(d, again); continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-2010"
+  ],
+  "why": "単独でも赤の物まで緑に数え、本物の赤を隠す（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-674"
+ },
+ {
+  "key": "9365aa3450a3600f",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "d.good = true;",
+  "replace": "",
+  "expect_red": [
+   "TST-2010"
+  ],
+  "why": "並べたせいの赤を本物の赤に数え、無い不具合を追わせる（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-674"
+ },
+ {
+  "key": "59a6a9f6b5e8709c",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${d.name}`, d.out) ?? \"残せなかった\"}）`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2010"
+  ],
+  "why": "並べたときの赤を黙って緑にし、ぶつかる試験に気づけない（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-674"
+ },
+ {
+  "key": "71232c415283c670",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "runAll([d.job], 1, one(fresh()))",
+  "replace": "runAll([d.job], 1, one({ MAYNAE_STATE_DIR: join(state, \"0\", \"state\") }))",
+  "expect_red": [
+   "TST-2010"
+  ],
+  "why": "1 回目が残した物で、まっさらな置き場でだけ出る赤が緑に変わる（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-674"
  }
 ]
