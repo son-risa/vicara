@@ -4,7 +4,7 @@
 // **その書き方の命令が何回打たれたか** —— 門のすり抜けを見つけた査読者が、重さを決める前に数える（2026-12-25、オーナーの許し）。
 // 会話の記録の Bash の呼びを読むだけで、そこには何も書かない。命令の文は出さない。
 //
-//   typed  / 打った:       the form is there with heredoc bodies and quoted text taken out / heredoc の本文と引用の中を外しても、その形が在る
+//   typed  / 打った:       the form starts outside heredoc bodies and quoted text / 形の始まりが、heredoc の本文と引用の中の外に在る
 //   quoted / 引用の中だけ: only inside those: an example in a document, or a command handed to `bash -c` or ssh. Open those records /
 //                          外した所にだけ在る。文書の例のことも、`bash -c` や ssh に渡した命令のこともある。その記録を開いて見る
 //   A count of 0 makes a finding optional, so a 0 that only means "could not look" ends with rc 2: an example the expression does not match,
@@ -19,7 +19,7 @@
 // This file imports nothing of its own repository, because it also runs from standard input on another machine /
 // 別の PC では標準入力から走るので、この repo のほかの file を読み込まない
 import { spawnSync } from "node:child_process";
-import { createReadStream, readFileSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -30,10 +30,19 @@ export type Form = { name: string; re: string; example: string };
 type Hit = { typed: number; quoted: number; talks: number; open: string[] };
 export type Count = { host: string; commands: number; files: number; bad: number; hits: Hit[] };
 
-/** The command without heredoc bodies and quoted text / heredoc の本文と引用の中を外した命令 */
-export function bare(cmd: string): string {
-  return cmd.replace(/<<-?[ \t]*(['"]?)([\w.-]+)\1([^\n]*)\n(?:[\s\S]*?\n)?[ \t]*\2(?=\n|$)/gu, "<<$2$3")
-    .replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + q[0]);
+/** The command on one line where a backslash broke it / 「\」で継いだ行をつないだ命令 */
+export const joined = (cmd: string): string => cmd.replace(/[ \t]*\\\n[ \t]+/gu, " ").replace(/\\\n/gu, "");
+/** The same length, with heredoc bodies and quoted text blanked / 長さは同じまま、heredoc の本文と引用の中を伏せた命令 */
+export function blanked(cmd: string): string {
+  const hide = (x: string): string => "\u0001".repeat(x.length);
+  return cmd.replace(/(<<-?[ \t]*(['"]?)([\w.-]+)\2[^\n]*\n)((?:[\s\S]*?\n)?[ \t]*\3)(?=\n|$)/gu, (_, head: string, _q, _t, body: string) => head + hide(body))
+    .replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + hide(q.slice(1, -1)) + q[0]);
+}
+/** Typed: the form is there without the blanked parts, or it starts outside them (`cp a "$PWD/x"`: only an argument is quoted) /
+ *  打った: 伏せた所を抜いても形が在るか、形の始まりが伏せた所の外に在る（引数だけを引用で囲んだ命令） */
+export function isTyped(re: RegExp, cmd: string): boolean {
+  const b = blanked(cmd);
+  return re.test(b.replaceAll("\u0001", "")) || [...cmd.matchAll(new RegExp(re.source, re.flags + "g"))].some((m) => b[m.index] !== "\u0001");
 }
 
 /** Counts the forms in the records under `projects` since `from` / `projects` の下の記録で、`from` より後の分を数える */
@@ -52,13 +61,13 @@ export async function countIn(projects: string, forms: Form[], from: number): Pr
       if (!(Date.parse(r?.timestamp ?? "") >= from) || !Array.isArray(r.message?.content)) continue;
       for (const c of r.message.content) {
         //   A resumed conversation copies earlier calls into a new record / 開き直した会話は、前の呼びを新しい記録に写す
-        if (c?.type !== "tool_use" || c.name !== "Bash" || seen.has(c.id)) continue;
+        if (c?.type !== "tool_use" || c.name !== "Bash" || (c.id && seen.has(c.id))) continue;
         seen.add(c.id);
         out.commands++;
-        const cmd = String(c.input?.command ?? ""), typed = bare(cmd);
+        const cmd = joined(String(c.input?.command ?? ""));
         res.forEach((re, i) => {
-          if (re.test(typed)) { out.hits[i].typed++; talks[i].add(f); }
-          else if (re.test(cmd)) { out.hits[i].quoted++; if (out.hits[i].open.length < 3) out.hits[i].open.push(`${path} ${c.id}`); }
+          if (isTyped(re, cmd)) { out.hits[i].typed++; talks[i].add(f); }
+          else if (re.test(cmd)) { out.hits[i].quoted++; out.hits[i].open.push(`${path} ${c.id}`); }
         });
       }
     }
@@ -110,9 +119,10 @@ export async function main(argv: string[]): Promise<number> {
     const sum = (k: "typed" | "quoted" | "talks"): number => counts.reduce((s, c) => s + c.hits[i][k], 0);
     console.log(`| ${f.name} | ${sum("typed")} | ${sum("talks")} | ${sum("quoted")} |`);
   });
+  if (counts.some((c) => c.bad)) console.log("\n読めない行が在るので、0 回は「少なくとも 0 回」と読む。");
   const open = forms.flatMap((f, i) => (counts.some((c) => c.hits[i].typed) ? [] : counts.flatMap((c) => c.hits[i].open.map((o) => `  ${f.name}: ${c.host} ${o}`))));
-  if (open.length) console.log(`\n打った回が 0 で、引用の中に在る物。開いて、命令として渡したかを見る（PC と形ごとに 3 件まで）:\n${open.join("\n")}`);
+  if (open.length) console.log(`\n打った回が 0 で、引用の中に在る物。全部開いて、命令として渡したかを見る:\n${open.join("\n")}`);
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = await main(process.argv.slice(2));
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

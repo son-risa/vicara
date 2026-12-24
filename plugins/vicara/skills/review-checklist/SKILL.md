@@ -67,7 +67,7 @@ For a finding that a gate lets a form of command through, set its `kind` from th
 | Not counted, or the count ended with rc 2 | `repair` |
 | Never typed, and the step can be redone | `insurance`: kept in the record; fixing it is optional and does not hold the merge |
 
-- A form found only inside quotes is not yet "never typed": open the records the tool names and see whether it was handed to `bash -c`, `eval` or ssh as a command.
+- A form found only inside quotes is not yet "never typed": open every record the tool names. If it was handed to a shell as a command (`bash -c`, `eval`, ssh, a heredoc into `bash`) or was itself run with a part of it quoted, it was typed. If any of the records was not opened, it is "not counted".
 - The table is only for ways through. A legitimate operation that a gate stops, and a defect that is not a form of command, are weighed as before.
 
 Why: of 18 forms that past reviews had found, 13 were never typed in 28 days on this Mac (69,547 commands). A count from one machine is not enough: a forced merge had 0 there and 2 on the other machine.

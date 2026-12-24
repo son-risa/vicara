@@ -40,10 +40,17 @@ test("typed_count: 打った回と、引用や heredoc の中だけの回を分�
 });
 
 test("typed_count: 打った回が 0 で引用の中に在れば、開く記録を名指し、命令の文は出さない", () => {
-  const r = go({ "a.jsonl": [call("call-9", `bash -c "${T}"`)] });
-  assert.ok(r.out.includes("| xargs sed | 0 | 0 | 1 |"), r.out);
-  assert.match(r.out, /a\.jsonl call-9/u);
+  const r = go({ "a.jsonl": [...["5", "6", "7", "8"].map((n) => call(`call-${n}`, `echo '${T}'`)), call("call-9", `bash -c "${T}"`)] });
+  assert.ok(r.out.includes("| xargs sed | 0 | 0 | 5 |"), r.out);
+  for (const n of ["5", "6", "7", "8", "9"]) assert.ok(r.out.includes(`a.jsonl call-${n}`), r.out);
   assert.ok(!r.out.includes("s/a/b/"), r.out);
+});
+
+test("typed_count: 行を継いだ命令と、引数だけを引用で囲んだ命令も、打った回に数える", () => {
+  const r = go({ "a.jsonl": [call("1", "ls | xargs \\\nsed -i s/a/b/ f"), call("2", "ls | xargs sed \\\n    -i s/a/b/ f"), call("3", 'cp /tmp/a "$PWD/TODO.md"'), call("4", "echo 'cp a TODO.md'")] },
+    [FORM, { name: "cp TODO", re: "\\bcp [^\\n;|]*TODO\\.md", example: "cp a TODO.md" }]);
+  assert.ok(r.out.includes("| xargs sed | 2 | 1 | 0 |"), r.out);
+  assert.ok(r.out.includes("| cp TODO | 1 | 1 | 1 |"), r.out);
 });
 
 test("typed_count: 別の PC の分も足す", () => {
