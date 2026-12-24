@@ -346,7 +346,9 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   const pr = words[0]?.startsWith("-") ? words.indexOf("pr") : words[0] === "pr" ? 0 : -1;
   const creates = pr >= 0 && (makes(words[pr + 1]) || (!!words[pr + 1]?.startsWith("-") && words.slice(pr + 2).some(makes)));
   const no = { verb, creates, byDefault: false, graphql: false, args, words, flagged };
-  if (words[0] === "api") {
+  //   A flag may stand before `api` too; then only a call that names a path or graphql is read as one (a title may be the word api) /
+  //   api の前にも旗は立つ。そのときは、道か graphql を名指す呼び出しだけを api と読む（題が api という語のこともある）
+  if (words[0] === "api" || (words[0]?.startsWith("-") && words.includes("api") && args.some((a) => a === "graphql" || /^\/?repos\//u.test(a)))) {
     if (args.includes("graphql")) return { ...no, repo, graphql: true };
     const path = args.find((a) => /^\/?repos\//u.test(a));
     if (path) repo = path.replace(/^\/?repos\//u, "").split("/").slice(0, 2).join("/");
@@ -359,25 +361,37 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
 
 //   gh calls that send no text to the repo (closed: these alone, with nothing before them) / repo へ文を出さない gh（閉じる向き: これだけ。前に何も無い形）
 const GH_LOOKS: Record<string, string[]> = { pr: ["list", "view", "checks"], run: ["view", "list", "watch"] };
-/** The files a gh call takes its text from, "-" for standard input. `-F` names a file only for pr, issue and release; for api it is a
- *  field, and a file only after `=@` / gh が文を取る file。標準入力は "-"。`-F` が file を指すのは pr・issue・release だけで、api では欄。欄は `=@` の後ろだけが file */
+//   The one-letter switches that may stand in front of `-F` in one word (`-dF b.md`) / 1 語の中で `-F` の前に立てる 1 字の切り替え
+const SWITCHES: Record<string, string> = { review: "acr", merge: "dmrs" };
+/** The files a gh call takes its text from, "-" for standard input. `-F` names a file in every call but `gh api` and `gh workflow`, where
+ *  it is a field, and a file only after `=@` (`-f` sends its value as written). A word that is the value of a text flag is not a flag /
+ *  gh が文を取る file。標準入力は "-"。`-F` は file を指す。`gh api`・`gh workflow` だけは欄で、`=@` の後ろだけが file（`-f` は字のまま送る）。
+ *  文の旗の値になっている語は、旗と読まない */
 export function ghFiles(words: string[]): string[] {
-  const out: string[] = [], prose = ["pr", "issue", "release"].includes(words[0]), api = words[0] === "api" || words[0] === "workflow";
-  words.forEach((a, k) => {
-    const f = ["--body-file", "--notes-file", "--input"].includes(a) || (prose && a === "-F") ? words[k + 1] ?? ""
-      : /^(?:--body-file|--notes-file|--input)=([\s\S]*)$/u.exec(a)?.[1] ?? (prose ? /^-F=?([\s\S]+)$/u.exec(a)?.[1] : undefined)
-        ?? (api ? /^(?:-F|--field=)?[^=\s]+=@([\s\S]+)$/u.exec(a)?.[1] : undefined);
+  const out: string[] = [], field = words[0] === "api" || words[0] === "workflow", prose = ["pr", "issue", "release"].includes(words[0]);
+  const joined = new RegExp(`^-[${field ? "i" : SWITCHES[words[1]] ?? "defw"}]*F(?:=?([\\s\\S]+))?$`, "u");
+  for (let k = 0; k < words.length; k++) {
+    const a = words[k], long = /^(--body-file|--notes-file|--input|--field)(?:=([\s\S]*))?$/u.exec(a), short = joined.exec(a);
+    if (prose && /^(?:--body|--title|--notes|--subject|-[btn])$/u.test(a)) { k++; continue; }
+    if (!long && !short) continue;
+    const v = (long ? long[2] : short![1]) ?? words[++k] ?? "";
+    const f = field && long?.[1] !== "--input" ? /^[^=\s]+=@([\s\S]+)$/u.exec(v)?.[1] : v;
     if (f !== undefined) out.push(f);
-  });
+  }
   return out;
 }
-/** Another step of the command that may write the file: it names the file and does more than read it, or sends its output there. What the
- *  gate reads now is then not what gh will send / 同じ命令の別の段がその file を書きうるか: 名を書いていて、読むだけの段でないか、出力の先にしている。
- *  そのとき、門がいま読む中身は gh が出す中身ではない */
+//   Steps besides the reading ones that name a file and do not write it / 読むだけの段のほかに、file の名を書いてもそれを書き換えない段
+const leaves = (s: string[]): boolean => readStep(s) || s[0] === "test" || s[0] === "[" || (s[0] === "git" && s[1] === "add")
+  || (s[0] === "gh" && ["pr", "issue"].includes(s[1]) && ["create", "comment", "edit", "review", "view"].includes(s[2]));
+/** Another step of the command that may write the file before gh reads it: it names the file and does more than read it, or sends its output
+ *  there. What the gate reads now is then not what gh will send. Steps after gh do not count: where the text order is not the running order
+ *  (a loop, a function), a gh call is stopped as unreadable before this / gh が読む前に、同じ命令の別の段がその file を書きうるか: 名を書いていて、読むだけの段でないか、出力の先にしている。
+ *  そのとき、門がいま読む中身は gh が出す中身ではない。gh の後ろの段は数えない。書いた順に走るとは限らない形（輪・関数）の gh は、この前に読めない形として止まる */
 export function writtenHere(steps: string[][], self: string[], file: string): boolean {
-  const base = file.split("/").at(-1)!;
-  return steps.some((s) => s !== self && s.some((w) => w.includes(base))
-    && (!readStep(s) || s.some((w, k) => /^(?:\d+|&)?>/u.test(w) && (w.includes(base) || (WRITE_REDIR.test(w) && !!s[k + 1]?.includes(base))))));
+  const base = file.split("/").at(-1)!.toLowerCase(), has = (w: string) => w.toLowerCase().includes(base);   // one file on macOS / macOS では同じ file
+  const at = steps.indexOf(self);
+  return steps.some((s, i) => s !== self && (at < 0 || i < at) && s.some(has)
+    && (!leaves(s) || s.some((w, k) => /^(?:\d+|&)?>/u.test(w) && (has(w) || (WRITE_REDIR.test(w) && !!s[k + 1] && has(s[k + 1]))))));
 }
 
 /** gh's default repo in a clone: the remote marked gh-resolved, else upstream, github, origin, else the first / gh の既定の repo */
@@ -747,7 +761,7 @@ export function dataBlanked(cmd: string): string {
   if (w) {
     //   The first line that is the marker closes the body; after it, nothing / 区切りの語だけの最初の行が本文を閉じる。その後ろには何も無い
     const a = w[0].length, lines = cmd.slice(a).split("\n"), n = lines.indexOf(w[4]);
-    if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || RUN_PLACE.test(w[1] ?? w[2])) return cmd;
+    if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || w[0].split(/[\s>]+/u).some((x) => RUN_PLACE.test(x))) return cmd;
     spans.push([a, a + lines.slice(0, n).join("\n").length]);
   } else {
     if (!cmd.includes("'") || cmd.includes("<<")) return cmd;

@@ -12741,10 +12741,10 @@
   "promise": "PRM-432"
  },
  {
-  "key": "03a0d74d99ec06d2",
+  "key": "cf70002a75a74b89",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "const f = [\"--body-file\", \"--notes-file\", \"--input\"].includes(a)",
-  "replace": "const f = [\"--body-file\", \"--input\"].includes(a)",
+  "find": "/^(--body-file|--notes-file|--input|--field)",
+  "replace": "/^(--body-file|--input|--field)",
   "expect_red": [
    "TST-1850"
   ],
@@ -16671,9 +16671,9 @@
   "promise": "PRM-477"
  },
  {
-  "key": "0fb7dae740b4a785",
+  "key": "6874b8b7221dec55",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "RUN_PLACE.test(w[1] ?? w[2])",
+  "find": "w[0].split(/[\\s>]+/u).some((x) => RUN_PLACE.test(x))",
   "replace": "false",
   "expect_red": [
    "TST-1965"
@@ -16803,14 +16803,74 @@
   "promise": "PRM-479"
  },
  {
-  "key": "bc865565276b281c",
+  "key": "0ff35a89d73a9cae",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "(prose ? /^-F=?([\\s\\S]+)$/u.exec(a)?.[1] : undefined)",
-  "replace": "undefined",
+  "find": "F(?:=?([\\\\s\\\\S]+))?$`, \"u\")",
+  "replace": "F()?$`, \"u\")",
   "expect_red": [
    "TST-1967"
   ],
   "why": "-F に直に付けた file を見落とす（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "26d19a6841d4b761",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "field = words[0] === \"api\" || words[0] === \"workflow\"",
+  "replace": "field = ![\"pr\", \"issue\", \"release\"].includes(words[0])",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **`-F` を file と読む語を pr・issue・release に限ると、旗が先に立つ形の文を照らさずに通す**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "c9fcae3c7c39dcd1",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "SWITCHES[words[1]] ?? \"defw\"",
+  "replace": "\"\"",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **まとめた短い旗（`-dF b.md`）を読まないと、文の file を照らさずに通す**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "66ff1f325e8f8e24",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "$/u.test(a)) { k++; continue; }",
+  "replace": "$/u.test(a)) { continue; }",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **文の旗の値を飛ばさないと、本文の頭が `-F` の清い呼び出しを止める**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "4e3c72ee0e1889f5",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "words[0]?.startsWith(\"-\") && words.includes(\"api\")",
+  "replace": "false",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **`api` の前に旗が立つと送り先を読めず、非公開の clone から公開の repo へ出る形を通す**（2026-12-24、合流前の査読）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "ae3255dbce80c489",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const at = steps.indexOf(self);",
+  "replace": "const at = steps.length;",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "★ **gh の後ろの段まで書き手に数えると、出した後に file を消す普通の命令を止める**（2026-12-24、合流前の査読）",
   "by": "skill",
   "promise": "PRM-479"
  }
