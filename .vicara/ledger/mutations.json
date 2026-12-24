@@ -18521,5 +18521,125 @@
   "why": "落ちた file の試験の名が消えた数で「数を下げる」と案内し、直した後にまた赤になる",
   "by": "skill",
   "promise": "PRM-888"
+ },
+ {
+  "key": "8159a2284b9a5d78",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "M.run_batch(fresh, hd, a.force, \"wide\"), a.force)",
+  "replace": "M.run_batch(fresh, hd, a.force, \"wide\"), true)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "98c8e9b9a356463b",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "M.run_batch(batch, hd, a.force), a.force)",
+  "replace": "M.run_batch(batch, hd, a.force), true)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "e74b7ade96cb004b",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "M.run_batch(fb, hd, false, \"full\"))",
+  "replace": "M.run_batch(fb, hd, false, \"full\"), true)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "e51779e9ed040f93",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "undefined, () => !M.idle_reasons({ own: C.JOBS }).length));",
+  "replace": "undefined, () => !M.idle_reasons({ own: C.JOBS }).length), true);",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "85a5be4d57007f80",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": ".some((t) => t.file === held)",
+  "replace": ".some(() => false)",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "枠の札の下で起こした点検が、先祖の札に塞がれて走れない",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "1ad10ec364e31884",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "SL.freeGb())) { release(); return null; }",
+  "replace": "SL.freeGb())) { return null; }",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "見送った点検の札が残り、後の走行を待たせる",
+  "by": "skill",
+  "promise": "PRM-889"
+ },
+ {
+  "key": "63c5df79c0931fda",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const slot = d.slot();",
+  "replace": "const slot = d.slot() ?? { release() {} };",
+  "expect_red": [
+   "TST-2027"
+  ],
+  "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-890"
+ },
+ {
+  "key": "08074b4a8dc0e9d6",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "      killChildren();\n      slot.release();\n",
+  "replace": "      killChildren();\n",
+  "expect_red": [
+   "TST-2028"
+  ],
+  "why": "合図で止めたとき、札を返さずに抜ける",
+  "by": "skill",
+  "promise": "PRM-890"
+ },
+ {
+  "key": "3e2143cca31b8a75",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (others.length) {\n      slot.release();\n",
+  "replace": "if (others.length) {\n",
+  "expect_red": [
+   "TST-2027"
+  ],
+  "why": "回さずに終えたのに、札を持ったまま版の確かめや後の仕事を続ける",
+  "by": "skill",
+  "promise": "PRM-890"
+ },
+ {
+  "key": "b4ede501a9f15ebd",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "slot: () => idle.try_slot(\"behavior_mutation night\")",
+  "replace": "slot: () => ({ release() {} })",
+  "expect_red": [
+   "TST-2029"
+  ],
+  "why": "夜の走行が枠を見ず、ほかの重い走行と重なる",
+  "by": "skill",
+  "promise": "PRM-890"
  }
 ]

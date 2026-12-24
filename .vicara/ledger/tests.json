@@ -7942,5 +7942,25 @@
  "TST-2024": {
   "name": "TS の試験 test_ledger_fit.ts: CI: ",
   "runner": "contract"
+ },
+ "TST-2025": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
+  "runner": "contract"
+ },
+ "TST-2026": {
+  "name": "TS の試験 test_mutation_idle.ts: 枠の札を待たずに取る: ",
+  "runner": "contract"
+ },
+ "TST-2027": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、作法か体を 1 つ回すごとに枠の札を 1 枚持ち、空いていなければ見送って終える",
+  "runner": "contract"
+ },
+ "TST-2028": {
+  "name": "TS の試験 test_behavior_mutation.ts: **合図（SIGTERM）を受けたら、印と自分の錠を消して 143 で抜ける**",
+  "runner": "contract"
+ },
+ "TST-2029": {
+  "name": "TS の試験 test_behavior_mutation.ts: **night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**",
+  "runner": "contract"
  }
 }

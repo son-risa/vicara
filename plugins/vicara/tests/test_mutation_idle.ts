@@ -80,6 +80,7 @@ async function runMain(argv: string[], over: Record<string, unknown> = {}): Prom
     defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set<string>(),
       settle: (_t: string, d: unknown) => [d, 0, 0] },
     loadavg: () => 0, write: (s: string) => { out += s; }, model_review: () => [], others: () => [],
+    try_slot: () => ({ release() {}, file: "/x/ticket" }),   // never the real slot folder / 本物の枠の置き場に触らない
     auto: { generate: () => [], pickAuto: () => [], runAuto: () => ({}), recordAuto: (l: unknown) => l, loadLedger: () => ({}),
       saveLedger: () => {}, statusLines: () => [] },
   };
@@ -886,7 +887,7 @@ test("空いている時の点検: ほかの repo と vicara が束を順に取�
   const a = await run(["--max-batches", "6"]);
   assert.deepEqual(a.calls, [[["o1"], "maynae"], [["k1"], undefined], [["o2"], "maynae"], [["k1"], undefined], [["o3"], "maynae"], [["k1"], undefined]]);
   assert.deepEqual(a.slices, [true, true, true], "ほかの repo の束も短い台本を許す（使うかはその repo の宣言）");
-  assert.deepEqual(a.tickets, ["mutation_idle maynae 守りの門", "mutation_idle maynae 守りの門", "mutation_idle maynae 合流の門"]);
+  assert.deepEqual(a.tickets.filter((t) => t !== "mutation_idle vicara"), ["mutation_idle maynae 守りの門", "mutation_idle maynae 守りの門", "mutation_idle maynae 合流の門"]);
   assert.equal(a.held(), 0, "札は束の後に返す");
   assert.equal(a.oled.targets?.o1?.head, "o".repeat(40), "repo の台帳に、その repo の版で書く");
   assert.equal(a.led.targets.o1, undefined, "vicara の台帳の targets には書かない");
@@ -904,8 +905,8 @@ test("空いている時の点検: ほかの repo と vicara が束を順に取�
   const f = await run(["--max-batches", "2"], { prepare_tree: (tree?: string) => { if (tree === O.tree) throw new Error("network"); return "h".repeat(40); } });
   assert.deepEqual(f.calls, [[["k1"], undefined], [["k1"], undefined]]);
   assert.ok(f.r.out.includes("maynae の台帳を当てない（取り出せない・読めない）: network"), f.r.out.slice(-300));
-  //   No room in the slot: maynae's batch waits, vicara runs / 枠が空いていなければ maynae の束は見送り、vicara が走る
-  const n = await run(["--max-batches", "1"], { try_slot: () => null });
+  //   No room in the slot for maynae's batch: it waits, vicara runs / maynae の束に枠が空いていなければ見送り、vicara が走る
+  const n = await run(["--max-batches", "1"], { try_slot: (name: string) => name.includes("maynae") ? null : { release() {}, file: "/x/t" } });
   assert.deepEqual(n.calls, [[["k1"], undefined]]);
   assert.ok(n.r.out.includes("maynae の束を見送る: 重い走行の枠が空いていない"), n.r.out.slice(-300));
   //   Stopped while hitting the other repo: the start ends, and the ticket is given back / ほかの repo の束の途中で止めたら起動を終え、札は返す
@@ -947,4 +948,60 @@ test("空いている時の点検: maynae の組の名簿は gate-placement.md �
     { key: "d1", file: "packages/core/data/gate_messages.json" }, { key: "p1", file: "packages/core/hooks/pr-guard.mts" },
     { key: "s1", file: "packages/core/hooks/secret-guard.mts" }, { key: "", file: "x" }, { key: "p2", file: "packages/core/hooks/push-guard.mts" }]));
   assert.deepEqual(mi.other_groups(tree, "maynae"), [{ group: "守りの門", keys: ["s1"] }, { group: "合流の門", keys: ["p1", "p2"] }, { group: "土台", keys: ["d1"] }]);
+});
+
+test("空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）", async () => {
+  const go = async (argv: string[], room: (n: number) => boolean) => {
+    const ran: string[] = [], held: number[] = [], names: string[] = [];
+    let n = 0, now = 0;
+    const did = (what: string): void => { ran.push(what); held.push(now); };
+    const r = await runMain(argv, {
+      try_slot: (name: string) => { names.push(name); if (!room(++n)) return null; now += 1; return { release: () => { now -= 1; }, file: "/x/ticket" }; },
+      sliced_new_due: () => ["k1"], pick: () => ["k1"], pick_full: () => ["k1"],
+      run_batch: async (keys: string[], _h: string, _f: boolean, slice: unknown = true) => {
+        did(slice === true ? "束" : String(slice));
+        return [Object.fromEntries(keys.map((k) => [k, "red"])), {}, {}];
+      },
+      auto: { generate: () => [{}], pickAuto: () => [{}], runAuto: () => { did("auto"); return {}; }, recordAuto: (l: unknown) => l, loadLedger: () => ({}),
+        saveLedger: () => {}, statusLines: () => [] },
+    });
+    return { ran, held, names: [...new Set(names)], out: r.out, left: now };
+  };
+  const all = ["wide", "束", "full", "auto"];
+  const a = await go(["--max-batches", "1"], () => true);
+  assert.deepEqual([a.ran, a.held, a.names, a.left], [all, [1, 1, 1, 1], ["mutation_idle vicara"], 0]);
+  for (const [i, what] of ["新しい的の確かめ", "vicara の束", "全員で採点", "決まった壊し方の的"].entries()) {
+    const f = await go(["--max-batches", "1"], (n) => n !== i + 1);
+    assert.deepEqual([f.ran, f.left], [all.slice(0, i), 0], what);
+    assert.ok(f.out.includes(`${what}を見送る: 重い走行の枠が空いていない`), f.out.slice(-300));
+  }
+  assert.deepEqual((await go(["--force"], () => false)).ran, ["wide", "束"]);
+});
+
+test("枠の札を待たずに取る: 空いていれば置いて返せば消え、埋まっていれば自分の札を残さず null、先祖が生きた札を持てば 2 枚目を取らない", () => {
+  const dir = join(tmp("slot"), "slots");
+  mkdirSync(dir);
+  const saved = [process.env.MAYNAE_SLOT_DIR, process.env.MAYNAE_SLOT_HELD];
+  try {
+    process.env.MAYNAE_SLOT_DIR = dir;       // no slots.json beside it: one run at a time / 隣に slots.json が無いので同時に 1 本
+    delete process.env.MAYNAE_SLOT_HELD;
+    const s = mi.try_slot("t");
+    assert.deepEqual(readdirSync(dir).map((f) => join(dir, f)), [s?.file]);
+    assert.equal(mi.try_slot("u"), null);
+    assert.equal(readdirSync(dir).length, 1);
+    process.env.MAYNAE_SLOT_HELD = s!.file;
+    const child = mi.try_slot("child");
+    assert.equal(child?.file, s!.file);
+    child!.release();
+    assert.equal(readdirSync(dir).length, 1, "先祖の札は消さない");
+    s!.release();
+    assert.deepEqual(readdirSync(dir), []);
+    //   The ancestor's ticket is gone: take our own / 先祖の札がもう無い: 自分で取る
+    const own = mi.try_slot("own");
+    assert.notEqual(own?.file, s!.file);
+    assert.equal(readdirSync(dir).length, 1);
+    own!.release();
+  } finally {
+    for (const [i, k] of ["MAYNAE_SLOT_DIR", "MAYNAE_SLOT_HELD"].entries()) if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i];
+  }
 });

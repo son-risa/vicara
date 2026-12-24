@@ -36,10 +36,10 @@
 //   **Other repos (maynae) go one group at a time** (2026-12-15): vicara and each other repo take batches in turn; an other repo's
 //   batches walk its targets group by group in the order of `GROUPS` (守りの門 → 合流 → 確かめ → 伝え方 → 体 → 知らせ → 土台), and a
 //   group whose targets were all hit closes its round in that repo's check ledger (`rounds`: red, not red = rot candidates, undecided).
-//   A batch of another repo holds a slot ticket (maynae's slot tool) and is skipped when there is no room.
+//   Every batch, vicara's own too (2026-12-25), holds a slot ticket (maynae's slot tool); with no room the batch is skipped. --force is not turned away.
 //   **ほかの repo（maynae）は組を 1 つずつ回す**（2026-12-15）。vicara とほかの repo が束を順に取り、ほかの repo は `GROUPS` の順に組ごとに
 //   的を当て、組の的を全部当てたら、その repo の点検の台帳に一巡を閉じる（`rounds`: 赤・赤にならない＝腐った的の候補・判定できない）。
-//   ほかの repo の束は枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。
+//   どの束も（2026-12-25 から vicara 自身の束も）枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。--force は見送らない。
 //   The same batch by hand (what the 12-14 run did, with MAYNAE_MUT_JOBS=8 and every key) / 同じ束を手で当てる（12-14 は並列 8・全部の鍵）:
 //     cd <maynae clone> && MAYNAE_LANG=ja MAYNAE_MUT_JOBS=<n> node <vicara>/plugins/vicara/vendor/maynae/slot/slot.ts run --name maynae-mut -- \
 //       node <vicara>/packages/core/bin/run-mutation.ts --repo . --ledger .vicara/ledger --production \
@@ -1226,9 +1226,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     const fresh = a.deferred ? [] : M.sliced_new_due(keys, led).slice(0, C.BATCH);
     if (fresh.length) {
       say(`新しい的を file 丸ごとの台本で確かめる: ${fresh.length} 本（手元 CI は短い台本で赤にした）`);
-      const got = await M.run_batch(fresh, hd, a.force, "wide");
-      if (got === null) return 0;
-      const [res, reasons] = got;
+      const got = await in_slot("新しい的の確かめ", "mutation_idle vicara", () => M.run_batch(fresh, hd, a.force, "wide"), a.force);
+      if (!got?.got) return 0;
+      const [res, reasons] = got.got;
       const t = now();
       M.record(led, fresh, res, hd, t, reasons);
       if (!Object.hasOwn(led, "confirmed_new")) led.confirmed_new = {};
@@ -1293,9 +1293,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       }
       if (!batch.length) break;
       say(`束 ${doneBatches + 1}: 的 ${batch.length} 本（版 ${head(hd, 12)}）`);
-      const got = await M.run_batch(batch, hd, a.force);
-      if (got === null) break;
-      const [res, reasons] = got;
+      const got = await in_slot("vicara の束", "mutation_idle vicara", () => M.run_batch(batch, hd, a.force), a.force);
+      if (!got?.got) break;
+      const [res, reasons] = got.got;
       const t = now();
       M.record(led, batch, res, hd, t, reasons);
       M.save_ledger(led);
@@ -1335,9 +1335,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         const fb = M.pick_full(keys, led, C.FULL_BATCH, hd);
         if (fb.length) {
           say(`全員で採点: 的 ${fb.length} 本（短い台本も早止めも使わず、ほかの約束の検査も最後まで走らせて巻き添えを数える）`);
-          const fg = await M.run_batch(fb, hd, false, "full");
-          if (fg === null) break;
-          const [fres, freasons, fcoll] = fg;
+          const fg = await in_slot("全員で採点", "mutation_idle vicara", () => M.run_batch(fb, hd, false, "full"));
+          if (!fg?.got) break;
+          const [fres, freasons, fcoll] = fg.got;
           const ft = now();
           //   Only decided results reach `targets`: a whole run that died (e.g. the time limit) must not put the target on the blocked list,
           //   since the ordinary way may still decide it. record_full writes undecided ones too, so they go to the back of the round
@@ -1376,7 +1376,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
           say(`決まった壊し方の的: ${ab.length} 本（全 ${aall.length} 本、古い順）`);
           //   Idleness is looked at before every target (review: a target that loops held the CPU while people were back)
           //   的ごとに空いているかを見る（査読: 止まらない的が、人が戻っても CPU を使い続けた）
-          const ares = M.auto.runAuto(C.TREE, ab, C.AUTO_TIMEOUT, undefined, () => !M.idle_reasons({ own: C.JOBS }).length);
+          const ag = await in_slot("決まった壊し方の的", "mutation_idle vicara",
+            () => M.auto.runAuto(C.TREE, ab, C.AUTO_TIMEOUT, undefined, () => !M.idle_reasons({ own: C.JOBS }).length));
+          if (!ag) break;
+          const ares = ag.got;
           M.auto.saveLedger(apath, M.auto.recordAuto(aled, aall, ab, ares, hd, now()));
           const an = Object.values(ares).filter((v) => v === "not_red").length;
           say(`決まった壊し方の的を当て終えた: ${ab.length} 本（赤くならなかった ${an} 本。止めずに一覧に残す）`);
@@ -1445,8 +1448,11 @@ export function other_groups(tree: string, name: string): Group[] {
 /** **Take a slot ticket without waiting** (maynae's slot tool, the same folder local CI and other sessions use): the ticket when
  *  the room is free, null when it is not (the ticket is taken back). The idle check never waits for room: it holds its lock, and
  *  a run that waits is not idle / **枠の札を待たずに取る**（maynae の slot の道具。手元 CI・ほかのセッションと同じ置き場）。
- *  空いていれば札、空いていなければ null（札は戻す）。点検は枠を待たない（錠を持ったまま待つことになり、待つ走行は空いていない） */
+ *  空いていれば札、空いていなければ null（札は戻す）。点検は枠を待たない（錠を持ったまま待つことになり、待つ走行は空いていない）
+ *  Under a live ticket of an ancestor (`slot.ts run -- ...`) no second one is taken / 先祖が生きた札を持つとき（`slot.ts run -- …`）は 2 枚目を取らない */
 export function try_slot(name: string): { release: () => void; file: string } | null {
+  const held = process.env[SL.HELD];
+  if (held && SL.tickets(dirname(held)).some((t) => t.file === held)) return { release: () => { /* the ancestor's / 先祖の札 */ }, file: held };
   const dir = SL.slotDir();
   mkdirSync(dir, { recursive: true });
   const made = Date.now();
@@ -1456,6 +1462,21 @@ export function try_slot(name: string): { release: () => void; file: string } | 
   const release = (): void => { try { rmSync(file, { force: true }); } catch { /* gone / 無い */ } };
   if (!SL.mayStart(SL.tickets(dir), { ...mine, file }, SL.limits(dir), SL.freeGb())) { release(); return null; }
   return { release, file };
+}
+
+/** **Run `fn` under a slot ticket**, which is given back when it ends. No room: say that `what` is skipped and return null. `force` runs
+ *  all the same, without a ticket. One ticket per batch, so a run that waits for room gets it between batches /
+ *  **`fn` を枠の札の下で走らせ**、終われば札を返す。空いていなければ `what` を見送ると言って null。`force` は札が無くても走る。
+ *  札は束ごとに取るので、待っている走行は束の間に始められる */
+export async function in_slot<T>(what: string, name: string, fn: () => T | Promise<T>, force = false): Promise<{ got: T } | null> {
+  const slot = M.try_slot(name);
+  if (!slot && !force) { say(`${what}を見送る: 重い走行の枠が空いていない`); return null; }
+  const held = process.env[SL.HELD];
+  if (slot) process.env[SL.HELD] = slot.file;     // the child under this ticket takes no second one / 子は 2 枚目の札を取らない
+  try { return { got: await fn() }; } finally {
+    slot?.release();
+    if (held === undefined) delete process.env[SL.HELD]; else process.env[SL.HELD] = held;
+  }
 }
 
 /** **Whose turn it is** (2026-12-15): vicara and the other repos take batches in turn, [...others, "vicara"] round and round, kept in
@@ -1550,21 +1571,16 @@ export async function other_batch(batch: string[], led: Dict, oth: OtherState[])
     const nb = M.next_group_batch(s, oled, C.BATCH);
     M.save_ledger(oled, s.o.ledger);
     if (!nb) continue;
-    const slot = M.try_slot(`mutation_idle ${s.o.name} ${nb.group}`);
-    if (!slot) { say(`${s.o.name} の束を見送る: 重い走行の枠が空いていない`); return "none"; }
-    led.next_turn = next(turn);
-    M.save_ledger(led);
     const { group, batch: b } = nb;
-    say(`${s.o.name} の束（組「${group}」）: 的 ${b.length} 本（版 ${head(s.hd!, 12)}）`);
-    const held = process.env[SL.HELD];
-    process.env[SL.HELD] = slot.file;     // the child under this ticket takes no second one / 子は 2 枚目の札を取らない
-    let got: Awaited<ReturnType<typeof run_batch>>;
-    try { got = await M.run_batch(b, s.hd!, false, true, s.o); } finally {
-      slot.release();
-      if (held === undefined) delete process.env[SL.HELD]; else process.env[SL.HELD] = held;
-    }
-    if (got === null) return "stopped";
-    const [res, reasons] = got;
+    const got = await in_slot(`${s.o.name} の束`, `mutation_idle ${s.o.name} ${group}`, () => {
+      led.next_turn = next(turn);
+      M.save_ledger(led);
+      say(`${s.o.name} の束（組「${group}」）: 的 ${b.length} 本（版 ${head(s.hd!, 12)}）`);
+      return M.run_batch(b, s.hd!, false, true, s.o);
+    });
+    if (!got) return "none";
+    if (!got.got) return "stopped";
+    const [res, reasons] = got.got;
     const t = now();
     M.record(oled, b, res, s.hd!, t, reasons);
     M.save_ledger(oled, s.o.ledger);
