@@ -101,8 +101,9 @@ export function reactions(k: Talk, gateOf: (t: number) => string, into: Map<stri
 }
 
 type Gate = { first: number; looked: number; fires: number; stops: number; notes: number; cost: number; unjoined: number; childStops: number; quietLooked: number; quietFired: number };
-/** One stop in the ledger. call: it stopped a tool call; child: a child's, not the main conversation's / 台帳の止め 1 つ。call は道具の呼びを止めた物、child は子の止め */
-type Stop = { t: number; gate: Gate; hook: string; call: boolean; child: boolean; used: boolean };
+/** One stop in the ledger. call: it stopped a tool call; child: a child's, not the main conversation's; beside, own: how far (ms) a joined
+ *  stop of a child, or of the main conversation, stands from it, up to 0.5 s / 台帳の止め 1 つ。call は道具の呼びを止めた物、child は子の止め、beside と own は、結べた子の止め・本体の止めまでの近さ（ミリ秒、0.5 秒まで） */
+type Stop = { t: number; gate: Gate; hook: string; call: boolean; child: boolean; beside: number; own: number; used: boolean };
 type Body = { n: number; weight: number; pre: number[] };
 export type Week = { week: string; quietFrom: string; rows: number; noCall: number; spare: number; gates: Map<string, Gate>; after: Map<string, After>; bodies: Map<string, Body>; main: Body; manners: Map<string, number>; badRows: number };
 
@@ -140,7 +141,7 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
     stops.set(r.session, v);
     const event = String(r.event ?? ""), call = event.startsWith("PreToolUse");
     if (!call) noCall++;
-    v.push({ t, gate: g, hook: r.hook, call, child: "agent_id" in r || event.startsWith("SubagentStop"), used: false });
+    v.push({ t, gate: g, hook: r.hook, call, child: "agent_id" in r || event.startsWith("SubagentStop"), beside: Infinity, own: Infinity, used: false });
   }
   const out: Week = { week: dayOf(from), quietFrom: dayOf(quiet), rows, noCall, spare: 0, gates, after: new Map(),
     bodies: new Map(), main: { n: 0, weight: 0, pre: [] }, manners: new Map(), badRows };
@@ -154,8 +155,13 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
       if (!s) return "?";
       s.used = true;
       if (child) s.child = true;
-      //   A second gate's row for the same call: the child's too / 同じ呼びを止めた 2 つ目の門の行も、子の物
-      if (child) for (const x of near) if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;
+      //   A second gate's row for the same call has no record of its own: it belongs to the nearer joined stop /
+      //   同じ呼びを止めた 2 つ目の門の行には、結ぶ記録が無い。近い方の、結べた止めの物にする
+      for (const x of near) {
+        const far = Math.abs(x.t - s.t);
+        if (!x.call || far > 500) continue;
+        if (child) x.beside = Math.min(x.beside, far); else x.own = Math.min(x.own, far);
+      }
       return s.hook;
     }, out.after);
     if (!k.turns.length) return;
@@ -187,8 +193,9 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
     const all = (turns.get(session) ?? []).sort((a, b) => a[0] - b[0]);
     for (const s of v) {
       if (s.call && !s.used) out.spare++;
-      const next = s.child ? undefined : all.find(([t]) => t > s.t);
-      if (s.child) s.gate.childStops++; else if (next) s.gate.cost += next[1]; else s.gate.unjoined++;
+      const child = s.child || (!s.used && s.beside < s.own);
+      const next = child ? undefined : all.find(([t]) => t > s.t);
+      if (child) s.gate.childStops++; else if (next) s.gate.cost += next[1]; else s.gate.unjoined++;
     }
   }
   return out;

@@ -49,6 +49,16 @@ test("weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に
   assert.deepEqual([of("rc-guard"), of("body-guard"), of("lang-guard"), w.noCall], [[1, 1, 0, 0], [1, 1, 0, 0], [2, 1, 5000, 0], 2]);
   assert.deepEqual([of("bell-guard"), w.spare], [[1, 1, 0, 0], 2]);      // the second gate on the same call; body-guard has no record here / 同じ呼びの 2 つ目の門
   assert.equal(w.after.get("rc-guard")!.end, 1);
+  //   the main conversation's own stop 0.2 s after a child's stays its own / 子の止めの 0.2 秒後に在る本体の止めは、本体の物のまま
+  const both = box([OLD, row(FROM + H, "rc-guard", "deny"), row(FROM + H + 200, "bell-guard", "deny")],
+    [say(FROM + H + 100, "m1", [["p1", "Bash", { command: "b" }]]), stopped(FROM + H + 210, "p1"), say(FROM + 2 * H, "m2", [], 5000)], child);
+  const g = countWeek(both.guard, both.projects, FROM, 4).gates;
+  assert.deepEqual(["rc-guard", "bell-guard"].map((h) => [g.get(h)!.childStops, g.get(h)!.cost]), [[1, 0], [0, 5000]]);
+  //   a second gate's row right after the main stop goes with it, though a child's stop is within 0.5 s too / 本体の止めの直後に在る 2 つ目の門の行は、0.5 秒以内に子の止めが在っても、本体の物
+  const three = box([OLD, row(FROM + H, "rc-guard", "deny"), row(FROM + H + 200, "bell-guard", "deny"), row(FROM + H + 210, "body-guard", "deny")],
+    [say(FROM + H + 100, "m1", [["p1", "Bash", { command: "b" }]]), stopped(FROM + H + 200, "p1"), say(FROM + 2 * H, "m2", [], 5000)], child);
+  const body = countWeek(three.guard, three.projects, FROM, 4).gates.get("body-guard")!;
+  assert.deepEqual([body.childStops, body.cost], [0, 5000]);
 });
 
 test("weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える", () => {

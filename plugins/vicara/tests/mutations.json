@@ -12127,8 +12127,8 @@
  },
  {
   "file": "scripts/weekly_parts.mts",
-  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
-  "replace": "void x;",
+  "find": "if (child) x.beside = Math.min(x.beside, far); else",
+  "replace": "if (!child)",
   "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
   "promise": "PRM-485",
   "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
@@ -12150,6 +12150,168 @@
   "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い",
   "promise": "PRM-491",
   "why": "拡張子で分かるバイナリを FAIL に数えなくなると、文書や道具の置き場のバイナリを止めない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (modelId && r.modelId !== modelId) { otherModel++; return false; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）",
+  "promise": "PRM-492",
+  "why": "別の版の成績を、いまの版の成績として済みに数える（2026-12-24 まで実際にそうだった）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const old = modelId ? [] : rows.filter(",
+  "replace": "const old = rows.filter(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）",
+  "promise": "PRM-492",
+  "why": "版を名乗らない前の行が済みに数わり、替わった版で回し直さない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const seen = spec.scenes.filter((s) => sees(",
+  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
+  "promise": "PRM-493",
+  "why": "本文で変わらない場面でも段落を抜き、何も分からない回に夜の枠を使う（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (s1.length) return { stage: 1, jobs: s1 };",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
+  "promise": "PRM-493",
+  "why": "約束の行を抜く回が後回しになり、約束が未測定のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "ほかの場面の成績を混ぜて、約束の効き目を違えて言う（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": ": !sees(f, z) ? \"unmeasured（場面が本文の効き目を見ていない）\"",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "本文が無くても通る場面を、効いていない行と言い違える（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (got < Math.min(left, next.jobs.length)) return ran;",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "週の上限に当たった後も、次の作法へ進んで回し続ける（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "    left -= got;\n    if (left <= 0) return ran;\n",
+  "replace": "    if (left > 0) return ran;\n",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "残りの少ない作法 1 つで、1 回の起動の枠を使い切る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const why = d.reasons();",
+  "replace": "const why: string[] = [];",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "人が戻っても、次の作法へ進んで Mac を使い続ける（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (hit.length !== 1) throw",
+  "replace": "if (!hit.length) throw",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "的の字が 2 行に在るのに、先の 1 行だけを抜いて測る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "(!s.used && s.beside < s.own)",
+  "replace": "s.beside < Infinity",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "promise": "PRM-485",
+  "why": "子の止めの 0.5 秒以内に在る本体の止めを、子の物に数える（査読の K1）（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "idle.idle_reasons({ start: false })",
+  "replace": "idle.idle_reasons()",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）",
+  "promise": "PRM-497",
+  "why": "点検の負荷の線で夜の走行を見送る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "t.startsWith(st + \"/\")",
+  "replace": "t.startsWith(st)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）",
+  "promise": "PRM-497",
+  "why": "名前の頭だけが同じ別の置き場の走行を、点検の物と読む（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (r) why.push(`CI の予約が ${r} まで`);",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る",
+  "promise": "PRM-498",
+  "why": "CI の予約の間に始める（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push(\"他の変異試験が走っている\");",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る",
+  "promise": "PRM-498",
+  "why": "手元 CI と重ねて始める（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/estimation-manners.mts",
+  "find": "[\"1. Write the **formula**\", \"With",
+  "replace": "[\"1. Write the **formulas**\", \"With",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す",
+  "promise": "PRM-496",
+  "why": "本文に無い行を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/estimation-manners.mts",
+  "find": "{ promise: \"PRM-542\", scenes",
+  "replace": "{ promise: \"PRM-99542\", scenes",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す",
+  "promise": "PRM-496",
+  "why": "台帳に無い約束を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "jobsToRun: next.jobs, stop: () => d.reasons(mark) }",
+  "replace": "jobsToRun: next.jobs }",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、1 つの作法の途中でも、並列の数だけ回すごとに見直し、空いていなければ止める",
+  "promise": "PRM-495",
+  "why": "作法 1 つを回し始めると、人が戻っても CI の予約が入っても終わりまで続ける（2026-12-24、査読の指摘 I6）",
   "by": "skill"
  }
 ]

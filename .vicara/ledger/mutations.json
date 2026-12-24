@@ -17428,10 +17428,10 @@
   "promise": "PRM-488"
  },
  {
-  "key": "5b068b79d7325bb4",
+  "key": "50b29ed8185395f8",
   "file": "plugins/vicara/scripts/weekly_parts.mts",
-  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
-  "replace": "void x;",
+  "find": "if (child) x.beside = Math.min(x.beside, far); else",
+  "replace": "if (!child)",
   "expect_red": [
    "TST-1997"
   ],
@@ -17462,5 +17462,221 @@
   "why": "拡張子で分かるバイナリを FAIL に数えなくなると、文書や道具の置き場のバイナリを止めない（2026-12-24）",
   "by": "skill",
   "promise": "PRM-491"
+ },
+ {
+  "key": "8428fa9b5f0032ee",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (modelId && r.modelId !== modelId) { otherModel++; return false; }",
+  "replace": "",
+  "expect_red": [
+   "TST-1999"
+  ],
+  "why": "別の版の成績を、いまの版の成績として済みに数える（2026-12-24 まで実際にそうだった）",
+  "by": "skill",
+  "promise": "PRM-492"
+ },
+ {
+  "key": "6a44483c78b57232",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const old = modelId ? [] : rows.filter(",
+  "replace": "const old = rows.filter(",
+  "expect_red": [
+   "TST-1999"
+  ],
+  "why": "版を名乗らない前の行が済みに数わり、替わった版で回し直さない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-492"
+ },
+ {
+  "key": "1fb3671f1e57b019",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const seen = spec.scenes.filter((s) => sees(",
+  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "expect_red": [
+   "TST-2000"
+  ],
+  "why": "本文で変わらない場面でも段落を抜き、何も分からない回に夜の枠を使う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "d0dad29a05a9a309",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (s1.length) return { stage: 1, jobs: s1 };",
+  "replace": "",
+  "expect_red": [
+   "TST-2000"
+  ],
+  "why": "約束の行を抜く回が後回しになり、約束が未測定のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "9549662aa2b6708b",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "ほかの場面の成績を混ぜて、約束の効き目を違えて言う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "5226253b69395cbf",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": ": !sees(f, z) ? \"unmeasured（場面が本文の効き目を見ていない）\"",
+  "replace": "",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "本文が無くても通る場面を、効いていない行と言い違える（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "33c129cfc6653558",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (got < Math.min(left, next.jobs.length)) return ran;",
+  "replace": "",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "週の上限に当たった後も、次の作法へ進んで回し続ける（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "42d56e470fcadb99",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "    left -= got;\n    if (left <= 0) return ran;\n",
+  "replace": "    if (left > 0) return ran;\n",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "残りの少ない作法 1 つで、1 回の起動の枠を使い切る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "163a33644c126440",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const why = d.reasons();",
+  "replace": "const why: string[] = [];",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "人が戻っても、次の作法へ進んで Mac を使い続ける（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "5c6a7b23725320de",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (hit.length !== 1) throw",
+  "replace": "if (!hit.length) throw",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "的の字が 2 行に在るのに、先の 1 行だけを抜いて測る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "e4b85736001930f8",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "(!s.used && s.beside < s.own)",
+  "replace": "s.beside < Infinity",
+  "expect_red": [
+   "TST-1997"
+  ],
+  "why": "子の止めの 0.5 秒以内に在る本体の止めを、子の物に数える（査読の K1）（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "0ad3e9bdd2e953fc",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "idle.idle_reasons({ start: false })",
+  "replace": "idle.idle_reasons()",
+  "expect_red": [
+   "TST-2003"
+  ],
+  "why": "点検の負荷の線で夜の走行を見送る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "bf10deec813b567e",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "t.startsWith(st + \"/\")",
+  "replace": "t.startsWith(st)",
+  "expect_red": [
+   "TST-2003"
+  ],
+  "why": "名前の頭だけが同じ別の置き場の走行を、点検の物と読む（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "72b6072cfc05d838",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (r) why.push(`CI の予約が ${r} まで`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2004"
+  ],
+  "why": "CI の予約の間に始める（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-498"
+ },
+ {
+  "key": "80940800bfeb197e",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push(\"他の変異試験が走っている\");",
+  "replace": "",
+  "expect_red": [
+   "TST-2004"
+  ],
+  "why": "手元 CI と重ねて始める（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-498"
+ },
+ {
+  "key": "0752cc4d7a196ea7",
+  "file": "plugins/vicara/behavior/estimation-manners.mts",
+  "find": "[\"1. Write the **formula**\", \"With",
+  "replace": "[\"1. Write the **formulas**\", \"With",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "本文に無い行を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "e65413f67fafcb80",
+  "file": "plugins/vicara/behavior/estimation-manners.mts",
+  "find": "{ promise: \"PRM-542\", scenes",
+  "replace": "{ promise: \"PRM-99542\", scenes",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "台帳に無い約束を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "2567d24bb68f3b75",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "jobsToRun: next.jobs, stop: () => d.reasons(mark) }",
+  "replace": "jobsToRun: next.jobs }",
+  "expect_red": [
+   "TST-2006"
+  ],
+  "why": "作法 1 つを回し始めると、人が戻っても CI の予約が入っても終わりまで続ける（2026-12-24、査読の指摘 I6）",
+  "by": "skill",
+  "promise": "PRM-495"
  }
 ]
