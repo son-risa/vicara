@@ -12949,5 +12949,59 @@
   "promise": "PRM-793",
   "why": "全体の検査そのものを指す約束（PRM-793・796）が、刷る前に数えられて 0 本になる。push の前の検査は緑で、GitHub の CI だけが赤になった（2026-12-25）",
   "by": "skill"
+ },
+ {
+  "file": ".vicara/ledger/promises.json",
+  "find": "\"check\": \"TS の試験 test_requirements.ts: 約束の check に太字の印を書かない\"",
+  "replace": "\"check\": \"TS の試験 test_requirements.ts: **約束の check に太字の印を書かない**\"",
+  "expect_red": "TS の試験 test_requirements.ts: 約束の check に太字の印を書かない",
+  "promise": "PRM-887",
+  "why": "どの試験にも当たらない約束が、push の前の検査を緑で抜ける",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "const plain = (s: string): string => s.replaceAll(\"**\", \"\");",
+  "replace": "const plain = (s: string): string => s;",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験: ",
+  "promise": "PRM-888",
+  "why": "印の在る名を、届いていないと数える",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (!run?.summary || !run.checks.size) {",
+  "replace": "if (!run?.checks.size) {",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: ",
+  "promise": "PRM-888",
+  "why": "途中で死んだ走行の一覧を、全部と読む",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "loose.length > Number(max)",
+  "replace": "loose.length > Number(max) + 1e9",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: ",
+  "promise": "PRM-888",
+  "why": "約束に結ばない試験が増えても、誰も気づかない",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "            set -o pipefail\n            node plugins",
+  "replace": "            node plugins",
+  "expect_red": "TS の試験 test_ledger_fit.ts: CI: ",
+  "promise": "PRM-888",
+  "why": "tee を挟んだだけで、約束試験の赤が CI に届かなくなる",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "--max-loose 1493 || fail=1",
+  "replace": "--max-loose 1493 || true",
+  "expect_red": "TS の試験 test_ledger_fit.ts: CI: ",
+  "promise": "PRM-888",
+  "why": "結ばない試験が上限を超えても、CI は緑のまま",
+  "by": "skill"
  }
 ]
