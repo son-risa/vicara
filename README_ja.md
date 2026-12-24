@@ -36,7 +36,7 @@ TODO.md                              いまの位置と、次にやること
 
 詳しくは [plugins/vicara/README.md](plugins/vicara/README.md)。
 
-名前の移り変わり: ratchet（2026-09）→ maynae（2026-10-11）→ 開発用の repo は vicara（2026-11-09。OSS の maynae と分けた）。`ratchet.json`・skills の `ratchet` など、一部の file と環境変数の名前には旧名が残っています（道の名前は替えない決め）。
+名前の移り変わり: ratchet（2026-09）→ maynae（2026-10-11）→ 開発用の repo は vicara（2026-11-09。OSS の maynae と分けた）。`ratchet.json` など、一部の file と環境変数の名前には旧名が残っています（道の名前は替えない決め）。
 
 この repo は、非公開の開発 repo の写しを、履歴なしで公開したものです（印は `.vicara/public-snapshot`）。履歴が要る試験は、そう言って飛ばします。
 

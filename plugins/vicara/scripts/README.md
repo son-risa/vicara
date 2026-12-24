@@ -3,7 +3,7 @@
 The tools ratchet reads at run time that are not hooks. **Moved here from skill-ops on 2026-09-08** (the first step of the user's decision "move everything about ratchet into ratchet").
 
 - `handoff.mts` — writes letters (`~/handoff/*.md`), builds the doorbell text, and works out whether a letter was read. bell-guard asks for "a tail you cannot write without reading the letter" from this tool. Started with `node` (moved from the Python `handoff.py` on 2026-11-16, P4 batch 7). Tests: `../tests/test_handoff_letters.ts`
-- `ci_local.mts` — the runner that runs the same stages as CI locally before a push and sets the stamp (`ci-local.json`) (started with `node`; moved from the Python `ci_local.py` on 2026-11-11). **The stages are defined in `ratchet.json` at the repo root** (`--list` shows them). `ops/skill-ops/scripts/ci_local.py` is only a caller that runs this with the same arguments (to be removed in step 5 of the move)
+- `ci_local.mts` — the runner that runs the same stages as CI locally before a push and sets the stamp (`ci-local.json`) (started with `node`; moved from the Python `ci_local.py` on 2026-11-11). **The stages are defined in `ratchet.json` at the repo root** (`--list` shows them).
 - `handoff_loader.mts` — a caller. It is handed out to the letters folder under the name `handoff.mts`. It only looks for the real tool (`handoff.mts`) in the three places below (installed plugin → development copy → its worktrees) and runs it. If it finds none, it fails with rc=2 (it does not run an old copy). The old target `handoff.py`, handed out until 2026-11-16, now fails with "real tool not found", because the real .py is gone
 
 ## Environment variables read (declarations moved from skill-ops' runtime.json)
@@ -12,7 +12,7 @@ The tools ratchet reads at run time that are not hooks. **Moved here from skill-
 - `HANDOFF_LOGS` — where session records are kept. `handoff.mts` scans it **to work out whether a letter was read**. **Default: `.claude/projects/`.** Read only
 - `HANDOFF_DATE` — the date `handoff.mts new` uses in a letter's name. **Default: today.** It exists only to fix the date in tests
 - `MAYNAE_PLUGIN_DIR` / `MAYNAE_REPO_DIR` / `MAYNAE_WT_DIR` — **where `scripts/handoff_loader.mts` looks for the real tool**. **Default, under the user's home: `.claude/plugins/local/vicara` → `projects/vicara` → `projects/vicara-wt/*`.** (Moved from private-skills on 2026-09-26. The old `AMATE_SKILLS_DIR` and the like are **no longer read**.) Replace them when the install location differs — **so that no fixed path is written** (`check_skill`'s ABS_PATH caught one, 2026-08-30). If nothing is found, it **does not quietly run an old version; it fails with rc=2**
-- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept. Declared in `../runtime.json` (`check_wiring.mts` reads it)
+- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept.
 - `MAYNAE_CI_ROOT` — where the runner starts looking for `ratchet.json` (default: upward from cwd; if none, above the tool)
 
 ## Tools for growing ratchet (moved from skill-ops on 2026-09-08, step 4 of the move)

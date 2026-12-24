@@ -17438,5 +17438,29 @@
   "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
   "by": "skill",
   "promise": "PRM-485"
+ },
+ {
+  "key": "d19755c420791e38",
+  "file": "plugins/vicara/tests/test_docs_and_points.ts",
+  "find": "const DIST_DIRS = [\"docs\", \"scripts\", ",
+  "replace": "const DIST_DIRS = [\"docs\", ",
+  "expect_red": [
+   "TST-1998"
+  ],
+  "why": "見る置き場が 1 つ減ると、そこの家の道や個人情報の形を誰も見ない（2026-12-24、査読の指摘 S1）",
+  "by": "skill",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "08241bab40f3289a",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "fs.push(new Finding(\"FAIL\", \"BINARY_EXT\", rel,",
+  "replace": "fs.push(new Finding(\"WARN\", \"LARGE_FILE\", rel,",
+  "expect_red": [
+   "TST-1998"
+  ],
+  "why": "拡張子で分かるバイナリを FAIL に数えなくなると、文書や道具の置き場のバイナリを止めない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-491"
  }
 ]

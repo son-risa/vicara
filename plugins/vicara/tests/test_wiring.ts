@@ -523,7 +523,7 @@ const DIFF: [string, string, Row][] = [
   ["PreToolUse", "Agent", { tool_input: { subagent_type: "vicara:peer",
     prompt: "こちらの見立てでは A が原因です。そこを重点的に見てください。\n<<<TASK A TASK>>>" } }],
   ["PreToolUse", "Agent", { tool_input: { subagent_type: "vicara:peer", prompt: "見て" } }],
-  ["PreToolUse", "Write", { tool_input: { file_path: join(PLUGIN, "skills/ratchet/SKILL.md"), content: "例: /Users/taro/work/a.txt" } }],
+  ["PreToolUse", "Write", { tool_input: { file_path: join(PLUGIN, "skills/review-checklist/SKILL.md"), content: "例: /Users/taro/work/a.txt" } }],
   ["PreToolUse", "Read", { tool_input: { file_path: "/etc/hosts" } }],
   ["PostToolUse", "Bash", { tool_input: { command: "ls | head -3" }, tool_response: { stdout: "a\nb\nc" } }],
   ["Stop", "", {}],

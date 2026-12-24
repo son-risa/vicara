@@ -7834,5 +7834,9 @@
  "TST-1997": {
   "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
   "runner": "contract"
+ },
+ "TST-1998": {
+  "name": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い",
+  "runner": "contract"
  }
 }

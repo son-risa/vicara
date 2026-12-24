@@ -9649,5 +9649,22 @@
    "subject": "スキル ratchet-tools を外し、台本を plugins/vicara/scripts へ移した。PRM-482 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
   },
   "check": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる"
+ },
+ "PRM-491": {
+  "text": "plugins/vicara の docs・scripts・platform・schema・templates に、家の道（ほかのスキルの中を直に指す道も同じ扱い）・個人情報の形・バイナリの file が 1 つでも在れば試験が赤。スキルの検査（check_skill.mts --all）は SKILL.md の在る folder だけを見るので、同じ見方をこの 5 つにも当てる。file に外す印（ABS_PATH・PII）を書いた物は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "0e647ca",
+   "date": "2026-12-24",
+   "subject": "文書と道具を skills/ の外へ移すと、配布の検査の範囲から黙って外れた（査読の指摘 S1、2026-12-24）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い"
  }
 }

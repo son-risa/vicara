@@ -11,7 +11,7 @@ Most `docs/` files in this table are in English (01–09, 13, 16, 23–25, 31, 3
 
 | File | Contents |
 |---|---|
-| **The skill-authoring rules** (registry `D-AUTH`) | **Each rule is listed with the checker's finding code. ★ Moved to the ratchet side on 2026-09-21. Get the path from the registry** |
+| **The skill-authoring rules** (registry `D-AUTH`) | **Each rule is listed with the checker's finding code.** File: [00_authoring.md](00_authoring.md) |
 | 01_usage_logging.md | The jsonl schema + how to use the append function |
 | 02_metrics_thresholds.md | Thresholds for usage frequency, success rate, co-occurrence |
 | 03_refactoring_playbook.md | The decision flow for splitting, merging, deleting |

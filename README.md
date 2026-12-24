@@ -36,7 +36,7 @@ TODO.md                              Where we are, and what comes next (Japanese
 
 Details: [plugins/vicara/README.md](plugins/vicara/README.md).
 
-Names: ratchet (2026-09) → maynae (2026-10-11) → the development repo became vicara (2026-11-09, apart from the OSS maynae). Some file and environment variable names still carry the old name, such as `ratchet.json` and the `ratchet` skill (paths are not renamed).
+Names: ratchet (2026-09) → maynae (2026-10-11) → the development repo became vicara (2026-11-09, apart from the OSS maynae). Some file and environment variable names still carry the old name, such as `ratchet.json` (paths are not renamed).
 
 This repository is a snapshot of a private development repository, published without its history (the marker `.vicara/public-snapshot`). Tests that need that history say so and skip.
 

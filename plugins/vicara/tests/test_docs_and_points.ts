@@ -463,6 +463,27 @@ test("check_skill: **`--self-check` は道が無くても通る**（0本の門�
   assert.equal(r.status, 0, `rc=${r.status} ${r.stderr.slice(-200)}`);
 });
 
+// ---- **The distribution check also reads the folders that are not skills** (2026-12-24: the documents and tools left skills/, and
+//   check_skill --all looks only below a SKILL.md). Only what must not be distributed: home paths, personal data, binaries /
+//   **配布の検査は、スキルでない置き場も見る**（12-24 に文書と道具が skills/ を出た。--all は SKILL.md の下だけを見る）。見るのは配ってはいけない物だけ
+const DIST_DIRS = ["docs", "scripts", "platform", "schema", "templates"];
+const DIST_CODES = new Set(["ABS_PATH", "PII", "BINARY", "BINARY_EXT"]);
+async function distFindings(dir: string): Promise<string[]> {
+  const { checkSkill } = await import(pathToFileURL(CHECK_SKILL).href) as { checkSkill: (d: string, deny: string[]) => [string, { code: string }[], string[]] };
+  return checkSkill(dir, [])[1].filter((f) => DIST_CODES.has(f.code)).map((f) => JSON.stringify(f));
+}
+test("配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い", async () => {
+  const d = tmp("vicara-dist-");
+  writeFileSync(join(d, "a.md"), "see /Us" + "ers/taro/work/a.txt\n");
+  writeFileSync(join(d, "b.pyc"), "x");
+  writeFileSync(join(d, "c.md"), "mail: taro" + "@corp" + ".jp\n");
+  writeFileSync(join(d, "d.txt"), Buffer.from([0x61, 0, 0x62]));   // found by its bytes, not by its extension / 拡張子でなく中身で見つける
+  const got = new Set((await distFindings(d)).map((f) => (JSON.parse(f) as { code: string }).code));
+  assert.deepEqual([...got].sort(), [...DIST_CODES].sort(), "入れた 4 つを 1 つずつ見つける");
+  for (const x of ["docs", "scripts", "platform", "schema", "templates"]) assert.ok(DIST_DIRS.includes(x), `${x} を見ていない`);
+  for (const x of DIST_DIRS) assert.deepEqual(await distFindings(join(REPO, "plugins", "vicara", x)), [], x);
+});
+
 // ---- **check_skill: 兄弟の名前が同じ行に在るだけでは「他スキルの参照」にしない**（2026-09-08。独立レビュー）
 //   A path of one's own skill that does not exist, on the same line as a sibling's name, used to fall to WARN (rc=3) under --all /
 //   自分のスキルの存在しない道を兄弟の名前と同じ行に置くと、--all は WARN（rc=3）で通っていた
