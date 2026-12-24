@@ -13012,5 +13012,14 @@
   "promise": "PRM-888",
   "why": "試験の file を足すたびに見出しが 1 本と数えられ、約束を付けても数が増える",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (flag && run.summary.failed) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: ",
+  "promise": "PRM-888",
+  "why": "落ちた file の試験の名が消えた数で「数を下げる」と案内し、直した後にまた赤になる",
+  "by": "skill"
  }
 ]

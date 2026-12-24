@@ -32,7 +32,9 @@ test("台帳の名の届かない試験の口: 走り切っていない出力は
     const named = JSON.parse(readFileSync(join(ROOT, ".vicara/ledger/promises.json"), "utf-8"))["PRM-888"].check as string;
     const lines = [named, "名の無い試験"].map((n) => `  ✓ [機構] ${n}`).join("\n") + "\n\n  2 件 (機構 2) / 失敗 0\n";
     const loose = (max: string) => { const r = run(lines, "--loose", max); return [r.status, /^loose .*名の無い試験$/mu.test(r.stdout)]; };
-    assert.deepEqual([loose("1"), loose("0"), loose("2")], [[0, false], [1, true], [1, true]]);
+    assert.deepEqual([loose("1"), loose("0"), loose("2")], [[0, false], [1, true], [1, false]]);
+    //   A red run is not counted, even when the number would match / 赤の在る走行は、数が合っていても数えない
+    assert.equal(run(lines.replace("失敗 0", "失敗 1"), "--loose", "1").status, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

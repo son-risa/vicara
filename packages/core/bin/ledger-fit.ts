@@ -7,10 +7,12 @@
 // A target's test and a promise's `check` hold a part of a test name. A test that neither reaches is "loose": it looks after something
 // nobody wrote down as a promise. Their number must be N: above it, a new test has no promise; below it, N is out of date. The heading of a
 // file whose tests are printed one by one is not a test. That each name matches exactly one test is looked at by run_contract.mts itself.
-// Exit code: 0 the number is N / 1 it is not / 2 the output could not be counted (missing, or the run was cut short).
+// Exit code: 0 the number is N / 1 it is not / 2 the output could not be counted (missing, cut short, or, with N, a
+// test was red: a file that fell prints fewer names, so its number means nothing).
 // 的が狙う試験と約束の check は、試験の名の一部を持つ。どちらも届かない試験は、約束に書いていない何かを見ている。数は N と同じでなければ
 // ならない（多ければ、新しい試験に約束が無い。少なければ、N が古い）。試験を 1 本ずつ刷る file の見出しは、試験でないので数えない。
-// 名がちょうど 1 本に当たるかは run_contract.mts が見る。終了コード: 0 N と同じ／1 違う／2 数えられない（出力が無い・途中で切れた）
+// 名がちょうど 1 本に当たるかは run_contract.mts が見る。終了コード: 0 N と同じ／1 違う／2 数えられない（出力が無い・途中で切れた・
+// N を渡したのに赤い試験が在る。落ちた file は名を刷らないので、その数は当てにならない）
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,11 +43,16 @@ function main(argv: string[]): number {
     console.error(`the run did not end, or printed no test / 走り切っていないか、試験が 1 本も出ていない: ${file}`);
     return 2;
   }
+  if (flag && run.summary.failed) {
+    console.error(`not counted: ${run.summary.failed} red; fix those first / 数えない: 赤が ${run.summary.failed} 本在る。先にそちらを直す`);
+    return 2;
+  }
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
   const read = (f: string) => JSON.parse(readFileSync(join(root, ledgerDirIn(root), f), "utf-8"));
   const loose = looseTests({ tests: read("tests.json"), mutations: read("mutations.json"), promises: read("promises.json") }, [...run.checks.keys()]);
   const off = flag !== undefined && loose.length !== Number(want);
-  if (off) for (const l of loose) console.log(`loose / どの名も届かない: ${l}`);
+  //   Too many: list them, to compare with the list of a green run / 多いときだけ並べる。緑の走行の一覧と比べる
+  if (off && loose.length > Number(want)) for (const l of loose) console.log(`loose / どの名も届かない: ${l}`);
   console.log(`tests that ran ${run.checks.size}, loose ${loose.length}${flag ? ` (must be ${want}: name a promise for a new test, or lower the number / 新しい試験に約束を付けるか、数を下げる)` : ""} / 走った試験 ${run.checks.size} 本・台帳のどの名も届かない試験 ${loose.length} 本`);
   return off ? 1 : 0;
 }

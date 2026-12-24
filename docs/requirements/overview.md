@@ -157,7 +157,7 @@ Every part with an active promise has a requirement in plain words, and this ove
 
 - Design: D-29
 - Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
-- 5 promises, 10 tests, 14 targets
+- 5 promises, 10 tests, 15 targets
 - Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888
 
 ### Documents that agree with the tools (docs)

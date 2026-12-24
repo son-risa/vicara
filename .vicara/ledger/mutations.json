@@ -18509,5 +18509,17 @@
   "why": "試験の file を足すたびに見出しが 1 本と数えられ、約束を付けても数が増える",
   "by": "skill",
   "promise": "PRM-888"
+ },
+ {
+  "key": "ebc69adfc01fc459",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (flag && run.summary.failed) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2023"
+  ],
+  "why": "落ちた file の試験の名が消えた数で「数を下げる」と案内し、直した後にまた赤になる",
+  "by": "skill",
+  "promise": "PRM-888"
  }
 ]
