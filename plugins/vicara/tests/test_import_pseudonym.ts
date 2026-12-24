@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const SCRIPT = join(import.meta.dirname, "..", "skills", "ratchet-tools", "scripts", "import_usage.mts");
+const SCRIPT = join(import.meta.dirname, "..", "scripts", "import_usage.mts");
 
 /** Pseudonymize `value` in a child process with MAYNAE_STATE_DIR = `state` (the key is cached per process) / 子の過程で仮名にする */
 function pseudo(state: string, value: string): string {

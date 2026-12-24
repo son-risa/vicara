@@ -432,6 +432,12 @@
    "pr_unreviewed_not_required",
    "admin_merge"
   ],
+  "pr-guard/合流を許したオーナーの言葉を残す": [
+   "approval_found",
+   "approval_missing",
+   "approval_not_found",
+   "approval_unread"
+  ],
   "publish-guard/公開の maynae へ出す物を出ていく前に点検する": [
    "deny_publish_problems",
    "deny_publish_no_check",
@@ -2537,6 +2543,26 @@
     "decision": "deny",
     "条": "push-guard/マージ済みの枝へ押さない",
     "旧名": "trunk_push"
+   },
+   "pr-guard/approval_found": {
+    "decision": "note",
+    "条": "pr-guard/合流を許したオーナーの言葉を残す",
+    "旧名": "approval_found"
+   },
+   "pr-guard/approval_missing": {
+    "decision": "note",
+    "条": "pr-guard/合流を許したオーナーの言葉を残す",
+    "旧名": "approval_missing"
+   },
+   "pr-guard/approval_not_found": {
+    "decision": "note",
+    "条": "pr-guard/合流を許したオーナーの言葉を残す",
+    "旧名": "approval_not_found"
+   },
+   "pr-guard/approval_unread": {
+    "decision": "note",
+    "条": "pr-guard/合流を許したオーナーの言葉を残す",
+    "旧名": "approval_unread"
    },
    "pr-guard/admin_merge": {
     "decision": "deny",

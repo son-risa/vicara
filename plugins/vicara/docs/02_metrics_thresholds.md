@@ -69,7 +69,7 @@ The usage_log format is shared, but **who puts the data into that shape** depend
 
 | Where the logs are | Where the conversion goes | Example |
 |---|---|---|
-| Local files | skill-ops `scripts/adapters/` | Claude Code (`~/.claude.json`, session logs) |
+| Local files | `plugins/vicara/scripts/adapters/` | Claude Code (`~/.claude.json`, session logs) |
 | Behind permissions (DB, API) | **the runtime side outputs it** | qm (Postgres, admin rights) |
 
 The criterion is **who holds the credentials**.
@@ -77,7 +77,7 @@ If we go and fetch the data, we end up handing DB credentials to a skill that ru
 **Do not have the skill go and fetch it; have the data handed out.**
 
 If `usage_log.adapter` in `platform/*.json` is `null`, it is the former;
-if a path is written there, the converter is on the skill-ops side.
+if a path is written there, the converter is on our side.
 
 Also, when the runtime side's output is realized by a patch on a fork,
 write it in `usage_log.requires`. In an environment where the patch is not applied,

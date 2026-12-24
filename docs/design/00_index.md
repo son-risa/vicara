@@ -23,7 +23,7 @@ How the differences are sorted out and how to proceed is in the local handoff le
 | [05_ports.md](05_ports.md) | layer 3 | Ports for each field (gates for AI agents, documents, migration, robots) |
 | [06_observable.md](06_observable.md) | cross-cutting | Forms observable from outside (ledger files, gate display, report output, CI stages) |
 
-Existing documents are not copied but pointed to: `plugins/vicara/docs/` (requirements and plans of the CC plugin), `plugins/vicara/skills/skill-ops/docs/` (theory: failure types, tactics, structure), `packages/core/README_ja.md` (the core).
+Existing documents are not copied but pointed to: `plugins/vicara/docs/` (requirements and plans of the CC plugin, and the theory: failure types, tactics, structure), `packages/core/README_ja.md` (the core).
 
 ## Correspondence table of items and states
 

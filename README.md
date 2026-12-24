@@ -22,7 +22,7 @@ The check that keeps words out of published files reads its list from `~/.config
 ```
 plugins/vicara/                      The plugin (gates, bodies, tests, data, skills); marketplace and plugin are named vicara
 plugins/vicara/vendor/maynae/        The maynae gates taken in (version in vicara/oss/maynae-pin.json)
-plugins/vicara/skills/               Skills (ratchet = the leader's procedure, skill-ops = theory and operations, the manners, ...)
+plugins/vicara/skills/               Skills (the manners and the review checklist)
 packages/core/                       TypeScript parts (judge, ledger, record, deps map, content key, mutation harness)
 vicara/                              The sender (send) and the public manifest (oss)
 docs/requirements/                   What each part must do, with its promises (overview.md is made from the ledger)
@@ -36,7 +36,7 @@ TODO.md                              Where we are, and what comes next (Japanese
 
 Details: [plugins/vicara/README.md](plugins/vicara/README.md).
 
-Names: ratchet (2026-09) → maynae (2026-10-11) → the development repo became vicara (2026-11-09, apart from the OSS maynae). Some file and environment variable names still carry the old name, such as `ratchet.json` and the `ratchet` skill (paths are not renamed).
+Names: ratchet (2026-09) → maynae (2026-10-11) → the development repo became vicara (2026-11-09, apart from the OSS maynae). Some file and environment variable names still carry the old name, such as `ratchet.json` (paths are not renamed).
 
 This repository is a snapshot of a private development repository, published without its history (the marker `.vicara/public-snapshot`). Tests that need that history say so and skip.
 

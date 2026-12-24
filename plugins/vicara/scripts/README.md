@@ -3,7 +3,7 @@
 The tools ratchet reads at run time that are not hooks. **Moved here from skill-ops on 2026-09-08** (the first step of the user's decision "move everything about ratchet into ratchet").
 
 - `handoff.mts` — writes letters (`~/handoff/*.md`), builds the doorbell text, and works out whether a letter was read. bell-guard asks for "a tail you cannot write without reading the letter" from this tool. Started with `node` (moved from the Python `handoff.py` on 2026-11-16, P4 batch 7). Tests: `../tests/test_handoff_letters.ts`
-- `ci_local.mts` — the runner that runs the same stages as CI locally before a push and sets the stamp (`ci-local.json`) (started with `node`; moved from the Python `ci_local.py` on 2026-11-11). **The stages are defined in `ratchet.json` at the repo root** (`--list` shows them). `ops/skill-ops/scripts/ci_local.py` is only a caller that runs this with the same arguments (to be removed in step 5 of the move)
+- `ci_local.mts` — the runner that runs the same stages as CI locally before a push and sets the stamp (`ci-local.json`) (started with `node`; moved from the Python `ci_local.py` on 2026-11-11). **The stages are defined in `ratchet.json` at the repo root** (`--list` shows them).
 - `handoff_loader.mts` — a caller. It is handed out to the letters folder under the name `handoff.mts`. It only looks for the real tool (`handoff.mts`) in the three places below (installed plugin → development copy → its worktrees) and runs it. If it finds none, it fails with rc=2 (it does not run an old copy). The old target `handoff.py`, handed out until 2026-11-16, now fails with "real tool not found", because the real .py is gone
 
 ## Environment variables read (declarations moved from skill-ops' runtime.json)
@@ -12,7 +12,7 @@ The tools ratchet reads at run time that are not hooks. **Moved here from skill-
 - `HANDOFF_LOGS` — where session records are kept. `handoff.mts` scans it **to work out whether a letter was read**. **Default: `.claude/projects/`.** Read only
 - `HANDOFF_DATE` — the date `handoff.mts new` uses in a letter's name. **Default: today.** It exists only to fix the date in tests
 - `MAYNAE_PLUGIN_DIR` / `MAYNAE_REPO_DIR` / `MAYNAE_WT_DIR` — **where `scripts/handoff_loader.mts` looks for the real tool**. **Default, under the user's home: `.claude/plugins/local/vicara` → `projects/vicara` → `projects/vicara-wt/*`.** (Moved from private-skills on 2026-09-26. The old `AMATE_SKILLS_DIR` and the like are **no longer read**.) Replace them when the install location differs — **so that no fixed path is written** (`check_skill`'s ABS_PATH caught one, 2026-08-30). If nothing is found, it **does not quietly run an old version; it fails with rc=2**
-- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept. The declaration also stays in skill-ops' runtime.json (because `check_wiring.mts` reads it)
+- `MAYNAE_STATE_DIR` / `XDG_STATE_HOME` — where the stamp (`ci-local.json`) and ledgers are kept.
 - `MAYNAE_CI_ROOT` — where the runner starts looking for `ratchet.json` (default: upward from cwd; if none, above the tool)
 
 ## Tools for growing ratchet (moved from skill-ops on 2026-09-08, step 4 of the move)
@@ -23,6 +23,7 @@ The descriptions were copied as they were in skill-ops' SKILL.md (only the paths
 - `plugins/vicara/scripts/fix_anchors.mts` (rewritten from .py on 2026-11-14) — **a tool that looks line numbers up again from anchors.** `data/*.json` cites documents in the form `docs/11:2857「機構は文を守り」`. **The anchor does not move, but the line number moves every time the document is edited** — on 2026-09-02 alone they slipped **3 times**, and each time a person recounted them. The contract tests check that "it can be matched by the anchor", but **fixing it is the machine's job**. `--check` only counts. **It stops when an anchor hits 0 lines or 2 or more lines** (the line cannot be decided). **It also stops when it has seen no reference at all** (family I-23, "0 can be read two ways"; **we actually hit this by writing the root as two levels up**). → `docs/11`
 - `renumber_families.py` (a one-time migration tool that renumbered family IDs to the `group` initial plus a permanent number; on 2026-09-02 it replaced 1,077 places in 84 files) was deleted on 2026-11-14. With today's ledger it stops at "a new name collides with an old name" and can no longer run. Its contents are in the git history
 - `plugins/vicara/scripts/scorecard.mts` — (2026-11-19, Exit Zero 3) **the gates' scorecard.** `sample` draws N rows per gate from the gate records with a seed fixed per gate (it does not count dispatch's duplicate rows or observe rows), `cards` makes judgment cards for owner, and `table` uses each machine's drafts and the judgments to give each gate's real-stop rate and 95% interval and compares them with the 70% line. `sample` runs on the machine that has the records; `table` runs anywhere the drafts are (so that judging can later happen where the records are collected).
+- `plugins/vicara/scripts/behavior_mutation.mts` — **the mutation tests for manners and bodies.** It takes one paragraph out of the text, runs the scenes in `plugins/vicara/behavior/` through `claude -p` on the subscription login, and compares pass rates. `ties` in a spec bind a promise to its scenes and to the lines that state it; `summary <spec>` says for each promise whether taking those lines out turns its scenes red, or that this has not been measured for the current text and model version (2026-12-24). It uses tokens, so CI does not run it; CI checks only that each tie reaches its scene and its lines
 - `plugins/vicara/scripts/weekly_parts.mts` — (2026-12-24) **the weekly table of the parts.** From the gate ledger and the conversation records on this machine it counts what each gate, manner and body cost in a week and what the same body did right after each stop. It lists retirement candidates only among the gates that correct a habit (kind B in `data/gate_kinds.json`); gates that guard a step that cannot be undone wait for a replay of past accidents. It calls no model and decides nothing. `node plugins/vicara/scripts/weekly_parts.mts` counts the last full week
 - `plugins/vicara/scripts/split_log.mts` — (rewritten from `split_log.py` to TypeScript on 2026-11-12; run with `node`) **a tool that cuts the journal out of the ledger documents.** It looks at **two levels: chapters (`## ` and underlined numbered chapters) and sections (`### `)**, and moves **only the body** of those whose heading has a date or a letter into `NNa_..._log.md`. **The heading stays in the original** — so references to section numbers such as `§2.5` stay alive (references naming a document and a section together: **95** across the 164 files scanned).
   **Before using it, check the full count of chapters it picked up against the table of contents.** On 2026-09-03 we used it without checking, it failed to see `2. 経験の回し方` (**a full stop after the number**) as a chapter, and **swallowed the whole chapter as body text of the chapter before** (found when the contract tests failed).
@@ -32,3 +33,54 @@ The descriptions were copied as they were in skill-ops' SKILL.md (only the paths
   **Limit**: it can only see "**is the wiring right now**"; **it cannot see whether it was off in the past**. Run right after a fix, it reports "0". **An accident can only be read from the ledger's "day it stopped".**
 - Registration 22's tool `replay_transcripts.py` also moved to maynae-evals on the same day
 - `plugins/vicara/scripts/evidence_map.mts` — **builds the table of numbers and their sources** (docs/13). Rewritten from .py on 2026-11-14 (P4)
+
+## Tools that check and measure skills (the skill `ratchet-tools` until 2026-12-24)
+
+After adding or revising a skill, run `node plugins/vicara/scripts/check_skill.mts --all <skills_root>` and `--self-check` (the mapping between the rules and the checker). After adding a runtime, run `node plugins/vicara/scripts/check_platforms.mts`. The rules are in `plugins/vicara/docs/00_authoring.md`.
+
+### Tools
+
+| Tool | Role |
+|---|---|
+| `check_skill.mts` | **Distributability check** (binaries, personal information, reference consistency). `--platform <name>` adds runtime-specific findings |
+| `check_platforms.mts` | **Whether analysis passes on every declared runtime**. Checks by running through `analyze_weekly` |
+| `analyze_weekly.mts` | **Weekly aggregation** (usage log → summary) |
+| `import_usage.mts` | Imports usage records taken out of a runtime |
+| `preflight.mts` | Before running, checks that the declared environment variables are all set |
+| `check_prs.mts` | Finds PRs shown as "merged" that are not actually in main |
+
+
+| Tool | What it does |
+|---|---|
+| `log_usage.mts` | **Appends to the self-reported log** (jsonl). Does not write without `SKILL_OPS_DATA`, but **prints one line saying it did not write** |
+| `cc_logs.mts` | **Measures and extracts the records Claude Code leaves, per location** (survey / fields / extract / skills). **Measure "what is where" before the extractor** |
+| `update_claude_md.mts` | Replaces the `SKILL_STATS` section of `CLAUDE.md` |
+| `new_skill.mts` | **Expands the template and checks it on the spot** (uses `../templates/skill/`, then runs `check_skill.mts`) |
+| `adapters/claude_code.mts` | Converts Claude Code usage records to the `usage_log` format. **Also reports the items it cannot produce**. Reads `../platform/claude-code.json` from the plugin |
+| `adapters/claude_code_sessions.mts` | [Claude Code only] Detailed extraction from session logs |
+
+### Templates
+
+| Location | Contents |
+|---|---|
+| `../templates/skill/SKILL.md.tpl` | The template for a new skill. **Not stored under the name `SKILL.md`** (it would be picked up as a nested skill; `docs/00`) |
+| `../templates/weekly_report.md.tpl` | The weekly report template |
+| `../templates/scheduled_task.json` | The template for `scheduled_task` settings |
+
+### Data
+
+| Location | Contents |
+|---|---|
+| `../platform/*.json` | **Properties per runtime** (`claude-code` / `qm`). **Kept as data. Do not write branches into the tools** |
+| `../schema/summary.schema.json` | **The shape of the analysis output**. A contract with the display side. `analyze_weekly` validates against it before writing |
+
+### Exit codes of the checks
+
+```
+0  no WARN and no FAIL
+1  there is a FAIL
+2  argument error (**not a check result**)
+3  WARN only
+```
+
+**Do not mix `2` with check results.** `../tests/test_exit_codes.ts` fixes this contract.

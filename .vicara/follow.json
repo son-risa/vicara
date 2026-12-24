@@ -6,7 +6,7 @@
  "mode": "fail",
  "units": [
   {
-   "code": "^(?:plugins/vicara/(?:hooks|scripts|evals|behavior|skills/ratchet-tools/scripts)/.+\\.mts|plugins/vicara/hooks/(?:hooks|registry)\\.json|packages/core/(?:bin|src)/.+\\.ts|vicara/(?:oss|send)/[^/]+\\.(?:mts|sh))$",
+   "code": "^(?:plugins/vicara/(?:hooks|scripts|evals|behavior)/.+\\.mts|plugins/vicara/hooks/(?:hooks|registry)\\.json|packages/core/(?:bin|src)/.+\\.ts|vicara/(?:oss|send)/[^/]+\\.(?:mts|sh))$",
    "name": "$0",
    "needs": {
     "promise": {

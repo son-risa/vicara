@@ -64,7 +64,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/skill-ops/docs/11_topology.md",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "族の行            **31行**（T-3 を含む。**逆引きの表は数えない**）\n  確認: `python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"` → `31`",
   "replace": "族の行            **31行**（T-3 を含む。**逆引きの表は数えない**）\n  確認: `python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"` → `32`",
   "expect_red": "TS の試験 test_topology_candidates.ts: **文書の `確認:` の値が、登録簿の `expect` と一致する**",
@@ -73,7 +73,7 @@
   "corpus": "theory"
  },
  {
-  "file": "skills/skill-ops/docs/11_topology.md",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "sorted(c)))\"` → `△8 ○23`",
   "replace": "sorted(c)))\"` → `△8 ○24`",
   "expect_red": "TS の試験 test_topology_candidates.ts: **文書の `確認:` の値が、登録簿の `expect` と一致する**",
@@ -82,7 +82,7 @@
   "corpus": "theory"
  },
  {
-  "file": "skills/skill-ops/docs/11_topology.md",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "材料に答えが残る      **5回**。機械が止めたのは5回目だけ            → **I-21**",
   "replace": "材料に答えが残る      **5回**。機械が止めたのは5回目だけ            → I-21",
   "expect_red": "TS の試験 test_topology_families.ts: **1.7 が名前を付けた族が、すべて台帳の行を指している**",
@@ -319,7 +319,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/skill-ops/docs/11_topology.md",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "  確認: `grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '` → `0`",
   "replace": "  確認: `grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '` → `1`",
   "expect_red": "TS の試験 test_topology_candidates.ts: **文書の `確認:` の値が、登録簿の `expect` と一致する**",
@@ -539,7 +539,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/scripts/check_skill.mts",
+  "file": "scripts/check_skill.mts",
   "find": "  if (!a.paths.length) {\n    // **0本見た0を黙らない。**",
   "replace": "  if (false) {\n    // **0本見た0を黙らない。**",
   "why": "門を外す → 引数なしで 0本検査の rc=0 に戻る（2026-09-05）",
@@ -739,7 +739,7 @@
   "why": "**判定は同じでも、台帳は変わる。**（2026-09-13。**指摘と実演は独立レビュー**）こちらは「`sys.exit(0)` を消しても振る舞いが変わらない」と書いて的を外したが、**見ていたのは block/pass だけ**だった。**台帳は変わる** —— 実測（2 者が独立に再現）: **認めない文で 1 行 → 2 行**（`no_write` ＋ `no_admit`）、**認める文で 1 行 → 3 行**（`no_write` ＋ `other` ×2）。`record` の後も走り、`json.load` が例外で `wrote = []` になり、**`ADMIT_RE` の有無でどちらかの枝がもう 1 行記録する。**（Python 版の名。TS 版では `return`・`readJson`・`ADMIT`） **何を見るかで「変わらない」が変わる** —— 判定だけ見ると外れ、台帳を見ると当たり（族 `I-23` の隣）。"
  },
  {
-  "file": "skills/ratchet-tools/scripts/check_skill.mts",
+  "file": "scripts/check_skill.mts",
   "find": "  let td: string | null = null;\n  let d = HERE;",
   "replace": "  let td: string | null = null;\n  let d = \"/\";",
   "expect_red": "TS の試験 test_docs_and_points.ts: check_skill: **`--self-check` は道が無くても通る",
@@ -771,25 +771,25 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/scripts/analyze_weekly.mts",
+  "file": "scripts/analyze_weekly.mts",
   "find": "const SCHEMA = join(dirname(dirname(realpathSync(fileURLToPath(import.meta.url)))), \"schema\", \"summary.schema.json\");",
-  "replace": "const SCHEMA = join(dirname(dirname(dirname(dirname(realpathSync(fileURLToPath(import.meta.url)))))), \"plugins\", \"vicara\", \"schema\", \"summary.schema.json\");",
-  "why": "**組み立てる道は、綴りの走査に映らない。**（2026-09-15。②2b-1。独立レビューの指摘②） 器が1階層深い場所へ移ったとき、`parent×4` が `plugins/vicara` を指すようになり、**`plugins/vicara/plugins/vicara/schema/…` という実在しない道**になっていた。 **それでも赤くならなかった** —— `validate()` は schema を読まず手で検めるので、壊れるのは失敗時の表示だけ。**呼ばれていない道は、腐っても黙る**（族 N-45）。 → **的は直した当の行**（陰性対照は、直した箇所が効く位置に置く）。 **壊れていた綴りそのものに戻す**ので、「届かない変異」にはならない。",
+  "replace": "const SCHEMA = join(dirname(dirname(dirname(realpathSync(fileURLToPath(import.meta.url))))), \"schema\", \"summary.schema.json\");",
+  "why": "**組み立てる道は、綴りの走査に映らない。**（2026-09-15。②2b-1。独立レビューの指摘②） 器が1階層深い場所へ移ったとき、`parent×4` が `plugins/vicara` を指すようになり、**`plugins/vicara/plugins/vicara/schema/…` という実在しない道**になっていた。 **それでも赤くならなかった** —— `validate()` は schema を読まず手で検めるので、壊れるのは失敗時の表示だけ。**呼ばれていない道は、腐っても黙る**（族 N-45）。 → **的は直した当の行**（陰性対照は、直した箇所が効く位置に置く）。 **壊れていた綴りそのものに戻す**ので、「届かない変異」にはならない。 **2026-12-25: 器が plugins/vicara/scripts/ へ移り、前の綴りは同じ実在の道を指すようになった（壊れない的）。1 階層だけ外へ出る綴りに替えた。**",
   "expect_red": "TS の試験 test_docs_and_points.ts: **器が組み立てた、木の中を指す道が実在する",
   "by": "codereview"
  },
  {
-  "file": "skills/ratchet-tools/scripts/adapters/claude_code.mts",
+  "file": "scripts/adapters/claude_code.mts",
   "find": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"platform\", \"claude-code.json\");",
-  "replace": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"..\", \"..\", \"plugins\", \"vicara\", \"platform\", \"claude-code.json\");",
-  "why": "**跨ぐ道の側も凍らせる。**（2026-09-15。独立レビュー 2 巡目の指摘） 「組み立てた道が実在する」の的は `analyze_weekly.py` の `SCHEMA` にしか張っていなかった。**この器は包みを跨ぐ唯一の読み手**で（実測: 隣を見る器 4 本 /跨ぐ器 1 本）、**1 巡目で実際に `FileNotFoundError` で落ちた当の器**である。 **壊れていた綴りそのものに戻す**ので、届かない変異にはならない。 **②2b-2 でこの器が `ratchet-tools/scripts/adapters/` へ移ったら、的も見直す。** **②2b-2 で器が `ratchet-tools/scripts/adapters/` へ移り、道が隣になったので的を張り替えた**（2026-09-16）。**跨ぐ道は 0 になった。** 戻す先は **2b-1 で実際に `FileNotFoundError` を出した綴り**。",
+  "replace": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"..\", \"platform\", \"claude-code.json\");",
+  "why": "**跨ぐ道の側も凍らせる。**（2026-09-15。独立レビュー 2 巡目の指摘） 「組み立てた道が実在する」の的は `analyze_weekly.py` の `SCHEMA` にしか張っていなかった。**この器は包みを跨ぐ唯一の読み手**で（実測: 隣を見る器 4 本 /跨ぐ器 1 本）、**1 巡目で実際に `FileNotFoundError` で落ちた当の器**である。 **壊れていた綴りそのものに戻す**ので、届かない変異にはならない。 **②2b-2 でこの器が `ratchet-tools/scripts/adapters/` へ移ったら、的も見直す。** **②2b-2 で器が `ratchet-tools/scripts/adapters/` へ移り、道が隣になったので的を張り替えた**（2026-09-16）。**跨ぐ道は 0 になった。** 戻す先は **2b-1 で実際に `FileNotFoundError` を出した綴り**。 **2026-12-25: 器が plugins/vicara/scripts/ へ移り、前の綴りは同じ実在の道を指すようになった（壊れない的）。1 階層だけ外へ出る綴りに替えた。**",
   "by": "codereview",
   "expect_red": "TS の試験 test_docs_and_points.ts: **器が組み立てた、木の中を指す道が実在する"
  },
  {
   "file": "tests/test_docs_and_points.ts",
-  "find": "  \"plugins/vicara/scripts\", \"plugins/vicara/hooks\"];",
-  "replace": "  \"plugins/vicara/scripts\", \"plugins/vicara/hooks_gone\"];",
+  "find": "\"plugins/vicara/scripts/adapters\", \"plugins/vicara/hooks\"];",
+  "replace": "\"plugins/vicara/scripts/adapters\", \"plugins/vicara/hooks_gone\"];",
   "why": "**床②が噛むことを当てる。**（2026-09-16。②2b-2） 名簿の置き場が消えても、もとは `_bp_skip` に積むだけで**判定に出なかった**。 **②2b-2 で `ops/skill-ops/scripts` が実際に消えた**ので、**同じことが次の移動でも起きる**。**的は名簿の 1 要素**で、**実在しない置き場に差し替える**だけ。**道の中身には触れない**ので、本体の検査（壊れた道が在るか）とは食い合わない。",
   "by": "codereview",
   "expect_red": "TS の試験 test_docs_and_points.ts: **名簿の置き場が、全部実在する"
@@ -1003,14 +1003,6 @@
   "by": "skill"
  },
  {
-  "file": "skills/skill-ops/SKILL.md",
-  "find": "name: skill-ops",
-  "replace": "name: ratchet-skill-ops",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **skill-ops の manifest の名前が「skill-ops」のまま",
-  "why": "★★ **名前を変えると、qm が黙って使用記録を書かなくなる。**（2026-09-25、段2 の B。**依り先は qm の core** —— qm の便による。こちらは qm の木を見ていない）qm は供給されたスキルの manifest の `name` が `skill-ops` のときだけ使用記録を書く。**エラーは出ない**（族 `I-23`）。ratchet の中へ移しても名前は変えない、を縛る。",
-  "by": "skill"
- },
- {
   "file": "tests/test_docs_and_points.ts",
   "find": "if (!nums.length) return n === 0;",
   "replace": "if (!nums.length) return true;",
@@ -1208,7 +1200,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/skill-ops/docs/11_topology.md",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "本体が載るのは **7**",
   "replace": "本体が載るのは **9**",
   "expect_red": "TS の試験 test_docs_and_points.ts: **11_topology が、本体の載る行事の数（7）を正しく書いている**",
@@ -4897,7 +4889,7 @@
   "find": "t = t.replace(/^\ufeff+/, \"\");",
   "replace": "",
   "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
-  "promise": "PRM-169",
+  "promise": "PRM-489",
   "why": "★ **先頭の BOM を外さないと、BOM 付きで保存した file の印を読めない（Windows のエディタで保存すると付く）**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
@@ -4906,7 +4898,7 @@
   "find": "return t.replace(/\\r\\n/g, \"\\n\").replace(/\\r/g, \"\\n\");",
   "replace": "return t;",
   "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
-  "promise": "PRM-169",
+  "promise": "PRM-489",
   "why": "★ **CRLF を LF にそろえないと、CRLF で保存した SKILL.md の frontmatter が読めず印を落とす**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
@@ -4915,7 +4907,7 @@
   "find": "const PV_FMRE = /^---[ \\t]*\\n([\\s\\S]*?)\\n---[ \\t]*(?:\\n|$)/;",
   "replace": "const PV_FMRE = /^---[ \\t]*\\n([\\s\\S]*?)\\n---[ \\t]*\\n/;",
   "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
-  "promise": "PRM-169",
+  "promise": "PRM-489",
   "why": "★ **閉じの --- の後に改行を求めると、file の末尾で終わる frontmatter の印を読めない**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
@@ -4924,7 +4916,7 @@
   "find": "return area.toLowerCase().includes(PV_MARK);",
   "replace": "return area.includes(PV_MARK);",
   "expect_red": "TS の試験 test_docs_and_points.ts: **出願前の印（陰性対照）",
-  "promise": "PRM-169",
+  "promise": "PRM-489",
   "why": "★ **大小を無視しないと、Maynae-Private: yes のような読めない揺れを黙って印なしにする**（2026-10-19、出願前の印の揺れ）",
   "by": "skill"
  },
@@ -5927,7 +5919,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/scripts/check_prs.mts",
+  "file": "scripts/check_prs.mts",
   "find": "\"list\", \"--repo\", origin, \"--state\"",
   "replace": "\"list\", \"--state\"",
   "expect_red": "TS の試験 test_docs_and_points.ts: **check_prs は origin を `--repo` に渡して PR の一覧を引く**（渡さないと fork では上流の一覧を見る）",
@@ -9038,7 +9030,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/scripts/import_usage.mts",
+  "file": "scripts/import_usage.mts",
   "find": "  return \"p_\" + createHmac(\"sha256\", pseudonymKey()).update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
   "replace": "  return \"p_\" + createHmac(\"sha256\", \"\").update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
   "expect_red": "TS の試験 test_import_pseudonym.ts: **仮名は鍵付き: アドレスを知っていても、鍵なしの sha256 では突き合わせられない**。同じ鍵なら同じ人は同じ仮名（数えられる）",
@@ -9163,7 +9155,7 @@
   "by": "skill"
  },
  {
-  "file": "skills/ratchet-tools/scripts/import_usage.mts",
+  "file": "scripts/import_usage.mts",
   "find": ".update(PSEUDONYM_LABEL, \"utf-8\").digest());",
   "replace": ".update(\"\", \"utf-8\").digest());",
   "expect_red": "TS の試験 test_import_pseudonym.ts: **仮名は鍵付き: アドレスを知っていても、鍵なしの sha256 では突き合わせられない**。同じ鍵なら同じ人は同じ仮名（数えられる）",
@@ -11886,7 +11878,7 @@
   "find": "if: github.event_name == 'pull_request' && matrix.part == 'rest'\n        run: |\n          git init -q",
   "replace": "if: false\n        run: |\n          git init -q",
   "expect_red": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる",
-  "promise": "PRM-482",
+  "promise": "PRM-490",
   "why": "検査が在っても CI で走らなければ、忘れに気づけない（2026-12-24）",
   "by": "skill"
  },
@@ -11895,7 +11887,7 @@
   "find": "\"mode\": \"fail\"",
   "replace": "\"mode\": \"list\"",
   "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
-  "promise": "PRM-482",
+  "promise": "PRM-490",
   "why": "並べるだけになると、変え忘れた PR が緑で通る（2026-12-24）",
   "by": "skill"
  },
@@ -11904,7 +11896,7 @@
   "find": "hooks|scripts|evals",
   "replace": "hooks|evals",
   "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
-  "promise": "PRM-482",
+  "promise": "PRM-490",
   "why": "台本を変えた PR を見なくなる（2026-12-24）",
   "by": "skill"
  },
@@ -12135,11 +12127,191 @@
  },
  {
   "file": "scripts/weekly_parts.mts",
-  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
-  "replace": "void x;",
+  "find": "if (child) x.beside = Math.min(x.beside, far); else",
+  "replace": "if (!child)",
   "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
   "promise": "PRM-485",
   "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
+  "by": "skill"
+ },
+ {
+  "file": "tests/test_docs_and_points.ts",
+  "find": "const DIST_DIRS = [\"docs\", \"scripts\", ",
+  "replace": "const DIST_DIRS = [\"docs\", ",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い",
+  "promise": "PRM-491",
+  "why": "見る置き場が 1 つ減ると、そこの家の道や個人情報の形を誰も見ない（2026-12-24、査読の指摘 S1）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/check_skill.mts",
+  "find": "fs.push(new Finding(\"FAIL\", \"BINARY_EXT\", rel,",
+  "replace": "fs.push(new Finding(\"WARN\", \"LARGE_FILE\", rel,",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い",
+  "promise": "PRM-491",
+  "why": "拡張子で分かるバイナリを FAIL に数えなくなると、文書や道具の置き場のバイナリを止めない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (modelId && r.modelId !== modelId) { otherModel++; return false; }",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）",
+  "promise": "PRM-492",
+  "why": "別の版の成績を、いまの版の成績として済みに数える（2026-12-24 まで実際にそうだった）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const old = modelId ? [] : rows.filter(",
+  "replace": "const old = rows.filter(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）",
+  "promise": "PRM-492",
+  "why": "版を名乗らない前の行が済みに数わり、替わった版で回し直さない（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const seen = spec.scenes.filter((s) => sees(",
+  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
+  "promise": "PRM-493",
+  "why": "本文で変わらない場面でも段落を抜き、何も分からない回に夜の枠を使う（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (s1.length) return { stage: 1, jobs: s1 };",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
+  "promise": "PRM-493",
+  "why": "約束の行を抜く回が後回しになり、約束が未測定のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "ほかの場面の成績を混ぜて、約束の効き目を違えて言う（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": ": !sees(f, z) ? \"unmeasured（場面が本文の効き目を見ていない）\"",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "本文が無くても通る場面を、効いていない行と言い違える（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (got < Math.min(left, next.jobs.length)) return ran;",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "週の上限に当たった後も、次の作法へ進んで回し続ける（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "    left -= got;\n    if (left <= 0) return ran;\n",
+  "replace": "    if (left > 0) return ran;\n",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "残りの少ない作法 1 つで、1 回の起動の枠を使い切る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "const why = d.reasons();",
+  "replace": "const why: string[] = [];",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "promise": "PRM-495",
+  "why": "人が戻っても、次の作法へ進んで Mac を使い続ける（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (hit.length !== 1) throw",
+  "replace": "if (!hit.length) throw",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "promise": "PRM-494",
+  "why": "的の字が 2 行に在るのに、先の 1 行だけを抜いて測る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "(!s.used && s.beside < s.own)",
+  "replace": "s.beside < Infinity",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
+  "promise": "PRM-485",
+  "why": "子の止めの 0.5 秒以内に在る本体の止めを、子の物に数える（査読の K1）（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "idle.idle_reasons({ start: false })",
+  "replace": "idle.idle_reasons()",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）",
+  "promise": "PRM-497",
+  "why": "点検の負荷の線で夜の走行を見送る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "t.startsWith(st + \"/\")",
+  "replace": "t.startsWith(st)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）",
+  "promise": "PRM-497",
+  "why": "名前の頭だけが同じ別の置き場の走行を、点検の物と読む（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (r) why.push(`CI の予約が ${r} まで`);",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る",
+  "promise": "PRM-498",
+  "why": "CI の予約の間に始める（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push(\"他の変異試験が走っている\");",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る",
+  "promise": "PRM-498",
+  "why": "手元 CI と重ねて始める（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/estimation-manners.mts",
+  "find": "[\"1. Write the **formula**\", \"With",
+  "replace": "[\"1. Write the **formulas**\", \"With",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す",
+  "promise": "PRM-496",
+  "why": "本文に無い行を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/estimation-manners.mts",
+  "find": "{ promise: \"PRM-542\", scenes",
+  "replace": "{ promise: \"PRM-99542\", scenes",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す",
+  "promise": "PRM-496",
+  "why": "台帳に無い約束を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "jobsToRun: next.jobs, stop: () => d.reasons(mark) }",
+  "replace": "jobsToRun: next.jobs }",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、1 つの作法の途中でも、並列の数だけ回すごとに見直し、空いていなければ止める",
+  "promise": "PRM-495",
+  "why": "作法 1 つを回し始めると、人が戻っても CI の予約が入っても終わりまで続ける（2026-12-24、査読の指摘 I6）",
   "by": "skill"
  }
 ]

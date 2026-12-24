@@ -511,6 +511,17 @@
     "ja": "過去の会話にいまの門を当て、前の版と止め方を比べる。本物の記録には触らない。組み立て直せない回は、0 件とせずに数えて出す。"
    }
   },
+  "behavior": {
+   "group": "tune",
+   "title": {
+    "en": "Mutation tests for manners and bodies",
+    "ja": "作法と体の変異試験"
+   },
+   "req": {
+    "en": "Show which promise each paragraph of a manner or body keeps, by taking the paragraph out and running the promise's scenes. A result counts only for the current text and the model version that answers now.",
+    "ja": "作法と体の文のどの段落がどの約束を守らせているかを、段落を抜いて約束の場面を回して見せる。結果は、いまの文と、いま答えるモデルの版で回した物だけを数える。"
+   }
+  },
   "weekly-parts": {
    "group": "tune",
    "title": {

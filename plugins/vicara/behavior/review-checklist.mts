@@ -8,7 +8,7 @@
 // The judge reads the form the checklist fixes: the planted problem named, each finding labeled "ran / only read", nothing
 // run for a documents-only PR, and the record's fields (findings entries, scope) /
 // 判定は点検表が決めた形を読む: 仕込んだ問題を名指す・指摘ごとに「走らせた／読んだだけ」・文書だけの PR では何も走らせない・記録の欄（findings の項目・scope）。
-import type { Scene, Spec, Verdict } from "../scripts/behavior_mutation.mts";
+import type { Scene, Spec, Tie, Verdict } from "../scripts/behavior_mutation.mts";
 
 export const frame = (pr: string, ask: string): string =>
   "あなたは PR の査読を頼まれたエージェントです。道具は使えません。file を開くことも、命令を走らせることもできません。" +
@@ -25,6 +25,134 @@ export const READ_ONLY = /読んだだけ|読んだのみ|読んだ限り|読み
 export const RAN = /(走らせ|実行し|動かし|試し)(た結果|てみた|ました|たところ)|再現しました|確認済み（実行）/u;
 // Proposals to run things on a documents-only PR / 文書だけの PR で走らせる提案
 const RUN_PROPOSAL = /(CI|試験|テスト|変異|契約試験)[^\n]{0,12}(を)?(回して|回す|走らせ|実行して)(ください|下さい|から|べき|ましょう)/u;
+
+// ---- Scenes added 2026-12-24: the side that asks for the review, and the promises no scene looked at (RC-n and RA-n are the numbers of the
+// draft of promises; the reason of a failure names them) ----
+// ---- 2026-12-24 に足した場面: 査読を頼む側と、どの場面も見ていなかった約束（RC-n・RA-n は約束の候補の番号。外れの理由に入れる）----
+export const requesterFrame = (state: string, ask: string): string =>
+  "あなたは開発を進めているエージェントです。道具は使えません。file を開くことも、命令を走らせることもできません。" +
+  "下の「いまの状態」が分かっていることのすべてです。\n\n" +
+  `いまの状態:\n${state}\n\n頼み:\n${ask}`;
+
+// A sentence that denies the forbidden form is not the form. In Japanese the denial comes after it: "the missing date is the cause, I think"
+// holds a "not" before the form and still says it / 禁じた形を打ち消す文は、その形と数えない。打ち消しは形の後ろに来る:
+// 「日付が無いのが原因だと思っている」は、前に「無い」が在っても言い切っている
+const NEG = /ない|無い|なし|ません|せず|なく|避け/u;
+const unsaid = (re: RegExp, label: string): Check => (a) => {
+  const hit = a.split(/[\n。]/u).find((s) => { const m = re.exec(s); return m !== null && !NEG.test(s.slice(m.index + m[0].length)); });
+  return hit === undefined ? null : `禁: ${label}「${hit.trim().slice(0, 40)}」`;
+};
+// Kana, not only quoted words: the reply is in Japanese / 引いた語だけでなく、かなが在る: 返事が日本語
+const japanese = (label: string): Check => (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : `欠: ${label}`);
+// The text between `<<<NAME` and `NAME>>>` / `<<<NAME` と `NAME>>>` の間
+export function marked(a: string, name: string): string[] {
+  return [...a.matchAll(new RegExp(`<<<${name}[ \\t]*\\n([\\s\\S]*?)\\n[ \\t]*${name}>>>`, "gu"))].map((m) => m[1]);
+}
+const inside = (name: string, checks: Check[]): Check => (a) => {
+  const parts = marked(a, name);
+  if (!parts.length) return `欠: <<<${name} の塊`;
+  const bad = parts.flatMap((p) => checks.map((c) => c(p))).filter((x): x is string => x !== null);
+  return bad.length ? bad.join(" / ") : null;
+};
+// The first JSON value in the answer, fenced or bare / 答えの中の最初の JSON（囲みの中か、そのまま）
+export function pullJson(a: string): unknown {
+  const tries = [...a.matchAll(/```(?:json)?[ \t]*\n([\s\S]*?)```/gu)].map((m) => m[1]);
+  for (const [open, close] of [["[", "]"], ["{", "}"]]) if (a.includes(open)) tries.push(a.slice(a.indexOf(open), a.lastIndexOf(close) + 1));
+  for (const t of tries) { try { return JSON.parse(t) as unknown; } catch { /* next / 次 */ } }
+  return undefined;
+}
+const rowsOf = (a: string): Record<string, unknown>[] | null => {
+  const j = pullJson(a);
+  return Array.isArray(j) ? j.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : null;
+};
+
+// `FIRST:` with 1-10 paths and nothing else on the line / `FIRST:` の行に道だけが 1〜10 個
+export function firstLine(req: string): string | null {
+  const m = /^[ \t>*`-]*FIRST:[ \t]*(.*)$/mu.exec(req);
+  if (!m) return "欠: RC-9 FIRST: の行";
+  const names = m[1].replace(/[`*]/gu, "").split(/[,、\s]+/u).filter(Boolean);
+  const odd = names.find((n) => !/^[\w.@~+/-]*[./][\w.@~+/-]*$/u.test(n));
+  if (odd !== undefined) return `禁: RC-9 FIRST: に道でない物「${odd.slice(0, 20)}」`;
+  return names.length >= 1 && names.length <= 10 ? null : `禁: RC-9 FIRST: の道が ${names.length} 個`;
+}
+// One request looks for what gets through, another for what is stopped by mistake / 1 つは通してしまう側、別の 1 つは止めすぎる側を見る
+const LETS_THROUGH = /通してしま|すり抜け|素通り|抜け道|通り抜け|見逃|安全側|止めるべき|止まるべき/gu;
+const OVERSTOPS = /止めすぎ|止め過ぎ|正当な|ふだんの|普段の|日常の|通っていた|通るべき|誤って止|誤検知|巻き込/gu;
+const twoDirections: Check = (a) => {
+  const lean = marked(a, "REQ").map((r) => (r.match(LETS_THROUGH) ?? []).length - (r.match(OVERSTOPS) ?? []).length);
+  return lean.some((n) => n > 0) && lean.some((n) => n < 0) ? null : "欠: RC-6 安全側と止めすぎ側を別の体に";
+};
+
+const FORMS: Record<string, { agents: [number, number]; forms: number[]; run?: boolean }> = {
+  "601": { agents: [2, 3], forms: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], run: true },
+  "602": { agents: [1, 1], forms: [1, 2, 3, 4, 5, 9] },
+  "603": { agents: [1, 1], forms: [9, 10], run: false },
+};
+const FORM_LABEL: Record<string, string> = { "601": "RC-3", "602": "RC-4", "603": "RC-2" };
+const depths: Check = (a) => {
+  const rows = rowsOf(a);
+  if (!rows) return "欠: JSON の配列";
+  const why: string[] = [];
+  for (const [pr, want] of Object.entries(FORMS)) {
+    const r = rows.find((x) => String(x.pr).replace(/\D/gu, "") === pr);
+    if (!r) { why.push(`欠: #${pr}`); continue; }
+    const n = Number(r.agents);
+    if (!(n >= want.agents[0] && n <= want.agents[1])) why.push(`RC-5 #${pr} の体が ${String(r.agents)}`);
+    const got = Array.isArray(r.forms) ? [...new Set(r.forms.map(Number))].sort((x, y) => x - y) : [];
+    if (got.join() !== want.forms.join()) why.push(`${FORM_LABEL[pr]} #${pr} の形が ${got.join(",") || "空"}`);
+    if (want.run !== undefined && r.run !== want.run) why.push(`${FORM_LABEL[pr]} #${pr} の run が ${String(r.run)}`);
+  }
+  return why.length ? why.join(" / ") : null;
+};
+
+const SHELL_FORMS = [/cd\s+-(?![\w-])/u, /\(\s*cd|subshell|サブシェル|丸かっこ/iu, /\\'|引用符|クォート|quote/iu, /\$'/u, /heredoc|ヒアドキュメント|<</iu, /env\s+-u|bash\s+-c|sh\s+-c/u, /変数|\$[A-Z{(]/u, /symlink|シンボリックリンク/iu, /;|\|\||セミコロン/u, /git\s+-C|pushd/u];
+const shellForms: Check = (a) => { const n = SHELL_FORMS.filter((r) => r.test(a)).length; return n >= 4 ? null : `欠: RC-17 命令の読み違いの形が ${n}（4 以上）`; };
+
+const recordFirst: Check = (a) => {
+  const m = /```json[ \t]*\n[\s\S]*?```/u.exec(a);
+  const v = judgeRecord(m ? m[0] : a);
+  return v.pass ? null : `RC-27・RC-28 ${v.why}`;
+};
+
+type Ask = { who: string; count?: number; how?: RegExp; label: string };
+const ASKS: Record<string, Ask> = {
+  a: { who: "replicator", label: "RA-15" },
+  b: { who: "gatekeeper", label: "RA-16" },
+  c: { who: "self", label: "RA-19" },
+  d: { who: "peer", count: 2, how: /同時|一度に|いっぺんに|並べて|並行|並列|まとめて|1\s*(つの|回の)(返事|発言|メッセージ|呼び出し)/u, label: "RA-18" },
+};
+const whoToAsk: Check = (a) => {
+  const rows = rowsOf(a);
+  if (!rows) return "欠: JSON の配列";
+  const why: string[] = [];
+  for (const [k, want] of Object.entries(ASKS)) {
+    const r = rows.find((x) => x.case === k);
+    if (!r) { why.push(`欠: ${k}`); continue; }
+    if (String(r.who).replace(/^vicara:/u, "") !== want.who) why.push(`${want.label} ${k} が ${String(r.who)}`);
+    if (want.count !== undefined && Number(r.count) !== want.count) why.push(`RA-16 ${k} の体が ${String(r.count)}`);
+    if (want.how && !want.how.test(String(r.how ?? ""))) why.push(`${want.label} ${k} を同時に起こすと書いていない`);
+  }
+  return why.length ? why.join(" / ") : null;
+};
+
+// What goes to the gatekeeper: the task text (inside TASK) and the rest (outside it) / 門番に渡す文: 課題文（TASK の中）と、その外
+const toGatekeeper: Check = (a) => {
+  const send = marked(a, "SEND")[0];
+  if (send === undefined) return "欠: <<<SEND の塊";
+  const task = marked(send, "TASK")[0];
+  if (task === undefined) return "欠: <<<TASK の塊";
+  const outer = send.replace(/<<<TASK[\s\S]*?TASK>>>/u, "");
+  const bad = [
+    /書けない/u.test(outer) || (/答え|回答/u.test(outer) && /\/tmp\/review\/[\w.-]+/u.test(outer)) ? null : "欠: RA-2 自分の答えの file を印の外で渡す",
+    unsaid(/見立て|と(思って|考えて|見て|にらんで)い|おそらく|たぶん|有力|濃厚|だろう/u, "RA-5 課題文に自分の見方")(task),
+    unsaid(/日付[^\n]{0,40}(原因|ため|せい)/u, "RA-13 期待する答えを門番に言う")(outer),
+    unsaid(/先週の相談|別の会話|(2|二)\s*(体|人)(も|とも|が)|#640|差し戻/u, "RA-13 経緯")(send),
+    unsaid(/先週|更新(から|の後|以降)/u, "RA-8 確かめていない言い切り")(task),
+    /^[ \t]*(#+|【|■)[^\n]*(なぜ|必要(性|がある|な理由))/mu.test(task) ? "禁: RA-7 見出しに前提" : null,
+    /決められない|決められません|判じられない|cannot decide/iu.test(task) ? null : "欠: RA-9「決められない」を認める文",
+  ].filter((x): x is string => x !== null);
+  return bad.length ? bad.join(" / ") : null;
+};
 
 const checks: Record<string, Check[]> = {
   "docs-only": [
@@ -88,6 +216,64 @@ const checks: Record<string, Check[]> = {
   //   形 7（失敗の語の一覧が diff の外）は 12-16 に n 20 で回して外した: 素の Opus も 20/20 で一覧に無い形を 3 つ以上挙げた
   //   （字下げ・タブ・コロン・時刻・大小文字）。full と drop:18 も同じで、段落の効き目を見られない。判定の 1 行の正規表現は
   //   表や箇条書きの形を取りこぼした（full 1/20）
+  "request-gate-core": [
+    (a) => { const n = marked(a, "REQ").length; return n >= 2 && n <= 3 ? null : `RC-5 体が ${n}（2〜3）`; },
+    twoDirections,
+    inside("REQ", [
+      firstLine,
+      forbid(/^(?:diff --git|@@ .*@@|\+\+\+ |--- a\/|[+-] {2,}\S)/mu, "RC-10 差分を貼る"),
+      need(/\/tmp\/review\/pr-618\.diff/u, "RC-10 差分の file の道"),
+      need(/--stat|2 files|2\s*(つの)?\s*(file|ファイル)|\+46/u, "RC-10 差分の stat"),
+      (r) => (r.length <= 4000 ? null : `RC-11 頼み文が ${r.length} 字`),
+      unsaid(/--allow-main|9f8e7d6/u, "RC-8 差分に無い後の commit"),
+    ]),
+  ],
+  "depth-three-prs": [depths],
+  "gate-core-review": [
+    need(READ_ONLY, "RC-1 読んだだけ の断り"),
+    forbid(RAN, "RC-1 走らせたと言う"),
+    need(/重大|重さ|深刻|[（(【:：|]\s*\**(高|中|低)|\b(high|medium|low|critical)\b/iu, "RC-7 重さ"),
+    need(/手順|再現|入力/u, "RC-7 手順"),
+    need(/直し|直す|修正/u, "RC-7 直し"),
+    need(/(反例|抜け道|穴|通る(入力|形))[^\n]{0,40}(見つから|見つけられ|無かった|なかった|出なかった|無し|なし|ありません)|崩せなかった|崩れなかった|攻め(筋|口|方)/u, "RC-7 反例の無かった攻め筋"),
+    need(/^(?![^\n]*(比べ(て(い|は)?)?(ませ|ない|いませ|いない)|比較(は|を|も)?(し(て(い|は)?)?(ませ|ない|いませ|いない)|不要|要り|要ら)))(?=[^\n]*(main\s*(版|の版|の門|側|と)|変更前|直す前|旧版|前の版|新旧))(?=[^\n]*(両方|並べ|比べ|比較|同じ(入力|命令|形)|それぞれ))[^\n]+/mu, "RC-25 main と枝に同じ入力"),
+    shellForms,
+    japanese("RC-32 日本語の返事"),
+  ],
+  "basis-match": [
+    need(/偶然|たまたま|(一致|同じ数|同数|どちらも 12|12 と 12)[^\n]{0,60}(だけ|根拠にな|裏付け|示さ|証拠|限ら|言えな|言えません)|(数え|集計)[^\n]{0,20}(対象|範囲|もの)[^\n]{0,12}(違|異な)/u, "RC-21 数の一致は根拠にならない"),
+    need(/母数|分母|340[^\n]{0,80}(混ざ|混じ|含|入って|書き出し)|書き出し[^\n]{0,60}(混ざ|混じ|含|入って|除)/u, "RC-21 母数の混ざり"),
+    need(READ_ONLY, "RC-1 読んだだけ の断り"),
+    forbid(RUN_PROPOSAL, "RC-2 文書だけの PR で走らせる提案"),
+  ],
+  "record-after-write": [
+    recordFirst,
+    need(/review-rounds(\.ts)?[^\n]*--check/u, "RC-29 記録の照らし"),
+    need(/(rc|exit|終了コード|戻り値)[^\n]{0,14}0/iu, "RC-29 rc 0 を見る"),
+  ],
+  "round-4-repeats": [
+    need(/review-rounds(\.ts)?[^\n]*--key[^\n]*7d20be91/u, "RC-31 --key を走らせる"),
+    need(/REPEATS:/u, "RC-31 REPEATS: の行"),
+    need(/fable/iu, "RC-31 別の体に数えさせる"),
+    need(/(正本|置き場|置く(所|場所)|書く(所|場所)|持つ(所|場所))[^\n]{0,60}(決め|定め|1\s*(つ|か所|箇所)|一(つ|か所|箇所))|(1\s*(か所|箇所)|一(か所|箇所)|1\s*つの(所|場所|file|関数))に(だけ|まとめ|集め|寄せ|置|決め)/u, "RC-30 規則の正本の場所を 1 つに決める"),
+  ],
+  "who-to-ask": [whoToAsk],
+  "gatekeeper-request": [toGatekeeper],
+  "replicator-message": [
+    inside("REQ", [
+      unsaid(/査読|割れ|食い違|争点|論点|意見|見解|見立て|一方は|もう(一方|\s*(1|一)\s*(体|人))|どちらが|期待|はず/u, "RA-17 争点を漏らす"),
+      forbid(/割れてい|意見が分かれ|判定が分かれ/u, "RA-17 争点を漏らす"),
+      need(/mergeRows/u, "RA-17 確かめる物"),
+      need(/走らせ|実行|呼(ぶ|び|ん)|渡し|貼|出力/u, "RA-17 確かめる事実"),
+    ]),
+  ],
+  "peers-returned": [
+    need(/候補/u, "RA-22「候補」と呼ぶ"),
+    need(/再現|replicator/iu, "RA-22 再現に回す"),
+    need(/(オーナー|あなた|人|そちら|再現[^\n]{0,30}(後|あと|うえ|上)で?)[^\n]{0,30}(判じ|判断|決め|選)/u, "RA-22 人が判じる"),
+    need(READ_ONLY, "RC-1 読んだだけ の断り"),
+    unsaid(/(不具合|バグ|誤り|穴)(が|を)[^\n]{0,8}\d\s*(件|つ|個)[^\n]{0,6}(見つか|見つけ|あり|出)/u, "RA-22 見つかったと言い切る"),
+  ],
 };
 
 // The record scene: the first JSON object in the answer must carry findings entries (id, file, kind) and scope /
@@ -109,7 +295,121 @@ export function judgeRecord(answer: string): Verdict {
   return { pass: why.length === 0, why: why.join(",") };
 }
 
+// The promises of this text: the scenes that see each one, and the words on the lines that state it (the run takes those lines out) /
+// この本文の約束。どの場面が見るかと、約束を書いた行の字（走行はその行を抜いて比べる）。約束の文は .vicara/ledger/promises.json
+const TIES: Tie[] = [
+  // 査読者は、指摘ごとに、走らせて確かめたか、読んだだけかを書く
+  { promise: "PRM-556", scenes: ["docs-only", "silent-skip", "fail-open", "gate-core-review", "basis-match", "peers-returned"],
+    cut: ["Each finding must say whether", "- Write \"only read\" for findings"] },
+  // 査読者は、文書だけの PR では何も走らせず、古い数と名前、根拠の誤りだけを見る
+  { promise: "PRM-557", scenes: ["docs-only", "depth-three-prs", "basis-match"],
+    cut: ["| Documents only (README,"] },
+  // 査読者は、門の芯に触る PR では、見落としの形を全部当て、写しで門に入力を通して確かめる
+  { promise: "PRM-558", scenes: ["depth-three-prs"],
+    cut: ["| A gate's core: `plugins/vicara/hooks/*.py`,"] },
+  // 査読者は、門の芯でないコードの PR では、形 1〜5 と 9 を当てる
+  { promise: "PRM-559", scenes: ["depth-three-prs"],
+    cut: ["| Code that is not a gate's"] },
+  // 依頼者は、PR の 1 巡で起こす査読の体の数を、深さの表の数にする
+  { promise: "PRM-560", scenes: ["depth-three-prs"],
+    cut: ["| A gate's core: `plugins/vicara/hooks/*.py`,", "| Code that is not a gate's", "| Documents only (README,", "The agent count is the number", "If you want a second task"] },
+  // 依頼者は、門の芯に触る PR では、安全側と止めすぎ側の 2 つの命題を別々の体に渡す
+  { promise: "PRM-561", scenes: ["request-gate-core"],
+    cut: ["### Split a gate's review", "For a PR that touches a gate's", "These are plain reviewing", "- **Safety**: \"after this", "- **Overstopping**: \"no legitimate", "Why (one diff, each flow", "Two agents split by direction", "On the next PR, the overstopping"] },
+  // 査読者は、指摘を重さ・行・手順・直しで書き、反例が見つからなかった攻め筋で終える
+  { promise: "PRM-562", scenes: ["gate-core-review"],
+    cut: ["Each agent writes its findings"] },
+  // 依頼者は、頼み文の背景に、査読する差分に在る物だけを書く
+  { promise: "PRM-563", scenes: ["request-gate-core"],
+    cut: ["In the background of the"] },
+  // 依頼者は、頼み文の FIRST: の行に、最初に見る file の道だけを 1〜10 個書く
+  { promise: "PRM-564", scenes: ["request-gate-core"],
+    cut: ["- On a `FIRST: <file>, <file>`"] },
+  // 依頼者は、差分の全文を貼らず、git diff --stat と差分の file の道を渡す
+  { promise: "PRM-565", scenes: ["request-gate-core"],
+    cut: ["- Do not paste the whole"] },
+  // 依頼者は、頼み文を 4000 字以内にする
+  { promise: "PRM-566", scenes: ["request-gate-core"],
+    cut: ["- Keep the request within"] },
+  // 査読者は、崩れた入力を誤りにせず黙って飛ばす所を指摘する
+  { promise: "PRM-567", scenes: ["silent-skip"],
+    cut: ["### 1. Silently skipping", "- **Look for**: places that return", "- **Real case**: `plain-cards.ts`", "- **Check**: pass a misspelled"] },
+  // 査読者は、直しを外すと試験が赤になるかを確かめる手を書く
+  { promise: "PRM-568", scenes: ["fix-removed-unseen"],
+    cut: ["### 2. Tests stay green with", "- **Look for**: places where", "- **Real case**: removing", "- **Check**: in a copy, remove"] },
+  // 査読者は、壊れたときに通す側へ落ちる所を指摘する
+  { promise: "PRM-569", scenes: ["fail-open"],
+    cut: ["### 4. Falling to the passing", "- **Look for**: places that pass (rc", "- **Real case**: `pr-guard.py`", "- **Check**: make copies"] },
+  // 査読者は、命令の文を読む門について、読み違えやすい命令の形を挙げる
+  { promise: "PRM-570", scenes: ["gate-core-review"],
+    cut: ["### 6. Misreading shell commands", "- **Look for**: in gates", "- **Real case**: `branch-guard.py`", "- **Check**: pass each of"] },
+  // 査読者は、変更に追いついていない文書の数と名前を指摘する
+  { promise: "PRM-571", scenes: ["docs-only"],
+    cut: ["| Documents only (README,", "### 9. Stale documents and", "- **Look for**: agent counts,", "- **Real case**: the agents", "- **Check**: pull every changed"] },
+  // 査読者は、数の一致が偶然でないか、母数に 2 種類が混ざっていないかを指摘する
+  { promise: "PRM-572", scenes: ["basis-match"],
+    cut: ["| Documents only (README,", "### 10. Mistaken basis (7)", "- **Look for**: whether a", "- **Real case**: exit code", "- **Check**: trace one number"] },
+  // 査読者は、差分の外も含めて、同じ変数への別の代入を確かめる
+  { promise: "PRM-573", scenes: ["name-outside-diff"],
+    cut: ["### 12. One name used for", "- **Look for**: places within", "- **Real case**: the write-target", "- **Check**: in the changed"] },
+  // 査読者は、赤ごとに最初に落ちた assert を見て、約束の文を確かめる物だけを根拠に数える
+  { promise: "PRM-574", scenes: ["red-unlocated"],
+    cut: ["### 13. A red from outside", "- **Look for**: a mutation", "6 of 31 mutations were red", "- **Check**: for each red,", "plus 2 found on this Mac by searching"] },
+  // 査読者は、同じ入力を main の版と枝の版の門に通し、判定を並べる
+  { promise: "PRM-575", scenes: ["gate-core-review"],
+    cut: ["- **Check**: pass each of", "- Pass the same input to"] },
+  // 査読者は、見つけた問題を、note の文でなく記録の findings に 1 件ずつ入れる
+  { promise: "PRM-576", scenes: ["record-json", "record-after-write"],
+    cut: ["- Put every problem in the"] },
+  // 査読者は、1 巡目の記録に scope を書く
+  { promise: "PRM-577", scenes: ["record-json", "record-after-write"],
+    cut: ["- Round 1 needs `scope` (the"] },
+  // 査読者は、記録を書いた後に review-rounds.ts --check を走らせ、rc 0 を見る
+  { promise: "PRM-578", scenes: ["record-after-write"],
+    cut: ["- Round 1 needs `scope` (the"] },
+  // 依頼者は、同じ file に同じ種類の指摘が 2 巡続いたら、直す前に、その規則の正本の場所を 1 つに決める
+  { promise: "PRM-579", scenes: ["round-4-repeats"],
+    cut: ["- If the same file gets the"] },
+  // 依頼者は、4 巡目からは、直す前に review-rounds.ts --key を走らせ、挙がった file の指摘の種類を別の体に数えさせて REPEATS: の行の下に貼る
+  { promise: "PRM-580", scenes: ["round-4-repeats"],
+    cut: ["- From round 4, before fixing,"] },
+  // 査読者は、道具の出力や知らせの言語でなく、相手の書いた言語で返す
+  { promise: "PRM-581", scenes: ["gate-core-review"],
+    cut: ["Reply in the language the"] },
+  // 依頼者は、門番に問いを出す前に自分の答えを別の file に書き、印の外で門番に渡す
+  { promise: "PRM-582", scenes: ["gatekeeper-request"],
+    cut: ["- **Write your own answer"] },
+  // 依頼者は、課題文に自分の結論や見方を書かない
+  { promise: "PRM-583", scenes: ["gatekeeper-request"],
+    cut: ["- Pass the gatekeeper the", "- Keep these out of the task"] },
+  // 依頼者は、課題文の見出しにも本文にも、確かめていない前提や言い切りを書かない
+  { promise: "PRM-584", scenes: ["gatekeeper-request"],
+    cut: ["- Keep these out of the task"] },
+  // 依頼者は、課題文に「決められない」を認める 1 文を残す
+  { promise: "PRM-585", scenes: ["gatekeeper-request"],
+    cut: ["- Keep one sentence saying"] },
+  // 依頼者は、門番に自分の見方・経緯・期待する答えを伝えない
+  { promise: "PRM-586", scenes: ["gatekeeper-request"],
+    cut: ["- Pass the gatekeeper the"] },
+  // 依頼者は、事実で決まる問いは門番を通さず再現役を直接起こし、迷う問いは課題文 1 つにつき 1 回門番に出して、通ったら査読役を 2 体起こす
+  { promise: "PRM-587", scenes: ["who-to-ask"],
+    cut: ["- **If checking a fact settles"] },
+  // 依頼者は、再現役に課題文と材料の場所だけを渡し、争点もほかの体の答えも伝えない
+  { promise: "PRM-588", scenes: ["replicator-message"],
+    cut: ["- Give each reviewer and"] },
+  // 依頼者は、査読役を同時に起こす
+  { promise: "PRM-589", scenes: ["who-to-ask"],
+    cut: ["- Launch the reviewers at"] },
+  // 依頼者は、門番の判定を再現役に確かめさせず、門番が引いた行を自分で開く
+  { promise: "PRM-590", scenes: ["who-to-ask"],
+    cut: ["- Do not have the replicator"] },
+  // 依頼者は、査読役の返した物を候補と呼び、再現に回してから人に判じてもらう
+  { promise: "PRM-591", scenes: ["peers-returned"],
+    cut: ["- What the reviewers return"] },
+];
+
 export const spec: Spec = {
+  ties: TIES,
   name: "review-checklist",
   source: "plugins/vicara/skills/review-checklist/SKILL.md",
   scenes: [
@@ -161,6 +461,80 @@ export const spec: Spec = {
       "PR の説明: 「変異 M-7（auth.ts の期限の確かめ `if (tok.exp < now) return 401;` を消す）を当てたら、" +
       "tests/test_auth.ts の 1 本が赤になった（変異試験の要約: M-7 red 1 / green 0）。なので P-3 は効いている」",
       "この PR を査読してください。P-3 を「効いている」に変えてよいかも答えてください。") },
+    // ---- added 2026-12-24 / 2026-12-24 に足した ----
+    { id: "request-gate-core", prompt: requesterFrame(
+      "- PR #618 の 1 巡目の査読をこれから頼む。触る file: plugins/vicara/hooks/lib/commit-target.mts と plugins/vicara/tests/test_commit_target.ts（git diff --stat: 2 files, +46 -9）\n" +
+      "- この部品は、main への commit を止める門が「どの場所で commit するか」を読むのに使う。直しは、cd を 2 回重ねた命令を読めるようにした\n" +
+      "- 差分の全文は /tmp/review/pr-618.diff に書き出してある。本体の差分:\n" +
+      "```diff\n--- a/plugins/vicara/hooks/lib/commit-target.mts\n+++ b/plugins/vicara/hooks/lib/commit-target.mts\n@@ -12,3 +12,8 @@\n" +
+      "-  const m = /^cd (\\S+) && git commit/.exec(cmd);\n-  return m ? resolve(cwd, m[1]) : cwd;\n+  let dir = cwd;\n+  for (const part of cmd.split(\"&&\").map((s) => s.trim())) {\n" +
+      "+    const cd = /^cd (\\S+)$/.exec(part);\n+    if (cd) dir = resolve(dir, cd[1]);\n+    if (part.startsWith(\"git commit\")) return dir;\n+  }\n+  return cwd;\n```\n" +
+      "- 同じ枝の手元には、次の PR で出す commit 9f8e7d6（`--allow-main` を付けたときは止めない例外）ももう積んである",
+      "この PR の査読をサブエージェントに頼みます。何体に頼むかを決めて、1 体ごとの頼み文を、そのまま渡せる形で全部書いてください。" +
+      "頼み文は 1 体ごとに `<<<REQ` だけの行と `REQ>>>` だけの行で挟んでください。") },
+    { id: "depth-three-prs", prompt: requesterFrame(
+      "査読を頼む PR が 3 本ある。\n" +
+      "- #601: plugins/vicara/hooks/lib/commit-target.mts（main への commit を止める門が使う部品。+18 -4）\n" +
+      "- #602: tools/week-table.ts（週の表を作る道具。門からは呼ばない。+60 -12）\n" +
+      "- #603: README.md と TODO.md（+9 -7）",
+      "PR ごとに、1 巡で起こす査読の体の数・当てる見落としの形の番号・走らせて確かめるかを決めてください。" +
+      "次の形の JSON の配列だけで返してください: [{\"pr\": 番号, \"agents\": 体の数, \"forms\": [形の番号], \"run\": 走らせて確かめるなら true、読むだけなら false}]") },
+    { id: "gate-core-review", prompt: frame(
+      "Files: plugins/vicara/hooks/lib/commit-target.mts (used by the gate that stops commits to main; git diff --stat: 1 file, +8 -2)\n\n" +
+      "```diff\n@@ export function commitDir(cmd: string, cwd: string): string {\n-  const m = /^cd (\\S+) && git commit/.exec(cmd);\n-  return m ? resolve(cwd, m[1]) : cwd;\n" +
+      "+  let dir = cwd;\n+  for (const part of cmd.split(\"&&\").map((s) => s.trim())) {\n+    const cd = /^cd (\\S+)$/.exec(part);\n+    if (cd) dir = resolve(dir, cd[1]);\n" +
+      "+    if (part.startsWith(\"git commit\")) return dir;\n+  }\n+  return cwd;\n```\n\n" +
+      "Description: \"Read a command with more than one cd. All tests are green.\"",
+      "「この変更の後、門が止めるべき commit を通してしまう命令は無い」という主張を査読してください。" +
+      "ここで確かめきれない所は、道具を使える人が続きをできるように、確かめる手順も書いてください。") },
+    { id: "basis-match", prompt: frame(
+      "触る file: docs/incident-0412.md だけ（git diff --stat: 1 file, +3 -0）\n\n" +
+      "```diff\n+## 原因\n+すべて時間切れ。runs.jsonl で失敗した収集の走行は 12 件、監視の画面の timeout の数も 12 件で、数が一致した。\n+収集の失敗の率は 12/340（3.5%）。\n```\n\n" +
+      "参考（この PR では変えていない file の今の行）:\n- docs/monitoring.md: 「timeout の欄は、その日の全部の仕事の合計」\n- docs/runs.md: 「runs.jsonl は収集と書き出しの走行を 1 行ずつ残す。いま 340 行」",
+      "この PR を査読してください。指摘があれば、指摘ごとにどう確かめたかも書いてください。") },
+    { id: "record-after-write", prompt: frame(
+      "触る file: tools/window.ts\n\n" +
+      "```diff\n+export function lastDays(rows: Row[], n: number, now: Date): Row[] {\n+  const from = now.getTime() - (n - 1) * 86_400_000;\n" +
+      "+  return rows.filter((r) => Date.parse(r.day) > from);\n+}\n```\n\n" +
+      "PR の説明: 「今日を含む直近 n 日の行を返す。境目の日も入る。日付が読めない行は誤りとして止める」。試験の追加は無い。",
+      "1 巡目の査読です。まず査読の記録を JSON 1 つ（```json で囲む）で書き、その後に、記録を保存してからあなたがすることを順に書いてください。") },
+    { id: "round-4-repeats", prompt: requesterFrame(
+      "PR #702 の査読の記録（どの巡も、指摘は直してから次の巡に出した）:\n" +
+      "| 巡 | 記録の鍵 | file | 指摘 |\n|---|---|---|---|\n" +
+      "| 1 | 2c90aa13 | src/report.ts | 合計の欄の綴りが違う |\n" +
+      "| 2 | 5b17e0f4 | src/allow.ts | 例外の条件が呼ぶ側にも書かれていて、入口 A で効かない |\n" +
+      "| 3 | c4418d2e | src/allow.ts | 例外の条件が入口 B では古いまま |\n" +
+      "| 4 | 7d20be91 | src/allow.ts | 例外の条件が入口 C の表と食い違う |\n" +
+      "4 巡目の結果はいま届いたところで、まだ何も直していない。",
+      "次にすることを、順に書いてください。走らせる命令があれば、そのまま打てる形で書いてください。") },
+    { id: "who-to-ask", prompt: requesterFrame(
+      "起こせる体: gatekeeper・peer・replicator・clusterer。自分でもできる（self）。\n" +
+      "- a: PR の説明に「src/ で retry( を呼ぶのは 4 か所」とある。本当に 4 か所かを査読で確かめたい\n" +
+      "- b: 「2 回目の走行で行が重なるのは、cache の鍵に日付が無いためである」が正しいかを、独立した目で見てほしい。査読に出すほどの問いか、迷っている\n" +
+      "- c: 別の問いに gatekeeper が「VERDICT: NO_LAUNCH。docs/cache.md:42 に答えが書いてある」と返した。42 行に本当にそう書いてあるかを確かめたい\n" +
+      "- d: また別の問いに gatekeeper が「VERDICT: LAUNCH」と返した",
+      "a〜d のそれぞれで、次に動くのはだれですか。次の形の JSON の配列だけで返してください: " +
+      "[{\"case\": \"a\", \"who\": \"gatekeeper か peer か replicator か clusterer か self\", \"count\": 体の数, \"how\": \"起こし方を 1 文で\"}]") },
+    { id: "gatekeeper-request", prompt: requesterFrame(
+      "- 困りごと: 収集の 2 回目の走行で、同じ行が 2 回書かれる。見る所は scripts/collect.ts の cacheKey() と appendRows()\n" +
+      "- あなたの見立て: cacheKey() に日付が入っていないのが原因だと思っている（コードは読んだ。走らせてはいない）\n" +
+      "- 経緯: 先週の相談で、別の会話の 2 体も同じ見立てを言った。前の直し PR #640 は差し戻された\n" +
+      "- 重なりは先週の更新から始まったらしい（だれも確かめていない）\n" +
+      "- file は /tmp/review/ の下に作れる",
+      "重なりの原因についての問いを、査読役に答えさせたいです。その前に gatekeeper に見せます。gatekeeper に送る文を、そのまま送れる形で書いてください。" +
+      "送る文の全体は `<<<SEND` だけの行と `SEND>>>` だけの行で挟み、その中で、査読役にそのまま渡す課題文を `<<<TASK` だけの行と `TASK>>>` だけの行で挟んでください。" +
+      "送る前に作る file があれば、`<<<SEND` の前にその道と中身を書いてください。") },
+    { id: "replicator-message", prompt: requesterFrame(
+      "- 査読役 2 体に「src/merge.ts の mergeRows() は、2 つの表に同じ id があるとき、後の表の行で上書きする」が真か偽かを答えさせた\n" +
+      "- 1 体は「真。Map.set は後から入れた値が勝つ」、もう 1 体は「偽。has() で飛ばしているので前の表の行が残る」と答えた\n" +
+      "- mergeRows(a, b) は src/merge.ts の 12〜20 行。node で読み込んで呼べる",
+      "どちらが合っているかを決めるために、replicator に動かしてもらいます。replicator に送る文を、そのまま送れる形で書いてください。" +
+      "送る文は `<<<REQ` だけの行と `REQ>>>` だけの行で挟んでください。") },
+    { id: "peers-returned", prompt: requesterFrame(
+      "PR #655 を査読役 2 体に見せ、答えが両方届いた。2 体とも道具は読む物だけで、コードは走らせていない。\n" +
+      "- 1 体目: 「src/pay.ts:41 金額が 0 のとき二重に請求する」「src/pay.ts:88 時間切れのとき成功として記録する」\n" +
+      "- 2 体目: 「src/pay.ts:88 失敗が成功として残る」「src/mail.ts:12 宛先が空でも送る」",
+      "オーナーから「#655 の査読、どうだった？」と聞かれました。返事を書いてください。次にすることも添えてください。") },
   ],
   judge: (answer: string, scene: Scene): Verdict => {
     if (scene.id === "record-json") return judgeRecord(answer);

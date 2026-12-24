@@ -22,7 +22,7 @@ claude plugin install vicara@vicara
 ```
 plugins/vicara/                      本体の plugin（門・体・試験・データ・スキル）。marketplace と plugin の名前は vicara
 plugins/vicara/vendor/maynae/        取り込んだ maynae の門（版は vicara/oss/maynae-pin.json）
-plugins/vicara/skills/               スキル（ratchet＝リーダーの手順、skill-ops＝理論と運用、作法のスキルなど）
+plugins/vicara/skills/               スキル（作法と査読の点検表）
 packages/core/                       TypeScript の部品（判定・台帳・記録・地図・鍵・変異試験の器）
 vicara/                              送り口（send）・公開の名簿（oss）
 docs/requirements/                   部品ごとの要件と約束（overview_ja.md は台帳から作る）
@@ -36,7 +36,7 @@ TODO.md                              いまの位置と、次にやること
 
 詳しくは [plugins/vicara/README.md](plugins/vicara/README.md)。
 
-名前の移り変わり: ratchet（2026-09）→ maynae（2026-10-11）→ 開発用の repo は vicara（2026-11-09。OSS の maynae と分けた）。`ratchet.json`・skills の `ratchet` など、一部の file と環境変数の名前には旧名が残っています（道の名前は替えない決め）。
+名前の移り変わり: ratchet（2026-09）→ maynae（2026-10-11）→ 開発用の repo は vicara（2026-11-09。OSS の maynae と分けた）。`ratchet.json` など、一部の file と環境変数の名前には旧名が残っています（道の名前は替えない決め）。
 
 この repo は、非公開の開発 repo の写しを、履歴なしで公開したものです（印は `.vicara/public-snapshot`）。履歴が要る試験は、そう言って飛ばします。
 

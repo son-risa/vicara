@@ -263,30 +263,31 @@ test("**小分けの走行: --max 回で止め、次の走行は続きから**�
   }
 });
 
-test("**夜の入口: 空いていなければ回さない・残りのある最初の spec を回す・走る間だけ印を置く**", async () => {
+test("**夜の入口: 空いていなければ回さない・残りのある spec を回す・走る間だけ印を置く**", async () => {
   const marks = mkdtempSync(join(tmpdir(), "bm-mark-"));
   const s2 = { ...spec, source: "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md" };
   const paras = B.paragraphs(B.stripFrontmatter(readFileSync(join(B.ROOT, s2.source), "utf-8")));
-  const all = B.pending(s2, paras, B.variants(paras), 1, "opus", []);
+  const all = B.pending(s2, paras, ["full", "none"], 1, "opus", []);   // the judge sees nothing with one run each: only stage 0 / 1 回ずつでは段 0 だけ
   const doneRows = all.map(([v, sc, i]) => ({ key: B.keyOf("t", v, sc.id, i, "opus"), spec: "t", variant: v, scene: sc.id, i, model: "opus",
-    pass: true, why: "", sec: 1, cost: 0, tokens: 0, at: "", sys: B.sysHash(B.systemText(s2, paras, v)) }) as B.Row);
+    pass: true, why: "", sec: 1, cost: 0, tokens: 0, at: "", modelId: "m-2", sys: B.sysHash(B.systemText(s2, paras, v)) }) as B.Row);
   const ran: string[] = [], seen: string[][] = [], bodies: string[] = [], logs: string[] = [];
   const deps = (why: string[], rows: Record<string, B.Row[]>, locked: string[] = [], others: string[] = []): B.NightDeps => ({
     reasons: () => why, names: () => ["a", "b", "c"], load: async () => s2, rows: (n) => rows[n] ?? [], locked: (n) => locked.includes(n),
     markDir: () => marks, log: (l) => logs.push(l), lockOf: (n) => join(marks, `${n}.lock`),
     others: () => [...readdirSync(marks).map((f) => join(marks, f)), ...others],
+    modelId: async () => "m-2",
     run: (async (sp: B.Spec, o: { max?: number; noWait?: boolean }) => {
       ran.push(String(o.max)); assert.equal(o.noWait, true, "night は待たない"); seen.push(readdirSync(marks));
       for (const f of readdirSync(marks)) bodies.push(readFileSync(join(marks, f), "utf-8"));
       return [];
     }) as typeof B.run,
   });
-  const o = { n: 1, jobs: 2, model: "opus", max: 7 };
-  assert.equal(await B.night(o, deps(["CI の予約が 09:00 まで"], {})), null);
+  const o = { n: 1, wide: 1, jobs: 2, model: "opus", max: 7 };
+  assert.deepEqual(await B.night(o, deps(["CI の予約が 09:00 まで"], {})), []);
   assert.deepEqual(ran, []);
   assert.match(logs.at(-1) ?? "", /空いていない: CI の予約/u);
   //   a is complete, b is locked by another run: c runs, with max passed through / a はそろい、b は別の走行が握る: c を回す
-  assert.equal(await B.night(o, deps([], { a: doneRows }, ["b"])), "c");
+  assert.deepEqual(await B.night(o, deps([], { a: doneRows }, ["b"])), ["c"]);
   assert.deepEqual(ran, ["7"]);
   assert.deepEqual(seen[0], [`mutation-run-behavior-${process.pid}.txt`]);   // the mark is there while running / 走る間は印が在る
   //   its content is what other_runs and mutationPick read: the tree, then the pid (review b9ee4642: an empty mark passed) /
@@ -295,14 +296,14 @@ test("**夜の入口: 空いていなければ回さない・残りのある最�
   assert.deepEqual(readdirSync(marks), []);                                    // and gone after / 終われば消える
   //   another run seen after our mark went up: do not run, and take our mark away (review b9ee4642) /
   //   印を立てた後にほかの走行が見えたら回さず、自分の印を消す（査読 b9ee4642）
-  assert.equal(await B.night(o, deps([], {}, [], [join(marks, "mutation-run-ci-x-1.txt")])), null);
+  assert.deepEqual(await B.night(o, deps([], {}, [], [join(marks, "mutation-run-ci-x-1.txt")])), []);
   assert.deepEqual(ran, ["7"]);
   assert.match(logs.at(-1) ?? "", /印を立てた後にほかの走行が見えた.*mutation-run-ci-x-1/u);
   assert.deepEqual(readdirSync(marks), []);
-  assert.equal(await B.night(o, deps([], { a: doneRows, b: doneRows, c: doneRows })), null);
-  assert.match(logs.at(-1) ?? "", /どの spec も各 1 回そろっている/u);
+  assert.deepEqual(await B.night(o, deps([], { a: doneRows, b: doneRows, c: doneRows })), []);
+  assert.match(logs.at(-1) ?? "", /どの spec も m-2 でそろっている/u);
   //   held by another run is said as such, not as complete (review b9ee4642) / 握られているのを「そろっている」と言わない
-  assert.equal(await B.night(o, deps([], { a: doneRows, c: doneRows }, ["b"])), null);
+  assert.deepEqual(await B.night(o, deps([], { a: doneRows, c: doneRows }, ["b"])), []);
   assert.match(logs.at(-1) ?? "", /ほかの走行が握っている（b）/u);
 });
 
@@ -313,8 +314,8 @@ test("spec の名前: plugins/vicara/behavior/ の .mts を名前順に", () => 
 });
 
 test("**night の数は正の整数だけ**: `--max 3OO`・0・負・数でない並列は断る（査読 b9ee4642: 上限なしで回った）", () => {
-  assert.deepEqual(B.nightOpts([]), { n: 40, jobs: 2, max: 300, model: "opus" });
-  assert.deepEqual(B.nightOpts(["--max", "50", "--jobs", "3", "--n", "20", "--model", "sonnet"]), { n: 20, jobs: 3, max: 50, model: "sonnet" });
+  assert.deepEqual(B.nightOpts([]), { n: 40, wide: 10, jobs: 2, max: 300, model: "opus" });
+  assert.deepEqual(B.nightOpts(["--max", "50", "--jobs", "3", "--n", "20", "--model", "sonnet"]), { n: 20, wide: 10, jobs: 3, max: 50, model: "sonnet" });
   for (const bad of [["--max", "3OO"], ["--max", "0"], ["--max", "-1"], ["--jobs", "x"], ["--n", "1.5"]]) {
     assert.equal(typeof B.nightOpts(bad), "string", bad.join(" "));
   }
@@ -344,10 +345,71 @@ test("**手で打つ run の数: 0 は上限なし・整数でなければ断る
 });
 
 test("**night の本物の配線: 見直しは点検の other_runs、印は点検の置き場、錠は記録の横**（査読 b1a3a1ea）", () => {
-  const idle = { idle_reasons: () => ["r"], state_dir: () => "/st", other_runs: () => ["/st/mutation-run-ci-1.txt"] };
+  const idle = { idle_reasons: () => ["r"], state_dir: () => "/st", other_runs: () => ["/st/mutation-run-ci-1.txt"],
+    ci_reserved: () => null, C: { STATE: "/idle" } };
   const d = B.nightDeps(idle, () => {});
-  assert.deepEqual([d.reasons(), d.markDir(), d.others(), d.lockOf("x")], [["r"], "/st", ["/st/mutation-run-ci-1.txt"], `${B.recordPath("x")}.lock`]);
+  assert.deepEqual([d.reasons(), d.markDir(), d.others(), d.lockOf("x")], [["r", "他の変異試験が走っている"], "/st", ["/st/mutation-run-ci-1.txt"], `${B.recordPath("x")}.lock`]);
   assert.equal(d.run, B.run);
+  assert.equal(d.modelId, B.probeModelId);
+});
+
+//   A fake idle check that answers as the real idle_reasons does: the load and the overlap only when `start` is not false
+//   本物の idle_reasons と同じく答える偽の点検: 負荷と重なりは `start` が false でないときだけ
+function fakeIdle(o: { marks: string[]; state: string; person?: boolean; reserved?: string | null }): B.IdleParts & { asked: unknown[] } {
+  const asked: unknown[] = [];
+  return {
+    asked,
+    idle_reasons: (a?: { start?: boolean }) => {
+      asked.push(a);
+      const why = o.person ? ["人の入力が 300 秒以内（18 秒前）"] : [];
+      if (a?.start !== false) why.push("負荷 7.7 が 4.0 以上", ...(o.marks.length ? ["他の変異試験が走っている"] : []));
+      return why;
+    },
+    state_dir: () => "/st", other_runs: () => o.marks, ci_reserved: () => o.reserved ?? null, C: { STATE: o.state },
+  };
+}
+
+test("夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）", () => {
+  const d = mkdtempSync(join(tmpdir(), "bm-idle-"));
+  const state = join(d, "ratchet-idle");
+  //   the idle check's own run-mutation marks: its clone, and another repo's clone / 点検自身の run-mutation の印: 点検の複製と、ほかの repo の複製
+  const own = join(d, "mutation-run-generic-aaa.txt"), other = join(d, "mutation-run-generic-bbb.txt");
+  writeFileSync(own, `${join(state, "tree")}\n1\n`);
+  writeFileSync(other, `${join(state, "other", "maynae", "tree")}\n2\n`);
+  const idle = fakeIdle({ marks: [own, other], state });
+  const n = B.nightDeps(idle, () => {});
+  assert.deepEqual(n.reasons(), []);
+  assert.deepEqual(n.others(), []);
+  assert.deepEqual(idle.asked, [{ start: false }], "点検の判定は負荷と重なりを除いて聞く");
+  assert.equal(B.isIdleCheckMark(own, state), true);
+  assert.equal(B.isIdleCheckMark(other, state), true);
+  //   a tree whose name only begins like the folder is not the check's / 名前の頭だけが同じ道は点検の物でない
+  const near = join(d, "mutation-run-generic-ccc.txt");
+  writeFileSync(near, `${state}-x/tree\n3\n`);
+  assert.equal(B.isIdleCheckMark(near, state), false);
+  assert.equal(B.isIdleCheckMark(join(d, "gone.txt"), state), false);
+});
+
+test("夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る", () => {
+  const d = mkdtempSync(join(tmpdir(), "bm-idle-"));
+  const state = join(d, "ratchet-idle");
+  const ci = join(d, "mutation-run-ci-k-9.txt"), hand = join(d, "mutation-run-generic-ddd.txt"), check = join(d, "mutation-run-generic-eee.txt");
+  writeFileSync(ci, "/Users/x/projects/vicara\n9\n");
+  writeFileSync(hand, "/Users/x/projects/vicara\n10\n");
+  writeFileSync(check, `${join(state, "tree")}\n11\n`);
+  const a = B.nightDeps(fakeIdle({ marks: [ci, check], state }), () => {});
+  assert.deepEqual(a.reasons(), ["他の変異試験が走っている"]);
+  assert.deepEqual(a.reasons(ci), [], "自分の印は、自分を止める理由に数えない");
+  assert.deepEqual(a.others(), [ci], "印を立てた後の見直しも、点検自身の印を除いて重い走行を見る");
+  assert.deepEqual(B.nightDeps(fakeIdle({ marks: [hand], state }), () => {}).reasons(), ["他の変異試験が走っている"]);
+  assert.deepEqual(B.nightDeps(fakeIdle({ marks: [], state, person: true }), () => {}).reasons(), ["人の入力が 300 秒以内（18 秒前）"]);
+  assert.deepEqual(B.nightDeps(fakeIdle({ marks: [], state, reserved: "09:00" }), () => {}).reasons(), ["CI の予約が 09:00 まで"]);
+});
+
+test("夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）", async () => {
+  const I = await import("../scripts/mutation_idle.mts");
+  for (const k of ["idle_reasons", "state_dir", "other_runs", "ci_reserved"] as const) assert.equal(typeof I[k], "function", k);
+  assert.equal(typeof I.C.STATE, "string");
 });
 
 test("**合図（SIGTERM）を受けたら、印と自分の錠を消して 143 で抜ける**（査読 b1a3a1ea: 登録を外しても緑だった）", { timeout: 30_000 }, async () => {
@@ -358,9 +420,9 @@ import * as B from ${JSON.stringify(pathToFileURL(join(B.ROOT, "plugins/vicara/s
 import { existsSync, writeFileSync } from "node:fs";
 const dir = ${JSON.stringify(d)};
 const spec = { name: "t", source: "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md", scenes: [{ id: "s", prompt: "p" }], judge: () => ({ pass: true, why: "" }) };
-await B.night({ n: 1, jobs: 1, model: "opus", max: 1 }, {
+await B.night({ n: 1, wide: 1, jobs: 1, model: "opus", max: 1 }, {
   reasons: () => [], names: () => ["t"], load: async () => spec, rows: () => [], locked: () => false,
-  markDir: () => dir, others: () => [], lockOf: () => dir + "/t.jsonl.lock", log: () => {},
+  markDir: () => dir, others: () => [], lockOf: () => dir + "/t.jsonl.lock", log: () => {}, modelId: async () => "m-2",
   run: async () => {
     writeFileSync(dir + "/t.jsonl.lock", String(process.pid));
     void B.runner.call(["-p", "x"], dir, 60_000);   // a real child through the real runner (the fake claude on PATH) / 本物の器から子を起こす
@@ -414,6 +476,33 @@ test("**夜の走行は上限や混雑で待たずに止める**（新しい目�
   }
 });
 
+test("夜の走行は、1 つの作法の途中でも、並列の数だけ回すごとに見直し、空いていなければ止める", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bm-test-")), marks = mkdtempSync(join(tmpdir(), "bm-mark-"));
+  const saved = B.runner.call, savedDir = process.env.VICARA_BEHAVIOR_DIR;
+  process.env.VICARA_BEHAVIOR_DIR = dir;
+  const logs: string[] = [], mine: (string | undefined)[] = [];
+  let calls = 0;
+  try {
+    B.runner.call = async () => { calls++; return { json: { result: "はい", modelUsage: { "m-2": { outputTokens: 3 } } }, err: "" }; };
+    const s2 = { ...spec, source: "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md" };
+    const ran = await B.night({ n: 3, wide: 1, jobs: 2, model: "opus", max: 100 }, {
+      reasons: (m) => { mine.push(m); return calls >= 2 ? ["人が操作している"] : []; }, names: () => ["t"], load: async () => s2, rows: () => [], locked: () => false,
+      markDir: () => marks, others: () => [], lockOf: (n) => join(marks, `${n}.lock`), modelId: async () => "m-2", run: B.run, log: (l) => logs.push(l),
+    });
+    assert.deepEqual(ran, ["t"]);
+    assert.equal(calls, 2);
+    assert.ok(logs.some((l) => /途中で止める: 人が操作している/u.test(l)));
+    assert.match(mine.at(-1) ?? "", /mutation-run-behavior-/u);
+    //   a look that throws stops the run too, and what was started is still written / 見直しが投げても止まり、始めた分は記録に残る
+    const rows = await B.run(s2, { n: 9, jobs: 2, model: "opus", only: ["full"], stop: () => { throw new Error("pmset"); } }, (l) => logs.push(l));
+    assert.equal(rows.length, 2);
+    assert.match(logs.at(-1) ?? "", /途中で止める: 空いているかを読めない: pmset/u);
+  } finally {
+    B.runner.call = saved;
+    if (savedDir === undefined) delete process.env.VICARA_BEHAVIOR_DIR; else process.env.VICARA_BEHAVIOR_DIR = savedDir;
+  }
+});
+
 test("**別の走行が錠を持つ記録には、上書きも追記もしない**（新しい目の査読）", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bm-test-"));
   const saved = B.runner.call, savedDir = process.env.VICARA_BEHAVIOR_DIR;
@@ -450,4 +539,121 @@ test("**錠より若い過程は番号の使い回し: 走行と読まない**�
   assert.equal(B.runningPid(path, () => 10), null);                     // the process is 10 s old: reused / 過程は 10 秒前: 使い回し
   assert.equal(B.runningPid(path, () => 7200), process.ppid);           // older than the lock: the run / 錠より古い: 走行
   assert.equal(B.runningPid(path, () => null), process.ppid);           // cannot tell: running / 読めない: 走行中
+});
+
+//   A spec with three paragraphs and two scenes; rows are made from a pass rate / 段落 3 つ・場面 2 つの spec。行は合格の数から作る
+const P3 = ["| alpha one |\n| one of a |\n| alpha end |", "beta two", "gamma three"];
+const sp3: B.Spec = { name: "t", source: "x", scenes: [{ id: "s1", prompt: "p" }, { id: "s2", prompt: "q" }], judge: () => ({ pass: true, why: "" }),
+  ties: [{ promise: "PRM-A", scenes: ["s1"], cut: ["beta", "one of a"] }, { promise: "PRM-B", scenes: ["s2"], cut: ["gamma"] }] };
+const made = (variant: string, scene: string, pass: number, n: number, modelId: string | undefined = "m-2", at = "2026-12-24T00:00:00Z"): B.Row[] =>
+  Array.from({ length: n }, (_, i) => ({ key: B.keyOf("t", variant, scene, i, "opus"), spec: "t", variant, scene, i, model: "opus", modelId, sec: 1, at,
+    pass: i < pass, why: "", cost: 0, tokens: 0, answer: "", sys: B.sysHash(B.systemText(sp3, P3, variant)) }));
+const kinds = (j: B.Job[]): string[] => [...new Set(j.map(([v, s]) => `${v}/${s.id}`))].sort();
+
+test("モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）", () => {
+  const old = made("full", "s1", 2, 2, "m-1"), cur = made("full", "s1", 2, 2, "m-2");
+  const noHash = made("full", "s1", 2, 2, undefined).map((r) => ({ ...r, modelId: undefined, sys: undefined }));
+  const left = (rows: B.Row[], id: string): number => B.pending(sp3, P3, ["full"], 2, "opus", rows, id, [sp3.scenes[0]]).length;
+  assert.equal(left(old, "m-2"), 2);
+  assert.equal(left(noHash, "m-2"), 2, "版を名乗らない行は済みにしない");
+  assert.equal(left([...old, ...cur], "m-2"), 0);
+  assert.equal(left(old, ""), 0, "版を求めなければ前と同じ");
+  const r = B.currentRows(sp3, P3, [...old, ...cur, ...noHash], "m-2");
+  assert.deepEqual([r.rows.length, r.otherModel], [2, 4]);
+  assert.equal(B.latestModelId([...made("full", "s1", 1, 1, "m-2", "2026-12-24T01:00:00Z"), ...made("full", "s1", 1, 1, "m-1")]), "m-2");
+  assert.equal(B.latestModelId(noHash), "");
+  assert.ok(B.summary(sp3, noHash, P3).some((l) => /どの行も版を名乗らない/u.test(l)));
+});
+
+test("回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない", () => {
+  const next = (rows: B.Row[]): { stage: number; jobs: B.Job[] } | null => B.nextStage(sp3, P3, { n: 40, wide: 10 }, "opus", rows, "m-2");
+  assert.deepEqual([next([])?.stage, next([])?.jobs.length], [0, 160]);
+  //   s1 changes with the text, s2 does not / s1 は本文で変わり、s2 は変わらない
+  const base = [...made("full", "s1", 38, 40), ...made("none", "s1", 5, 40), ...made("full", "s2", 40, 40), ...made("none", "s2", 40, 40)];
+  const n1 = next(base);
+  assert.deepEqual([n1?.stage, n1?.jobs.length, kinds(n1?.jobs ?? [])], [1, 40, ["cut:PRM-A/s1"]]);
+  const tied = [...base, ...made("cut:PRM-A", "s1", 10, 40)];
+  const n2 = next(tied);
+  assert.deepEqual([n2?.stage, n2?.jobs.length, kinds(n2?.jobs ?? [])], [2, 30, ["drop:0/s1", "drop:1/s1", "drop:2/s1"]]);
+  //   drop:0 at 8/10 is lower but not clear yet; drop:2 at 10/10 differs by exactly the 5 points that keep it open /
+  //   drop:0 は 8/10（下がったがまだ判じられない）、drop:2 は 10/10（差がちょうど 5 点で、まだ足す）
+  const wide = [...tied, ...made("drop:0", "s1", 8, 10), ...made("drop:1", "s1", 2, 10), ...made("drop:2", "s1", 10, 10)];
+  const f = { variant: "", pass: 38, n: 40, errors: 0 }, z = { variant: "", pass: 5, n: 40, errors: 0 };
+  assert.equal(B.verdict(f, z, { variant: "", pass: 8, n: 10, errors: 0 }), "not_effective");
+  const n3 = next(wide);
+  assert.deepEqual([n3?.stage, n3?.jobs.length, kinds(n3?.jobs ?? [])], [3, 60, ["drop:0/s1", "drop:2/s1"]]);
+});
+
+test("約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う", () => {
+  const line = (rows: B.Row[], sp = sp3, id = "PRM-A"): string => B.summary(sp, rows, P3).find((l) => l.startsWith(`約束 ${id}`)) ?? "";
+  const base = [...made("full", "s1", 38, 40), ...made("none", "s1", 5, 40), ...made("full", "s2", 40, 40), ...made("none", "s2", 40, 40)];
+  assert.match(line([...base, ...made("cut:PRM-A", "s1", 10, 40)]), /そのまま 38\/40・入れない 5\/40・その行を抜く 10\/40 → effective/u);
+  assert.match(line([...base, ...made("cut:PRM-A", "s1", 38, 40)]), /→ not_effective/u);
+  assert.match(line(base), /→ 未測定/u);
+  assert.match(line(base, sp3, "PRM-B"), /→ unmeasured（場面が本文の効き目を見ていない）/u);
+  assert.match(line(base, { ...sp3, ties: [{ promise: "PRM-A", scenes: ["s1"], cut: ["alpha"] }] }), /→ 的の行が届かない/u);   // on two lines / 2 行に在る
+  assert.equal(B.systemText(sp3, P3, "cut:PRM-A"), "| alpha one |\n| alpha end |\n\n\ngamma three");   // only its lines go, the rest of the table stays / 抜くのはその行だけ
+  //   a paragraph is compared on its own scenes: 38/40 against 38/40, not 78/80 / 段落も同じ場面どうしで比べる
+  const wide = [...made("full", "s1", 20, 40), ...made("none", "s1", 0, 40), ...made("full", "s2", 40, 40), ...made("none", "s2", 40, 40), ...made("drop:0", "s1", 20, 40)];
+  assert.match(B.summary(sp3, wide, P3).find((l) => l.startsWith("段落 0")) ?? "", /20\/40 not_effective/u);
+});
+
+test("夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める", async () => {
+  const marks = mkdtempSync(join(tmpdir(), "bm-mark-"));
+  const s2 = { ...spec, source: "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md" };
+  let ran: string[] = [], rows: Record<string, B.Row[]> = {}, cap = Infinity, back = Infinity;
+  const logs: string[] = [];
+  const deps = (id = "m-2"): B.NightDeps => ({
+    reasons: () => (ran.length >= back ? ["人が操作している"] : []), names: () => ["a", "b", "c"], load: async (n) => ({ ...s2, name: n }), rows: (n) => rows[n] ?? [],
+    locked: () => false, markDir: () => marks, log: (l) => logs.push(l), lockOf: (n) => join(marks, `${n}.lock`), others: () => [], modelId: async () => id,
+    run: (async (sp: B.Spec, o: { max: number; modelId: string; jobsToRun: B.Job[] }) => {
+      assert.equal(o.modelId, "m-2");
+      const got = o.jobsToRun.slice(0, Math.min(o.max, cap)).map(([v, sc, i]) => ({ key: B.keyOf(sp.name, v, sc.id, i, "opus"), spec: sp.name, variant: v, scene: sc.id, i,
+        model: "opus", modelId: "m-2", pass: true, why: "", sec: 1, cost: 0, tokens: 0, at: "", sys: B.sysHash(B.systemText(sp, B.paragraphs(B.stripFrontmatter(readFileSync(join(B.ROOT, s2.source), "utf-8"))), v)) }) as B.Row);
+      ran.push(`${sp.name}:${got.length}/${o.max}`); rows[sp.name] = [...(rows[sp.name] ?? []), ...got];
+      return got;
+    }) as unknown as typeof B.run,
+  });
+  const k = s2.scenes.length * 2;   // stage 0 of one spec, one run each / 1 つの spec の段 0
+  const go = (max: number, d = deps()): Promise<string[]> => B.night({ n: 1, wide: 1, jobs: 1, model: "opus", max }, d);
+  assert.deepEqual(await go(k + 1), ["a", "b"]);
+  assert.deepEqual(ran, [`a:${k}/${k + 1}`, "b:1/1"]);
+  ran = []; rows = {}; cap = 1;
+  assert.deepEqual(await go(100), ["a"]);   // a limit stopped it: do not go on to the next / 上限で止まった
+  ran = []; rows = {}; cap = Infinity; back = 1;
+  assert.deepEqual(await go(100), ["a"]);
+  assert.match(logs.at(-1) ?? "", /ここで止める: 人が操作している/u);
+  //   someone came back while the model's id was asked: not one run / 版を聞く間に人が戻った: 1 回も回さない
+  ran = []; rows = {}; back = Infinity;
+  let asked = 0;
+  assert.deepEqual(await go(100, { ...deps(), reasons: () => (asked++ ? ["人が操作している"] : []) }), []);
+  assert.deepEqual(ran, []);
+  ran = []; rows = {};
+  assert.deepEqual(await go(100, deps("")), []);
+  assert.deepEqual(ran, []);
+  assert.match(logs.at(-1) ?? "", /何の版で答えるかを読めない/u);
+});
+
+test("版の聞き方: 答えが名乗った id を読む。誤りなら空", async () => {
+  const saved = B.runner.call;
+  try {
+    B.runner.call = async () => ({ json: { result: "はい", modelUsage: { "claude-opus-9-9": { outputTokens: 3 } } }, err: "" });
+    assert.equal(await B.probeModelId("opus"), "claude-opus-9-9");
+    B.runner.call = async () => ({ json: { is_error: true, modelUsage: { "claude-opus-9-9": { outputTokens: 3 } } }, err: "" });
+    assert.equal(await B.probeModelId("opus"), "");
+  } finally { B.runner.call = saved; }
+});
+
+test("場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す", async () => {
+  const cards = JSON.parse(readFileSync(join(B.ROOT, ".vicara/ledger/promises.json"), "utf-8")) as Record<string, { state?: string }>;
+  for (const name of B.specNames()) {
+    const sp = await B.loadSpec(name);
+    const paras = B.paragraphs(B.stripFrontmatter(readFileSync(join(B.ROOT, sp.source), "utf-8")));
+    for (const t of sp.ties ?? []) {
+      assert.equal(cards[t.promise]?.state, "active", `${name} ${t.promise}: 台帳に有効な約束が無い`);
+      assert.equal(B.missesOf(sp, paras, t), null, name);
+      assert.ok(t.scenes.length > 0, `${name} ${t.promise}: 場面が無い`);
+      for (const s of t.scenes) assert.ok(sp.scenes.some((x) => x.id === s), `${name} ${t.promise}: 場面 ${s} が無い`);
+    }
+  }
 });

@@ -9,11 +9,13 @@
 //
 // Usage / 使い方:
 //   node plugins/vicara/scripts/behavior_mutation.mts run <spec> [--n 10] [--jobs 8] [--model opus] [--only full,none,drop:3]
-//   node plugins/vicara/scripts/behavior_mutation.mts night [--n 40] [--jobs 2] [--max 300]   (from launchd: the first spec with runs left, when free /
-//                                                                                    launchd から: 空いていれば、残りのある最初の spec を少しずつ)
+//   node plugins/vicara/scripts/behavior_mutation.mts night [--n 40] [--wide 10] [--jobs 2] [--max 300]   (from launchd, when free: stage by
+//                                    stage over all specs, see nextStage / launchd から: 空いていれば、段ごとに全部の spec を少しずつ。段は nextStage)
 //   node plugins/vicara/scripts/behavior_mutation.mts summary <spec>
 //   node plugins/vicara/scripts/behavior_mutation.mts variants <spec>      (lists the paragraphs; runs nothing / 段落を並べるだけ)
 // <spec> is a module in plugins/vicara/behavior/ (e.g. report-manners) / spec は plugins/vicara/behavior/ の部品。
+// A run counts as done only for the current text **and the model version that answers now**; when the version changes, it is run again /
+// 済みと数えるのは、いまの本文と、**いま答えるモデルの版**で回した回だけ。版が替われば回し直す。
 // Records go to $VICARA_BEHAVIOR_DIR (default ~/.local/state/vicara-behavior/<spec>.jsonl), one line per run; a rerun
 // skips keys already recorded, so a stopped run resumes / 記録は 1 回 1 行。走り直すと済んだ鍵を飛ばすので、止めても続きから。
 
@@ -21,17 +23,23 @@ import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { procAgeSec } from "../hooks/run-guard.mts";
-import { homedir, tmpdir } from "node:os";
+import { homedir, loadavg, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export type Scene = { id: string; prompt: string };
 export type Verdict = { pass: boolean; why: string };
+/** What ties a promise to this text: the scenes that show it, and fragments that each stand on exactly one line (the target: those lines are
+ *  taken out together, as variant `cut:<promise>`). Lines, not paragraphs: one NG table is one paragraph and holds a dozen promises /
+ *  約束とこの文の結び: 約束が見える場面と、それぞれちょうど 1 行にだけ在る字（的: その行をまとめて抜く。版の名は `cut:<約束>`）。
+ *  段落でなく行にするのは、NG の表 1 つが 1 段落で、十いくつの約束を持つから */
+export type Tie = { promise: string; scenes: string[]; cut: string[] };
 export type Spec = {
   name: string;
   source: string;                       // path of the skill or agent file, relative to the repo / 本文の file（repo からの道）
   scenes: Scene[];
   judge: (answer: string, scene: Scene) => Verdict;
+  ties?: Tie[];
   preamble?: string;                    // text put before the source in the system prompt / 本文の前に置く文
   //   A gate in the loop: given the first answer, the text a stopping gate would return, or null to let it through. When it stops,
   //   the scene runs one more turn with the answer and the gate's text, and the judge reads the rewrite (2026-12-14, spans) /
@@ -74,32 +82,56 @@ export function modelIdOf(json: Record<string, unknown> | null | undefined): str
   return best;
 }
 
+/** The text without the lines of one promise; throws when a fragment does not stand on exactly one line / 約束 1 つの行を抜いた本文。字がちょうど 1 行に決まらなければ投げる */
+export function cutLines(spec: Spec, paras: string[], promise: string): string {
+  const tie = spec.ties?.find((t) => t.promise === promise);
+  if (!tie?.cut.length) throw new Error(`no tie ${promise}`);
+  const lines = paras.join("\n\n").split("\n");
+  const out = new Set(tie.cut.map((c) => {
+    const hit = lines.flatMap((l, i) => (l.includes(c) ? [i] : []));
+    if (hit.length !== 1) throw new Error(`${promise}: ${hit.length} lines hold ${JSON.stringify(c)}`);
+    return hit[0];
+  }));
+  return lines.filter((_, i) => !out.has(i)).join("\n");
+}
+
 // The system text one variant runs with, and its short hash / 版ごとに渡す本文と、その短い hash。
 export function systemText(spec: Spec, paras: string[], variant: string): string {
-  const body = render(paras, variant);
+  const body = variant.startsWith("cut:") ? cutLines(spec, paras, variant.slice(4)) : render(paras, variant);
   return body ? `${spec.preamble ?? ""}${body}` : "";
 }
 export const sysHash = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 16);
 
-// Rows that still describe the current body and scenes; the rest are counted, not used /
-// いまの本文と場面に当たる行だけ。外した行は数えて知らせる。
-export function currentRows(spec: Spec, paras: string[], rows: Row[]): { rows: Row[]; staleBody: number; goneScene: number } {
+/** The model id the newest row names, or "" when none does / いちばん新しい行が名乗るモデルの id。どの行も名乗らなければ "" */
+export function latestModelId(rows: Row[]): string {
+  let id = "", at = "";
+  for (const r of rows) if (r.modelId && r.at >= at) { id = r.modelId; at = r.at; }
+  return id;
+}
+
+// Rows that still describe the current body and scenes; the rest are counted, not used. With a model id, rows of another version, and rows
+// that name none, are left out too: the alias ("opus") stays the same when the model changes (2026-12-24: 11 of 16 records had only rows
+// from before 5.6 and counted as done) /
+// いまの本文と場面に当たる行だけ。外した行は数えて知らせる。モデルの id を渡せば、別の版の行と、版を名乗らない行も外す: 別名（opus）は
+// モデルが替わっても同じ（2026-12-24: 16 の記録のうち 11 は 5.6 より前の行だけで、済みと数えていた）
+export function currentRows(spec: Spec, paras: string[], rows: Row[], modelId = ""): { rows: Row[]; staleBody: number; goneScene: number; otherModel: number } {
   const ids = new Set(spec.scenes.map((s) => s.id));
   const cur = new Map<string, string>();
   const hashOf = (v: string): string | null => {
     if (!cur.has(v)) { try { cur.set(v, sysHash(systemText(spec, paras, v))); } catch { cur.set(v, ""); } }
     return cur.get(v) || null;
   };
-  let staleBody = 0, goneScene = 0;
+  let staleBody = 0, goneScene = 0, otherModel = 0;
   const out = rows.filter((r) => {
     if (!ids.has(r.scene)) { goneScene++; return false; }
+    if (modelId && r.modelId !== modelId) { otherModel++; return false; }
     // A row without the hash cannot be shown to describe the current body / hash の無い行は、いまの本文の成績だと示せない
     // The text of variant none is always empty, so such a row is current / none の本文はいつも空なので、印が無くても今の行
     if (r.sys === undefined && r.variant === "none") return true;
     if (r.sys !== hashOf(r.variant)) { staleBody++; return false; }
     return true;
   });
-  return { rows: out, staleBody, goneScene };
+  return { rows: out, staleBody, goneScene, otherModel };
 }
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -350,29 +382,78 @@ export function gateTurn(prompt: string, answer: string, stop: string): string {
     "知らせに沿って、オーナーへ送る返事を書き直してください。";
 }
 
-/** The runs not yet recorded for the current text, round by round / いまの本文でまだ記録の無い回。回ごとの順 */
-export function pending(spec: Spec, paras: string[], vs: string[], n: number, model: string, rows: Row[]): [string, Scene, number][] {
-  // Rows without the hash are not in the summary, but repeating them all would cost about 11,000 runs; skip them here /
-  // hash の無い行は要約では数えないが、全部を走り直すと約 11,000 回になるので、ここでは済みとして飛ばす
-  const old = rows.filter((r) => r.sys === undefined && spec.scenes.some((s) => s.id === r.scene));
-  const done = new Set([...currentRows(spec, paras, rows).rows, ...old].filter((r) => r.pass !== null).map((r) => r.key));
-  const todo: [string, Scene, number][] = [];
-  for (let i = 0; i < n; i++) for (const v of vs) for (const s of spec.scenes)
-    if (!done.has(keyOf(spec.name, v, s.id, i, model))) todo.push([v, s, i]);
+export type Job = [string, Scene, number];
+/** The runs not yet recorded for the current text and model, round by round / いまの本文といまのモデルでまだ記録の無い回。回ごとの順 */
+export function pending(spec: Spec, paras: string[], vs: string[], n: number, model: string, rows: Row[], modelId = "", scenes: Scene[] = spec.scenes): Job[] {
+  return missing(spec, paras, vs.flatMap((v) => scenes.map((s): [string, Scene, number] => [v, s, n])), model, rows, modelId);
+}
+function missing(spec: Spec, paras: string[], want: [string, Scene, number][], model: string, rows: Row[], modelId: string): Job[] {
+  //   Rows without the hash are not in the summary, but repeating them all would cost about 11,000 runs, so they are skipped here. Not when
+  //   the model id is asked for: they name no model /
+  //   hash の無い行は要約では数えないが、全部を走り直すと約 11,000 回になるので、ここでは済みとして飛ばす。モデルの id を求めるときは飛ばさない（版を名乗らない）
+  const old = modelId ? [] : rows.filter((r) => r.sys === undefined && spec.scenes.some((s) => s.id === r.scene));
+  const done = new Set([...currentRows(spec, paras, rows, modelId).rows, ...old].filter((r) => r.pass !== null).map((r) => r.key));
+  const todo: Job[] = [];
+  for (let i = 0; i < Math.max(0, ...want.map((w) => w[2])); i++) for (const [v, s, n] of want)
+    if (i < n && !done.has(keyOf(spec.name, v, s.id, i, model))) todo.push([v, s, i]);
   return todo;
 }
 
-export async function run(spec: Spec, opts: { n: number; jobs: number; model: string; only?: string[]; max?: number; noWait?: boolean }, log = console.log): Promise<Row[]> {
+/** Why the lines of a tie cannot be taken out, or null when they can / 結びの行を抜けない理由。抜ければ null */
+export function missesOf(spec: Spec, paras: string[], t: Tie): string | null {
+  try { cutLines(spec, paras, t.promise); return null; } catch (e) { return e instanceof Error ? e.message : String(e); }
+}
+
+const NONE: Tally = { variant: "", pass: 0, n: 0, errors: 0 };
+const over = (rows: Row[], variant: string, scenes: Set<string>): Tally =>
+  tally(rows.filter((r) => r.variant === variant && scenes.has(r.scene))).get(variant) ?? { ...NONE, variant };
+/** Does the whole text change this scene, for better or worse? Only there can a missing paragraph show /
+ *  この場面は、本文を入れると（良くも悪くも）変わるか。段落を抜いた効き目は、変わる場面でしか見えない */
+export function sees(full: Tally, none: Tally, alpha = 0.05): boolean {
+  if (full.n < 5 || none.n < 5) return false;
+  return fisherLess(full.pass, full.n, none.pass, none.n) < alpha || fisherLess(none.pass, none.n, full.pass, full.n) < alpha;
+}
+
+export const STAGES = ["全文と本文なし", "約束の行を抜く", "全部の段落を少しずつ", "判じきれない段落"];
+/** The next stage with runs left, or null when all are done (2026-12-24, the plan's order). 0: the whole text and none, `n` each. 1: the
+ *  lines of each tie on its scenes, `n` each. 2: every paragraph, `wide` each. 3: the paragraphs still open, up to `n`. From stage 1 on
+ *  only scenes the text changes: on the others a paragraph cannot show /
+ *  残りのある次の段。無ければ null（2026-12-24、計画の順）。0: 全文と本文なしを n 回ずつ。1: 結びの行を抜いて、その場面で n 回ずつ。2: 全部の段落を wide 回ずつ。
+ *  3: まだ判じられない段落だけ n 回まで。1 からは、本文で変わる場面だけ（ほかの場面では段落の効き目は見えない） */
+export function nextStage(spec: Spec, paras: string[], o: { n: number; wide: number }, model: string, rows: Row[], modelId: string): { stage: number; jobs: Job[] } | null {
+  const s0 = pending(spec, paras, ["full", "none"], o.n, model, rows, modelId);
+  if (s0.length) return { stage: 0, jobs: s0 };
+  const cur = currentRows(spec, paras, rows, modelId).rows;
+  const seen = spec.scenes.filter((s) => sees(over(cur, "full", new Set([s.id])), over(cur, "none", new Set([s.id]))));
+  //   A tie whose lines are not found is skipped; the operation test turns red on it / 行が見つからない結びは飛ばす。稼働試験が赤にする
+  const want = (spec.ties ?? []).filter((t) => missesOf(spec, paras, t) === null)
+    .flatMap((t) => seen.filter((s) => t.scenes.includes(s.id)).map((s): [string, Scene, number] => [`cut:${t.promise}`, s, o.n]));
+  const s1 = missing(spec, paras, want, model, rows, modelId);
+  if (s1.length) return { stage: 1, jobs: s1 };
+  const drops = paras.map((_, i) => `drop:${i}`);
+  const s2 = pending(spec, paras, drops, Math.min(o.wide, o.n), model, rows, modelId, seen);
+  if (s2.length) return { stage: 2, jobs: s2 };
+  const ids = new Set(seen.map((s) => s.id));
+  const full = over(cur, "full", ids), none = over(cur, "none", ids);
+  const open = drops.filter((v) => {
+    const d = over(cur, v, ids), got = verdict(full, none, d);
+    return got === "too_few" || (got !== "effective" && got !== "harmful" && Math.abs(d.pass / d.n - full.pass / full.n) >= 0.05);
+  });
+  const s3 = pending(spec, paras, open, o.n, model, rows, modelId, seen);
+  return s3.length ? { stage: 3, jobs: s3 } : null;
+}
+
+export async function run(spec: Spec, opts: { n: number; jobs: number; model: string; only?: string[]; max?: number; noWait?: boolean; modelId?: string; jobsToRun?: Job[]; stop?: () => string[] }, log = console.log): Promise<Row[]> {
   const paras = paragraphs(stripFrontmatter(readFileSync(join(ROOT, spec.source), "utf-8")));
   const vs = opts.only?.length ? opts.only : variants(paras);
   const path = recordPath(spec.name);
-  const todo = pending(spec, paras, vs, opts.n, opts.model, readRows(path));
+  const todo = opts.jobsToRun ? [...opts.jobsToRun] : pending(spec, paras, vs, opts.n, opts.model, readRows(path), opts.modelId ?? "");
   const left = todo.length;
   //   A small run (12-19, owner-san: a few hundred at a time when the machine is free): stop after `max`; the rest stays for the next run.
   //   The order is round by round, so each round fills every variant and scene before the next begins /
   //   小分けの走行（12-19、オーナーさん: 空いている時間に数百回ずつ）: `max` 回で止め、残りは次の走行へ。順は回ごとなので、回をそろえてから次の回へ
   if (opts.max && opts.max > 0 && todo.length > opts.max) todo.length = opts.max;
-  log(`${spec.name}: 段落 ${paras.length}・版 ${vs.length}・場面 ${spec.scenes.length}・各 ${opts.n} 回 → 残り ${left} 回のうち ${todo.length} 回（並列 ${opts.jobs}）`);
+  log(`${spec.name}: 段落 ${paras.length}・版 ${opts.jobsToRun ? new Set(todo.map((t) => t[0])).size : vs.length}・場面 ${spec.scenes.length}・各 ${opts.n} 回 → 残り ${left} 回のうち ${todo.length} 回（並列 ${opts.jobs}）`);
   //   Another live run on this record: do not write over its lock and append beside it (review, new eyes: a hand run beside night) /
   //   この記録に生きた別の走行: 錠を上書きして横に追記しない（新しい目の査読: 手の走行と night が並ぶ）
   const holder = runningPid(path);
@@ -387,6 +468,15 @@ export async function run(spec: Spec, opts: { n: number; jobs: number; model: st
       //   短い刻みで眠り、別の worker が止めたら待ちも終える（査読 59e68e6f）
       if (pause > Date.now()) { await new Promise((r) => setTimeout(r, Math.min(1000, pause - Date.now()))); continue; }
       if (halted) break;
+      //   Once a round of `jobs` runs, look whether the machine is still free: one spec can take an hour or more /
+      //   並列の数だけ回すごとに、まだ空いているかを見直す。1 つの spec が 1 時間を超えることがある
+      if (opts.stop && next > 0 && next % Math.max(1, opts.jobs) === 0) {
+        //   A look that throws is a reason to stop: thrown on, night would drop its lock while other children still run /
+        //   見直しが投げたら、止める理由にする。そのまま投げると、ほかの子が走っているのに night が錠を外す
+        let why: string[];
+        try { why = opts.stop(); } catch (e) { why = [`空いているかを読めない: ${e instanceof Error ? e.message : e}`]; }
+        if (why.length) { log(`  途中で止める: ${why.join("・")}。残りは次の夜に`); halted = true; next = todo.length; break; }
+      }
       const [v, s, i] = todo[next++];
       const row = await runOne(spec, paras, v, s, i, opts.model, cwd);
       const kind = limitKind(row);
@@ -423,21 +513,31 @@ export async function run(spec: Spec, opts: { n: number; jobs: number; model: st
   return rows;
 }
 
-export function summary(spec: Spec, all: Row[], paras: string[]): string[] {
-  const { rows, staleBody, goneScene } = currentRows(spec, paras, all);
+export function summary(spec: Spec, all: Row[], paras: string[], modelId = latestModelId(all)): string[] {
+  const { rows, staleBody, goneScene, otherModel } = currentRows(spec, paras, all, modelId);
   const t = tally(rows);
   const zero = (v: string): Tally => ({ variant: v, pass: 0, n: 0, errors: 0 });
   const full = t.get("full") ?? zero("full"), none = t.get("none") ?? zero("none");
   const pct = (x: Tally): string => (x.n ? `${x.pass}/${x.n}` : "-");
-  const out = [`# ${spec.name}`, `そのまま ${pct(full)} ／ 入れない ${pct(none)} ／ 誤り ${[...t.values()].reduce((a, x) => a + x.errors, 0)} 回`];
+  const out = [`# ${spec.name}`, `そのまま ${pct(full)} ／ 入れない ${pct(none)} ／ 誤り ${[...t.values()].reduce((a, x) => a + x.errors, 0)} 回`,
+    modelId ? `モデル: ${modelId}` : "モデル: どの行も版を名乗らない（いまのモデルでは未測定）"];
   paras.forEach((p, i) => {
     const d = t.get(`drop:${i}`);
     if (!d) return;   // not run: say nothing about it / 回していない版は出さない
     const head = p.split("\n")[0].slice(0, 50);
-    out.push(`段落 ${i}: ${pct(d)} ${verdict(full, none, d)} ｜ ${head}`);
+    //   Against the whole text on the same scenes: a drop run only where the text shows must not be compared with all scenes /
+    //   同じ場面の全文と比べる: 変わる場面だけで抜いた版を、全部の場面の全文と比べない
+    const ids = new Set(rows.filter((r) => r.variant === `drop:${i}`).map((r) => r.scene));
+    out.push(`段落 ${i}: ${pct(d)} ${verdict(over(rows, "full", ids), over(rows, "none", ids), d)} ｜ ${head}`);
   });
+  for (const t of spec.ties ?? []) {
+    const miss = missesOf(spec, paras, t), ids = new Set(t.scenes);
+    const f = over(rows, "full", ids), z = over(rows, "none", ids), d = over(rows, `cut:${t.promise}`, ids);
+    const got = miss !== null ? "的の行が届かない" : f.n < 5 || z.n < 5 ? "未測定" : !sees(f, z) ? "unmeasured（場面が本文の効き目を見ていない）" : d.n < 5 ? "未測定" : verdict(f, z, d);
+    out.push(`約束 ${t.promise}: そのまま ${pct(f)}・入れない ${pct(z)}・その行を抜く ${pct(d)} → ${got} ｜ ${t.scenes.join("・")}`);
+  }
   const cost = rows.reduce((a, r) => a + r.cost, 0), tok = rows.reduce((a, r) => a + r.tokens, 0);
-  if (staleBody || goneScene) out.push(`数えなかった行: 本文が変わった ${staleBody}・場面が消えた ${goneScene}`);
+  if (staleBody || goneScene || otherModel) out.push(`数えなかった行: 本文が変わった ${staleBody}・場面が消えた ${goneScene}・モデルの版が違うか書いていない ${otherModel}`);
   out.push(...useLines(rows));
   out.push(`合わせて ${rows.length} 回・トークン ${tok}・換算 $${cost.toFixed(2)}（サブスクなので請求はされない）`);
   return out;
@@ -462,7 +562,7 @@ export function specNames(dir = join(ROOT, "plugins", "vicara", "behavior")): st
 }
 
 export type NightDeps = {
-  reasons: () => string[];                       // why the machine is not free; empty means free / 空いていない理由。空なら空いている
+  reasons: (mine?: string) => string[];          // why the machine is not free; empty means free. `mine`: our own mark, not counted / 空いていない理由。空なら空いている。mine は自分の印で、数えない
   names: () => string[];
   load: (name: string) => Promise<Spec>;
   rows: (name: string) => Row[];
@@ -470,24 +570,40 @@ export type NightDeps = {
   markDir: () => string;                         // where `mutation-run*.txt` marks live / 走行中の印の置き場
   others: () => string[];                        // live run marks (the idle check's other_runs) / 生きた走行の印（点検の other_runs）
   lockOf: (name: string) => string;              // the record's lock file / 記録の錠の file
+  modelId: (model: string) => Promise<string>;   // the id the alias answers with now; "" when it cannot be read / 別名がいま名乗る id。読めなければ ""
   run: typeof run;
   log: (s: string) => void;
 };
 
-/** The night entry (12-19, owner-san: run a few hundred at a time when the machine is free, not all at once). Same "free" as the idle
- *  check (power, person, Claude by day, load, other runs, CI reservation); picks the first spec with runs left and runs at most `max`.
+/** Ask the alias once which model answers now / 別名に 1 度だけ聞き、いま答えるモデルの id を読む */
+export async function probeModelId(model: string): Promise<string> {
+  const { json, err } = await runner.call(claudeArgs("「はい」とだけ答えてください。", "", model), mkdtempSync(join(tmpdir(), "vicara-behavior-")), 120_000);
+  return !json || json.is_error || err ? "" : modelIdOf(json);
+}
+
+/** The night entry (12-19, owner-san: run a few hundred at a time when the machine is free, not all at once). What "free" means here
+ *  is in nightDeps; runs at most `max`.
  *  While running it leaves a `mutation-run-behavior-<pid>.txt` mark, so local CI and the idle check wait for it /
- *  夜の入口（12-19、オーナーさん: 一気に回さず、空いている時間に数百回ずつ）。空いているかは点検と同じ（電源・人・昼の Claude・負荷・ほかの走行・CI の予約）。
- *  残りのある最初の spec を選び、多くて `max` 回回す。走っている間は印 `mutation-run-behavior-<pid>.txt` を置き、手元 CI と点検を待たせる */
-export async function night(opts: { n: number; jobs: number; model: string; max: number }, d: NightDeps): Promise<string | null> {
-  const why = d.reasons();
-  if (why.length) { d.log(`空いていない: ${why.join("・")}`); return null; }
-  const held: string[] = [];
-  for (const name of d.names()) {
-    if (d.locked(name)) { held.push(name); continue; }
+ *  夜の入口（12-19、オーナーさん: 一気に回さず、空いている時間に数百回ずつ）。「空いている」の中身は nightDeps に書く。多くて `max` 回。
+ *  走っている間は印 `mutation-run-behavior-<pid>.txt` を置き、手元 CI と点検を待たせる。
+ *  Stage by stage over all specs (nextStage), spec after spec until `max` runs are used: a spec with 40 runs left no longer spends a whole
+ *  night slot (2026-12-24) / 段ごとに全部の spec を回り（nextStage）、`max` 回を使い切るまで次の spec へ進む。残り 40 回の spec が 1 回の起動を使い切らない（2026-12-24） */
+export async function night(opts: { n: number; wide: number; jobs: number; model: string; max: number }, d: NightDeps): Promise<string[]> {
+  const ran: string[] = [];
+  const first = d.reasons();
+  if (first.length) { d.log(`空いていない: ${first.join("・")}`); return ran; }
+  const id = await d.modelId(opts.model);
+  if (!id) { d.log(`${opts.model} がいま何の版で答えるかを読めない（上限か誤り）→ 回さない`); return ran; }
+  const held = new Set<string>();
+  let left = opts.max;
+  for (let stage = 0; stage < STAGES.length; stage++) for (const name of d.names()) {
+    if (d.locked(name)) { held.add(name); continue; }
     const spec = await d.load(name);
     const paras = paragraphs(stripFrontmatter(readFileSync(join(ROOT, spec.source), "utf-8")));
-    if (!pending(spec, paras, variants(paras), opts.n, opts.model, d.rows(name)).length) continue;
+    const next = nextStage(spec, paras, opts, opts.model, d.rows(name), id);
+    if (next?.stage !== stage) continue;
+    const why = d.reasons();   // someone may have come back since the last spec, or while the model's id was asked / 前の spec の間や、版を聞く間に、人が戻ったかもしれない
+    if (why.length) { d.log(`ここで止める: ${why.join("・")}`); return ran; }
     const mark = join(d.markDir(), `mutation-run-behavior-${process.pid}.txt`);
     mkdirSync(d.markDir(), { recursive: true });
     writeFileSync(mark, `${ROOT}\n${process.pid}\n`);
@@ -497,7 +613,7 @@ export async function night(opts: { n: number; jobs: number; model: string; max:
     if (others.length) {
       dropMarks([mark], process.pid);
       d.log(`空いていない: 印を立てた後にほかの走行が見えた（${others.map((p) => basename(p)).join("・")}）`);
-      return null;
+      return ran;
     }
     //   A signal (launchd's stop, Ctrl-C) skips finally: take the mark and our lock away, and end the children (review b9ee4642) /
     //   合図（launchd の停止・Ctrl-C）では finally を通らない: 印と自分の錠を消し、子も止める（査読 b9ee4642）
@@ -508,26 +624,64 @@ export async function night(opts: { n: number; jobs: number; model: string; max:
     };
     process.once("SIGTERM", onSignal);
     process.once("SIGINT", onSignal);
-    try { await d.run(spec, { ...opts, noWait: true }, d.log); }
+    d.log(`段 ${stage}（${STAGES[stage]}）・${id}`);
+    let got = 0;
+    try { got = (await d.run(spec, { ...opts, max: left, noWait: true, modelId: id, jobsToRun: next.jobs, stop: () => d.reasons(mark) }, d.log)).length; }
     finally {
       process.removeListener("SIGTERM", onSignal);
       process.removeListener("SIGINT", onSignal);
       dropMarks([mark], process.pid);
     }
-    return name;
+    if (!ran.includes(name)) ran.push(name);
+    if (got < Math.min(left, next.jobs.length)) return ran;   // halted by a limit, or the machine is no longer free / 上限か、空いていなくなって止まった
+    left -= got;
+    if (left <= 0) return ran;
   }
-  d.log(held.length ? `回さなかった: 残りのある spec は、ほかの走行が握っている（${held.join("・")}）か、そろっている` : `どの spec も各 ${opts.n} 回そろっている`);
-  return null;
+  if (!ran.length) d.log(held.size ? `回さなかった: 残りのある spec は、ほかの走行が握っている（${[...held].join("・")}）か、そろっている` : `どの spec も ${id} でそろっている`);
+  return ran;
 }
 
-export type IdleParts = { idle_reasons: () => string[]; state_dir: () => string; other_runs: () => string[] };
-/** The real wiring of night: the idle check's own parts and this file's records (review b1a3a1ea: a wrong wire was green) /
- *  night の本物の配線: 点検の部品とこの file の記録（査読 b1a3a1ea: 配線を違えても緑だった） */
-export function nightDeps(idle: IdleParts, log: (s: string) => void = console.log): NightDeps {
+export type IdleParts = {
+  idle_reasons: (o?: { start?: boolean }) => string[]; state_dir: () => string; other_runs: () => string[];
+  ci_reserved: () => string | null; C: { STATE: string };
+};
+
+/** A mark left by the idle check's own run-mutation: its first line (the tree) lies in the check's folder. A mark that cannot be read
+ *  counts as a heavy run, as in other_runs /
+ *  点検自身の run-mutation の印: 1 行目（木の道）が点検の置き場の中。読めない印は、other_runs と同じく重い走行と読む */
+export function isIdleCheckMark(path: string, idleState: string): boolean {
+  let tree: string;
+  try { tree = readFileSync(path, "utf-8").split("\n")[0].trim(); } catch { return false; }
+  if (!tree) return false;
+  const st = resolve(idleState), t = resolve(tree);
+  return t === st || t.startsWith(st + "/");
+}
+
+// Each line of the night log carries the time and the load: whether 8 `claude -p` weigh on the machine is read from here
+// 夜の記録の行には時刻と負荷を付ける。`claude -p` 8 本が機械に重いかは、ここから読む
+const nightLog = (s: string): void => console.log(`${new Date().toISOString()} 負荷 ${loadavg()[0].toFixed(1)} ${s}`);
+
+/** The real wiring of night: the idle check's own parts and this file's records (review b1a3a1ea: a wrong wire was green).
+ *  **"Free" here is not the idle check's "free"**: these runs only call `claude -p`, and the idle check works all night, so its load line
+ *  and its own marks turned night away 7 times out of 7 (12-20, 12-21). Power, person, Claude by day, the CI reservation and heavy runs
+ *  (local CI, a hand run-mutation, another night) still turn it away /
+ *  night の本物の配線: 点検の部品とこの file の記録（査読 b1a3a1ea: 配線を違えても緑だった）。
+ *  **ここの「空いている」は点検の「空いている」と違う**: この走行は `claude -p` を呼ぶだけで、点検は夜通し働くので、点検の負荷の線と
+ *  点検自身の印で 7 回中 7 回見送っていた（12-20・12-21）。電源・人・昼の Claude・CI の予約・重い走行（手元 CI・手で打った run-mutation・
+ *  ほかの night）では今までどおり見送る */
+export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog): NightDeps {
+  const heavy = (): string[] => idle.other_runs().filter((p) => !isIdleCheckMark(p, idle.C.STATE));
   return {
-    reasons: () => idle.idle_reasons(), names: () => specNames(), load: loadSpec, rows: (n) => readRows(recordPath(n)),
-    locked: (n) => runningPid(recordPath(n)) !== null, markDir: () => idle.state_dir(), others: () => idle.other_runs(),
-    lockOf: (n) => `${recordPath(n)}.lock`, run, log,
+    reasons: (mine) => {
+      const why = idle.idle_reasons({ start: false });
+      if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push("他の変異試験が走っている");
+      const r = idle.ci_reserved();
+      if (r) why.push(`CI の予約が ${r} まで`);
+      return why;
+    },
+    names: () => specNames(), load: loadSpec, rows: (n) => readRows(recordPath(n)),
+    locked: (n) => runningPid(recordPath(n)) !== null, markDir: () => idle.state_dir(), others: heavy,
+    lockOf: (n) => `${recordPath(n)}.lock`, modelId: probeModelId, run, log,
   };
 }
 
@@ -555,10 +709,10 @@ export function dropMarks(paths: string[], pid: number): number {
 
 /** The night options from argv: positive integers only, or the reason it refuses (review b9ee4642: `--max 3OO` ran without a cap) /
  *  night の数: 正の整数だけ。そうでなければ断る理由（査読 b9ee4642: `--max 3OO` が上限なしで回った） */
-export function nightOpts(argv: string[]): { n: number; jobs: number; model: string; max: number } | string {
-  const o = { n: arg(argv, "--n", "40"), jobs: arg(argv, "--jobs", "2"), max: arg(argv, "--max", "300") };
+export function nightOpts(argv: string[]): { n: number; wide: number; jobs: number; model: string; max: number } | string {
+  const o = { n: arg(argv, "--n", "40"), wide: arg(argv, "--wide", "10"), jobs: arg(argv, "--jobs", "2"), max: arg(argv, "--max", "300") };
   for (const [k, v] of Object.entries(o)) if (!/^[1-9][0-9]*$/u.test(v)) return `--${k} は正の整数で（${JSON.stringify(v)}）`;
-  return { n: Number(o.n), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", "opus") };
+  return { n: Number(o.n), wide: Number(o.wide), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", "opus") };
 }
 
 export function arg(argv: string[], name: string, dflt: string): string {
@@ -572,14 +726,14 @@ async function main(argv: string[]): Promise<number> {
     const o = nightOpts(argv);
     if (typeof o === "string") { console.error(o); return 2; }
     const done = await night(o, nightDeps(await import("./mutation_idle.mts") as IdleParts));
-    if (done) {
-      const sp = await loadSpec(done);
+    for (const name of done) {
+      const sp = await loadSpec(name);
       const ps = paragraphs(stripFrontmatter(readFileSync(join(ROOT, sp.source), "utf-8")));
-      for (const l of summary(sp, readRows(recordPath(done)).filter((r) => r.model === arg(argv, "--model", "opus")), ps)) console.log(l);
+      for (const l of summary(sp, readRows(recordPath(name)).filter((r) => r.model === arg(argv, "--model", "opus")), ps)) console.log(l);
     }
     return 0;
   }
-  if (!cmd || !name) { console.error("usage: behavior_mutation.mts run|summary|variants|rejudge <spec> [--n N] [--jobs J] [--model M] [--only a,b] [--max M] ／ night [--n 40] [--jobs 2] [--max 300]"); return 2; }
+  if (!cmd || !name) { console.error("usage: behavior_mutation.mts run|summary|variants|rejudge <spec> [--n N] [--jobs J] [--model M] [--only a,b] [--max M] ／ night [--n 40] [--wide 10] [--jobs 2] [--max 300]"); return 2; }
   const spec = await loadSpec(name);
   const paras = paragraphs(stripFrontmatter(readFileSync(join(ROOT, spec.source), "utf-8")));
   if (cmd === "variants") { paras.forEach((p, i) => console.log(`${i}: ${p.split("\n")[0].slice(0, 80)}`)); return 0; }
@@ -596,7 +750,9 @@ async function main(argv: string[]): Promise<number> {
     const only = arg(argv, "--only", "");
     const o = runOpts(argv);
     if (typeof o === "string") { console.error(o); return 2; }
-    await run(spec, { ...o, only: only ? only.split(",") : undefined });
+    const modelId = await probeModelId(o.model);
+    if (!modelId) { console.error(`${o.model} がいま何の版で答えるかを読めない（上限か誤り）→ 回さない`); return 1; }
+    await run(spec, { ...o, modelId, only: only ? only.split(",") : undefined });
   }
   const model = arg(argv, "--model", "opus");
   const rows = readRows(recordPath(spec.name)).filter((r) => r.model === model);

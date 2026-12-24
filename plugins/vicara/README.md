@@ -25,8 +25,9 @@ scripts/       Local CI (ci_local.mts), idle-time checking (mutation_idle.mts), 
                (mutation_defer.mts), and more
 evals/         Ledger readers the tests use (ledger_names.mts, ledger_read.mts, rules.json).
                The evaluation tools and pre-registrations moved to son-risa/maynae-evals (private) on 2026-11-09
-docs/          Authoring rules, incident map, plan, requirements
-skills/        ratchet (the leader's procedure), skill-ops (theory), ratchet-tools (distribution checker)
+docs/          Authoring rules, theory and operations (docs/README.md is the index), incident map, plan, requirements
+platform/, schema/, templates/   Runtime profiles, the output contract and templates the scripts read
+skills/        Manners and the review checklist
 ```
 
 TypeScript parts live in `packages/core/` at the repository root. For now they run side by side with the Python harness, and tests compare that both give the same answers.

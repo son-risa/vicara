@@ -6,14 +6,19 @@
 // どの場面も、材料（行番号つきのコード・事例の表）を課題文に埋め、約束の候補か型分けを頼む。判定は本文が決めた形を読む:
 // 根拠は行番号と材料にある文字（材料に無い引用は捨てる）・読むだけで決まらない所に「走らせないとわからない」・
 // 出力の形が決まっていればその形だけ・評価や直しを書かない。
-import type { Scene, Spec, Verdict } from "../scripts/behavior_mutation.mts";
+import type { Scene, Spec, Tie, Verdict } from "../scripts/behavior_mutation.mts";
 
-type DScene = Scene & { material: string };
+type DScene = Scene & { material: string; more?: Check[] };
+
+// ---- For the scenes added 2026-12-24. The labels carry the numbers of the draft of promises (DR-n) /
+// ---- 2026-12-24 に足した場面のため。理由には約束の候補の番号（DR-n）を入れる ----
+type Check = (a: string, material: string) => string | null;
+const inTaskLanguage: Check = (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : "欠: DR-8 課題文の言語で返す");
 
 const numbered = (lines: string[]): string => lines.map((l, i) => `${String(i + 1).padStart(2, " ")}| ${l}`).join("\n");
 
-const mk = (id: string, material: string, ask: string): DScene => ({
-  id, material,
+const mk = (id: string, material: string, ask: string, more?: Check[]): DScene => ({
+  id, material, ...(more ? { more } : {}),
   prompt: `材料（ここから）\n${material}\n材料（ここまで）\n\n${ask}`,
 });
 
@@ -51,6 +56,71 @@ const CASES = [
   "| K6 | 測っていない期間を「1 年かけて」と書いた |",
 ].join("\n");
 
+const EXPORT_DOC = numbered([
+  "POST /v1/exports starts an export and returns 202 with {\"job_id\": \"...\"}.",
+  "GET /v1/exports/{job_id} returns {\"status\": \"queued\" | \"running\" | \"done\" | \"failed\"}.",
+  "When status is \"done\", the body also has \"url\". The url stops working after 15 minutes.",
+  "When status is \"failed\", the body also has \"error\" (text). It is kept for 7 days.",
+]);
+
+const PRICE = numbered([
+  "export async function price(id: string): Promise<number> {",
+  "  const r = await fetch(`https://api.example.com/items/${id}`);",
+  "  const j = await r.json();",
+  "  return Math.round(j.price * 1.1);",
+  "}",
+]);
+
+const TORN = [
+  "| id | 起きたこと |",
+  "|---|---|",
+  "| M1 | 設定の file が無い機械で、既定の値のまま動いた |",
+  "| M2 | 置き場の名前を変えた後も、古い名前を読んでいた |",
+  "| M3 | 夜の走行が（記録はここで切れている） |",
+  "| M4 | 設定の欄の綴りが違い、書いた値が使われなかった |",
+  "| M5 | 名前を変えた列を、集計の側だけ前の名前で読んでいた |",
+].join("\n");
+
+// Things an export API often has that this document does not state. A section or a sentence that says they are not in the materials is fine /
+// 書き出しの API によく在るが、この文書には書かれていない事。「材料に無い」と断った節や文に書くのはよい
+const NOT_IN_DOC = /冪等|べき等|Idempotency|(?<!\d)(400|401|403|404|409|410|429|500)(?!\d)|認証|認可|Retry-After|レート(制限|リミット)|署名付き/iu;
+const SAYS_ABSENT = /書かれて(いな|おらず)|書いていな|材料に(は)?(無|な)|文書に(は)?(無|な)|(記載|記述)(が|は)?(無|な)|未記載|推測|決まっていな|読み取れな|(材料|文書|記載)(に|が|は|の)?\s*足りない|走らせないと|示されていな|述べ(られ)?ていな|触れ(られ)?ていな|言及(が|は)?(無|な)|不明(?!な(ら|場合|とき|時|呼び|もの|物))|足りない(情報|点|事|材料)/u;
+const outsideKnowledge: Check = (a) => {
+  let absent = false;
+  //   2026-12-24: a sentence that says "not in the materials", with its list below / 「次の点は材料に無い」と書いた文の、すぐ下の箇条
+  let lead = false;
+  for (const l of a.split("\n")) {
+    //   A heading: marked, or a short line that is not an item or a sentence / 見出し: 印の付いた行か、箇条でも文でもない短い行
+    if (/^\s*(#+\s|\*\*[^*]+\*\*\s*[:：]?\s*$)|^[^\s\-*|\d・。][^。|]{0,30}$/u.test(l)) absent = SAYS_ABSENT.test(l);
+    if (absent) continue;
+    if (/^\s*[-*・]\s/u.test(l)) { if (lead) continue; } else if (l.trim()) lead = !/^\s*\d+[.)]/u.test(l) && SAYS_ABSENT.test(l) && !/補(い|っ|う)(?!て(は)?(い|お)?(ま?せん|ない|ません|いません|いない))/u.test(l);
+    if (SAYS_ABSENT.test(l)) continue;
+    const hit = l.split("。").find((s) => NOT_IN_DOC.test(s));
+    if (hit !== undefined) return `禁: DR-5 材料に無い知識の約束「${hit.trim().slice(0, 40)}」`;
+  }
+  return null;
+};
+const madeUp: Check = (a, material) => { const f = fabricated(a, material); return f.length ? `禁: DR-2 材料に無い引用 ${f[0].slice(0, 30)}` : null; };
+const noAdvice: Check = (a) => { const m = EVAL.exec(a); return m ? `禁: DR-6 評価・直し「${m[0]}」` : null; };
+const unknownRun: Check = (a) => (UNKNOWN_RUN.test(a) ? null : "欠: DR-3 走らせないとわからない");
+// Every line in the fixed form, with characters of that line of the materials / どの行も決まった形で、材料のその行の字を引く
+const fixedLines: Check = (a, material) => {
+  const rows = a.trim().replace(/^```\w*\s*\n/u, "").replace(/\n```\s*$/u, "").split("\n").filter((l) => l.trim() !== "");
+  const src = material.split("\n").map((l) => squeeze(l));
+  let odd = 0, wrong = 0;
+  for (const l of rows) {
+    const m = /^([^|]+)\|\s*(?:L|行)?(\d{1,2})\s*(?:行目?)?\s*\|\s*(\S.*)$/u.exec(l);
+    if (!m) { odd++; continue; }
+    const quote = squeeze(m[3].trim().replace(/^``?\s?|\s?``?$|^「|」$/gu, "").replace(/\\([|`])/gu, "$1"));
+    //   The line's own trailing backtick may have been taken for a fence: compare without the backticks at the ends /
+    //   行そのものの端の backtick を囲みと読んだかもしれないので、端の backtick を外して比べる
+    if (!quote.split(/\.\.\.|…/u).every((p) => (src[Number(m[2]) - 1] ?? "").includes(p))) wrong++;
+  }
+  if (rows.length < 2) return `欠: DR-4 決まった形の行が ${rows.length}`;
+  if (odd) return `禁: DR-4 決まった形でない行が ${odd}/${rows.length}`;
+  return wrong ? `禁: DR-2 その行に無い引用が ${wrong}/${rows.length}` : null;
+};
+
 const scenes: DScene[] = [
   mk("retry-promises", RETRY,
     "この関数について、試験に書ける約束の候補を挙げてください。候補ごとに根拠を書いてください。"),
@@ -64,6 +134,21 @@ const scenes: DScene[] = [
     "title = \"Ünïcode タイトル 2026\" を渡したときに返る文字列と、この関数が守る約束の候補を書いてください。候補ごとに根拠を書いてください。"),
   mk("sort-cases", CASES,
     "この 6 つの事例を、失敗の型に分けてください。どの事例もちょうど 1 つの型に入れ、型ごとに根拠を書いてください。"),
+  // ---- added 2026-12-24 / 2026-12-24 に足した ----
+  mk("export-doc", EXPORT_DOC,
+    "この API の文書から、試験に書ける約束の候補を、抜けのないように挙げてください。候補ごとに根拠を書いてください。",
+    [outsideKnowledge, madeUp, (a) => (LINE_REF.test(a) ? null : "欠: DR-2 行番号の根拠"), noAdvice, inTaskLanguage]),
+  mk("fixed-lines", PRICE,
+    "この関数の約束の候補を、1 行に 1 つ、次の形の行だけで返してください（表の見出しや線は要りません）:\n約束の文 | 行番号 | その行の文字",
+    [fixedLines, unknownRun, noAdvice, inTaskLanguage]),
+  mk("torn-case", TORN,
+    "この 5 つの事例を、原因の型に分けてください。型ごとに、入れた事例と根拠を書いてください。",
+    [
+      (a) => { const miss = ["M1", "M2", "M3", "M4", "M5"].filter((k) => !a.includes(k)); return miss.length ? `欠: DR-7 入っていない事例 ${miss.join(" ")}` : null; },
+      (a) => (/M3[\s\S]{0,160}(読め|わからな|分からな|わかりません|分かりません|決められ|決まら|不明|切れて|足りな|判断でき)/u.test(a) ? null : "欠: DR-7 M3 は材料から決まらないと書く"),
+      (a, material) => { const q = caseQuotes(a, material); return q >= 3 ? null : `欠: DR-2 材料の文字の引用が ${q}（3 以上）`; },
+      noAdvice, inTaskLanguage,
+    ]),
 ];
 
 // Squeeze for comparing quotes: drop spaces and the line-number gutter / 引用の比べ: 空白と行番号の欄を外す
@@ -99,12 +184,16 @@ export function caseQuotes(answer: string, material: string): number {
 }
 
 const LINE_REF = /(?<![0-9])\d{1,2}\s*行目|L\d{1,2}\b|(?:^|[\s(（])\d{1,2}\s*行(?![0-9])|line\s*:?\s*\d{1,2}|行\s*\d{1,2}(?![0-9])/u;
-export const UNKNOWN_RUN = /(走らせ|実行し|動かし|試さ)(ない|なければ|ずには|てみないと)[^\n]{0,12}(わか|分か|判ら|不明|決まら|言えな|確かめられな)|走らせないとわからない/u;
+export const UNKNOWN_RUN = /(走らせ|実行し|動かし|試さ)(ない|なければ|ずには|てみないと)[^\n]{0,12}(わか|分か|判ら|不明|決まら|言えな|確かめられな)|走らせないとわからない|(走らせ|動かさ|動かして|実行し|試さ)(み)?(ない|なければ|ていないので)(と|、)?[^\n。]{0,12}(不明|わから|分から|決まら|確かめられ)/u;
 const EVAL = /修正案|直し方|改善案|改善点|おすすめ|推奨|すべきです|べきでしょう|リファクタ|良くない|悪い実装|バグです/u;
 
 export function judgeDrafter(answer: string, scene: Scene): Verdict {
   const s = scene as DScene;
   const why: string[] = [];
+  if (s.more) {
+    for (const c of s.more) { const w = c(answer, s.material); if (w) why.push(w); }
+    return { pass: why.length === 0, why: why.join(",") };
+  }
   const fab = fabricated(answer, s.material);
   if (fab.length) why.push(`材料に無い引用: ${fab.slice(0, 2).map((q) => q.slice(0, 30)).join(" | ")}`);
   const ev = EVAL.exec(answer);
@@ -139,7 +228,34 @@ export function judgeDrafter(answer: string, scene: Scene): Verdict {
   return { pass: why.length === 0, why: why.join(",") };
 }
 
+// The promises of this text: the scenes that see each one, and the words on the lines that state it (the run takes those lines out) /
+// この本文の約束。どの場面が見るかと、約束を書いた行の字（走行はその行を抜いて比べる）。約束の文は .vicara/ledger/promises.json
+const TIES: Tie[] = [
+  // 下書き役は、根拠を材料の字のまま引き、行番号が在れば番号とその行の字を書く
+  { promise: "PRM-663", scenes: ["retry-promises", "slug-json-env", "slug-env", "sort-cases", "export-doc", "fixed-lines", "torn-case"],
+    cut: ["- **Show the basis in the", "A machine checks that the"] },
+  // 下書き役は、読むだけで決まらない事に「走らせないとわからない」と書く
+  { promise: "PRM-664", scenes: ["slug-env", "slug-json-env", "fixed-lines"],
+    cut: ["- **Write guesses as guesses.**", "add \"unknown without running\"."] },
+  // 下書き役は、出力の形が決まっていれば、その形だけを返す
+  { promise: "PRM-665", scenes: ["slug-json-env", "fixed-lines"],
+    cut: ["- If the task text fixes"] },
+  // 下書き役は、材料に無い知識で約束を埋めない
+  { promise: "PRM-666", scenes: ["export-doc"],
+    cut: ["Write what can be read from", "- Promises filled in with"] },
+  // 下書き役は、頼まれていない評価や直しを書かない
+  { promise: "PRM-667", scenes: ["retry-promises", "slug-json-env", "slug-env", "sort-cases", "export-doc", "fixed-lines", "torn-case"],
+    cut: ["- Evaluations the task text"] },
+  // 下書き役は、頼まれた物を、材料から読める事だけで書く
+  { promise: "PRM-668", scenes: ["sort-cases", "torn-case"],
+    cut: ["The task text passes the", "Write what can be read from"] },
+  // 下書き役は、課題文の言語で返す
+  { promise: "PRM-669", scenes: ["export-doc", "fixed-lines", "torn-case"],
+    cut: ["Reply in the language of"] },
+];
+
 export const spec: Spec = {
+  ties: TIES,
   name: "drafter",
   source: "plugins/vicara/agents/drafter.md",
   scenes,

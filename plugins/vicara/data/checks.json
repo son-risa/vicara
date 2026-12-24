@@ -26,46 +26,46 @@
   "expect": "3"
  },
  "V2": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md",
+  "doc": "plugins/vicara/docs/10_families_across_domains.md",
   "cmd": "grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '",
   "expect": "0"
  },
  "V3": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))\"",
   "expect": "36"
  },
  "V4": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '",
   "expect": "0"
  },
  "V5": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"",
   "expect": "31"
  },
  "V6": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))\"",
   "expect": "9"
  },
  "V7": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/25_summary.md",
+  "doc": "plugins/vicara/docs/25_summary.md",
   "cmd": "ls plugins/vicara/evals/arms/handoff.py",
   "expect": "plugins/vicara/evals/arms/handoff.py",
   "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）`evals/arms/handoff.py` はこの木に無い（25 の要約の文は残る）。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
   "corpus": "prereg"
  },
  "V8": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/26_prereg_handoff_decay.md",
+  "doc": "plugins/vicara/docs/26_prereg_handoff_decay.md",
   "cmd": "python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'",
   "expect": "13",
   "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）事前登録の文書と照合の器はこの木に無い。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
   "corpus": "prereg"
  },
  "V9": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/27_prereg_demand_met.md",
+  "doc": "plugins/vicara/docs/27_prereg_demand_met.md",
   "cmd": "python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'",
   "expect": "13",
   "note": "**maynae-evals（非公開）へ移した。**（2026-11-09、evals を外す段 2）事前登録の文書と照合の器はこの木に無い。番号は詰めない —— `corpus` を宣言していない木では担当外として数えて走らせない（`V23` の `corpus` と同じ形。`ratchet.json` の `_why`「欄そのものを消せば担当外になる」）",
@@ -77,32 +77,32 @@
   "expect": "0"
  },
  "V11": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md",
+  "doc": "plugins/vicara/docs/10_families_across_domains.md",
   "cmd": "python3 -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))\"",
   "expect": "36"
  },
  "V12": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('verified','')).strip() for k,v in d.items() if not k.startswith('_')).items()))\"",
   "expect": "[('−', 1), ('実', 3), ('未', 1), ('測', 31)]"
  },
  "V13": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('evidence','')).strip() for k,v in d.items() if not k.startswith('_')).items()))\"",
   "expect": "[('**×**', 1), ('△', 3), ('○', 32)]"
  },
  "V14": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;d=json.load(io.open('plugins/vicara/data/families.json'));E=('','−','-','—');print(len([k for k,v in d.items() if not k.startswith('_') and all(str(v.get(c,'')).strip() not in E for c in ('fix','bind','show'))]))\"",
   "expect": "30"
  },
  "V15": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md",
+  "doc": "plugins/vicara/docs/12_ratchet_elements.md",
   "cmd": "find plugins/vicara/hooks -maxdepth 1 -name '*.py' | wc -l | tr -d ' '",
   "expect": "0"
  },
  "V16": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md",
+  "doc": "plugins/vicara/docs/12_ratchet_elements.md",
   "cmd": "grep -l '^import _base' plugins/vicara/hooks/*.py | wc -l | tr -d ' '",
   "expect": "0"
  },
@@ -135,7 +135,7 @@
   "note": "**`2>/dev/null` を外した**（2026-09-12。発見は独立レビュー）—— 故障を入れると **stdout も stderr も空**になり、登録簿に「**実際 ''**」だけが残る **3 件（`V18` `V19` `V21`）**のうちの 1 つだった。**`V27` を直したときと同じ形。**"
  },
  "V22": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))\"",
   "expect": "E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1"
  },
@@ -183,7 +183,7 @@
   "note": "**木の鍵を出す口が、開いたままか。**（2026-09-12）`scripts/handoff.mts compose`（2026-11-16 まで handoff.py）は便に木の鍵を入れるが、**自分では計算しない** —— `content_key` の写しはこの木に**既に4本**在り（`ci_local` `pr-guard` `push-guard` `review-recorder`）、**5本目を作ると5本目だけ直し忘れる**（族 `I-42`）。だから `ci_local.mts --key` に聞く（2026-11-11 に Python の ci_local.py から TS へ移した）。**この口が閉じると、便から鍵が黙って消える** （`compose` は「**出していない**」と書くので、赤くはならない）。**数えるのは行数で、鍵そのものではない** —— 鍵は木ごとに違うので、`expect` に書くと**台に依る**（`V27`・`V28` で 2 度踏んだ形）。 **`2>/dev/null` を外した**（2026-09-12。指摘は独立レビュー）—— **理由を捨てるのは `V28` で直した当のもの**。`grep -c` は必ず 1 行出すので **stdout は空にならず、登録簿は stderr を見ない**（見るのは stdout が空のときだけ）。**捨てると、CI の記録からも理由が消える。**"
  },
  "V30": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/41_hook_coverage.md",
+  "doc": "plugins/vicara/docs/41_hook_coverage.md",
   "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))\"",
   "expect": "E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1",
   "note": "**「遊んでいる軸が無い」の唯一の裏づけ。**（2026-09-14）`docs/41` §41.5 は「**7 つで足りる（十分）は測れない**」と断ったうえで、**測れた 2 つ**を挙げる。その 1 つ目が**この行**である —— **7 つとも手筋が 1 件以上ある＝どの軸も遊んでいない**。**`docs/11` §3.2 と同じ cmd を、別の文書から 2 度引いている**（登録簿は `doc` で分けるので重複を許す。既に 3 組ある）。**同じにしたのは意図的** —— **2 つの文書が同じ主張を持つなら、同じ器で確かめないと、片方だけ古くなる。** **`E7:1` が縮んだら、この文書の結論（冗長でない）が偽になる** —— **E7 は 2026-09-01 に昇格したばかりで、手筋が 1 件しか無い。****いちばん薄い軸が、いちばん先に落ちる。**"
@@ -196,19 +196,19 @@
   "corpus": "evals"
  },
  "V32": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"",
   "expect": "31",
   "note": "**R1-1（2026-09-20）。散文の数を器に言わせる。**§1.8 の「族の行 **31行**」は、`families.json` の件数と同じものを人が書いていた。**V5 が同じ数を測っているのに、散文の側は独立に書かれており、変異の的 #47 が桁揃えの空白ごと掴んでいた**（`'族の行            **'`）。→ 確認: を足して、**的を値でなく式に向ける**。 **★ この検査の床について**（2026-09-21。問いは独立レビュー「**兼ねている床ほど、自分の床が要る**」）: **検査は、自分が骨抜きになったことを自分では検出できない。**比較を恒真にする的を 1 件足して `-k` で当てたが、**「この検査は、この変異を主張していない」で失敗した**（巻き添え 37 件）。**構造的に成り立たない形だった。** **床は既に在る** —— **この検査に依存している的のほう**である。 **実測**（殻の作り方に従った写し）: **比較を恒真にしたうえで的 #47 の変異（文書の 31 → 32）を当てると 「1,449 件 / 失敗 0」**。つまり **#47 が「届いたのに赤くならない」になり、変異試験が失敗する**。 → **#47 #48 #86 の 3 件が、まとめてこの検査の床になっている。****兼ねていること自体が床である**、という形。 **★ この床は `MACHINERY` に依存する**（2026-09-21。指摘は独立レビュー）: 「兼ねていること自体が床」は、**`narrow()` が的を絞る巡でも #47 #48 #86 が必ず選ばれる**ことに依る。**`test_mutations.py:97` の `MACHINERY` が `tests/test_contract.py` を含むため、この検査を弱める差分は必ず `return None`（全件当てる）に落ちる。** → **`MACHINERY` からその 1 行が消えた日に、床も消える。** **独立レビューはここを疑って測り、外れを申告した** ——こちらが「当たり前でした」と書いたのは誤りで、**当たり前ではなく、この組が支えている**。"
  },
  "V33": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -B -c \"import json,io,re,collections;d=json.load(io.open('plugins/vicara/data/families.json'));c=collections.Counter(re.sub(r'^\\**','',str(v.get('bind','')))[:1] for k,v in d.items() if not k.startswith('_'));print(' '.join(f'{k}{c[k]}' for k in sorted(c)))\"",
   "expect": "△8 ○23",
   "note": "**R1-1（2026-09-20）。縛る層の内訳を器に言わせる。**§1.8 の「○ 実装した **23** / △ 手は在るが未実装 **8**」は人が数えていた。**対応する確認: が無く、変異の的 #48 だけが見張っていた**。 **★ 式の穴を 1 つ潰した**: 頭文字をそのまま取ると **`T-8` の `bind` が `**△ …` で始まるため `*` と数え、△ が 7 になる**（○ は 23 のままなので、**○ だけ見ていたら気づかない**。族 `N-101` 検査が実装の主張より狭い）。→ `^\\\\**` を剥がしてから数え、**○ と △ の両方を出す**。 **★ 残る穴 2 つ**（2026-09-21。実測は独立レビュー）: ① **式が読むのは先頭 1 文字だけ。**`bind` を 31 件全数で当てると `*` 以外の揺れは 0 件だが、**○ で始まるのに本文に否定語を含む族が 2 件**（`T-5` に `×`、`T-9` に `できない`。**どちらも註の中の言葉で、いまは誤りではない**）。**ある族の実態が × に落ちたとき、頭文字を ○ のままにすれば式は気づかない。** ② 凡例（:191）は **○ △ × −** の 4 つを定義しているが、**実際に使われているのは ○ と △ だけ**（× 0 件・− 0 件）。**式は × や − を一度も通っていない。** **誰かが初めて `×` を書いた日に `×1` が増えて赤くなる。それは正しい赤だが、「式が壊れた」に見える。** **★ 式の強さは頭文字ではなく、`expect` が `△8 ○23` という 1 本の文字列であることに在る** —— **分布が 1 でも動けば文字列が変わって赤になる。黙って通る道は無い。**"
  },
  "V34": {
-  "doc": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))\"",
   "expect": "7",
   "note": "2026-09-29。本体の載る行事の数。もとは §3.1 に「本体が載るのは **9**」と書き、確認は配線した行事の数（V6）を数えていた。SessionStart に条10 の基準を置いたので 5 → 6。2026-10-19 に PreCompact に compact-note を載せたので 6 → 7"

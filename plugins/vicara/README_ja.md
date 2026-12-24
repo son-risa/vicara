@@ -114,7 +114,7 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
                 **記録は誰が書いてもよい**（施主・qm・査読の体）。
                 この器が見るのは**在るか無いかだけ**で、中身も妥当性も見ない ——
                 見ると、この器自身が査読者になってしまう。逃げ道は `allow NOREVIEW`。
-                `skills/skill-ops/docs/11_topology.md` の**様式3**（機構は正しく、外に居る人が合図を読み替える）
+                `docs/11_topology.md` の**様式3**（機構は正しく、外に居る人が合図を読み替える）
   promo-guard   **候補を昇格させる着地に、判定者の査読の記録が無ければ止める**（2026-12-05、pr-guard から切り出した）
   publish-guard **公開の maynae へ push・PR を出す前に、木（公開の点検）・commit の文と作者・PR の文を確かめ、秘匿があれば止める**（2026-12-07）。公開の son-risa/vicara へは、名簿と maynae の語は当てず、repo の外の語の一覧・秘密の値の形・本物の家の道だけを見る。一覧が無ければ止める（2026-12-16）
   policy-guard **返事の終わりに、方針の上では AI が進めるはずの選択・作業・待ちをオーナーに渡して止まったかを数える。いまは止めない**（2026-12-10）
@@ -130,9 +130,8 @@ tests/test_mutations.py  **変異を当てて、狙った検査が赤くなる�
 tests/                   ほかに、到達・評価の腕・便・事前登録の合致などの試験（`test_*.py`）
 tests/test_harness.ts    **測定器そのものの契約**（Instrumentation）
 tests/run_fixtures.sh    事例を**宣言した条件でだけ**走らせる
-skills/ratchet/      リーダーの手順。**実行時に読まれる場所に置いてある**
-skills/skill-ops/    理論と運用の文書（族・手筋・強制点・構成。`docs/11_topology.md` が地図）
-skills/ratchet-tools/ 配布の検査器
+docs/                理論と運用の文書（族・手筋・強制点・構成。索引は `docs/README.md`、`docs/11_topology.md` が地図）
+platform/・schema/・templates/  道具が読む、実行系ごとの性質・出力の約束・雛形
 data/                台帳の正本（族・手筋・強制点・機構・構成・候補・確かめ方 ほか）
 scripts/             手元の CI（`ci_local.mts`）・空いている時の点検（`mutation_idle.mts`）・変異の持ち越し（`mutation_defer.mts`）ほか
 evals/               試験が使う台帳の読み手（`ledger_names.mts`・`ledger_read.mts`・`rules.json`）。

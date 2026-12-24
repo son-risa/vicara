@@ -70,7 +70,7 @@ test("要件の追従: 設定 .vicara/follow.json は赤で止める形で、門
   assert.deepEqual(c.units.map((u) => [u.name, u.needs]), [["$0", { promise: { by: "targets", part: "module" } }]]);
   const code = new RegExp(c.units[0].code, "u");
   for (const f of [FA, "packages/core/bin/a.ts", "plugins/vicara/hooks/hooks.json", "plugins/vicara/hooks/registry.json", "plugins/vicara/hooks/a.mts", "plugins/vicara/scripts/a.mts",
-    "plugins/vicara/evals/a.mts", "plugins/vicara/behavior/a.mts", "plugins/vicara/skills/ratchet-tools/scripts/a.mts", "vicara/oss/a.mts", "vicara/send/a.sh"]) assert.match(f, code);
+    "plugins/vicara/evals/a.mts", "plugins/vicara/behavior/a.mts", "plugins/vicara/scripts/a.mts", "vicara/oss/a.mts", "vicara/send/a.sh"]) assert.match(f, code);
   for (const f of ["README.md", "packages/core/test/x.ts", "plugins/vicara/tests/a.ts", "plugins/vicara/vendor/maynae/hooks/a.mts"]) assert.doesNotMatch(f, code);
 });
 
@@ -83,7 +83,7 @@ test("要件の追従: GitHub の CI が PR のたびに、版を決めた req-t
 });
 
 //   Lower it when targets get a promise; never raise it / 的を約束に結んだら下げる。上げない
-const LOOSE_TARGETS = 304;
+const LOOSE_TARGETS = 303;
 test("的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）", () => {
   const loose = (real(".vicara/ledger/mutations.json") as { promise?: string }[]).filter((t) => !t.promise);
   assert.equal(loose.length, LOOSE_TARGETS, "増えたなら新しい的に promise を書く。減ったなら LOOSE_TARGETS を下げる");

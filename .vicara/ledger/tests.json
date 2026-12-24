@@ -7834,5 +7834,41 @@
  "TST-1997": {
   "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 子の止めは、本体の次の 1 手に足さず、別に数える",
   "runner": "contract"
+ },
+ "TST-1998": {
+  "name": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い",
+  "runner": "contract"
+ },
+ "TST-1999": {
+  "name": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）",
+  "runner": "contract"
+ },
+ "TST-2000": {
+  "name": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
+  "runner": "contract"
+ },
+ "TST-2001": {
+  "name": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
+  "runner": "contract"
+ },
+ "TST-2002": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める",
+  "runner": "contract"
+ },
+ "TST-2003": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）",
+  "runner": "contract"
+ },
+ "TST-2004": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る",
+  "runner": "contract"
+ },
+ "TST-2005": {
+  "name": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す",
+  "runner": "contract"
+ },
+ "TST-2006": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、1 つの作法の途中でも、並列の数だけ回すごとに見直し、空いていなければ止める",
+  "runner": "contract"
  }
 }

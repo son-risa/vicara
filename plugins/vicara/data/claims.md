@@ -76,13 +76,13 @@
 
 ### D-ELEM — 
 
-- **path** … plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md
+- **path** … plugins/vicara/docs/12_ratchet_elements.md
 - **doc** … ratchet プラグインの具体
 - **state** … current
 
 ### D-FAM — 
 
-- **path** … plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md
+- **path** … plugins/vicara/docs/10_families_across_domains.md
 - **doc** … 備忘録。族が2領域で出た記録
 - **state** … current
 
@@ -94,7 +94,7 @@
 
 ### D-PRE — 
 
-- **path** … plugins/vicara/skills/skill-ops/docs/14_prereg_topology.md
+- **path** … plugins/vicara/docs/14_prereg_topology.md
 - **doc** … 事前登録。構成の未測定11升
 - **state** … moved
 
@@ -106,6 +106,6 @@
 
 ### D-TOPO — 
 
-- **path** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **path** … plugins/vicara/docs/11_topology.md
 - **doc** … 理論の整理。地図
 - **state** … current

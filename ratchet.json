@@ -21,7 +21,7 @@
       "**`journal` を足した。**（2026-09-25、段2 の B）skill-ops を ratchet の中へ移したとき、**日誌（`NNa_*_log.md` 7 本）は移さず private-skills（非公開アーカイブ）に残した**（利用者の計画: 整理した記録は ② の層）。日誌を読む検査は 2 つ（行番号の錨・切り出しの進み）。**宣言の在る木（private-skills）では今までどおり確かめ、宣言の無い木（新しい ratchet の repo）では担当外と言う。** **この木（新しい ratchet の repo）では、欄を外した**（2026-09-26、切り出しの 1 commit）。 **`evals` も外した**（2026-09-26。評価集合の材料＝直したコミットの親は、切り出し元の private-skills の履歴にしか無い。**手元の写しには履歴が残っていて通り、GitHub の 1 commit の木で落ちた** —— 族 `I-16`「手元だけ通る」。検査の文面どおり、材料が無い木では宣言を消して担当外にする）。",
       "**`prereg` を外した。**（2026-11-09、evals を maynae-evals に移す段 2）事前登録の文書 13 本と照合の器（`check_prereg_conformance.py`・`test_prereg_conformance.py`）を、照合の相手の `evals/arms/*.py` と一緒に maynae-evals（非公開）へ移した。照合はこの木では担当外。上の『欄そのものを消せば担当外になるが、それは『消した』という1手が記録に残る』の 1 手がこれ"
     ],
-    "theory": "plugins/vicara/skills/skill-ops/docs/"
+    "theory": "plugins/vicara/docs/"
   },
   "floors": {
     "_why": [
@@ -53,9 +53,10 @@
       "**91 → 92（2026-11-17）**: OSS の再構築の C5 で `vicara/oss/tests/test_oss_check.ts`（OSS maynae に入れてよい物の名簿と検査 check_oss.mts の試験）を足した。床は上げる一方",
       "**92 → 93（2026-11-19）**: Exit Zero 3 の成績表の器で `plugins/vicara/tests/test_scorecard.ts`（門ごとの本物の率を 70% の線と比べる器 scorecard.mts の試験）を足した。床は上げる一方",
       "**93 → 94（2026-12-24）**: 要件の覧と追従の検査で `packages/core/test/test_requirements.ts` を足した。床は上げる一方",
-      "**94 → 95（2026-12-24）**: 部品の週の表で `plugins/vicara/tests/test_weekly_parts.ts` を足した。床は上げる一方"
+      "**94 → 95（2026-12-24）**: 部品の週の表で `plugins/vicara/tests/test_weekly_parts.ts` を足した。床は上げる一方",
+      "**95 → 97（2026-12-24）**: 作法と体の約束の場面で `plugins/vicara/tests/test_behavior_scenes_manners.ts` と `plugins/vicara/tests/test_behavior_scenes_bodies.ts` を足した。床は上げる一方"
     ],
-    "tests": 95,
+    "tests": 97,
     "skill_rc": 0
   },
   "ci_local": {
@@ -64,7 +65,7 @@
         "name": "配布可能性",
         "cmd": [
           "node",
-          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "plugins/vicara/scripts/check_skill.mts",
           "--all",
           ".",
           "--platform",
@@ -79,7 +80,7 @@
         "name": "呼び出しの引数",
         "cmd": [
           "node",
-          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "plugins/vicara/scripts/check_skill.mts",
           "--check-invocations",
           ".github/workflows"
         ]
@@ -88,7 +89,7 @@
         "name": "規約と検査器",
         "cmd": [
           "node",
-          "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+          "plugins/vicara/scripts/check_skill.mts",
           "--self-check"
         ]
       },
@@ -96,7 +97,7 @@
         "name": "実行系すべて",
         "cmd": [
           "node",
-          "plugins/vicara/skills/ratchet-tools/scripts/check_platforms.mts"
+          "plugins/vicara/scripts/check_platforms.mts"
         ]
       },
       {

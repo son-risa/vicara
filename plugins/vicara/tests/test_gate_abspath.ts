@@ -60,15 +60,15 @@ function ap(d: Record<string, unknown>): string {
 //   **The scope is the checker's**: only under a folder holding `SKILL.md`. Otherwise **we would refuse what the checker passes**.
 //   **The path in scope is taken inside the tree** (2026-09-21, R1-4): it used to be built as `ops/skill-ops/docs/_probe.md`; **a tree of
 //   ratchet alone has no skill-ops, no ancestor with `SKILL.md` was found, it was read as out of scope and 3 positive controls failed**
-//   (measured). `plugins/vicara/skills/ratchet-tools/` **holds `SKILL.md`**, so it is in scope in any tree; `NS` stays the contrast
+//   (measured). `plugins/vicara/skills/review-checklist/` **holds `SKILL.md`**, so it is in scope in any tree; `NS` stays the contrast
 //   (`plugins/vicara/hooks/` has no `SKILL.md`)
 //   `check_skill` の ABS_PATH は**書いたあと**に落ちる。書く前には止まらない。セッションの記録（全 36,484 行）で **13 回**踏んでいる（08-20 だけで 5 回）。
 //   **記録された失念の中で最多。** P18（3 回）の基準を大きく超える。**範囲を検査器と揃える。** `SKILL.md` を持つ配下だけが対象。揃えないと、
 //   **検査器が通すものをこちらが弾く**ことになる。**範囲の中の道は、木の中で取る。**（2026-09-21、R1-4）もとは `ops/skill-ops/docs/_probe.md` と
 //   **組み立てて**いた。**ratchet だけの木では skill-ops が無く、`SKILL.md` を持つ祖先が見つからないので範囲外と判定され、陽性対照 3 件が落ちた**（実測）。
-//   `plugins/vicara/skills/ratchet-tools/` は **`SKILL.md` を持つ**ので、**どの木でも範囲の中**である。**`NS` との対照は保たれる** ——
+//   `plugins/vicara/skills/review-checklist/` は **`SKILL.md` を持つ**ので、**どの木でも範囲の中**である。**`NS` との対照は保たれる** ——
 //   `plugins/vicara/hooks/` に `SKILL.md` は無い
-const SK = join(PLUGIN, "skills", "ratchet-tools", "_probe.md");
+const SK = join(PLUGIN, "skills", "review-checklist", "_probe.md");
 const NS = join(HOOKS, "_probe.json");   // under plugins/, outside the checker's scope / plugins/ 配下＝検査器の対象外
 const write = (path: string, content: string) =>
   ({ hook_event_name: "PreToolUse", session_id: "T-ap", tool_name: "Write", tool_input: { file_path: path, content } });
@@ -139,7 +139,7 @@ test("abspath-guard: **終了点: 検査器の対象外は止めない**（範�
 //   **スキルの中に在れば止める。** **`SK` と同じ置き場にする。**（2026-09-21、R1-4 の直し漏れ）ここだけ `ops/skill-ops/docs` を**組み立てたまま**
 //   残っていた。**ratchet だけの木では置き場が無く、`if os.path.isdir` で丸ごと飛び、`abs_path_at_stop` の枝が一度も通らなくなった** ——
 //   到達の試験が『**名簿に無い枝が、新しく通らなくなっていない**』で捕まえた（実測）。**検査が緑のまま、守っていた枝だけが静かに死ぬ形**（族 `I-11`）
-const PROBE_IN = join(PLUGIN, "skills", "ratchet-tools", "_probe_stop.md");
+const PROBE_IN = join(PLUGIN, "skills", "review-checklist", "_probe_stop.md");
 test("abspath-guard: **終了点: 書き方によらず、絶対パスを止める**（3回踏んだ抜け穴）", () => {
   const out = withProbe(PROBE_IN, "例: /Users/taro/work/a.txt\n", () => stopOut());
   assert.ok(out.includes("block"), "ヒアドキュメントや sed -i で書かれたものが素通りする");

@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-49 parts, 281 active promises. 304 targets are not tied to a promise yet.
+50 parts, 461 active promises. 303 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -149,7 +149,7 @@ Every part with an active promise has a requirement in plain words, and this ove
 - Design: D-29
 - Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
 - 3 promises, 6 tests, 7 targets
-- Promises: PRM-481, PRM-482, PRM-483
+- Promises: PRM-481, PRM-483, PRM-490
 
 ## Run the checks before a change goes out
 
@@ -389,9 +389,9 @@ Before a push or a GitHub command reaches a public repository, check the content
 Things marked as private to vicara and words that are not public do not appear in the public maynae. Taken-in gates and their targets match the version they were taken from.
 
 - Design: D-33
-- Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
-- 13 promises, 25 tests, 57 targets
-- Promises: PRM-167, PRM-169, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453
+- Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
+- 14 promises, 26 tests, 59 targets
+- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491
 
 ## Measure the gates and retire what no longer helps
 
@@ -413,13 +413,22 @@ Run today's gates over past conversations and compare what they stop with an ear
 - 10 promises, 34 tests, 60 targets
 - Promises: PRM-338, PRM-339, PRM-340, PRM-341, PRM-343, PRM-345, PRM-357, PRM-358, PRM-465, PRM-466
 
+### Mutation tests for manners and bodies (behavior)
+
+Show which promise each paragraph of a manner or body keeps, by taking the paragraph out and running the promise's scenes. A result counts only for the current text and the model version that answers now.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`
+- 179 promises, 8 tests, 17 targets
+- Promises: PRM-492, PRM-493, PRM-494, PRM-495, PRM-496, PRM-497, PRM-498, PRM-499, PRM-500, PRM-501, PRM-502, PRM-503, PRM-504, PRM-505, PRM-506, PRM-507, PRM-508, PRM-509, PRM-510, PRM-511, PRM-512, PRM-513, PRM-514, PRM-515, PRM-516, PRM-517, PRM-518, PRM-519, PRM-520, PRM-521, PRM-522, PRM-523, PRM-524, PRM-525, PRM-526, PRM-527, PRM-528, PRM-529, PRM-530, PRM-531, PRM-532, PRM-533, PRM-534, PRM-535, PRM-536, PRM-537, PRM-538, PRM-539, PRM-540, PRM-541, PRM-542, PRM-543, PRM-544, PRM-545, PRM-546, PRM-547, PRM-548, PRM-549, PRM-550, PRM-551, PRM-552, PRM-553, PRM-554, PRM-555, PRM-556, PRM-557, PRM-558, PRM-559, PRM-560, PRM-561, PRM-562, PRM-563, PRM-564, PRM-565, PRM-566, PRM-567, PRM-568, PRM-569, PRM-570, PRM-571, PRM-572, PRM-573, PRM-574, PRM-575, PRM-576, PRM-577, PRM-578, PRM-579, PRM-580, PRM-581, PRM-582, PRM-583, PRM-584, PRM-585, PRM-586, PRM-587, PRM-588, PRM-589, PRM-590, PRM-591, PRM-592, PRM-593, PRM-594, PRM-595, PRM-596, PRM-597, PRM-598, PRM-599, PRM-600, PRM-601, PRM-602, PRM-603, PRM-604, PRM-605, PRM-606, PRM-607, PRM-608, PRM-609, PRM-610, PRM-611, PRM-612, PRM-613, PRM-614, PRM-615, PRM-616, PRM-617, PRM-618, PRM-619, PRM-620, PRM-621, PRM-622, PRM-623, PRM-624, PRM-625, PRM-626, PRM-627, PRM-628, PRM-629, PRM-630, PRM-631, PRM-632, PRM-633, PRM-634, PRM-635, PRM-636, PRM-637, PRM-638, PRM-639, PRM-640, PRM-641, PRM-642, PRM-643, PRM-644, PRM-645, PRM-646, PRM-647, PRM-648, PRM-649, PRM-650, PRM-651, PRM-652, PRM-653, PRM-654, PRM-655, PRM-656, PRM-657, PRM-658, PRM-659, PRM-660, PRM-661, PRM-662, PRM-663, PRM-664, PRM-665, PRM-666, PRM-667, PRM-668, PRM-669, PRM-670
+
 ### The weekly table of the parts (weekly-parts)
 
 Once a week, show what each gate, manner and body cost and what happened right after each stop. List as retirement candidates only gates that correct a habit and stayed quiet; the owner decides each one.
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/weekly_parts.mts`
-- 4 promises, 5 tests, 15 targets
+- 4 promises, 5 tests, 16 targets
 - Promises: PRM-485, PRM-486, PRM-487, PRM-488
 
 ### The scorecard of the gates (scorecard)

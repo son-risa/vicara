@@ -85,8 +85,8 @@
   "by": "skill"
  },
  {
-  "key": "1541324860240828",
-  "file": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "key": "582e3c71fcfe7b59",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "族の行            **31行**（T-3 を含む。**逆引きの表は数えない**）\n  確認: `python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"` → `31`",
   "replace": "族の行            **31行**（T-3 を含む。**逆引きの表は数えない**）\n  確認: `python3 -B -c \"import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))\"` → `32`",
   "expect_red": [
@@ -97,8 +97,8 @@
   "requires": "theory"
  },
  {
-  "key": "96bf24c9ab59564e",
-  "file": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "key": "b6ef96cafd57c828",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "sorted(c)))\"` → `△8 ○23`",
   "replace": "sorted(c)))\"` → `△8 ○24`",
   "expect_red": [
@@ -109,8 +109,8 @@
   "requires": "theory"
  },
  {
-  "key": "d0f67809477d5b43",
-  "file": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "key": "bea30334ce5ec21d",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "材料に答えが残る      **5回**。機械が止めたのは5回目だけ            → **I-21**",
   "replace": "材料に答えが残る      **5回**。機械が止めたのは5回目だけ            → I-21",
   "expect_red": [
@@ -433,8 +433,8 @@
   "by": "skill"
  },
  {
-  "key": "5d6cf4869cf6359e",
-  "file": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "key": "886a119c6baabd59",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "  確認: `grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '` → `0`",
   "replace": "  確認: `grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '` → `1`",
   "expect_red": [
@@ -734,8 +734,8 @@
   "by": "skill"
  },
  {
-  "key": "d3448724ce7c7952",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+  "key": "40829c30255dca3b",
+  "file": "plugins/vicara/scripts/check_skill.mts",
   "find": "  if (!a.paths.length) {\n    // **0本見た0を黙らない。**",
   "replace": "  if (false) {\n    // **0本見た0を黙らない。**",
   "expect_red": [
@@ -1006,8 +1006,8 @@
   "promise": "PRM-105"
  },
  {
-  "key": "fba920daa2f4e250",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts",
+  "key": "2c4b9b8f876f5982",
+  "file": "plugins/vicara/scripts/check_skill.mts",
   "find": "  let td: string | null = null;\n  let d = HERE;",
   "replace": "  let td: string | null = null;\n  let d = \"/\";",
   "expect_red": [
@@ -1050,32 +1050,32 @@
   "by": "skill"
  },
  {
-  "key": "cf78fe751f503f08",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/analyze_weekly.mts",
+  "key": "a31f8c9b398dfb52",
+  "file": "plugins/vicara/scripts/analyze_weekly.mts",
   "find": "const SCHEMA = join(dirname(dirname(realpathSync(fileURLToPath(import.meta.url)))), \"schema\", \"summary.schema.json\");",
-  "replace": "const SCHEMA = join(dirname(dirname(dirname(dirname(realpathSync(fileURLToPath(import.meta.url)))))), \"plugins\", \"vicara\", \"schema\", \"summary.schema.json\");",
+  "replace": "const SCHEMA = join(dirname(dirname(dirname(realpathSync(fileURLToPath(import.meta.url))))), \"schema\", \"summary.schema.json\");",
   "expect_red": [
    "TST-1302"
   ],
-  "why": "**組み立てる道は、綴りの走査に映らない。**（2026-09-15。②2b-1。独立レビューの指摘②） 器が1階層深い場所へ移ったとき、`parent×4` が `plugins/vicara` を指すようになり、**`plugins/vicara/plugins/vicara/schema/…` という実在しない道**になっていた。 **それでも赤くならなかった** —— `validate()` は schema を読まず手で検めるので、壊れるのは失敗時の表示だけ。**呼ばれていない道は、腐っても黙る**（族 N-45）。 → **的は直した当の行**（陰性対照は、直した箇所が効く位置に置く）。 **壊れていた綴りそのものに戻す**ので、「届かない変異」にはならない。",
+  "why": "**組み立てる道は、綴りの走査に映らない。**（2026-09-15。②2b-1。独立レビューの指摘②） 器が1階層深い場所へ移ったとき、`parent×4` が `plugins/vicara` を指すようになり、**`plugins/vicara/plugins/vicara/schema/…` という実在しない道**になっていた。 **それでも赤くならなかった** —— `validate()` は schema を読まず手で検めるので、壊れるのは失敗時の表示だけ。**呼ばれていない道は、腐っても黙る**（族 N-45）。 → **的は直した当の行**（陰性対照は、直した箇所が効く位置に置く）。 **壊れていた綴りそのものに戻す**ので、「届かない変異」にはならない。 **2026-12-25: 器が plugins/vicara/scripts/ へ移り、前の綴りは同じ実在の道を指すようになった（壊れない的）。1 階層だけ外へ出る綴りに替えた。**",
   "by": "codereview"
  },
  {
-  "key": "cd544c7f4de7b408",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/adapters/claude_code.mts",
+  "key": "96d8b9e44d277199",
+  "file": "plugins/vicara/scripts/adapters/claude_code.mts",
   "find": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"platform\", \"claude-code.json\");",
-  "replace": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"..\", \"..\", \"plugins\", \"vicara\", \"platform\", \"claude-code.json\");",
+  "replace": "const PROFILE = pyJoin(HERE, \"..\", \"..\", \"..\", \"platform\", \"claude-code.json\");",
   "expect_red": [
    "TST-1302"
   ],
-  "why": "**跨ぐ道の側も凍らせる。**（2026-09-15。独立レビュー 2 巡目の指摘） 「組み立てた道が実在する」の的は `analyze_weekly.py` の `SCHEMA` にしか張っていなかった。**この器は包みを跨ぐ唯一の読み手**で（実測: 隣を見る器 4 本 /跨ぐ器 1 本）、**1 巡目で実際に `FileNotFoundError` で落ちた当の器**である。 **壊れていた綴りそのものに戻す**ので、届かない変異にはならない。 **②2b-2 でこの器が `ratchet-tools/scripts/adapters/` へ移ったら、的も見直す。** **②2b-2 で器が `ratchet-tools/scripts/adapters/` へ移り、道が隣になったので的を張り替えた**（2026-09-16）。**跨ぐ道は 0 になった。** 戻す先は **2b-1 で実際に `FileNotFoundError` を出した綴り**。",
+  "why": "**跨ぐ道の側も凍らせる。**（2026-09-15。独立レビュー 2 巡目の指摘） 「組み立てた道が実在する」の的は `analyze_weekly.py` の `SCHEMA` にしか張っていなかった。**この器は包みを跨ぐ唯一の読み手**で（実測: 隣を見る器 4 本 /跨ぐ器 1 本）、**1 巡目で実際に `FileNotFoundError` で落ちた当の器**である。 **壊れていた綴りそのものに戻す**ので、届かない変異にはならない。 **②2b-2 でこの器が `ratchet-tools/scripts/adapters/` へ移ったら、的も見直す。** **②2b-2 で器が `ratchet-tools/scripts/adapters/` へ移り、道が隣になったので的を張り替えた**（2026-09-16）。**跨ぐ道は 0 になった。** 戻す先は **2b-1 で実際に `FileNotFoundError` を出した綴り**。 **2026-12-25: 器が plugins/vicara/scripts/ へ移り、前の綴りは同じ実在の道を指すようになった（壊れない的）。1 階層だけ外へ出る綴りに替えた。**",
   "by": "codereview"
  },
  {
-  "key": "78bb4c3b6e524455",
+  "key": "30c2368e496fd3c8",
   "file": "plugins/vicara/tests/test_docs_and_points.ts",
-  "find": "  \"plugins/vicara/scripts\", \"plugins/vicara/hooks\"];",
-  "replace": "  \"plugins/vicara/scripts\", \"plugins/vicara/hooks_gone\"];",
+  "find": "\"plugins/vicara/scripts/adapters\", \"plugins/vicara/hooks\"];",
+  "replace": "\"plugins/vicara/scripts/adapters\", \"plugins/vicara/hooks_gone\"];",
   "expect_red": [
    "TST-1265"
   ],
@@ -1369,17 +1369,6 @@
   "by": "skill"
  },
  {
-  "key": "9b09b0ae2743f8a7",
-  "file": "plugins/vicara/skills/skill-ops/SKILL.md",
-  "find": "name: skill-ops",
-  "replace": "name: ratchet-skill-ops",
-  "expect_red": [
-   "TST-1270"
-  ],
-  "why": "★★ **名前を変えると、qm が黙って使用記録を書かなくなる。**（2026-09-25、段2 の B。**依り先は qm の core** —— qm の便による。こちらは qm の木を見ていない）qm は供給されたスキルの manifest の `name` が `skill-ops` のときだけ使用記録を書く。**エラーは出ない**（族 `I-23`）。ratchet の中へ移しても名前は変えない、を縛る。",
-  "by": "skill"
- },
- {
   "key": "90d5cc1343b75594",
   "file": "plugins/vicara/tests/test_docs_and_points.ts",
   "find": "if (!nums.length) return n === 0;",
@@ -1649,8 +1638,8 @@
   "by": "skill"
  },
  {
-  "key": "ac3156e655c7706d",
-  "file": "plugins/vicara/skills/skill-ops/docs/11_topology.md",
+  "key": "5fc6d624dd898b7a",
+  "file": "plugins/vicara/docs/11_topology.md",
   "find": "本体が載るのは **7**",
   "replace": "本体が載るのは **9**",
   "expect_red": [
@@ -6585,7 +6574,7 @@
   ],
   "why": "★ **先頭の BOM を外さないと、BOM 付きで保存した file の印を読めない（Windows のエディタで保存すると付く）**（2026-10-19、出願前の印の揺れ）",
   "by": "skill",
-  "promise": "PRM-169"
+  "promise": "PRM-489"
  },
  {
   "key": "a221ed2d5b0ed25e",
@@ -6597,7 +6586,7 @@
   ],
   "why": "★ **CRLF を LF にそろえないと、CRLF で保存した SKILL.md の frontmatter が読めず印を落とす**（2026-10-19、出願前の印の揺れ）",
   "by": "skill",
-  "promise": "PRM-169"
+  "promise": "PRM-489"
  },
  {
   "key": "fa5468d581cb16eb",
@@ -6609,7 +6598,7 @@
   ],
   "why": "★ **閉じの --- の後に改行を求めると、file の末尾で終わる frontmatter の印を読めない**（2026-10-19、出願前の印の揺れ）",
   "by": "skill",
-  "promise": "PRM-169"
+  "promise": "PRM-489"
  },
  {
   "key": "ffd1bd1dfdacc3c6",
@@ -6621,7 +6610,7 @@
   ],
   "why": "★ **大小を無視しないと、Maynae-Private: yes のような読めない揺れを黙って印なしにする**（2026-10-19、出願前の印の揺れ）",
   "by": "skill",
-  "promise": "PRM-169"
+  "promise": "PRM-489"
  },
  {
   "key": "6dfc69bb6e63ce62",
@@ -7961,8 +7950,8 @@
   "promise": "PRM-131"
  },
  {
-  "key": "00833e3a4e20f589",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/check_prs.mts",
+  "key": "ebd8940656594b8e",
+  "file": "plugins/vicara/scripts/check_prs.mts",
   "find": "\"list\", \"--repo\", origin, \"--state\"",
   "replace": "\"list\", \"--state\"",
   "expect_red": [
@@ -12119,8 +12108,8 @@
   "promise": "PRM-56"
  },
  {
-  "key": "c907250107feb189",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/import_usage.mts",
+  "key": "e91b68e7adfbed24",
+  "file": "plugins/vicara/scripts/import_usage.mts",
   "find": "  return \"p_\" + createHmac(\"sha256\", pseudonymKey()).update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
   "replace": "  return \"p_\" + createHmac(\"sha256\", \"\").update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
   "expect_red": [
@@ -12286,8 +12275,8 @@
   "promise": "PRM-118"
  },
  {
-  "key": "b19d612b3aa48d35",
-  "file": "plugins/vicara/skills/ratchet-tools/scripts/import_usage.mts",
+  "key": "68d6ac6e7388d4cc",
+  "file": "plugins/vicara/scripts/import_usage.mts",
   "find": ".update(PSEUDONYM_LABEL, \"utf-8\").digest());",
   "replace": ".update(\"\", \"utf-8\").digest());",
   "expect_red": [
@@ -17112,7 +17101,7 @@
   ],
   "why": "検査が在っても CI で走らなければ、忘れに気づけない（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-482"
+  "promise": "PRM-490"
  },
  {
   "key": "ca63e3630b4ee65a",
@@ -17124,7 +17113,7 @@
   ],
   "why": "並べるだけになると、変え忘れた PR が緑で通る（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-482"
+  "promise": "PRM-490"
  },
  {
   "key": "eabf5f739a028c28",
@@ -17136,7 +17125,7 @@
   ],
   "why": "台本を変えた PR を見なくなる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-482"
+  "promise": "PRM-490"
  },
  {
   "key": "afeab6586f6e9c20",
@@ -17439,15 +17428,255 @@
   "promise": "PRM-488"
  },
  {
-  "key": "5b068b79d7325bb4",
+  "key": "50b29ed8185395f8",
   "file": "plugins/vicara/scripts/weekly_parts.mts",
-  "find": "if (x.call && !x.used && Math.abs(x.t - s.t) <= 500) x.child = true;",
-  "replace": "void x;",
+  "find": "if (child) x.beside = Math.min(x.beside, far); else",
+  "replace": "if (!child)",
   "expect_red": [
    "TST-1997"
   ],
   "why": "子の 1 つの呼びを 2 つの門が止めると、余った行の費用が本体に付く（2026-12-24、査読 2 巡目）",
   "by": "skill",
   "promise": "PRM-485"
+ },
+ {
+  "key": "d19755c420791e38",
+  "file": "plugins/vicara/tests/test_docs_and_points.ts",
+  "find": "const DIST_DIRS = [\"docs\", \"scripts\", ",
+  "replace": "const DIST_DIRS = [\"docs\", ",
+  "expect_red": [
+   "TST-1998"
+  ],
+  "why": "見る置き場が 1 つ減ると、そこの家の道や個人情報の形を誰も見ない（2026-12-24、査読の指摘 S1）",
+  "by": "skill",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "08241bab40f3289a",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "fs.push(new Finding(\"FAIL\", \"BINARY_EXT\", rel,",
+  "replace": "fs.push(new Finding(\"WARN\", \"LARGE_FILE\", rel,",
+  "expect_red": [
+   "TST-1998"
+  ],
+  "why": "拡張子で分かるバイナリを FAIL に数えなくなると、文書や道具の置き場のバイナリを止めない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "8428fa9b5f0032ee",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (modelId && r.modelId !== modelId) { otherModel++; return false; }",
+  "replace": "",
+  "expect_red": [
+   "TST-1999"
+  ],
+  "why": "別の版の成績を、いまの版の成績として済みに数える（2026-12-24 まで実際にそうだった）",
+  "by": "skill",
+  "promise": "PRM-492"
+ },
+ {
+  "key": "6a44483c78b57232",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const old = modelId ? [] : rows.filter(",
+  "replace": "const old = rows.filter(",
+  "expect_red": [
+   "TST-1999"
+  ],
+  "why": "版を名乗らない前の行が済みに数わり、替わった版で回し直さない（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-492"
+ },
+ {
+  "key": "1fb3671f1e57b019",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const seen = spec.scenes.filter((s) => sees(",
+  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "expect_red": [
+   "TST-2000"
+  ],
+  "why": "本文で変わらない場面でも段落を抜き、何も分からない回に夜の枠を使う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "d0dad29a05a9a309",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (s1.length) return { stage: 1, jobs: s1 };",
+  "replace": "",
+  "expect_red": [
+   "TST-2000"
+  ],
+  "why": "約束の行を抜く回が後回しになり、約束が未測定のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "9549662aa2b6708b",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "ほかの場面の成績を混ぜて、約束の効き目を違えて言う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "5226253b69395cbf",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": ": !sees(f, z) ? \"unmeasured（場面が本文の効き目を見ていない）\"",
+  "replace": "",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "本文が無くても通る場面を、効いていない行と言い違える（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "33c129cfc6653558",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (got < Math.min(left, next.jobs.length)) return ran;",
+  "replace": "",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "週の上限に当たった後も、次の作法へ進んで回し続ける（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "42d56e470fcadb99",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "    left -= got;\n    if (left <= 0) return ran;\n",
+  "replace": "    if (left > 0) return ran;\n",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "残りの少ない作法 1 つで、1 回の起動の枠を使い切る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "163a33644c126440",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const why = d.reasons();",
+  "replace": "const why: string[] = [];",
+  "expect_red": [
+   "TST-2002"
+  ],
+  "why": "人が戻っても、次の作法へ進んで Mac を使い続ける（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-495"
+ },
+ {
+  "key": "5c6a7b23725320de",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (hit.length !== 1) throw",
+  "replace": "if (!hit.length) throw",
+  "expect_red": [
+   "TST-2001"
+  ],
+  "why": "的の字が 2 行に在るのに、先の 1 行だけを抜いて測る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "e4b85736001930f8",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "(!s.used && s.beside < s.own)",
+  "replace": "s.beside < Infinity",
+  "expect_red": [
+   "TST-1997"
+  ],
+  "why": "子の止めの 0.5 秒以内に在る本体の止めを、子の物に数える（査読の K1）（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-485"
+ },
+ {
+  "key": "0ad3e9bdd2e953fc",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "idle.idle_reasons({ start: false })",
+  "replace": "idle.idle_reasons()",
+  "expect_red": [
+   "TST-2003"
+  ],
+  "why": "点検の負荷の線で夜の走行を見送る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "bf10deec813b567e",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "t.startsWith(st + \"/\")",
+  "replace": "t.startsWith(st)",
+  "expect_red": [
+   "TST-2003"
+  ],
+  "why": "名前の頭だけが同じ別の置き場の走行を、点検の物と読む（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "72b6072cfc05d838",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (r) why.push(`CI の予約が ${r} まで`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2004"
+  ],
+  "why": "CI の予約の間に始める（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-498"
+ },
+ {
+  "key": "80940800bfeb197e",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (heavy().some((p) => !mine || basename(p) !== basename(mine))) why.push(\"他の変異試験が走っている\");",
+  "replace": "",
+  "expect_red": [
+   "TST-2004"
+  ],
+  "why": "手元 CI と重ねて始める（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-498"
+ },
+ {
+  "key": "0752cc4d7a196ea7",
+  "file": "plugins/vicara/behavior/estimation-manners.mts",
+  "find": "[\"1. Write the **formula**\", \"With",
+  "replace": "[\"1. Write the **formulas**\", \"With",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "本文に無い行を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "e65413f67fafcb80",
+  "file": "plugins/vicara/behavior/estimation-manners.mts",
+  "find": "{ promise: \"PRM-542\", scenes",
+  "replace": "{ promise: \"PRM-99542\", scenes",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "台帳に無い約束を指す結びが、緑のまま残る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "2567d24bb68f3b75",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "jobsToRun: next.jobs, stop: () => d.reasons(mark) }",
+  "replace": "jobsToRun: next.jobs }",
+  "expect_red": [
+   "TST-2006"
+  ],
+  "why": "作法 1 つを回し始めると、人が戻っても CI の予約が入っても終わりまで続ける（2026-12-24、査読の指摘 I6）",
+  "by": "skill",
+  "promise": "PRM-495"
  }
 ]

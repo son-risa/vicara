@@ -34,49 +34,49 @@
 
 ### V2 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md
+- **doc** … plugins/vicara/docs/10_families_across_domains.md
 - **cmd** … grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '
 - **expect** … 0
 
 ### V3 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))"
 - **expect** … 36
 
 ### V4 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … grep -l 'sys.excepthook' plugins/vicara/hooks/*.py | grep -v _base | wc -l | tr -d ' '
 - **expect** … 0
 
 ### V5 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))"
 - **expect** … 31
 
 ### V6 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))"
 - **expect** … 9
 
 ### V7 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/25_summary.md
+- **doc** … plugins/vicara/docs/25_summary.md
 - **cmd** … ls plugins/vicara/evals/arms/handoff.py
 - **expect** … plugins/vicara/evals/arms/handoff.py
 
 ### V8 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/26_prereg_handoff_decay.md
+- **doc** … plugins/vicara/docs/26_prereg_handoff_decay.md
 - **cmd** … python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'
 - **expect** … 13
 
 ### V9 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/27_prereg_demand_met.md
+- **doc** … plugins/vicara/docs/27_prereg_demand_met.md
 - **cmd** … python3 plugins/vicara/scripts/check_prereg_conformance.py | grep -c '残件 0件'
 - **expect** … 13
 
@@ -88,37 +88,37 @@
 
 ### V11 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/10_families_across_domains.md
+- **doc** … plugins/vicara/docs/10_families_across_domains.md
 - **cmd** … python3 -c "import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/patterns.json')) if not k.startswith('_')]))"
 - **expect** … 36
 
 ### V12 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('verified','')).strip() for k,v in d.items() if not k.startswith('_')).items()))"
 - **expect** … [('−', 1), ('実', 3), ('未', 1), ('測', 31)]
 
 ### V13 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/patterns.json'));import collections;print(sorted(collections.Counter(str(v.get('evidence','')).strip() for k,v in d.items() if not k.startswith('_')).items()))"
 - **expect** … [('**×**', 1), ('△', 3), ('○', 32)]
 
 ### V14 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/families.json'));E=('','−','-','—');print(len([k for k,v in d.items() if not k.startswith('_') and all(str(v.get(c,'')).strip() not in E for c in ('fix','bind','show'))]))"
 - **expect** … 30
 
 ### V15 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md
+- **doc** … plugins/vicara/docs/12_ratchet_elements.md
 - **cmd** … find plugins/vicara/hooks -maxdepth 1 -name '*.py' | wc -l | tr -d ' '
 - **expect** … 0
 
 ### V16 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/12_ratchet_elements.md
+- **doc** … plugins/vicara/docs/12_ratchet_elements.md
 - **cmd** … grep -l '^import _base' plugins/vicara/hooks/*.py | wc -l | tr -d ' '
 - **expect** … 0
 
@@ -154,7 +154,7 @@
 
 ### V22 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"
 - **expect** … E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1
 
@@ -202,7 +202,7 @@
 
 ### V30 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/41_hook_coverage.md
+- **doc** … plugins/vicara/docs/41_hook_coverage.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"
 - **expect** … E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1
 
@@ -214,18 +214,18 @@
 
 ### V32 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -B -c "import json,io;print(len([k for k in json.load(io.open('plugins/vicara/data/families.json')) if not k.startswith('_')]))"
 - **expect** … 31
 
 ### V33 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -B -c "import json,io,re,collections;d=json.load(io.open('plugins/vicara/data/families.json'));c=collections.Counter(re.sub(r'^\**','',str(v.get('bind','')))[:1] for k,v in d.items() if not k.startswith('_'));print(' '.join(f'{k}{c[k]}' for k in sorted(c)))"
 - **expect** … △8 ○23
 
 ### V34 — 
 
-- **doc** … plugins/vicara/skills/skill-ops/docs/11_topology.md
+- **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))"
 - **expect** … 7

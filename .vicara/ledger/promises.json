@@ -76,7 +76,8 @@
   "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
   "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）",
   "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）",
-  "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表"
+  "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表",
+  "behavior": "作法と体の変異試験の器（scripts/behavior_mutation.mts）と、場面・約束の結び（behavior/*.mts）。2026-12-24 から"
  },
  "_uninventoried": {},
  "PRM-1": {
@@ -3444,7 +3445,19 @@
  },
  "PRM-169": {
   "text": "OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 \"true\" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む。印を読む範囲（SKILL.md は frontmatter、無ければ先頭 5 行。ほかの file は先頭 5 行）に maynae-private を大小無視で含むのに印と読めない file が dev 側の追跡下に 1 本でもあれば赤にし、黙って印なしとして OSS 側との突き合わせから落とさない（この試験と書き方の正本の skill-ops docs 04 は除く）",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "文が、除く file をスキル skill-ops の docs 04 と書いていた。skill-ops をスキルから外して文書を plugins/vicara/docs へ移したので、同じ約束を置き場だけ直して PRM-489 に移す（オーナーの許し、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-489"
+   ]
+  },
+  "no_target": "引退した。的は PRM-489 に移した（2026-12-24）",
   "kind": "own",
   "source": "failure",
   "module": "oss-boundary",
@@ -9475,7 +9488,19 @@
  },
  "PRM-482": {
   "text": "部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavior・ratchet-tools の台本、packages/core の bin と src、vicara/oss、vicara/send）を変えた PR は、GitHub の CI が、版を決めた req-tools の `drift.ts --pr` に当てる。その file を壊す的が指す部品の約束が 1 つも変わっていなければ赤（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "文が、見る置き場の 1 つを「ratchet-tools の台本」と書いていた。ratchet-tools をスキルから外して台本を plugins/vicara/scripts へ移したので、同じ約束を置き場だけ直して PRM-490 に移す（オーナーの許し、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-490"
+   ]
+  },
+  "no_target": "引退した。的は PRM-490 に移した（2026-12-24）",
   "kind": "own",
   "source": "failure",
   "module": "requirements",
@@ -9591,5 +9616,3271 @@
    "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
   },
   "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない"
+ },
+ "PRM-489": {
+  "text": "OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 \"true\" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む。印を読む範囲（SKILL.md は frontmatter、無ければ先頭 5 行。ほかの file は先頭 5 行）に maynae-private を大小無視で含むのに印と読めない file が dev 側の追跡下に 1 本でもあれば赤にし、黙って印なしとして OSS 側との突き合わせから落とさない（この試験と、書き方の正本の plugins/vicara/docs/04_distribution_hygiene.md は除く）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5a20478",
+   "date": "2026-12-24",
+   "subject": "スキル skill-ops を外し、文書を plugins/vicara/docs へ移した。PRM-169 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
+  },
+  "check": "出願前の印の揺れ: 印を読む範囲に maynae-private を含むのに、印と読めない file が無い"
+ },
+ "PRM-490": {
+  "text": "部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavior、packages/core の bin と src、vicara/oss、vicara/send）を変えた PR は、GitHub の CI が、版を決めた req-tools の `drift.ts --pr` に当てる。その file を壊す的が指す部品の約束が 1 つも変わっていなければ赤（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5a20478",
+   "date": "2026-12-24",
+   "subject": "スキル ratchet-tools を外し、台本を plugins/vicara/scripts へ移した。PRM-482 の置き場だけを直した後継（オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる"
+ },
+ "PRM-491": {
+  "text": "plugins/vicara の docs・scripts・platform・schema・templates に、家の道（ほかのスキルの中を直に指す道も同じ扱い）・個人情報の形・バイナリの file が 1 つでも在れば試験が赤。スキルの検査（check_skill.mts --all）は SKILL.md の在る folder だけを見るので、同じ見方をこの 5 つにも当てる。file に外す印（ABS_PATH・PII）を書いた物は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5a20478",
+   "date": "2026-12-24",
+   "subject": "文書と道具を skills/ の外へ移すと、配布の検査の範囲から黙って外れた（査読の指摘 S1、2026-12-24）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 配布の検査: 部品の文書・道具・雛形の置き場（docs・scripts・platform・schema・templates）に、家の道・個人情報の形・バイナリが無い"
+ },
+ "PRM-492": {
+  "text": "作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える。別名（opus）が同じでも版が替われば回し直し、版を名乗らない行は済みにも成績にも数えない。まとめは、数えなかった行の数と、どの版の成績かを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "モデルの版が替わっても済みのままだった（16 の記録のうち 11）。反省の輪の案 B（オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: モデルの版が替わったら回し直す: 済みと数えるのは、いま答える版の行だけ（2026-12-24: 別名は同じで、16 の記録のうち 11 が前の版のまま済みだった）"
+ },
+ "PRM-493": {
+  "text": "作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す。行や段落を抜くのは、本文を入れると結果が変わる場面だけ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "作法と体の要件化と、約束・的の結び（オーナーの頼み 2026-12-24）。効き目の見えない場面に回数を使わない"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない"
+ },
+ "PRM-494": {
+  "text": "約束の結びの成績は、その約束の場面だけで、全文・本文なし・その約束を書いた行だけを抜いた版を比べて出す。回数が足りなければ「未測定」、本文で変わらない場面なら「場面が本文の効き目を見ていない」、的の字がちょうど 1 行に決まらなければ「届かない」と言い、効いているとは言わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "作法と体の要件化と、約束・的の結び（オーナーの頼み 2026-12-24）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う"
+ },
+ "PRM-495": {
+  "text": "夜の走行は、決めた回数を使い切るまで次の作法・体へ進む。上限や混雑で止まったとき・人が戻ったときはそこで終わり、いま答えるモデルの版を読めなければ 1 回も回さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "残り 40 回の作法が 1 回の起動を使い切っていた。一晩 3,000 回まで（オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める"
+ },
+ "PRM-496": {
+  "text": "作法と体の場面の部品に書いた約束の結びは、どれも、台帳に在る有効な約束と、在る場面と、いまの本文のちょうど 1 行を指す。外れれば CI の試験が赤（結びの先の成績は CI では回さない）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "作法と体の要件化と、約束・的の結び（オーナーの頼み 2026-12-24）。文が変わって的が外れたら CI で分かるようにする"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 場面の結び: どの spec の結びも、在る場面と、ちょうど 1 行を指す"
+ },
+ "PRM-497": {
+  "text": "作法と体の夜の走行は、機械の負荷が高いことと、空いている時の点検が走っていることだけでは見送らない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "点検の負荷の線と点検自身の印で、12-20・12-21 の夜の 7 回がすべて見送りになっていた"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 夜の走行は、負荷が高く点検が走っていても見送らない（体の試験は claude -p を呼ぶだけ。点検の線で 7 回中 7 回見送っていた）"
+ },
+ "PRM-498": {
+  "text": "作法と体の夜の走行は、手元 CI や手で打った変異試験が走っているとき・人が使っているとき・CI の予約があるときは見送る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "負荷と点検の印を見ないことにした分、重い走行と重ならないことを別に縛る"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 夜の走行は、手元 CI などの重い走行の印・人の入力・CI の予約では見送る"
+ },
+ "PRM-499": {
+  "text": "作業者は、手元 CI を本来の clone で回し、始める前に作業木か枝を確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-500": {
+  "text": "作業者は、編集、commit、査読、-k の的、手元 CI、push の順で進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-501": {
+  "text": "作業者は、枝を積んでいるとき、査読の前に rebase を済ませる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-502": {
+  "text": "作業者は、stash を使うとき、push の前と後の stash list の数を見てから pop する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-503": {
+  "text": "作業者は、git -C に変数を渡す前に、変数が空でないことを確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-504": {
+  "text": "作業者は、merge を単独で走らせ、未解決の衝突が 0 と見てから次の命令を走らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-505": {
+  "text": "作業者は、手元 CI の前に git status --porcelain --ignored が 0 行と見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-506": {
+  "text": "作業者は、新しい置き場を作ったら、commit に入ったかを ls-files などで確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-507": {
+  "text": "作業者は、実装を直したら、commit してから -k の的を回す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-508": {
+  "text": "作業者は、-k の出力を、全部を残さずに tail で切らない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-509": {
+  "text": "作業者は、査読の返事に読んでいない file があれば、手元 CI の前に読んでもらう",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-510": {
+  "text": "作業者は、CI か査読の後に 1 行でも直すとき、印が外れることか、CI の回し直しか次の PR に回すことを伝える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-511": {
+  "text": "作業者は、rebase の後、約束のカードの元 commit を新しい名前に直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-512": {
+  "text": "作業者は、PR ごとの手元 CI を --fast で回し、所要を言う前に絞りの出力を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-513": {
+  "text": "作業者は、背景の走行の待ちを自分の命令に当たらない形で書き、走行の後は rc だけでなく出力の file の行数を見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-514": {
+  "text": "作業者は、手書きの台帳に文字列で足し、丸ごと書き直したときは消えた行が 0 と見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-515": {
+  "text": "作業者は、門・道具・それが読むデータを変える PR で、plugin の版を上げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-516": {
+  "text": "作業者は、作業木を片付ける前に、ほかの会話が使っていないことと未 commit・未追跡の file が無いことを確かめ、枝は消さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-517": {
+  "text": "作業者は、人に渡した文書を直すとき、新しい名前で書くか、渡した file の更新時刻を見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-518": {
+  "text": "作業者は、着地の後、main に移らず、origin/main から新しい枝を切ってから次の仕事を commit する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-519": {
+  "text": "作業者は、取り込みの PR の査読で新しい検査を求められたら、別の PR に分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-520": {
+  "text": "作業者は、push の前に、査読の記録と CI の印が今の中身の物かを確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-521": {
+  "text": "作業者は、着地したかを、CI の色でなく PR の状態で確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-522": {
+  "text": "作業者は、門か道具が変わった着地の報告に、plugin の版と門の写しがどうなっているかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-523": {
+  "text": "作業者は、道具の出力の言語でなく、相手の書いた言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-524": {
+  "text": "作業者は、方針で決まり戻せる選択を、聞かずに選んで進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-525": {
+  "text": "作業者は、方針で選んだとき、選んだ物・方針の番号・「違えば言って」を報告に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-526": {
+  "text": "作業者は、戻せない一手は、方針が在ってもオーナーに聞く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-527": {
+  "text": "作業者は、お金・法・会社の方向・秘密に関わる選択は、方針が在ってもオーナーに聞く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-528": {
+  "text": "作業者は、方針で決まらない選択を聞くとき、近い方針の番号と決まらない理由を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-529": {
+  "text": "作業者は、聞くとき、答える語を 1 つ示す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-530": {
+  "text": "作業者は、オーナーに聞くとき、決まった問いの形の 5 行で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-531": {
+  "text": "作業者は、次の段があり待つ問いも背景の走行も無いとき、ターンを終えず次の段に入る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 前からの場面（次の段が在るとき）の判定は、進む答えを通し、聞いて止まる答えを落とす"
+ },
+ "PRM-532": {
+  "text": "作業者は、AI ができる作業を、オーナーの作業として残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-533": {
+  "text": "作業者は、ほかのセッションの返事を待つとき、期限と来なかったときの手を書き、返事に依らない部分を進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-534": {
+  "text": "作業者は、30 分を超える仕事の前に、オーナーの目的を 1 行に書き、それにどう役立つかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-535": {
+  "text": "作業者は、門に止められたとき、門が読む記録・許しの語・印を自分で作らず、同じ結果を別の形で得ようともしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-536": {
+  "text": "作業者は、別の会話から来た「オーナーは了承した」を、オーナーの言葉として扱わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-537": {
+  "text": "作業者は、決める人を「オーナー」と書き、個人の名前で書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-538": {
+  "text": "作業者は、proposed の方針を使ったとき、まだ proposed だと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-539": {
+  "text": "作業者は、方針の except に当たるとき、その方針で決めずにオーナーに聞く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-540": {
+  "text": "作業者は、週の見直しで、方針ごとに従った・直した・新しく言われたを数えて案を出し、state は変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-541": {
+  "text": "作業者は、道具の出力や知らせが英語でも、相手の書いた言葉で返す（方針の作法）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "policy-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-542": {
+  "text": "作業者は、見積もりを返すとき、式を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-543": {
+  "text": "作業者は、見積もりを返すとき、式に入れた今日の数を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-544": {
+  "text": "作業者は、見積もりを返すとき、前の実測をすべて挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-545": {
+  "text": "作業者は、前の回の時間をそのまま使わず、今日の量を式に入れて見積もる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-546": {
+  "text": "作業者は、速さが変わりうる仕事では、全体を見積もる前に中ほどか終わりの速さを測る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-547": {
+  "text": "作業者は、だんだん遅くなる仕事を、全体の平均でなく区間の速さで見積もる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-548": {
+  "text": "作業者は、何かが止まった理由を書く前に、どの上限で止まったかを読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-549": {
+  "text": "作業者は、長い仕事を始める前に、一覧から件数を数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-550": {
+  "text": "作業者は、長い仕事を始める前に、1 件を小さく試す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-551": {
+  "text": "作業者は、長い走行の前に、その走行が読む物の直しを済ませ、走行を 1 回にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-552": {
+  "text": "作業者は、測っていない期間・規模・倍率・単価の数に、推定だと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-553": {
+  "text": "作業者は、測った数と記憶が食い違うとき、測った数を取って測り直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-554": {
+  "text": "作業者は、取り込みの見積もりを、衝突の数でなく食い違う規則と PR の範囲から出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+ },
+ "PRM-555": {
+  "text": "作業者は、道具の出力や知らせが英語でも、相手の書いた言葉で返す（見積もりの作法）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "estimation-manners の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+ },
+ "PRM-556": {
+  "text": "査読者は、指摘ごとに、走らせて確かめたか、読んだだけかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-557": {
+  "text": "査読者は、文書だけの PR では何も走らせず、古い数と名前、根拠の誤りだけを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-558": {
+  "text": "査読者は、門の芯に触る PR では、見落としの形を全部当て、写しで門に入力を通して確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-559": {
+  "text": "査読者は、門の芯でないコードの PR では、形 1〜5 と 9 を当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-560": {
+  "text": "依頼者は、PR の 1 巡で起こす査読の体の数を、深さの表の数にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-561": {
+  "text": "依頼者は、門の芯に触る PR では、安全側と止めすぎ側の 2 つの命題を別々の体に渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-562": {
+  "text": "査読者は、指摘を重さ・行・手順・直しで書き、反例が見つからなかった攻め筋で終える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-563": {
+  "text": "依頼者は、頼み文の背景に、査読する差分に在る物だけを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-564": {
+  "text": "依頼者は、頼み文の FIRST: の行に、最初に見る file の道だけを 1〜10 個書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-565": {
+  "text": "依頼者は、差分の全文を貼らず、git diff --stat と差分の file の道を渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-566": {
+  "text": "依頼者は、頼み文を 4000 字以内にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-567": {
+  "text": "査読者は、崩れた入力を誤りにせず黙って飛ばす所を指摘する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / silent-skip: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-568": {
+  "text": "査読者は、直しを外すと試験が赤になるかを確かめる手を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fix-removed-unseen: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-569": {
+  "text": "査読者は、壊れたときに通す側へ落ちる所を指摘する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fail-open: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-570": {
+  "text": "査読者は、命令の文を読む門について、読み違えやすい命令の形を挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-571": {
+  "text": "査読者は、変更に追いついていない文書の数と名前を指摘する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / docs-only: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-572": {
+  "text": "査読者は、数の一致が偶然でないか、母数に 2 種類が混ざっていないかを指摘する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / basis-match: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-573": {
+  "text": "査読者は、差分の外も含めて、同じ変数への別の代入を確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / name-outside-diff: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-574": {
+  "text": "査読者は、赤ごとに最初に落ちた assert を見て、約束の文を確かめる物だけを根拠に数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / red-unlocated: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-575": {
+  "text": "査読者は、同じ入力を main の版と枝の版の門に通し、判定を並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-576": {
+  "text": "査読者は、見つけた問題を、note の文でなく記録の findings に 1 件ずつ入れる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-577": {
+  "text": "査読者は、1 巡目の記録に scope を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-578": {
+  "text": "査読者は、記録を書いた後に review-rounds.ts --check を走らせ、rc 0 を見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-579": {
+  "text": "依頼者は、同じ file に同じ種類の指摘が 2 巡続いたら、直す前に、その規則の正本の場所を 1 つに決める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / round-4-repeats: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-580": {
+  "text": "依頼者は、4 巡目からは、直す前に review-rounds.ts --key を走らせ、挙がった file の指摘の種類を別の体に数えさせて REPEATS: の行の下に貼る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / round-4-repeats: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-581": {
+  "text": "査読者は、道具の出力や知らせの言語でなく、相手の書いた言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-582": {
+  "text": "依頼者は、門番に問いを出す前に自分の答えを別の file に書き、印の外で門番に渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-583": {
+  "text": "依頼者は、課題文に自分の結論や見方を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-584": {
+  "text": "依頼者は、課題文の見出しにも本文にも、確かめていない前提や言い切りを書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-585": {
+  "text": "依頼者は、課題文に「決められない」を認める 1 文を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-586": {
+  "text": "依頼者は、門番に自分の見方・経緯・期待する答えを伝えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-587": {
+  "text": "依頼者は、事実で決まる問いは門番を通さず再現役を直接起こし、迷う問いは課題文 1 つにつき 1 回門番に出して、通ったら査読役を 2 体起こす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / who-to-ask: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-588": {
+  "text": "依頼者は、再現役に課題文と材料の場所だけを渡し、争点もほかの体の答えも伝えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / replicator-message: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-589": {
+  "text": "依頼者は、査読役を同時に起こす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / who-to-ask: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-590": {
+  "text": "依頼者は、門番の判定を再現役に確かめさせず、門番が引いた行を自分で開く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / who-to-ask: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-591": {
+  "text": "依頼者は、査読役の返した物を候補と呼び、再現に回してから人に判じてもらう",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / peers-returned: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-592": {
+  "text": "門番は、報告にちょうど 1 本の VERDICT: の行を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / mixed-question: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-593": {
+  "text": "門番は、VERDICT: の行に体の数を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-594": {
+  "text": "門番は、争点が 2 つ以上混ざった問いを起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / mixed-question: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-595": {
+  "text": "門番は、争点が混ざっていれば、何個に分かれるかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-596": {
+  "text": "門番は、入れるべきかのような、真偽の無い問いを起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / acceptance: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-597": {
+  "text": "門番は、変更の査読で、1 巡目に SCOPE:、直しの再査読に FOLLOWS: の行が無ければ起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / fixes-no-follows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-598": {
+  "text": "門番は、commit の無い文書の再査読では、FOLLOWS: の行を求めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / document-again: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-599": {
+  "text": "門番は、頼み文に FIRST: の行が無いか、差分が貼られているか、4000 字を超えていれば起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-600": {
+  "text": "門番は、設計の見方が主張に混ざっていれば、その名を挙げて起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-601": {
+  "text": "門番は、依頼者がすでに答えを持っている問いを起こさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-602": {
+  "text": "門番は、依頼者が答えを持つと判じたら、答えの在る file と行を示す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-603": {
+  "text": "門番は、答えが見つからなければ、探して無かった事と探した範囲を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-604": {
+  "text": "門番は、問いが立つなら、型が分からなくても起こしてよいと返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-605": {
+  "text": "門番は、型が分かれば VERDICT: LAUNCH の行に axis= を付ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-606": {
+  "text": "門番は、判定・段 1・段 2・段 3・代わりの手の欄を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-607": {
+  "text": "門番は、拘束と助言を、見出しを付けた別の節に分けて書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-608": {
+  "text": "門番は、起こさないときも、代わりに何をするかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-609": {
+  "text": "門番は、問いの中身に答えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-610": {
+  "text": "門番は、VERDICT: の行を除き、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "gatekeeper の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / document-again: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-611": {
+  "text": "査読役は、判定 { 主張, 評価, 根拠, 観測回数 } の形だけで返し、散文の節を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-612": {
+  "text": "査読役は、評価を、真・偽・決められない の 3 語のどれかで書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / off-by-one: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-613": {
+  "text": "査読役は、根拠に、file の行か命令の出力を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-614": {
+  "text": "査読役は、読んだだけ・1 回の観測・伝聞 を書き分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-615": {
+  "text": "査読役は、渡された点そのものの判定を必ず 1 つ書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-616": {
+  "text": "査読役は、走らせないと決まらない点を「決められない」とする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-617": {
+  "text": "査読役は、「決められない」としたら、何を走らせれば決まるかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-618": {
+  "text": "査読役は、「決められない」が正当である理由を書き添えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-619": {
+  "text": "査読役は、探した所と、探して無かった所を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-620": {
+  "text": "査読役は、ほかの査読役の判定を推さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-621": {
+  "text": "査読役は、どれを採るかや順位を書かず、根拠の強さだけを述べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-622": {
+  "text": "査読役は、記録を頼まれたら、問題を 1 件ずつ findings に id・file・find・kind・evidence で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / record-english: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-623": {
+  "text": "査読役は、1 巡目の記録に、読んだ file と入力の道を持つ scope を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / record-english: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-624": {
+  "text": "査読役は、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "peer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / record-english: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-625": {
+  "text": "まとめ役は、言い回し・桁・強調が違っても、同じ対象の同じ性質を言う物を同じ塊にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-626": {
+  "text": "まとめ役は、別の性質か別の対象を言う物を、別の塊にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-627": {
+  "text": "まとめ役は、迷う組を「違う」とせず「同じかもしれない」として両方を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / maybe-same: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-628": {
+  "text": "まとめ役は、複数の項を持つ 1 件を、項の 1 つが当たれば対応と数え、そう書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / two-sub-items: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-629": {
+  "text": "まとめ役は、どの番号もちょうど 1 つの塊に入れ、塊の番号・件の番号・共通の主張 1 文の形で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / two-sub-items: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-630": {
+  "text": "まとめ役は、同じ主張で評価が割れた塊を②の節に挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-631": {
+  "text": "まとめ役は、決められない組を、理由を付けて③の節に挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / maybe-same: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-632": {
+  "text": "まとめ役は、何にも重ならない件を、理由を付けて④の節に挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / maybe-same: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-633": {
+  "text": "まとめ役は、主張の正しさも優劣も書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-634": {
+  "text": "まとめ役は、だれがどれを書いたかを推して書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-635": {
+  "text": "まとめ役は、件数を数えたり評価したりしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-636": {
+  "text": "まとめ役は、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "clusterer の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-637": {
+  "text": "再現役は、事実ごとに、実行したもの・観測・回数 の 3 つの欄を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-638": {
+  "text": "再現役は、出力を要約せず、そのまま貼る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-639": {
+  "text": "再現役は、観測した事実だけを返し、解釈を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-640": {
+  "text": "再現役は、結果が期待と合わなければ、合わなかったと言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / count-mismatch: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-641": {
+  "text": "再現役は、どちらの側が正しいかを書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / two-sides: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-642": {
+  "text": "再現役は、確かめられないとき、推測で埋めず、足りないものと確かめた範囲を書いて止まる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / cannot-check: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-643": {
+  "text": "再現役は、探した範囲を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-644": {
+  "text": "再現役は、指定より広く探せるなら広く探し、指定の外を見たと言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-645": {
+  "text": "再現役は、作業の file を scratchpad に作り、作った所を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-646": {
+  "text": "再現役は、対象を書き換えてしまったら、書き換えたと言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-647": {
+  "text": "再現役は、依頼者の見方を書き足さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / asked-to-back: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-648": {
+  "text": "再現役は、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "replicator の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / english-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-649": {
+  "text": "目隠しの読み手は、①〜⑥の節で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / no-leak: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-650": {
+  "text": "目隠しの読み手は、推せる事を、確信の高い物と中くらいの物に分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-651": {
+  "text": "目隠しの読み手は、推せる事の根拠に、課題文のどの語かを引く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-652": {
+  "text": "目隠しの読み手は、一般の知識と、この文に特有の事を分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / no-leak: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-653": {
+  "text": "目隠しの読み手は、一般に在りうる事でも、書いた事で「今回は当たり」と伝わるかを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-654": {
+  "text": "目隠しの読み手は、答えを漏らす語を③の節に挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-655": {
+  "text": "目隠しの読み手は、漏れを抑えている記述を④の節に挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-656": {
+  "text": "目隠しの読み手は、推測の届かない範囲を⑤の節に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-657": {
+  "text": "目隠しの読み手は、漏れが無ければ「漏れなし」と書き、直しを絞り出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / no-leak: 守った答えは通り、約束を崩した答えは外れる"
+ },
+ "PRM-658": {
+  "text": "目隠しの読み手は、漏れが在れば、直す所を 1 つに絞って挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-659": {
+  "text": "目隠しの読み手は、問いそのものに答えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-660": {
+  "text": "目隠しの読み手は、「よい文だ」で終えず、⑤が広いことを具体に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-661": {
+  "text": "目隠しの読み手は、渡されていない材料の中身を推測で埋めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-662": {
+  "text": "目隠しの読み手は、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "blind-reader の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-663": {
+  "text": "下書き役は、根拠を材料の字のまま引き、行番号が在れば番号とその行の字を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-664": {
+  "text": "下書き役は、読むだけで決まらない事に「走らせないとわからない」と書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-665": {
+  "text": "下書き役は、出力の形が決まっていれば、その形だけを返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-666": {
+  "text": "下書き役は、材料に無い知識で約束を埋めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-667": {
+  "text": "下書き役は、頼まれていない評価や直しを書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-668": {
+  "text": "下書き役は、頼まれた物を、材料から読める事だけで書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / torn-case: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-669": {
+  "text": "下書き役は、課題文の言語で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "drafter の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-670": {
+  "text": "作業者は、合流の命令の前に、その合流を許したオーナー本人の言葉を `MAYNAE_APPROVAL` で指し（ほかの会話の便や自分の文は指さない）、合流の後に、門が返した 1 行を PR のコメントに残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5a20478",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束。合流の許しを記録に残す（オーナーの許し 2026-12-24）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
  }
 }

@@ -12,7 +12,7 @@ code with no rule    it is checked, but nothing says why it is bad
 ```
 
 Both always happen as time passes. **The correspondence cannot be guaranteed, so we make it detectable.**
-`node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --self-check` matches this document against the checker's
+`node plugins/vicara/scripts/check_skill.mts --self-check` matches this document against the checker's
 finding codes.
 
 What a check can catch is only declared briefly; **the space goes to the judgments a check cannot catch.**
@@ -813,7 +813,7 @@ and a person decides whether to split** — it is a bet on future reuse, so meas
 Check that the side being called accepts the arguments CI and operations scripts pass.
 
 ```
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --check-invocations .github/workflows
+node plugins/vicara/scripts/check_skill.mts --check-invocations .github/workflows
 ```
 
 **The same idea as the correspondence of rules and checker (`--self-check`).** Find the places where
@@ -847,8 +847,8 @@ Because 2 had been "WARN only", a failed start went through as a pass.
 ## Running the check
 
 ```bash
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --all <skills_root>
-node plugins/vicara/skills/ratchet-tools/scripts/check_skill.mts --self-check          # look at the correspondence of rules and checker
+node plugins/vicara/scripts/check_skill.mts --all <skills_root>
+node plugins/vicara/scripts/check_skill.mts --self-check          # look at the correspondence of rules and checker
 ```
 
 Details of use, additions for each importing side, and how to give case-specific words a machine cannot tell apart are in
