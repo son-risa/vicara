@@ -12,7 +12,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitProblems, commitTextBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
 
@@ -615,6 +615,52 @@ test("publish-guard: 公開の repo への gh の標準入力の本文（--body-
       ["包みの頭の GH_REPO", go(`GH_REPO=son-risa/vicara bash -c 'gh issue create --title "${SHOP}" --body b'`)]]),
     ...passes([["非公開の --body-file -", go("printf x | gh issue create -R son-risa/req-tools --title t --body-file -")]]),
   ];
+  assert.deepEqual(bad, []);
+});
+
+test("publish-guard: 公開の repo への gh の、送り先を指す -R の値と、文を出さない呼び出し（pr list・view・checks、run list・view・watch）は一覧の語に当てない", () => {
+  const { d, man } = repo(PRIV, "# x\nclean\n", "clean");
+  //   The list holds the name of the public repo itself / 一覧に、公開の repo の名前そのものが在る
+  const list = join(d, "..", "own-name.txt"); writeFileSync(list, `son-risa/vicara\n${SHOP}\n`);
+  const go = (c: string) => run(d, man, c, { ...vEnv(), VICARA_DENY_WORDS: list });
+  assert.deepEqual([
+    ...passes([["一覧", go("gh pr list -R son-risa/vicara --state all --limit 3")], ["確かめ", go("gh pr checks 3 --repo=son-risa/vicara")],
+      ["走行", go("gh run view 5 -Rson-risa/vicara --log")], ["検索の語", go(`gh pr list -R son-risa/vicara --search '${SHOP}'`)], ["文は清い", go("gh issue create -R son-risa/vicara --title t --body b")]]),
+    ...stops([["文の中の名前", go("gh issue create -R son-risa/vicara --title t --body 'see son-risa/vicara'")],
+      ["2 つ目の -R に語", go(`gh issue create -R '${SHOP}' -R son-risa/vicara --title t --body b`)],
+      ["前に語のある list", go(`gh --hostname '${SHOP}' pr list -R son-risa/vicara`)],
+      ["pr comment", go(`gh pr comment 3 -R son-risa/vicara --body '${SHOP}'`)]]),
+  ], []);
+});
+
+test("publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）", () => {
+  const { d, man } = repo(PRIV, "# x\nclean\n", "clean");
+  writeFileSync(join(d, "ok.md"), "clean\n");
+  const go = (c: string) => run(d, man, c, vEnv());
+  const G = "gh pr create -R son-risa/vicara --title t", doc = "cat > b.md <<'EOF'\nsome text\nEOF\n";
+  const bad: string[] = [];
+  for (const [n, c] of [["書いて出す", `${doc}${G} --body-file b.md`], ["書いて = で出す", `${doc}${G} --body-file=b.md`], ["書いて -F", `${doc}${G} -F b.md`],
+    ["書いて -F の直付け", `${doc}${G} -Fb.md`], ["無い file", `${G} --body-file none.md`], ["変数の道", `${G} --body-file $S/b.md`],
+    ["在る file を書き直す", `echo x > ok.md; ${G} --body-file ok.md`], ["在る file を sed で直す", `sed -i '' s/a/b/ ok.md && ${G} --body-file ok.md`],
+    ["在る file へ写す", `cp x.md ok.md && ${G} --body-file ${d}/ok.md`], ["gh api の欄の file", "gh api repos/son-risa/vicara/issues -F body=@none.md"],
+    ["リリースの文", "gh release create v1 -R son-risa/vicara --notes-file none.md"], ["旗が先の -F", "gh -F none.md pr create -R son-risa/vicara --title t"],
+    ["旗が先の欄", "gh -F body=@none.md api repos/son-risa/vicara/issues"], ["旗の値の api", "gh -t api pr create -R son-risa/vicara -b repos/foo/bar -F none.md"],
+    ["リリースのまとめた旗", "gh release create v1 -R son-risa/vicara -dpF none.md"],
+    ["pr の後ろの旗とまとめた旗", "gh pr -a review 1 -R son-risa/vicara -cF none.md"], ["ほかの語の -F", "gh discussion create -R son-risa/vicara --title t -F none.md"],
+    ["まとめた旗", `${G} -dF none.md`], ["まとめた旗の直付け", "gh pr review 3 -R son-risa/vicara -aFnone.md"], ["題の値の後ろの -F", "gh pr create -R son-risa/vicara --title --body -F none.md"],
+    ["大文字違いで書き直す", `echo x > OK.md; ${G} --body-file ok.md`]] as [string, string][]) {
+    const r = go(c); if (!blocked(r.out) || r.rows.at(-1)?.rule !== "unread_file") bad.push(`${n}: ${JSON.stringify(r.rows.at(-1))}`);
+  }
+  //   Where a later step can run before gh, the call is stopped as unreadable / 後ろの段が gh より先に走りうる形は、読めない形として止まる
+  bad.push(...stops(["for i in 1 2; do @; cp x ok.md; done", "while true; do @; cp x ok.md; done", "f() { @; }; cp x ok.md; f", "f() { @; cp x ok.md; }; f; f",
+    "function f { @; }; cp x ok.md; f", "repeat 2 { @; cp x ok.md }", "trap '@' EXIT; cp x ok.md", "eval '@'; cp x ok.md", "until false; do @; cp x ok.md; done"]
+    .map((c) => [c, go(c.replace("@", `${G} --body-file ok.md`))] as [string, ReturnType<typeof go>])));
+  bad.push(...passes([["在る file", go(`${G} --body-file ok.md`)], ["読んでから出す", go(`cat ok.md && ${G} --body-file ok.md`)],
+    ["gh api の欄", go("gh api repos/son-risa/vicara/issues -F title=t -f body=b")],
+    ["旗が先の清い欄", go("gh -X POST api repos/son-risa/vicara/issues -F title=t")], ["旗が先の欄の file", go("gh -F body=@ok.md api repos/son-risa/vicara/issues")],
+    ["-f は字のまま", go("gh api repos/son-risa/vicara/issues -f body='@x thanks' -f title=t=@none.md")], ["本文の頭が -F", go("gh issue create -R son-risa/vicara --title t --body '-F now reads a file'")],
+    ["出した後に消す", go(`${G} --body-file ok.md && rm ok.md`)], ["2 度出す", go("gh pr comment 1 -R son-risa/vicara -F ok.md; gh pr comment 2 -R son-risa/vicara -F ok.md")],
+    ["確かめてから出す", go(`test -s ok.md && ${G} --body-file ok.md`)], ["非公開へ", go(`${doc}gh pr create -R son-risa/req-tools --title t --body-file b.md`)]]));
   assert.deepEqual(bad, []);
 });
 
@@ -1375,4 +1421,75 @@ test("**公開の門は、\\u の逃がしで書いた語も見つけ、同じ�
   const both = vicaraHits(Buffer.from('{"a": "語句 \\u8a9e\\u53e5"}\n'), w, []);
   const none = vicaraHits(Buffer.from('{"a": "\\u3042\\u3044"}\n'), w, []);
   assert.ok(esc.length === 1 && esc[0][1].includes("逃がし") && both.length === 1 && none.length === 0, JSON.stringify({ esc, both, none }));
+});
+
+//   Words that are data (2026-12-24, the owner's choice): of 137 commands stopped in 7 days, 63 held gh or push only in a search pattern,
+//   a quoted word or a heredoc body / データの字（2026-12-24、オーナーの決め）: 7 日で止めた 137 命令のうち 63 は、gh・push の字が検索の型・引用・
+//   heredoc の本文だけに在った
+test("publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と file に書く本文（区切りを引用した heredoc）の中の gh・push・cd の字は数えず、公開の clone でも通す", () => {
+  const { d, man } = repo("https://github.com/son-risa/vicara.git", "# x\nclean\n", "clean");
+  const cases: [string, string][] = [
+    ["grep の型", "grep -n 'gh pr create' README.md"],
+    ["rg と後ろの head", "rg -n 'git push origin' . | head -3"],
+    ["git grep", "git grep -n 'gh pr merge' -- '*.md'"],
+    ["-C のある git grep と command", `git -C ${d} grep -n 'gh pr edit' ; command grep -c 'git push' README.md`],
+    ["jq の型", "cat a.json | jq '.[] | select(.c == \"gh pr create\")'"],
+    ["輪の中の grep", "for f in README.md a.md; do grep -c 'gh pr create' $f; done"],
+    ["file に書く本文", "cat > note.md <<'EOF'\n(cd x; git push public b)\ngh pr create --title t\nEOF\n"],
+    ["tee で足す本文", "mkdir -p n && tee -a n/note.md <<'EOF'\ngh api repos/x/y -f body=z\nEOF"],
+    ["cd の後の本文", `cd ${d}\ncat >> note.md <<"E"\ngh pr merge 3 '\nE`],
+    ["数える検索", "grep -oE 'gh pr merge [^\"]{0,80}' README.md 2>/dev/null | sort | uniq -c | tail -5"],
+  ];
+  const bad = cases.filter(([, c]) => blocked(run(d, man, c).out)).map(([l]) => l);
+  assert.deepEqual(bad, [], "止めすぎ");
+  //   The length and the newlines stay / 長さと改行は変わらない
+  assert.equal(dataBlanked("cat > a <<'EOF'\ngh x\n\ngh\nEOF"), "cat > a <<'EOF'\n    \n\n  \nEOF");
+  assert.equal(dataBlanked("grep 'gh y' a"), "grep '    ' a");
+});
+
+test("publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）", () => {
+  const { d, man } = repo("https://github.com/son-risa/vicara.git", "# x\nclean\n", "clean");
+  const doc = (head: string, tail = "", tag = "'EOF'"): string => `${head} <<${tag}\nfor i in 1; do gh pr create --title t --body b; done\nEOF${tail}`;
+  const cases: [string, string][] = [
+    ["殻へ流す heredoc", doc("bash")],
+    ["cat から殻へ", "cat <<'EOF' | sh\ngh pr create --title t\nEOF"],
+    ["python へ流す", "python3 - <<'EOF'\nimport os; os.system('gh pr create --title t')\nEOF"],
+    ["書いて走らせる", doc("cat > x.sh", "\nsh x.sh")],
+    ["書いて source", doc("cat > x.sh", "\n. ./x.sh")],
+    ["書いて道で走らせる", doc("cat > x.sh", "\nchmod +x x.sh; ./x.sh")],
+    ["書いて make", doc("cat > Makefile", "\nmake")],
+    ["区切りの引用なし", "cat > x.md <<EOF\n$(gh pr create --title t)\nEOF"],
+    ["空の本文の後ろ", "cat > x.md <<'EOF'\nEOF\nfor i in 1; do gh pr create --title t --body b; done\ncat > y.md <<'EOF'\nz\nEOF"],
+    ["git の hooks へ書く", doc("cat > .git/hooks/pre-commit", "\ngit commit -m x")],
+    ["git の hooks へ書いて終わる", doc("cat > .git/hooks/pre-commit")],
+    ["殻の設定へ書いて終わる", doc("cat > .zshrc")],
+    ["hooks へ移ってから書く", doc("cd .git/hooks && cat > pre-commit")],
+    ["型を殻へ流す", "grep -o 'gh pr create' README.md | sh"],
+    ["型を xargs へ", "grep -o 'gh pr create' README.md | xargs -I{} sh -c '{}'"],
+    ["置換の中の検索", "$(grep -o 'gh pr create' README.md)"],
+    ["rg の --pre", "rg --pre 'gh pr create' x ."],
+    ["検索でない引用", "node -e 'require(\"child_process\").execSync(\"gh pr create\")'"],
+    ["二重引用の置換", "grep \"$(gh pr create --title t)\" README.md"],
+    ["検索の後の本物", "grep 'x' README.md; for i in 1; do gh pr create --title t --body b; done"],
+    ["書き換えた関数", "cat() { sh; }; cat > x <<'EOF'\ngh pr create --title t\nEOF"],
+    ["括弧だけの関数（zsh）", "cat() sh\ncat > x <<'EOF'\ngh pr create --title t\nEOF"],
+    //   Forms the review of the first version found (2026-12-24) / 最初の版の査読が見つけた形（2026-12-24）
+    ["引用の中の << が段を隠す", doc("cat > x.sh", "\necho '<<B'\nsh x.sh\nB")],
+    ["注釈の中の << が段を隠す", doc("cat > x.sh", "\n# see <<B\nsh x.sh\nB")],
+    ["区切りの語と同じ名の道具", doc("cat > Makefile", "", "'make'").replace(/EOF$/u, "make\nmake")],
+    ["書いた本文を PR に出す", "cat > b.md <<'EOF'\nuse gh pr create\nEOF\nfor i in 1; do gh pr create --title t --body-file b.md; done"],
+    ["書いて commit のフックへ", doc("cat > t.sh", "\ngit add t.sh && git commit -m x")],
+    ["書いた後の段が読むだけでも、前と同じに数える", doc("cat > note.md", "\nwc -l note.md")],
+    ["探した字を file に書く", "grep -oh 'gh pr create' README.md > x.sh"],
+    ["探した字を uniq が書く", "grep -oh 'gh pr create' README.md | uniq - x.sh"],
+    ["探した字を sort が書く", "grep -oh 'gh pr create' README.md | sort -o x.sh"],
+    ["輪の変数が PATH", "for PATH in bin; do grep -c 'gh pr create' README.md; done"],
+    ["輪の変数が path（zsh）", "for path in bin; do grep -c 'gh pr create' README.md; done"],
+    ["変数の中の置換を解く（zsh）", "for f in '$(gh pr create --title t)'; do echo \"${(e)f}\"; done; grep 'gh pr list' README.md"],
+    ["git の旗で設定を替える", "git --config-env=core.pager=X grep 'gh pr create'"],
+    ["git grep の結果を開く道具", "git grep -O'gh pr create' x; git grep --open-files-in-pager=sh 'gh pr create'"],
+    ["PATH を替える", "PATH=.:$PATH; " + doc("cat > ls", "\nls")],
+  ];
+  const bad = cases.filter(([, c]) => !blocked(run(d, man, c).out)).map(([l]) => l);
+  assert.deepEqual(bad, [], "通した");
 });

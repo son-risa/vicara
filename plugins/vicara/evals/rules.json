@@ -440,6 +440,7 @@
    "deny_publish_hook_skip",
    "deny_publish_setup_in_send",
    "deny_publish_send_not_alone",
+   "deny_publish_unread_file",
    "deny_publish_unreadable",
    "deny_publish_no_config",
    "deny_publish_bad_config",
@@ -2176,6 +2177,11 @@
     "decision": "deny",
     "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
     "旧名": "deny_publish_send_not_alone"
+   },
+   "publish-guard/unread_file": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_unread_file"
    },
    "publish-guard/unreadable": {
     "decision": "deny",
