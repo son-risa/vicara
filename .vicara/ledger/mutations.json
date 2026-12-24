@@ -18713,5 +18713,17 @@
   "why": "夜の走行が自分の札を待つ走行と読み、自分に譲って何も回さない",
   "by": "skill",
   "promise": "PRM-891"
+ },
+ {
+  "key": "c7f1ac8a50a1bfba",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "{ ...mine, file }, lim, SL.freeGb())",
+  "replace": "{ ...mine, file }, lim, null)",
+  "expect_red": [
+   "TST-2030"
+  ],
+  "why": "記憶が足りない機械で、点検に並んで夜の走行が始まり、機械の記憶を使い切る",
+  "by": "skill",
+  "promise": "PRM-891"
  }
 ]

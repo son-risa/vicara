@@ -1473,7 +1473,9 @@ export function try_slot(name: string, beside?: string): { release: () => void; 
 
 /** The names of the other runs that have put a ticket and still wait for room. This process's own ticket, its ancestor's and the names
  *  that begin with `beside` are not counted (they never wait) /
- *  札を置いて、まだ枠を待っているほかの走行の名。この過程の札・先祖の札・`beside` で始まる名は数えない（待つことが無い） */
+ *  札を置いて、まだ枠を待っているほかの走行の名。この過程の札・先祖の札・`beside` で始まる名は数えない（待つことが無い）。
+ *  A ticket has no "started" mark: a run already at work is also named when memory falls short /
+ *  札に「始まった」の印は無いので、記憶の空きが足りなくなると、もう走っている走行の名も出る */
 export function slot_waiting(beside: string): string[] {
   const dir = SL.slotDir(), all = SL.tickets(dir), lim = SL.limits(dir), free = SL.freeGb();
   return all.filter((t) => t.pid !== process.pid && t.file !== process.env[SL.HELD] && !t.name.startsWith(beside)

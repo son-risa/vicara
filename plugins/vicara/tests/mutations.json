@@ -13165,5 +13165,14 @@
   "promise": "PRM-891",
   "why": "夜の走行が自分の札を待つ走行と読み、自分に譲って何も回さない",
   "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "{ ...mine, file }, lim, SL.freeGb())",
+  "replace": "{ ...mine, file }, lim, null)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
+  "promise": "PRM-891",
+  "why": "記憶が足りない機械で、点検に並んで夜の走行が始まり、機械の記憶を使い切る",
+  "by": "skill"
  }
 ]

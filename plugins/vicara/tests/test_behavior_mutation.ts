@@ -2,7 +2,7 @@
 // 作法と体の変異試験の器の稼働試験。`claude` は呼ばない（runner.call を差し替える）。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { hostname, tmpdir } from "node:os";
@@ -424,9 +424,15 @@ test("夜の走行は、上限 1 本の機械でも点検の札だけでは見�
     assert.ok(s, "点検の札だけでは見送らない");
     assert.deepEqual(n.reasons(), [], "自分の札と点検の札は、待つ走行に数えない");
     put(Date.now() + 1000, "ci_local");
-    assert.deepEqual(n.reasons(), ["枠を待っている走行が在る（ci_local）"]);
+    assert.deepEqual(n.reasons(), ["枠を待っている走行が在るか、記憶の空きが足りない（ci_local）"]);
     s.release();
     assert.equal(n.slot(), null, "点検のほかの札が在れば見送る");
+    //   the check's ticket alone, but no memory to give / 点検の札だけでも、記憶の空きが無ければ見送る
+    rmSync(dir, { recursive: true });
+    mkdirSync(dir);
+    put(1, "mutation_idle vicara");
+    writeFileSync(join(d, "slots.json"), JSON.stringify({ max: 1, min_free_gb: 99999 }));
+    assert.equal(n.slot(), null, "記憶の空きは見る");
   } finally {
     for (const [i, k] of ["MAYNAE_SLOT_DIR", "MAYNAE_SLOT_HELD"].entries()) if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i];
   }

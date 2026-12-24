@@ -676,7 +676,8 @@ const nightLog = (s: string): void => console.log(`${new Date().toISOString()} �
  *  night の本物の配線: 点検の部品とこの file の記録（査読 b1a3a1ea: 配線を違えても緑だった）。
  *  **ここの「空いている」は点検の「空いている」と違う**: この走行は `claude -p` を呼ぶだけで、点検は夜通し働くので、点検の負荷の線と
  *  点検自身の印で 7 回中 7 回見送っていた（12-20・12-21）。電源・人・昼の Claude・CI の予約・重い走行（手元 CI・手で打った run-mutation・
- *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検の札だけでは見送らず、枠を待つ走行が在れば譲る */
+ *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検の札だけでは見送らず、枠を待つ走行が在れば譲る。
+ *  上限が 1 本の機械では、夜の札が在る間、点検は次の束で見送る（PRM-889 のとおり） */
 export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog): NightDeps {
   const heavy = (): string[] => idle.other_runs().filter((p) => !isIdleCheckMark(p, idle.C.STATE));
   return {
@@ -687,7 +688,7 @@ export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog):
       if (r) why.push(`CI の予約が ${r} まで`);
       //   A run that waits for room goes first; its own mark is not up yet / 枠を待つ走行に譲る。その走行の印はまだ無い
       const w = idle.slot_waiting("mutation_idle ");
-      if (w.length) why.push(`枠を待っている走行が在る（${w.join("・")}）`);
+      if (w.length) why.push(`枠を待っている走行が在るか、記憶の空きが足りない（${w.join("・")}）`);
       return why;
     },
     names: () => specNames(), load: loadSpec, rows: (n) => readRows(recordPath(n)),
