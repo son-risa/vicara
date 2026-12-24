@@ -17812,9 +17812,9 @@
   "promise": "PRM-674"
  },
  {
-  "key": "59a6a9f6b5e8709c",
+  "key": "631cd01b3b4522f1",
   "file": "plugins/vicara/scripts/precheck.mts",
-  "find": "beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${d.name}`, d.out) ?? \"残せなかった\"}）`);",
+  "find": "beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${done.indexOf(d) + 1}-${d.name}`, d.out) ?? \"残せなかった\"}）`);",
   "replace": "",
   "expect_red": [
    "TST-2010"
@@ -17920,10 +17920,10 @@
   "promise": "PRM-676"
  },
  {
-  "key": "a5eba8ce8f0ded44",
+  "key": "66b0317dbeb5a3b8",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": "(q) => q[0] + hide(q.slice(1, -1)) + q[0]",
-  "replace": "(q) => q",
+  "find": ": q[0] + hide(q.slice(1, -1)) + q[0]",
+  "replace": ": q",
   "expect_red": [
    "TST-2011"
   ],
@@ -18004,14 +18004,98 @@
   "promise": "PRM-675"
  },
  {
-  "key": "f773e1c85f86a4eb",
+  "key": "939dc9d769a47782",
   "file": "plugins/vicara/scripts/typed_count.mts",
-  "find": "cmd.replace(/[ \\t]*\\\\\\n[ \\t]+/gu, \" \").replace(/\\\\\\n/gu, \"\")",
-  "replace": "cmd",
+  "find": "(d[at] === \"\\u0001\" ? m : m === \"\\\\\\n\" ? \"\" : \" \")",
+  "replace": "m",
   "expect_red": [
    "TST-2015"
   ],
   "why": "行を継いだ命令を、打った 0 回・引用 0 回と読む（査読 T1）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "45e761520ad2d8d8",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "const d = noDocs(cmd);",
+  "replace": "const d = cmd;",
+  "expect_red": [
+   "TST-2011"
+  ],
+  "why": "最後の行が「\\」で終わる文書の例を、打った回に数える（査読 U3）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "e5fe10eb84b4a820",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "(odd && ",
+  "replace": "(false && ",
+  "expect_red": [
+   "TST-2018"
+  ],
+  "why": "引用の組を取り違えた命令を、黙って 0 回と言う（査読 V1）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-784"
+ },
+ {
+  "key": "a28885da18ccdbe3",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "`precheck-${done.indexOf(d) + 1}-${d.name}`",
+  "replace": "`precheck-${d.name}`",
+  "expect_red": [
+   "TST-2017"
+  ],
+  "why": "日本語の名の段が 2 つ赤のとき、後の全文が先の全文を消す（2026-12-25、案 C）",
+  "by": "skill",
+  "promise": "PRM-679"
+ },
+ {
+  "key": "48ec6824ec1c9c6c",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "const odd = /['\"]/u.test(noDocs(cmd).replace(TOKENS, \"\"));",
+  "replace": "const odd = true;",
+  "expect_red": [
+   "TST-2018"
+  ],
+  "why": "引用符に余りの無い命令でも別々の命令の語をつなぎ、開く記録が何十倍にも増える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-784"
+ },
+ {
+  "key": "d25d8463c5a12147",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "(?<=^|[\\s;|&()])#[^\\n]*|",
+  "replace": "",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "註の中のアポストロフィーが引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "40038cad9f71f1e0",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "/\\\\[\\s\\S]|",
+  "replace": "/",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "「\\」の後ろの引用符が引用を開き、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
+  "by": "skill",
+  "promise": "PRM-675"
+ },
+ {
+  "key": "25078d9eb5a2d3c7",
+  "file": "plugins/vicara/scripts/typed_count.mts",
+  "find": "\\$'(?:\\\\[\\s\\S]|[^'\\\\])*'|",
+  "replace": "",
+  "expect_red": [
+   "TST-2019"
+  ],
+  "why": "$'…' の中の「\\'」で引用が切れ、打った命令を引用の中と数える（査読 X2）（2026-12-25、案 D）",
   "by": "skill",
   "promise": "PRM-675"
  }

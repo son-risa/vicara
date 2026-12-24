@@ -33,7 +33,7 @@ function go(talks: Record<string, string[]>, forms: unknown = [FORM], args: stri
 const T = "ls | xargs sed -i s/a/b/ f";
 
 test("typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない", () => {
-  const r = go({ "a.jsonl": [call("1", T), call("2", `echo '${T}'`), call("3", `cat > f <<'EOF'\n${T}\nEOF`), call("4", "ls"), call("5", T, 40)], "b.jsonl": [call("1", T), call("6", `cd x && ${T}`)] });
+  const r = go({ "a.jsonl": [call("1", T), call("2", `echo '${T}'`), call("3", `cat > f <<'EOF'\n${T} \\\nEOF`), call("4", "ls"), call("5", T, 40)], "b.jsonl": [call("1", T), call("6", `cd x && ${T}`)] });
   assert.equal(r.rc, 0, r.out);
   assert.ok(r.out.includes("| xargs sed | 2 | 2 | 2 |"), r.out);
   assert.ok(r.out.includes("命令 5 本"), r.out);
@@ -58,6 +58,20 @@ test("typed_count: 継ぎそのものの形と、引用の中に区切りの字�
     [{ name: "split rm", re: "\\brm\\s*\\\\\\n\\s*-rf", example: "rm \\\n -rf d" }, { name: "sed TODO", re: "\\bsed -i[^\\n;|]*TODO\\.md", example: "sed -i '' s/a/b/ TODO.md" },
       { name: "py TODO", re: "\\bpython3 -c[^\\n;|]*TODO\\.md", example: "python3 -c 1 TODO.md" }]);
   for (const n of ["split rm", "sed TODO", "py TODO"]) assert.ok(r.out.includes(`| ${n} | 1 | 1 | 0 |`), r.out);
+});
+
+test("typed_count: 註の中や、逃がし字の後ろの引用符は、引用を開かない", () => {
+  const r = go({ "a.jsonl": [call("1", `# don't\n${T}\necho 'z'`), call("2", `echo it\\'s; ${T}; echo 'z'`), call("3", `echo $'it\\'s'; ${T}; echo 'z'`), call("4", `ls # ${T}`), call("5", `pwd # ${T}`)] });
+  assert.ok(r.out.includes("| xargs sed | 3 | 1 | 2 |"), r.out);
+});
+
+test("typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す", () => {
+  const forms = [{ name: "sed odd", re: "\\bsed -i[^\\n;|<>()]*TODO\\.md", example: "sed -i '' s/a/b/ TODO.md" }];
+  const odd = go({ "a.jsonl": [call("odd-1", `echo "$(echo "a'b")"; echo "\nsed -i s/a/b/ <(echo) TODO.md`)] }, forms);
+  assert.ok(odd.out.includes("| sed odd | 0 | 0 | 1 |") && odd.out.includes("a.jsonl odd-1"), odd.out);       // 0 is never said silently / 黙って 0 回と言わない
+  //   Words of separate commands do not join when every quote has its pair / 引用符に余りが無ければ、別々の命令の語はつながない
+  const even = go({ "a.jsonl": [call("even-1", "sed -i s/a/b/ f; git status; cat TODO.md"), call("even-2", "sed -i 's/a/b/' f; cat TODO.md")] }, forms);
+  assert.ok(even.out.includes("| sed odd | 0 | 0 | 0 |"), even.out);
 });
 
 test("typed_count: 別の PC の分も足す", () => {

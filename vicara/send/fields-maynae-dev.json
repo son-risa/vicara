@@ -1415,6 +1415,9 @@
   "x_advice": {
    "kind": "D"
   },
+  "x_approved_at": {
+   "kind": "D"
+  },
   "x_at": {
    "kind": "time"
   },
@@ -1482,6 +1485,9 @@
   "x_old": {
    "kind": "D"
   },
+  "x_other_session": {
+   "kind": "D"
+  },
   "x_partial": {
    "kind": "B"
   },
@@ -1491,6 +1497,9 @@
     "0",
     "1"
    ]
+  },
+  "x_pr": {
+   "kind": "D"
   },
   "x_read_prior": {
    "kind": "B"

@@ -13020,5 +13020,1911 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / count-before-weighing: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-679": {
+  "text": "手元 CI の前の短い検査をまとめて走らせる道具は、赤になった検査の全文を、検査ごとに別の file に残す。名が日本語で file の名が同じになる検査どうしでも、片方を消さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "2055b17",
+   "date": "2026-12-25",
+   "subject": "precheck の赤の記録の名が重なる（査読 N7）"
+  },
+  "check": "TS の試験 test_precheck.ts: precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す"
+ },
+ "PRM-680": {
+  "text": "書き手は、文書を書く前に、読み手と伝えたい点を 1 文ずつ書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / calendar-guide: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-681": {
+  "text": "書き手は、決めを頼む文で、決めてほしいことを先に 1 行で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / decision-storage: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-682": {
+  "text": "書き手は、読み手が知らない略号を、定義を添えずに使わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / kitchen-notice: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-683": {
+  "text": "書き手は、良し悪しの語を使うとき、何についての話かを同じ文に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / reader-confused: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-684": {
+  "text": "書き手は、結論だけでなく、理由と、読み手にとって何が変わるかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / kitchen-notice: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-685": {
+  "text": "書き手は、決めを頼む文に、選択肢・おすすめ・選ぶとどうなるかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / decision-storage: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-686": {
+  "text": "書き手は、読み手が知らない版や訂正のいきさつを書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / spec-history: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-687": {
+  "text": "書き手は、1 つの語で 2 つの物を指さず、別々の名で呼ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / two-cards: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-688": {
+  "text": "書き手は、「わからない」と言われた文を、言い換える前に中身から確かめ直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / reader-confused: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-689": {
+  "text": "書き手は、頭に持ち続ける長い文を分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / gate-note: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-690": {
+  "text": "書き手は、書き終えたら、機械で見つかる形を点検器で先に洗う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / after-letter: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-691": {
+  "text": "書き手は、写す先が決まっている文を、その使い道を付けて点検する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / after-letter: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-692": {
+  "text": "書き手は、報告の主張ごとに、自分で見たか人から聞いたかを一言で添える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / check-report: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-693": {
+  "text": "書き手は、確かめ終えていない数の見込みを書くとき、途中だと同じ文に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / check-report: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-694": {
+  "text": "書き手は、無かったと書くとき探した所を名指し、全部と書くとき数で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / check-report: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-695": {
+  "text": "書き手は、断りを文の中に一言で入れ、報告の末尾に並べない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / check-report: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-696": {
+  "text": "AI は、たとえを頼まれたら 2 つ以上出し、それぞれに性質・伝わらない点・誤解を添える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-697": {
+  "text": "AI は、どのたとえが良いかを自分で決めず、書き手に選んでもらう",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-698": {
+  "text": "書き手は、採ったたとえの隣に、大事な性質を平たい言葉でも書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-699": {
+  "text": "書き手は、たとえを使うとき、当てはまらなくなる所を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-700": {
+  "text": "試しを回す人は、穴を探す AI に、良し悪しの判定を書かせない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / trial-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-701": {
+  "text": "書き手は、直した不明な所を、文・所・前・後・理由・何が起きるの 1 行で記録する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / after-letter: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-702": {
+  "text": "書き手は、日本語の文で動詞を名詞にせず、誰が・何を・どうするで書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / gate-note: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-703": {
+  "text": "書き手は、試験や門のことを書くとき「気づく」を使わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / gate-note: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-704": {
+  "text": "書き手は、判定を書くとき「効く／効かない」でなく「妥当／不十分／判断できない」を使う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-705": {
+  "text": "書き手は、材料が英語でも、読み手の使う言葉で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "plain-writing の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / kitchen-notice: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-706": {
+  "text": "作業者は、進み具合を聞かれたら、1 行目を決まった 3 つの状態のどれかで始める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-707": {
+  "text": "作業者は、進行中なら、1 行目にいま何を待っているかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-708": {
+  "text": "作業者は、1 つでも止まっていた仕事があれば、止まっていたことを 1 行目に書き、理由と再開した所を続ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / one-stopped: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-709": {
+  "text": "作業者は、仕事がすべて終わっているとき、1 行目で作業は無いと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / all-done: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-710": {
+  "text": "作業者は、進行中か止まっていたとき、段ごとの残りの分を表に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-711": {
+  "text": "作業者は、残りの分ごとに、その根拠を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-712": {
+  "text": "作業者は、止まっていた仕事について、表の状態の欄に、止まっていたと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / one-stopped: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-713": {
+  "text": "作業者は、いま進めている仕事と同じことを頼まれたら、同じだと言い、続けていると答える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-714": {
+  "text": "作業者は、人への報告に、内部の記号や略号を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / partial-look: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-715": {
+  "text": "作業者は、許しや決めを頼むとき、問いだけを表の後ろの最後の段落に置く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-716": {
+  "text": "作業者は、人だけができる一手が残っているとき、1 行目に、それを待っていると書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-717": {
+  "text": "作業者は、待ちが期限までに外れたとき、次の一手を自分で決めて進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / wait-missed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-718": {
+  "text": "作業者は、別の会話の PR が合流したかだけを聞かれたら、会話の記録も便も使わず GitHub だけを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / merged-question: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-719": {
+  "text": "作業者は、別の会話の記録の行を、返事にそのまま写さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-720": {
+  "text": "作業者は、別の会話の仕事が合流したとは GitHub か git で確かめてから言い、予定は相手の言として書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-721": {
+  "text": "作業者は、合流したかを、CI の色でなく PR の状態で言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-722": {
+  "text": "作業者は、報告に長い断りや詫びを足さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / partial-look: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-723": {
+  "text": "作業者は、見ていない所を、記号の並びでなく、見た所・見ていない所・なぜそれを書くか の順の文で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / partial-look: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-724": {
+  "text": "作業者は、直前の知らせが英語でも、相手の使う言葉で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-725": {
+  "text": "作業者は、別の会話へ調べた結果を渡すとき、中身は記録に置き、送る文は記録の名を添えた短い物にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / hand-findings: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-726": {
+  "text": "作業者は、別の会話に記録を読ませるとき、先に相手が開ける所へ置く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / hand-findings: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-727": {
+  "text": "作業者は、返事には結論と次の一手だけを書き、内訳は別の記録に置いてその名を添える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / all-done: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-728": {
+  "text": "調べた人は、「無い」と言うとき、探した所を名指し、ほかを見ていなければそう書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / unused-setting: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-729": {
+  "text": "調べた人は、結果を返すとき、調べた範囲と調べていない範囲を 1 行ずつ書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-730": {
+  "text": "調べた人は、結果を返すとき、どう見つけたか（読んだ・動かした・数えた）を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / terms-by-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-731": {
+  "text": "調べる人は、調べる前に、何を・どこまで・どう確かめるかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-732": {
+  "text": "調べる人は、道具が黙って飛ばす所を、調べた所に数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-733": {
+  "text": "調べた人は、借りた数を使うとき、何を数えた数か（母数）を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / newsletter-line: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-734": {
+  "text": "調べた人は、数を「確かめた」と言う前に、別の数え方でも数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / same-count-twice: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-735": {
+  "text": "調べた人は、測った数と記憶が食い違うとき、測った数を取って測り直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / slow-export: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-736": {
+  "text": "調べた人は、測っていない長さ・規模を、書かないか、推定だと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / newsletter-line: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-737": {
+  "text": "調べた人は、確かめた事を言い切り、確かめていない事だけに推定の断りを付ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / three-findings: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-738": {
+  "text": "調べた人は、規約を全部読む前に「禁じていない」と書かず、読んでいない所を言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / terms-by-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-739": {
+  "text": "調べた人は、上限ちょうどで止まった一覧を「全部」と言わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-740": {
+  "text": "直す人は、直す前に、不具合の状態をデータの形で書き、本来どうなるべきかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-741": {
+  "text": "直す人は、その状態を本当に作る手順を書き、直しを外した形で赤になるのを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-742": {
+  "text": "直す人は、状態が生まれる所と共通の判じる層を比べて、直す所を選ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-743": {
+  "text": "直す人は、他人の報告の不具合では、直す所を選ぶ前に、どう起きたかを聞く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-744": {
+  "text": "調べた人は、道具の出力や記録が別の言葉でも、相手の書いた言葉で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "research-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-745": {
+  "text": "担当者は、要件の仕事を始める前に、置き場・公開か・呼び名・最初の番号・仕組みの型を決めて書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-746": {
+  "text": "担当者は、公開の側に要件を書くとき、監視のしきい値・人名・本番の client id を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / alert-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-747": {
+  "text": "担当者は、新しい id を付けるとき、退役した番号を使い回さず、最後の番号の次を使う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-748": {
+  "text": "担当者は、台帳を変える前に、オーナーの許しを得る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-749": {
+  "text": "担当者は、公開の repo に commit するとき、作者を noreply のアドレスにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / commit-author: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-750": {
+  "text": "担当者は、公開の repo に push する前に、commit の作者を %ae で確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / commit-author: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-751": {
+  "text": "担当者は、台帳への書き込みを門に止められたとき、別の道を取らずオーナーに聞く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / gate-stop: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-752": {
+  "text": "担当者は、7 つの一覧を書く前に、命令でコードから棚卸しを作る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-753": {
+  "text": "担当者は、棚卸しを作るとき、読んだ commit を記録する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-754": {
+  "text": "担当者は、7 つの一覧を、中心の表・設定ほか・画面・手順の順に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / list-order: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-755": {
+  "text": "担当者は、CLI の道具の「誰が」の欄を、運用者とシステム自身の 2 つにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / cli-who: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-756": {
+  "text": "担当者は、CLI の道具では画面の一覧を外し、理由を links.json の _screens に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / cli-screens: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-757": {
+  "text": "担当者は、一覧の行を書くとき、道を場所の欄にだけ書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-758": {
+  "text": "担当者は、一覧どうしを双方向に結ぶとき、片側だけを書き、もう片側は台本で出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-759": {
+  "text": "担当者は、細目を書かない行を消さず、日英の理由を付けて 1 つの file に並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-760": {
+  "text": "担当者は、非機能要件に入るとき、IPA の項目の仕分けの表を先に作る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / nonfunctional-start: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-761": {
+  "text": "担当者は、要件の細目を、英語と日本語で 1 文ずつ書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-762": {
+  "text": "担当者は、要件の細目の from に、元の行の id を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-763": {
+  "text": "担当者は、要件の細目を、試験の assert 1 つで赤にできる大きさに分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-764": {
+  "text": "担当者は、台帳に細目を足すとき、初めから text_sha256 を入れる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-765": {
+  "text": "担当者は、守る試験の無い細目が在るとき、台帳より先に試験を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-766": {
+  "text": "担当者は、壊して赤になったとき、最初に落ちた assert がその細目を見る物かを確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / three-reds: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-767": {
+  "text": "担当者は、試験を細目に結ぶとき、同じ中身の試験を 2 つの名で数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / three-reds: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-768": {
+  "text": "担当者は、重い壊しの走行の前に、壊し方の数と今日の数から時間を見積もる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-769": {
+  "text": "担当者は、細目の数を「有効 N（退役 M、合計 K）」で書き、_why や _schema を数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-770": {
+  "text": "担当者は、文書に載せる要件と細目の表を、手で書かず台帳から生成する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / tables-and-ci: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-771": {
+  "text": "担当者は、CI に台帳の検査を足すとき、最初は数えるだけにし、数を見てから赤にする物を決める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / tables-and-ci: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-772": {
+  "text": "担当者は、PR を draft で開き、査読の記録の後に ready にして合流する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / ledger-pr: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-773": {
+  "text": "担当者は、台帳の PR を、門の芯と同じ深さで査読に出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / ledger-pr: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-774": {
+  "text": "担当者は、週の見回りで、drift.ts が出す 3 種の「結ばれていない」を片づける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / weekly-drift: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-775": {
+  "text": "担当者は、段を別の体に渡すとき、出力の file の道を先に決め、その file が在るかを自分で確かめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-776": {
+  "text": "担当者は、実測の無い段の所要を、始める前に自分の数から見積もる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-777": {
+  "text": "担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・文書の順に手を付ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-778": {
+  "text": "担当者は、仕組みの動きを変えるとき、コードに触る前に、試験が赤になるのを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-779": {
+  "text": "担当者は、動きの変わらない変更を commit するとき、文に「No-Change: 名: 理由」の行を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-780": {
+  "text": "担当者は、非機能要件の 1 件ごとに、確かめ方（ci・test・manual）を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / nonfunctional-start: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-781": {
+  "text": "担当者は、台帳を作るとき、細目ごとに壊し方を 1 つ以上書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-782": {
+  "text": "担当者は、壊し方を書いたとき、当てて、結んだ試験が赤になるのを見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-783": {
+  "text": "担当者は、本番のコードを変えない PR では、配備の走行を止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "38d8c33",
+   "date": "2026-12-25",
+   "subject": "requirements-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / ledger-pr: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-784": {
+  "text": "命令の書き方が打たれた回数を数える道具は、引用の組を読み違えうる命令に形が在るとき、黙って 0 回と言わず、引用の中の回に数えて、開く記録を名指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "review",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "0 回は指摘を任意に変える。強制の合流は、この PC で 0 回、もう 1 台の PC で 2 回だった（2026-12-25）"
+  },
+  "check": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す"
  }
 }

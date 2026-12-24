@@ -34,6 +34,14 @@ test("precheck: 赤が 1 本出ても止まらず、段の赤も試験の赤も�
   assert.ok(r.out.includes("4 本中 1 本が緑、赤 3 本"), r.out);
 });
 
+test("precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す", () => {
+  const two = [{ name: "短い段", cmd: ["node", "stage.js"] }, { name: "長い段", cmd: ["node", "other.js"] }, STAGES[1]];
+  const r = go({ "stage.js": red("stage-red"), "other.js": red("other-red") }, two, {});
+  const logs = [...r.out.matchAll(/全文: (\S+)/gu)].map((m) => m[1]);
+  assert.equal(logs.length, 2, r.out);
+  assert.equal(new Set(logs).size, 2, r.out);
+});
+
 test("precheck: 前の記録で長かった試験は走らせず、走らせていない物として名指す", () => {
   const r = go({ "stage.js": "", "tests/test_long.js": red("long-red"), "tests/test_new.js": "" }, STAGES, { "tests/test_long.js": 301 });
   assert.equal(r.rc, 0, r.out);
