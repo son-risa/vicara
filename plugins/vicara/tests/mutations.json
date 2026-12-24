@@ -11514,8 +11514,8 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "(makes(words[pr + 1]) || (",
-  "replace": "(words.some(makes) || (",
+  "find": "(makes(words[pr + 1]) ||",
+  "replace": "(words.some(makes) ||",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない",
   "promise": "PRM-469",
   "why": "後ろの語まで全部見ると、値の new や create で、PR を作らない命令が木の問題で止まる（査読、2026-12-24）",

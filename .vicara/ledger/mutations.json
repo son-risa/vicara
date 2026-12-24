@@ -16611,10 +16611,10 @@
   "promise": "PRM-468"
  },
  {
-  "key": "a1c5119508eaa696",
+  "key": "45f09de21fba25ee",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "(makes(words[pr + 1]) || (",
-  "replace": "(words.some(makes) || (",
+  "find": "(makes(words[pr + 1]) ||",
+  "replace": "(words.some(makes) ||",
   "expect_red": [
    "TST-1963"
   ],
