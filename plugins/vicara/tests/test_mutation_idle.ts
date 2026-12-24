@@ -954,6 +954,7 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
   const go = async (argv: string[], room: (n: number) => boolean) => {
     const ran: string[] = [], held: number[] = [], names: string[] = [];
     const led: Record<string, any> = { targets: { k1: { at: 0 } }, next_turn: "vicara" }, env0 = process.env.MAYNAE_SLOT_HELD;
+    process.env.MAYNAE_SLOT_HELD = "/x/before";   // a mark of our own: an earlier test may have left one / 前の試験の残りと紛れない印
     let n = 0, now = 0;
     const did = (what: string): void => { ran.push(what); held.push(now); };
     const r = await runMain(argv, {
@@ -967,7 +968,9 @@ test("空いている時の点検: vicara 自身の束（新しい的の確か�
       auto: { generate: () => [{}], pickAuto: () => [{}], runAuto: () => { did("auto"); return {}; }, recordAuto: (l: unknown) => l, loadLedger: () => ({}),
         saveLedger: () => {}, statusLines: () => [] },
     });
-    assert.equal(process.env.MAYNAE_SLOT_HELD, env0, "札の env は束の後に元へ戻す");
+    const after = process.env.MAYNAE_SLOT_HELD;
+    if (env0 === undefined) delete process.env.MAYNAE_SLOT_HELD; else process.env.MAYNAE_SLOT_HELD = env0;
+    assert.equal(after, "/x/before", "札の env は束の後に元へ戻す");
     return { ran, held, names: [...new Set(names)], out: r.out, left: now, turn: led.next_turn };
   };
   const all = ["run", "run", "run", "auto"];
