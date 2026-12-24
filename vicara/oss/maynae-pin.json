@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "10fe9a739f4177d378b8e5c7841707dd90e6a457",
+  "commit": "4110c26c6c0dd9c0e034782436c48697d40e376b",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -90,7 +90,7 @@
    "agents/peer.md": "50a4a145e22b291fb66886757dd9945f007378c981c696813af7be80e53dd078",
    "agents/replicator.md": "38beb017f83c711e20c78140f751c04eb78dcd3b6e75d0ae6f6896543661015d",
    "skills/plain-writing/SKILL.md": "1abdd2cb1f5a06c217fd8f6fd92be46cd2cae6ffd45d42df88d903e09176b63d",
-   "skills/report-manners/SKILL.md": "46bf46f0f0278f75f5f083f16cde81b95d13378d6f81b865d53ace92ad404436",
+   "skills/report-manners/SKILL.md": "fbb620fcdddd632f600d2ba2d12e98b4021077ed8aa71f15411fdbe1601aece8",
    "skills/requirements-manners/SKILL.md": "6b5c2c335622d27ecce1ce7df76733fde7dd307b16af4ce6d1a3286db3321ec6",
    "skills/research-manners/SKILL.md": "4c5212efc7a203158d2e82bf3861fa913c57b20b58f115d65ed6ee5db9c70a1b",
    "slot/slot.ts": "df8ad0996fe3a509c6688716d6faf77a94e75705b13e5af3fbe3d131b0e5605b"
