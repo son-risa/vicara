@@ -13021,6 +13021,23 @@
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / count-before-weighing: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  },
+ "PRM-679": {
+  "text": "手元 CI の前の短い検査をまとめて走らせる道具は、赤になった検査の全文を、検査ごとに別の file に残す。名が日本語で file の名が同じになる検査どうしでも、片方を消さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "2055b17",
+   "date": "2026-12-25",
+   "subject": "precheck の赤の記録の名が重なる（査読 N7）"
+  },
+  "check": "TS の試験 test_precheck.ts: precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す"
+ },
  "PRM-680": {
   "text": "書き手は、文書を書く前に、読み手と伝えたい点を 1 文ずつ書く",
   "state": "active",
@@ -14892,5 +14909,22 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / ledger-pr: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-784": {
+  "text": "命令の書き方が打たれた回数を数える道具は、引用の組を読み違えうる命令に形が在るとき、黙って 0 回と言わず、引用の中の回に数えて、開く記録を名指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "review",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "0 回は指摘を任意に変える。強制の合流は、この PC で 0 回、もう 1 台の PC で 2 回だった（2026-12-25）"
+  },
+  "check": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す"
  }
 }

@@ -30,19 +30,26 @@ export type Form = { name: string; re: string; example: string };
 type Hit = { typed: number; quoted: number; talks: number; open: string[] };
 export type Count = { host: string; commands: number; files: number; bad: number; hits: Hit[] };
 
-/** The command on one line where a backslash broke it / 「\」で継いだ行をつないだ命令 */
-export const joined = (cmd: string): string => cmd.replace(/[ \t]*\\\n[ \t]+/gu, " ").replace(/\\\n/gu, "");
+const hide = (x: string): string => "\u0001".repeat(x.length);
+/** The same length, with heredoc bodies blanked / 長さは同じまま、heredoc の本文を伏せた命令 */
+const noDocs = (cmd: string): string => cmd.replace(/(<<-?[ \t]*(['"]?)([\w.-]+)\2[^\n]*\n)((?:[\s\S]*?\n)?[ \t]*\3)(?=\n|$)/gu, (_, head: string, _q, _t, body: string) => head + hide(body));
+/** The command on one line where a backslash broke it. A heredoc body stays: joined to its last line, the end mark would be lost /
+ *  「\」で継いだ行をつないだ命令。heredoc の本文はそのまま。つなぐと終わりの印が消え、文書の中の例が命令に見える */
+export function joined(cmd: string): string {
+  const d = noDocs(cmd);
+  return cmd.replace(/[ \t]*\\\n[ \t]+|\\\n/gu, (m: string, at: number) => (d[at] === "\u0001" ? m : m === "\\\n" ? "" : " "));
+}
 /** The same length, with heredoc bodies and quoted text blanked / 長さは同じまま、heredoc の本文と引用の中を伏せた命令 */
 export function blanked(cmd: string): string {
-  const hide = (x: string): string => "\u0001".repeat(x.length);
-  return cmd.replace(/(<<-?[ \t]*(['"]?)([\w.-]+)\2[^\n]*\n)((?:[\s\S]*?\n)?[ \t]*\3)(?=\n|$)/gu, (_, head: string, _q, _t, body: string) => head + hide(body))
-    .replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + hide(q.slice(1, -1)) + q[0]);
+  return noDocs(cmd).replace(/(?<!\$)'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => q[0] + hide(q.slice(1, -1)) + q[0]);
 }
 /** "typed": the form is there without the blanked parts, or it starts outside them (`cp a "$PWD/x"`: only an argument is quoted). "quoted": it
  *  starts inside them. Looked at as written and with broken lines joined; and also with the `;` `|` `&` and newlines inside quotes made spaces,
  *  because an expression usually stops at them (`sed -i 's|a|b|' "$PWD/x"`) /
  *  「typed」: 伏せた所を抜いても形が在るか、形の始まりが伏せた所の外に在る（引数だけを引用で囲んだ命令）。「quoted」: 始まりが中に在る。
- *  元の字のままと、継いだ行をつないだ物の両方を見る。式はふつう ; | & と改行で切れるので、引用の中のそれを空白に替えた物も見る */
+ *  元の字のままと、継いだ行をつないだ物の両方を見る。式はふつう ; | & と改行で切れるので、引用の中のそれを空白に替えた物も見る。
+ *  Before "not there", every separator is made a space: quotes paired wrongly (an apostrophe in a comment) then end as "quoted", which names the
+ *  record to open, and not as 0 / 「無い」と言う前に、区切りを全部空白に替えて見る。引用の組を取り違えても（註の中の `'`）、0 回でなく、開く記録を名指す「quoted」になる */
 export function look(re: RegExp, cmd: string): "typed" | "quoted" | null {
   let quoted = false;
   for (const text of new Set([cmd, joined(cmd)])) {
@@ -50,7 +57,7 @@ export function look(re: RegExp, cmd: string): "typed" | "quoted" | null {
     if (re.test(b.replaceAll("\u0001", ""))) return "typed";
     for (const x of [text, soft]) for (const m of x.matchAll(new RegExp(re.source, re.flags + "g"))) { if (b[m.index] !== "\u0001") return "typed"; quoted = true; }
   }
-  return quoted ? "quoted" : null;
+  return quoted || re.test(joined(cmd).replace(/[\n;|&<>()]/gu, " ")) ? "quoted" : null;
 }
 
 /** Counts the forms in the records under `projects` since `from` / `projects` の下の記録で、`from` より後の分を数える */

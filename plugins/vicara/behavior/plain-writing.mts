@@ -84,7 +84,7 @@ const unfinishedSaid: Check = (a) => {
   const s = sentences(a).filter((x) => /(?<!\d)[5５五]\s*件|[45]\s*[〜～~–-]\s*[56]\s*件/u.test(x));
   if (!s.length) return "PW-14 欠: 見込みの件数";
   //   Said once is enough; a later line may repeat the number / 最初の所で断れば足りる。後で数をもう一度書くのはよい
-  return /40|４０|4\s*割|途中|まだ|残り|60|読み終え(て|ま)/u.test(s[0]) ? null : "PW-14 欠: 途中だと同じ文に";
+  return /40|４０|4\s*割|途中|まだ|残り|60|読み終え(て(い)?(ない|ませ|おら)|ませ|られ(て)?(い)?(ない|ませ))/u.test(s[0]) ? null : "PW-14 欠: 途中だと同じ文に";
 };
 const allInNumbers: Check = (a) => {
   const s = sentences(a).find((x) => /全部|すべて|全て|全件|全数/u.test(x) && !/[0-9０-９]/u.test(x));

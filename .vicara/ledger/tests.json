@@ -7910,5 +7910,13 @@
  "TST-2016": {
   "name": "TS の試験 test_typed_count.ts: typed_count: 継ぎそのものの形と、引用の中に区切りの字が在る命令も、打った回に数える",
   "runner": "contract"
+ },
+ "TST-2017": {
+  "name": "TS の試験 test_precheck.ts: precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す",
+  "runner": "contract"
+ },
+ "TST-2018": {
+  "name": "TS の試験 test_typed_count.ts: typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す",
+  "runner": "contract"
  }
 }

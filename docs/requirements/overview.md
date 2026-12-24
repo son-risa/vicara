@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-50 parts, 573 active promises. 303 targets are not tied to a promise yet.
+50 parts, 575 active promises. 303 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -159,8 +159,8 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`
-- 14 promises, 17 tests, 38 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674
+- 15 promises, 18 tests, 39 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679
 
 ### Not disturbing a measurement (run-guard)
 
@@ -188,8 +188,8 @@ Keep review records in one shape, count the rounds from them, and advise whether
 
 - Design: D-22, D-32
 - Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 4 promises, 10 tests, 33 targets
-- Promises: PRM-131, PRM-383, PRM-675, PRM-676
+- 5 promises, 11 tests, 35 targets
+- Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784
 
 ### Limits on starting reviewers (peer-guard)
 

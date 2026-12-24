@@ -82,6 +82,7 @@ const HAND: Record<string, string[]> = {
     "lost",  // 2026-12-14: promise-guard の ledger_shrink が消えた台帳の位置（$[50] など）を書いた。この日にはじめて台帳に出た。送らない
     "plans",  // 2026-12-11: progress-note が差し込んだ計画の数（maynae 0.31.0）。送ると決めていないので送らない（狭める向き）
     "input",  // 2026-12-21: 判定の記録の拒否の行に付く命令の形（maynae 0.38.0 の deniedInput、maynae の send/fields.json も D）。判じていないので送らない
+    "x_pr", "x_approved_at", "x_other_session",  // 2026-12-25: pr-guard の合流の許しの行の PR 番号・許しの言葉の時刻・別の会話か（maynae 0.38.11）。repo の動きを指せるので送らない
     "x_n"],  // 2026-12-09: publish-guard が止めた回の問題の数。12-08 にはじめて止めて台帳に出た。送ると決めていないので送らない（狭める向き）
 };
 const FIXED: Record<string, string[]> = {

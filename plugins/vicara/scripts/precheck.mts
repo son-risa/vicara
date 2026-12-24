@@ -112,7 +112,7 @@ export async function main(argv: string[]): Promise<number> {
       const [again] = await runAll([d.job], 1, one(fresh()));
       if (!again.good) { Object.assign(d, again); continue; }
       d.good = true;
-      beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${d.name}`, d.out) ?? "残せなかった"}）`);
+      beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${done.indexOf(d) + 1}-${d.name}`, d.out) ?? "残せなかった"}）`);
     }
   } finally { rmSync(state, { recursive: true, force: true }); }
   const red = done.filter((d) => !d.good);
@@ -123,7 +123,8 @@ export async function main(argv: string[]): Promise<number> {
   for (const d of red) {
     console.log(`\n**✗** ${d.name}（rc=${d.rc}）`);
     for (const l of redLines(d.out)) console.log(`    ${Array.from(l).slice(0, 240).join("")}`);
-    const f = dumpFull(`precheck-${d.name}`, d.out);
+    //   The number keeps two names apart: the file name drops Japanese letters / 番号で分ける。file の名は日本語の字を落とすので、2 つの段が同じ名になる
+    const f = dumpFull(`precheck-${done.indexOf(d) + 1}-${d.name}`, d.out);
     if (f) console.log(`    全文: ${f}`);
   }
   console.log(`\n走らせていない物: ${p.skipped.join("、")}`);

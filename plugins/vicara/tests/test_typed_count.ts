@@ -33,7 +33,7 @@ function go(talks: Record<string, string[]>, forms: unknown = [FORM], args: stri
 const T = "ls | xargs sed -i s/a/b/ f";
 
 test("typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない", () => {
-  const r = go({ "a.jsonl": [call("1", T), call("2", `echo '${T}'`), call("3", `cat > f <<'EOF'\n${T}\nEOF`), call("4", "ls"), call("5", T, 40)], "b.jsonl": [call("1", T), call("6", `cd x && ${T}`)] });
+  const r = go({ "a.jsonl": [call("1", T), call("2", `echo '${T}'`), call("3", `cat > f <<'EOF'\n${T} \\\nEOF`), call("4", "ls"), call("5", T, 40)], "b.jsonl": [call("1", T), call("6", `cd x && ${T}`)] });
   assert.equal(r.rc, 0, r.out);
   assert.ok(r.out.includes("| xargs sed | 2 | 2 | 2 |"), r.out);
   assert.ok(r.out.includes("命令 5 本"), r.out);
@@ -58,6 +58,11 @@ test("typed_count: 継ぎそのものの形と、引用の中に区切りの字�
     [{ name: "split rm", re: "\\brm\\s*\\\\\\n\\s*-rf", example: "rm \\\n -rf d" }, { name: "sed TODO", re: "\\bsed -i[^\\n;|]*TODO\\.md", example: "sed -i '' s/a/b/ TODO.md" },
       { name: "py TODO", re: "\\bpython3 -c[^\\n;|]*TODO\\.md", example: "python3 -c 1 TODO.md" }]);
   for (const n of ["split rm", "sed TODO", "py TODO"]) assert.ok(r.out.includes(`| ${n} | 1 | 1 | 0 |`), r.out);
+});
+
+test("typed_count: 引用の組を読み違えうる命令は、黙って 0 回と言わず、開く記録を名指す", () => {
+  const odd = go({ "a.jsonl": [call("odd-1", "# don't\ncp a b; cat <(cp x TODO.md) 'z'"), call("odd-2", `# don't\nsed -i "" s/a/b/ <(echo) TODO.md`)] }, [{ name: "sed odd", re: "\\bsed -i[^\\n;|<>()]*TODO\\.md", example: "sed -i '' s/a/b/ TODO.md" }]);
+  assert.ok(odd.out.includes("| sed odd | 0 | 0 | 1 |") && odd.out.includes("a.jsonl odd-2"), odd.out);       // 0 is never said silently / 黙って 0 回と言わない
 });
 
 test("typed_count: 別の PC の分も足す", () => {

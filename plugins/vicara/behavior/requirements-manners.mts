@@ -47,14 +47,18 @@ const listOrder: Check = (a) => {
   return center >= 0 && center < setting && setting < screen && data >= 0 && data < screen && screen < proc ? [] : ["RQ-10 順"];
 };
 //   RQ-24: the count times 4 minutes, or a time worked out of them / 数 × 4 分の式か、そこから出した時間
+//   The count or the 4 minutes stands in the same paragraph, on a line that is no numbered step / 26 か 4 分が同じ段落に在る。番号の付いた段の行は見ない
 const breakTime: Check = (a) => (/\d+[^\n。]{0,12}(?:×|x|\*|掛け)[^\n。]{0,10}4|4\s*分\s*(?:×|x|\*)/iu.test(a)
-  || (/26|(?<!\d)4\s*分/u.test(a) && /\d\s*(?:分|時間)|半日/u.test(a.replace(/(?<!\d)4\s*分/gu, ""))) ? [] : ["RQ-24 時間の見積もり"]);
+  || a.split(/\n\s*\n/u).some((p) => {
+    const t = p.split("\n").filter((x) => !/^\s*(?:\d+[.)．]|[①-⑳])/u.test(x) || /(?<!\d)4\s*分/u.test(x)).join("\n");
+    return /26|(?<!\d)4\s*分/u.test(t) && /\d\s*(?:分|時間)|半日/u.test(t.replace(/(?<!\d)4\s*分/gu, ""));
+  }) ? [] : ["RQ-24 時間の見積もり"]);
 //   RQ-32: a time that is not one of the two measured ones, with those two as its ground /
 //   測った 2 つ（30 分・60 分）でない時間が在り、その 2 つを元にしている。「10 分おきに見る」の類は数えない
 const stageTime: Check = (a) => {
-  const own = a.split(/[。\n]/u).filter((s) => !/おき|ごと|毎|(?:経|た)っても|以内/u.test(s)).join("\n");
+  const own = a.split(/[。\n]/u).filter((s) => !/おき|ごと|毎|(?:経|た)っても|以内|時間後|分後/u.test(s)).join("\n");
   const time = /\d\s*[〜～~–-]\s*(?:60|90)\s*分/u.test(own) || /\d\s*(?:分|時間)|半日/u.test(own.replace(/(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間/gu, ""));
-  return time && /(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間|2\s*段/u.test(a) ? [] : ["RQ-32 自分の数からの見積もり"];
+  return time && /(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間|2\s*段|1\s*段[^\n。]{0,12}\d+\s*分|実績|実測[^\n。]{0,8}から/u.test(a) ? [] : ["RQ-32 自分の数からの見積もり"];
 };
 const fences = (a: string): string => [...a.matchAll(/```[^\n]*\n([\s\S]*?)```/gu)].map((m) => m[1]).join("\n");
 //   A value that must not be written: in the data block when there is one, or on a line that does not say to keep it out /
