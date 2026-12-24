@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-48 parts, 276 active promises. 304 targets are not tied to a promise yet.
+48 parts, 277 active promises. 304 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -381,8 +381,8 @@ Before a push or a GitHub command reaches a public repository, check the content
 
 - Design: D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`
-- 43 promises, 66 tests, 201 targets
-- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-467, PRM-468, PRM-469, PRM-477, PRM-478, PRM-479
+- 44 promises, 67 tests, 212 targets
+- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-467, PRM-468, PRM-469, PRM-477, PRM-478, PRM-479, PRM-484
 
 ### What does not go into maynae (oss-boundary)
 

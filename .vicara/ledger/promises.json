@@ -9505,5 +9505,22 @@
    "subject": "オーナーの決め: 要件の覧を作り、変え忘れを CI の検査で止め、約束の無い的を増やさない（12-24）"
   },
   "check": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）"
+ },
+ "PRM-484": {
+  "text": "publish-guard は、公開の repo を読むだけの gh api の道に在る repo の名を、一覧の語に当てない。読むだけと数えるのは、api が先頭で、道が repos/<owner>/<repo> の形で 1 つだけ在り、旗が絞り（--jq・--template）・頁（--paginate・--slurp）・--cache・--include・--silent・GET の方法だけの形。欄・入力・見出し・ほかの方法・-R・知らない語が 1 つでも在るか、旗の値か転送の先の所に - で始まる語が在るか、命令のどこかに、一重引用の外の $・逆引用符、<<、文を走らせるシェルか eval の段、引用の外の決めた字（英数字・空白・よくある記号）のほかの字（#・括弧・波括弧・逆斜線・glob・全角の空白など）が在れば、前と同じに全部の語を当てる。道の残りとほかの語は、読むだけでも当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "公開の repo を gh api で読むだけでも、道の repo の名が一覧の語に当たって止まった。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる"
  }
 }

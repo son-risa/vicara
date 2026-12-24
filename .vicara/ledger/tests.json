@@ -7810,5 +7810,9 @@
  "TST-1989": {
   "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
   "runner": "contract"
+ },
+ "TST-1990": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる",
+  "runner": "contract"
  }
 }

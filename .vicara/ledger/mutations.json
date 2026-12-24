@@ -12597,9 +12597,9 @@
   "promise": "PRM-426"
  },
  {
-  "key": "9e7e2482492e2379",
+  "key": "7636fd9c83bc16da",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...g.words, ...odd].join(\"\\n\"), \"utf-8\") });\n",
+  "find": "    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...said, ...odd].join(\"\\n\"), \"utf-8\") });\n",
   "replace": "",
   "expect_red": [
    "TST-1847"
@@ -17137,5 +17137,137 @@
   "why": "台本を変えた PR を見なくなる（2026-12-24）",
   "by": "skill",
   "promise": "PRM-482"
+ },
+ {
+  "key": "afeab6586f6e9c20",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const read = at >= 0 && ts.some",
+  "replace": "const read = false && ts.some",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "公開の repo を読むだけの gh api まで、道の repo の名で止まる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "ac4c646f6391f647",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (at >= 0 || !API_ENDPOINT.test(a)) return -1;",
+  "replace": "if (at >= 0 || !API_ENDPOINT.test(a)) continue;",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "知らない語を読み飛ばすと、欄やほかの方法で送る形まで、読むだけと扱う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "fd4dcc6b125104c4",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(a === \"-X\" || a === \"--method\") && words[k + 1] === \"GET\"",
+  "replace": "a === \"-X\" || a === \"--method\"",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "方法を確かめないと、DELETE や PATCH も読むだけと扱う（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "18f430b69e448f94",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": ".replace(/^[\\w.-]+\\/[\\w.-]+/u, \"\") : w",
+  "replace": ".replace(/^[\\s\\S]*$/u, \"\") : w",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "道を丸ごと外すと、道の残りに書いた語を見落とす（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "d3745d970d212c55",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "g.words.length === g.args.length && opensNothing(",
+  "replace": "opensNothing(",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "値の -R の後ろに隠れた送る旗を見落とす（2026-12-24、査読 d55b37fc の R1）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "902ff0aed4670d2d",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (cmd.includes(\"<<\")) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "引用の中の << で、読み手が落とした送る段を通す（2026-12-24、査読 bfd726e3 の R4）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "9505de010c2d57ac",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "return SHELLS.has(h) || h === \"eval\"; })) return false;",
+  "replace": "return false; })) return false;",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "前に読むだけの段を置くと、包みの中でシェルが開く送りまで通す（2026-12-24、査読 950f12bd の R2）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "5241baffb2490e98",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "/[$`]/u.test(q)) ? \"#\" : \"_\"",
+  "replace": "false) ? \"#\" : \"_\"",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "二重引用の中の変数に隠れた送る旗を見落とす（2026-12-24、査読 d55b37fc の R1）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "79f672c40a712c0f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "return /^[\\w \\t\\n.\\/:=@,%+~;&|<>-]*$/u.test(",
+  "replace": "return true || /^$/u.test(",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "シェルが開く字と、読み手どうしで読みが割れる字を通す（2026-12-24、査読 d55b37fc の R1・9b79c0f2 の R3）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "d34bc7c6f3494607",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (API_VALUE.has(a)) { if (words[++k]?.startsWith(\"-\")) return -1; continue; }",
+  "replace": "if (API_VALUE.has(a)) { k++; continue; }",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "値を取る旗のすぐ後に転送を置くと、後ろの送る旗を値と読む（2026-12-24、査読 92153f75 の R5）",
+  "by": "skill",
+  "promise": "PRM-484"
+ },
+ {
+  "key": "2e3b2e1098b83463",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (!redir[1] && words[++k]?.startsWith(\"-\")) return -1;",
+  "replace": "if (!redir[1]) k++;",
+  "expect_red": [
+   "TST-1990"
+  ],
+  "why": "引用した > の後の送る旗を、転送の先と読む（2026-12-24、査読 92153f75 の R5 から）",
+  "by": "skill",
+  "promise": "PRM-484"
  }
 ]
