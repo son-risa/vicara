@@ -587,6 +587,61 @@
     "en": "An analogy that people have not judged fit cannot be added to a file, and the AI cannot write the judgments. A user can name analogies not to use.",
     "ja": "人が妥当と判じていないたとえを、file に増やさせない。判定を AI には書かせない。使う人は、使わないたとえを自分で足せる。"
    }
+  },
+  "push-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Reading what a push really is",
+    "ja": "送りの見分け"
+   },
+   "req": {
+    "en": "A push written as data (a note, a commit message, a quoted string) does not stop the work, and a push that a shell or a script will really run is not taken for data.",
+    "ja": "データとして書いた送りの字（覚え書き・commit の文・引用）では止めず、殻や台本が本当に走らせる送りは、データと読まずに止める。"
+   }
+  },
+  "branch-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Which repos the branch gate watches",
+    "ja": "枝の門が見る repo"
+   },
+   "req": {
+    "en": "The gate knows its own repos by their declaration file, whichever of the two names it has, and leaves other repos alone.",
+    "ja": "宣言の file が 2 つの名のどちらでも自分の repo と見分け、宣言の無い repo には口を出さない。"
+   }
+  },
+  "docs": {
+   "group": "ledger",
+   "title": {
+    "en": "Documents that agree with the tools",
+    "ja": "文書と道具のつじつま"
+   },
+   "req": {
+    "en": "Numbers, names and paths written in documents and lists match what is really there. A list that shrinks or grows without notice turns a check red.",
+    "ja": "文書や名簿に書いた数・名前・道が、実物と合っている。知らないうちに増えたり減ったりしたら検査が赤になる。"
+   }
+  },
+  "handoff": {
+   "group": "review",
+   "title": {
+    "en": "Letters between conversations",
+    "ja": "会話どうしの便"
+   },
+   "req": {
+    "en": "A letter names what it is about and which version it speaks of, and shows whether the person it was sent to has opened it.",
+    "ja": "便は、何の話でどの版の話かを書き、宛てた相手が開いたかが分かる。"
+   }
+  },
+  "idle": {
+   "group": "measure",
+   "title": {
+    "en": "Checks while the computer is idle",
+    "ja": "空いている時の点検"
+   },
+   "req": {
+    "en": "Break tests run by themselves only while nobody uses the computer, oldest first, stop cleanly, and tell a person only when there is something to read.",
+    "ja": "誰もこの機械を使っていない間だけ、古い的から順に自分で点検し、きれいに止まり、読む物が在るときだけ知らせる。"
+   }
   }
  }
 }

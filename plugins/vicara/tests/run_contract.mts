@@ -545,7 +545,9 @@ function wholeRunChecks(): void {
   //   走った名前で数える（段3-6: test_contract.py に字面で書かれた名前で数える逃げ道は、その file と一緒に消した）
   const pm = JSON.parse(readFileSync(PROMISES, "utf-8")) as Record<string, { state?: string; check?: string }>;
   const active = Object.entries(pm).filter(([k, v]) => !k.startsWith("_") && v.state === "active");
-  const rt = names.map((n) => n.replaceAll("**", ""));
+  //   A whole-run check is counted by its head: it is printed after this count, so a promise on it would match nothing (2026-12-25)
+  //   全体の検査は頭の名で数える。刷るのがこの照らしの後なので、それを指す約束がどれにも当たらない（2026-12-25）
+  const rt = [...names.filter((n) => !isWhole(n)).map((n) => n.replaceAll("**", "")), ...WHOLE_HEADS];
   const count = (c: string): number => rt.filter((n) => n.includes(c)).length;
   const missing = active.map(([k, v]) => [k, v.check ? count(v.check) : 0] as const).filter(([, n]) => n !== 1).sort();
   check(!missing.length, "機構", "**約束の一覧: 約束が挙げる検査は、実際に走った検査の名前のちょうど 1 本に当たる**（一覧だけ残って試験が消えるのを止める）",

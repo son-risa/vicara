@@ -6,7 +6,7 @@ import { build } from "../bin/ratchet-target.ts";
 import { mutKey } from "../src/ledger.ts";
 
 const m = (expect_red: string, extra: Record<string, unknown> = {}) =>
-  ({ file: "hooks/x.py", find: "a", replace: "b", expect_red, why: "w", by: "skill", ...extra });
+  ({ file: "hooks/x.py", find: "a", replace: "b", expect_red, why: "w", by: "skill", promise: "PRM-1", ...extra });
 
 test("一度振った番号は変えない（新しい名前は末尾の番号を足す）", () => {
   const prior = { "TST-5": { name: "古い検査", runner: "contract" } };

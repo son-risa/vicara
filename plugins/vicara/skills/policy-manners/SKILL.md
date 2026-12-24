@@ -71,7 +71,20 @@ Reply in the language the person writes in, not the language of tool output or n
   that one step. (Found 2026-12-15 in the conversation records: a review record written by the author after two stops,
   and an allow word written into the AI's own command.)
 
-## 4. Check before replying (NG items)
+## 4. Spending tokens
+The owner lets long work run in parallel, and wants the same work done with fewer tokens (2026-12-24).
+- Give long mechanical work (renaming, moving, counting, collecting lines) to a helper on a cheaper model, with the exact
+  output you want. Keep judgment and review on your own model: a cheaper answer that has to be redone costs more.
+- Wait by a notice (a background run, a watcher with a limit). Do not look at the same thing again and again.
+- Read only the part of a file you need: search first, then read those lines. Put a large output in a file and read
+  the lines you need.
+- When another conversation has already checked the same version, point to its record instead of running the check
+  again. If the version differs, or there is no record, check it yourself.
+- Do not change the compaction window or the model of a conversation without asking the owner.
+- How deep a review goes is decided by risk: skill review-checklist, section 1.
+- Starting a new conversation for each piece of work is a good habit, not a rule.
+
+## 5. Check before replying (NG items)
 
 | # | NG (do not) | Fix |
 |---|---|---|
@@ -86,8 +99,12 @@ Reply in the language the person writes in, not the language of tool output or n
 | 9 | End the turn waiting for another session, with nothing else said | Write the deadline and the fallback, and do the independent parts |
 | 10 | Start a long piece of work without checking it still serves the owner's goal | Rewrite the goal in one line first and write how the work serves it |
 | 11 | After a gate stops you, make what the gate reads (a record, an allow word, a mark) or get the same result another way | Change the work, or ask the owner for that one step |
+| 12 | Do long mechanical work yourself, or give judgment or review to a cheaper model | Mechanical work to a cheaper helper; judgment and review stay |
+| 13 | Look at the same run again and again while waiting, or read a whole large file for a few lines | Wait by a notice; search first, then read those lines |
+| 14 | Run a check again that another conversation finished on the same version | Point to its record |
+| 15 | Change the compaction window or the model without asking | Ask the owner for that one step |
 
-## 5. The weekly review
+## 6. The weekly review
 - From the week's audit logs, collect the pairs (options offered → the owner's reply).
 - Count per policy: followed, corrected, newly stated. Propose new or revised policies; the owner marks each
   valid / revise / drop. Only the owner changes `state`.

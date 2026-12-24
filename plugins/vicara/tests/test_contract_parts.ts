@@ -16,6 +16,7 @@
 //   The bundler's someoneElse (who wrote a file that changed in the live state folder) is measured here on a copy of the folder
 //   (P4 段3-5, 2026-11-12; the 20 checks moved from the contract test with their names)
 //   束ね役の someoneElse（本物の置き場で変わった file を誰が書いたか）を、写しの置き場で測る（契約試験から名前ごと 20 本を移した）
+import { build as buildTarget } from "../../../packages/core/bin/ratchet-target.ts";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -728,4 +729,10 @@ test("隔離の検査: 本物の置き場では、同時に走る別の手元 CI
   assert.ok(rc.includes("const real0 = plan.whole && realToo ? fingerprint(realToo) : {};"));
   const ci = readFileSync(join(PLUGIN, "scripts", "ci_local.mts"), "utf-8");
   assert.ok(ci.includes("const problem = finishRunState(RUN_STATE, realState);"));
+});
+
+test("**的の一覧: 約束を指していない的が 1 個でも在れば、台帳を作る器は的の名を言って止まる**", () => {
+  const m = { file: "hooks/x.py", find: "a", replace: "b", expect_red: "ある検査", why: "w", by: "skill" };
+  assert.equal(buildTarget([{ ...m, promise: "PRM-1" }], {}, () => true).mutations.length, 1);
+  for (const promise of [undefined, "", 1]) assert.throws(() => buildTarget([{ ...m, promise: "PRM-1" }, { ...m, promise }], {}, () => true), /1 targets name no promise.*hooks\/x\.py \(ある検査\)/u);
 });

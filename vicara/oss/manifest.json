@@ -6,6 +6,7 @@
  ],
  "files": {
   ".claude-plugin/marketplace.json": "own",
+  ".vicara/drift.json": "own",
   ".vicara/follow.json": "own",
   ".vicara/ledger/bindings.json": "own",
   ".vicara/ledger/mutations.json": "own",
