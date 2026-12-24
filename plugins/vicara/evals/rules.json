@@ -2177,6 +2177,11 @@
     "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
     "旧名": "deny_publish_send_not_alone"
    },
+   "publish-guard/unread_file": {
+    "decision": "deny",
+    "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",
+    "旧名": "deny_publish_unread_file"
+   },
    "publish-guard/unreadable": {
     "decision": "deny",
     "条": "publish-guard/公開の maynae へ出す物を出ていく前に点検する",

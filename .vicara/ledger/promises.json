@@ -9347,7 +9347,7 @@
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 値に create・new と書いただけの gh pr（edit・comment・list・view）は PR を作る形と読まず、木の問題では止めない"
  },
  "PRM-477": {
-  "text": "publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない。データの字は、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語と、cat・tee・git commit -F - が受ける、区切りを引用した heredoc の本文の 2 つだけ。命令の段が全部、渡された物を走らせない段の一覧に在り、置換・括弧が無いときに限る。それ以外は前と同じに数えて止める",
+  "text": "publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない。データの字は、次の 2 つだけ。(1) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。(2) file を 1 つ書いてそこで終わる命令の、区切りを引用した heredoc の本文（cat と tee）。それ以外は前と同じに数えて止める",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -9357,10 +9357,44 @@
   ],
   "origin": {
    "repo": "ratchet",
-   "commit": "3c9c294",
+   "commit": "622d84a",
    "date": "2026-12-24",
    "subject": "7 日で止めた 137 命令のうち 63 は、gh・push の字が検索の型・引用・heredoc の本文だけに在った。オーナーの許し（2026-12-24、朝の 1 通の 2）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と file に書く本文（区切りを引用した heredoc）の中の gh・push・cd の字は数えず、公開の clone でも通す"
+ },
+ "PRM-478": {
+  "text": "publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す。外すのは、その値が公開と判じた repo の名と同じときだけ。文を出さない呼び出し（gh pr list・view・checks と gh run list・view・watch を、前に何も置かず書いた形）は、語も file も当てない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "622d84a",
+   "date": "2026-12-24",
+   "subject": "idp の gh pr list -R son-risa/maynae が、repo の名前そのものが一覧の語に当たって止まった。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の、送り先を指す -R の値と、文を出さない呼び出し（pr list・view・checks、run list・view・watch）は一覧の語に当てない"
+ },
+ "PRM-479": {
+  "text": "publish-guard は、公開の repo への gh が文を取る file（--body-file・--notes-file・--input、pr・issue・release の -F、gh api の key=@file）が、門の走る時に無いか、同じ命令の別の段が書きうる（名を書いていて、読むだけの段でない）なら、読めないとして止める（unread_file）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "622d84a",
+   "date": "2026-12-24",
+   "subject": "査読 R3: 同じ命令の中で書いた本文の file が、読まれないまま公開へ出る形が前から在った。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）"
  }
 }

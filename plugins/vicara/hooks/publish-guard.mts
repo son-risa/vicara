@@ -51,8 +51,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, HEREDOC, isEntry, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
-import { PUSH_LOOSE, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin, writesFileOnly } from "../vendor/maynae/hooks/push-guard.mts";
+import { deny, falsy, isEntry, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
+import { PUSH_LOOSE, pushTargets, pyExpanduser, pyGet, pyIsdir, pyJoin } from "../vendor/maynae/hooks/push-guard.mts";
 import { CD, git, PR_LOOSE, unquoted } from "../vendor/maynae/hooks/pr-guard.mts";
 import type * as PublishConfig from "../../../vicara/oss/publish-config.mts";
 
@@ -85,6 +85,7 @@ export const RULES = [
   "hook_skip",          // a send that skips the pre-push hook or rewrites where it sends in the command / フックを飛ばす・命令の中で送り先を書き換える送り
   "setup_in_send",      // a send with a step that changes where it goes, the hook, the config read, the git dir or the word list / 行き先・フック・読む設定・git の dir・語の一覧を変える段のある送り
   "send_not_alone",     // a send with a step not on the list of steps allowed beside it / 送りと一緒に置ける段の一覧に無い段のある送り
+  "unread_file",        // the text file of a gh call that may go public is not there, or this command writes it / 公開へ出る gh の文の file が無いか、同じ命令が書く
   "unreadable",         // a push, or a gh call that may go public, in a command that cannot be read / 読めない命令の push・公開へ出るかもしれない gh
   "undeclared",
   "decision_undeclared",
@@ -320,7 +321,7 @@ export function revsFor(top: string, repo: string, tip: string): string[] {
 /** One step's gh call: the repo it names (-R in every spelling, the api path, GH_REPO) or that gh's default repo decides, and all of
  *  its words. Any subcommand (review 29cb8ac0 G3: issue, release, pr review and merge sent words unchecked). `gh api graphql` names no
  *  repo: graphql is set / 1 段の gh の呼び出し。サブコマンドを問わない。graphql は repo を名指さない */
-export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; creates: boolean; repo: string | null; byDefault: boolean; graphql: boolean; args: string[] } | null {
+export function ghCall(seg: string[], env: Record<string, string>, names: readonly string[] = FLOOR): { verb: string; creates: boolean; repo: string | null; byDefault: boolean; graphql: boolean; args: string[]; words: string[]; flagged: string[] } | null {
   const i = headIdx(seg);
   if (baseName(seg[i]) !== "gh" || i + 1 >= seg.length) return null;
   const local = { ...env };
@@ -328,12 +329,14 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   const args = seg.slice(i + 1);
   let repo: string | null = null;
   const words: string[] = [];   // the words that are not the repo flag / repo の旗を除いた語
+  const flagged: string[] = [];   // the repo flag's values / repo の旗の値
   for (let k = 0; k < args.length; k++) {
     const a = args[k];
     if (a === "-R" || a === "--repo") repo = args[++k] ?? null;
     else if (a.startsWith("--repo=")) repo = a.slice(7);
     else if (/^-R./u.test(a)) repo = a.slice(2).replace(/^=/u, "");
-    else words.push(a);
+    else { words.push(a); continue; }
+    if (repo !== null) flagged.push(repo);
   }
   const verb = words.slice(0, 2).join(" ");
   //   `gh -R o/r pr create`, `gh pr -R o/r create` and the alias `new` open a PR too (2026-12-24). The word right after `pr` decides, so a
@@ -342,7 +345,7 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   const makes = (w: string | undefined): boolean => w === "create" || w === "new";
   const pr = words[0]?.startsWith("-") ? words.indexOf("pr") : words[0] === "pr" ? 0 : -1;
   const creates = pr >= 0 && (makes(words[pr + 1]) || (!!words[pr + 1]?.startsWith("-") && words.slice(pr + 2).some(makes)));
-  const no = { verb, creates, byDefault: false, graphql: false, args };
+  const no = { verb, creates, byDefault: false, graphql: false, args, words, flagged };
   if (words[0] === "api") {
     if (args.includes("graphql")) return { ...no, repo, graphql: true };
     const path = args.find((a) => /^\/?repos\//u.test(a));
@@ -352,6 +355,29 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
   if (repo !== null && !repo.includes("{")) return { ...no, repo };
   if (local.GH_REPO) return { ...no, repo: local.GH_REPO };
   return { ...no, repo: null, byDefault: true };
+}
+
+//   gh calls that send no text to the repo (closed: these alone, with nothing before them) / repo へ文を出さない gh（閉じる向き: これだけ。前に何も無い形）
+const GH_LOOKS: Record<string, string[]> = { pr: ["list", "view", "checks"], run: ["view", "list", "watch"] };
+/** The files a gh call takes its text from, "-" for standard input. `-F` names a file only for pr, issue and release; for api it is a
+ *  field, and a file only after `=@` / gh が文を取る file。標準入力は "-"。`-F` が file を指すのは pr・issue・release だけで、api では欄。欄は `=@` の後ろだけが file */
+export function ghFiles(words: string[]): string[] {
+  const out: string[] = [], prose = ["pr", "issue", "release"].includes(words[0]), api = words[0] === "api" || words[0] === "workflow";
+  words.forEach((a, k) => {
+    const f = ["--body-file", "--notes-file", "--input"].includes(a) || (prose && a === "-F") ? words[k + 1] ?? ""
+      : /^(?:--body-file|--notes-file|--input)=([\s\S]*)$/u.exec(a)?.[1] ?? (prose ? /^-F=?([\s\S]+)$/u.exec(a)?.[1] : undefined)
+        ?? (api ? /^(?:-F|--field=)?[^=\s]+=@([\s\S]+)$/u.exec(a)?.[1] : undefined);
+    if (f !== undefined) out.push(f);
+  });
+  return out;
+}
+/** Another step of the command that may write the file: it names the file and does more than read it, or sends its output there. What the
+ *  gate reads now is then not what gh will send / 同じ命令の別の段がその file を書きうるか: 名を書いていて、読むだけの段でないか、出力の先にしている。
+ *  そのとき、門がいま読む中身は gh が出す中身ではない */
+export function writtenHere(steps: string[][], self: string[], file: string): boolean {
+  const base = file.split("/").at(-1)!;
+  return steps.some((s) => s !== self && s.some((w) => w.includes(base))
+    && (!readStep(s) || s.some((w, k) => /^(?:\d+|&)?>/u.test(w) && (w.includes(base) || (WRITE_REDIR.test(w) && !!s[k + 1]?.includes(base))))));
 }
 
 /** gh's default repo in a clone: the remote marked gh-resolved, else upstream, github, origin, else the first / gh の既定の repo */
@@ -676,99 +702,82 @@ export function commitTextSafe(cmd: string): string {
   return b;
 }
 
-//   Steps that run nothing they are given (closed: a list of what is allowed). Only when every step of a command is one of these is a
-//   search pattern or a body written to a file surely data: nothing in the command can run it /
-//   渡された物を走らせない段（閉じる向き: 許す形の一覧）。命令の段が全部これのときだけ、検索の型と file に書く本文は確かにデータで、
-//   同じ命令の中でそれを走らせる物が無い
-const INERT = new Set(["cat", "tee", "grep", "egrep", "fgrep", "rg", "jq", "head", "tail", "wc", "ls", "echo", "printf", "mkdir", "cd",
-  "pwd", "true", "test", "[", "sort", "uniq", "cut", "tr", "date", "basename", "dirname", "diff", "for", "done", "fi"]);
-const LEAD_WORD = new Set(["do", "then", "else", "if", "while", "until", "!", "command"]);
-//   Options of the above that start a program, and variables that choose one / 上の段で別の道具を起こす旗と、道具を選ぶ変数
-const STARTS = /^--(?:pre|hostname-bin|compress-prog)/u;
-const PICKS = /PATH|ENV|^GIT_|^GH_|^LD_|^DYLD|PAGER|EDITOR|SHELL|HOME|IFS/u;
-//   A place git or a shell runs files from / git や殻が file を走らせる場所
-const RUN_PLACE = /(?:^|[/=])(?:\.git|\.husky|hooks|\.config|\.[a-z]*(?:rc|profile|env|config))(?:\/|$)/u;
-export function inertStep(seg0: string[]): boolean {
+//   Steps that only read (closed: a list of what is allowed). A search is data only when every step is one of these: nothing is written,
+//   and nothing is given to a program that runs it / 読むだけの段（閉じる向き: 許す形の一覧）。検索がデータなのは、段が全部これのときだけ。
+//   何も書かず、渡された物を走らせる道具も無い
+const READS = new Set(["cat", "grep", "egrep", "fgrep", "rg", "jq", "head", "tail", "wc", "ls", "echo", "printf", "cd", "pwd", "true",
+  "cut", "tr", "basename", "dirname", "do", "done"]);
+const LOOK_GIT = new Set(["grep", "log", "show", "diff", "status", "ls-files", "rev-parse"]);
+//   Words a step may begin with, before its command / 段の頭に立ち、後ろに命令が来る語
+const LEAD_WORD = new Set(["do", "command"]);
+export function readStep(seg0: string[]): boolean {
   let k = 0;
-  while (k < seg0.length && LEAD_WORD.has(seg0[k])) k++;
-  const seg = seg0.slice(k);
-  const writes = seg.some((w, i) => i > 0 && WRITE_REDIR.test(seg[i - 1]) && RUN_PLACE.test(w));
-  if (writes) return false;
-  let h = seg[0] === "export" ? 1 : 0;
-  for (; h < seg.length && ASSIGN.test(seg[h]); h++) if (PICKS.test(seg[h].split("=")[0]) || RUN_PLACE.test(seg[h])) return false;
-  if (h >= seg.length) return true;
-  if (seg[0] === "export") return false;
-  const head = seg[h], rest = seg.slice(h + 1);
+  while (k + 1 < seg0.length && LEAD_WORD.has(seg0[k])) k++;
+  const [head, ...rest] = seg0.slice(k);
+  //   One small letter: `for PATH in …` and zsh's `path` choose the programs / 小文字 1 字だけ。`for PATH in …` や zsh の `path` は道具の探し先を替える
+  if (head === "for") return /^[a-z]$/u.test(rest[0] ?? "") && rest[1] === "in";
   if (head === "git") {
-    const g = gitStep(seg);
-    if (!g || g.cs.length || g.gitDir !== null) return false;
-    return g.sub === "push" || (g.sub === "grep" ? !g.rest.some((w) => /^(?:-[A-Za-z]*O|--open|--ext)/u.test(w)) : gitOptsOk(g.sub, g.rest));
+    const g = rest[0] === "-C" ? rest.slice(2) : rest;
+    return LOOK_GIT.has(g[0] ?? "") && !g.some((w) => /^(?:-[A-Za-z]*O|--open|--ext|--output|--textconv)/u.test(w));
   }
-  if (head === "gh") return Object.hasOwn(GH_OK, rest[0] ?? "") && GH_OK[rest[0]].includes(rest[1]);
   if (head === "sed") return rest[0] === "-n" && /^[\d,$p;]+$/u.test(rest[1] ?? "") && !rest.slice(1).some((w) => w.startsWith("-"));
-  if ((head === "tee" || head === "cd") && rest.some((w) => RUN_PLACE.test(w))) return false;
-  return INERT.has(head) && !rest.some((w) => STARTS.test(w));
+  //   Their second name, and `-o`, are written to / 2 つ目の名と `-o` は書き先になる
+  if (head === "sort" || head === "uniq") return rest.every((w) => /^(?:-[a-np-zA-Z\d,.]+|\d+)$/u.test(w));
+  return READS.has(head) && !(head === "rg" && rest.some((w) => /^--(?:pre|hostname)/u.test(w)));
 }
-const SEARCH_HEAD = /^\s*(?:(?:do|then|else|if|while|until|!|command)\s+)*(?:grep|egrep|fgrep|rg|jq|git(?:\s+-C\s+[^\s'"$`\\]+)?\s+grep)\s/u;
+const SEARCH_HEAD = /^\s*(?:(?:do|command)\s+)*(?:grep|egrep|fgrep|rg|jq|git(?:\s+-C\s+[\w./~@+-]+)?\s+grep)\s/u;
+//   A command that writes one text file and ends there: `cd` and `mkdir` with plain names, then `cat > name` or `tee name` with a quoted
+//   marker / file を 1 つ書いて、そこで終わる命令。素の名の `cd`・`mkdir` の後に、区切りを引用した `cat > 名` か `tee 名`
+const NAME = "(?!-)[\\w./~@+-]+";
+const WRITE_ONLY = new RegExp(`^\\s*(?:(?:cd|mkdir(?:[ \\t]+-p)?)(?:[ \\t]+${NAME})+[ \\t]*(?:&&|;|\\n)\\s*)*`
+  + `(?:cat[ \\t]*>>?[ \\t]*(${NAME})|tee(?:[ \\t]+-a)?[ \\t]+(${NAME}))[ \\t]*<<[ \\t]*(['"])(\\w+)\\3[ \\t]*\\n`, "u");
+//   A place git or a shell runs files from / git や殻が file を走らせる場所
+const RUN_PLACE = /(?:^|\/)(?:\.git|\.husky|hooks|githooks|\.config|\.[a-z]*(?:rc|profile|env|config))(?:\/|$)/u;
 
 /** The command as the counts below read it (2026-12-24, the owner's choice): the spelling of a send or of gh is counted anywhere in the
- *  text, so a search for the words, or a note holding them, was stopped. Blanked to spaces: the body of a heredoc with a quoted marker
- *  that `cat`, `tee` or `git commit -F -` takes, and a word of a search (grep, rg, git grep, jq) that is one single-quoted string. Only
- *  when every step is one that runs nothing it is given, with no substitution, no parenthesis and no other heredoc; otherwise the command
- *  as written. Places and newlines do not move /
+ *  text, so a search for the words, or a note holding them, was stopped. Two forms are blanked to spaces, each read whole, and any other
+ *  command comes back as written: (1) a command that writes one text file and ends there: the body; (2) a command whose every step only
+ *  reads: a word of a search (grep, rg, git grep, jq) that is one single-quoted string. Places and newlines do not move /
  *  下の数えが読む命令（2026-12-24、オーナーの決め）。送りと gh の綴りは字の全体から数えるので、その語を探す命令や、その語を含む控えの本文で止まった。
- *  空白にするのは、区切りの語を引用した heredoc の本文で `cat`・`tee`・`git commit -F -` が受ける物と、検索（grep・rg・git grep・jq）の、丸ごと
- *  1 つの一重引用の語。命令の段が全部「渡された物を走らせない」段で、置換・括弧・ほかの heredoc が無いときだけ。でなければ書いたまま。
- *  位置と改行は動かない */
+ *  空白にする形は 2 つで、どちらも命令の全体を読んで決める。ほかの命令は書いたまま返す。(1) file を 1 つ書いて、そこで終わる命令の本文。
+ *  (2) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。位置と改行は動かない */
 export function dataBlanked(cmd: string): string {
-  if (!cmd.includes("'") && !cmd.includes("<<")) return cmd;
-  const steps = flatSteps(cmd);
-  const docs = new Map([...cmd.matchAll(HEREDOC)].map((m) => [m.index!, m]));
-  //   The line that closes a heredoc is read as a step of one word / heredoc を閉じる行は、1 語の段と読まれる
-  const marks = new Set([...docs.values()].map((m) => m[1]));
-  if (steps === null || !steps.every((s) => (s.length === 1 && marks.has(s[0])) || inertStep(s))) return cmd;
   const spans: [number, number][] = [];
-  let step = 0;   // where the step begins / 段の始まり
-  let i = 0;
-  while (i < cmd.length) {
-    const c = cmd[i], two = cmd.slice(i, i + 2);
-    if (c === "\\") { i += 2; continue; }
-    if (c === "`" || c === "(" || c === ")" || two === "$'" || two === '$"') return cmd;
-    if (c === "#" && (i === 0 || /[\s;&|]/u.test(cmd[i - 1]))) { while (i < cmd.length && cmd[i] !== "\n") i++; continue; }
-    if (";&|\n".includes(c)) { step = ++i; continue; }
-    if (two === "<<" && cmd[i + 2] !== "<") {
-      const m = docs.get(i);
-      if (!m || !/^<<[ \t]*(['"])\w+\1/u.test(m[0]) || !writesFileOnly(cmd, i, m[2])) return cmd;
-      const [a, b] = m.indices![3]!, end = i + m[0].length;
-      //   An empty body makes the pattern run on to a later marker; a line that only begins with the marker does not end the body /
-      //   本文が空だと、型は後ろの区切りまで読み進む。区切りの語で始まるだけの行は、本文の終わりではない
-      if (new RegExp(`^${m[1]}(?:\\n|$)`, "u").test(cmd.slice(a, b)) || (end < cmd.length && cmd[end] !== "\n")) return cmd;
-      spans.push([a, b]);
-      i = end;
-      continue;
-    }
-    if (c === "'") {
-      const j = cmd.indexOf("'", i + 1);
-      if (j < 0) return cmd;
-      if (/\s/u.test(cmd[i - 1] ?? "") && (j + 1 >= cmd.length || /[\s;&|]/u.test(cmd[j + 1])) && SEARCH_HEAD.test(cmd.slice(step, i))) spans.push([i + 1, j]);
-      i = j + 1;
-      continue;
-    }
-    if (c === '"') {
-      let j = i + 1;
-      for (; j < cmd.length && cmd[j] !== '"'; j++) {
-        if (cmd[j] === "\\") j++;
-        else if (cmd[j] === "`" || cmd.startsWith("$(", j)) return cmd;
+  const w = WRITE_ONLY.exec(cmd);
+  if (w) {
+    //   The first line that is the marker closes the body; after it, nothing / 区切りの語だけの最初の行が本文を閉じる。その後ろには何も無い
+    const a = w[0].length, lines = cmd.slice(a).split("\n"), n = lines.indexOf(w[4]);
+    if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || RUN_PLACE.test(w[1] ?? w[2])) return cmd;
+    spans.push([a, a + lines.slice(0, n).join("\n").length]);
+  } else {
+    if (!cmd.includes("'") || cmd.includes("<<")) return cmd;
+    const steps = flatSteps(cmd);
+    if (steps === null || !steps.every(readStep)) return cmd;
+    let step = 0;   // where the step begins / 段の始まり
+    for (let i = 0; i < cmd.length; i++) {
+      const c = cmd[i];
+      //   Outside quotes: no escape, substitution, parenthesis or comment / 引用の外に、逃がし・置換・括弧・注釈が無い
+      if ("\\`()#".includes(c) || /^\$[^\w{]|^\$\{\W/u.test(cmd.slice(i, i + 3))) return cmd;
+      if (c === ">") {
+        const to = /^>(?:[ \t]*\/dev\/null|&[12])(?=[\s;|&]|$)/u.exec(cmd.slice(i));
+        if (!to) return cmd;
+        i += to[0].length - 1;
+      } else if (";&|\n".includes(c)) step = i + 1;
+      else if (c === "'") {
+        const j = cmd.indexOf("'", i + 1);
+        if (j < 0) return cmd;
+        if (/\s/u.test(cmd[i - 1] ?? "") && /^(?:$|[\s;&|])/u.test(cmd.slice(j + 1, j + 2)) && SEARCH_HEAD.test(cmd.slice(step, i))) spans.push([i + 1, j]);
+        i = j;
+      } else if (c === '"') {
+        const q = /^"(?:[^"\\`$]|\\[^\n]|\$(?=\w)|\$\{\w+\})*"/u.exec(cmd.slice(i));
+        if (!q) return cmd;
+        i += q[0].length - 1;
       }
-      if (j >= cmd.length) return cmd;
-      i = j + 1;
-      continue;
     }
-    i++;
   }
-  let out = "", last = 0;
-  for (const [a, b] of spans) { out += cmd.slice(last, a) + cmd.slice(a, b).replace(/[^\n]/g, " "); last = b; }   // code units / 符号単位
-  return out + cmd.slice(last);
+  let out = cmd;
+  for (const [a, b] of spans) out = out.slice(0, a) + out.slice(a, b).replace(/[^\n]/g, " ") + out.slice(b);   // code units / 符号単位
+  return out;
 }
 
 export function main(d: Payload): void {
@@ -876,6 +885,7 @@ export function main(d: Payload): void {
   const texts: { label: string; b: Buffer }[] = [];
   let readGh = 0;
   let stdinBody = false;
+  let ghFile: string | null = null;   // a file whose text cannot be read here / ここで文を読めない file
   for (const seg of steps ?? []) {
     if (seg.length && seg.every((w) => w === "export" || /^[A-Za-z_]\w*=/u.test(w))) {
       for (const w of seg) { const m = /^GH_REPO=([\s\S]*)$/u.exec(w); if (m) env.GH_REPO = m[1]; }
@@ -893,15 +903,21 @@ export function main(d: Payload): void {
     }
     if (!ts.length) continue;
     //   All the words, and every file a word names (--body-file, -F, --notes-file, --input, key=@file) / 語を全部と、語が名指す file を全部
-    texts.push({ label: `gh ${g.verb}`, b: Buffer.from(g.args.join("\n"), "utf-8") });
-    g.args.forEach((a, k) => {
-      const f0 = ["--body-file", "-F", "--notes-file", "--input"].includes(a) ? g.args[k + 1]
-        : /^(?:--body-file|--notes-file|--input)=(.+)$/u.exec(a)?.[1] ?? /^[^=\s]+=@(.+)$/u.exec(a)?.[1];
+    //   The repo flag's value is where it goes, not what goes out, when it names a repo found public (2026-12-24: the name itself held a
+    //   word of the list, so `gh pr list -R` was stopped). A call that sends no text is not read /
+    //   repo の旗の値は、公開と判じた repo の名なら、送り先で、出ていく物ではない（2026-12-24: 名前そのものが一覧の語に当たり、`gh pr list -R` が止まった）。
+    //   文を出さない呼び出しは照らさない
+    if (Object.hasOwn(GH_LOOKS, seg[1] ?? "") && seg[0] === "gh" && GH_LOOKS[seg[1]].includes(seg[2] ?? "")) continue;
+    const odd = g.flagged.filter((r) => !ts.some((t) => t.repo.toLowerCase() === r.toLowerCase()));
+    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...g.words, ...odd].join("\n"), "utf-8") });
+    for (const f0 of ghFiles(g.words)) {
       //   A body read from standard input (`-`) cannot be read here (review 89872653 H3) / 標準入力から読む本文（-）はここで読めない（査読 H3）
-      if (f0 === "-") { stdinBody = true; return; }
-      const f = f0 ? (f0.startsWith("/") ? f0 : join(String(cwd), pyExpanduser(f0))) : null;
-      if (f && existsSync(f) && statSync(f).isFile()) texts.push({ label: `gh ${g.verb} file ${f0}`, b: readFileSync(f) });
-    });
+      if (f0 === "-") { stdinBody = true; continue; }
+      const f1 = pyExpanduser(f0), f = f1.startsWith("/") ? f1 : join(String(cwd), f1);
+      //   Not there yet, or written by this same command: what goes out cannot be read (2026-12-24) / まだ無い file と、同じ命令が書く file: 出ていく文を読めない
+      if (!f0 || !existsSync(f) || !statSync(f).isFile() || writtenHere(steps ?? [], seg, f0)) { ghFile ??= f0 || "?"; continue; }
+      texts.push({ label: `gh ${g.verb} file ${f0}`, b: readFileSync(f) });
+    }
   }
   //   A gh call the steps did not read (the command cannot be read, or gh is written somewhere no step has it at the head): stopped
   //   when a public name shows, GH_REPO or gh's default repo is public (closed) / 段で読めない gh（命令が読めない・頭でない所に gh が在る）は、
@@ -927,6 +943,11 @@ export function main(d: Payload): void {
   if (pushUnread || ghUnread || cdUnread) {
     record(d, "deny", "unreadable", { x_gate: pushUnread || (cdUnread && rawSends > 0) ? "push" : "pr" });
     deny(text("publish-guard.unreadable", {}));
+    return;
+  }
+  if (ghFile !== null) {
+    record(d, "deny", "unread_file", { x_gate: "pr" });
+    deny(text("publish-guard.unread_file", { file: ghFile }));
     return;
   }
   const any = roots.length > 0 || ghTargets.size > 0 || stops.length > 0;

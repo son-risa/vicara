@@ -11711,10 +11711,10 @@
   "promise": "PRM-385"
  },
  {
-  "key": "43af0ff1c806ca9b",
+  "key": "ee9ac2adb6d25fbe",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (f && existsSync(f) && statSync(f).isFile()) texts.push(",
-  "replace": "if (false) texts.push(",
+  "find": "texts.push({ label: `gh ${g.verb} file ${f0}`, b: readFileSync(f) });",
+  "replace": "",
   "expect_red": [
    "TST-1762"
   ],
@@ -12597,9 +12597,9 @@
   "promise": "PRM-426"
  },
  {
-  "key": "1c4cca83121d8537",
+  "key": "9e7e2482492e2379",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "    texts.push({ label: `gh ${g.verb}`, b: Buffer.from(g.args.join(\"\\n\"), \"utf-8\") });\n",
+  "find": "    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...g.words, ...odd].join(\"\\n\"), \"utf-8\") });\n",
   "replace": "",
   "expect_red": [
    "TST-1847"
@@ -12741,10 +12741,10 @@
   "promise": "PRM-432"
  },
  {
-  "key": "5d0bd6fa2d77f0f1",
+  "key": "03a0d74d99ec06d2",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "const f0 = [\"--body-file\", \"-F\", \"--notes-file\", \"--input\"].includes(a)",
-  "replace": "const f0 = [\"--body-file\", \"-F\", \"--input\"].includes(a)",
+  "find": "const f = [\"--body-file\", \"--notes-file\", \"--input\"].includes(a)",
+  "replace": "const f = [\"--body-file\", \"--input\"].includes(a)",
   "expect_red": [
    "TST-1850"
   ],
@@ -13089,10 +13089,10 @@
   "promise": "PRM-435"
  },
  {
-  "key": "c813044a6d8de780",
+  "key": "97e66010166244bf",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (f0 === \"-\") { stdinBody = true; return; }",
-  "replace": "if (f0 === \"-\") return;",
+  "find": "if (f0 === \"-\") { stdinBody = true; continue; }",
+  "replace": "if (f0 === \"-\") continue;",
   "expect_red": [
    "TST-1884"
   ],
@@ -16563,9 +16563,9 @@
   "promise": "PRM-468"
  },
  {
-  "key": "f75a07929bad8364",
+  "key": "edad7631005e5803",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "    else words.push(a);\n",
+  "find": "    if (repo !== null) flagged.push(repo);\n",
   "replace": "    words.push(a);\n",
   "expect_red": [
    "TST-1963"
@@ -16659,58 +16659,22 @@
   "promise": "PRM-477"
  },
  {
-  "key": "6bc95bb2bef31619",
+  "key": "f614d2989c7274ea",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "!steps.every((s) => (s.length === 1 && marks.has(s[0])) || inertStep(s))",
+  "find": "lines.slice(n + 1).some((l) => l.trim()) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "書いた後の段を見ないと、書いて走らせる台本の gh が隠れる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "0fb7dae740b4a785",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "RUN_PLACE.test(w[1] ?? w[2])",
   "replace": "false",
-  "expect_red": [
-   "TST-1965"
-  ],
-  "why": "渡された物を走らせる段が在っても空けると、書いて走らせる台本の gh が隠れる（2026-12-24）",
-  "by": "skill",
-  "promise": "PRM-477"
- },
- {
-  "key": "8c4caee3b3bbe24d",
-  "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (c === \"`\" || c === \"(\" || c === \")\" || two === \"$'\" || two === '$\"') return cmd;",
-  "replace": "",
-  "expect_red": [
-   "TST-1965"
-  ],
-  "why": "置換と関数の括弧を見ないと、検索の結果を走らせる形が隠れる（2026-12-24）",
-  "by": "skill",
-  "promise": "PRM-477"
- },
- {
-  "key": "8b5b3221aaf127af",
-  "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "!/^<<[ \\t]*(['\"])\\w+\\1/u.test(m[0]) || ",
-  "replace": "",
-  "expect_red": [
-   "TST-1965"
-  ],
-  "why": "区切りを引用しない heredoc の本文は、中の $( ) が走る（2026-12-24）",
-  "by": "skill",
-  "promise": "PRM-477"
- },
- {
-  "key": "bce8ed24e341172f",
-  "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "new RegExp(`^${m[1]}(?:\\\\n|$)`, \"u\").test(cmd.slice(a, b)) || ",
-  "replace": "",
-  "expect_red": [
-   "TST-1965"
-  ],
-  "why": "空の本文を読み違えると、後ろの本物の gh を本文と読む（2026-12-24）",
-  "by": "skill",
-  "promise": "PRM-477"
- },
- {
-  "key": "89fca32593919d96",
-  "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "  if (writes) return false;\n",
-  "replace": "",
   "expect_red": [
    "TST-1965"
   ],
@@ -16719,9 +16683,45 @@
   "promise": "PRM-477"
  },
  {
-  "key": "50635c64d786ac2b",
+  "key": "7e63f84f1c1fa67e",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "&& !rest.some((w) => STARTS.test(w))",
+  "find": "steps === null || !steps.every(readStep)",
+  "replace": "steps === null",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "読むだけでない段が在っても空けると、探した字を殻へ流す形が隠れる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "57e8470bfbc69855",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "return /^[a-z]$/u.test(rest[0] ?? \"\") && rest[1] === \"in\";",
+  "replace": "return true;",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "輪の変数が PATH だと、道具の探し先が替わる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "eb63388abd87c64f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "return rest.every((w) => /^(?:-[a-np-zA-Z\\d,.]+|\\d+)$/u.test(w));",
+  "replace": "return true;",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "sort -o と uniq の 2 つ目の名は書き先になる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "595b0e380a2f138d",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": " && !(head === \"rg\" && rest.some((w) => /^--(?:pre|hostname)/u.test(w)))",
   "replace": "",
   "expect_red": [
    "TST-1965"
@@ -16731,15 +16731,87 @@
   "promise": "PRM-477"
  },
  {
-  "key": "5f8693bd1ef54b6c",
+  "key": "0dfb189a951b8d76",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (PICKS.test(seg[h].split(\"=\")[0]) || RUN_PLACE.test(seg[h])) return false;",
-  "replace": ";",
+  "find": "if (!to) return cmd;",
+  "replace": "if (!to) continue;",
   "expect_red": [
    "TST-1965"
   ],
-  "why": "PATH を替えると、書いた file が ls の名で走る（2026-12-24）",
+  "why": "探した字を file に書く形は、後で走らせる台本になりうる（2026-12-24）",
   "by": "skill",
   "promise": "PRM-477"
+ },
+ {
+  "key": "9419a43e540e44e6",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (Object.hasOwn(GH_LOOKS, seg[1] ?? \"\") && seg[0] === \"gh\" && GH_LOOKS[seg[1]].includes(seg[2] ?? \"\")) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-1966"
+  ],
+  "why": "文を出さない呼び出しまで一覧に当てると、読むだけの gh が止まる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-478"
+ },
+ {
+  "key": "7cc6808907529163",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!ts.some((t) => t.repo.toLowerCase() === r.toLowerCase())",
+  "replace": "true",
+  "expect_red": [
+   "TST-1966"
+  ],
+  "why": "送り先の repo の名前が一覧の語に当たると、その repo へは -R の付いた gh が全部止まる（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-478"
+ },
+ {
+  "key": "49a81d2ddcc9ce42",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const odd = g.flagged",
+  "replace": "const odd = ([] as string[])",
+  "expect_red": [
+   "TST-1966"
+  ],
+  "why": "送り先でない -R の値を外すと、そこに書いた語を見落とす（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-478"
+ },
+ {
+  "key": "2f858fa5c58978a7",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "{ ghFile ??= f0 || \"?\"; continue; }",
+  "replace": "{ if (existsSync(f)) ghFile ??= f0; continue; }",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "まだ無い file を飛ばすと、同じ命令で書いた文が読まれないまま公開へ出る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "e990598ea8651d00",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": " || writtenHere(steps ?? [], seg, f0)",
+  "replace": "",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "前の中身を読んで通すと、同じ命令で書き直した文が読まれないまま公開へ出る（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-479"
+ },
+ {
+  "key": "bc865565276b281c",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(prose ? /^-F=?([\\s\\S]+)$/u.exec(a)?.[1] : undefined)",
+  "replace": "undefined",
+  "expect_red": [
+   "TST-1967"
+  ],
+  "why": "-F に直に付けた file を見落とす（2026-12-24）",
+  "by": "skill",
+  "promise": "PRM-479"
  }
 ]

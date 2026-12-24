@@ -97,6 +97,10 @@
   "ja": "**公開へ出るかもしれない送りの命令に、送りと一緒に置けない段がある**（`{{what}}`）。送りと同じ命令に置けるのは、`cd <道>`、git の読む・積む段（status・log・diff・show・rev-parse・fetch・add・commit。サブコマンドごとに決めたオプションだけ）、付け替え・glob・代入・$ の無い cat・grep・ls・echo・pwd・tail・head、`bash -c '<文>'` の形の包み、gh pr と gh run だけ。送りは、別の命令に分けて単独で打ち直す。",
   "en": "**A send command that may go public has a step that cannot go with a send** (`{{what}}`). Only `cd <path>`, git steps that read or stage (status, log, diff, show, rev-parse, fetch, add, commit, with the options allowed for each), cat, grep, ls, echo, pwd, tail and head without redirections, globs, assignments or $, a wrapper of the form `bash -c '<text>'`, and gh pr and gh run may share a command with a send. Put the send in a command of its own."
  },
+ "publish-guard.unread_file": {
+  "ja": "**公開の repo へ出す文の file（`{{file}}`）を、いま読めない。**まだ無いか、同じ命令の中で書いているので、出ていく中身を確かめられない。file を書く命令と、`gh` の命令を分けて、もう一度打つ。道は `$` を使わずに書く。",
+  "en": "**The file whose text goes out to a public repository (`{{file}}`) cannot be read now.** It is not there yet, or this same command writes it, so what goes out cannot be checked. Write the file in one command and type the `gh` command in the next. Write the path without `$`."
+ },
  "publish-guard.unreadable": {
   "ja": "**読めない形の命令に、push か、公開の repo へ出るかもしれない gh がある。**行き先と出ていく物を確かめられないので、行き先を問わず止める。包み（`bash -c`・`eval` など）や入れ子の引用を外し、`git push <remote> <枝>`・`gh … -R <owner>/<repo>` を 1 段ずつ素直な形で打ち直す。",
   "en": "**A command that cannot be read holds a push, or a gh call that may go to a public repository.** Where it goes and what goes out cannot be checked, so it is stopped whatever the destination. Drop the wrappers (`bash -c`, `eval` …) and nested quotes, and type `git push <remote> <branch>` and `gh … -R <owner>/<repo>` one plain step at a time."
