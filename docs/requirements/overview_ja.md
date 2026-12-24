@@ -1,0 +1,751 @@
+# vicara の要件
+
+[English](overview.md)
+
+vicara がしなければならないことを、部品ごとに並べます。部品ごとの要件は [parts.json](parts.json) に人が書き、約束・試験・的・file の欄は [台帳](../../.vicara/ledger/) から埋めます。この頁は直に直さず、`node packages/core/bin/requirements.ts overview --write` で作り直してください。
+
+**約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
+
+部品 49・有効な約束 281。約束にまだ結んでいない的が 304 あります。
+
+部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
+
+スキルと体（査読役など）の要件は [plugins/vicara/docs/requirements.md](../../plugins/vicara/docs/requirements.md)、D-nn の項目は [設計書](../design/00_index.md) に在ります。
+
+## 検査が本当に壊れを捕まえるかを測る
+
+### 走行の判定 (judge)
+
+壊したときに赤くなった検査を、緑のまま・当たらない・走り切らないと分けて判じる。空の回・殺された回・時間切れの回を、うまくいったと読まない。
+
+- 設計: D-09, D-11
+- 的が壊す file: `packages/core/src/judge.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
+- 約束 9・試験 3・的 13
+
+  - PRM-1: 土台が全部緑かを判ずる器が、空を緑と読まない
+  - PRM-2: 名前が動いたかを判ずる器が、増えた側だけを見る
+  - PRM-5: 完走の判定 — 打ち切り・\`rc=0\`・\`rc=1\` で数が足りる回は、完走と読む
+  - PRM-6: 完走の判定 — 死んだ子・固まって殺した子を「完走」と読まない
+  - PRM-7: 完走の判定 — 件数が土台に届かなくても、\`rc=0\` なら完走
+  - PRM-8: 判定が \`finished()\` を呼び、死んだ回を別の文言で書く
+  - PRM-10: 完走の判定 — 母数が無ければ「完走」と言わない
+  - PRM-51: 判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す
+  - PRM-54: 1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not\_exact
+
+### 壊す前の土台 (schedule)
+
+壊す前に、壊していない状態が緑で、最後まで走ったことを確かめる。土台が信用できない的は当てない。
+
+- 設計: D-30
+- 的が壊す file: `packages/core/bin/run-mutation.ts`, `packages/core/src/runner.ts`
+- 約束 2・試験 2・的 2
+
+  - PRM-9: 土台も「緑」だけでなく「最後まで走った」ことを見る
+  - PRM-11: 土台が信用できない的は当てない（的ごと。2026-10-06 の切り替えの PR で、回ごとに止める形から変えた。オーナーさんの決め）
+
+### 試験の走らせ役 (runner)
+
+的に要る試験だけを短く走らせ、それで決まらなければ丸ごとで当て直す。途中で止めても、子の過程・写し・印を残さない。答えの決まった錨を先に確かめる。
+
+- 設計: D-05, D-17, D-30, D-31
+- 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 27・試験 49・的 128
+
+  - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
+  - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
+  - PRM-26: 必要な節だけ: 丸ごとで当て直す前に、短い台本の file を複製から消す
+  - PRM-35: 変異試験の 1 回（run\_contract）は、専用の一時の置き場を渡し、終わったら消す
+  - PRM-43: SIGTERM でも後始末（印・写し）を通す
+  - PRM-44: 本番の命令（手元 CI・GitHub の CI・空いている時の点検）は、何かを当てる前に必ず錨を確かめる（--no-anchors を付けない）
+  - PRM-45: 点検が群れごと KILL しても、走らせ役・写し・印を残さない（走らせ役は別の組なので、入口が書いた組の file から止める）
+  - PRM-47: 錨（答えの決まった的）の file を書き換える呼び出しは、そのターンの利用者自身の発言に許しの語があるときだけ通す（弱めるには人の承認。骨子 4.4・従属 9）
+  - PRM-117: 約束の台帳を書き換える呼び出しは前と後を比べ、約束を足すのは通し、弱める（消す・保留か引退へ・種類を軽く・候補でない約束の文の書き換え・schema を下げる）のは、そのターンの利用者自身の発言に許しの語があるときだけ通す（骨子の引退と追…
+  - PRM-130: 意味の同じ変異と理由つきで宣言した的は、赤くならなければ走行を落とさずに別に数え、赤になれば宣言の誤りとして走行を落とす
+  - PRM-147: 変異の走行の記録は、走行の始めと終わりの混み具合（1・5・15 分の平均）・1 分平均の最大・同時に走っていたほかの重い走行（変異の走行・手元 CI・契約試験）の最大数を残し、的ごとには終わったときの 1 分平均を残す
+  - PRM-217: 変異の短い台本: 束ね役（run\_contract.mts）の表の行ごとに、名前の頭（器が書き写した \`TS の試験 \<file\>: \` の形）で台本が作れる
+  - PRM-218: 変異の短い台本の 2 段: 狙う試験 1 本だけの台本が変異なしで緑で走り切らなかったときだけ、file 丸ごとの台本（wide\_cmd）で確かめ直す
+  - PRM-219: 空いている時の点検が、手元 CI の短い台本で赤にした新しい的を確かめ直すときは、狙う試験の file 丸ごとの台本（2 段め、wide\_cmd）だけを使い、1 段め（狙う試験 1 本）は使わない
+  - PRM-220: 必要な節だけ: 台帳に新しく足した的も、①変異なしで緑・②赤くなければ丸ごと の安全装置つきで短い台本で当て、記録に sliced\_new と残す
+  - PRM-221: amate の走らせ役の行は、汎用と同じ形の slice（短い台本）を持てる
+  - PRM-222: requires の postgres は、DATABASE\_URL が在る・psql でつながる・その役割がデータベースを作れる の 3 つがそろったときだけ足りていると言う
+  - PRM-223: 必要な節だけ: 走らせ役の slice の pristine に挙げた file（短い台本を自分で作り走らせる束ね役）への変異も短い台本で当てる
+  - PRM-224: 必要な節だけ: 走らせ役の slice に base\_out があれば、土台は走り切った生の出力を持ち、① と変異の写しのその道に置いてから短い台本を作る（丸ごとの回の前に消す）
+  - PRM-225: 契約試験の束ね役は、狙いが全体の検査（名前は一意・約束の一覧・expect\_red はちょうど 1 件・実在する）なら、土台の出力から走った名前を読み、全体の検査自身の名前は除いて、全体の検査だけを走らせる計画を書く
+  - PRM-226: 空いている時の点検は、持ち越しの的が無い間、ふつうの束の後に、最後に全員で採点した時刻が古い的を少し（既定 3 本）選び、短い台本も早止めも使わずに全部の検査を最後まで走らせて当てる（全員で採点）
+  - PRM-228: 決まった壊し方（deny の行を消す・if を false に・比べる向きを逆に・return true と false を入れ替える）で、専用の試験の file を持つ門ごとに 1 行の変異の的を作る
+  - PRM-391: 走らせ役が node の tap を読むときは、名前の中の逃がした字（「\\\\」「\\#」「\\n」）を元に戻してから試験の名前と合わせる
+  - PRM-399: 約束試験の走らせ役の隔離の検査は、その日の使用量の記録（usage/rate-日付.jsonl）を、全部の行が試験でない会話のものなら他人のものと読み、試験の行が 1 行でもあれば漏れと読む
+  - PRM-418: 空いている時の点検は、ほかの repo の台帳（既定は maynae の .vicara/ledger/）も当てる
+  - PRM-420: 約束の門の芯は、Bash の命令のうち読むだけの段（パイプのどの部分も読む命令で始まり、リダイレクト・$(・逆引用符・プロセス置換の無い段）を、台帳の名前と書く形を命令全体で探す前に外す
+  - PRM-462: この repo の約束カードの origin.commit は、いまの履歴（HEAD から辿れる commit）に在る
+
+### 壊すための写し (workspace)
+
+壊すのは写しだけで、原本は 1 バイトも変えない。写しから本物の置き場へは送れない。
+
+- 設計: D-30
+- 的が壊す file: `packages/core/bin/run-mutation.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/runner.ts`
+- 約束 6・試験 6・的 7
+
+  - PRM-28: 変異の写しは、原本と同じ HEAD を持つ
+  - PRM-29: 変異の写しからは、本物の置き場へ押せない
+  - PRM-30: 変異の写しの取り先も、本物の置き場を指さない
+  - PRM-31: 変異の土台は、原本でなく写しの中で走らせる
+  - PRM-38: 土台の使い回しは、同じ版で測ったものだけ
+  - PRM-480: 的を当てても、原本は 1 バイトも変わらない
+
+### 差分から的を選ぶ (select)
+
+PR では、変えた所に関わる的を選んで当てる。共有の土台が変わったときは標本を当て、残りを持ち越しに積み、黙って落とさない。
+
+- 設計: D-30
+- 的が壊す file: `packages/core/data/full-when.json`, `packages/core/src/deps-map.ts`
+- 約束 9・試験 12・的 19
+
+  - PRM-15: 変異の絞りは、プラグインの外の的も選ぶ
+  - PRM-16: 変異の絞りは、プラグインの中の的も今までどおり選ぶ
+  - PRM-17: PR の絞り: 共有の土台に触れたら、土台を読む門の的から file ごとに 1 本の標本を当て、残りは持ち越す
+  - PRM-41: 器に触れたら、判定の道と file ごとの標本を当て、全件は持ち越す
+  - PRM-42: 同じ土台の持ち越しがたまっていたら、土台を読む的を全部当てる
+  - PRM-49: 全件に戻る条件の手書きの一覧は、どの土台も根拠（読み手が閾値以上か、理由の宣言）を持つ
+  - PRM-50: 全件に戻る条件の決め（向き・閾値）は環境変数で切り替わり、どの決めで走ったかが地図に残る
+  - PRM-215: PR の絞り: TS の試験 file を触ったら、その file の検査を狙う的を選ぶ（ほかの TS の試験の的は選ばない）
+  - PRM-366: PR の絞りの入口（contract\_tools.mts の main）は、引数が欠ければ rc 2、宣言が両方あれば rc 1 で終わり、宣言していない資料の的を外して残した的の鍵を --out に書き、持ち越しを点検の台帳に積む（MA…
+
+### 走行中の印 (lock)
+
+的を当てている間は印を置いて周りに知らせ、終わったら消す。
+
+- 設計: D-30
+- 的が壊す file: `packages/core/bin/run-mutation.ts`
+- 約束 2・試験 2・的 2
+
+  - PRM-36: 変異器が、道ごとの名前で印を置く
+  - PRM-37: 変異器が、走行中に印を置いて、終わりに消す
+
+### 走行の記録と約束の報告 (report)
+
+的ごとの結果を、記録だけから判定をやり直せる形で残す。約束ごとに、反応する・しない・まだ試していない・壊し方が無いを名指し、検査の重なりも出す。
+
+- 設計: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
+- 的が壊す file: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/shadow.ts`
+- 約束 12・試験 11・的 48
+
+  - PRM-14: 進捗: 的が終わるたびに 1 行出す（2026-10-06 の切り替えの PR で、Python の器の母数から TS の入口の的ごとの行に変えた）
+  - PRM-40: 的ごとの判定の file は、全部当て終えた後にだけ書く
+  - PRM-46: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す（骨子の独立項の出力）
+  - PRM-48: 走行ごとに、的ごとの判定を約束の形で残す（出口 2 つとも。2026-10-06 の切り替えの PR から TS の入口が書く）
+  - PRM-53: 記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める
+  - PRM-55: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）
+  - PRM-119: わざと担当を重ねた約束の組（多層防御）は、カードに相手と理由を宣言でき、報告は宣言した組を重なりの名指しから外して別に数える
+  - PRM-120: 報告は名指した重なりの組ごとに、材料が支える原因の候補（壊し方が粗い・検査が粗い・約束の重複・作りの共有）を添え、まとめる・分けるの候補を出す
+  - PRM-122: 両立しない約束の組をカードに相手と理由で宣言でき、報告は両方が現役の組を向きなしで名指す（どちらを採るかは優先順位で決める）
+  - PRM-129: 報告は約束ごとに名指す（反応する・反応しない・まだ試していない・壊し方をまだ作っていない）
+  - PRM-227: 約束の報告の重なり（狙いに加えてほかの検査も赤くした壊し方）は、鍵ごとに最も新しい丸ごとの行（短い台本でも早止めでもなく、判定のついた行）があり、最も新しい行がまだ狙いを赤くしている間は、丸ごとの行を読んで確かとし、その行を測った版を添える
+  - PRM-400: 約束の報告は、文の無い札では要件の詳細の番号（detail）を文の欄に出す
+
+### 的の宣言と、ほかの repo (target)
+
+どの repo も、自分の台帳に的・試験・走らせ方を宣言すれば測れる。食い違う宣言は、壊す前に名指す。1 つの的が変えるのは小さな 1 か所だけにする。
+
+- 設計: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29
+- 的が壊す file: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
+- 約束 14・試験 19・的 78
+
+  - PRM-56: 対象の宣言の食い違い（知らない検査・約束・走らせ役、何も壊さない変異）を名指しし、走らせ役の出力の「走り切らなかった」を赤と分ける
+  - PRM-57: ratchet 自身を最初の対象にする宣言（.ratchet/）が食い違い 0 で、的の表から作り直しても同じ
+  - PRM-58: 汎用の芯が、対象の repo を写して 1 本ずつ壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えず、写しを消し、写しから本物の GitHub に届かない
+  - PRM-59: 芯の結果を、今の器と同じ形の走行の記録（run-record/1）にし、的の鍵は今の器と同じ式で作る（新旧を同じ記録・同じ鍵で比べるため）
+  - PRM-60: 今の器と新しい芯の走行の記録を、的の鍵ごとに最新の行で並べて比べ、分かれてよい所（not\_red と unjudged）と比べない所（died）を食い違いと混ぜない
+  - PRM-61: 番号の代わりに --all・--changed \<ref\>・-k で的を選ぶ
+  - PRM-62: 何も当てる前に、作りで答えが決まる錨（data/anchors.json。判定の種類ごとと、出力の形ごとの必ず赤／必ず赤くない）を、その回の --early で確かめ、1 本でも違えば 1 本も当てず記録も書かない（rc=3）
+  - PRM-63: 空いている時の点検のために、鍵を書いた file の的だけを当て（台帳に無い鍵は言う）、当てた的ごとに鍵 → 結果を書き、同じ HEAD で汚れの無い木では土台を使い回す
+  - PRM-65: どの約束も 1 つの形（約束カード）で持ち、引退は種類に合う承認と後継を要し、台帳の変わり方（消さない・使い回さない・現役の文を書き換えない・移れない状態へ移さない・種類を黙って軽くしない）を守らせる（骨子の引退と追加の組・歯止め）
+  - PRM-115: 設計書の項目と約束カードを 2 つの向きで突き合わせる（実装済みの項目はカードが指し、一部・未実装の項目は実装する段を書き、未実装の項目をカードが指さない。現役のカードはどれも設計書の項目を指し、その番号は対応表と章に在る）
+  - PRM-121: 壊し方の作り方の決まりを守らせる: 1 つの壊し方が変えるのは連続した 1 か所で 2 行以内（広いなら理由を台帳に書く）、壊し方が 1 通りだけの約束と抜き打ちの数を報告に出す
+  - PRM-210: -j n（MAYNAE\_MUT\_JOBS も）で n 本を同時に当て、結果は 1 本ずつと同じ
+  - PRM-254: 変異試験の入口は、走り始めに木の写しを 1 度だけ取り、的ごとの写し・土台・壊していない file をその写しから作る
+  - PRM-258: 変異試験の入口は、走り始めの写しに自分の object を持たせる（alternates 越しに読む object を自分の pack にまとめ、alternates を外す）
+
+## 約束・的・結びを台帳で守る
+
+### 鍵 (key)
+
+同じ中身には必ず同じ鍵を、違う中身には違う鍵を付ける。別の中身の記録と取り違えないようにする。
+
+- 設計: D-30
+- 的が壊す file: `packages/core/src/content-key.ts`, `packages/core/src/ledger.ts`
+- 約束 3・試験 3・的 9
+
+  - PRM-33: 読むだけの鍵のコマンド（TypeScript）が、review-recorder と同じ鍵を出す
+  - PRM-39: 的の鍵は台帳の項目の中身から作る
+  - PRM-52: 台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す
+
+### 台帳の読み方 (ledger)
+
+ほかの repo の台帳の的にも同じ決まりで鍵を付け、結果を報告に結べるようにする。
+
+- 設計: D-24
+- 的が壊す file: `packages/core/src/runner.ts`
+- 約束 1・試験 1・的 1
+
+  - PRM-128: 外の対象の台帳の的が鍵を持たないとき、台帳を読む口は中身から ratchet 自身の台帳と同じ式で鍵を作る
+
+### 約束の番人 (promise-guard)
+
+約束を足すのは自由だが、弱める・引退させる・消すには、オーナー自身の一言が要る。期限つきの許しは、本人が打った物だけを、その日の終わりまで認める。
+
+- 設計: D-05, D-06, D-22
+- 的が壊す file: `packages/core/bin/promise-gate.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/standing-scan.ts`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`
+- 約束 9・試験 13・的 27
+
+  - PRM-118: 約束を人の一言なしに弱めさせない
+  - PRM-277: 約束の門の芯は、origin が人の行の \`allow PROMISE until YYYY-MM-DD\` を、その日の終わりまで（行の日から最長 14 日、暦の日）後のターンでも許しと読む
+  - PRM-282: 約束の門の口は、期限つきの許しで通した判定の行に standing（最後の日）を付け、利用者に知らせる（systemMessage）
+  - PRM-284: 期限つきの許しは、利用者が打った行（promptSource が typed か queued）だけから読む
+  - PRM-285: 約束の門の芯は AMATE の台帳（deploy/layers/sonrisa/ratchet/promises.json）もこちらの台帳と同じく守る
+  - PRM-287: 約束の門の口は、台帳（かその folder）を持ち芯の無い repo を見張られていると読む（plugin に芯が在るとき）
+  - PRM-288: 約束の門の芯の入口は、会話の記録の後ろ 4 MB より前にある期限つきの許しの行も読む
+  - PRM-289: 末尾より前の許しの行を探す控えは位置だけを持ち、毎回その位置の中身を記録から読み直して、許しの形を含む丸ごとの行だけを返す
+  - PRM-291: 末尾より前の許しの行を探す控えには、人が書いた行（利用者の行か待ち行列の命令）だけを入れ、Claude の文や道具の結果が引用した許しで本物を押し出さない
+
+### 守る file の見張り (ledger-watch)
+
+台帳や門の file が、門を通らない道で変わったら気づいて止め、約束を弱める変更は元へ戻す。遠くの main から来た変更と、門を通った変更は止めない。
+
+- 設計: D-05, D-06, D-22, D-33
+- 的が壊す file: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
+- 約束 36・試験 63・的 94
+
+  - PRM-175: 守る台帳と門の file（約束・錨・人が選ぶ門の芯が守る 16 本）が、門を通らずに道具の前後で変わったら（名前を割った命令・HEAD を動かさない git checkout など）、ledger-watch は道具の後で止めて前の中身に…
+  - PRM-176: ledger-watch は、門を通った Edit・そのターンの利用者自身の allow の語・HEAD を動かした git の操作で守る台帳が変わっても止めない
+  - PRM-177: ledger-watch が守る file の写しは、3 つの門の芯（約束・錨・人が選ぶ門）が守る一覧と同じ 16 本で、芯の側に足した file を見落とさない
+  - PRM-189: ledger-watch は、道具の間に HEAD が動き（rebase・merge）、約束の台帳の中身が新しい HEAD と同じで、そのカードがどれも id ごとに JSON の値まで「道具の前の HEAD の台帳」か「載せ直した先の台…
+  - PRM-230: 約束の台帳の名前を含む Bash の命令は、走る前には止めない
+  - PRM-234: ledger-watch は、道具の窓の外で見張りの file が変わったとき、その中身が遠くの main（refs/remotes/\<遠く\>/main）の先端と同じなら通す（消えたのが先端でも無いのも同じ）
+  - PRM-235: ledger-watch が遠くの main の先端と比べるときは、手元の遠くの枝の控えを信じず遠く（main の枝の遠く、無ければ origin）に git ls-remote で聞き、写しの HEAD がその答えの commit に立…
+  - PRM-237: ledger-watch は、道具の前に道具の窓の外で見張りの file が変わったとき、git\_remote\_main で通すのは、窓の外が残した中身（道具の前の控え）も HEAD の中身と同じときだけ
+  - PRM-238: ledger-watch は、道具の前に道具の窓の外で見張りの file が変わったとき、git\_moved・git\_union で通すのも、窓の外が残した中身（道具の前の控え）が HEAD の中身と同じときだけ
+  - PRM-239: ledger-watch は、道具の前に道具の窓の外で HEAD が前から在った commit へ動き、見張りの file がその commit の中身なら、道具の後も Stop でも止めない（窓の外の中身の確かめが、正しい HEAD の…
+  - PRM-243: ledger-watch は、道具の中で門か約束の芯か git\_moved・git\_union が通した file の中身を、判じた中身のまま repo（根の commit）と file ごとに、この機械のセッションで分け合って控える
+  - PRM-245: ledger-watch は、HEAD の file の中身を作業木に書き出す形（改行の変換と smudge を通す）で数え、道具の前の作業木の中身と比べる
+  - PRM-246: ledger-watch は、遠くの main を遠くの main、無ければ master の先端として遠くに聞き、ターンの頭から数える寄せ集めの候補にもその先端を足す
+  - PRM-247: ledger-watch は、HEAD の動きと寄せ集めを、commit の枝や時刻でなく、repo で信じる中身（repo・file・中身）で通す
+  - PRM-248: ledger-watch は、ターンの頭で、どれかのセッションの道具がまだ走りうるとき（1 時間より新しく、そのセッションの最後の Stop より新しい控えがある）、ターンの間に来た commit の中身も、ターンの頭で見た中身も信じない
+  - PRM-249: ledger-watch は、道具の前に後ろで走らせる Bash（run\_in\_background）を見たら repo に印を付け、それから 1 時間のターンの頭では、ターンの間に来た commit の中身も、ターンの頭で見た中身も信じ…
+  - PRM-250: ledger-watch は、このターンの道具が作った commit へ道具の窓の外で HEAD を動かしても、git\_moved・git\_union で通さない
+  - PRM-251: ledger-watch は、止めた Stop の後も、このターンの道具が作った枝の中身を信じない
+  - PRM-252: ledger-watch は、前の道具が作った commit へ次の道具の中で HEAD を動かしても通さない
+  - PRM-253: ledger-watch は、このセッションの道具が作った commit（枝に残したもの・reset で外して後で枝を付け直したもの・注釈つき tag）の中身を、後のターンでも信じない
+  - PRM-278: ledger-watch は、Bash が約束の台帳を弱めたとき、芯の比べが期限つきの許しで通せば戻さずに通し、行に standing（最後の日）と弱めた約束を残して利用者に知らせる
+  - PRM-280: ledger-watch は、期限つきの許しが切れていなければ、Bash が変えた約束の門の file を戻さずに通し、利用者に知らせる
+  - PRM-281: ledger-watch の期限つきの許しの読み方は芯の standingUntil と同じ（同じ行を両方に流して最後の日がそろう）
+  - PRM-283: ledger-watch は、期限つきの許しを道具の窓の中（利用者に知らせが出る所）でだけ使う
+  - PRM-286: ledger-watch は、台帳（消した後ならその folder）を持ち芯の無い repo では plugin 自身の芯で前と後を比べる
+  - PRM-290: ledger-watch も、会話の記録の後ろ 4 MB より前にある期限つきの許しの行を、芯と同じ部品の写しで読む
+  - PRM-344: ledger-watch は、一覧から落ちた file でも根からの道が守る一覧に在れば、その組で判じる（芯の無い repo で台帳を folder ごと消して芯が見つからなくなっても、カードの台帳の組に落とさず、その組の許しの語か戻すこ…
+  - PRM-375: ledger-watch は vicara の語の file（plugins/vicara/data/gate-words.json）を錨の組で見張り、そのターンの利用者の allow ANCHOR なしに変えれば止める
+  - PRM-377: ledger-watch の、芯の一覧に無い見張りの表 NOT\_IN\_CORE（data/watch-extra.json から読む）の中身は、試験がちょうど gate-words.json・env-defaults.json・watch…
+  - PRM-378: ledger-watch は、芯の一覧に無い見張りの表を data file（plugins/vicara/data/watch-extra.json）から読み、その file 自身はコードに書いて錨の組で見張る
+  - PRM-379: ledger-watch は、新しい HEAD に見張りの file が無いとき、HEAD そのものが遠くの main の歴史に在れば通す（file ができる前の main の commit への checkout・reset・bisec…
+  - PRM-380: ledger-watch はターンの頭で見た指紋を、いま見張る file の分だけ上書きし、見張りから外れた file の前の指紋は残す
+  - PRM-381: ledger-watch は、種まきのときに控えた遠く（名前と URL）と今の main の遠くが違えば、遠くの main を信じない（main の先と同じ中身・main の歴史に在る commit のどちらでも通さない）
+  - PRM-382: ledger-watch は、種をまいた後に見張りの一覧へ足した名前を、その名前だけ最初の種と同じやり方（refs から道具が作った先を除く）でまき直す
+  - PRM-448: ledger-watch は、公開の設定（.vicara/publish.json）を錨の組で見張り、HEAD より締めるだけの編集（行・exclude の道・語の一覧を足す、words から manifest へ）なら語なしで通し、緩め…
+  - PRM-452: ledger-watch は、公開の設定の編集を遠くの main（種まきのときに控えた遠く）の設定と比べ、遠くに main が無い・この clone に無いなら締めたとは言わない
+
+### 錨の番人 (anchor-guard)
+
+答えの決まった錨は、測る器そのものを確かめる物なので、オーナーの一言なしに書き換えさせない。
+
+- 設計: D-06, D-17, D-22
+- 的が壊す file: `plugins/vicara/hooks/anchor-guard.mts`
+- 約束 1・試験 2・的 3
+
+  - PRM-102: 錨の file を人の一言なしに書き換えさせない
+
+### 別のシステムの台帳のずれ (system-drift)
+
+別のシステムの台帳が、いまのコードと合わなくなった所を名指す。読めない物は、合っていると数えずに知らせる。
+
+- 設計: D-01
+- 的が壊す file: `packages/core/src/system-drift.ts`
+- 約束 1・試験 4・的 6
+
+  - PRM-372: 別のシステムの台帳のずれの照合は、check-drift.sh の (a)(c) と同じ答えを出す: 的の find は取り出しの file にちょうど 1 回、台帳の番号の指し先は在り、引退した約束を指さない
+
+### コードに付いてくる要件 (requirements)
+
+有効な約束を持つどの部品にも、ふつうの言葉の要件が在り、この覧は台帳と一致する。部品のコード（門・台本・芯・送り口など）を変える PR は、その部品の約束も変えるか、動きが同じ理由を書く。
+
+- 設計: D-29
+- 的が壊す file: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
+- 約束 3・試験 6・的 7
+
+  - PRM-481: 要件の覧 docs/requirements/overview.md と overview\_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる
+  - PRM-482: 部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavio…
+  - PRM-483: どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤
+
+## 変更を出す前に検査を走らせる
+
+### 手元と GitHub の CI (ci)
+
+GitHub では、どの試験の file もちょうど 1 回走らせる。1 段でも落ちれば全体を落とす。結果は走り始めの中身に結ぶので、走行中に作業を続けても混ざらない。
+
+- 設計: D-09, D-30
+- 的が壊す file: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/ci_local.mts`
+- 約束 10・試験 13・的 25
+
+  - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
+  - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
+  - PRM-255: 手元 CI は、始めと終わりに中身の鍵を取り、違えば落ちた段を 1 つ足して、通った印を付けない
+  - PRM-259: 手元 CI は、段を走り始めの木の写し 1 つで走らせ、終わりに写しを消す
+  - PRM-260: 手元 CI の写しは、木の無視された node\_modules（入れ子も）を写さずに元への道を張り、ほかの dir には張らない
+  - PRM-364: 手元 CI は、束ね役（契約試験）・.py の試験・TS の試験・変異の段のどれが落ちても、それを落ちた段に数え、rc 1 で終わる
+  - PRM-398: 手元 CI は、印を共有の ci-local.json に書き、同じ中身を \<状態\>/ci-local/\<中身の鍵\>.json にも書く（push の門は鍵ごとの印を先に読むので、ほかの repo の手元 CI が共有の印を上書きしても押…
+  - PRM-401: GitHub の CI は試験を 3 つの仕事に分けて同時に回し、どの試験の file もちょうど 1 つの仕事が拾う
+  - PRM-463: GitHub の CI は、本線への push では変異を当てず、PR と週 1 回の定期では当てる
+  - PRM-464: 手元 CI の走らせ役は、段を ci\_local から読み、ci と ci\_local が両方あれば落ちる
+
+### 測定をじゃましない番人 (run-guard)
+
+測定が走っている間は、測る器を動かさせない。ふつうの編集と commit は、走行が自分の写しを使うので止めない。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/run-guard.mts`
+- 約束 3・試験 12・的 16
+
+  - PRM-98: 測定が走っている間、計器を動かさない
+  - PRM-256: run-guard は、変異試験の走行中でも、走行中の木への書き込み（Edit・Write・Bash の書き出し）と版の移動（commit など）を止めない
+  - PRM-257: run-guard の mutationPick（ci\_local の重なりの番人が借りる印の判定）は、変異試験の印を、PID が生きていて印より古いとき、または PID が読めず印が閾値より新しいときだけ走行と見る
+
+### 持ち越した的の番人 (defer-guard)
+
+持ち越した変異試験を、古いまま残して送り出させない。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/defer-guard.mts`
+- 約束 1・試験 4・的 10
+
+  - PRM-81: 持ち越した変異試験を古いままにして押さない
+
+## 査読を確かに、終わる形で回す
+
+### 査読の巡の数え (review)
+
+査読の記録を決まった形で残し、そこから巡を数えて、続けるかどうかを助言する。同じ file に指摘が続くときは、それを知らせる。
+
+- 設計: D-32
+- 的が壊す file: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`
+- 約束 2・試験 4・的 18
+
+  - PRM-131: 査読の記録は、follows の最長の鎖で巡を数え、指摘の行を字面で指して git blame で場所（base・this\_pr・prior\_round）を出し、助言の表を上から当てて最初に合った行を採る
+  - PRM-383: 査読の巡の道具は、4 巡目から、巡の鎖（巡を数えるのと同じ最長の鎖）で最後の巡まで 3 巡以上続けて指摘のあった file を、続いた巡の数・指摘のあった巡の数・指摘の数とともに出す
+
+### 査読役を起こす前の番人 (peer-guard)
+
+門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているとき、続けてよいと言えるのはオーナーだけにする。
+
+- 設計: D-06, D-22, D-32
+- 的が壊す file: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/hooks/idle-note.mts`
+- 約束 5・試験 12・的 19
+
+  - PRM-76: 点検の知らせを会話の始めに出す
+  - PRM-196: 査読の巡の助言の止め（条11）を抜けられるのは利用者だけ
+  - PRM-198: 利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す
+  - PRM-200: 門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を TASK の…
+  - PRM-389: 査読の巡の許しは、オーナーがターンの頭に続けて何通か送ったとき、前の通に書いた許しも読む
+
+### 査読の起動の記録 (review-recorder)
+
+査読を起こした回を数えて残す。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/defer-guard.mts`
+- 約束 1・試験 1・的 1
+
+  - PRM-112: 審査の起動を数える
+
+### 直していない指摘の番人 (pr-guard)
+
+いまの中身の査読に、直すと決まった指摘が残っている PR は、オーナーの許しなしに合流させない。
+
+- 設計: D-32
+- 的が壊す file: なし
+- 約束 1・試験 1・的 1
+
+  - PRM-133: 今の木の査読の記録が新しい形（findings あり）で kind: repair の指摘が残っていれば、PR を着地させない（引用の外の allow REPAIR で通し、通した repair の id を台帳に残す）
+
+### 下書きの数え (drafts)
+
+何人かの読み手が約束を下書きしたとき、材料に根拠の在る物だけを数え、逆のことを言う項目を分ける。
+
+- 設計: D-19
+- 的が壊す file: `packages/core/bin/draft-report.ts`, `packages/core/src/drafts.ts`
+- 約束 3・試験 8・的 28
+
+  - PRM-134: 下書きの読み手が引いた行は、渡した材料に在る（行の範囲・その行の字。空白は見ない、空白だけの引用は捨てる）
+  - PRM-135: 下書きの数えは、検めを通っていない候補を数えに入れない
+  - PRM-136: 下書きの数えは、同じ対象について逆のことを言う項目（組の側）を分ける
+
+### 候補の採否 (candidates)
+
+採った候補は行き先を書き、行き先は実在する。捨てた候補は理由を残す。
+
+- 設計: D-21
+- 的が壊す file: `packages/core/src/candidates.ts`, `plugins/vicara/data/candidates.json`
+- 約束 1・試験 2・的 10
+
+  - PRM-127: 昇格した候補は行き先（種別の表の ID か約束カード）を書き、行き先は在る
+
+### 空いた升を見つける (grid)
+
+見るべき範囲を升に並べ、確かめた・まだ確かめていない・空いている・当てはまらないを分けて見せる。
+
+- 設計: D-19, D-20
+- 的が壊す file: `packages/core/bin/ratchet-grid.ts`, `packages/core/src/grid.ts`, `plugins/vicara/data/candidates.json`
+- 約束 2・試験 6・的 13
+
+  - PRM-124: 分野ごとに宣言した升（行の種類 × 列の種類 × 升を埋める種類）を読み、どの升にも状態を 1 つ（確かめた中身がある・中身はあるが確かめていない・空いている・当てはまらない）付ける
+  - PRM-126: 升の器は、開いている候補だけを、候補が指した升に「待っている候補」として並べる
+
+## エージェントがつまずく瞬間に止める
+
+### 返事の言語 (lang-guard)
+
+利用者への返事を、決めた言語で書かせる。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 約束 1・試験 5・的 5
+
+  - PRM-82: 利用者への返事を、決めた言語で書く
+
+### 機械に依存する道 (abspath-guard)
+
+配る物に、1 台の機械でしか通らない道を書かせず、終わる前にも確かめる。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/abspath-guard.mts`
+- 約束 2・試験 2・的 2
+
+  - PRM-88: 配布物に機械依存のパスを書かない
+  - PRM-89: 終わる前に、触った配布物を見る
+
+### 失敗を仕組みで受ける (fixit-guard)
+
+失敗を認めたら、言葉だけで終わらせず、仕組みを 1 つは直させる。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/fixit-guard.mts`
+- 約束 1・試験 4・的 4
+
+  - PRM-105: 失敗を認めたら、機構を1つは触る
+
+### 宣言した仕事の範囲 (track-guard)
+
+宣言した仕事の範囲の外を触らせない。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/track-guard.mts`
+- 約束 1・試験 1・的 1
+
+  - PRM-109: 宣言した仕事の外を触らない
+
+### 昇格には判定者 (promo-guard)
+
+判じた人の記録が無い候補を、昇格させない。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/promo-guard.mts`
+- 約束 1・試験 3・的 4
+
+  - PRM-114: 昇格は判定者の記録を要する
+
+### 門の文と語 (hearsay-guard)
+
+門が見せる文は日本語と英語のどちらでも読める。vicara だけの語も、どの会話の門にも渡る。
+
+- 設計: D-22, D-28, D-33
+- 的が壊す file: `plugins/vicara/data/env-defaults.json`, `plugins/vicara/hooks/lib/gate.mts`
+- 約束 2・試験 2・的 3
+
+  - PRM-211: 門が人に見せる文（止める文・知らせ・フックが落ちたときの文）は表 data/gate\_messages.json から引き、表の項目は日本語と英語の両方を持つ
+  - PRM-376: vicara の語（約束・変異・mutation）は、env-defaults.json の MAYNAE\_WORDS\_FILE から data/gate-words.json を通して全部の会話に渡り、repo の外の folder で…
+
+### npm の待ちの日数 (npm-age-gate)
+
+出たばかりの npm の package を入れるまでの 3 日の待ちを、利用者の許しなしに、命令で外したり短くしたりさせない。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 約束 1・試験 3・的 3
+
+  - PRM-303: Bash で npm の 3 日待ち（min-release-age）を外す・3 日より短くする命令（環境変数 npm\_config\_min\_release\_age・npm\_config\_before、npm と npx の旗 --min…
+
+### ターンの終わり方の記録 (policy-guard)
+
+ターンの終わり方（戻せることの問い・戻せないことの問い・待ち・どれでもない、など）を分けて記録し、要らない所で止まっていないかを後で見られるようにする。数えるだけで、止めない。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/policy-guard.mts`
+- 約束 1・試験 5・的 7
+
+  - PRM-386: policy-guard は、ターンの終わりの返事を、問いの決まった形（決めてほしいこと・おすすめ・戻せるか）なら戻せるか戻せないかで、形の外ならおすすめ付きの問い・許しの問い・人の手に回す・オーナーを待つ・ほかのセッションを待つ・どれで…
+
+### 進み具合の問いの見分け (progress-judge)
+
+利用者の文が進み具合を聞いているかを見分ける。確かな規則を先に当て、迷う所だけ小さなモデルに聞く。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/progress-judge.mts`
+- 約束 1・試験 6・的 8
+
+  - PRM-419: progress-judge は、利用者が打った文が進み具合を聞くか（進めている作業と同じ頼みか）を、確かな規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中だけ Haiku の 3 段で決め、progress-guard の差し…
+
+### 人に渡す文 (plain-note)
+
+利用者が人に渡す文を相談しているとき、書く前に、読み手と使い道を確かめるよう促す。
+
+- 設計: D-23
+- 的が壊す file: `packages/core/src/plain-check.ts`
+- 約束 1・試験 1・的 1
+
+  - PRM-190: わかりやすい文書の手筋の機構（plain-note）は、利用者自身の発言が人に渡す文（手紙・メール・メッセージ・案内など）の相談なら、返事の前に、読み手と使い道を確かめ（分からなければ選択肢で 1 回だけ聞く）、渡す文面を印の囲み（\`\`\`…
+
+### 点検の知らせ (idle-note)
+
+会話の始めに、受け持ちのセッションへ点検の結果を知らせる。一度も回っていないときも、そう知らせる。
+
+- 設計: D-06, D-22
+- 的が壊す file: `plugins/vicara/hooks/idle-note.mts`
+- 約束 4・試験 5・的 4
+
+  - PRM-413: idle-note は会話の始め（SessionStart）だけで動く
+  - PRM-414: idle-note は、名簿の alerts\_to に入ったセッション（会話の記録の folder で見分ける）にだけ知らせる
+  - PRM-415: idle-note は、点検の台帳が無ければ、知らせ先のセッションに「まだ一度も回っていない」と知らせ、行 idle\_never\_ran を書く（「知らせが無い」と「一度も回っていない」を分ける）
+  - PRM-416: idle-note は、このセッション宛てで read\_at の無い便を、名前と的の数とともに並べて知らせ、行 idle\_unread を書く
+
+### 門の受け口 (dispatch)
+
+門はどれも 1 つの受け口から走る。名指しした門は、期日まで止めずに数えるだけにでき、止めたはずの回は記録に残る。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 約束 1・試験 5・的 7
+
+  - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
+
+### 注記を束ねる (compact-note)
+
+いくつかの門が同時に注記を出しても、1 つに束ねて全部を届ける。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/dispatch.mts`
+- 約束 1・試験 1・的 2
+
+  - PRM-163: 受け口（dispatch）は、止めない本体のうち注記（additionalContext）を出す JSON が 2 つ以上あれば、1 つの JSON に束ねて出す（注記は空行で連結、hookEventName は行事の名、ほかの欄と JS…
+
+### 知らせを束ねる (token-advice)
+
+いくつかの門が同時に利用者へ知らせても、どの知らせも落とさない。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/hooks/dispatch.mts`
+- 約束 1・試験 1・的 2
+
+  - PRM-166: 受け口（dispatch）は、止めない本体のうち利用者向けの知らせ（systemMessage）を出す JSON が 2 つ以上あれば、注記の JSON と一緒に 1 つの JSON に束ね、知らせは改行で連結する
+
+## 公開してはいけない物を外へ出さない
+
+### 公開の repo へ送る前の番人 (publish-guard)
+
+公開の repo へ push や GitHub の命令が届く前に、中身・commit・文に秘密や出してはいけない名前が無いかを見る。公開の repo に触れる命令が読めないときは、通さずに止める。
+
+- 設計: D-33
+- 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`
+- 約束 44・試験 67・的 212
+
+  - PRM-409: publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のア…
+  - PRM-410: publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める
+  - PRM-411: publish-guard は、公開の maynae でない repo（origin が別の repo の push・-R が別の repo の PR）と、push・PR でない命令には口を出さない（not\_public の行だけ書く）
+  - PRM-412: publish-guard は、公開の点検（vicara/oss/check\_oss.mts）が読めない場所から起こされたら、公開の maynae へ出すときだけ、点検が読めないと伝えて止める（no\_check）
+  - PRM-421: publish-guard は、origin が公開の son-risa/vicara の repo への git push と、そこへの gh pr create（-R で名指すものも、下書きも）の前に、名簿と maynae の語は当て…
+  - PRM-422: publish-guard は、公開の son-risa/vicara へ出すとき、repo の外の語の一覧（VICARA\_DENY\_WORDS、無ければ ~/.config/vicara/deny-words.txt）が無ければ、一覧の…
+  - PRM-423: 公開の vicara の点検は、秘密の値を本物の鍵の形と長さ（AWS・GitHub・Slack・Google・Anthropic・OpenAI の鍵と秘密鍵の頭）で見て、試験の短い作り物には当てず、止めた文には値でなく呼び名だけを出す
+  - PRM-424: publish-guard は、git push の行き先を origin でなく本当に送る先の URL で決める
+  - PRM-425: publish-guard は、公開の repo へ送る commit を、先端から、その公開の repo を自分の URL に持つ remote の追跡 ref に在るものだけを除いて読む
+  - PRM-426: publish-guard は、gh の pr create・edit・comment と gh api を見る
+  - PRM-427: 公開の vicara へ出すとき、repo の外の語の一覧が空、または空と # の行だけなら、一覧が無いときと同じく no\_list で止める
+  - PRM-428: 公開の vicara の点検は、止めた文に一覧の語そのものを出さず、一覧の何番目の語かと file:行（commit の文・PR の文なら行）だけを出す
+  - PRM-429: 公開の vicara の点検は、一覧の語と当てる行を、どちらも NFKC にそろえてから大小を問わず当てる（全角で書いた語も止める）
+  - PRM-430: publish-guard は、bash -c・sh -c・zsh -c（-lc のようにまとめた旗も）と eval の中身をほどき、入れ子も同じに読む
+  - PRM-431: publish-guard は、push の remote の場所の語を、書いたとおり・git の展開（insteadOf を remote でない語にも、命令の -c 込み）・remote の push の URL の全部で読み、URL…
+  - PRM-432: publish-guard は、行き先が公開の repo の gh を、サブコマンドを問わず、語を全部と名指した file（--body-file・-F・--notes-file・--input・key=@file）を当てる
+  - PRM-433: publish-guard は、-R・GH\_REPO の無い gh の行き先を、gh の既定の repo（gh-resolved を付けた remote、無ければ upstream・github・origin の順、無ければ最初の rem…
+  - PRM-434: publish-guard は、送り（git の push・send-pack）を許す一覧の形だけで読む: 段の頭が git で、前に在ってよいのは代入・代入だけが続く env・command・exec・nohup・time・timeou…
+  - PRM-435: publish-guard は、送りの URL に pushInsteadOf を、url・pushurl と同じに git の設定と命令の -c から当てる
+  - PRM-436: publish-guard は、公開の repo への gh の本文を標準入力から読む形（--body-file -・--input -・key=@-）を読めないとして止め、包みの段の頭の代入（GH\_REPO など）をほどいた中の段に渡す
+  - PRM-437: publish-guard は、送りか gh を含む命令の場所を、命令の頭の cd 1 つだけから読む
+  - PRM-438: publish-guard は、読めない数え（命令に書いた送り・gh の数と読めた数の差、送りや gh を含む命令の頭でない cd、送る alias）で止めるのを、命令が公開の repo に触れるときだけにする
+  - PRM-439: publish-guard は、--git-dir と GIT\_DIR（段の頭の代入・env・前の段の export）を -C と同じに送る clone の場所として読む（repo の .git なら、その木）
+  - PRM-440: publish-guard は、中身が清くても、公開の repo へ送る clone に vicara の pre-push フックが無ければ（フックの file が無い・印が無い・実行できない・core.hooksPath が在る）止め…
+  - PRM-441: 入れる台本 install-pre-push.sh は、clone の git の共通 dir の hooks/pre-push に印付きのフックを書く
+  - PRM-442: vicara の pre-push フックは、git が渡す remote の名前と URL（と名前が届く URL）のどれかが公開の repo なら、作業木と repo の .git の folder の両方の木と、出ていく commit…
+  - PRM-443: vicara の pre-push フックは、公開の vicara へ送るとき repo の外の語の一覧が無いか空なら止める
+  - PRM-444: vicara の pre-push フックは、git が標準入力で渡す行から出ていく commit を出し（送る先の commit が手元に在ればその先から、新しい枝なら送る先の追跡 ref に無い物全部）、各 commit の木の道と …
+  - PRM-445: publish-guard は、床の名（公開の maynae・vicara）に送るとき、公開の設定にその名の行が無ければ止める（no\_config）
+  - PRM-446: publish-guard は、送る木の公開の設定を commit 済みの物（HEAD）だけから読み、作業木だけの書き換え・壊れた JSON・知らない kind・repo の中を指す語の一覧の道は止める（bad\_config）
+  - PRM-447: publish-guard は、床の外の名でも、送る木の公開の設定に行が在れば、その行の語の一覧と exclude の道で点検する
+  - PRM-450: publish-guard は、床の名と門の側（vicara）の設定に行の在る名には門の側の行だけを使い、送る木の行は exclude の道を足すことにだけ使う
+  - PRM-451: publish-guard は、行の語の一覧（~/… か $NAME）を解いた道が送る木か門の側の repo の中を指せば止める（bad\_config）
+  - PRM-455: publish-guard は、送る命令が pre-push フックを飛ばす（--no-verify とその略し方・-n・-c core.hooksPath）か、命令の中で送り先を書き換える（-c remote.\*.pushurl・-c …
+  - PRM-456: publish-guard は、送る命令の中に、送りの行き先・pre-push フック・読む設定を変える段（remote set-url・add・rename・remove、config の remote.\*・url.\*・core.hoo…
+  - PRM-460: publish-guard は、送る命令の中で語の一覧・名簿を決める環境変数（VICARA\_ の名前と HOME）を代入・export・env で変えていれば、行き先と clone を問わず止める（setup\_in\_send）
+  - PRM-461: publish-guard は、素の commit の文（git の commit の段の -m・-am・--message の後ろの、丸ごと 1 つの一重の引用か、$・逆引用符・\\ の無い二重の引用）の中身を、命令として読まない
+  - PRM-467: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks と gh run view・list・watch を素の字で書いた形）なら、段で読めない gh の数え（PRM…
+  - PRM-468: publish-guard は、repo の旗（-R・--repo）をサブコマンドの前や間に書いた gh も、後ろに書いた形と同じに扱う
+  - PRM-469: publish-guard は、値に create・new と書いただけの gh pr（edit の札・comment の本文・list の探す語・view の枝の名）を PR を作る形と読まず、手元の木と commit の問題では止めない
+  - PRM-477: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
+  - PRM-478: publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す
+  - PRM-479: publish-guard は、公開の repo への gh が文を取る file（--body-file・--notes-file・--input、pr・issue・release の -F、gh api の key=@file）が、門…
+  - PRM-484: publish-guard は、公開の repo を読むだけの gh api の道に在る repo の名を、一覧の語に当てない
+
+### maynae に入れない物 (oss-boundary)
+
+vicara だけの物の印が付いた file と、公開しない語を、公開の maynae に入れない。取り込んだ門と的は、取り込んだ版と一致させる。
+
+- 設計: D-33
+- 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
+- 約束 13・試験 25・的 57
+
+  - PRM-167: OSS に出さない物の印は、スキルなら SKILL.md の frontmatter の maynae-private: true の行、ほかの file なら先頭 5 行の中の註の maynae-private: true だけで読む（…
+  - PRM-169: OSS に出さない物の印は、書き方の揺れ（キーと値の大小・値の引用符 "true" 'true'・CRLF・先頭の BOM・SKILL.md の閉じの --- の後に改行が無い形）を印と読む
+  - PRM-170: 契約試験が追跡下の file の一覧を取る入口（\_dn\_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない
+  - PRM-373: 公開の maynae の点検は、オーナーさんが公開してよいと決めていない名前の門・agent・skill を、名前ごとに 1 回赤にする
+  - PRM-384: 公開の maynae の点検は、12-07 の語（rust-idp・carddemo・spec-qa・req-lists・取りやめた計画・前・sonrisa・語としての qm）を出さない語として赤にする
+  - PRM-385: publish-guard は、origin が公開の maynae の repo への git push と、そこへの gh pr create（下書きも）の前に、作業木の公開の点検・出ていく commit の文の出さない語と作者・co…
+  - PRM-390: 公開の maynae の点検は、技術の語（約束・台帳・ledger・変異・mutation・expect\_red・引退・名詞の promise）を通し、同じ file の人の名前・会社の組織名は今も出さない語として赤にする
+  - PRM-402: maynae から取り込んだ門の的は、取り込んだ版の maynae の台帳で数える
+  - PRM-406: 同じ名前の試験の file を vicara と maynae の両方に置かない
+  - PRM-408: maynae から取り込んだ門の専用の試験は、取り込んだ版の maynae の試験で見る
+  - PRM-417: maynae が自分の門を判じる検査は vicara が持つ
+  - PRM-449: OSS の境の検査（check\_oss）は、maynae に出さない語を repo の外の一覧から読み、一覧が無い・空なら CLI は rc 2 で止める
+  - PRM-453: OSS の境の検査（check\_oss）は、maynae に出さない一覧の語を、行と語を NFKC と小文字にそろえてから当て、止めた文には語そのものでなく一覧の何番目かを出す
+
+## 門の効き目を測り、要らない物を退かせる
+
+### 門ごとの止めた率 (gate-rate)
+
+門ごとの止めた率を、モデルと門の版で分けて数え、新しいモデルには要らなくなった門を見つけられるようにする。新しいモデルが出たら、頼まれなくても測り直す。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/scripts/gate_rate.mts`, `plugins/vicara/scripts/model_review.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 14・試験 14・的 53
+
+  - PRM-306: 門ごとの止めた率の分母は、門が対象として見た回（pass・note・deny）にする
+  - PRM-307: 門ごとの止めた率は、2026-08-31 より前の古い判定の綴りも台帳の綴りの表で 6 語に読み替えて数え、読み替えられない行は unknown として別に数える（黙って落とさない）
+  - PRM-308: 門ごとの止めた率のモデルは、行の時刻に本筋の会話の記録で使われていたモデルとし、系統は長い名前から当てる（opus-5-5 を opus-5 と読まない）
+  - PRM-309: 門ごとの止めた率は、門の版（その時に効いていたプラグインの版で、門の file を最後に直した main の commit）でも分ける
+  - PRM-310: 門は全部、A（モデルによらず要る線）・B（AI の癖を直す）・C（仕組みを支える）のどれかの種類を持つ
+  - PRM-311: 門ごとの止めた率の器は、台帳を少しずつ行に分けて読み、文字列 1 本に入らない大きさ（512 MB 超）の台帳も読む
+  - PRM-312: 門ごとの止めた率の器は、hook の欄の無い古い行を、古い綴りを使った門が 1 本だけならその門の行と読み、置けない行と dispatch の行は別々に数えて表の下に出す（黙って捨てない）
+  - PRM-313: 門ごとの止めた率の「同じ門の版」の比べは、両方のモデルが本筋で走った門の版だけを足す
+  - PRM-348: 2 台の門ごとの率を合わせる器は、各機の数を分子と分母のまま足し（率どうしは足さない）、日は日付の一覧の和を取って両機の同じ日を 1 日に数える
+  - PRM-349: モデルの測り直しの番は、本筋の会話の記録で初めて見えてから 14 日以上 60 日以内のモデルで、まだ測っていないものだけ（初めて見えた時刻は最小をとる）
+  - PRM-350: モデルの測り直しは、この Mac で門ごとの率と流し直しを取り、amate の分は ssh（聞き返さない・網が切れたら約 90 秒で終える形）で amate の写しの中で nice 19 で、amate 側の錠の下で走らせて取ってから 2…
+  - PRM-351: 空いている時の点検は、空いている時の起動でだけ、束の前にモデルの測り直しを 1 回呼ぶ（--force・--deferred・空いていない時は呼ばない）
+  - PRM-352: モデルの測り直しを済みにするのは、全部の段が rc 0 で amate の分が届いた時だけ
+  - PRM-353: モデルの測り直しは、会話の記録を読むのを 6 時間に 1 回まで、1 回の起動で測るのを 1 モデルまでにする
+
+### 過去の会話での流し直し (gate-replay)
+
+過去の会話にいまの門を当て、前の版と止め方を比べる。本物の記録には触らない。組み立て直せない回は、0 件とせずに数えて出す。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/scripts/gate_replay.mts`, `plugins/vicara/scripts/gate_replay_pre.mts`
+- 約束 10・試験 34・的 60
+
+  - PRM-338: 会話の記録で門を流し直す器は、門の main() をこの過程の中で呼び、門の台帳と状態の置き場を一時の置き場へ移して本物の台帳には書かない
+  - PRM-339: 流し直しの入力は会話の記録から組み立てる: SendMessage の呼び出しは bell-guard の PreToolUse、hooks/registry.json で hearsay-guard の PostToolUse に配線さ…
+  - PRM-340: 流し直しで組み立てられない回（壊れた行・前に返事の無い Stop・結果の無い道具・返事の無い子の記録・Stop フックの行のある記録で行の前で切れた最後のターン）は、0 件と読まずに門ごとに数えて表に出す
+  - PRM-341: 流し直しは子の記録（\<会話\>/subagents/agent-\<id\>.jsonl）を子として読む: agent\_id を付け、transcript\_path は親の記録、記録の終わりに SubagentStop、モデルは子の記録のもので…
+  - PRM-343: 流し直しの器は、子の記録を \<会話\>/subagents/ の下の agent\*.jsonl から全部読み（workflows/wf\_\*/ の下も子として読む）、読まなかった .jsonl は形ごとに数え、読んだ本数と読まなかった本数を …
+  - PRM-345: 流し直しの器は、門の振る舞いを変える環境変数（MAYNAE\_REPLY\_LANG・MAYNAE\_REPLY\_LANG\_OBSERVE・MAYNAE\_HEARSAY\_STOP・MAYNAE\_HEARSAY\_TELL・MAYNAE\_BELL\_…
+  - PRM-357: 会話の記録で門を流し直す器は、bell-guard と hearsay-guard の判じる回ごとに、対のスキル（bell は report-manners、hearsay は research-manners）が判じる前に届いていたかを…
+  - PRM-358: 会話の記録で門を流し直す器は、対のスキルを届いていたかの 4 通りで分けた数（当て直した・対象・止める・対象外・落ちた）を、門×本筋/子×モデル×読んだかで数え（月では分けない）、出力の file の by\_skill と表に出す
+  - PRM-465: 道具の前の門を流し直す器は、同じ入力を 2 つの版（--base の rev と、作業木か --head）の門に当て、前は通し後は止めた回（止めすぎ）と、前は止め後は通した回（止める力の減り）を門ごとに数え、止めすぎが 1 件でもあれば …
+  - PRM-466: 道具の前の門の流し直しの入力は、会話の記録の tool\_use ごとに PreToolUse の形で組み立てる（子の記録は agent\_id と親の transcript\_path、同じ tool\_use id は 1 回、どちらの版でも…
+
+### 部品の週の表 (weekly-parts)
+
+週に 1 回、門・作法・体がどれだけ使い、止めた後に何が起きたかを見せる。引退の候補に出すのは、癖を直す門のうち静かだった物だけで、1 件ずつオーナーが決める。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/scripts/weekly_parts.mts`
+- 約束 4・試験 5・的 15
+
+  - PRM-485: 部品の週の表は、門ごとに、見た回・止め・知らせ・本体の止めの直後の本体の次の 1 手の重みを、その週の行だけで数える
+  - PRM-486: 部品の週の表は、止めた直後の同じ体の次の道具の呼びを、同じ呼び・入力を変えた・別の道具・次が無い、の 4 つに分け、次も止まった回を別に数える
+  - PRM-487: 部品の週の表が引退の候補に出すのは B の門（AI の癖を直す門）だけで、決めた週の間、見た回が在るのに、止め（記録だけの止めも）・知らせ・落ちが 0 の門
+  - PRM-488: 部品の週の表は、台帳か会話の記録の置き場が無い・読めないとき、その週に台帳の行か会話の記録が 1 つも無いとき、旗が読めないときは 2 で終わり、0 件の表を出さない
+
+### 門の成績表 (scorecard)
+
+門が止めた回から偏りなく見本を抜き、人の判定で、正しい止めがどれだけかを示す。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/scripts/scorecard.mts`
+- 約束 2・試験 9・的 11
+
+  - PRM-233: 門の成績表の器（scripts/scorecard.mts）は、門の記録から門ごとに決まった種で N 件を抜き（dispatch の二重の行と observe の行は数えない）、機械ごとの下書きとオーナーさんの判定（同じ id では判定が…
+  - PRM-342: 門の成績表の器の sample は --by-model で、止めた見本を本筋/子×モデルごとの置き場に分けて抜き、数える
+
+### 使用量の表示 (usage)
+
+使用枠をどれだけ使ったかを画面に出して残し、1 つの会話の使い方が速いときは目立たせる。
+
+- 設計: D-22
+- 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`
+- 約束 2・試験 10・的 20
+
+  - PRM-201: status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す
+  - PRM-212: status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total\_cost\_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE\_…
+
+## 文がわかりやすいかを点検する
+
+### わかりやすさの点検 (plain)
+
+返事・文面・file に同じ点検を当て、わかりにくい所を名指す。会話にも当てる点検と、文書だけの点検を分ける。
+
+- 設計: D-23
+- 的が壊す file: `packages/core/src/plain-check.ts`
+- 約束 2・試験 6・的 9
+
+  - PRM-193: わかりやすい文書の点検の芯は、返事・その中の文面・file に同じ 1 つの判定を当てる
+  - PRM-407: 分かりやすさの点検は、取り込んだ maynae の点検器の当たりのうち 4 つの形（定義の無い内部の名前・選択肢の無い問い・機械に「気づく」・判定に「効く」）だけを候補の族に結び、文面と file に lint.\<形\> として記録する
+
+### たとえの判定カード (cards)
+
+たとえが伝わるかを答えるのは人だけで、AI の意見は別に置く。置き換えが輪になったカードは名指す。
+
+- 設計: D-23
+- 的が壊す file: `packages/core/bin/plain-cards.ts`, `packages/core/src/cards.ts`
+- 約束 3・試験 7・的 31
+
+  - PRM-137: たとえの判定カードは、人の答えを 2 つの欄で持つ（② 正しく伝わるか＝妥当／不十分／判断できない、① 楽しく集中して聞けるか＝引き込まれる／ふつう／集中が切れる。① は任意）
+  - PRM-138: 判定カードは、人の答え待ちのカードを持てる
+  - PRM-140: 判定カードの検めは、置き換え superseded\_by が輪になっている（A → B → A のように戻ってくる）カードを名指して止める
+
+### 合わないたとえを止める (analogy-gate)
+
+人が妥当と判じていないたとえを、file に増やさせない。判定を AI には書かせない。使う人は、使わないたとえを自分で足せる。
+
+- 設計: D-23
+- 的が壊す file: `packages/core/bin/analogy-gate.ts`, `packages/core/src/analogy-gate.ts`, `packages/core/src/cards.ts`, `packages/core/src/choice-gate.ts`, `plugins/vicara/hooks/analogy-guard.mts`
+- 約束 4・試験 21・的 68
+
+  - PRM-139: 人が妥当と判じていないたとえ（答え待ち・不十分・判断できない）は、Write・Edit で file の中の回数が増えるときだけ止める（回数が同じか減る直しは通す）
+  - PRM-141: 人が選ぶ門は、Write・Edit で妥当でないたとえの回数を増やす書き込みを止める
+  - PRM-142: 使う人は、MAYNAE\_NOUSE の置き場に「このたとえは使わない」とだけ書ける
+  - PRM-153: 人が選ぶ門の芯（packages/core/src/choice-gate.ts）は、判定カードの書式を知らない

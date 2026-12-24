@@ -2,8 +2,6 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
-
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md).
 
 ## Items
@@ -19,13 +17,13 @@ The canonical source for item numbers and states is the table in [00_index.md](0
 **State**:
 - (a) Now: △. All 4 exist in the implementation, but they have not been declared and aligned as "forms observable from outside".
 - (b) None.
-- (c) Added on 10-08. Align them in stage X (cheap if done together with G2's report form). Which ones go into the patent claims is decided by owner-san on the outline side.
+- (c) Added on 10-08. Align them in stage X (cheap if done together with G2's report form). (Until 2026-12-09 some of them were candidates for patent claims; the application was dropped.)
 
 ### 〔D-33〕The mark for things not released to OSS, and the check for leaks into the OSS tree
 
-**What**: Inside maynae-dev (the private development repo), things that are not released to public maynae (things before filing) get the mark `maynae-private: true`. For a skill it goes in the frontmatter of SKILL.md; for other files it is a comment within the first 5 lines. A contract test checks that the marked files' names, the frontmatter name, the sha256, and the mark's text itself are not in the OSS tree.
+**What**: In this repository, things that are not released to public maynae get the mark `maynae-private: true`. For a skill it goes in the frontmatter of SKILL.md; for other files it is a comment within the first 5 lines. A contract test checks that the marked files' names, the frontmatter name, the sha256, and the mark's text itself are not in the OSS tree.
 
-**Why**: Public maynae is copied by hand for each version (decision of 2026-10-19). If things before filing, such as templates of migration tactics, are put in maynae-dev, they could get mixed in when copying.
+**Why**: Public maynae is copied by hand for each version (decision of 2026-10-19). Things that belong only here could get mixed in when copying. (The mark was first made for material before a patent filing, which is why the checks are named "出願前の印"; the application was dropped on 2026-12-09.)
 
 **How it works**: The mark is read in one place, the contract test function `private_mark`. The OSS tree is `~/projects/maynae-oss` by default, and can be replaced with the environment variable `MAYNAE_OSS_DIR`. On a machine with no tree (GitHub's CI, and so on), the check of the same name comes out green and prints "not seen". How to write it is ⑦ of skill-ops `docs/04_distribution_hygiene.md`. The reading leans toward treating variations in how it is written (case, quotes around the value, CRLF, a leading BOM, no newline after the closing `---`) as the mark. Variations that cannot be read (the range where the mark is read contains `maynae-private` but the value is not true, and so on) are made red by a separate check, "出願前の印の揺れ" (variations in the pre-filing mark).
 

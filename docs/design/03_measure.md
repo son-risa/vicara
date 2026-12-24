@@ -2,8 +2,6 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
-
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter says how a computer measures whether a bundle of promises works "with no gaps, no waste, and no overlap in who is in charge".
 
 Words in this chapter:

@@ -2,8 +2,6 @@
 
 <!-- maynae-private: true -->
 
-> **This is pre-filing material for a patent application. Do not take this document outside the private repo** (decision A1 of 2026-10-02).
-
 The canonical source for item numbers and states is the table in [00_index.md](00_index.md). This chapter says how the mechanisms of layers 0 to 2 are applied to each field. What changes by field is "the subject", "the checkpoints", and "the source of mutations". The way of measuring does not change.
 
 ## Items

@@ -633,6 +633,48 @@ test("publish-guard: 公開の repo への gh の、送り先を指す -R の値
   ], []);
 });
 
+test("publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる", () => {
+  const { d, man } = repo(PRIV, "# x\nclean\n", "clean");
+  const list = join(d, "..", "own-name-api.txt"); writeFileSync(list, `son-risa/vicara\n${SHOP}\n`);
+  const go = (c: string) => run(d, man, c, { ...vEnv(), VICARA_DENY_WORDS: list });
+  const P = "repos/son-risa/vicara";
+  assert.deepEqual([
+    ...passes([["素の道", go(`gh api ${P}`)], ["頭の /", go(`gh api /${P}/pulls/3`)], ["問い合わせの字", go(`gh api '${P}/pulls?state=all&per_page=5'`)],
+      ["絞り", go(`gh api ${P}/pulls --jq '.[] | {number, title}' --paginate`)], ["短い絞り", go(`gh api -q .name ${P}`)],
+      ["GET と名指す", go(`gh api -X GET ${P}/branches`)], ["= の GET", go(`gh api --method=GET ${P}/branches`)],
+      ["file へ書く", go(`gh api ${P}/pulls > out.json 2>/dev/null`)], ["誤りも同じ所へ", go(`gh api ${P}/pulls 2>&1`)], ["大文字違い", go("gh api repos/Son-Risa/Vicara/pulls")], ["読むだけが 2 つ", go(`gh api ${P}/pulls && gh api ${P}/issues`)], ["道の問い合わせ", go(`cd x && gh api ${P}/pulls?state=all --jq '.[] | {number, title}' 2>&1 | head -5`)]]),
+    ...stops([["欄", go(`gh api ${P}/issues -f title=t`)], ["直付けの欄", go(`gh api ${P}/issues -ftitle=t`)], ["長い欄", go(`gh api ${P}/issues --raw-field title=t`)],
+      ["ほかの方法", go(`gh api -X DELETE ${P}/git/refs/heads/b`)], ["長い方法", go(`gh api --method=PATCH ${P}`)], ["直付けの方法", go(`gh api -XPOST ${P}/forks`)],
+      ["見出し", go(`gh api -H 'X-HTTP-Method-Override: PATCH' ${P}`)], ["入力", go(`gh api ${P}/issues --input README.md`)],
+      ["道の残りに語", go(`gh api '${P}/contents/${SHOP}'`)], ["絞りに語", go(`gh api ${P} --jq '"${SHOP}"'`)],
+      ["道が 2 つ", go(`gh api ${P} repos/son-risa/maynae`)], ["旗が先", go(`gh --hostname github.com api ${P}`)],
+      //   The review of d55b37fc: a `-R` that is a value, and words the shell opens, hid the sending flags / 査読: 値の -R と、シェルが開く語に送る旗が隠れた
+      ["値の -R の後の欄", go(`gh api ${P}/issues -t -R -f title=t`)], ["値の -R の後の方法", go(`gh api ${P}/issues -t -R -X POST`)], ["値の --repo の後の入力", go(`gh api ${P}/issues --template --repo --input README.md`)],
+      ["波括弧", go(`gh api ${P}/issues -q {.,-f,title=t}`)], ["= の波括弧", go(`gh api ${P}/issues --jq={.,-ftitle=t}`)], ["転送の先の波括弧", go(`gh api ${P}/issues >{a,-ftitle=t}`)],
+      ["変数", go(`gh api ${P}/issues -q $X`)], ["二重引用の変数", go(`gh api ${P}/issues -q "$@"`)], ["glob", go(`gh api ${P}/issues -q *`)],
+      ["註の引用符に隠す", go(`: # it's\ngh api ${P}/issues -q {.,-f,title=t} # it's`)],
+      //   The review of 950f12bd: a plain read in front let a hidden stage through / 査読: 前に置いた読むだけの段が、隠れた段まで通した
+      ["前の読みと包み", go(`gh api ${P}/issues; bash -c 'gh api ${P}/issues -q {.,-f,title=t}'`)], ["前の読みと eval", go(`gh api ${P}/issues; eval 'gh api ${P}/issues -q $X'`)],
+      ["前の読みと引用の gh", go(`gh api ${P}/issues; "gh" api ${P}/issues -q {.,-f,title=t}`)], ["前の読みと引用の api", go(`gh api ${P}/issues && gh "api" ${P}/issues -q {.,-f,title=t}`)],
+      ["前の読みと逃がした gh", go(`gh api ${P}/issues; \\gh api ${P}/issues -q {.,-f,title=t}`)], ["前の読みと行の継ぎ", go(`gh api ${P}/issues; gh \\\napi ${P}/issues -q {.,-f,title=t}`)],
+      ["; に付いた註", go(`gh api ${P}/issues;#it's\ngh api ${P}/issues -q {.,-f,title=t} #it's`)],
+      ["配列の中の見せかけ", go(`a=(\ngh api ${P}/issues\n); gh api ${P}/issues; bash -c 'gh api ${P}/issues -q {.,-f,title=t}'`)],
+      //   The review of 9b79c0f2: characters two readers of a command split on / 査読: 命令の読み手どうしで読みが割れる字
+      ["語の中の #", go(`echo a#; gh api ${P}/issues\n"gh" api ${P}/issues -q {.,-f,title=t}`)], ["全角の空白", go(`gh\u3000api ${P}/issues; "gh" api ${P}/issues -q {.,-f,title=t}`)],
+      ["NBSP", go(`gh api\u00a0${P}/issues; "gh" api ${P}/issues -q {.,-f,title=t}`)], ["逆引用符", go(`: \`\ngh api ${P}/issues\n\`; "gh" api ${P}/issues -q {.,-f,title=t}`)],
+      ["$ の引用", go(`gh api ${P}/issues; : $'\\''; "gh" api ${P}/issues -q {.,-f,title=t} #'`)],
+      //   The review of bfd726e3: a decoy step made the counts match; nothing is counted now / 査読: 見せかけの段で数を合わせた。もう数えない
+      ["引用の中の <<", go(`: '<<E'\ngh api x\nE\n"gh" api ${P}/issues -q $X`)], ["<< に隠した送り", go(`gh api ${P}/issues; : '<<E'\n"gh" api ${P}/issues -f title=t\nE`)],
+      ["代入に付いた転送", go(`A=1>o gh api x; "gh" api ${P}/issues -q $X`)], ["引用した代入の名", go(`"a-b"=1 gh api x; "gh" api ${P}/issues -q $X`)],
+      ["区切りに付いた転送", go(`"gh" api ${P}/issues -q $X\n: >;gh api x`)], ["ほかの段の変数", go(`cd "$HOME" && gh api ${P}/pulls`)],
+      //   The review of 92153f75: a redirect right after a flag that takes a value / 査読: 値を取る旗のすぐ後の転送
+      ["値の所の 2>", go(`gh api ${P}/issues -q 2>o -q -ftitle=t`)], ["値の所の 1>", go(`gh api ${P}/issues -q 1>o -q -ftitle=t`)], ["--cache の後の 2>", go(`gh api ${P}/issues --cache 2>/dev/null -q -ftitle=t`)],
+      ["-t の後の 2>&1", go(`gh api ${P}/issues -t 2>&1 -q -ftitle=t`)], ["値の所の >旗", go(`gh api ${P}/issues -q >--silent -q -ftitle=t`)], ["引用した数の後の転送", go(`gh api ${P}/issues -q '2' > o -q -ftitle=t`)],
+      ["引用した > の後の欄", go(`gh api ${P}/issues '>' -ftitle=t`)],
+      ["echo の見せかけ", go(`echo gh api ${P}/issues; bash -c 'gh api ${P}/issues -q {.,-f,title=t}'`)]]),
+  ], []);
+});
+
 test("publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）", () => {
   const { d, man } = repo(PRIV, "# x\nclean\n", "clean");
   writeFileSync(join(d, "ok.md"), "clean\n");

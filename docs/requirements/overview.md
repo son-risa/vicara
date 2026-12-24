@@ -1,0 +1,470 @@
+# vicara's requirements
+
+[日本語](overview_ja.md)
+
+What vicara must do, part by part. The requirement of each part is written by a person in [parts.json](parts.json); the promises, tests, targets and files come from [the ledger](../../.vicara/ledger/). Do not edit this page: run `node packages/core/bin/requirements.ts overview --write`.
+
+A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
+
+49 parts, 281 active promises. 304 targets are not tied to a promise yet.
+
+To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
+
+The requirements of the skills and of the bodies (reviewers) are in [plugins/vicara/docs/requirements.md](../../plugins/vicara/docs/requirements.md). The items D-nn are in [the design document](../design/00_index.md).
+
+## Measure whether a check really catches a break
+
+### Judging a run (judge)
+
+Tell a check that turned red from one that stayed green, never landed, or did not finish. An empty, killed or timed-out run is never read as a success.
+
+- Design: D-09, D-11
+- Files the targets break: `packages/core/src/judge.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
+- 9 promises, 3 tests, 13 targets
+- Promises: PRM-1, PRM-2, PRM-5, PRM-6, PRM-7, PRM-8, PRM-10, PRM-51, PRM-54
+
+### The baseline before breaking (schedule)
+
+Before breaking anything, confirm that the unbroken baseline is green and ran to the end. A target whose baseline cannot be trusted is not applied.
+
+- Design: D-30
+- Files the targets break: `packages/core/bin/run-mutation.ts`, `packages/core/src/runner.ts`
+- 2 promises, 2 tests, 2 targets
+- Promises: PRM-9, PRM-11
+
+### Running the tests (runner)
+
+Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.
+
+- Design: D-05, D-17, D-30, D-31
+- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 27 promises, 49 tests, 128 targets
+- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-228, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462
+
+### The working copy (workspace)
+
+Break only a copy; the original does not change by one byte. The copy cannot push to the real repository.
+
+- Design: D-30
+- Files the targets break: `packages/core/bin/run-mutation.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/runner.ts`
+- 6 promises, 6 tests, 7 targets
+- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-38, PRM-480
+
+### Choosing the targets for a change (select)
+
+For a pull request, apply the targets its changes can affect. When shared ground changes, apply a sample and carry the rest over, so nothing is dropped silently.
+
+- Design: D-30
+- Files the targets break: `packages/core/data/full-when.json`, `packages/core/src/deps-map.ts`
+- 9 promises, 12 tests, 19 targets
+- Promises: PRM-15, PRM-16, PRM-17, PRM-41, PRM-42, PRM-49, PRM-50, PRM-215, PRM-366
+
+### The running mark (lock)
+
+While targets are being applied, a mark says so, and it is removed at the end.
+
+- Design: D-30
+- Files the targets break: `packages/core/bin/run-mutation.ts`
+- 2 promises, 2 tests, 2 targets
+- Promises: PRM-36, PRM-37
+
+### The run record and the promise report (report)
+
+Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.
+
+- Design: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
+- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/shadow.ts`
+- 12 promises, 11 tests, 48 targets
+- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400
+
+### Targets and other repositories (target)
+
+Any repository can be measured by declaring its targets, tests and runners in its own ledger. A declaration that contradicts itself is named before anything is broken, and one target makes one small change.
+
+- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29
+- Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
+- 14 promises, 19 tests, 78 targets
+- Promises: PRM-56, PRM-57, PRM-58, PRM-59, PRM-60, PRM-61, PRM-62, PRM-63, PRM-65, PRM-115, PRM-121, PRM-210, PRM-254, PRM-258
+
+## Keep promises, targets and their ties
+
+### Keys (key)
+
+The same content always gets the same key, and other content gets another, so a record made for one content cannot be taken for another's.
+
+- Design: D-30
+- Files the targets break: `packages/core/src/content-key.ts`, `packages/core/src/ledger.ts`
+- 3 promises, 3 tests, 9 targets
+- Promises: PRM-33, PRM-39, PRM-52
+
+### Reading a ledger (ledger)
+
+Targets from another repository's ledger get a key by the same rule, so their results can be tied to the report.
+
+- Design: D-24
+- Files the targets break: `packages/core/src/runner.ts`
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-128
+
+### Guarding the promises (promise-guard)
+
+A promise can be added freely, but not weakened, retired or removed without the owner's own word. A dated permission works until its last day and only when the owner typed it.
+
+- Design: D-05, D-06, D-22
+- Files the targets break: `packages/core/bin/promise-gate.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/standing-scan.ts`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`
+- 9 promises, 13 tests, 27 targets
+- Promises: PRM-118, PRM-277, PRM-282, PRM-284, PRM-285, PRM-287, PRM-288, PRM-289, PRM-291
+
+### Watching the guarded files (ledger-watch)
+
+If the ledger or a gate file changes by a route that skipped the gates, notice it and stop, or put it back when the change weakens a promise. Changes that came from the remote main or through a gate are not stopped.
+
+- Design: D-05, D-06, D-22, D-33
+- Files the targets break: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
+- 36 promises, 63 tests, 94 targets
+- Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452
+
+### Guarding the anchors (anchor-guard)
+
+Anchors, the targets whose answers are fixed, are not rewritten without the owner's word: they are how the measuring tool itself is checked.
+
+- Design: D-06, D-17, D-22
+- Files the targets break: `plugins/vicara/hooks/anchor-guard.mts`
+- 1 promises, 2 tests, 3 targets
+- Promises: PRM-102
+
+### Comparing another system's ledger (system-drift)
+
+Name the places where another system's ledger no longer matches its code. What cannot be read is reported, not counted as matching.
+
+- Design: D-01
+- Files the targets break: `packages/core/src/system-drift.ts`
+- 1 promises, 4 tests, 6 targets
+- Promises: PRM-372
+
+### Requirements that follow the code (requirements)
+
+Every part with an active promise has a requirement in plain words, and this overview matches the ledger. A pull request that changes a part's code (hooks, scripts, the core, the sending side) also changes one of its promises, or says why the behaviour is the same.
+
+- Design: D-29
+- Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
+- 3 promises, 6 tests, 7 targets
+- Promises: PRM-481, PRM-482, PRM-483
+
+## Run the checks before a change goes out
+
+### Local and GitHub CI (ci)
+
+On GitHub every test file is run exactly once. Any failing stage fails the whole run. The result is tied to the content at the start, so work can go on during the run without spoiling it.
+
+- Design: D-09, D-30
+- Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/ci_local.mts`
+- 10 promises, 13 tests, 25 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464
+
+### Not disturbing a measurement (run-guard)
+
+While a measurement runs, keep its instruments still. Ordinary edits and commits are not stopped, because the run uses its own copy.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/run-guard.mts`
+- 3 promises, 12 tests, 16 targets
+- Promises: PRM-98, PRM-256, PRM-257
+
+### Carried-over targets (defer-guard)
+
+Do not push while the carried-over mutation tests are left stale.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/defer-guard.mts`
+- 1 promises, 4 tests, 10 targets
+- Promises: PRM-81
+
+## Keep reviews honest and finite
+
+### Counting review rounds (review)
+
+Keep review records in one shape, count the rounds from them, and advise whether to go on. When findings keep coming in the same file, say so.
+
+- Design: D-32
+- Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`
+- 2 promises, 4 tests, 18 targets
+- Promises: PRM-131, PRM-383
+
+### Limits on starting reviewers (peer-guard)
+
+Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, only the owner can let it go on.
+
+- Design: D-06, D-22, D-32
+- Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/hooks/idle-note.mts`
+- 5 promises, 12 tests, 19 targets
+- Promises: PRM-76, PRM-196, PRM-198, PRM-200, PRM-389
+
+### Recording reviews (review-recorder)
+
+Count the reviews that were started.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/defer-guard.mts`
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-112
+
+### Merging with open findings (pr-guard)
+
+Do not let a pull request land while the review of its current content still has a finding that must be repaired, unless the owner allows it.
+
+- Design: D-32
+- Files the targets break: none
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-133
+
+### Counting drafts (drafts)
+
+When several readers draft promises, count only what the material supports, and keep opposite claims apart.
+
+- Design: D-19
+- Files the targets break: `packages/core/bin/draft-report.ts`, `packages/core/src/drafts.ts`
+- 3 promises, 8 tests, 28 targets
+- Promises: PRM-134, PRM-135, PRM-136
+
+### Adopting candidates (candidates)
+
+A candidate that is adopted names where it went, and that place exists. A candidate that is dropped keeps its reason.
+
+- Design: D-21
+- Files the targets break: `packages/core/src/candidates.ts`, `plugins/vicara/data/candidates.json`
+- 1 promises, 2 tests, 10 targets
+- Promises: PRM-127
+
+### Finding empty cells (grid)
+
+Lay out what should be covered as cells, and show which are confirmed, unconfirmed, empty or not applicable.
+
+- Design: D-19, D-20
+- Files the targets break: `packages/core/bin/ratchet-grid.ts`, `packages/core/src/grid.ts`, `plugins/vicara/data/candidates.json`
+- 2 promises, 6 tests, 13 targets
+- Promises: PRM-124, PRM-126
+
+## Stop an agent at the moment it slips
+
+### Language of replies (lang-guard)
+
+Replies to the user are written in the chosen language.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 1 promises, 5 tests, 5 targets
+- Promises: PRM-82
+
+### Machine-dependent paths (abspath-guard)
+
+Do not leave a path that works on only one machine in what is distributed.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/abspath-guard.mts`
+- 2 promises, 2 tests, 2 targets
+- Promises: PRM-88, PRM-89
+
+### A failure ends in a mechanism (fixit-guard)
+
+When a failure is admitted, at least one mechanism is changed, not only words.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/fixit-guard.mts`
+- 1 promises, 4 tests, 4 targets
+- Promises: PRM-105
+
+### Declared work (track-guard)
+
+Do not touch files outside the work that was declared.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/track-guard.mts`
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-109
+
+### Promotion needs a judge (promo-guard)
+
+A candidate is not promoted without the record of someone who judged it.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/promo-guard.mts`
+- 1 promises, 3 tests, 4 targets
+- Promises: PRM-114
+
+### Words shown by the gates (hearsay-guard)
+
+What a gate shows can be read in Japanese and in English, and words specific to vicara reach every conversation.
+
+- Design: D-22, D-28, D-33
+- Files the targets break: `plugins/vicara/data/env-defaults.json`, `plugins/vicara/hooks/lib/gate.mts`
+- 2 promises, 2 tests, 3 targets
+- Promises: PRM-211, PRM-376
+
+### The waiting period for npm (npm-age-gate)
+
+Unless the user allows it, a command may not shorten or remove the three-day wait before a newly published npm package is installed.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 1 promises, 3 tests, 3 targets
+- Promises: PRM-303
+
+### How each turn ends (policy-guard)
+
+Record in what form each turn ends: a question that can be undone, one that cannot, waiting, or none. It only counts and stops nothing, so needless stops can be found later.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/policy-guard.mts`
+- 1 promises, 5 tests, 7 targets
+- Promises: PRM-386
+
+### Recognising a progress question (progress-judge)
+
+Tell whether the user is asking how the work is going, with fixed rules first and a small model only for the unclear cases.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/progress-judge.mts`
+- 1 promises, 6 tests, 8 targets
+- Promises: PRM-419
+
+### Text for other people (plain-note)
+
+When the user is preparing text for someone else, remind Claude to confirm the reader and the purpose before writing.
+
+- Design: D-23
+- Files the targets break: `packages/core/src/plain-check.ts`
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-190
+
+### News from the idle checks (idle-note)
+
+At the start of a conversation, tell the session in charge what the idle checks found, and also when they have never run.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/idle-note.mts`
+- 4 promises, 5 tests, 4 targets
+- Promises: PRM-413, PRM-414, PRM-415, PRM-416
+
+### One entrance for the gates (dispatch)
+
+All gates run through one entrance. A named gate can be put on observation until a date: it stops nothing, and what it would have stopped is kept.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/lib/gate.mts`
+- 1 promises, 5 tests, 7 targets
+- Promises: PRM-236
+
+### Combining notes (compact-note)
+
+When several gates add a note at once, all of them reach the agent as one.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/dispatch.mts`
+- 1 promises, 1 tests, 2 targets
+- Promises: PRM-163
+
+### Combining notices (token-advice)
+
+When several gates notify the user at once, no notice is lost.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/hooks/dispatch.mts`
+- 1 promises, 1 tests, 2 targets
+- Promises: PRM-166
+
+## Keep private things out of public repos
+
+### Before sending to a public repository (publish-guard)
+
+Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed.
+
+- Design: D-33
+- Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`
+- 44 promises, 67 tests, 212 targets
+- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-467, PRM-468, PRM-469, PRM-477, PRM-478, PRM-479, PRM-484
+
+### What does not go into maynae (oss-boundary)
+
+Things marked as private to vicara and words that are not public do not appear in the public maynae. Taken-in gates and their targets match the version they were taken from.
+
+- Design: D-33
+- Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
+- 13 promises, 25 tests, 57 targets
+- Promises: PRM-167, PRM-169, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453
+
+## Measure the gates and retire what no longer helps
+
+### How often each gate stops (gate-rate)
+
+Count how often each gate stops, split by model and gate version, so a gate that a newer model no longer needs can be found. New models are measured again without being asked.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/scripts/gate_rate.mts`, `plugins/vicara/scripts/model_review.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 14 promises, 14 tests, 53 targets
+- Promises: PRM-306, PRM-307, PRM-308, PRM-309, PRM-310, PRM-311, PRM-312, PRM-313, PRM-348, PRM-349, PRM-350, PRM-351, PRM-352, PRM-353
+
+### Replaying past conversations (gate-replay)
+
+Run today's gates over past conversations and compare what they stop with an earlier version, without touching the real logs. What cannot be rebuilt is counted, not taken as zero.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/scripts/gate_replay.mts`, `plugins/vicara/scripts/gate_replay_pre.mts`
+- 10 promises, 34 tests, 60 targets
+- Promises: PRM-338, PRM-339, PRM-340, PRM-341, PRM-343, PRM-345, PRM-357, PRM-358, PRM-465, PRM-466
+
+### The weekly table of the parts (weekly-parts)
+
+Once a week, show what each gate, manner and body cost and what happened right after each stop. List as retirement candidates only gates that correct a habit and stayed quiet; the owner decides each one.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/scripts/weekly_parts.mts`
+- 4 promises, 5 tests, 15 targets
+- Promises: PRM-485, PRM-486, PRM-487, PRM-488
+
+### The scorecard of the gates (scorecard)
+
+Draw a fair sample of what each gate stopped, and show how much of it was right by people's judgment.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/scripts/scorecard.mts`
+- 2 promises, 9 tests, 11 targets
+- Promises: PRM-233, PRM-342
+
+### Usage limits (usage)
+
+Show how much of the usage limits is spent, keep it over time, and warn when one conversation spends fast.
+
+- Design: D-22
+- Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`
+- 2 promises, 10 tests, 20 targets
+- Promises: PRM-201, PRM-212
+
+## Check whether text is easy to understand
+
+### The plain-text check (plain)
+
+Apply one and the same check to replies, letters and files, and name the parts that are hard to follow. General checks and checks for documents are kept apart.
+
+- Design: D-23
+- Files the targets break: `packages/core/src/plain-check.ts`
+- 2 promises, 6 tests, 9 targets
+- Promises: PRM-193, PRM-407
+
+### Cards for judging analogies (cards)
+
+Whether an analogy is fit is answered by people only, and an AI's opinion is kept apart. Cards that replace each other in a circle are named.
+
+- Design: D-23
+- Files the targets break: `packages/core/bin/plain-cards.ts`, `packages/core/src/cards.ts`
+- 3 promises, 7 tests, 31 targets
+- Promises: PRM-137, PRM-138, PRM-140
+
+### Stopping unfit analogies (analogy-gate)
+
+An analogy that people have not judged fit cannot be added to a file, and the AI cannot write the judgments. A user can name analogies not to use.
+
+- Design: D-23
+- Files the targets break: `packages/core/bin/analogy-gate.ts`, `packages/core/src/analogy-gate.ts`, `packages/core/src/cards.ts`, `packages/core/src/choice-gate.ts`, `plugins/vicara/hooks/analogy-guard.mts`
+- 4 promises, 21 tests, 68 targets
+- Promises: PRM-139, PRM-141, PRM-142, PRM-153

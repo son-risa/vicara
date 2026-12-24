@@ -19,8 +19,8 @@ function fakeRepo(): string {
   const d = mkdtempSync(join(tmpdir(), "fake-target-"));
   writeFileSync(join(d, "app.txt"), "VALUE=1\n# note\n");
   writeFileSync(join(d, "check.mjs"), [
-    'import { readFileSync } from "node:fs";',
-    'const ok = readFileSync("app.txt", "utf-8").includes("VALUE=1");',
+    'import { readFileSync, writeFileSync } from "node:fs";',
+    'const ok = readFileSync("app.txt", "utf-8").includes("VALUE=1"); writeFileSync("ran.txt", "");',
     'console.log(JSON.stringify({ test: "TST-1", result: ok ? "pass" : "fail" }));',
     'console.log(JSON.stringify({ test: "TST-2", result: "pass" }));',
     'console.log(JSON.stringify({ done: true, count: 2 }));',
@@ -63,8 +63,14 @@ const mut = (extra: Record<string, unknown>) => ({ file: "app.txt", find: "VALUE
 test("狙った検査が落ちれば red、原本は 1 バイトも変わらない", async () => {
   const repo = fakeRepo();
   try {
+    //   Every file of the original, by name and bytes (.git left out): a new or changed file is caught too /
+    //   原本の全部の file を、名前と中身で比べる（.git は除く）。増えた file も、別の file の変化も捕まえる
+    const all = () => readdirSync(repo, { recursive: true, encoding: "utf-8" }).filter((f) => !/^\.git(\/|$)/.test(f) && lstatSync(join(repo, f)).isFile())
+      .sort().map((f) => [f, readFileSync(join(repo, f), "base64")]);
+    const before = all();
+    assert.ok(before.some(([f]) => f === "app.txt"));
     assert.equal((await runOne(repo, mut({}), decl)).result, "red");
-    assert.equal(readFileSync(join(repo, "app.txt"), "utf-8"), "VALUE=1\n# note\n");
+    assert.deepEqual(all(), before);
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
@@ -344,6 +350,7 @@ test("baseline: 元のままで pass の検査を狙う変異だけを当てて�
   try {
     const ok = await baseline(repo, "check", decl);
     assert.equal(ok.done, true);
+    assert.equal(existsSync(join(repo, "ran.txt")), false, "土台が原本の中で走った");
     assert.equal(baselineBlocks(ok, ["TST-1"]), null, "TST-1 は元のままで pass");
     //   Checked by reason code and message key, not by wording (2026-10-05) ／ 言い回しでなく理由の鍵と文の鍵で確かめる（2026-10-05）
     assert.equal(baselineBlocks(ok, ["TST-9"])?.code, "baseline_not_pass");

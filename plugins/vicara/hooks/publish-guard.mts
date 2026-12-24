@@ -387,6 +387,46 @@ export function ghFiles(words: string[]): string[] {
   }
   return out;
 }
+//   The endpoint of a call that reads one repo, and the flags such a call may hold (closed: a field, --input, a header or another method is not
+//   here) / 1 つの repo を読む呼び出しの道と、そこに付いてよい旗（閉じる向き: 欄・--input・見出し・ほかの方法は入れない）
+const API_ENDPOINT = /^\/?repos\/[\w.-]+\/[\w.-]+(?:[/?][\w./?=&%:@+~-]*)?$/u;
+const API_ALONE = new Set(["--paginate", "--slurp", "--include", "-i", "--silent", "--method=GET", "-XGET"]);
+const API_VALUE = new Set(["--jq", "-q", "--template", "-t", "--cache"]);
+/** Where the endpoint stands in the words of a `gh api` that only reads (GET, no field, no input), or -1. The word `api` comes first; any
+ *  word not known here makes it -1. So does a word starting with `-` where a value or a redirect's target stands: the shell takes redirects
+ *  out, so the value may be another word (`-q 2>o -q -ftitle=t` sends). Every word starting with `-` is then a flag listed above /
+ *  読むだけの `gh api`（GET で、欄も入力も無い）の道が何語目か。違えば -1。`api` が先頭で、知らない語が 1 つでも在れば -1。値か転送の先の所に `-` で始まる語が
+ *  在るときも -1。シェルは転送を抜くので、本当の値は別の語のことがある（`-q 2>o -q -ftitle=t` は送る）。だから `-` で始まる語は、必ず上に並べた旗だけになる */
+export function apiReadAt(words: string[]): number {
+  if (words[0] !== "api") return -1;
+  let at = -1;
+  for (let k = 1; k < words.length; k++) {
+    const a = words[k], redir = /^(?:\d+|&)?>[>|&]?([\s\S]*)$/u.exec(a);
+    if (redir) { if (!redir[1] && words[++k]?.startsWith("-")) return -1; continue; }
+    if (/^\d+$/u.test(a) && words[k + 1]?.startsWith(">")) continue;   // `2>` comes as two words / `2>` は 2 語に分かれて届く
+    if (API_ALONE.has(a) || /^--(?:jq|template|cache)=/u.test(a)) continue;
+    if (API_VALUE.has(a)) { if (words[++k]?.startsWith("-")) return -1; continue; }
+    if ((a === "-X" || a === "--method") && words[k + 1] === "GET") { k++; continue; }
+    if (at >= 0 || !API_ENDPOINT.test(a)) return -1;
+    at = k;
+  }
+  return at;
+}
+/** Whether the shell opens nothing anywhere in a command, so that the words read here are the words that run. A brace, a `$` or a glob can
+ *  turn one word into many (`-q {.,-f,title=t}` sends), and the words no longer show the quotes. The whole command is judged, not the
+ *  `gh api` steps: finding those a second time was fooled four times (the reviews of d55b37fc to bfd726e3). Any of these: false.
+ *  A `$` or a backquote outside single quotes; `<<` anywhere; outside quotes, a character not listed here (`#`, a parenthesis, a brace, a
+ *  backslash, a glob, a space other than blank, tab, newline), or a `?` outside a path's query; a shell or eval that runs a string /
+ *  命令のどこでも、シェルが何も開かないか（ここで読んだ語が、走る語そのものか）。波括弧・`$`・glob は 1 語を何語にも変え（`-q {.,-f,title=t}` は送る）、
+ *  語になった後では引用が見えない。`gh api` の段だけでなく命令の全体で判じる（段を探し直す形は 4 度すり抜けた。査読 d55b37fc〜bfd726e3）。
+ *  次のどれかが在れば false: 一重引用の外の `$` か逆引用符。どこかの `<<`。引用の外の、並びに無い字（`#`・括弧・波括弧・逆斜線・glob・空白とタブと改行の
+ *  ほかの空白）か、道の問い合わせでない `?`。文を走らせるシェルか eval の段 */
+export function opensNothing(cmd: string, steps: string[][]): boolean {
+  if (cmd.includes("<<")) return false;
+  if (steps.some((s) => { const h = baseName(s[headIdx(s)]); return SHELLS.has(h) || h === "eval"; })) return false;
+  const bare = cmd.replace(/\\|'[^']*'|"(?:\\[\s\S]|[^"\\])*"/gu, (q) => (q === "\\" || (q[0] === '"' && /[$`]/u.test(q)) ? "#" : "_"));
+  return /^[\w \t\n.\/:=@,%+~;&|<>-]*$/u.test(bare.replace(/([ \t])\/?repos\/[\w.\/-]+\?/gu, "$1_"));
+}
 //   Steps besides the reading ones that name a file and do not write it / 読むだけの段のほかに、file の名を書いてもそれを書き換えない段
 const leaves = (s: string[]): boolean => readStep(s) || s[0] === "test" || s[0] === "[" || (s[0] === "git" && s[1] === "add")
   || (s[0] === "gh" && ["pr", "issue"].includes(s[1]) && ["create", "comment", "edit", "review", "view"].includes(s[2]));
@@ -930,7 +970,15 @@ export function main(d: Payload): void {
     //   文を出さない呼び出しは照らさない
     if (Object.hasOwn(GH_LOOKS, seg[1] ?? "") && seg[0] === "gh" && GH_LOOKS[seg[1]].includes(seg[2] ?? "")) continue;
     const odd = g.flagged.filter((r) => !ts.some((t) => t.repo.toLowerCase() === r.toLowerCase()));
-    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...g.words, ...odd].join("\n"), "utf-8") });
+    //   The same for the path of a `gh api` that only reads: its repo name is where it reads (2026-12-24: every read of one public repo was
+    //   stopped). The rest of the path and the other words are compared as before /
+    //   読むだけの `gh api` の道も同じ。repo の名は読む先（2026-12-24: 公開の repo の 1 つは、読むだけでも毎回止まった）。道の残りとほかの語は前と同じに当てる
+    //   `gh api` has no repo flag: a `-R` there is some flag's value, and the word after it was taken out of g.words, so all is compared /
+    //   `gh api` に repo の旗は無い。そこに立つ `-R` はほかの旗の値で、次の語が g.words から抜けているので、全部を当てる
+    const at = g.words.length === g.args.length && opensNothing(cmd, steps ?? []) ? apiReadAt(g.words) : -1;
+    const read = at >= 0 && ts.some((t) => t.repo.toLowerCase() === pathRepo(g.words[at]).split("?")[0].toLowerCase());
+    const said = !read ? g.words : g.words.map((w, k) => (k === at ? w.replace(API_PATH, "").replace(/^[\w.-]+\/[\w.-]+/u, "") : w));
+    texts.push({ label: `gh ${g.verb}`, b: Buffer.from([...said, ...odd].join("\n"), "utf-8") });
     for (const f0 of ghFiles(g.words)) {
       //   A body read from standard input (`-`) cannot be read here (review 89872653 H3) / 標準入力から読む本文（-）はここで読めない（査読 H3）
       if (f0 === "-") { stdinBody = true; continue; }

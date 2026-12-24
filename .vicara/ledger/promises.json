@@ -74,7 +74,9 @@
   "system-drift": "別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす器（packages/core/src/system-drift.ts）。照合の項目は spec-qa の check-drift.sh から少しずつ移す（2026-12-05、rust-idp と合意）",
   "publish-guard": "門 publish-guard（公開の maynae へ出す前の点検。2026-12-07 から）",
   "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
-  "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）"
+  "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）",
+  "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）",
+  "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表"
  },
  "_uninventoried": {},
  "PRM-1": {
@@ -111,7 +113,18 @@
  },
  "PRM-3": {
   "text": "原本の指紋が、中身の変化で動き、生成物では動かない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "原本の指紋を取る所は、Python の器と一緒に無くなった。いまの器が守っているのは「的を当てても原本が変わらない」ことなので、その文の PRM-480 に引き継ぐ（オーナーの返事と allow PROMISE、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-480"
+   ]
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -124,11 +137,21 @@
    "subject": "土台の検査 3 件を、外から当てて指せるようにする"
   },
   "legacy_id": "workspace-1",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "no_target": "引退した。もともと的は無い（2026-12-24）"
  },
  "PRM-4": {
   "text": "指紋の既定の木は `REPO`",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "Python の器の決まりだった。いまの器（packages/core）は対象の repo を必ず引数で受け、既定の木が無い（オーナーの allow PROMISE、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "器が替わり、この主張（既定の木）がそもそも成り立たない"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -141,7 +164,7 @@
    "subject": "「曲げていない」を註から検査にする（既定の木は REPO）"
   },
   "legacy_id": "workspace-2",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "no_target": "引退した。もともと的は無い（2026-12-24）"
  },
  "PRM-5": {
   "text": "完走の判定 — 打ち切り・`rc=0`・`rc=1` で数が足りる回は、完走と読む",
@@ -157,8 +180,7 @@
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
   },
-  "legacy_id": "judge-3",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "legacy_id": "judge-3"
  },
  "PRM-6": {
   "text": "完走の判定 — 死んだ子・固まって殺した子を「完走」と読まない",
@@ -174,8 +196,7 @@
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
   },
-  "legacy_id": "judge-4",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "legacy_id": "judge-4"
  },
  "PRM-7": {
   "text": "完走の判定 — 件数が土台に届かなくても、`rc=0` なら完走",
@@ -259,7 +280,17 @@
  },
  "PRM-12": {
   "text": "進捗の口は、糸 8 本・長い行・パイプ越しでも混ざらない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "Python の糸 8 本で書いていたときの決まりだった。いまの器は 1 本の糸で 1 行ずつ出し、混ざる形が無い（オーナーの allow PROMISE、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "糸で書かないので、この主張がそもそも成り立たない。1 行ずつ出すことは PRM-14 が持つ"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "report",
@@ -272,11 +303,22 @@
    "subject": "変異の段に進捗を流す —— 88 分凍っていた鼓動を動かす（B⑤ の宿題）"
   },
   "legacy_id": "report-1",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "no_target": "引退した。もともと的は無い（2026-12-24）"
  },
  "PRM-13": {
   "text": "進捗は `one()` の `finally` で数える",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "Python の書き方（one() の finally）の決まりだった。いまの器にその関数は無い。中身の「的が終わるたびに 1 行出す」は PRM-14 が持ち、的もある（オーナーの allow PROMISE、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-14"
+   ]
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "report",
@@ -289,7 +331,7 @@
    "subject": "変異の段に進捗を流す —— 88 分凍っていた鼓動を動かす（B⑤ の宿題）"
   },
   "legacy_id": "report-2",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "no_target": "引退した。もともと的は無い（2026-12-24）"
  },
  "PRM-14": {
   "text": "進捗: 的が終わるたびに 1 行出す（2026-10-06 の切り替えの PR で、Python の器の母数から TS の入口の的ごとの行に変えた）",
@@ -321,8 +363,7 @@
    "date": "2026-09-08",
    "subject": "変異の絞りがプラグインの外の的を選べるようにし、check_skill の他スキル参照に実在確認を足す"
   },
-  "legacy_id": "select-1",
-  "no_target": "まだ的が無い（段1 の棚卸しで見つけた。検査は在る）"
+  "legacy_id": "select-1"
  },
  "PRM-16": {
   "text": "変異の絞りは、プラグインの中の的も今までどおり選ぶ",
@@ -338,8 +379,7 @@
    "date": "2026-09-08",
    "subject": "変異の絞りがプラグインの外の的を選べるようにし、check_skill の他スキル参照に実在確認を足す"
   },
-  "legacy_id": "select-2",
-  "no_target": "まだ的が無い（段1 の棚卸しで見つけた。検査は在る）"
+  "legacy_id": "select-2"
  },
  "PRM-17": {
   "text": "PR の絞り: 共有の土台に触れたら、土台を読む門の的から file ごとに 1 本の標本を当て、残りは持ち越す",
@@ -495,8 +535,7 @@
    "date": "2026-09-27",
    "subject": "変異試験: 必要な節だけを走らせる（契約試験を節で切った短い台本で当て、赤くならなければ丸ごとで当て直す）"
   },
-  "legacy_id": "runner-5",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "legacy_id": "runner-5"
  },
  "PRM-26": {
   "text": "必要な節だけ: 丸ごとで当て直す前に、短い台本の file を複製から消す",
@@ -546,8 +585,7 @@
    "date": "2026-09-28",
    "subject": "変異の写しを原本と同じ git の状態に（.git ごと・押し先は無効）、土台も写しで ／ run-guard が別名の名指しを止める ／ CI に短い台本の…"
   },
-  "legacy_id": "workspace-3",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "legacy_id": "workspace-3"
  },
  "PRM-29": {
   "text": "変異の写しからは、本物の置き場へ押せない",
@@ -595,8 +633,7 @@
    "date": "2026-09-28",
    "subject": "変異の写しを原本と同じ git の状態に（.git ごと・押し先は無効）、土台も写しで ／ run-guard が別名の名指しを止める ／ CI に短い台本の…"
   },
-  "legacy_id": "workspace-6",
-  "no_target": "約束ごとの的がまだ無い（節の検査を狙う的を、ほかの約束と共有していた。2026-10-08、G1 段2 で的の側から約束を指す形にして見つけた。的を足すのは TODO）"
+  "legacy_id": "workspace-6"
  },
  "PRM-32": {
   "text": "CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す",
@@ -676,8 +713,7 @@
    "date": "2026-08-31",
    "subject": "変異試験の印を、リポジトリごとに分ける"
   },
-  "legacy_id": "lock-1",
-  "no_target": "まだ的が無い（段1 の査読で見つけた。検査は在る）"
+  "legacy_id": "lock-1"
  },
  "PRM-37": {
   "text": "変異器が、走行中に印を置いて、終わりに消す",
@@ -693,8 +729,7 @@
    "date": "2026-08-23",
    "subject": "D-1 のもう1つの面を塞いだ —— 変異試験の走行中は、このリポジトリを触らせない"
   },
-  "legacy_id": "lock-2",
-  "no_target": "まだ的が無い（段1 の査読で見つけた。検査は在る）"
+  "legacy_id": "lock-2"
  },
  "PRM-38": {
   "text": "土台の使い回しは、同じ版で測ったものだけ",
@@ -726,8 +761,7 @@
    "date": "2026-09-29",
    "subject": "空いている時の点検（mutation_idle.py）と、変異の器の口 3 つ（--only-keys・--result-json・--base-cache）"
   },
-  "legacy_id": "key-2",
-  "no_target": "まだ的が無い（鍵の作り方は mut_key の 1 か所。次の段で的を足す）"
+  "legacy_id": "key-2"
  },
  "PRM-40": {
   "text": "的ごとの判定の file は、全部当て終えた後にだけ書く",
@@ -743,8 +777,7 @@
    "date": "2026-09-29",
    "subject": "空いている時の点検（mutation_idle.py）と、変異の器の口 3 つ（--only-keys・--result-json・--base-cache）"
   },
-  "legacy_id": "report-4",
-  "no_target": "まだ的が無い（検査は原文の順を見る形。次の段で的を足す）"
+  "legacy_id": "report-4"
  },
  "PRM-41": {
   "text": "器に触れたら、判定の道と file ごとの標本を当て、全件は持ち越す",
@@ -792,8 +825,7 @@
    "date": "2026-09-29",
    "subject": "点検: 錠・印の置き場を門と同じ式に・印を正しく読む（2 行目が PID）・記録が読めなければ空いていない ／ 変異の器: SIGTERM でも後始末を通す ／ 検査 5 本と的 4 本（macreview の査読）"
   },
-  "legacy_id": "runner-9",
-  "no_target": "的がまだ無い（P3 で器の execvp を狙う的を引退させた。TS の入口の受け手と exit の片づけを狙う的は次の段で足す。2026-10-08）"
+  "legacy_id": "runner-9"
  },
  "PRM-44": {
   "text": "本番の命令（手元 CI・GitHub の CI・空いている時の点検）は、何かを当てる前に必ず錨を確かめる（--no-anchors を付けない）",
@@ -3384,7 +3416,17 @@
  },
  "PRM-168": {
   "text": "契約試験は maynae-dev の印の付いた file を、OSS 側の木（既定は ~/projects/maynae-oss、環境変数 MAYNAE_OSS_DIR で差し替える）と突き合わせ、写り込みが 1 つでもあれば赤にする。OSS 側の木が無い機械では同じ名前の検査を緑で出し、木が無いので見ていないと刷る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "出願はしないと決め（2026-12-09）、vicara も公開した（2026-12-16）ので、出願前の物の写り込みを止める理由が無くなった。検査はまだ残してあり、外すかは別に決める（オーナーの allow PROMISE、2026-12-24）",
+   "date": "2026-12-24",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "守る理由が無くなった"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "oss-boundary",
@@ -3397,7 +3439,7 @@
    "date": "2026-10-19",
    "subject": "maynae-dev は非公開の開発 repo のまま残し、公開の maynae へは版ごとに出す。出願前の物（移行の手筋の雛形）を maynae-dev に置くので、OSS 側に写り込まないよう印と検査で守る"
   },
-  "no_target": "本物の木の上では写り込みが 0 件なので、壊しても赤にならない。突き合わせの関数は PRM-167 の的（陰性対照）が縛る",
+  "no_target": "引退した。もともと的は無い（2026-12-24）",
   "check": "出願前の印: 印の付いた file が OSS 側の木に写っていない"
  },
  "PRM-169": {
@@ -9396,5 +9438,158 @@
    "subject": "査読 R3: 同じ命令の中で書いた本文の file が、読まれないまま公開へ出る形が前から在った。オーナーの許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の文の file が無いか、同じ命令の別の段が書くなら、読めないとして止める（unread_file）"
+ },
+ "PRM-480": {
+  "text": "的を当てても、原本は 1 バイトも変わらない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "workspace",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "afd0404",
+   "date": "2026-12-24",
+   "subject": "PRM-3 の引き継ぎ。いまの器が守っていることを文にした（オーナーの返事、2026-12-24）"
+  },
+  "check": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない"
+ },
+ "PRM-481": {
+  "text": "要件の覧 docs/requirements/overview.md と overview_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる。有効な約束を持つどの部品にも英日の要件が在り、頁が台帳から作り直した物と違えば赤",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "afd0404",
+   "date": "2026-12-24",
+   "subject": "オーナーの決め: 要件の覧を作り、変え忘れを CI の検査で止め、約束の無い的を増やさない（12-24）"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の覧: 約束が変わって頁が古くなれば rc 1、作り直せば rc 0"
+ },
+ "PRM-482": {
+  "text": "部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavior・ratchet-tools の台本、packages/core の bin と src、vicara/oss、vicara/send）を変えた PR は、GitHub の CI が、版を決めた req-tools の `drift.ts --pr` に当てる。その file を壊す的が指す部品の約束が 1 つも変わっていなければ赤（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "afd0404",
+   "date": "2026-12-24",
+   "subject": "オーナーの決め: 要件の覧を作り、変え忘れを CI の検査で止め、約束の無い的を増やさない（12-24）"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる"
+ },
+ "PRM-483": {
+  "text": "どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤。新しい的は約束を指し、的を約束に結んだら数を下げる。数を上げない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "afd0404",
+   "date": "2026-12-24",
+   "subject": "オーナーの決め: 要件の覧を作り、変え忘れを CI の検査で止め、約束の無い的を増やさない（12-24）"
+  },
+  "check": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）"
+ },
+ "PRM-484": {
+  "text": "publish-guard は、公開の repo を読むだけの gh api の道に在る repo の名を、一覧の語に当てない。読むだけと数えるのは、api が先頭で、道が repos/<owner>/<repo> の形で 1 つだけ在り、旗が絞り（--jq・--template）・頁（--paginate・--slurp）・--cache・--include・--silent・GET の方法だけの形。欄・入力・見出し・ほかの方法・-R・知らない語が 1 つでも在るか、旗の値か転送の先の所に - で始まる語が在るか、命令のどこかに、一重引用の外の $・逆引用符、<<、文を走らせるシェルか eval の段、引用の外の決めた字（英数字・空白・よくある記号）のほかの字（#・括弧・波括弧・逆斜線・glob・全角の空白など）が在れば、前と同じに全部の語を当てる。道の残りとほかの語は、読むだけでも当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "公開の repo を gh api で読むだけでも、道の repo の名が一覧の語に当たって止まった。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo を読むだけの gh api（GET で、欄も入力も無い）は、道の repo の名を一覧の語に当てない。道の残りと、送る形は当てる"
+ },
+ "PRM-485": {
+  "text": "部品の週の表は、門ごとに、見た回・止め・知らせ・本体の止めの直後の本体の次の 1 手の重みを、その週の行だけで数える。子の止め（子の記録に在る拒否と 3 秒以内で結べる行・agent_id の在る行・SubagentStop の行）は、本体の 1 手に足さずに別に数える。dispatch の写し・対象外（skip・idle）の行は数えず、記録だけ（observe）の止めは止めに数えない。読めない行は全期間の数を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 門は、止め・知らせ・止めた直後の 1 手を週の中だけ数え、受け口の写しと対象外の行は数えない"
+ },
+ "PRM-486": {
+  "text": "部品の週の表は、止めた直後の同じ体の次の道具の呼びを、同じ呼び・入力を変えた・別の道具・次が無い、の 4 つに分け、次も止まった回を別に数える。止めた呼びと同じ 1 通に並べた呼びは反応に数えない。止めは、会話の記録の拒否の種類（permission-rule）で見分け、台帳の止めと 3 秒以内で結べない物は「?」に入れる。ターンの終わりなど、道具の呼びでない止めは入れず、その件数を表に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 止めた直後は 4 つに分け、同じ 1 通に並べた呼びは飛ばし、次も止まれば続けて止まったと数える"
+ },
+ "PRM-487": {
+  "text": "部品の週の表が引退の候補に出すのは B の門（AI の癖を直す門）だけで、決めた週の間、見た回が在るのに、止め（記録だけの止めも）・知らせ・落ちが 0 の門。A の門はどれだけ静かでも候補にせず、過去の事故を流し直す待ちに並べる。台帳に在る最初の行が窓の途中の門は、候補にせず、まだ若い門として並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない"
+ },
+ "PRM-488": {
+  "text": "部品の週の表は、台帳か会話の記録の置き場が無い・読めないとき、その週に台帳の行か会話の記録が 1 つも無いとき、旗が読めないときは 2 で終わり、0 件の表を出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bfac7fa",
+   "date": "2026-12-24",
+   "subject": "効かない部品を引退させる仕組みを、手で回す台本から週 1 回の表にする（案 A、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない"
  }
 }

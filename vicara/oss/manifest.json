@@ -6,6 +6,7 @@
  ],
  "files": {
   ".claude-plugin/marketplace.json": "own",
+  ".vicara/follow.json": "own",
   ".vicara/ledger/bindings.json": "own",
   ".vicara/ledger/mutations.json": "own",
   ".vicara/ledger/promises.json": "own",
@@ -249,6 +250,7 @@
   "packages/send/fields.json": "own",
   "packages/send/mask_log.ts": "own",
   "packages/slot/slot.ts": "own",
+  "tests/test_req_follow.ts": "own",
   "tests/test_slot.ts": "own",
   "tests/test_agents.ts": "own",
   "tests/test_build_amate.ts": "own",

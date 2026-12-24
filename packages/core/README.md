@@ -4,8 +4,6 @@
 
 The TypeScript core of maynae (formerly ratchet; the package name is unchanged until publication): a **generic mutation runner** and the parts it uses (judging, ledger keys, run records). It applies mutations from a target repository's ledger one by one in a throwaway copy, runs the target's own tests, and records whether the targeted check turned red.
 
-> Pre-filing material. Do not publish the ledger format or this document outside the private repository (owner-san's decision A1, 2026-10-02).
-
 ## Requirements
 
 - **Running**: Node.js **23.6 or later**. No dependencies. `.ts` files are run directly; Node strips the types.
