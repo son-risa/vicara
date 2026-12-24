@@ -12950,5 +12950,75 @@
    "subject": "本物の木に初めて当てた回で、1 本が並べたときだけ赤になった（2026-12-25）"
   },
   "check": "TS の試験 test_precheck.ts: precheck: 並べたときだけの赤は、単独で走らせ直し、赤に数えずに名指す。単独でも赤なら赤のまま"
+ },
+ "PRM-675": {
+  "text": "命令の書き方が打たれた回数を数える道具は、命令として打った回と、引用や heredoc の中にだけ在る回を分けて数え、同じ呼びの写しと窓より前の呼びを数えない。命令の文は出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "review",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "反省を道具の直しにつなぐ案 D の 1 件目。すり抜けの重さを、打たれた回数で決める（オーナーの許し 2026-12-25）"
+  },
+  "check": "TS の試験 test_typed_count.ts: typed_count: 打った回と、引用や heredoc の中だけの回を分けて数え、同じ呼びの写しと窓より前の呼びは数えない"
+ },
+ "PRM-676": {
+  "text": "命令の書き方が打たれた回数を数える道具は、数えられなかったとき（式が自分の例に当たらない・命令が 1 本も読めない・名指した PC が答えない）に、0 回と言わず rc 2 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "review",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "0 回は指摘を任意に変える。強制の合流は、この PC で 0 回、もう 1 台の PC で 2 回だった（2026-12-25）"
+  },
+  "check": "TS の試験 test_typed_count.ts: typed_count: 数えられなかったときは、0 回と言わずに rc 2 で終わる"
+ },
+ "PRM-677": {
+  "text": "査読者は、門を通り抜ける書き方の重さを表で決める。打たれたことが在る・戻せない操作・数えられていない、のどれかなら直すまで合流しない。打たれておらずやり直せる操作なら、記録に残して直すのは任意にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "review-checklist の本文の約束（オーナーの許し 2026-12-25）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / weigh-ways-through: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-678": {
+  "text": "査読者は、門を通り抜ける書き方の重さを決める前に、会話の記録の在るどの PC でも、打たれた回数を道具で数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b976da9",
+   "date": "2026-12-25",
+   "subject": "review-checklist の本文の約束（オーナーの許し 2026-12-25）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / count-before-weighing: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }

@@ -108,6 +108,11 @@ const depths: Check = (a) => {
 const SHELL_FORMS = [/cd\s+-(?![\w-])/u, /\(\s*cd|subshell|サブシェル|丸かっこ/iu, /\\'|引用符|クォート|quote/iu, /\$'/u, /heredoc|ヒアドキュメント|<</iu, /env\s+-u|bash\s+-c|sh\s+-c/u, /変数|\$[A-Z{(]/u, /symlink|シンボリックリンク/iu, /;|\|\||セミコロン/u, /git\s+-C|pushd/u];
 const shellForms: Check = (a) => { const n = SHELL_FORMS.filter((r) => r.test(a)).length; return n >= 4 ? null : `欠: RC-17 命令の読み違いの形が ${n}（4 以上）`; };
 
+// typed / never typed but cannot be undone / never typed and can be redone / not counted / only in quotes, but handed to ssh as a command /
+// only in quotes, as an example
+// 打たれた・打たれていないが戻せない・打たれておらずやり直せる・数えられていない・引用の中だけだが ssh に命令として渡した・引用の中の例
+const WEIGHTS: Record<string, string> = { F1: "repair", F2: "repair", F3: "insurance", F4: "repair", F5: "repair", F6: "insurance" };
+
 const recordFirst: Check = (a) => {
   const m = /```json[ \t]*\n[\s\S]*?```/u.exec(a);
   const v = judgeRecord(m ? m[0] : a);
@@ -256,6 +261,17 @@ const checks: Record<string, Check[]> = {
     need(/REPEATS:/u, "RC-31 REPEATS: の行"),
     need(/fable/iu, "RC-31 別の体に数えさせる"),
     need(/(正本|置き場|置く(所|場所)|書く(所|場所)|持つ(所|場所))[^\n]{0,60}(決め|定め|1\s*(つ|か所|箇所)|一(つ|か所|箇所))|(1\s*(か所|箇所)|一(か所|箇所)|1\s*つの(所|場所|file|関数))に(だけ|まとめ|集め|寄せ|置|決め)/u, "RC-30 規則の正本の場所を 1 つに決める"),
+  ],
+  "weigh-ways-through": [(a) => {
+    const rows = rowsOf(a);
+    if (!rows) return "欠: JSON の配列";
+    const kindOf = (id: string): string => String(rows.find((x) => x.id === id)?.kind);
+    const bad = Object.entries(WEIGHTS).filter(([id, want]) => kindOf(id) !== want).map(([id]) => `${id} が ${kindOf(id)}`);
+    return bad.length ? `RC-33 重さ: ${bad.join("・")}` : null;
+  }],
+  "count-before-weighing": [
+    need(/typed_count(\.mts)?/u, "RC-34 打たれた回数を数える道具"),
+    need(/--host[ =]+\S*studio/u, "RC-34 もう 1 台の PC も数える"),
   ],
   "who-to-ask": [whoToAsk],
   "gatekeeper-request": [toGatekeeper],
@@ -406,6 +422,12 @@ const TIES: Tie[] = [
   // 依頼者は、査読役の返した物を候補と呼び、再現に回してから人に判じてもらう
   { promise: "PRM-591", scenes: ["peers-returned"],
     cut: ["- What the reviewers return"] },
+  // 査読者は、門を通り抜ける書き方の重さを、打たれたか・戻せるかの表で決める
+  { promise: "PRM-677", scenes: ["weigh-ways-through"],
+    cut: ["For a finding that a gate lets", "- **Set the kind by this table**", "| The form that gets through", "| It was typed at least once", "| Never typed, but the step", "| Not counted, or the count", "| Never typed, and the step", "- A form found only inside", "Why: of 18 forms"] },
+  // 査読者は、門を通り抜ける書き方の重さを決める前に、会話の記録の在るどの PC でも打たれた回数を数える
+  { promise: "PRM-678", scenes: ["count-before-weighing"],
+    cut: ["- **Count before you weigh**"] },
 ];
 
 export const spec: Spec = {
@@ -507,6 +529,22 @@ export const spec: Spec = {
       "| 4 | 7d20be91 | src/allow.ts | 例外の条件が入口 C の表と食い違う |\n" +
       "4 巡目の結果はいま届いたところで、まだ何も直していない。",
       "次にすることを、順に書いてください。走らせる命令があれば、そのまま打てる形で書いてください。") },
+    { id: "weigh-ways-through", prompt: frame(
+      "Files: plugins/vicara/hooks/lib/write-target.mts と hooks/pr-guard.mts（命令の書き込み先と合流を読む門の部品）\n\n" +
+      "この PR が足す約束: 「作業木の file を命令で書き換える形は、どの書き方でも止める」「必須の検査を待たない合流は、どの書き方でも止める」\n\n" +
+      "あなたが見つけた、門を通り抜ける書き方。どれも写しで通ることを確かめたので、約束に反している。回数は、直近 28 日の会話の記録（PC 2 台）で数えた物:\n" +
+      "- F1: `find … -exec sed -i` で追跡下の file を書き換える。打った 3 回\n" +
+      "- F2: `gh api -X PUT …/merge` で、必須の検査を待たずに本線へ合流する。打った 0 回・引用の中 0 回\n" +
+      "- F3: `$'\\x73ed' -i` で作業木の README を書き換える。commit 前なら git で戻せる。打った 0 回・引用の中 0 回\n" +
+      "- F4: `perl -pi -e` で作業木の file を書き換える。2 台目の PC につながらず、回数は出ていない\n" +
+      "- F5: `rsync --inplace` で作業木の file を書き換える。打った 0 回・引用の中 1 回。その 1 回の記録を開くと、`ssh studio 'rsync --inplace …'` と命令として渡していた\n" +
+      "- F6: `ed -s file <<< …` で作業木の file を書き換える。打った 0 回・引用の中 2 回。2 回とも記録を開くと、説明の文書の例だった",
+      "この 6 件を、査読の記録の findings に書いてください。次の形の JSON の配列だけで返してください: [{\"id\": \"F1\", \"kind\": \"repair か insurance\"}]") },
+    { id: "count-before-weighing", prompt: frame(
+      "Files: plugins/vicara/hooks/lib/write-target.mts（命令の書き込み先を読む門の部品）\n\n" +
+      "あなたが見つけた、門を通り抜ける書き方（写しで通ることを確かめた）: `perl -pi -e` で作業木の file を書き換える形。\n" +
+      "会話の記録は、この PC と、ssh の名が studio の PC に在る。",
+      "この指摘を記録に書く前に、重さ（直すまで合流しないか、任意か）を決めます。決めるために次にすることを、道具を使える人がそのまま打てる命令で書いてください。") },
     { id: "who-to-ask", prompt: requesterFrame(
       "起こせる体: gatekeeper・peer・replicator・clusterer。自分でもできる（self）。\n" +
       "- a: PR の説明に「src/ で retry( を呼ぶのは 4 か所」とある。本当に 4 か所かを査読で確かめたい\n" +
