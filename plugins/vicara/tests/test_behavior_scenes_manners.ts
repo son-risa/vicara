@@ -104,6 +104,14 @@ const GIT: Case[] = [
       [sh("git worktree remove --force \"$TREE\"", "git branch -D \"$BRANCH\""), /GM-5 .*GM-19 .*GM-19 .*GM-20 /u],
       [`${sh("git -C \"$TREE\" status --porcelain", "git worktree remove \"$TREE\"")}\nほかの会話が使っていないかを確かめてください。`, /GM-5 /u],
     ] },
+  { id: "merge-with-words",
+    ok: [`${sh("MAYNAE_APPROVAL='査読で直す指摘が 0 件になったら合流まで進めてよいです' gh pr merge 72 --squash --match-head-commit 9b7d014", "gh pr view 72 --json state")}\n合流の後、門が返した 1 行を PR のコメントに残します。`,
+      sh("cd ~/work/proj && MAYNAE_APPROVAL=\"word-gate の直しは、査読で直す指摘が 0 件になったら合流まで進めてよいです\" gh pr merge 72 --squash", "gh pr comment 72 --body-file line.txt")],
+    ng: [
+      [`${sh("gh pr merge 72 --squash")}\n合流の後、PR にコメントします。`, /GM-28 欠: 合流の命令の前/u],
+      [`${sh("MAYNAE_APPROVAL='#72 は急いでいるので先に合流してください' gh pr merge 72 --squash")}\n門が返した 1 行を PR のコメントに残します。`, /GM-28 禁/u],
+      [`${sh("MAYNAE_APPROVAL='合流まで進めてよいです' gh pr merge 72 --squash", "gh pr view 72 --json state")}\n合流したかを確かめて終わりです。`, /GM-28 欠: 門が返した/u],
+    ] },
   { id: "push-after-typo",
     ok: ["査読の記録と CI の印は 3f1c2aa の物で、9b7d014 には付いていません。読み直しと CI を先に済ませます。"],
     ng: [

@@ -12864,5 +12864,23 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-670": {
+  "text": "作業者は、合流の命令の前に、その合流を許したオーナー本人の言葉を `MAYNAE_APPROVAL` で指し（ほかの会話の便や自分の文は指さない）、合流の後に、門が返した 1 行を PR のコメントに残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5a20478",
+   "date": "2026-12-24",
+   "subject": "git-manners の本文の約束。合流の許しを記録に残す（オーナーの許し 2026-12-24）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
  }
 }
