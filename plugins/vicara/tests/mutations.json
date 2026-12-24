@@ -12940,5 +12940,14 @@
   "promise": "PRM-885",
   "why": "約束の無い的がまた溜まっても、誰も気づかない",
   "by": "skill"
+ },
+ {
+  "file": "tests/run_contract.mts",
+  "find": " n.replaceAll(\"**\", \"\")), ...WHOLE_HEADS];",
+  "replace": " n.replaceAll(\"**\", \"\"))];",
+  "expect_red": "約束の一覧: 約束が挙げる検査は、実際に走った検査の名前のちょうど 1 本に当たる",
+  "promise": "PRM-793",
+  "why": "全体の検査そのものを指す約束（PRM-793・796）が、刷る前に数えられて 0 本になる。push の前の検査は緑で、GitHub の CI だけが赤になった（2026-12-25）",
+  "by": "skill"
  }
 ]

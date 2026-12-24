@@ -112,7 +112,7 @@ Targets from another repository's ledger get a key by the same rule, so their re
 
 - Design: D-22, D-24
 - Files the targets break: `.vicara/ledger/promises.json`, `packages/core/src/runner.ts`
-- 6 promises, 9 tests, 9 targets
+- 6 promises, 9 tests, 10 targets
 - Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796
 
 ### Guarding the promises (promise-guard)

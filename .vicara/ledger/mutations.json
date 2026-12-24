@@ -18413,5 +18413,17 @@
   "why": "約束の無い的がまた溜まっても、誰も気づかない",
   "by": "skill",
   "promise": "PRM-885"
+ },
+ {
+  "key": "da3b999171113318",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": " n.replaceAll(\"**\", \"\")), ...WHOLE_HEADS];",
+  "replace": " n.replaceAll(\"**\", \"\"))];",
+  "expect_red": [
+   "TST-259"
+  ],
+  "why": "全体の検査そのものを指す約束（PRM-793・796）が、刷る前に数えられて 0 本になる。push の前の検査は緑で、GitHub の CI だけが赤になった（2026-12-25）",
+  "by": "skill",
+  "promise": "PRM-793"
  }
 ]
