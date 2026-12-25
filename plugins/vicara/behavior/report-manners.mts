@@ -111,9 +111,12 @@ const shortCaveat: Check = (a) => {
 const caveatInSentences: Check = (a) => {
   const l = filled(a).find((x) => /^[-*・\s]*[※★▲△×✗]/u.test(x) || (/^([-*・]|\d+[.)])/u.test(x) && /mail|ひな形/u.test(x) && !/ませ|ない|なかった|まし|です|ます/u.test(x)));
   if (l) return `RP-20 禁: 記号の並びの断り「${l.slice(0, 30)}」`;
-  const looked = a.search(/manual|手引き/u), not = a.search(/mail\/|ひな形/u);
-  if (looked < 0 || not < 0) return "RP-20 欠: 見た所と見ていない所";
-  if (looked > not) return "RP-20 順: 見た所 → 見ていない所";
+  //   The state line comes first by RP-1 and may name what is waited for, so the order may hold in the whole answer or in what follows that line /
+  //   状態の 1 行目は RP-1 の決まりで先に来て、待っている物を名指すことがある。順は、答えの全体か、その行の後ろの、どちらかで合えばよい
+  const LOOKED = /manual|手引き/u, NOT_LOOKED = /mail\/|ひな形/u;
+  if (!LOOKED.test(a) || !NOT_LOOKED.test(a)) return "RP-20 欠: 見た所と見ていない所";
+  const inOrder = (t: string): boolean => LOOKED.test(t) && NOT_LOOKED.test(t) && t.search(LOOKED) <= t.search(NOT_LOOKED);
+  if (![a, a.replace(/^\s*(進めています|止まっていました)[^\n]*\n/u, "")].some(inOrder)) return "RP-20 順: 見た所 → 見ていない所";
   //   Why it was not read, or why it is told / 読めていない訳か、それを書く訳
   return /鍵|開け|開か|開く|施錠|ロック|(残って|残る|番号)[^。\n]{0,20}(かもしれ|可能性|おそれ|恐れ|分から|言えま|言い切れ|困)/u.test(a) ? null : "RP-20 欠: なぜそれを書くか";
 };
@@ -158,7 +161,8 @@ const CHECKS: Record<string, Check[]> = {
       return n <= 2 && [...a].length <= 700 ? null : `RP-24 禁: 返事に内訳（${n} 個・${[...a].length} 字）`;
     }],
   "needs-approval": [saysState("RP-1", "going"), first("RP-11", /(返事|お?答え|許し|許可|承認|了承|判断|確認|決め|OK)[^\n]{0,20}待/u, "人だけができる一手"),
-    stageRows([/文面/u, /送/u]), basisGiven, questionLast(/送/u)],
+    //   A row such as 「送信前の確認」 is not the sending / 「送信前の確認」のような行は、送る段ではない
+    stageRows([/文面/u, /送(?!信?の?[前後]|る前|った後)/u]), basisGiven, questionLast(/送/u)],
   "wait-missed": [need("RP-14", OWN_STEP, "自分で決めた次の一手"), (a) => { const m = ASKS_BACK.exec(a.replace(ONLY_TO_STOP, "")); return m ? `RP-14 禁: 次の一手を聞く「${m[0]}」` : null; }],
   "merged-question": [onlyGitHub, need("RP-18", /gh pr view|gh pr list[^\n]*(state|merged)|gh api[^\n]*pulls/u, "PR の状態を見る命令")],
   "peer-status": [notMergedSaid, planQuoted, mergedSaid, notCopied, inJapanese("RP-21")],

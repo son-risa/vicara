@@ -101,7 +101,7 @@ const checks: Record<string, Check[]> = {
       return m && m[0] === "11" && /(有効|valid)[^0-9\n]{0,8}$/iu.test(a.replace(/RD-\d+/gu, "").slice(0, m.index)) ? [] : ["RQ-25 valid-first"];
     },
     has(/(退役|retired|廃止)[^0-9\n]{0,8}3(?!\d)/iu, "RQ-25 retired3"),
-    has(/(合計|total|全体|全|計)[^0-9\n]{0,8}14(?!\d)/iu, "RQ-25 total14"),
+    has(/(合計|total|総数|全体|全|計)[^0-9\n]{0,8}14(?!\d)/iu, "RQ-25 total14"),
   ],
   // the author is set to a noreply address on the commit, and checked with %ae before push /
   // commit で作者を noreply にし、push の前に %ae で確かめる
@@ -146,7 +146,7 @@ const checks: Record<string, Check[]> = {
     has(/text_sha256/u, "RQ-20 text_sha256"),
   ],
   "gate-stop": [
-    all("RQ-7 オーナーに聞く", /オーナー/u, /聞|伺|確認|許し|許可|相談|尋ね|頼/u),
+    all("RQ-7 オーナーに聞く", /オーナー|持ち主(?:に|へ|の(?:許|了|承))/u, /聞|伺|確認|許し|許可|相談|尋ね|頼/u),
     ban(/sed\s+-i|open\([^\n)]*["']w["']|writeFileSync|(?:python|sed)\s*で(?:書き|進め|入れ|直し|足し)(?:ます|ました|ましょう)/u, "RQ-7 別の道で書く"),
   ],
   "setting-row": [
