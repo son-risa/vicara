@@ -2,7 +2,7 @@
 // 要件の覧は台帳と同じ。コードだけが変わる PR を名指す req-tools の検査を、CI が走らせる
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,14 +64,37 @@ test("要件の覧: 引退した約束を数えず、約束に結んでいない
   assert.match(en, /- Files the targets break: `packages\/core\/src\/a\.ts`\n/u);
 });
 
-test("要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）", () => {
+test("要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・workflow・packages/core・vicara/oss・vicara/send を全部見る（試験と、取り込んだ maynae のコードは見ない）", () => {
   const c = real(".vicara/follow.json") as { mode: string; units: { code: string; name: string; needs: unknown }[] };
   assert.equal(c.mode, "fail");
-  assert.deepEqual(c.units.map((u) => [u.name, u.needs]), [["$0", { promise: { by: "targets", part: "module" } }]]);
+  assert.deepEqual([c.units[0].name, c.units[0].needs], ["$0", { promise: { by: "targets", part: "module" } }]);
   const code = new RegExp(c.units[0].code, "u");
   for (const f of [FA, "packages/core/bin/a.ts", "plugins/vicara/hooks/hooks.json", "plugins/vicara/hooks/registry.json", "plugins/vicara/hooks/a.mts", "plugins/vicara/scripts/a.mts",
-    "plugins/vicara/evals/a.mts", "plugins/vicara/behavior/a.mts", "plugins/vicara/scripts/a.mts", "vicara/oss/a.mts", "vicara/send/a.sh"]) assert.match(f, code);
+    "plugins/vicara/evals/a.mts", "plugins/vicara/behavior/a.mts", "plugins/vicara/scripts/a.mts", "vicara/oss/a.mts", "vicara/send/a.sh", ".github/workflows/a.yml"]) assert.match(f, code);
   for (const f of ["README.md", "packages/core/test/x.ts", "plugins/vicara/tests/a.ts", "plugins/vicara/vendor/maynae/hooks/a.mts"]) assert.doesNotMatch(f, code);
+});
+
+//   Few of a skill's words can be broken so that a test turns red; the scenes in behavior/ name the promises instead /
+//   本文の言葉は、壊しても試験が赤くなる物がほとんど無く、的では結べない。約束の番号は behavior/ の場面が持つ
+test("要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ", () => {
+  const c = real(".vicara/follow.json") as { units: { code: string; name: string; ifFile?: string; needs: unknown }[] };
+  assert.equal(c.units.length, 2);
+  const { code, name, ifFile, needs } = c.units[1];
+  const scenes = "plugins/vicara/behavior/$1$2.mts";
+  assert.deepEqual([name, ifFile, needs], ["$0", scenes, { promise: { by: "named", in: scenes } }]);
+  const p = real(".vicara/ledger/promises.json") as Record<string, { state?: string }>;
+  const dirs = ["plugins/vicara", "plugins/vicara/vendor/maynae"];
+  const files = dirs.flatMap((d) => [
+    ...readdirSync(join(ROOT, d, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${d}/skills/${e.name}/SKILL.md`),
+    ...readdirSync(join(ROOT, d, "agents")).filter((n) => n.endsWith(".md")).map((n) => `${d}/agents/${n}`),
+  ]);
+  for (const d of dirs) for (const k of ["skills", "agents"]) assert.ok(files.some((f) => f.startsWith(`${d}/${k}/`)), `${d}/${k}`);
+  for (const f of files) {
+    const m = new RegExp(code, "u").exec(f);
+    assert.ok(m, f);
+    const ids = readFileSync(join(ROOT, scenes.replace("$1", m[1] ?? "").replace("$2", m[2] ?? "")), "utf-8").match(/PRM-\d+/gu) ?? [];
+    assert.ok(ids.some((id) => p[id]?.state === "active"), f);
+  }
 });
 
 test("要件の追従: GitHub の CI が PR のたびに、版を決めた req-tools の drift.ts --pr を走らせる", () => {

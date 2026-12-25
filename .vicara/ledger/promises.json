@@ -19256,5 +19256,20 @@
    "subject": "電話への知らせを頼む 1 回を、人が返事を読まない走行が使ってしまうと、誰にも届かない"
   },
   "check": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない"
+ },
+ "PRM-1035": {
+  "text": "PRM-490 の検査は、.github/workflows の yml と、スキルと係の本文（plugins/vicara と、取り込んだ maynae の skills の SKILL.md・agents の md）も見る。本文は、plugins/vicara/behavior の同じ名の file に番号の書いてある約束が 1 つも変わっていなければ赤（数え方は req-tools の要件 RD-54）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fa0e152",
+   "date": "2026-12-26",
+   "subject": "スキルと係の本文・workflow を変えた PR は、約束を変えなくても緑だった（オーナーの許し 2026-12-26）"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ"
  }
 }
