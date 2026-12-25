@@ -467,6 +467,7 @@ Check with the contract test that no email address is mixed into the output.
 
 There is adding (5–7) and splitting (11), but **folding** tends to be missing.
 The `dead skill` judgment already exists, so include an archive proposal in the improvement job's output.
+Who decides a removal, and what must be compared first, is in [the stages of an improvement](../../../docs/improvement-stages.md) (stages 8 and 9). In this repository, step 10 follows that table too (stage 6).
 If the scope of supply is divided, "dead in A, alive in B" becomes a normal state.
 
 ### D12. The place of making and the place of using are different (measured 2026-08-14)

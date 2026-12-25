@@ -20,6 +20,8 @@ retired (owner, 2026-12-14)**: vicara and its mutation testing go public on 2026
 targets stay in its public tree.
 The table of all 33 gates is in amate's letter `~/handoff/2026-12-01-maynae-gate-coverage.md`, at its end.
 
+Who decides to add or remove a gate, and the ticket it needs, is in [the stages of an improvement](../../../docs/improvement-stages.md).
+
 ## The four rules
 
 1. **Axis.** Decide by what the gate watches (the table above).
@@ -30,7 +32,8 @@ The table of all 33 gates is in amate's letter `~/handoff/2026-12-01-maynae-gate
    A hand-made hook in each repo grows without tests or mutation, and rots.
 3. **Seeds go to maynae as facts.** A repo that finds a gate worth making for the AI's behaviour sends a letter with:
    the cases (conversation and time), how many times, the rule in one line, and how it is kept meanwhile (CLAUDE.md,
-   memory, by hand). maynae decides whether and when to build it, and writes the decision at the end of the same letter.
+   memory, by hand). Whether to build it is decided by
+   [the stages of an improvement](../../../docs/improvement-stages.md), and the decision is written at the end of the same letter.
 4. **One table for one rule.** When the same rule is checked both in CI and by a hook, the rule's table (list, patterns)
    lives in one place, on the side of what it watches, and the other side only reads it. Example: the rules for Japanese
    notation watch the product, so the product's repo holds the table and the reply gate reads it.
@@ -134,7 +137,7 @@ it resets); 7. publish vicara (2026-12-16).
 
 1. 門の置き場は「何を見張るか」で決める。成果物はその repo の CI、AI の振る舞いは maynae か vicara（変異試験で腐らせない検証の門 4 本だけ vicara）。**変異試験そのもの（器・的の台帳・点検）は vicara だけのもので、公開版 maynae には入れない**（2026-12-05 オーナーさんの確認）。
 2. repo・機械だけの決めは、一覧を repo に、止める仕組みを maynae に。repo の自前の hook は、戻せない害があって種を送ったものだけ、つなぎとして。
-3. 門の種は、実例・回数・守りたい文・いまの守り方を便で maynae へ。作るかは maynae が決め、同じ便の末尾に書く。
+3. 門の種は、実例・回数・守りたい文・いまの守り方を便で maynae へ。作るかは[改善の流れの段の表](../../../docs/improvement-stages_ja.md)に従って決め、同じ便の末尾に書く。
 4. 同じ決めを CI と hook の両方で見るときは、規則の表を 1 か所（見張る物の側）にし、もう一方は読むだけ。
 5. **新しい門・agent・skill は、まず vicara で作る。** maynae へ出すのは、オーナーさんが名前ごとに公開してよいと決めたものだけ。決めは `vicara/oss/public.json` に行で書き（いつ・誰が・なぜ）、一覧に無い名前が maynae の木にあれば check_oss.mts が赤にする（2026-12-06、maynae を非公開に戻した日の決め）。
 6. **すでに公開したものの直し（不具合・文面）は maynae で直し、vicara が取り込む。直しを名目にして新しい目的を足さない**（新しい目的は新しい門として 5 に従う）。

@@ -27,6 +27,7 @@ packages/core/                       TypeScript の部品（判定・台帳・�
 vicara/                              送り口（send）・公開の名簿（oss）
 docs/requirements/                   部品ごとの要件と約束（overview_ja.md は台帳から作る）
 docs/design/                         設計の文書
+docs/improvement-stages_ja.md        改善の 9 つの段の表（誰が決めるか、直しに付ける票）
 .claude-plugin/marketplace.json      marketplace の宣言
 .github/workflows/                   GitHub の CI
 ratchet.json                         この木の宣言（CI の段・床・記録の置き場）
