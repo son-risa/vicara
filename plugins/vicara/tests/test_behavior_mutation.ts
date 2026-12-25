@@ -413,8 +413,11 @@ test("夜の走行は、上限 1 本の機械でも点検の札だけでは見�
   mkdirSync(dir);                            // no slots.json beside it: one run at a time / 隣に slots.json が無いので同時に 1 本
   const saved = [process.env.MAYNAE_SLOT_DIR, process.env.MAYNAE_SLOT_HELD];
   //   tickets of a live process that is not this one / この過程ではない、生きた過程の札
+  //   Made a second ago: before this run's own ticket, but not long before its process, which would read as a reused number (maynae PRM-497) /
+  //   作ったのは 1 秒前。この走行の札より先で、過程よりずっと古くはない（古いと番号の使い回しと読まれる）
+  const t0 = Date.now() - 1000;
   const put = (made: number, name: string): void => writeFileSync(join(dir, `${made}-${process.ppid}.json`),
-    JSON.stringify({ pid: process.ppid, host: hostname(), name, weight: 1, made, cwd: d }));
+    JSON.stringify({ pid: process.ppid, host: hostname(), name, weight: 1, made: t0 + made, cwd: d }));
   try {
     process.env.MAYNAE_SLOT_DIR = dir;
     delete process.env.MAYNAE_SLOT_HELD;
@@ -423,7 +426,7 @@ test("夜の走行は、上限 1 本の機械でも点検の札だけでは見�
     const s = n.slot();
     assert.ok(s, "点検の札だけでは見送らない");
     assert.deepEqual(n.reasons(), [], "自分の札と点検の札は、待つ走行に数えない");
-    put(Date.now() + 1000, "ci_local");
+    put(Date.now() - t0 + 1000, "ci_local");
     assert.deepEqual(n.reasons(), ["枠を待っている走行が在るか、記憶の空きが足りない（ci_local）"]);
     s.release();
     assert.equal(n.slot(), null, "点検のほかの札が在れば見送る");

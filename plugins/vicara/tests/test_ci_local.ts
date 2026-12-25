@@ -625,7 +625,7 @@ test("ci_local: **枠の札を持つ別の CI の印では止めない**・札�
   const ci = `mutation-run-ci-${key}-1.txt`;
   const slots = freshDir("ciov-slots");
   //   pid 1 は生きている（他人の過程なので EPERM）/ pid 1 is alive (EPERM: another owner's)
-  writeFileSync(join(slots, `1-1.json`), JSON.stringify({ pid: 1, host: hostname(), name: "other ci", weight: 1, made: 1, cwd: "/" }));
+  writeFileSync(join(slots, `1-1.json`), JSON.stringify({ pid: 1, host: hostname(), name: "other ci", weight: 1, made: Date.now(), cwd: "/" }));
   const held = ciOv(1, { MAYNAE_SLOT_DIR: slots }, ci);
   assert.equal(held.rc, 0, JSON.stringify(held.rows));
   assert.ok(held.rows.some((x) => x.rule === "ci_overlap_clear" && x.x_slot_skipped === 1), JSON.stringify(held.rows));
@@ -660,7 +660,7 @@ test("ci_local: 死んだ pid の走行の置き場だけ掃く（生きた pid�
 
 test("ci_local: 枠の札はこの機械の物だけ数える（別の機械の札は、pid が重なっても飛ばさない。査読 F4）", async () => {
   const slots = freshDir("slotpids");
-  writeFileSync(join(slots, "1-1.json"), JSON.stringify({ pid: 1, host: hostname(), name: "here", weight: 1, made: 1, cwd: "/" }));
+  writeFileSync(join(slots, "1-1.json"), JSON.stringify({ pid: 1, host: hostname(), name: "here", weight: 1, made: Date.now(), cwd: "/" }));
   writeFileSync(join(slots, "2-2.json"), JSON.stringify({ pid: 424242, host: "other-host.invalid", name: "there", weight: 1, made: 2, cwd: "/" }));
   process.env.MAYNAE_SLOT_DIR = slots;
   try {
