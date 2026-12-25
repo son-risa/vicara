@@ -132,3 +132,5 @@ export async function main(argv: string[]): Promise<number> {
 }
 
 if ((import.meta as { main?: boolean }).main) process.exitCode = await main(process.argv.slice(2));
+
+// Trial line for the check that a code change carries its promise. Never merged.
