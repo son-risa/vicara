@@ -14467,10 +14467,10 @@
   "promise": "PRM-402"
  },
  {
-  "key": "1def23ae2727f131",
+  "key": "40b5ed0b8084bca4",
   "file": "vicara/oss/maynae-pin.json",
-  "find": "   \"hooks/bell-guard.mts\": 20,\n",
-  "replace": "",
+  "find": "  \"targets\": {\n",
+  "replace": "  \"targets_gone\": {\n",
   "expect_red": [
    "TST-1812"
   ],
