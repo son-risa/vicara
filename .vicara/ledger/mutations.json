@@ -20274,5 +20274,17 @@
   "why": "名の頭が重なる当事者が 2 人いると、短い名の人宛てと読み、便が届きません。",
   "by": "skill",
   "promise": "PRM-848"
+ },
+ {
+  "key": "1bd130949fd314dd",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "      if ((e as { code?: string }).code === \"ESRCH\") continue;\n    }\n",
+  "replace": "      if ((e as { code?: string }).code === \"ESRCH\") continue;\n      alive.push(p);\n      continue;\n    }\n",
+  "expect_red": [
+   "TST-2233"
+  ],
+  "why": "終わった走行の番号をほかの利用者の過程が使い回すと、走行が無いのに点検が何時間も始まりません。",
+  "by": "skill",
+  "promise": "PRM-1010"
  }
 ]

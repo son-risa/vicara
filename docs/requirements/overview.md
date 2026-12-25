@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 799 active promises. 0 targets are not tied to a promise yet.
+56 parts, 800 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -92,8 +92,8 @@ Break tests run by themselves only while nobody uses the computer, oldest first,
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/mutation_idle.mts`
-- 15 promises, 25 tests, 34 targets
-- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913
+- 16 promises, 26 tests, 35 targets
+- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913, PRM-1010
 
 ## Keep promises, targets and their ties
 

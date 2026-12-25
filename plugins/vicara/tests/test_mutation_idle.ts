@@ -350,6 +350,18 @@ test("空いている時の点検: **印より後に始まった過程の番号�
   assert.deepEqual(runs, []);
 });
 
+test("空いている時の点検: **ほかの利用者の過程でも、印より後に始まった番号は走行に数えない**（2026-12-25。朝から昼まで止まった）", async () => {
+  //   PID 1 belongs to root, so a signal to it is refused (EPERM) / PID 1 は root の過程なので、合図は断られる（EPERM）
+  const d = tmp("mr3");
+  const old = join(d, "mutation-run-old.txt");
+  writeFileSync(old, "/r\n1\n");
+  const t = Date.now() / 1000 - 3650 * 86400;   // the mark is ten years old; PID 1 is younger / 印は 10 年前、PID 1 はもっと若い
+  utimesSync(old, t, t);
+  writeFileSync(join(d, "mutation-run-new.txt"), "/r\n1\n");   // older than its mark: still a run / 印より古い過程は、いまも走行と数える
+  const runs = await patched({ state_dir: () => d }, {}, () => mi.other_runs().map((p: string) => p.slice(d.length + 1)));
+  assert.deepEqual(runs, ["mutation-run-new.txt"]);
+});
+
 test("空いている時の点検: **他の走行の印で 4 時間止まり続けたら、知らせ先ごとに便を 1 通書く**（続く間は 1 回。印が消えたら台帳から消す）", async () => {
   const d = tmp("st");
   mkdirSync(join(d, "ho"), { recursive: true });
