@@ -8750,5 +8750,29 @@
  "TST-2226": {
   "name": "TS の試験 test_gate_analogy.ts: 人が選ぶ門: **口の受ける答えの一覧（_VERDICTS）の規則が、芯の答えの型の規則と同じ**（食い違うと、芯の新しい正当な答えを知らない答えとして聞き直す）",
   "runner": "contract"
+ },
+ "TST-2227": {
+  "name": "TS の試験 test_mutation_harness.ts: **CI が変異の範囲（`MAYNAE_MUT_SINCE`）を渡している**",
+  "runner": "contract"
+ },
+ "TST-2228": {
+  "name": "TS の試験 test_mutation_harness.ts: **CI が「変異を当てるか」を渡している**（`RUN_MUTATIONS`）",
+  "runner": "contract"
+ },
+ "TST-2229": {
+  "name": "TS の試験 test_mutation_harness.ts: **飛ばした事実を印字する**（黙って減らさない）",
+  "runner": "contract"
+ },
+ "TST-2230": {
+  "name": "TS の試験 test_gate_abspath.ts: abspath-guard: **終了点: Stop の再入では止めない**",
+  "runner": "contract"
+ },
+ "TST-2231": {
+  "name": "TS の試験 test_gate_abspath.ts: abspath-guard: **リポジトリの外から呼んでも、家の中で変わった文書を全部見る**",
+  "runner": "contract"
+ },
+ "TST-2232": {
+  "name": "TS の試験 test_handoff_letters.ts: **名簿に `rv` と `rv-broker` が両方在っても、宛先を長い名で割る**",
+  "runner": "contract"
  }
 }

@@ -855,16 +855,7 @@ for (const [name, cmd, want] of [
 }
 
 // ---- **落ちたときの出口は、1箇所で決まる**（2026-08-31。I-12）----
-//   Before folding, the exits were split 20 ways and 13 shapes, with three real harms. Python gates are 0 since 2026-11-09 (_base.py was
-//   removed), so ① and ③ read no file today; they turn red when a .py gate comes back without the base /
-//   畳む前は 20 箇所・13 通りに割れていた。Python の門は 2026-11-09 から 0 本（_base.py を消した）ので、①と③は今は読む file が無い。
-//   土台なしの .py の門が戻ったら赤になる
 const SRCS = (f: string): string => read(GF.gatePath(HOOKS, f));
-//   ① Strengthened: the base must exist too (importing a missing _base crashes the gate) / 強めた: 土台も在ること（無い _base を読むと門が落ちる）
-test("**受け口を除く19本が、落ちたときの出口を土台と共有する**", () => {
-  const noimp = pyHooks().filter((f) => f !== "dispatch.py" && !(SRCS(f).includes("import _base") && existsSync(join(HOOKS, "_base.py"))));
-  assert.deepEqual(noimp, [], "**分岐が2つに割れる**");
-});
 //   ①' The TS gates share the exit and the ledger writer with lib/gate.mts and write their own name / TS の門は出口と台帳の書き手を部品と共有し、自分の名前を書く
 test("**TS の門は、落ちたときの出口と台帳の書き手を部品（hooks/lib/gate.mts）と共有し、台帳に自分の名前を書く**", () => {
   const ng: string[] = [];
@@ -890,27 +881,6 @@ test("**受け口が閉じる行事の並びが、土台の表と一致する**"
   }
   assert.deepEqual([...ev].sort(), Object.keys(WANT_CLOSE).sort(), "受け口 ／ 土台（lib/gate.mts の CLOSE_ON の仕様）");
 });
-//   ③ The exit function of a .py gate (_fail_closed / _fc) calls the base's close and spells no event itself. The contract test read it
-//   with ast; here the function's indented body is read as text /
-//   .py の門の出口（_fail_closed / _fc）は土台の close を呼び、行事の綴りを自前で持たない。契約試験は ast で読んだ。ここは字下げした本文を字で読む
-test("**出口は土台に委ね、行事の綴りを自前で持たない**（19本）", () => {
-  const own: string[] = [];
-  for (const f of pyHooks()) {
-    if (f === "dispatch.py") continue;
-    const lines = SRCS(f).split("\n");
-    lines.forEach((l, i) => {
-      const m = l.match(/^(\s*)def (_fail_closed|_fc)\(/);
-      if (!m) return;
-      const body = [l];
-      for (let j = i + 1; j < lines.length && (!lines[j].trim() || lines[j].match(/^\s*/)![0].length > m[1].length); j++) body.push(lines[j]);
-      const b = body.join("\n");
-      const lit = Object.keys(WANT_CLOSE).filter((e) => b.includes(`"${e}"`) || b.includes(`'${e}'`));
-      if (!b.includes("_base") || !b.includes("close") || lit.length) own.push(`${f}: ${lit.length ? lit.sort() : "close を呼んでいない"}`);
-    });
-  }
-  assert.deepEqual(own, [], "**分岐が本に残ると、配線を足したとき枝を忘れる**");
-});
-
 // ---- the agents' definitions, hooks.json's commands, no ledger in the distributed folder (moved from the contract test, P4 段3-5,
 //      2026-11-12) / 体の定義・hooks.json の command・配布物の中にログが無い（契約試験から移した。P4 段3-5、2026-11-12）----
 //   No agent may hold these tools: they are taken away in the frontmatter, not by an instruction. Removing SendMessage also removes the

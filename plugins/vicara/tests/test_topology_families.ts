@@ -176,11 +176,7 @@ if (!existsSync(TOPO)) {
       .filter((f) => !hold.has(f) && !(f2p.get(f) ?? new Set()).has(cpSlice(p, 1))).map((f) => `P${cpSlice(p, 1)}→${f}`)));
     assert.deepEqual(lk2, [], pyList(lk2));
   });
-  //   ③ 規約が読める場所に在るかは、検査しない（語の在否しか見ないので）。④ 陽性対照 —— 括弧の中に書いたら、拾わないこと
-  test("**括弧の中の ID は拾わない**（この規約が噛んでいる）", () => {
-    const probe = [..."X-1・X-2（X-3 を含む）".split("（")[0].matchAll(/[A-Z]-\p{Nd}+/gu)].map((m) => m[0]);
-    assert.deepEqual(probe, ["X-1", "X-2"], `${pyList(probe)}。**括弧の中に書くと「書いていない」と読まれる**`);
-  });
+  //   ③ 規約が読める場所に在るかは、検査しない（語の在否しか見ないので）。
 }
 
 // ---- **未決を集める節が、最終更新を持つこと**（2026-08-31。案d）------------

@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 798。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 799。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -409,7 +409,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-09, D-22, D-30
 - 的が壊す file: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 約束 35・試験 57・的 86
+- 約束 36・試験 60・的 89
 
   - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
   - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
@@ -446,6 +446,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-966: 手元 CI は、有効になっている vicara の配布物の置き場だけを読み、止めた置き場・旧名 ratchet の置き場を選ばない
   - PRM-967: 手元 CI は、重ねる許し（MAYNAE\_CI\_OVERLAP=1）か、この機械の枠の札を持つ別の CI の印なら止めずに進み、その事実を台帳に残す
   - PRM-970: 手元 CI は、機械の混み具合を測るとき、Mac の外では iostat を呼ばず待たない
+  - PRM-1009: GitHub の CI は、試験の段を走らせて変異を当てない回に、変異を飛ばしたことを走行の記録に 1 行刷る
 
 ### 測定をじゃましない番人 (run-guard)
 
@@ -574,7 +575,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/scripts/handoff.mts`, `plugins/vicara/scripts/handoff_loader.mts`
-- 約束 13・試験 30・的 21
+- 約束 13・試験 31・的 22
 
   - PRM-847: 便を出す道具は、送る文の境目を示し、1 行目を便の見出しにし、中身の鍵を手元 CI と同じ形で書く
   - PRM-848: 便の道具は、当事者を名簿で見分け、同じ置き場の別名で開いた便も既読にし、他人が読んだとは数えない
@@ -608,7 +609,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-06, D-22
 - 的が壊す file: `plugins/vicara/hooks/abspath-guard.mts`
-- 約束 3・試験 4・的 3
+- 約束 3・試験 5・的 4
 
   - PRM-88: 配布物に機械依存のパスを書かない
   - PRM-89: 終わる前に、触った配布物を見る
@@ -706,8 +707,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 門はどれも 1 つの受け口から走る。名指しした門は、期日まで止めずに数えるだけにでき、止めたはずの回は記録に残る。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 26・試験 49・的 49
+- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/abspath-guard.mts`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 約束 26・試験 50・的 50
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ

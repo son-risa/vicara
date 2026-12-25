@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 798 active promises. 0 targets are not tied to a promise yet.
+56 parts, 799 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -177,8 +177,8 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 35 promises, 57 tests, 86 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970
+- 36 promises, 60 tests, 89 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009
 
 ### Not disturbing a measurement (run-guard)
 
@@ -269,7 +269,7 @@ A letter names what it is about and which version it speaks of, and shows whethe
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/handoff.mts`, `plugins/vicara/scripts/handoff_loader.mts`
-- 13 promises, 30 tests, 21 targets
+- 13 promises, 31 tests, 22 targets
 - Promises: PRM-847, PRM-848, PRM-849, PRM-944, PRM-945, PRM-989, PRM-990, PRM-991, PRM-992, PRM-993, PRM-994, PRM-995, PRM-996
 
 ## Stop an agent at the moment it slips
@@ -289,7 +289,7 @@ Do not leave a path that works on only one machine in what is distributed.
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/abspath-guard.mts`
-- 3 promises, 4 tests, 3 targets
+- 3 promises, 5 tests, 4 targets
 - Promises: PRM-88, PRM-89, PRM-1000
 
 ### A failure ends in a mechanism (fixit-guard)
@@ -369,8 +369,8 @@ At the start of a conversation, tell the session in charge what the idle checks 
 All gates run through one entrance. A named gate can be put on observation until a date: it stops nothing, and what it would have stopped is kept.
 
 - Design: D-22
-- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 26 promises, 49 tests, 49 targets
+- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/abspath-guard.mts`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 26 promises, 50 tests, 50 targets
 - Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956
 
 ### Combining notes (compact-note)

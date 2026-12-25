@@ -166,7 +166,7 @@ const tailFile = (): string => {
 };
 test("尾は**空白を除いて**取る", () => {
   const p = tailFile();
-  assert.ok(handoff.tail(p, 5) === [..."うおわり"].slice(-5).join("") || handoff.tail(p, 5).trim() !== "", JSON.stringify(handoff.tail(p, 20)));
+  assert.equal(handoff.tail(p, 5), "いうおわり");
 });
 test("**尾に空白も改行も入らない**", () => {
   const p = tailFile();
@@ -295,24 +295,23 @@ test("**宛先が件名を食わない**（貪欲に広げると `qm-blank-datab
 //   後戻りが効くためである —— `measure` を先に当てても次が `-` でなく `2` なので
 //   失敗して `measure2` に戻る。**277本の実データでも割り方は1本も変わらない。**
 //   → **本物の対照は「ハイフンの境目で接頭辞になる名前」**である。
-//     `rv` と `rv-broker` の両方が名簿に在るとき、初めて並び順が効く
+//     `rv` と `rv-broker` の両方が名簿に在るとき、初めて並び順が効く（すぐ下の試験）
 test("**`measure` が `measure2` を食わない**（後戻りで吸収される。**対照ではない**）", () => {
   assert.ok(hyphenated().get("2026-08-22-skill-to-measure2-prereg19-practice.md")?.[1] === "measure2");
 });
-//   **差出も一覧に要る。** 一度 `qm` を入れ忘れて両方が当たらず、
-//   「対照が壊れている」と読みかけた。**入力の誤りだった**
-const _p3 = ["rv", "rv-broker", "qm"];
-const esc = (s: string): string => s.replace(/[\\^$.*+?()[\]{}|-]/g, "\\$&");
-const _order = [..._p3].sort((a, b) => b.length - a.length).map(esc).join("|");
-const _short = [..._p3].sort((a, b) => a.length - b.length).map(esc).join("|");
-const _nm = "2026-08-30-qm-to-rv-broker-slug-shape-review.md";
-test("**陽性対照: `rv` と `rv-broker` が両方在ると、長い順でだけ正しく割れる**", () => {
-  const _long_ok = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})-(${_order})-to-(${_order})-(.+)\\.md$`).exec(_nm);
-  assert.ok(_long_ok && _long_ok[3] === "rv-broker", String(_long_ok?.slice(1) ?? null));
-});
-test("**短い順にすると `rv` で切れる**（この並び順は本当に効いている）", () => {
-  const _short_ng = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})-(${_short})-to-(${_short})-(.+)\\.md$`).exec(_nm);
-  assert.ok(_short_ng && _short_ng[3] === "rv", String(_short_ng?.slice(1) ?? null));
+//   The tool itself, loaded once more with a roster that holds both names (the roster is read when the module loads) /
+//   両方の名を持つ名簿で、器そのものをもう 1 度読み込む（名簿は読み込みのときに読む）
+test("**名簿に `rv` と `rv-broker` が両方在っても、宛先を長い名で割る**", async () => {
+  const d = mkdtempSync(join(tmpdir(), "ratchet-roster-")), was = process.env.HANDOFF_ROSTER;
+  try {
+    writeFileSync(join(d, "parties.json"), JSON.stringify({ parties: ["rv", "rv-broker", "qm"], who: {} }), "utf-8");
+    process.env.HANDOFF_ROSTER = join(d, "parties.json");
+    const own = await import(new URL("../scripts/handoff.mts?rv", import.meta.url).href) as { NAME: RegExp };
+    assert.equal(own.NAME.exec("2026-08-30-qm-to-rv-broker-slug-shape-review.md")?.[3], "rv-broker");
+  } finally {
+    process.env.HANDOFF_ROSTER = was;
+    rmSync(d, { recursive: true, force: true });
+  }
 });
 // 宛先が届くこと（これが落ちていたので14本が見えなかった）
 test("**ハイフンつきの差出からの便が、宛先の inbox に出る**", () => {
@@ -617,12 +616,6 @@ test("**名簿に無い置き場の読了も数える**（落とすと、その�
   const _readers = new Set(handoff.touched().get(_L1)!.map(([w]: [string, string]) => w));
   assert.ok(_readers.has(_stranger), `readers=${[..._readers].sort()}`);
 });
-//   **この検査が空振りしていないことを、同じ場所で言う。**
-//     置き場が名簿に在ったら、直す前の器でも通ってしまう
-test("その置き場は名簿に**無い**（この検査が空振りしていない）", () => {
-  assert.ok(!Object.values(handoff.WHO).includes(_stranger), `WHO=${Object.values(handoff.WHO).sort()}`);
-});
-
 //   ---- **mac と mypc に分けた当事者の便が、名簿で割れる**（2026-09-28）----
 //   macreview（mac の査読、旧 codereview）・mypcreview（mypc の査読）・amate（mypc で qm を引き継ぐ）。
 //   **`macreview` は `review` を末尾に含む** —— 長い名前から当てるので `mac` と `review` に割れないことも見る

@@ -20202,5 +20202,77 @@
   "why": "一覧から 1 件だけ落としたときに何も言わず、読む人は全部見たと思い込む。",
   "by": "skill",
   "promise": "PRM-987"
+ },
+ {
+  "key": "85a298b6b2014a99",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          MAYNAE_MUT_SINCE: >-\n",
+  "replace": "          MAYNAE_MUT_SINCE_OFF: >-\n",
+  "expect_red": [
+   "TST-2227"
+  ],
+  "why": "絞りを渡す行の名が違うと、PR の回が差分に絞れません。",
+  "by": "skill",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "41ba94b0f88a3cb7",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          RUN_MUTATIONS: >-\n",
+  "replace": "          RUN_MUTATIONS_OFF: >-\n",
+  "expect_red": [
+   "TST-2228"
+  ],
+  "why": "当てるかを渡す行の名が違うと、当てる回でも変異を当てません。",
+  "by": "skill",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "b13558969a496a39",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "            echo \"── 変異試験  **飛ばした**",
+  "replace": "            : \"── 変異試験  **飛ばした**",
+  "expect_red": [
+   "TST-2229"
+  ],
+  "why": "刷らないと、当てた走行と飛ばした走行を記録から見分けられません。",
+  "by": "skill",
+  "promise": "PRM-1009"
+ },
+ {
+  "key": "5a08139ba5cbe260",
+  "file": "plugins/vicara/hooks/abspath-guard.mts",
+  "find": "if (!falsy(d.stop_hook_active)) return;\n    const touched",
+  "replace": "const touched",
+  "expect_red": [
+   "TST-2230"
+  ],
+  "why": "再入でも止めると、ターンを終えられなくなります。",
+  "by": "skill",
+  "promise": "PRM-922"
+ },
+ {
+  "key": "57227da714a85d41",
+  "file": "plugins/vicara/hooks/abspath-guard.mts",
+  "find": "for (const r of [repoAbove(start), includeOwn ? ownRepo() : null]) {",
+  "replace": "for (const r of [repoAbove(start), null]) {",
+  "expect_red": [
+   "TST-2231"
+  ],
+  "why": "リポジトリの外で働くと、変えた配布物を 1 本も見ずに通します。",
+  "by": "skill",
+  "promise": "PRM-89"
+ },
+ {
+  "key": "b209c5c61981576d",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "const _ALT = [...PARTIES].sort((a, b) => cpLen(b) - cpLen(a))",
+  "replace": "const _ALT = [...PARTIES].sort((a, b) => cpLen(a) - cpLen(b))",
+  "expect_red": [
+   "TST-2232"
+  ],
+  "why": "名の頭が重なる当事者が 2 人いると、短い名の人宛てと読み、便が届きません。",
+  "by": "skill",
+  "promise": "PRM-848"
  }
 ]
