@@ -7808,7 +7808,7 @@
   "runner": "contract"
  },
  "TST-1989": {
-  "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・workflow・packages/core・vicara/oss・vicara/send を全部見る（試験と、取り込んだ maynae のコードは見ない）",
   "runner": "contract"
  },
  "TST-1990": {
@@ -8869,6 +8869,10 @@
  },
  "TST-2256": {
   "name": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
+  "runner": "contract"
+ },
+ "TST-2257": {
+  "name": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ",
   "runner": "contract"
  }
 }

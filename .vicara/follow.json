@@ -6,12 +6,23 @@
  "mode": "fail",
  "units": [
   {
-   "code": "^(?:plugins/vicara/(?:hooks|scripts|evals|behavior)/.+\\.mts|plugins/vicara/hooks/(?:hooks|registry)\\.json|packages/core/(?:bin|src)/.+\\.ts|vicara/(?:oss|send)/[^/]+\\.(?:mts|sh))$",
+   "code": "^(?:\\.github/workflows/.+\\.ya?ml|plugins/vicara/(?:hooks|scripts|evals|behavior)/.+\\.mts|plugins/vicara/hooks/(?:hooks|registry)\\.json|packages/core/(?:bin|src)/.+\\.ts|vicara/(?:oss|send)/[^/]+\\.(?:mts|sh))$",
    "name": "$0",
    "needs": {
     "promise": {
      "by": "targets",
      "part": "module"
+    }
+   }
+  },
+  {
+   "code": "^plugins/vicara/(?:vendor/maynae/)?(?:skills/([a-z-]+)/SKILL|agents/([a-z-]+))\\.md$",
+   "name": "$0",
+   "ifFile": "plugins/vicara/behavior/$1$2.mts",
+   "needs": {
+    "promise": {
+     "by": "named",
+     "in": "plugins/vicara/behavior/$1$2.mts"
     }
    }
   }

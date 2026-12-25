@@ -197,7 +197,7 @@ jobs:
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
           node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
         env:
-          REQ_TOOLS: 2c87e9328c98b71d647c91ae980e280aaf408543
+          REQ_TOOLS: a0dd295001016968e2f245f43c1fde1ee1f7e5d5
 
       # **maynae の原本との見比べは、手元 CI の段だけ。**（2026-12-02 に maynae の公開に合わせてここにも足し、2026-12-06 に
       #   maynae が非公開に戻ったので外した。合言葉なしでは取り出せない。読むだけの token を置くなら戻せる）

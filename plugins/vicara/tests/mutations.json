@@ -12160,7 +12160,7 @@
   "file": ".vicara/follow.json",
   "find": "\"mode\": \"fail\"",
   "replace": "\"mode\": \"list\"",
-  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・workflow・packages/core・vicara/oss・vicara/send を全部見る（試験と、取り込んだ maynae のコードは見ない）",
   "promise": "PRM-490",
   "why": "並べるだけになると、変え忘れた PR が緑で通る（2026-12-24）",
   "by": "skill"
@@ -12169,9 +12169,35 @@
   "file": ".vicara/follow.json",
   "find": "hooks|scripts|evals",
   "replace": "hooks|evals",
-  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・packages/core・vicara/oss・vicara/send を全部見る（試験・文書・取り込んだ maynae は見ない）",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・workflow・packages/core・vicara/oss・vicara/send を全部見る（試験と、取り込んだ maynae のコードは見ない）",
   "promise": "PRM-490",
   "why": "台本を変えた PR を見なくなる（2026-12-24）",
+  "by": "skill"
+ }, {
+  "file": ".vicara/follow.json",
+  "find": "\\\\.github/workflows/.+\\\\.ya?ml|",
+  "replace": "",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は赤で止める形で、門・配線・台本・workflow・packages/core・vicara/oss・vicara/send を全部見る（試験と、取り込んだ maynae のコードは見ない）",
+  "promise": "PRM-1035",
+  "why": "自動の確かめの設定を変えた PR を見なくなる（2026-12-26）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/follow.json",
+  "find": "(?:vendor/maynae/)?(?:skills",
+  "replace": "(?:skills",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ",
+  "promise": "PRM-1035",
+  "why": "取り込んだ maynae の作法と係の本文を見なくなる（2026-12-26）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/follow.json",
+  "find": "\"by\": \"named\",\n     \"in\": \"plugins/vicara/behavior/$1$2.mts\"",
+  "replace": "\"by\": \"any\"",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ",
+  "promise": "PRM-1035",
+  "why": "関係の無い約束を変えただけで、本文を変えた PR が通る（2026-12-26）",
   "by": "skill"
  },
  {
