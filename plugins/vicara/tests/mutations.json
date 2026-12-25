@@ -13023,6 +13023,60 @@
   "by": "skill"
  },
  {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "promises[to]?.state !== \"active\"",
+  "replace": "promises[to] === undefined",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: ",
+  "promise": "PRM-892",
+  "why": "引退した約束に結んだ試験が、守られている物に数えられる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (!hit.length) errors.push(",
+  "replace": "if (hit.length > 1e9) errors.push(",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: ",
+  "promise": "PRM-892",
+  "why": "試験の名を変えたり消したりしても、一覧の古い行が残る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (by.has(h)) errors",
+  "replace": "if (by.has(h) && !to) errors",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: ",
+  "promise": "PRM-892",
+  "why": "同じ試験を 2 つの約束に書いても、誰も気づかない",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": ": t === k);",
+  "replace": ": t.startsWith(k));",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: ",
+  "promise": "PRM-892",
+  "why": "短い名が、ほかの試験まで結んだことにする",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "(flag && errors.length)",
+  "replace": "(flag && errors.length < 0)",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の口: ",
+  "promise": "PRM-892",
+  "why": "一覧に誤りが在っても CI は緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": ".filter((t) => !held.has(t))",
+  "replace": ".filter((t) => t || held.has(t))",
+  "expect_red": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の口: ",
+  "promise": "PRM-892",
+  "why": "一覧に書いても、結んでいない試験の数が減らない",
+  "by": "skill"
+ },
+ {
   "file": "scripts/mutation_idle.mts",
   "find": "), a.force);\n      if (!got?.got) ret",
   "replace": "), true);\n      if (!got?.got) ret",

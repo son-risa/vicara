@@ -46,7 +46,7 @@ npm --prefix packages/core test    # node --test test/test_*.ts
 | `mutations.json` | 生成か手 | `[{ key, file, find, replace, expect_red: [検査の id], exact?, requires?, why, by }]` |
 | `promises.json` | 任意 | 検査が指す約束 |
 
-ratchet 自身の `tests.json` と `mutations.json` は、`bin/ratchet-target.ts` が `plugins/vicara/tests/mutations.json` から作る生成物です。手で書かないでください。
+ratchet 自身の `tests.json` と `mutations.json` は、`bin/ratchet-target.ts` が `plugins/vicara/tests/mutations.json` から作る生成物です。手で書かないでください。`test_binds.json` は人が書きます。的が狙わない試験を約束に結ぶか、約束を言わない理由を書く一覧です。`bin/ledger-fit.ts` が丸ごとの走行の出力と一緒に読み、走らなかった試験を指す行が在れば失敗にします。
 
 **amate の台帳**（`runners.json` が行の並びで `target.json` が無い置き場。例 `deploy/layers/sonrisa/ratchet`）は、入口で訳して読みます。変異は 1 本も落とさないので、番号は amate の表の並びのままです。
 
