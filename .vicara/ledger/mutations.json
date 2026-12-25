@@ -11023,7 +11023,7 @@
   "promise": "PRM-349"
  },
  {
-  "key": "d1c7e533c1d5e148",
+  "key": "d1ff2a6ac1322927",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "v.ok || day(Date.parse(v.at)) === day(now)",
   "replace": "true",
@@ -11032,22 +11032,22 @@
   ],
   "why": "失敗したモデルが済みになり、二度と試さない",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "24739ea75eea0859",
+  "key": "e4535d506d6282b5",
   "file": "plugins/vicara/scripts/model_review.mts",
-  "find": "...(amate === \"ok\" ? [[\"amate\", \"rate-amate.json\"]] : [])",
-  "replace": "",
+  "find": "M.run(node, [rate, ...cmp,",
+  "replace": "M.run(node, [rate, \"--projects\", dir, ...cmp,",
   "expect_red": [
    "TST-1647"
   ],
-  "why": "amate が取れても合わせる表がこの Mac の分だけになる",
+  "why": "門ごとの率が、集めた 2 台分でなく、この Mac の分だけになる",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "bd23272214bd3f66",
+  "key": "51a60e0227556c22",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "\"-o\", \"BatchMode=yes\", ",
   "replace": "",
@@ -11056,10 +11056,10 @@
   ],
   "why": "launchd から起こした時に ssh が合言葉を聞いて止まる",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "87a60e2acea1c272",
+  "key": "65a94bec0174406f",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "\"-o\", \"ServerAliveInterval=30\", ",
   "replace": "",
@@ -11068,10 +11068,10 @@
   ],
   "why": "網が切れると段の上限まで待つ",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "4f125d62c4f75c5f",
+  "key": "ed51571e083794c0",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "set -e; cd ${C.AMATE_COPY}; ",
   "replace": "set -e; ",
@@ -11080,10 +11080,10 @@
   ],
   "why": "amate の写しでなく家の folder で器を探して落ちる",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "3c468b452679a848",
+  "key": "2fbdc2a3fda198ae",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "mkdir ${lock} 2>/dev/null || {",
   "replace": "true || {",
@@ -11092,10 +11092,10 @@
   ],
   "why": "amate で 2 本の測り直しが重なる",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
-  "key": "a44e5c029d1527fe",
+  "key": "25eda46bb4209d40",
   "file": "plugins/vicara/scripts/model_review.mts",
   "find": "if (existsSync(join(dir, file))) return;",
   "replace": "",
@@ -11104,7 +11104,7 @@
   ],
   "why": "同じ日にもう一度試すたびにこの Mac の重い段を全部やり直す",
   "by": "skill",
-  "promise": "PRM-350"
+  "promise": "PRM-1021"
  },
  {
   "key": "fd19ce6bde1b7c9f",

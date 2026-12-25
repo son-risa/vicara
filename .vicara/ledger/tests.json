@@ -6468,7 +6468,7 @@
   "runner": "contract"
  },
  "TST-1647": {
-  "name": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
+  "name": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
   "runner": "contract"
  },
  "TST-1648": {

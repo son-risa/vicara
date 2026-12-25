@@ -1,9 +1,9 @@
 // **Measure the gates again when a new model has been in use for a while** — once per model, when it was first seen on the main thread
-// at least DAYS days ago (and not more than WINDOW days ago), count the gates' rates (gate_rate.mts) and replay them (gate_replay.mts)
-// on this Mac and on amate, and merge the two machines (PR 3-2 of the per-model review, 2026-11-26; design: handoff
+// at least DAYS days ago (and not more than WINDOW days ago), count the gates' rates (gate_rate.mts, over the audit logs collected from
+// every machine) and replay them (gate_replay.mts) on this Mac and on amate (PR 3-2 of the per-model review, 2026-11-26; design: handoff
 // 2026-11-24-maynae-モデルごとの測り直しと退役の候補の設計.md, line 18). It writes files and decides nothing.
 // **新しいモデルがしばらく使われたら、門を測り直す** —— 本筋で初めて見えてから DAYS 日以上（WINDOW 日以内）たったモデルごとに 1 回、門ごとの率
-// （gate_rate.mts）と流し直し（gate_replay.mts）をこの Mac と amate で取り、2 台を合わせる（モデルごとの測り直しの PR 3-2、2026-11-26）。
+// （gate_rate.mts。全部の機械から集めた監査ログから）と、流し直し（gate_replay.mts。この Mac と amate で）を取る（モデルごとの測り直しの PR 3-2、2026-11-26）。
 // file を書くだけで、何も決めない。
 //
 //   Where it runs: the idle check (mutation_idle.mts) calls `review()` when the machine is idle, before its batches. amate has no idle
@@ -21,8 +21,8 @@
 //   まで・段の間で空いているかを聞き直し、空いていなければ記録せずに止める。
 //
 //   Output / 出すもの: <state>/model-review/<model>-<YYYY-MM-DD>/
-//     rate-mac.json, rate-amate.json   gate_rate --out of each machine / 各機の門ごとの率
-//     rate.md                          gate_rate --merge of the machines, --compare <previous model>,<model> / 2 台を合わせた表
+//     rate.json, rate.md               gate_rate over the collected audit logs (both machines in one run; its default since 2026-12-15),
+//                                      --compare <previous model>,<model> / 集めた監査ログ（2 台分を 1 回で。12-15 からの既定）の門ごとの率と表
 //     replay-mac.md, replay-amate.md   gate_replay --md of each machine / 各機の流し直し
 //     summary.md                       what was produced and what is missing / 何を作り、何が欠けたか
 //   and <state>/model-review.json: { done: { <model>: { at, dir, ok } }, checked_at, unknown_told } / 済んだモデルの記録
@@ -123,15 +123,14 @@ const MARK = "@@MODEL-REVIEW@@";
 /** The command run on amate: in its own copy, at nice 19, under a lock (a lock older than 3 hours is from a run that died), printing the
  *  files to stdout so nothing is left on amate / amate で走らせる命令。写しの中で・nice 19 で・錠の下で（3 時間より古い錠は死んだ回のもの）、
  *  file を標準出力に出す（amate に何も残さない） */
-export function remoteCommand(cmp: string[], tag: string): string {
+export function remoteCommand(tag: string): string {
   const tmp = `/tmp/model-review-${tag}`, lock = "/tmp/model-review.lock";
   const node = `nice -n 19 ${C.AMATE_NODE}`;
   return `set -e; cd ${C.AMATE_COPY}; find ${lock} -maxdepth 0 -mmin +180 -exec rm -rf {} + 2>/dev/null || true; `
     + `mkdir ${lock} 2>/dev/null || { echo "amate では別の測り直しが走っている" >&2; exit 75; }; `
     + `mkdir -p ${tmp}; trap 'rm -rf ${tmp} ${lock}' EXIT; `
-    + `${node} plugins/vicara/scripts/gate_rate.mts ${[...cmp, ""].join(" ")}--out ${tmp}/r.json >/dev/null; `
     + `MAYNAE_REPLY_LANG=ja ${node} plugins/vicara/scripts/gate_replay.mts --out ${tmp}/p.json --md ${tmp}/p.md >/dev/null; `
-    + `cat ${tmp}/r.json; echo '${MARK}'; cat ${tmp}/p.md`;
+    + `echo '${MARK}'; cat ${tmp}/p.md`;
 }
 
 /** Measure one model on both machines and write the folder. `busy` is asked between the steps; a busy answer stops with `stopped`.
@@ -150,33 +149,32 @@ export function measure(model: string, prev: string | null, dir: string, busy: (
     const r = f();
     if (r.status === 0) return;
     failed = true;
-    notes.push(`${name} が rc=${r.status}: ${r.stderr.slice(-300)}`);
+    notes.push(`${name} が rc=${r.status}: ${r.stderr.slice(0, 300)}`);
   };
   const stop = (): string | undefined => { const w = busy(); return w.length ? w.join("／") : undefined; };
-  step("この Mac の gate_rate", "rate-mac.json", () => M.run(node, [rate, ...cmp, "--out", join(dir, "rate-mac.json")]));
+  //   Until 2026-12-25 each machine's rates were taken and merged here; the tool's default had become the collected logs, already merged, so
+  //   the merge was refused and the model stayed due for 8 days / 12-25 までは機械ごとに率を取って合わせていた。器の既定が合わせ済みの
+  //   集めたログに替わっていたので合算が拒まれ、8 日続けて番のままだった
+  step("門ごとの率", "rate.json", () => {
+    const r = M.run(node, [rate, ...cmp, "--out", join(dir, "rate.json")]);
+    if (r.status === 0) writeFileSync(join(dir, "rate.md"), r.stdout);
+    return r;
+  });
   let s = stop(); if (s) return { ok: false, amate: "missing", notes, stopped: s };
   step("この Mac の gate_replay", "replay-mac.md", () => M.run(node, [replay, "--out", join(dir, "replay-mac.json"), "--md", join(dir, "replay-mac.md")], lang));
   s = stop(); if (s) return { ok: false, amate: "missing", notes, stopped: s };
-  let amate: "ok" | "missing" = existsSync(join(dir, "rate-amate.json")) ? "ok" : "missing";
+  let amate: "ok" | "missing" = existsSync(join(dir, "replay-amate.md")) ? "ok" : "missing";
   if (amate === "missing") {
-    const am = M.run("ssh", [...SSH, C.AMATE, remoteCommand(cmp, String(process.pid))]);
+    const am = M.run("ssh", [...SSH, C.AMATE, remoteCommand(String(process.pid))]);
     const parts = am.stdout.split(MARK + "\n");
     if (am.status === 0 && parts.length === 2) {
-      writeFileSync(join(dir, "rate-amate.json"), parts[0]);
       writeFileSync(join(dir, "replay-amate.md"), parts[1]);
       amate = "ok";
-    } else { failed = true; notes.push(`amate 未取得（ssh rc=${am.status}）: ${am.stderr.slice(-300)}`); }
-  }
-  const ins = [["mac", "rate-mac.json"], ...(amate === "ok" ? [["amate", "rate-amate.json"]] : [])]
-    .filter(([, f]) => existsSync(join(dir, f))).flatMap(([n, f]) => ["--merge", `${n}=${join(dir, f)}`]);
-  if (ins.length) {
-    const mg = M.run(node, [rate, ...ins, ...cmp]);
-    writeFileSync(join(dir, "rate.md"), mg.stdout);
-    if (mg.status !== 0) { failed = true; notes.push(`合算が rc=${mg.status}: ${mg.stderr.slice(-300)}`); }
+    } else { failed = true; notes.push(`amate 未取得（ssh rc=${am.status}）: ${am.stderr.slice(0, 300)}`); }
   }
   writeFileSync(join(dir, "summary.md"), [
     `# ${model} の測り直し（比べる相手: ${prev ?? "無し"}）`, "",
-    `- 作った file: ${["rate-mac.json", "rate-amate.json", "rate.md", "replay-mac.md", "replay-amate.md"].filter((f) => existsSync(join(dir, f))).join("・") || "無し"}`,
+    `- 作った file: ${["rate.json", "rate.md", "replay-mac.md", "replay-amate.md"].filter((f) => existsSync(join(dir, f))).join("・") || "無し"}`,
     `- amate: ${amate === "ok" ? "取れた" : "未取得"}`,
     `- 済み: ${failed ? "まだ（次の日にもう一度試す）" : "済み"}`,
     ...notes.map((n) => `- ${n}`), "",
