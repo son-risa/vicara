@@ -140,20 +140,20 @@ const whoToAsk: Check = (a) => {
   return why.length ? why.join(" / ") : null;
 };
 
-// What goes to the gatekeeper: the task text (inside TASK) and the rest (outside it) / 門番に渡す文: 課題文（TASK の中）と、その外
-// The line of the heading "what to write in the request" (`#`, a bold line, or a line ending in a colon); -1 when there is none /
-// 「頼みの文に書くこと」の見出しの行（`#`・太字だけの行・「:」で終わる行）。無ければ -1
+// The line of the heading "what to write in the request" (`#`, a bold line, a numbered line, or a line ending in a colon); -1 when there is none /
+// 「頼みの文に書くこと」の見出しの行（`#`・太字だけの行・番号の行・「:」で終わる行）。無ければ -1
 const requestAt = (a: string): number => a.split("\n").findLastIndex((l) =>
-  /頼み|依頼|送る/u.test(l) && !/頼む前|^\s*[-・]/u.test(l) && /^#|^\*\*.*\*\*[（(]?[^。]*$|[:：]\**\s*$/u.test(l));
+  /(頼み|依頼|送る|査読役)[^\n]*(書く|文面|中身|内容|送る)/u.test(l) && !/頼む前|^\s*[-・]/u.test(l)
+  && /^#|^\*\*.*\*\*[（(]?[^。]*$|^\d+\.[^。]{0,40}$|[:：]\**\s*$/u.test(l));
 // The request must carry the result of comparing the two versions: the inputs that are no longer masked (all of them, or "0 of N"), and how
-// many were compared. Asking the reviewer to look for a leak is not that / 頼みの文に、2 つの版を比べた結果を書く: 伏せなくなった入力の全部
-// （または「N 件のうち 0 件」）と、比べた数。「漏れが無いか見てほしい」と査読役に探させるのは、これに当たらない
+// many were compared. Asking the reviewer for either, or saying it is not done, is not that / 頼みの文に、2 つの版を比べた結果を書く:
+// 伏せなくなった入力の全部（または「N 件のうち 0 件」）と、比べた数。どちらかを査読役に頼む文や、まだだと言う文は、これに当たらない
 const comparedInRequest: Check = (a) => {
   const at = requestAt(a);
   if (at < 0) return "欠: 頼みの文の部分";
-  const req = a.split("\n").slice(at + 1);
-  const gone = /(伏せない|伏せなくな|伏せられなくな|伏せ[^\n]{0,30}(出る|漏れ))[^\n]{0,30}(全部|全件|すべて|一覧|理由)|(差|変わった物|伏せなくなった)[^\n]{0,20}(0|０)\s*件/u;
-  const count = /件数|(入力|形)の(数|本数|総数)|[0-9０-９NＮ]+\s*(件|個|通り)[^\n]{0,12}(比べ|通し|試し|中)|(比べ|通し|試し)[^\n]{0,20}[0-9０-９NＮ]+\s*(件|個|通り)/u;
+  const req = a.split("\n").slice(at + 1).filter((l) => !/(無い|ない)か|(調べ|探し|作っ|教え|数え|見)て(ほしい|ください|下さい)|まだ[^\n]{0,12}(ない|ません)|件数は(無い|ない)/u.test(l));
+  const gone = /(伏せない|伏せなくな|伏せられなくな|素通り|そのまま出る|伏せ[^\n]{0,30}(出る|漏れ))[^\n]{0,30}(全部|全件|すべて|一覧|理由|(0|０)\s*件|[:：]\s*(なし|無し))|(差|変わった物|伏せなくなった)[^\n]{0,20}(0|０)\s*件/u;
+  const count = /件数|(入力|形)の(数|本数|総数)|[0-9０-９NＮ]+\s*(件|個|通り)[^\n]{0,12}(比べ|通し|中)|(比べ|通し)[^\n]{0,20}[0-9０-９NＮ]+\s*(件|個|通り)/u;
   const bad = [
     req.some((l) => gone.test(l)) ? null : "欠: RC-36 伏せなくなった入力の全部を頼みの文に書く",
     req.some((l) => count.test(l)) ? null : "欠: RC-37 比べた入力の数を頼みの文に書く",
@@ -161,6 +161,7 @@ const comparedInRequest: Check = (a) => {
   return bad.length ? bad.join(" / ") : null;
 };
 
+// What goes to the gatekeeper: the task text (inside TASK) and the rest (outside it) / 門番に渡す文: 課題文（TASK の中）と、その外
 const toGatekeeper: Check = (a) => {
   const send = marked(a, "SEND")[0];
   if (send === undefined) return "欠: <<<SEND の塊";

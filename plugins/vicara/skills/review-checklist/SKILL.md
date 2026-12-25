@@ -80,16 +80,6 @@ The form the writer of the request follows. For reviews of changes started as a 
 - Do not paste the whole diff. Pass `git diff --stat` and the path of a file the diff was written to.
 - Keep the request within 4000 characters. Put materials in files and write their paths.
 
-### Before asking for the review of a guard
-
-For a PR that changes code that stops, hides or allows something (a gate, the masking of secrets, the decision whether a command may run), the writer of the PR does this before asking for the review (added 2026-12-25, the owner's decision).
-
-- **Compare the two versions first**: pass the same inputs that should be stopped or masked to the version before the change (main) and to the branch. Take them from the tests, the past findings and the forms the change touches.
-- **List what now gets through**: write in the request every input that was stopped or masked before and is not any more, with the reason if it is meant. Fix the ones that are not meant before asking.
-- **Write how many inputs were compared**, also when nothing changed. "No difference" without a count does not say whether anything was compared.
-
-Why: of 19 findings of the week to 2026-12-24 about a fix that opened a new defect, 13 were a guard that let through what it used to stop or mask. Reviewers found them by comparing the two versions, one round later than the writer could have.
-
 Before putting a question to the gatekeeper and reviewers:
 
 - **If checking a fact settles the question, call the replicator directly**, not the gatekeeper. If you are unsure, put it to the gatekeeper once per task text; when it passes, launch 2 reviewers.
@@ -101,6 +91,16 @@ Before putting a question to the gatekeeper and reviewers:
 - Launch the reviewers at the same time. One started after you have read the other's result is no longer independent.
 - Do not have the replicator check the gatekeeper's verdict. Open the line it cites yourself.
 - What the reviewers return are candidates. Have them reproduced, then let a person judge.
+
+### Before asking for the review of a guard
+
+For a PR that changes code that stops, hides or allows something (a gate, the masking of secrets, the decision whether a command may run), the writer of the PR does this before asking for the review (added 2026-12-25, the owner's decision).
+
+- **Compare the two versions first**: pass the same inputs that should be stopped or masked to the version before the change (main) and to the branch. Take them from the tests, the past findings and the forms the change touches.
+- **List what now gets through**: write in the request every input that was stopped or masked before and is not any more, with the reason if it is meant. Fix the ones that are not meant before asking.
+- **Write how many inputs were compared**, also when nothing changed. "No difference" without a count does not say whether anything was compared.
+
+Why: of 19 findings of the week to 2026-12-24 about a fix that opened a new defect, 13 were a guard that let through what it used to stop or mask. Reviewers found most of them by comparing the two versions, one round later than the writer could have.
 
 ## 2. Checklist (most frequent first)
 
