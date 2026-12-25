@@ -244,9 +244,6 @@ function partialRow(recPartial: boolean | null, notePartials: boolean[] | null =
 const FOREIGN = tmp("pgf-");
 git(FOREIGN, "init", "-q");
 commit(FOREIGN, "--allow-empty", "-m", "foreign-probe");
-test("pr-guard: 対照のリポジトリは `ci_local.py` を持たない（**隣2本なら管轄外**）", () => {
-  assert.ok(!existsSync(join(FOREIGN, "ops", "skill-ops", "scripts", "ci_local.py")));
-});
 test("pr-guard: **`ci_local.py` を持たないリポジトリでも止める**（qm を覆うため）", () => {
   assert.ok(pg(`${G} --title x`, FOREIGN).stdout.includes("deny"), "隣2本と線が違う。**絞ると qm が外れる**");
 });

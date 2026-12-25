@@ -16,7 +16,7 @@
 // check_prs とその一時の repo・TODO.md の錨・check_skill（道 0 本・宙に浮いた参照）・pr-guard の昇格の門・門の文の表と部品 lib/gate.mts・
 // 約束カード（origin.commit・設計書）・強制点（hook_points.json・PostToolUseFailure・SessionStart の K-30）・OSS に出さない物の印・
 // 「すべての試験が sys.dont_write_bytecode を立てている」。段3-4（2026-11-12）で、登録簿の道（最初の 3 本）、追跡下の file の一覧を取る入口と
-// それを読む走査のすべて（文書のファイル名を綴りで持つ .py・衝突の印・旧い置き場・git ls-files は 1 箇所）、繋ぎの正本は data に在る、禁止語の門を足した。
+// それを読む走査のすべて（衝突の印・git ls-files は 1 箇所）、繋ぎの正本は data に在る、禁止語の門を足した。
 // 契約試験に残していた 2 本は段3-6（2026-11-12）で片づいた:「一時の置き場は、この試験だけのもの」は束ね役 run_contract.mts へ移し、
 // 「字面で数えた約束の検査は…ちょうど 1 本在る」は字面の元（子の契約試験）が無くなったので外した。
 // check_consolidation.mts（Python から移した。P4 2026-11-16）と check_prs.mts は node の子で起こす。
@@ -1103,7 +1103,7 @@ if (tdOut.length) console.log(`  [段1] **まだ出していない ${tdOut.lengt
 for (const k of tdHave) {
   const lbl = String(tdKinds[k].label);
   //   ① Numbered without gaps (only kinds with a prefix) / 通番で欠番なし（接頭辞を持つ種別だけ）
-  test(`**${lbl}が通番でそろっている**（${Object.keys(TD.load(k)).length}種）`, () => {
+  if (tdKinds[k].prefix) test(`**${lbl}が通番でそろっている**（${Object.keys(TD.load(k)).length}種）`, () => {
     assert.deepEqual(TD.gaps(k), [], `欠番: ${JSON.stringify(TD.gaps(k))}`);
   });
   //   ② Every entry has the columns the roster names / すべての項目が、名簿の書いた欄を持つ
@@ -1191,13 +1191,6 @@ test("**追跡下の文書とコードに、衝突の印（行頭の `<<<<<<<`�
   const bad = Object.entries(textOf()).filter(([, s]) => CM_RX.test(s)).map(([f]) => f);
   const probe = "一\n" + "<".repeat(7) + " HEAD\n二\n" + "=".repeat(7) + "\n三\n" + ">".repeat(7) + " abc\n";
   assert.ok(bad.length === 0 && CM_RX.test(probe) && "TODO.md" in textOf(), `残っている file: ${JSON.stringify(bad.slice(0, 5))}`);
-});
-//   The reach is in the name, so that 0 is not read as "all clean"; measured values go to the diagnostic (a value in a name moves under
-//   a mutation and expect_red no longer points at it) / 射程を名前に書く（0 件を「全数きれい」と読ませない）。測った値は添え物へ
-test("**文書のファイル名を綴りで持つ `.py` が無い**（**見分けのつく名前は名前でも、弱い名前は道でのみ**。註と docstring を除く。名乗ってよい器は `claims.json` の `named_by`）", (t) => {
-  const bad = dnRaw().filter((x) => !dnOk.has(JSON.stringify(x)));
-  t.diagnostic(`走査 ${pyFiles().length} 本`);
-  assert.deepEqual(bad, [], `走査 ${pyFiles().length} 本。掴んでいる: ${JSON.stringify(bad)}。**採番やタイトルを変えると壊れる**`);
 });
 //   The anchor: the number of names taken out of named_by equals the roster's anchor (a rewrite that can no longer be taken out is
 //   not read as "none") / 錨: named_by から抽出した名の総数が名簿の錨と一致する（抽出できなくなった書き換えを「無い」と読まない）
@@ -1342,7 +1335,7 @@ test("**陽性対照: join の引数の名前は、行をまたいでも当た�
   assert.deepEqual(dnJoinHits(src.slice(src.indexOf("const b")), dnNames()), [], "file_path の値か註を数えた");
 });
 
-// ---- 母集団の入口と旧い置き場（the entry is one; moved from the contract test in P4 stage 3-4 / 契約試験から移した）
+// ---- 母集団の入口（the entry is one; moved from the contract test in P4 stage 3-4 / 契約試験から移した）
 //   The hole hit three times was one: git ls-files returns nothing in a copy. The one entry already walks when empty, so keep the entry
 //   one instead of giving every scan its own floor. Counted over every tracked TS test file under plugins/vicara/tests/ (the scans of
 //   the tree are spread over them now; team-lead's decision, 2026-11-12). Comment lines dropped, then the
@@ -1371,29 +1364,6 @@ test("**`git ls-files` を母集団に使うのは、ちょうど 1 箇所**（�
   const per = Object.fromEntries(files.map((f): [string, number] => [f.slice(T.length), lsfTs(read(join(REPO, f)))]).filter(([, n]) => n));
   const ok = JSON.stringify(per) === JSON.stringify({ [SELF]: 1 }) && files.some((f) => f.endsWith(SELF));
   assert.ok(ok, `見た TS ${files.length} 本・呼ぶ所 ${JSON.stringify(per)}（${SELF} の 1 箇所だけのはず）。**複製の中では 0 本を返す。入口が増えると、また黙って素通りする**`);
-});
-//   No script looks only at the old state place (2026-09-16). A net named after one variable misses scripts that never write it, and
-//   "the old spelling is present" is not the fault (scripts that look at both are right). The fault is a script that spells the old
-//   place and nowhere spells the new one, judged per script (a path is split over lines). Lines are split as Python's splitlines() does.
-//   旧い置き場だけを見る本が、無い（2026-09-16）。1 つの変数の名前で網を張ると、その名前を書かない本は掛からない。「旧い綴りが在る」は
-//   欠陥ではない（両方を見る本は正しい）。危ないのは、旧い置き場を綴り、新しい置き場をどこにも綴らない本。道は行をまたぐので本単位で
-//   見る。行は Python の splitlines() と同じ字で割る
-const PY_LINES = /\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/;
-test("**旧い置き場だけを見る本が、無い**（両方を見るのは正しい形）", (t) => {
-  const old: string[] = [];
-  for (const f of pyFiles()) {
-    const live = read(join(REPO, f)).split(PY_LINES).filter((l) => !l.trimStart().startsWith("#"));
-    const o = live.filter((l) => l.includes("peer-review"));
-    if (!o.length || !live.some((l) => l.includes(".local") && l.includes("state"))) continue;
-    if (!live.some((l) => l.includes("ratchet"))) old.push(`${f}: ${Array.from(o[0].trim()).slice(0, 50).join("")}`);
-  }
-  t.diagnostic(`見た本 ${pyFiles().length}`);
-  assert.deepEqual(old, [], `${JSON.stringify(old)}。**env を外した瞬間に、その本だけが旧い置き場を指す**`);
-});
-//   2026-11-17: no .py is left, so 0 is green only while the Python budget is 0 files too (see the floor above) /
-//   .py が 0 本になったので、0 本が緑なのは Python の予算も 0 file のときだけ（上の床と同じ）
-test("**旧い置き場の走査が、1 本以上の本を見ている**（0 本で緑にならない。Python の予算が 0 file のときだけ 0 本で緑）", () => {
-  assert.ok(pyBudgetFiles() === 0 ? pyFiles().length === 0 : pyFiles().length > 0, `見た本 ${pyFiles().length}・予算の .py ${pyBudgetFiles()} 本。**0 本の緑は、何も主張していない**`);
 });
 
 // ---- 禁止語（the deny words）

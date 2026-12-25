@@ -14282,5 +14282,59 @@
   "promise": "PRM-987",
   "why": "一覧から 1 件だけ落としたときに何も言わず、読む人は全部見たと思い込む。",
   "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          MAYNAE_MUT_SINCE: >-\n",
+  "replace": "          MAYNAE_MUT_SINCE_OFF: >-\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **CI が変異の範囲（`MAYNAE_MUT_SINCE`）を渡している**",
+  "promise": "PRM-463",
+  "why": "絞りを渡す行の名が違うと、PR の回が差分に絞れません。",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          RUN_MUTATIONS: >-\n",
+  "replace": "          RUN_MUTATIONS_OFF: >-\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **CI が「変異を当てるか」を渡している**（`RUN_MUTATIONS`）",
+  "promise": "PRM-463",
+  "why": "当てるかを渡す行の名が違うと、当てる回でも変異を当てません。",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "            echo \"── 変異試験  **飛ばした**",
+  "replace": "            : \"── 変異試験  **飛ばした**",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **飛ばした事実を印字する**（黙って減らさない）",
+  "promise": "PRM-1009",
+  "why": "刷らないと、当てた走行と飛ばした走行を記録から見分けられません。",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/abspath-guard.mts",
+  "find": "if (!falsy(d.stop_hook_active)) return;\n    const touched",
+  "replace": "const touched",
+  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **終了点: Stop の再入では止めない**",
+  "promise": "PRM-922",
+  "why": "再入でも止めると、ターンを終えられなくなります。",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/abspath-guard.mts",
+  "find": "for (const r of [repoAbove(start), includeOwn ? ownRepo() : null]) {",
+  "replace": "for (const r of [repoAbove(start), null]) {",
+  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **リポジトリの外から呼んでも、家の中で変わった文書を全部見る**",
+  "promise": "PRM-89",
+  "why": "リポジトリの外で働くと、変えた配布物を 1 本も見ずに通します。",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/handoff.mts",
+  "find": "const _ALT = [...PARTIES].sort((a, b) => cpLen(b) - cpLen(a))",
+  "replace": "const _ALT = [...PARTIES].sort((a, b) => cpLen(a) - cpLen(b))",
+  "expect_red": "TS の試験 test_handoff_letters.ts: **名簿に `rv` と `rv-broker` が両方在っても、宛先を長い名で割る**",
+  "promise": "PRM-848",
+  "why": "名の頭が重なる当事者が 2 人いると、短い名の人宛てと読み、便が届きません。",
+  "by": "skill"
  }
 ]

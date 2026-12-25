@@ -116,30 +116,33 @@ test("abspath-guard: abspath: `allow ABS_PATH` は通す（検査器と同じ逃
 // ---- **Stop absolute paths at the end point, however they were written** (2026-08-21) / **書き方によらず、絶対パスを終了点で止める**（2026-08-21） ----
 //   The layer that stops before writing sees only Write / Edit / NotebookEdit. **A Bash heredoc (`cat >> doc.md <<EOF`) and `sed -i` go
 //   through.** Stepped on **3 times** that way on the day the mechanism went in. Closing tools one by one never ends, so **the end point
-//   looks at what changed in the working tree**. The probe files are written into this tree, as the old section did, and always removed
+//   looks at what changed in the working tree**. The probe files that hold an absolute path go into
+//   a repository of our own: in this tree, `check_skill --all` running beside them read one and turned test_exit_codes red (2026-12-25)
 //   書く前に止める層は Write / Edit / NotebookEdit しか見ない。**Bash のヒアドキュメント（`cat >> doc.md <<EOF`）も `sed -i` も通り抜ける。**
 //   機構を入れた当日に、それで**3 回**踏んだ。道具を 1 つずつ塞ぐと足し算が終わらないので、**終了点で、作業ツリーの変化を見る**形にした。
-//   探りの file は旧い節と同じくこの木に書き、必ず消す
+//   絶対パス入りの探りの file は、自分だけの repo に置く。この木に置くと、並んで走る `check_skill --all` がそれを読み、test_exit_codes が赤くなった（2026-12-25）
 test("abspath-guard: **abspath-guard の配線に Stop も在る**（書き方によらず止める）", () => {
   assert.ok((REG.Stop ?? []).some((r) => r.script === "abspath-guard.mts"));
 });
-const stopOut = (extra: Record<string, unknown> = {}) => ap({ hook_event_name: "Stop", session_id: "T-absstop", cwd: PLUGIN, ...extra });
+const TREE = join(wk, "tree");
+mkdirSync(join(TREE, "skills", "s"), { recursive: true });
+mkdirSync(join(TREE, "hooks"));
+writeFileSync(join(TREE, "skills", "s", "SKILL.md"), "# s\n");
+writeFileSync(join(TREE, "hooks", "a.txt"), "a\n");
+//   Committed, so that git names a new file and not its whole folder / commit しておく。しないと git は file でなく置き場ごと名指す
+for (const a of [["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "t"]])
+  assert.equal(spawnSync("git", ["-C", TREE, ...a]).status, 0, a.join(" "));
+const stopOut = (extra: Record<string, unknown> = {}) => ap({ hook_event_name: "Stop", session_id: "T-absstop", cwd: TREE, ...extra });
 function withProbe<T>(path: string, body: string, f: () => T): T {
   writeFileSync(path, body);
   try { return f(); } finally { rmSync(path, { force: true }); }
 }
 //   **What is put outside a skill is not looked at** (the scope agrees) / **スキルの外に置いたものは見ない**（範囲を揃える）
 test("abspath-guard: **終了点: 検査器の対象外は止めない**（範囲を揃える）", () => {
-  assert.ok(!withProbe(join(HOOKS, "_probe_stop.md"), "例: /Users/taro/work/a.txt\n", () => stopOut()).includes("block"));
+  assert.ok(!withProbe(join(TREE, "hooks", "_probe_stop.md"), "例: /Users/taro/work/a.txt\n", () => stopOut()).includes("block"));
 });
-//   **Inside a skill, it stops.** **The same place as `SK`** (2026-09-21, a fix R1-4 missed): only here the path was still built from
-//   `ops/skill-ops/docs`; **in a tree of ratchet alone the place did not exist, `if os.path.isdir` skipped it whole, and the branch
-//   `abs_path_at_stop` was never reached again** — the reachability test caught it ("no branch off the roster newly unreached", measured).
-//   **The form where the check stays green and only the branch it guarded quietly dies** (family `I-11`)
-//   **スキルの中に在れば止める。** **`SK` と同じ置き場にする。**（2026-09-21、R1-4 の直し漏れ）ここだけ `ops/skill-ops/docs` を**組み立てたまま**
-//   残っていた。**ratchet だけの木では置き場が無く、`if os.path.isdir` で丸ごと飛び、`abs_path_at_stop` の枝が一度も通らなくなった** ——
-//   到達の試験が『**名簿に無い枝が、新しく通らなくなっていない**』で捕まえた（実測）。**検査が緑のまま、守っていた枝だけが静かに死ぬ形**（族 `I-11`）
-const PROBE_IN = join(PLUGIN, "skills", "review-checklist", "_probe_stop.md");
+//   **Inside a skill, it stops** / **スキルの中に在れば止める**
+const PROBE_IN = join(TREE, "skills", "s", "_probe_stop.md");
 test("abspath-guard: **終了点: 書き方によらず、絶対パスを止める**（3回踏んだ抜け穴）", () => {
   const out = withProbe(PROBE_IN, "例: /Users/taro/work/a.txt\n", () => stopOut());
   assert.ok(out.includes("block"), "ヒアドキュメントや sed -i で書かれたものが素通りする");
@@ -150,7 +153,9 @@ test("abspath-guard: **終了点: `allow ABS_PATH` は通す**（書く前の層
 });
 //   **Not stopped on a Stop re-entry** (stopping would leave the turn unable to end) / **Stop の再入では止めない**（止めると終われなくなる）
 test("abspath-guard: **終了点: Stop の再入では止めない**", () => {
-  assert.ok(!stopOut({ stop_hook_active: true }).includes("block"));
+  //   With a probe that a first Stop does block: on a clean tree nothing would be stopped anyway /
+  //   1 回目の Stop なら止める探りの file を置く（きれいな木では、もともと止める物が無い）
+  assert.ok(!withProbe(PROBE_IN, "例: /Users/taro/work/a.txt\n", () => stopOut({ stop_hook_active: true })).includes("block"));
 });
 
 // ---- **The end point's net sees from outside the repository** (2026-08-24) / **終了点の網が、リポジトリの外からでも見える**（2026-08-24） ----
@@ -167,6 +172,8 @@ test("abspath-guard: **終了点: Stop の再入では止めない**", () => {
 test("abspath-guard: **終了点の網が、自分の家を持っている**（`own_repo`）", () => {
   assert.ok(readFileSync(GATE, "utf-8").includes("export function ownRepo("), "cwd の上にリポジトリが無いと 0本見て通す");
 });
+//   Its text holds no path, so a checker walking this tree beside it stays green / 中身に道は無いので、並んで木を歩く検査器は緑のまま
+const PROBE_HOME = join(PLUGIN, "skills", "review-checklist", "_probe_stop.md");
 const outside = mkdtempSync(join(tmpdir(), "ratchet-outside-"));   // **outside the repository** / **リポジトリの外**
 after(() => { rmSync(outside, { recursive: true, force: true }); });
 test("abspath-guard: **その置き場は、本当にリポジトリの外**（検査の前提）", () => {
@@ -178,8 +185,9 @@ test("abspath-guard: **自分の家が、リポジトリとして見つかる**"
 });
 //   **Judged by behaviour**: called from outside, it picks up the documents inside the home / **振る舞いで当てる。** 外から呼んで、家の中の文書を拾えること
 test("abspath-guard: **リポジトリの外から呼んでも、家の中で変わった文書を全部見る**", () => {
-  const seen = gate.changedSkillFiles(outside, true), here = gate.changedSkillFiles(gate.ownRepo() as string, true);
-  assert.ok(here.every((f) => seen.includes(f)),
+  //   A probe makes sure the home holds one changed document / 探りの file で、変わった文書が家に必ず 1 本は在るようにする
+  const [seen, here] = withProbe(PROBE_HOME, "探り\n", () => [gate.changedSkillFiles(outside, true), gate.changedSkillFiles(gate.ownRepo() as string, true)]);
+  assert.ok(here.some((f) => f.endsWith("/_probe_stop.md")) && here.every((f) => seen.includes(f)),
     `外から ${seen.length}本 / 家から ${here.length}本。**0本見て通すと、Bash で書いた分が丸ごと抜ける**`);
 });
 //   **But not unconditionally** (2026-08-24, a hole made by the fix): looking at `own_repo()` every time makes **an evaluation body's Stop
@@ -188,7 +196,7 @@ test("abspath-guard: **リポジトリの外から呼んでも、家の中で変
 //   **ただし無条件に見てはいけない。**（2026-08-24。直した側で作った穴）`own_repo()` を毎回見ると、**評価の体の Stop 判定が、こちらの
 //   リポジトリの未コミット状態を見る。** 体が自分のせいでないことで止められる（**構造上の偽陽性**）。**そのターンで家を触ったときだけ**見る
 test("abspath-guard: **家を触っていないターンでは、家を見ない**（評価の体を巻き込まない）", () => {
-  assert.deepEqual(gate.changedSkillFiles(outside, false), []);
+  assert.deepEqual(withProbe(PROBE_HOME, "探り\n", () => gate.changedSkillFiles(outside, false)), []);
 });
 test("abspath-guard: **触ったかを溜める配線が在る**（PostToolUse / 溜める）", () => {
   const post = (REG.PostToolUse ?? []).filter((x) => x.script === "abspath-guard.mts");

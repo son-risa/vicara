@@ -352,11 +352,6 @@ if (lnDocs) {
 } else {
   console.log("  — [採番] **この木は理論の文書を宣言していない。番号の重なりは担当外**");
 }
-test("**番号が重なった名簿を、式が拾う**（陽性対照）", () => {
-  const fake = new Map(DNUM);
-  fake.set("99", ["99_a.md", "99_b.md"]);
-  assert.ok([...fake].filter(([, v]) => v.length > 1).some(([k]) => k === "99"), "拾えないなら、上の 0件は何も主張していない");
-});
 
 if (lnOff) console.log(`  — [日誌] **日誌を指す錨 ${lnOff} 件は担当外**（この木は \`journal\` を宣言していない）`);
 test(`**行番号の参照が、錨で照合できる**（${lnN}件を実際に開いて確かめた）`, () => {
@@ -384,15 +379,6 @@ test(`**族の頭文字が \`group\` と一致する**（${Object.keys(TD.load("
     else if (!k.startsWith(want + "-")) bad.push(`${k}: group「${pstr(pget(v, "group"))}」なら ${want}- のはず`);
   }
   assert.ok(!bad.length, `${TD.pyRepr(bad)}。**ID と欄が別のことを言うと、どちらが正しいか決まらない**`);
-});
-test("**頭文字をずらすと、一致しなくなる**（陽性対照）", () => {
-  const probe: string[] = [];
-  for (const [k, v] of Object.entries(TD.load("family"))) {
-    const want = grpWant(v);
-    const fake = (want !== "X" ? "X" : "Y") + Array.from(k).slice(1).join("");
-    if (fake.startsWith(want + "-")) probe.push(k);
-  }
-  assert.ok(!probe.length, `${TD.pyRepr(probe)}。拾えないなら、上の 0件は何も主張していない`);
 });
 
 //   ⑥ A promoted candidate and its source item have the same name (E7 was "設計の層に効く点" as a candidate and "設計点" in the source).

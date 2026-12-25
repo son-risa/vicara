@@ -337,7 +337,9 @@ const WF = join(ROOT, ".github", "workflows", "check-skills.yml");
 const wt = once(() => (existsSync(WF) ? read(WF) : ""));
 test("ワークフローがある", () => { assert.ok(wt(), WF); });
 test("**CI が変異の範囲（`MAYNAE_MUT_SINCE`）を渡している**", () => {
-  assert.ok(wt().includes("MAYNAE_MUT_SINCE"), "外れると、全件で8分かかるか、黙って0件になる");
+  //   The env line itself, not the word: the comments and the checks below it hold the same word /
+  //   字でなく渡している行を見る（同じ字が註と確かめの行にも在る）
+  assert.ok(wt().includes("          MAYNAE_MUT_SINCE: >-\n            ${{ github.event_name == 'pull_request'\n"), "外れると、全件で8分かかるか、黙って0件になる");
 });
 //   Skip the heavy steps on a push to main only when a PR passed the same tree green (2026-09-29, B) /
 //   本線への push で、同じ中身を PR が緑で通していたら重い段を飛ばす（2026-09-29、B）
@@ -373,8 +375,10 @@ test("**GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保
 test("**PR のときだけ絞る**（全件は週 1 回の定期と手動。main への push では当てない）", () => {
   assert.ok(wt().includes("pull_request") && wt().includes("github.base_ref"));
 });
-test("**CI が「変異を飛ばすか」を渡している**（`SKIP_MUTATIONS`）", () => {
-  assert.ok(wt().includes("SKIP_MUTATIONS"), "外れると、PR のたびに17分かかる");
+//   The variable was SKIP_MUTATIONS until 2026-09-09; the test had gone on reading the old word, left only in a comment /
+//   変数は 2026-09-09 に SKIP_MUTATIONS から替わった。試験は、註にだけ残った旧い字を読み続けていた
+test("**CI が「変異を当てるか」を渡している**（`RUN_MUTATIONS`）", () => {
+  assert.ok(wt().includes("          RUN_MUTATIONS: >-\n            ${{ (github.event_name == 'pull_request'\n"), "外れると、当てる回かどうかを段が読めない");
 });
 //   Since 2026-12-20 (owner's decision: the public repo's Actions are free) GitHub hits the mutations on every PR (only the targets the diff
 //   touches), and all of them weekly and by hand with `mutations: true`; never on a push to main. The local CI keeps its stage while both
@@ -421,7 +425,8 @@ test("**GitHub の CI: 同時に走らせる組は行事ごとに分け、取り
     && w.includes("  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n"), /concurrency:\n(?:.*\n){0,3}/u.exec(w)?.[0] ?? "concurrency が無い");
 });
 test("**飛ばした事実を印字する**（黙って減らさない）", () => {
-  assert.ok(wt().includes("飛ばした"), "印字が無いと「当てた」と「飛ばした」が区別できない（族 I-23）");
+  //   The echo in the else branch, not the word (comments hold it too) / 字でなく、当てない枝の echo を見る（註にも同じ字が在る）
+  assert.match(wt(), /\n {10}else\n {12}echo "[^"\n]*\*\*飛ばした\*\*/u, "印字が無いと「当てた」と「飛ばした」が区別できない（族 I-23）");
 });
 test("**変異器が、その変数を読んでいる**（配線の両端が合っている。2026-10-08 から TS の入口の --production が読む）", () => {
   assert.ok(TSB().includes("process.env.MAYNAE_MUT_SINCE"));

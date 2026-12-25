@@ -18755,5 +18755,22 @@
   },
   "check": "TS の試験 test_wiring.ts: 配布物の中にログが無い",
   "no_target": "試験は門の置き場の file の名を見る。約束を破るのは file を足すことで、1 か所の字の置き換えでは作れない"
+ },
+ "PRM-1009": {
+  "text": "GitHub の CI は、試験の段を走らせて変異を当てない回に、変異を飛ばしたことを走行の記録に 1 行刷る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "dacb153",
+   "date": "2026-12-25",
+   "subject": "字が在るかだけを見ていた試験を直し、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: 飛ばした事実を印字する（黙って減らさない）"
  }
 }

@@ -87,6 +87,7 @@
    "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `allow ABS_PATH` は通す（検査器と同じ逃げ道）"
   ],
   "PRM-89": [
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 家を触っていないターンでは、家を見ない（評価の体を巻き込まない）",
    "TS の試験 test_gate_abspath.ts: abspath-guard: abspath-guard の配線に Stop も在る（書き方によらず止める）",
    "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: 検査器の対象外は止めない（範囲を揃える）",
    "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: `allow ABS_PATH` は通す（書く前の層と同じ逃げ道）",
@@ -1366,6 +1367,7 @@
    "TS の試験 test_mutation_harness.ts: 組でまとめて当てても全件届く…"
   ],
   "PRM-945": [
+   "TS の試験 test_handoff_letters.ts: 尾は空白を除いて取る",
    "TS の試験 test_handoff_letters.ts: 尾も送る文の中"
   ],
   "PRM-946": [
@@ -1602,7 +1604,6 @@
    "TS の試験 test_decisions.ts: すべての機構が、生成物を残さない設定を持つ（…",
    "TS の試験 test_docs_and_points.ts: すべての試験が `sys.dont_write_bytecode` を立てている（__pycache__ を残さない）",
    "TS の試験 test_docs_and_points.ts: 立てていない試験を置くと、この検査が見つける（陽性対照）",
-   "TS の試験 test_docs_and_points.ts: 旧い置き場の走査が、1 本以上の本を見ている（0 本で緑にならない。Python の予算が 0 file のときだけ 0 本で緑）",
    "TS の試験 test_topology_data.ts: the CLI matches what Python wrote on the made-up data that reaches the corners / 隅に届く作り物の data で、CLI が Python 版の書いたものと一致する",
    "TS の試験 test_topology_data.ts: the repository's data has none of the shapes where JS and Python read JSON differently / repo の data に、JS と Python で読みが分かれる形が無い",
    "TS の試験 test_topology_data.ts: pyStr / pyRepr give Python's str() and repr() / pyStr・pyRepr は Python の str()・repr() と同じ"
