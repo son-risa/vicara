@@ -18523,6 +18523,78 @@
   "promise": "PRM-888"
  },
  {
+  "key": "225f7827c0369893",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "promises[to]?.state !== \"active\"",
+  "replace": "promises[to] === undefined",
+  "expect_red": [
+   "TST-2031"
+  ],
+  "why": "引退した約束に結んだ試験が、守られている物に数えられる",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
+  "key": "e389f61f85f2a41a",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (!hit.length) errors.push(",
+  "replace": "if (hit.length > 1e9) errors.push(",
+  "expect_red": [
+   "TST-2031"
+  ],
+  "why": "試験の名を変えたり消したりしても、一覧の古い行が残る",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
+  "key": "a2e0331715d09550",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (by.has(h)) errors",
+  "replace": "if (by.has(h) && !to) errors",
+  "expect_red": [
+   "TST-2031"
+  ],
+  "why": "同じ試験を 2 つの約束に書いても、誰も気づかない",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
+  "key": "1487162d2943cedf",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": ": t === k);",
+  "replace": ": t.startsWith(k));",
+  "expect_red": [
+   "TST-2031"
+  ],
+  "why": "短い名が、ほかの試験まで結んだことにする",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
+  "key": "f950ba8ad69f8937",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "(flag && errors.length)",
+  "replace": "(flag && errors.length < 0)",
+  "expect_red": [
+   "TST-2032"
+  ],
+  "why": "一覧に誤りが在っても CI は緑のまま",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
+  "key": "21ea3b8e4d4ab551",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": ".filter((t) => !held.has(t))",
+  "replace": ".filter((t) => t || held.has(t))",
+  "expect_red": [
+   "TST-2032"
+  ],
+  "why": "一覧に書いても、結んでいない試験の数が減らない",
+  "by": "skill",
+  "promise": "PRM-892"
+ },
+ {
   "key": "76a8c45e276a827f",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
   "find": "), a.force);\n      if (!got?.got) ret",

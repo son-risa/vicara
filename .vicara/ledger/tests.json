@@ -7966,5 +7966,13 @@
  "TST-2030": {
   "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、上限 1 本の機械でも点検の札だけでは見送らず、ほかの走行の札が在れば見送り、枠を待つ走行が来れば譲る",
   "runner": "contract"
+ },
+ "TST-2031": {
+  "name": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: ",
+  "runner": "contract"
+ },
+ "TST-2032": {
+  "name": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の口: ",
+  "runner": "contract"
  }
 }

@@ -46,7 +46,7 @@ Default location: `.ratchet-ledger/` at the target repository's root (`--ledger`
 | `mutations.json` | generated or hand | `[{ key, file, find, replace, expect_red: [check ids], exact?, requires?, why, by }]` |
 | `promises.json` | optional | Promises the checks point at |
 
-For ratchet itself, `tests.json` and `mutations.json` are generated from `plugins/vicara/tests/mutations.json` by `bin/ratchet-target.ts`; do not edit them by hand.
+For ratchet itself, `tests.json` and `mutations.json` are generated from `plugins/vicara/tests/mutations.json` by `bin/ratchet-target.ts`; do not edit them by hand. `test_binds.json` is written by hand: it ties tests that no target aims at to a promise, or says why they state none. `bin/ledger-fit.ts` reads it with the output of a whole run and fails on a line that points to a test that did not run.
 
 **amate's ledger** (`runners.json` is a list of rows and there is no `target.json`, e.g. `deploy/layers/sonrisa/ratchet`) is translated at the entry point. No mutation is dropped, so indices match amate's table.
 

@@ -1,0 +1,561 @@
+{
+ "_why": [
+  "Tests that no target aims at, tied to a promise by a person (2026-12-25). `binds`: promise -> tests; `apart`: why it states no promise -> tests. Read by packages/core/bin/ledger-fit.ts: a line that points to a test that did not run is an error.",
+  "的が狙わない試験を、人が約束に結ぶ一覧（2026-12-25）。binds は 約束 → 試験、apart は 約束を言わない理由 → 試験。packages/core/bin/ledger-fit.ts が読み、走らなかった試験を指す行は誤りにする。",
+  "名は太字の印を外して全文で書く。頭か尻の … は残りの字の代わり（数の入る名や、門ごとに 1 本ずつ刷る試験に使う）。結ぶ前に、試験の中身が約束の文を守っているかを読む。"
+ ],
+ "binds": {
+  "PRM-8": [
+   "TS の試験 test_judge.ts: judge-6: 子が死んだ回と、的が主張していない回を別の語にする"
+  ],
+  "PRM-15": [
+   "TS の試験 test_contract_parts.ts: 変異の絞り: 器（contract_tools.mts）から、外の的の頭の一覧（OUTSIDE）を借りられる（空・無いと、外の的を plugin 相対の道で渡し、絞りの検査が黙って通る）"
+  ],
+  "PRM-16": [
+   "TS の試験 test_contract_parts.ts: 変異の絞りは、プラグインの docs/ の的も選ぶ（頭が docs/ だけの道は根の docs/ なので、全体の道で書く）"
+  ],
+  "PRM-34": [
+   "TS の試験 test_ci_local.ts: ci_local: 段には走行ごとの状態の置き場を渡す（走行の外では何も足さない）"
+  ],
+  "PRM-46": [
+   "TS の試験 test_report.ts: 名指し: 死んだ検査（版つき）・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）と狙った壊し方の反応なし・記録の無い鍵",
+   "TS の試験 test_report.ts: 名指さない形: 狙いの壊し方が 1 本でも赤なら死んでいない／早止めを書く前の記録・短い台本の重なりは確かと言わない／止めた回は反応しないと言わない",
+   "TS の試験 test_report.ts: 鍵ごとに最も新しい行を使う（finished_at の順）",
+   "TS の試験 test_report.ts: 入口: 台帳と置き場の下の記録（選び方ごとの置き場を含む）を読み、--json で同じ名指しを出す。読むだけで終了値 0"
+  ],
+  "PRM-51": [
+   "TS の試験 test_judge.ts: 新旧の比較: 判定・名前・全部緑・巻き添え・名前の動き・完走が、Python の器の記録した答えと一致する"
+  ],
+  "PRM-53": [
+   "TS の試験 test_defer_and_record.ts: 走行の記録: 1 走行を 1 file に、約束の形（run-record/1）で書く",
+   "TS の試験 test_defer_and_record.ts: 走行の記録: 赤で子がシグナルで終わったのに打ち切りの印が無い記録を、約束に合わないと見る"
+  ],
+  "PRM-54": [
+   "TS の試験 test_judge.ts: 1 対 1 の対応: exact の的は打ち切らず、ほかも赤くなれば not_exact",
+   "TS の試験 test_runner.ts: 短い台本: exact の的・skip_files への変異には使わない"
+  ],
+  "PRM-56": [
+   "TS の試験 test_line_adapter.ts: tap: 最後の「# tests」「# fail」の行が無ければ（途中で死んだ）、走り切ったと読まない",
+   "TS の試験 test_line_adapter.ts: marks: 合格の回は判定の行の本数が印の行の数と合えば走り切った、合わなければ走り切っていない",
+   "TS の試験 test_line_adapter.ts: marks: 不合格の回は数が出ないが、判定の行があれば走り切ったと読む。名前の無い検査は全部の行で判じる",
+   "TS の試験 test_line_adapter.ts: marks: 検査の中の「判定: 合格 …」（行頭の空白 2 個でない）は完走の印と読まない（amate の注意、test_preflight.sh）",
+   "TS の試験 test_line_adapter.ts: 宣言の検査: cwd は repo の外を指せない、check_line・done_line は tap か marks だけ、正規表現として読めること",
+   "TS の試験 test_line_adapter.ts: absent: \"pass\": 走り切った回に名前の無い検査は pass、走り切らなければ出さない、名前を含む ✗ が出れば fail",
+   "TS の試験 test_runner.ts: 短い台本の宣言: wide_cmd が在るなら文字列の並びで、{{name}} が無ければ宣言の食い違い",
+   "TS の試験 test_runner.ts: 短い台本の宣言: cmd に {{name}} が無ければ宣言の食い違い"
+  ],
+  "PRM-57": [
+   "TS の試験 test_runner.ts: ratchet の試験の出力の形（✓／✗ と集計の行）も、訳して判じる"
+  ],
+  "PRM-58": [
+   "TS の試験 test_line_adapter.ts: tap: 入れ子の行も読み、skip は出さず、名前を含む行で判じる（頭の部分だけの名前でも当たる）",
+   "TS の試験 test_runner.ts: 狙いに関係ない所を壊すと not_red",
+   "TS の試験 test_runner.ts: find が見つからなければ unlanded（届かない）",
+   "TS の試験 test_runner.ts: 時間切れは died（赤と分ける）",
+   "TS の試験 test_runner.ts: 狙った検査が出力に無ければ unjudged",
+   "TS の試験 test_runner.ts: tap の形を下の dir（cwd）で走らせ、狙った検査が落ちれば red、関係ない所なら not_red",
+   "TS の試験 test_runner.ts: 走らせる場所が写しの中に無ければ走らせず died（symlink 越しの外は、写す段が先の中身を写すので起きない）",
+   "TS の試験 test_runner.ts: requires: 足りなければ走らせずに unjudged、理由は unrunnable に残る（知らない名前は宣言の食い違い）",
+   "TS の試験 test_runner.ts: runOne は走り終えたら写しを消す（一時の置き場が溜まらない）",
+   "TS の試験 test_runner.ts: 短い台本: 確かめの途中で止めても、写しを 1 つも残さない",
+   "TS の試験 test_runner.ts: 写す段だけ: 写す途中で落ちたら、作りかけの写しを残さない"
+  ],
+  "PRM-65": [
+   "TS の試験 test_promises.ts: 形: 現役のカードは文・状態・種類・出どころ・由来を持てば通る。欠ければ名指す",
+   "TS の試験 test_promises.ts: 形（2026-12-07）: 文の原本がシステムの repo に在る札は、文の代わりに原本の番号（detail）を持てば通る",
+   "TS の試験 test_promises.ts: 形: 設計書の項目（spec）は D-<数> の重ならない並び。無くてもよい（S4）",
+   "TS の試験 test_promises.ts: 引退: 種類に合う承認と、後継（か後継なしの理由）が要る",
+   "TS の試験 test_promises.ts: 保留・不採用: 保留は理由と戻す条件、不採用は理由が要る。状態に合わない記録は名指す",
+   "TS の試験 test_promises.ts: 変わり方: 消さない・使い回さない・現役の文を書き換えない・移れない状態へ移さない・種類を黙って軽くしない",
+   "TS の試験 test_promises.ts: 本文の 3 欄（2026-12-16 の台帳の標準）: text・ja・en のどれかに文が在れば形は通る。在った欄の書き換えと外しは名指し、無かった欄を足すのは通す",
+   "TS の試験 test_promises.ts: 弱める変わり方を挙げる（門が許しの語を求める相手）: 保留・引退へ、種類を軽く、消す。足すのは挙げない",
+   "TS の試験 test_promises.ts: 宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）",
+   "TS の試験 test_promises.ts: 変わり方: _schema を消しても決まりは外れない（2 から下げること自体を名指し、前の版が 2 なら当て続ける）"
+  ],
+  "PRM-81": [
+   "TS の試験 test_gate_defer.ts: defer-guard: 持ち越しが新しければ、持ち越しでは止めない"
+  ],
+  "PRM-82": [
+   "TS の試験 test_gate_lang_vicara.ts: 返事の言語の門: 日付の無い「1」の摘みは、取り込んだ木（0.65 の版が無い）では中国語のときも止める"
+  ],
+  "PRM-88": [
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `/home/<誰か>/` は、いまも弾く（陽性対照）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 他スキルへの参照も弾く",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 伏せ字は通す（偽陽性を避ける）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `~/.claude` は通す（実行系の標準位置。検査器と同じ）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 検査器の対象外は弾かない（範囲を揃える）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `allow ABS_PATH` は通す（検査器と同じ逃げ道）"
+  ],
+  "PRM-89": [
+   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath-guard の配線に Stop も在る（書き方によらず止める）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: 検査器の対象外は止めない（範囲を揃える）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: `allow ABS_PATH` は通す（書く前の層と同じ逃げ道）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点の網が、自分の家を持っている（`own_repo`）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: その置き場は、本当にリポジトリの外（検査の前提）",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 自分の家が、リポジトリとして見つかる",
+   "TS の試験 test_gate_abspath.ts: abspath-guard: 触ったかを溜める配線が在る（PostToolUse / 溜める）"
+  ],
+  "PRM-98": [
+   "TS の試験 test_gate_run.ts: run-guard: 走行中は `git checkout` を止める",
+   "TS の試験 test_gate_run.ts: run-guard: 走行中は `git merge` を止める",
+   "TS の試験 test_gate_run.ts: run-guard: 計器の門: `~/.claude/settings.json` が名指す plugin の木も計器と読む（名指さない木は通す）",
+   "TS の試験 test_gate_run.ts: run-guard: 版を動かさない git は通す（偽陽性を出さない）",
+   "TS の試験 test_gate_run.ts: run-guard: `git push` は通す（版を動かさない。branch-guard の担当）",
+   "TS の試験 test_gate_run.ts: run-guard: git でないものは通す",
+   "TS の試験 test_gate_run.ts: run-guard: 別の場所への commit は通す（`~/handoff` を止めた実害から）",
+   "TS の試験 test_gate_run.ts: run-guard: 計器の中から出す複合コマンドは、行き先が外でも止める",
+   "TS の試験 test_gate_run.ts: run-guard: 測定の置き場が無ければ通す（判定できないので止めない）"
+  ],
+  "PRM-105": [
+   "TS の試験 test_gate_fixit.ts: fixit-guard: 機構を触っていれば通す",
+   "TS の試験 test_gate_fixit.ts: fixit-guard: 試験を触っていれば通す",
+   "TS の試験 test_gate_fixit.ts: fixit-guard: 文書でも機構でもないものは判断しない",
+   "TS の試験 test_gate_fixit.ts: fixit-guard: 何も書いていないターンは、判じない",
+   "TS の試験 test_gate_fixit.ts: fixit-guard: 外から起こしても（標準入力・標準出力の口）、文書しか直していないターンを止める"
+  ],
+  "PRM-114": [
+   "TS の試験 test_gate_promo.ts: promo-guard: 2人目が partial:false なら通る（`notes` の判定者も数える。台帳に `pr_promotion_reviewed`）",
+   "TS の試験 test_gate_promo.ts: promo-guard: 1人目が partial:false なら通る",
+   "TS の試験 test_gate_promo.ts: promo-guard: 昇格を含まない着地は、partial:true の記録だけでも通る（候補の挿入レビューの形。偽陽性を出さない）",
+   "TS の試験 test_gate_promo.ts: promo-guard: 昇格の門が本文に在る（`promotedIds`／`promotion_unreviewed`）"
+  ],
+  "PRM-117": [
+   "TS の試験 test_promise_gate.ts: どの呼び出しを見るか: 台帳と門の file の道、Bash の名前＋書く形",
+   "TS の試験 test_promise_gate.ts: 本文の 3 欄（2026-12-16 の台帳の標準）: en を足すだけは弱めない。en・ja の書き換えと外し、text を ja へ移すのは弱める",
+   "TS の試験 test_promise_gate.ts: 本文の 3 欄（12-16 の査読 F1・F2）: AMATE の札に en を足してから name を書き換える 2 手目は弱める。text だけの札に別の中身の ja を足すのは弱める",
+   "TS の試験 test_promise_gate.ts: 本文の 3 欄（12-16 の 2 巡目の査読 F4・F5）: name だけの札に別の中身の ja を足すのは弱める。null の ja の札に ja を入れるのも同じ",
+   "TS の試験 test_promise_gate.ts: 弱める変わり方: 消す・保留・引退・種類を軽く・候補でない文の書き換え・schema を下げる。足すのと候補の文の直しは弱めない",
+   "TS の試験 test_promise_gate.ts: 判定: 足す Edit は通す。弱める Edit・Write は、そのターンの利用者自身の発言の許しでだけ通す",
+   "TS の試験 test_promise_gate.ts: 判定: 判じられないもの（Bash・元の文が無い Edit・JSON でない後の形）と門の file は、許しが無ければ止める。ほかは見ない"
+  ],
+  "PRM-118": [
+   "TS の試験 test_promise_gate.ts: 入口: 標準入力の呼び出し・会話の記録・台帳の今の中身から判定を出す"
+  ],
+  "PRM-119": [
+   "TS の試験 test_promises.ts: 形: 意図した重なり（overlaps）は、台帳のほかの約束と理由の並び。無くてもよい（G2-3）"
+  ],
+  "PRM-120": [
+   "TS の試験 test_report.ts: 重なりの原因の候補（G2-4）: 組の材料は、相手の検査を赤くした壊し方だけ（無関係な壊し方から原因を付けない）"
+  ],
+  "PRM-122": [
+   "TS の試験 test_promises.ts: 形: 両立しない約束（conflicts）は、台帳のほかの約束と理由の並び。無くてもよい（G2-6）"
+  ],
+  "PRM-124": [
+   "TS の試験 test_grid.ts: 升（G4-1）: 確かめた中身がある升・確かめていない中身だけの升・空いた升・当てはまらない升を分ける",
+   "TS の試験 test_grid.ts: 升（G4-1）: 軸の外を指す項目と、中身のある「当てはまらない」升は、空いた升でなくデータの食い違いとして挙げる"
+  ],
+  "PRM-127": [
+   "TS の試験 test_candidates.ts: 採否（G4-3）: 昇格は行き先を書き、行き先は在る。候補の表の自分の ID は行き先に数えない（E7 は同じ ID で強制点になった）",
+   "TS の試験 test_candidates.ts: 採否（G4-3）: 約束カードへの昇格は、カードが現役で、変異の台帳に的を持つときだけ",
+   "TS の試験 test_candidates.ts: 採否（G4-3）: 破棄は理由を 1 行書く。落ちた先（既存の項目・ほかの候補）は書いてもよいが、書くなら在ること。開いた候補と保管は見ない",
+   "TS の試験 test_candidates.ts: 採否（G4-3）: 本物の台帳で、昇格と破棄の済んだ候補の記録に食い違いが無い"
+  ],
+  "PRM-129": [
+   "TS の試験 test_report.ts: 約束ごと（G2-1）: 検査の宣言の promises を先に使い、同じ約束への巻き添えは重なりに数えない。早止めは確かに数えない",
+   "TS の試験 test_report.ts: 約束ごと（G2-1）: 測れなかった行（unjudged・died・unlanded）だけの約束は死んでいると言わない。版を添える"
+  ],
+  "PRM-130": [
+   "TS の試験 test_report.ts: 意味の同じ変異（G3-3）: 宣言した壊し方は、死んだ検査・反応しない壊し方・約束の的に数えず、別に挙げる。赤なら宣言の誤り",
+   "TS の試験 test_report.ts: 意味の同じ変異（G3-3 の査読の軽 1）: 宣言した壊し方が赤になってほかの約束の検査を巻き込んでも、約束 × 約束の重なりに数えない"
+  ],
+  "PRM-131": [
+   "TS の試験 test_review_rounds.ts: 字面の行: 在る行を全部返す（ちょうど 1 か所かは checkRecord が見る）",
+   "TS の試験 test_review_rounds.ts: 記録の検め: 字面が 0 か所・2 か所・file が無い・kind の誤り・空の証拠・1 巡目の範囲なし・follows の先が無い",
+   "TS の試験 test_review_rounds.ts: 巡: follows の最長の鎖。輪で止まる",
+   "TS の試験 test_review_rounds.ts: 巡: 同じ鍵を指す follows は 1 回だけたどる（指摘 3 件ずつ受けた 12 巡で、読むのは 11 本）",
+   "TS の試験 test_review_rounds.ts: 場所: prior_round を this_pr より先に採る・複数の行はいちばん新しい場所",
+   "TS の試験 test_review_rounds.ts: 助言の表: 上から順に当てる。どこにも当たらない組は止める",
+   "TS の試験 test_review_rounds.ts: 例: AMATE の PR #274 の 2〜6 巡は、範囲の外の細工が保険になり、どの巡も続けない"
+  ],
+  "PRM-134": [
+   "TS の試験 test_drafts.ts: 根拠の検め（G4-4）: 引いた字がその行に在れば通し、空白の違いは見ない"
+  ],
+  "PRM-139": [
+   "TS の試験 test_choice_gate.ts: 芯の突き合わせ: NFKC で正規化し、空白・句読点を落として、字の並びで比べる",
+   "TS の試験 test_choice_gate.ts: 芯の数え方: 同じ文の項目は 1 組。短い文・文の無い項目は「見ていない」として数を返す"
+  ],
+  "PRM-141": [
+   "TS の試験 test_gate_analogy.ts: 人が選ぶ門: 外から起こすと（標準入力・標準出力の口）、芯が答えられないとき閉じる"
+  ],
+  "PRM-153": [
+   "TS の試験 test_choice_gate.ts: 芯の書いた後: Write は中身、Edit は切り貼り（$& を展開しない・当たらなければ null・replace_all）",
+   "TS の試験 test_choice_gate.ts: 芯の答え: Write・Edit だけを見る。止める文が増えれば deny と id、増えなければ allow"
+  ],
+  "PRM-167": [
+   "TS の試験 test_docs_and_points.ts: 出願前の印: 印の付いた file が OSS 側の木に写っていない（スキルの dir 名・file 名・frontmatter の name・sha256 のどれも無く、印の字そのものも無い）"
+  ],
+  "PRM-175": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: git checkout で HEAD を動かさずに台帳を書き換えたら止める（`git checkout --ours \"${P}ises.json\"` の形。10-13 に踏んだ）"
+  ],
+  "PRM-176": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: Bash が約束を消しても、利用者の allow PROMISE があれば戻さずに通す"
+  ],
+  "PRM-189": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: ターンの途中に遠くの main に入った約束へ fetch して rebase し、同じ命令で両側に在るカードを落とした台帳は止める"
+  ],
+  "PRM-193": [
+   "TS の試験 test_gate_plain-note_vicara.ts: plain-note: 返事の後に、文面の囲みは使い道の手筋で、会話の文は共通の手筋だけで確かめ、当たりを記録する（止めない。会話の文の略語は見ない）",
+   "TS の試験 test_plain_check.ts: 文面の枠: 印で始まる囲みを文面として切り出し、使い道の名前（日本語の別名も）を読み、ほかのコードの囲みは会話の文から外す",
+   "TS の試験 test_plain_check.ts: 使い道の手筋: 手書きの 1 行の長さ、メールの件名と結び",
+   "TS の試験 test_plain_check.ts: 人に渡す文書の file: .md・.txt と handoff・docs の下、プログラムと台帳は除く"
+  ],
+  "PRM-196": [
+   "TS の試験 test_gate_peer_vicara.ts: peer-guard: 条11: そのターンの利用者自身の発言に `allow ROUND` があれば、助言が止めるでも通す（後ろの文を理由として台帳に残す）",
+   "TS の試験 test_review_rounds.ts: 利用者の許し: allow ROUND の後ろの文を理由に返す。無ければ null。後ろが空でも許し"
+  ],
+  "PRM-198": [
+   "TS の試験 test_review_rounds.ts: 利用者の入り切り: 行の頭の ROUND off／on を順に読む。この枝に最後に効くものが off のときだけ返す。他の枝・分からない PR は効かない"
+  ],
+  "PRM-200": [
+   "TS の試験 test_gate_presearch.ts: 鍵: sha・#PR・file の名前。数字だけの sha は 7〜12 字で日付でないもの。英字だけ・重複は拾わない"
+  ],
+  "PRM-218": [
+   "TS の試験 test_runner.ts: 短い台本: 変異なしで緑なら先に短い台本で当て、赤なら sliced で確定する（--slice のときだけ）",
+   "TS の試験 test_runner.ts: 短い台本: 変異なしで rc が 0 でなければ（宣言に無い検査の ✗ など）使わない",
+   "TS の試験 test_runner.ts: 短い台本の 2 段: 両方とも外れたら丸ごとで当て、2 段めの理由に 1 段めの理由を添えて残す。wide_cmd の無い宣言は 1 段めの理由だけ"
+  ],
+  "PRM-228": [
+   "TS の試験 test_mutation_auto.ts: 自動の的: 比べる向きは 4 つとも逆にする（< と >= ・ > と <=）",
+   "TS の試験 test_mutation_auto.ts: 自動の的: 専用の試験の file を持つ門だけから作り、鍵は同じ中身なら同じ",
+   "TS の試験 test_mutation_auto.ts: 自動の的: 当てたことの無い的が先、次に古い順。もう作られない的は台帳から消す",
+   "TS の試験 test_mutation_auto.ts: 自動の的: 走らせ役が例外を投げても、壊した file を元に戻す"
+  ],
+  "PRM-233": [
+   "TS の試験 test_scorecard.ts: scorecard: 同じ種なら同じ回を抜き、種を変えれば別の回を抜く",
+   "TS の試験 test_scorecard.ts: scorecard: 機械ごとに分けて数え、止めた回と前回の率を添える",
+   "TS の試験 test_scorecard.ts: scorecard: 入口: sample → table が file を書き、--out が無ければ rc 2"
+  ],
+  "PRM-234": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具の外で写しを遠くの横の枝（main でない）に切り替えたら、これまで通り Stop で止める"
+  ],
+  "PRM-247": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: ほかの repo で門を通した中身と同じでも、この repo で書いて commit した台帳は通さない",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のセッションの道具が枝に残した commit へ、新しいセッションの最初のターンで checkout したら止める",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のターンに門を通した中身を commit して amend した枝へ、次のターンの道具で行き来しても通す",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のターンに門を通した中身の枝を手元の main へ rebase し、次のターンの道具でその枝へ checkout しても通す",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のターンに門を通した main の commit を枝へ git cherry-pick --ff で取り込み、次のターンの道具で checkout しても通す",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: ターンの前に利用者が端末で台帳を変えて commit した枝を、道具で行き来しても通す",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: ターンの途中にほかのセッションが門を通して commit した枝を、こちらの道具の中で merge しても通す"
+  ],
+  "PRM-250": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具の中で作った commit へ、最後の道具の後・Stop の前に窓の外で HEAD を動かしても、Stop で止める"
+  ],
+  "PRM-252": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: このターンの道具が commit して reset で外した commit へ、後の道具で checkout したら止める"
+  ],
+  "PRM-253": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具が作って reset で外した commit に、後の道具で枝を付け直し、次のターンの道具で HEAD を動かしても、前から在った commit と読まない",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具が作った commit に注釈つき tag を付けて reset で外し、次のターンの道具で tag へ HEAD を動かしても、前から在った commit と読まない",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 前のターンに道具が残して戻すのを待つ弱い中身を、次のターンの頭で通した中身と控えない",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のターンの道具が commit-tree で作り後の道具で枝を付けた commit へ、次のターンに checkout したら止める",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch（表）: 前のターンの道具が別の作業木で作った commit へ、次のターンに本の作業木で checkout したら止める",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: ターンの間に利用者が取ってきた遠くの横の枝へ、次のターンの道具で checkout しても止めない"
+  ],
+  "PRM-257": [
+   "TS の試験 test_gate_run.ts: run-guard: mutationPick: 生きている PID の印は走行と見る・印が無ければ null"
+  ],
+  "PRM-303": [
+   "TS の試験 test_contract_parts.ts: npm-age-guard の口: 待ちを外す命令を止め、台帳に npm_age_bypass と書く（契約試験から起こす）",
+   "TS の試験 test_contract_parts.ts: npm-age-guard の口: 入れた plugin の置き場（packages/core が無い）でも止め、台帳に npm_age_bypass と書く（契約試験から起こす）"
+  ],
+  "PRM-372": [
+   "TS の試験 test_system_drift.ts: system-drift: 読めないものは通さない: システムが無い・相手が git の木でない・pending と書かずに台帳が無い は rc 1、引数の誤りは rc 2",
+   "TS の試験 test_system_drift.ts: system-drift: 台帳が在れば項目を全部走らせ、ずれを集める（pending の間は走らせない）"
+  ],
+  "PRM-376": [
+   "TS の試験 test_gate_words.ts: words: env-defaults.json names vicara's words file / env-defaults.json が vicara の語の file を指す",
+   "TS の試験 test_gate_words.ts: words: outside any repo, a search for 変異 or mutation counts as looking at the denying side; another word does not / repo の外で、変異・mutation を探せば否定する側を見たと数える。ほかの語は数えない"
+  ],
+  "PRM-378": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: vicara の env-defaults.json は、許しの語なしに変えると止め、allow ANCHOR があれば通す",
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: vicara の watch-extra.json は、許しの語なしに変えると止め、allow ANCHOR があれば通す"
+  ],
+  "PRM-381": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 道具が main の遠くを一時だけ自分の commit に向けて取ってきても、その中身を信じない"
+  ],
+  "PRM-386": [
+   "TS の試験 test_gate_policy.ts: a reply end that is not text is recorded as crash, and the gate still does not block / 返事の終わりが文字でなければ crash で記録し、それでも止めない"
+  ],
+  "PRM-389": [
+   "TS の試験 test_turn_head.ts: 間にアシスタントの行があれば、前のターンの許しは読まない",
+   "TS の試験 test_turn_head.ts: ターンの頭が peer や知らせなら、何も読まない（前のオーナーの発言に遡らない）",
+   "TS の試験 test_turn_head.ts: 1 通だけなら、その 1 通（今までと同じ）",
+   "TS の試験 test_turn_head.ts: 3 通続けても全部読む（順は送った順）"
+  ],
+  "PRM-390": [
+   "TS の試験 test_oss_check.ts: son-risa/maynae is allowed only in README.md and README_ja.md / son-risa/maynae は README の 2 つでだけ許す"
+  ],
+  "PRM-400": [
+   "TS の試験 test_report.ts: 約束ごと（2026-12-16 の台帳の標準）: 文の欄は ja → text → en → detail の順に探す"
+  ],
+  "PRM-411": [
+   "TS の試験 test_gate_publish.ts: publish-guard: 非公開の repo への送り 15 形は通す（閉じる向きに読んでも、ふだんの送りは止めない）"
+  ],
+  "PRM-416": [
+   "TS の試験 test_gate_idle-note.ts: idle-note: 読まれた便（read_at が在る）は出さない"
+  ],
+  "PRM-418": [
+   "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の指定を「名前=remote」で読み、置き場の下に repo ごとの複製・台帳・土台の控えを置く（読めない語は飛ばす・空なら無い）",
+   "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の鍵は .vicara/ledger/mutations.json の key を読み、束はその複製と台帳に当てる（短い台本はその repo の宣言に任せる）"
+  ],
+  "PRM-419": [
+   "TS の試験 test_gate_progress-judge.ts: progress-judge → progress-guard: 帯の中の文は裏で Haiku に聞き、Stop の progress-guard がその答えを待って使う（語の無い問いを止める・語だけの文を通す）",
+   "TS の試験 test_gate_progress-judge.ts: progress-judge: 確かめの途中で落ちたら、何も刷らず印も残さず、crash の judge_failed を記録に書く（会話は止めない）"
+  ],
+  "PRM-420": [
+   "TS の試験 test_promise_gate.ts: 読むだけの段は外してから命令全体を見る: 別の段の書く形と台帳の名前を結び付けない。パイプの先・変数・for・cd・リダイレクト・$( は外さない（2026-12-16）",
+   "TS の試験 test_promise_gate.ts: 読むだけに見える段でも、単独の & ・逆引用符・書く／走らせる選択肢（--pre・--output・--ext-diff・--textconv）が在れば外さない（2026-12-16 査読 F1〜F3）"
+  ],
+  "PRM-421": [
+   "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 公開の名の正規表現は呼ぶたびに新しく、名の続きには当てない"
+  ],
+  "PRM-450": [
+   "TS の試験 test_oss_check.ts: targetOf: a floor name or a name of the gate's config takes the gate's row (the last root), the sending tree may only add exclude paths; other names take the first row; a word list inside a root, a broken config or another word list is bad_config (review 1b63ae07 F1, F5) / 行の探し方"
+  ],
+  "PRM-453": [
+   "TS の試験 test_oss_check.ts: a deny word is red with file:line and the word only, case-insensitive / 出さない語は赤。file:行と語だけ。大小を問わない",
+   "TS の試験 test_oss_check.ts: each word of the list given fires, and the number shape / 渡した一覧の語と番号の形はどれも当たる",
+   "TS の試験 test_oss_check.ts: a deny word in a tracked path is red even when the contents are clean (2026-11-18) / 中身が緑でも、道に出さない語があれば赤",
+   "TS の試験 test_oss_check.ts: a binary file does not break the scan and still gets checked / binary でも壊れず、中も見る",
+   "TS の試験 test_oss_check.ts: a word of the list in katakana fires / 一覧のカタカナの語も当たる"
+  ],
+  "PRM-463": [
+   "TS の試験 test_mutation_harness.ts: PR のときだけ絞る（全件は週 1 回の定期と手動。main への push では当てない）",
+   "TS の試験 test_mutation_harness.ts: 変異器が、その変数を読んでいる（配線の両端が合っている。2026-10-08 から TS の入口の --production が読む）"
+  ],
+  "PRM-480": [
+   "TS の試験 test_runner.ts: 相対の symlink 越しの変異でも、元の repo は変わらない（写しは symlink の先の中身を写す）",
+   "TS の試験 test_runner.ts: 写す段だけ: 写しの中の symlink は、先の中身を持つふつうの file になる",
+   "TS の試験 test_runner.ts: 当てる段だけ: 写しの外を指す symlink には、変異を当てない"
+  ],
+  "PRM-481": [
+   "TS の試験 test_requirements.ts: 要件の覧: 本物の頁は、いまの台帳から作り直した物と同じで、有効な約束を持つどの部品にも要件が在る"
+  ],
+  "PRM-485": [
+   "TS の試験 test_weekly_parts.ts: weekly_parts: 週は月曜 0 時（+09:00）から。重みは入力＋書き込み 1.25＋読み 0.1＋出力 5"
+  ],
+  "PRM-492": [
+   "TS の試験 test_behavior_mutation.ts: 本文が変わった行・消えた場面の行は数えない・hash の無い前の行も数えないが、走り直しもしない",
+   "TS の試験 test_behavior_mutation.ts: モデルの id は、いちばん多く書いたモデル（補助のモデルが先に並んでも。査読 b9ee4642）",
+   "TS の試験 test_behavior_mutation.ts: 版の聞き方: 答えが名乗った id を読む。誤りなら空"
+  ],
+  "PRM-494": [
+   "TS の試験 test_behavior_mutation.ts: 片側 Fisher: 10/10 と 0/10 は小さく、同じ数は 1 に近い",
+   "TS の試験 test_behavior_mutation.ts: 判定: 入れない版と差が無ければ測れない・抜いて下がれば効いている・数が少なければ too_few"
+  ],
+  "PRM-495": [
+   "TS の試験 test_behavior_mutation.ts: 小分けの走行: --max 回で止め、次の走行は続きから（12-19、オーナーさん: 空いている時間に数百回ずつ）",
+   "TS の試験 test_behavior_mutation.ts: 夜の入口: 空いていなければ回さない・残りのある spec を回す・走る間だけ印を置く",
+   "TS の試験 test_behavior_mutation.ts: 夜の走行は上限や混雑で待たずに止める（新しい目の査読: 5 時間の上限で朝まで印を持ち、手元 CI を塞ぐ）"
+  ],
+  "PRM-794": [
+   "TS の試験 test_mutation_harness.ts: 約束の一覧: 「まだ棚卸ししていない」と書いた部品は、部品の名簿に在る（綴り違い・消した部品の註を残さない）"
+  ],
+  "PRM-796": [
+   "`expect_red` が、実在する検査を指している"
+  ],
+  "PRM-798": [
+   "TS の試験 test_wiring.ts: hooks.json が使える行事を9種すべて配線している"
+  ],
+  "PRM-800": [
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='Bash' 道具='Bash' → 当たる（名前がそのまま一致する）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='*' 道具='Write' → 当たる（`*` は全部に当たる）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='' 道具='Write' → 当たる（空も全部に当たる）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher=None 道具='Write' → 当たる（無指定も全部に当たる）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='Write|Edit|NotebookEdit' 道具='Edit' → 当たる（選択のうち1つに当たる）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='Write|Edit|NotebookEdit' 道具='Bash' → 当たらない（選択の外は当たらない）",
+   "TS の試験 test_wiring.ts: 道具によって、呼ばれる本体が変わる（Bash …",
+   "TS の試験 test_wiring.ts: 書き込みの機構は、Bash では呼ばれない"
+  ],
+  "PRM-802": [
+   "TS の試験 test_gate_dispatch.ts: dispatch: 形の崩れた registry では通さない — []",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 形の崩れた registry では通さない — \"PreToolUse\"",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 形の崩れた registry では通さない — {\"PreToolUse\": {\"matcher\": \"*\"}}",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 形の崩れた registry では通さない — {\"PreToolUse\": [\"peer-guard.mts\"]}",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 形の崩れた registry では通さない — {\"PreToolUse\": [{\"script\": null}]}"
+  ],
+  "PRM-805": [
+   "TS の試験 test_wiring.ts: 門と土台は node:child_process から同期の呼び出しだけを読む（受け口が出口で子孫を殺す前提）",
+   "TS の試験 test_wiring.ts: pr-guard・peer-guard: 巡を数える道具の待ちは、dispatch が本体ごとに切る秒より短い"
+  ],
+  "PRM-810": [
+   "TS の試験 test_topology_families.ts: 表1 が挙げる族ID は、すべて族の表に在る（族 …",
+   "TS の試験 test_topology_families.ts: 在らない族ID を足すと落ちる（この検査が噛んでいる）",
+   "TS の試験 test_topology_families.ts: enforcement: material の器の名の語境界は Python の `\\b` と同じ（`pr-guardが`・`ぴpr-guard` は読まず、`「pr-guard」` は読む）",
+   "TS の試験 test_topology_families.ts: 手筋が消すと書いた族が、正本に実在する（`cross(pattern→family)`）",
+   "TS の試験 test_topology_families.ts: `cross()` が、実在しない ID を拾う（陽性対照。器を実際に呼ぶ）",
+   "TS の試験 test_topology_families.ts: 1.7 の参照が、台帳に実在する行を指している"
+  ],
+  "PRM-811": [
+   "TS の試験 test_topology_families.ts: 錨の欄は名簿の columns に在り、required に無い（錨は名簿 `empty_anchor` から読む。空でない）"
+  ],
+  "PRM-813": [
+   "TS の試験 test_topology_candidates.ts: 番号で正本を引ける。在らない番号は引けない（陽性対照。器を実際に呼ぶ）"
+  ],
+  "PRM-814": [
+   "TS の試験 test_topology_candidates.ts: `dropped` と `archived` の ID が、正本に在らない（いま …"
+  ],
+  "PRM-816": [
+   "TS の試験 test_topology_candidates.ts: 陰性対照: stderr が無ければ、添えない（空の「stderr の末尾 ''」を出さない）",
+   "TS の試験 test_topology_candidates.ts: 値の比べ物に stderr を混ぜない（健全でも stderr を出す条が 4 件在る）",
+   "TS の試験 test_topology_candidates.ts: 走査器が `__pycache__` だけを拾う（陽性対照）"
+  ],
+  "PRM-824": [
+   "TS の試験 test_decisions.ts: 読む側が、書く側の宣言した名前を全部認識する（`ledger_names` の表の全数）"
+  ],
+  "PRM-827": [
+   "TS の試験 test_gate_defer.ts: defer-guard: 持ち越しの台帳の時刻が壊れた行は、読むときに捨てて押しを止めない（「判じられない」とも残さない。ratchetreview の査読）",
+   "TS の試験 test_mutation_idle.ts: 持ち越しの台帳"
+  ],
+  "PRM-828": [
+   "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 守る一覧の hooks の .mts は、同じ名前の .py を同じ組で RETIRED に持つ（移し替えで消えた口が写しの同期でカードの台帳の組に落ち、どの語でも外れなくならない）"
+  ],
+  "PRM-836": [
+   "TS の試験 test_wiring.ts: `present()` は `_base` と `dispatch` を器に数えない",
+   "TS の試験 test_wiring.ts: ずれていなければ言わない（`git` でない置き場でも黙る）"
+  ],
+  "PRM-837": [
+   "TS の試験 test_ci_local.ts: main: 他の過程の印が生きていれば、段を 1 つも走らせずに 3 で止まる（番人は段より前・同じ過程の中）",
+   "TS の試験 test_ci_local.ts: ci_local: 死んだ印（PID が居ない）では止めない（見捨てられた走行で永久に止まらない）",
+   "TS の試験 test_ci_local.ts: ci_local: 自分の印の名は run-guard の glob に当たる・自分の印の名に PID が入る（立てた印を run-guard が実際に見る）"
+  ],
+  "PRM-839": [
+   "TS の試験 test_handoff_letters.ts: 鍵が、どの木のものかを器が言う（stdout は 1 行のまま。stderr で言う）",
+   "TS の試験 test_handoff_letters.ts: 頼んだ木と違う木の鍵を返さない（形が正しいだけの鍵を、便に載せない）",
+   "TS の試験 test_handoff_letters.ts: 環境変数を渡さなくても、器自身の木へ黙って落ちない（`ratchet.json` を持たない cwd から叩いた道）",
+   "TS の試験 test_handoff_letters.ts: 実在しない道を渡されたら、上の木の鍵を返さない（`find_root` は上へ歩くので、黙って親の鍵が返っていた）",
+   "TS の試験 test_handoff_letters.ts: 実在する下位ディレクトリは通す（木の中から叩く道を塞がない）"
+  ],
+  "PRM-841": [
+   "TS の試験 test_ci_local.ts: 数えられなかった回は、何も言わない（既定に落ちない）",
+   "TS の試験 test_ci_local.ts: gateCounts は本物の git で、遅れ・門・差し替え・全数を数える（小さな repo の C1..C3）",
+   "TS の試験 test_ci_local.ts: installRoot: MAYNAE_INSTALL_ROOT が無ければ ~/.claude の known_marketplaces.json と enabledPlugins から選ぶ・壊れた file は「仕組み」",
+   "TS の試験 test_ci_local.ts: main: 的の数が読めなければ「見込みは出せない」と別の文面で言う・配布先が git でなければ「版が読めない（理由: 版）」",
+   "TS の試験 test_ci_local.ts: main: 配布の仕組みが読めなければ「版が読めない（理由: 仕組み）」"
+  ],
+  "PRM-842": [
+   "TS の試験 test_ci_local.ts: 流しても、ためる出力は減らない（失敗時の全文が痩せない）"
+  ],
+  "PRM-847": [
+   "TS の試験 test_handoff_letters.ts: 注意書きは送る文の外（貼ると相手に注意書きが届く）",
+   "TS の試験 test_handoff_letters.ts: 木の鍵が、送る文の中に入る（64桁）",
+   "TS の試験 test_handoff_letters.ts: 見出しが無ければ、そう言う（黙って1行目のない呼び鈴を出さない）"
+  ],
+  "PRM-848": [
+   "TS の試験 test_handoff_letters.ts: ハイフンつきの当事者を正しく割る: rv-broker → qm",
+   "TS の試験 test_handoff_letters.ts: ハイフンつきの当事者を正しく割る: rv-broker → team-lead",
+   "TS の試験 test_handoff_letters.ts: ハイフンつきの当事者を正しく割る: skill → measure2",
+   "TS の試験 test_handoff_letters.ts: ハイフンつきの当事者を正しく割る: review → qm",
+   "TS の試験 test_handoff_letters.ts: 宛先が件名を食わない（貪欲に広げると `qm-blank-database-url` になる）",
+   "TS の試験 test_handoff_letters.ts: `measure` が `measure2` を食わない（後戻りで吸収される。対照ではない）",
+   "TS の試験 test_handoff_letters.ts: mac と mypc に分けた当事者の便が、名簿で割れる —— amate → mypcreview",
+   "TS の試験 test_handoff_letters.ts: 頭が同じ名前（ratchet と ratchetreview）も、長いほうから当てて割れる"
+  ],
+  "PRM-851": [
+   "TS の試験 test_mutation_idle.ts: 空いている時の点検: macOS 以外の錠（lock.pid）も 2 本目を止め、死んだ持ち主の錠は引き継ぐ（GitHub の CI の Linux の形）"
+  ],
+  "PRM-863": [
+   "TS の試験 test_contract_parts.ts: 他人の記録（他所の sha・`session` は UUID）を、こちらの汚染と読まない（qm の CI を2度赤くした形。名簿でなく、記録が指す木で見る）",
+   "TS の試験 test_contract_parts.ts: この走行の試験の木を指す記録は、こちらの汚染と読む（陽性対照。隔離の貫通を見逃さない）",
+   "TS の試験 test_contract_parts.ts: 鍵名がこの走行の試験の木なら、中身が無くてもこちらの汚染と読む（sha 名の古い形）",
+   "TS の試験 test_contract_parts.ts: 本物の木を指す記録で、試験の印も見本の文も無ければ他人（`session` が UUID。codereview が走行中に置く正当な記録。8c7542a で戻っていた形）",
+   "TS の試験 test_contract_parts.ts: 本物の木を指す記録で、`session` 欄が無くても、印も見本も無ければ他人（置き場の実物27本中7本の形。欄の有無は見ない）",
+   "TS の試験 test_contract_parts.ts: 本物の木を指す記録でも、処方の見本の文（合成の id）なら汚染と読む（試験の処方が本物に漏れた形。陽性対照）",
+   "TS の試験 test_contract_parts.ts: 本物の木を指す記録でも、`session` が試験の接頭辞なら汚染と読む（④。子の契約試験の木は終わりに消えるので③では拾えない。段3-5 の査読）",
+   "TS の試験 test_contract_parts.ts: dict でない記録（試験が置く「査読者の配列」の形）は汚染と読む（正当な記録は必ず dict）",
+   "TS の試験 test_contract_parts.ts: 別の木を指すハッシュ付きの印は他人（`mutation-run-<hash>.txt` も本文の道で見る）",
+   "TS の試験 test_contract_parts.ts: この木を指すハッシュ付きの印は、こちらの汚染と読む（陽性対照）",
+   "TS の試験 test_contract_parts.ts: 道具の印（`ci-local.json`・`ci-reserve.txt`）は他人（手元 CI が走行中に書く。予約の印は JSON でないので、名前で見ないと汚染と読む）",
+   "TS の試験 test_contract_parts.ts: 見張りの門の鍵（`ledger-watch/<会話>/lock.d/pid`・`ledger-watch/trust/<sha>/lock.d/pid`）は他人。同じ置き場の鍵でない file は今までどおり書き手で見る（生きた会話が道具を呼ぶたびに書き換え、親が作業中の CI が赤になった。2026-12-15）",
+   "TS の試験 test_contract_parts.ts: 生きている他の過程の走らせ役の組の file は他人（夜の点検が契約試験の最中に書く。名前の PID で見る）",
+   "TS の試験 test_contract_parts.ts: 本物の子の体の id（`a` と 16 桁の 16 進、名前つきは `a<名>-<16 桁>`）の印は他人（11-09 に名前つきの体の印で赤くなった）",
+   "TS の試験 test_contract_parts.ts: 試験が合成する体の id（`c1`・`body-1`・`a1`）の印は、こちらの漏れと読む（陽性対照。名前の形だけで広く許さない）",
+   "TS の試験 test_contract_parts.ts: 試験の接頭辞を持つ記録は、こちらの汚染と読む（隔離の貫通を見逃さない）",
+   "TS の試験 test_contract_parts.ts: 他のセッションの記録を、こちらの汚染と読まない（`gate/` はここに落ちて、手元 CI を 2 回捨てさせた）",
+   "TS の試験 test_contract_parts.ts: `session` 欄が無い記録も他人（`review/` の腕が「欄が在ろうと無かろうと他人」と決めたのと同じ。形の代理を置かない）",
+   "TS の試験 test_contract_parts.ts: 隔離の検査: 手元 CI が渡す本物の置き場も見る（一時の置き場と同じなら二重に見ない）・node の控えは比べない（2026-12-15、査読 F1）",
+   "TS の試験 test_contract_parts.ts: 隔離の検査: 本物の置き場では、同時に走る別の手元 CI が書く物を漏れと読まず、試験の漏れは読む（2026-12-15、査読 G1・G2）",
+   "束ね役が走らせた TS の試験が、本物の台帳に合成のセッションの行を書かない（丸ごとの走りの頭と終わりで比べる）",
+   "この走行の試験の木の指紋が、自分で拾えている（`ownFingerprints` が空だと隔離の貫通が見えない）",
+   "本物の木の中身の鍵（走行の頭と尻）が指紋に入っている（試験は本物の木を cwd に器を走らせる。そこで漏れた記録は本物の鍵で名づく）",
+   "試験が本物の台帳に触っていない"
+  ],
+  "PRM-865": [
+   "TS の試験 test_contract_parts.ts: 短い台本の 1 本だけ: 1 本ごとの名前なら試験そのものの名前を返し、傘の名前・頭だけ・2 行に当たる名前・表に無い名前は返さない",
+   "TS の試験 test_contract_parts.ts: 短い台本の 1 本だけ: main が計画の only を渡すのは、行がちょうど 1 つで only が空でない文字列のときだけ"
+  ],
+  "PRM-868": [
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: heredoc の本文の文字列（12-16 に止まった形）",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: heredoc の本文の素の行",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: cat <<EOF > f の形",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: tee -a f <<EOF の形",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: 一重引用の中の文字列",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: 引用の中の区切りの後",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: データの中の綴りは push でない: commit の文の中"
+  ],
+  "PRM-869": [
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: bash -c で包む",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: sh -c で包む（二重引用）",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: eval",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: cat の本文を道つきの殻へパイプ",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: . /dev/stdin の本文",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: cat の本文をプロセス置換の殻へ",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: tee の本文をプロセス置換の殻へ",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: file の名に $ を含む cat",
+   "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: 二重引用の中の $(…)"
+  ]
+ },
+ "apart": {
+  "file・器・材料が在ることだけを見る。中身は別の試験が見る": [
+   "TS の試験 test_gate_dispatch.ts: hooks/dispatch.mts がある（受け口。2026-11-07 に TS へ）",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 受け口に、道具選びの関数がある（`matches`）",
+   "TS の試験 test_wiring.ts: hooks/fixit-guard.mts がある",
+   "TS の試験 test_wiring.ts: skills/ がある（呼び出し側の規律を配布物に載せる）",
+   "TS の試験 test_wiring.ts: hooks/registry.json がある（配線のデータ）",
+   "TS の試験 test_wiring.ts: TS の門が 1 本以上ある（下の落ちたら閉じる検査が空振りしない）",
+   "TS の試験 test_wiring.ts: agents/ に体がある（…",
+   "TS の試験 test_wiring.ts: hooks/hooks.json がある",
+   "TS の試験 test_wiring.ts: hooks/peer-guard.mts がある",
+   "TS の試験 test_decisions.ts: 決定名の結果を測る器が在る",
+   "TS の試験 test_decisions.ts: 「フック全体に属する名前」の置き場が在る（規則1つに帰属させると嘘になるもの）",
+   "TS の試験 test_docs_and_points.ts: 寄せ方を測る器がある（`check_consolidation.mts`）",
+   "TS の試験 test_docs_and_points.ts: 種別の名簿が在る（`kinds…",
+   "TS の試験 test_docs_and_points.ts: 見分けのつく名前の文書が、登録簿に在る（対照の材料）",
+   "TS の試験 test_docs_and_points.ts: 木に何本も在る名前の文書が、登録簿に在る（綴りの下限の対照の材料）",
+   "TS の試験 test_docs_and_points.ts: `claims.json` が道を持っている（…",
+   "TS の試験 test_mutation_harness.ts: 測定器にも契約試験がある（tests/test_harness.ts）",
+   "TS の試験 test_mutation_harness.ts: 変異の台帳と、それを当てる器がある（mutations.json / packages/core/bin/run-mutation.ts）",
+   "TS の試験 test_mutation_harness.ts: 変異が10件以上ある（いま …",
+   "TS の試験 test_mutation_harness.ts: 変異の器が `OUTSIDE` を持つ（借りる側が、無いときに例外で落ちない）",
+   "TS の試験 test_mutation_harness.ts: ワークフローがある",
+   "TS の試験 test_topology_families.ts: 陽性対照: 数を持つ族の行が 9行以上見つかる（0行なら何も主張していない）",
+   "TS の試験 test_ci_local.ts: 進言の文面を作る役が、器として在る（枝の中の f-string ではない）",
+   "TS の試験 test_ci_local.ts: CI の写しが手元にある・CI の段の宣言が repo 直下に在る・`preflight.mts` と別物だと、器自身に書いてある"
+  ],
+  "試験の道具そのものが空振りしていないかを確かめる": [
+   "TS の試験 test_gate_dispatch.ts: dispatch: 陽性対照: 旗が無ければ、この命令は止まる",
+   "TS の試験 test_gate_dispatch.ts: dispatch: 陽性対照: 複製でも、壊さなければ止まる",
+   "TS の試験 test_docs_and_points.ts: 過程を起こす所を、命令の形で分けている（TS の試験の spawnSync など。0 本を「きれい」と読まないための床）",
+   "TS の試験 test_topology_data.ts: _CACHE: a fake put in place of a file is read, and taking it out reads the file again / _CACHE: 偽物を置けば読み、外せば file を読み直す"
+  ],
+  "Python から TypeScript への移し替えの名残を見る": [
+   "TS の試験 test_gate_promo.ts: promo-guard: 旧い道（ops/skill-ops/data）だけの木には口を出さない（移行が終わったので候補の道は 1 つ）",
+   "TS の試験 test_gate_promo.ts: promo-guard: 候補の道は 1 つ（移行の間の旧い道は 5 本目で落とした）",
+   "TS の試験 test_decisions.ts: 機構の土台がある（`lib/gate.mts`。Python の土台 `_base.py` は無い）",
+   "TS の試験 test_decisions.ts: Python の門は 0 本（hooks/*.py が無い。門は hooks/*.mts）",
+   "TS の試験 test_decisions.ts: すべての機構が、生成物を残さない設定を持つ（…",
+   "TS の試験 test_docs_and_points.ts: すべての試験が `sys.dont_write_bytecode` を立てている（__pycache__ を残さない）",
+   "TS の試験 test_docs_and_points.ts: 立てていない試験を置くと、この検査が見つける（陽性対照）",
+   "TS の試験 test_docs_and_points.ts: 旧い置き場の走査が、1 本以上の本を見ている（0 本で緑にならない。Python の予算が 0 file のときだけ 0 本で緑）",
+   "TS の試験 test_topology_data.ts: the CLI matches what Python wrote on the made-up data that reaches the corners / 隅に届く作り物の data で、CLI が Python 版の書いたものと一致する",
+   "TS の試験 test_topology_data.ts: the repository's data has none of the shapes where JS and Python read JSON differently / repo の data に、JS と Python で読みが分かれる形が無い",
+   "TS の試験 test_topology_data.ts: pyStr / pyRepr give Python's str() and repr() / pyStr・pyRepr は Python の str()・repr() と同じ"
+  ],
+  "門の註に断りの文が在ることだけを見る": [
+   "TS の試験 test_wiring.ts: 重い実行系の一覧が網羅でないと、器に書いてある"
+  ],
+  "別の試験の file を子で走らせ、通ったことだけを見る。中身はその file の試験が持つ": [
+   "TS の試験 test_mutation_harness.ts: 測定器の契約が通っている"
+  ]
+ }
+}
