@@ -109,7 +109,8 @@ export function addSignals(path: string, from: number, to: number, child: boolea
     seen.add(r.uuid);
     const c = r.message?.content, parts: Block[] = Array.isArray(c) ? c : [], here = t >= from;
     const text = (typeof c === "string" ? c : parts.filter((b) => b?.type === "text").map((b) => b.text ?? "").join("\n")).trim();
-    if (here) for (const b of parts) if (b?.type === "tool_result") {
+    if (here) for (const b of parts) if (b?.type === "tool_result" && r.toolDenialKind !== "automode-unavailable") {
+      //   (the check that decides on a call could not be reached: neither the tool's error nor a stop / 判定が使えなかった回は、道具の誤りでも止めでもない)
       into.results++;
       if (b.is_error) into[r.toolDenialKind || JSON.stringify(b.content ?? "").includes("hook error") ? "stopped" : "errors"]++;
     }
@@ -119,9 +120,10 @@ export function addSignals(path: string, from: number, to: number, child: boolea
       if (here && ended && text) { into.replies++; if (QUESTION.test(text)) into.questions++; }
       continue;
     }
-    if (!text) continue;
+    //   A summary written by the harness answers nobody: the reply before it is still waiting / 圧縮の要約は誰の返事でもない。前の返事はまだ待っている
+    if (!text || r.isCompactSummary) continue;
     //   Only the person's own short words: not a notice, a peer's message, a scheduled text or a summary / 人が打った短い言葉だけ。知らせ・ほかの会話・定期の文・要約は外す
-    const own = !r.isMeta && !r.isCompactSummary && !r.toolUseResult && !/^[<[]/u.test(text) && text.length <= 400 && [undefined, "human"].includes(r.origin?.kind);
+    const own = !r.isMeta && !r.toolUseResult && !/^(?:<(?!pasted_content)|\[(?!Image))/u.test(text) && text.length <= 400 && [undefined, "human"].includes(r.origin?.kind);
     if (own && here) {
       into.owner++;
       if (ASKED.test(text)) into.asked++;

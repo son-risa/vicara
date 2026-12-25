@@ -20502,5 +20502,41 @@
   "why": "親が子に渡した言葉を、人の発言と数える（2026-12-25、案 A の続き）",
   "by": "skill",
   "promise": "PRM-1020"
+ },
+ {
+  "key": "34e5c8c761358f44",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (!text || r.isCompactSummary) continue;",
+  "replace": "if (!text) continue;",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "自動の圧縮が入った待ちが 0 になる（査読が実物の 3 件で見つけた）（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "31237c171d9e5a5b",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (here && ended && text) {",
+  "replace": "if (here && ended) {",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "考えと本文の 2 行に分かれた返事を 2 つと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "f26ba27a3991fbdc",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " && r.toolDenialKind !== \"automode-unavailable\"",
+  "replace": "",
+  "expect_red": [
+   "TST-2242"
+  ],
+  "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1020"
  }
 ]

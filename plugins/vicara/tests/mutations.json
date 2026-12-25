@@ -14507,5 +14507,32 @@
   "promise": "PRM-1020",
   "why": "親が子に渡した言葉を、人の発言と数える（2026-12-25、案 A の続き）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (!text || r.isCompactSummary) continue;",
+  "replace": "if (!text) continue;",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "promise": "PRM-1019",
+  "why": "自動の圧縮が入った待ちが 0 になる（査読が実物の 3 件で見つけた）（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "if (here && ended && text) {",
+  "replace": "if (here && ended) {",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "promise": "PRM-1019",
+  "why": "考えと本文の 2 行に分かれた返事を 2 つと数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " && r.toolDenialKind !== \"automode-unavailable\"",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "promise": "PRM-1020",
+  "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
+  "by": "skill"
  }
 ]

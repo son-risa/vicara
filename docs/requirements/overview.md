@@ -482,7 +482,7 @@ Once a week, show what each gate, manner and body cost and what happened right a
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/weekly_parts.mts`
-- 8 promises, 9 tests, 26 targets
+- 8 promises, 9 tests, 29 targets
 - Promises: PRM-485, PRM-486, PRM-487, PRM-488, PRM-972, PRM-1018, PRM-1019, PRM-1020
 
 ### The scorecard of the gates (scorecard)
