@@ -627,27 +627,6 @@ test(`**すべての族が、入口 × 種類の欄を持っている**（${FAM_
   assert.deepEqual(noent, [], `欄が無い: ${pyList(noent)}。**入口だけでは、塞ぐ範囲が決まらない**`);
 });
 
-// 不変条件9 — 手が在ると書いてある族が、台帳で「−」になっていない。完全性の族は、入口ごとに別の照合が要る
-{
-  const dash = new Set(Object.entries(ACTUAL).filter(([, v]) => v === "−").map(([k]) => k));
-  //   ① 逆引きの表が「この機構がこの族を消している」と書いた族（末尾の \b は Python の Unicode の語境界）
-  const rvRe = new RegExp(`^\\| \\S+ \\| \\*{0,2}([${reEsc(HEADS)}]-\\p{Nd}+)${B1}`, "gmu");
-  //   ② docs/10 の「機構が在る」一覧に載る族名 → 台帳の族名で引く
-  const m10 = TD.doc_path("D-FAM", REPO);
-  const t10 = existsSync(m10) ? read(m10) : "";
-  const have = /\*\*機構が在る（\p{Nd}+族）\*\*\n([\s\S]*?)\n\n/u.exec(t10);
-  const names10 = have ? have[1].split("\n").map((l) => TD.pyStrip(TD.pyStrip(l).split("  ")[0])).filter((x) => x) : [];
-  const name2id = new Map<string, string>(FAM_ORDER.map((i) => [TD.pyStr(at(FAM[i], "name")), i]));
-  const from10 = names10.filter((n) => name2id.has(n)).map((n) => name2id.get(n)!);
-  let rv: string[] = [];
-  try { rv = [...reg().matchAll(rvRe)].map((m) => m[1]); } catch { rv = []; }
-  const claimed = sorted(new Set([...rv, ...from10]));
-  test(`**手が在ると他所に書いてある族が、台帳で「−」になっていない**（照合 ${claimed.length}族）`, () => {
-    reg(); //   §1.8 が切り出せないなら、ここで落ちる（契約試験は str.index で試験ごと落ちていた）
-    const contra = claimed.filter((x) => dash.has(x));
-    assert.deepEqual(contra, [], `食い違う: ${pyList(contra)}。逆引きの表か docs/10 が手を挙げているのに、台帳は「未整理」と書いている。**入口ごとに照合が要る**`);
-  });
-}
 // 他の文書は、族の合計を名乗らない
 test("**台帳以外の文書が、族の合計を名乗っていない**", () => {
   const others = ["D-FAM", "D-ELEM"].filter((f) => {

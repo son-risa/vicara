@@ -358,9 +358,10 @@ export function other_runs(): string[] {
     try {
       process.kill(pid, 0);
     } catch (e) {
+      //   Another user's process (EPERM) is alive, but its number can be a reused one too: its age is looked at below (2026-12-25; a
+      //   system process with the number of a finished run stopped the check from 08:25 to noon) /
+      //   ほかの利用者の過程（EPERM）は生きているが、番号の使い回しもありうるので、下で年齢を見る（2026-12-25 に朝から昼まで止まった）
       if ((e as { code?: string }).code === "ESRCH") continue;
-      alive.push(p);                    // alive but not ours, etc. / 生きているが権限が無い、など
-      continue;
     }
     //   **A process younger than its mark is a reused number, not the run** (2026-12-05; on 12-01 a left mark stopped the check for
     //   about 9 hours). Same rule as run-guard's mutationPick; a start that cannot be read counts as running /

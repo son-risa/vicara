@@ -14336,5 +14336,14 @@
   "promise": "PRM-848",
   "why": "名の頭が重なる当事者が 2 人いると、短い名の人宛てと読み、便が届きません。",
   "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "      if ((e as { code?: string }).code === \"ESRCH\") continue;\n    }\n",
+  "replace": "      if ((e as { code?: string }).code === \"ESRCH\") continue;\n      alive.push(p);\n      continue;\n    }\n",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: **ほかの利用者の過程でも、印より後に始まった番号は走行に数えない**（2026-12-25。朝から昼まで止まった）",
+  "promise": "PRM-1010",
+  "why": "終わった走行の番号をほかの利用者の過程が使い回すと、走行が無いのに点検が何時間も始まりません。",
+  "by": "skill"
  }
 ]

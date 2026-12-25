@@ -8774,5 +8774,9 @@
  "TST-2232": {
   "name": "TS の試験 test_handoff_letters.ts: **名簿に `rv` と `rv-broker` が両方在っても、宛先を長い名で割る**",
   "runner": "contract"
+ },
+ "TST-2233": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: **ほかの利用者の過程でも、印より後に始まった番号は走行に数えない**（2026-12-25。朝から昼まで止まった）",
+  "runner": "contract"
  }
 }
