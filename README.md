@@ -27,6 +27,7 @@ packages/core/                       TypeScript parts (judge, ledger, record, de
 vicara/                              The sender (send) and the public manifest (oss)
 docs/requirements/                   What each part must do, with its promises (overview.md is made from the ledger)
 docs/design/                         Design documents
+docs/improvement-stages.md           The nine stages of an improvement: who decides, and the ticket each fix carries
 .claude-plugin/marketplace.json      Marketplace declaration
 .github/workflows/                   GitHub CI
 ratchet.json                         Declaration of this tree (CI stages, floors, record locations)

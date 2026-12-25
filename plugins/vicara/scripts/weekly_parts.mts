@@ -18,9 +18,9 @@
 //   Candidates / 引退の候補: only kind B gates (data/gate_kinds.json) in the ledger since before the window, with no stop (recorded only, too), no note
 //                  and no crash in --quiet-weeks weeks although they looked at calls.
 //                  Kind A gates (permission, a step that cannot be undone) are never listed as candidates, however quiet: they wait for a replay
-//                  of past accidents. **The table decides nothing; retiring a gate is asked of the owner one at a time**
+//                  of past accidents. **The table decides nothing; who decides to retire a gate follows docs/improvement-stages.md**
 //                  候補に出すのは B の門だけ（窓の前から台帳に在り、--quiet-weeks 週の間、見た回はあるのに、止め〔記録だけも〕・知らせ・落ちが 0）。A の門（権限・戻せない一手）はどれだけ静かでも候補に
-//                  せず、過去の事故を流し直す待ちとして並べる。**表は何も決めない。門の引退は 1 件ずつオーナーに伺う**
+//                  せず、過去の事故を流し直す待ちとして並べる。**表は何も決めない。門の引退を誰が決めるかは docs/improvement-stages_ja.md に従う**
 //   Signals / 目安: the same measure every week, whatever the gates are that week (2026-12-25). How often the person asked how it was going, how often
 //                  their word was a permission and how long the conversation had waited for it, how often a reply ended in a question, and how
 //                  often a tool gave an error or was stopped. Words are matched, so read the direction, not the size
@@ -293,7 +293,7 @@ export function table(w: Week, K: ReturnType<typeof kinds>): string {
   L.push("", `止めの後ろの 5 列は、道具の呼びを止めた回だけ（ターンの終わりなどの止め ${w.noCall} 件は入らない）。門の名を引けなかった止め: ${w.after.get("?")?.denied ?? 0} 件。拒否と結べなかった道具の止め: ${w.spare} 件。子の止め: ${all((g) => g.childStops)} 件（1 手の重みに入れない）。本体の次の 1 手が見つからない止め: ${all((g) => g.unjoined)} 件。読めない台帳の行（全期間）: ${w.badRows}。`, "",
     "## 作法", "", "| 作法 | 読んだ回 |", "|---|---|", ...[...w.manners].sort((a, b) => b[1] - a[1]).map(([k, n]) => `| ${k} | ${n} |`), "",
     `## 静かな門（${w.quietFrom} から、止め・知らせ・落ちが 0）`, "",
-    `- 引退の候補（B の門。引退は 1 件ずつオーナーに伺う）: ${names(q.candidates)}`, `- まだ若い B の門（台帳に在るのが窓の途中から。候補にしない）: ${names(q.young)}`,
+    `- 引退の候補（B の門。誰が決めるかは docs/improvement-stages_ja.md に従う）: ${names(q.candidates)}`, `- まだ若い B の門（台帳に在るのが窓の途中から。候補にしない）: ${names(q.young)}`,
     `- 過去の事故を流し直す待ち（A の門。候補にしない）: ${names(q.replay)}`, `- 種類が data/gate_kinds.json に無い: ${names(q.unknown)}`, "");
   return L.join("\n");
 }
