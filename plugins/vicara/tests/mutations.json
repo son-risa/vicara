@@ -8275,26 +8275,26 @@
   "file": "scripts/model_review.mts",
   "find": "v.ok || day(Date.parse(v.at)) === day(now)",
   "replace": "true",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "失敗したモデルが済みになり、二度と試さない",
   "by": "skill"
  },
  {
   "file": "scripts/model_review.mts",
-  "find": "...(amate === \"ok\" ? [[\"amate\", \"rate-amate.json\"]] : [])",
-  "replace": "",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
-  "why": "amate が取れても合わせる表がこの Mac の分だけになる",
+  "find": "M.run(node, [rate, ...cmp,",
+  "replace": "M.run(node, [rate, \"--projects\", dir, ...cmp,",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
+  "why": "門ごとの率が、集めた 2 台分でなく、この Mac の分だけになる",
   "by": "skill"
  },
  {
   "file": "scripts/model_review.mts",
   "find": "\"-o\", \"BatchMode=yes\", ",
   "replace": "",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "launchd から起こした時に ssh が合言葉を聞いて止まる",
   "by": "skill"
  },
@@ -8302,8 +8302,8 @@
   "file": "scripts/model_review.mts",
   "find": "\"-o\", \"ServerAliveInterval=30\", ",
   "replace": "",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "網が切れると段の上限まで待つ",
   "by": "skill"
  },
@@ -8311,8 +8311,8 @@
   "file": "scripts/model_review.mts",
   "find": "set -e; cd ${C.AMATE_COPY}; ",
   "replace": "set -e; ",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "amate の写しでなく家の folder で器を探して落ちる",
   "by": "skill"
  },
@@ -8320,8 +8320,8 @@
   "file": "scripts/model_review.mts",
   "find": "mkdir ${lock} 2>/dev/null || {",
   "replace": "true || {",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "amate で 2 本の測り直しが重なる",
   "by": "skill"
  },
@@ -8329,8 +8329,8 @@
   "file": "scripts/model_review.mts",
   "find": "if (existsSync(join(dir, file))) return;",
   "replace": "",
-  "expect_red": "TS の試験 test_model_review.ts: model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）",
-  "promise": "PRM-350",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
   "why": "同じ日にもう一度試すたびにこの Mac の重い段を全部やり直す",
   "by": "skill"
  },
@@ -14533,6 +14533,60 @@
   "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
   "promise": "PRM-1020",
   "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "`${prev ?? \"-\"},${model}`]",
+  "replace": "`${prev},${model}`].slice(prev ? 0 : 2)",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
+  "why": "比べる相手が無いモデルで、器の既定の 2 つを比べた表を済みにする（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "const cmp = [\"--compare\", ",
+  "replace": "const cmp = [\"--compared\", ",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
+  "why": "率の器が受けない旗を渡す（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "if (lack.length) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "1 台分だけの率で済みにする（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "rmSync(out); return",
+  "replace": "return",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "足りない率の file を残す（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "if (!existsSync(join(dir, \"rate.json\"))) rmSync(",
+  "replace": "if (false) rmSync(",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "前の失敗が残した空の rate.md を終わった印と読む（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "step(\"門ごとの率\", \"rate.md\",",
+  "replace": "step(\"門ごとの率\", \"rate.json\",",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "表を書く前に止められた回を、終わったと読む（2026-12-25、査読の指摘）",
   "by": "skill"
  }
 ]

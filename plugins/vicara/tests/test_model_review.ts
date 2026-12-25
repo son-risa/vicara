@@ -1,10 +1,11 @@
 // Tests for model_review.mts (PR 3-2 of the per-model review, 2026-11-26) / モデルの測り直しの器の試験
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import * as mr from "../scripts/model_review.mts";
 
 const DAY = 86400e3;
@@ -41,20 +42,20 @@ test("model_review: 番になるのは、本筋で初めて見えてから 14 �
 });
 
 type Call = string[];
-function stubRun(amate: "ok" | "fail" | "rc-with-mark", rcMac = 0) {
+function stubRun(amate: "ok" | "fail" | "rc-with-mark", rcMac = 0, machines = ["amate", "maynae"]) {
   const calls: Call[] = [];
   mr.M.run = (cmd, args) => {
     calls.push([cmd, ...args]);
     if (cmd === "ssh") {
-      if (amate === "ok") return { status: 0, stdout: '{"rows":[]}\n@@MODEL-REVIEW@@\n# amate replay\n', stderr: "" };
-      if (amate === "rc-with-mark") return { status: 255, stdout: '{"rows":[]}\n@@MODEL-REVIEW@@\n# cut\n', stderr: "lost" };
+      if (amate === "ok") return { status: 0, stdout: '@@MODEL-REVIEW@@\n# amate replay\n', stderr: "" };
+      if (amate === "rc-with-mark") return { status: 255, stdout: '@@MODEL-REVIEW@@\n# cut\n', stderr: "lost" };
       return { status: 255, stdout: "", stderr: "ssh: connect timed out" };
     }
     //   write only the files named after --out / --md (never args[0], the tool itself) / --out・--md の後の file だけを書く
     const o = args.indexOf("--out"), md = args.indexOf("--md");
-    if (rcMac === 0 && o >= 0) writeFileSync(args[o + 1], "{}");
+    if (rcMac === 0 && o >= 0) writeFileSync(args[o + 1], JSON.stringify({ machines }));
     if (rcMac === 0 && md >= 0) writeFileSync(args[md + 1], "# replay\n");
-    return { status: args.includes("--merge") ? 0 : rcMac, stdout: "merged table\n", stderr: "" };
+    return { status: rcMac, stdout: "the table\n", stderr: rcMac ? `node:internal/x:1\n\nError: the reason${" at a frame".repeat(60)}` : "" };
   };
   return calls;
 }
@@ -66,9 +67,8 @@ function fixture(): { st: string; projects: string } {
   writeFileSync(join(pj, "s.jsonl"), JSON.stringify({ type: "assistant", timestamp: at, message: { model: "claude-opus-5-5" } }) + "\n");
   return { st, projects: join(st, "projects") };
 }
-const machines = (c: Call): string[] => c.filter((x) => x.startsWith("mac=") || x.startsWith("amate=")).map((x) => x.split("=")[0]);
 
-test("model_review: 2 台で測り、amate の分は ssh で amate の写しに走らせて取る。ssh が通らなければ「amate 未取得」と書いてこの Mac の分だけで合わせ、そのモデルは番のまま別の日にもう一度（同じ日の Mac の file は使い回す）", () => {
+test("model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）", () => {
   const saved = mr.M.run;
   try {
     const { st, projects } = fixture();
@@ -78,13 +78,33 @@ test("model_review: 2 台で測り、amate の分は ssh で amate の写しに�
     const d1 = mr.loadRec(st).done["opus-5-5"];
     assert.equal(d1.ok, false);
     assert.match(readFileSync(join(d1.dir, "summary.md"), "utf8"), /amate: 未取得/);
-    assert.ok(existsSync(join(d1.dir, "rate-mac.json")) && !existsSync(join(d1.dir, "rate-amate.json")));
-    assert.deepEqual(machines(calls.find((c) => c.includes("--merge"))!), ["mac"]);
+    assert.ok(existsSync(join(d1.dir, "rate.json")) && !existsSync(join(d1.dir, "replay-amate.md")));
+    assert.equal(readFileSync(join(d1.dir, "rate.md"), "utf8"), "the table\n");
+    //   The real tool takes the very arguments it is given, over logs of two machines / 本物の器が、渡す引数のまま、2 台分のログで動く
+    const data = mkdtempSync(join(tmpdir(), "mr-data-"));
+    for (const pc of ["amate", "maynae"]) { mkdirSync(join(data, "accepted", pc), { recursive: true });
+      writeFileSync(join(data, "accepted", pc, "2026-11-20.jsonl"), JSON.stringify({ at: "2026-11-20T10:00", session: "s", hook: "rc-guard", decision: "pass" }) + "\n"); }
+    const rates = calls.filter((c) => c[1]?.endsWith("gate_rate.mts"));
+    assert.equal(rates.length, 1, "率は 1 回で出す");
+    rmSync(join(d1.dir, "rate.json"));   // the stub's; the next line must be the real tool's / 代役の file を消し、本物が書いた物だけを読む
+    const real = spawnSync(rates[0][0], rates[0].slice(1), { encoding: "utf8", env: { ...process.env, VICARA_DATA: data } });
+    assert.equal(real.status, 0, real.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(join(d1.dir, "rate.json"), "utf8")).machines, ["amate", "maynae"]);
+    //   The table is of the measured model, with and without a model to compare / 比べる相手が在っても無くても、表は測るモデルの物
+    for (const prev of [null, "opus-5"]) {
+      const dir = join(st, `pair-${prev}`), c2 = stubRun("ok");
+      mr.measure("sonnet-5", prev, dir);
+      const c = c2.find((x) => x[1]?.endsWith("gate_rate.mts"))!;
+      const head = spawnSync(c[0], c.slice(1), { encoding: "utf8", env: { ...process.env, VICARA_DATA: data } }).stdout.split("\n")[0];
+      assert.match(head, / sonnet-5 止め/, `相手が ${prev} のとき、表に測るモデルの列が在る`);
+      if (prev) assert.match(head, / opus-5 止め/);
+    }
     const ssh = calls.find((c) => c[0] === "ssh")!;
     for (const o of ["BatchMode=yes", "ServerAliveInterval=30"]) assert.ok(ssh.includes(o), `ssh は ${o} で呼ぶ`);
     const remote = ssh.at(-1)!;
     assert.match(remote, /^set -e; cd ~\/\.claude\/plugins\/local\/vicara; /, "amate の写しの中で走らせる");
-    assert.match(remote, /nice -n 19 \/opt\/homebrew\/bin\/node plugins\/vicara\/scripts\/gate_rate\.mts (--compare \S+ )?--out /);
+    assert.match(remote, /MAYNAE_REPLY_LANG=ja nice -n 19 \/opt\/homebrew\/bin\/node plugins\/vicara\/scripts\/gate_replay\.mts --out /);
+    assert.doesNotMatch(remote, /gate_rate/, "率は集めたログから。amate では流し直しだけ");
     assert.match(remote, /mkdir \/tmp\/model-review\.lock .*exit 75/, "amate 側で 2 本を重ねない");
     assert.ok(said.some((s) => s.includes("amate 未取得")));
     //   the same day, 7 hours later: not tried again / 同じ日の 7 時間後: もう一度は試さない
@@ -97,18 +117,17 @@ test("model_review: 2 台で測り、amate の分は ssh で amate の写しに�
     const d2 = mr.loadRec(st).done["opus-5-5"];
     assert.equal(d2.ok, true);
     assert.equal(readFileSync(join(d2.dir, "replay-amate.md"), "utf8"), "# amate replay\n");
-    assert.deepEqual(machines(calls.find((c) => c.includes("--merge"))!), ["mac", "amate"]);
     //   done: not measured again / 済んだら測らない
     calls = stubRun("ok");
     assert.deepEqual(mr.review({ now: T0 + 2 * DAY, state: st, projects, say: () => {} }), []);
     assert.equal(calls.length, 0);
-    //   reuse within one day: a second try on the same folder runs only ssh and the merge / 同じ folder の 2 回目は ssh と合算だけ
+    //   reuse within one day: a second try on the same folder runs only ssh / 同じ folder の 2 回目は ssh だけ
     const { st: st2 } = fixture();
     const dir = join(st2, "x");
     stubRun("fail"); mr.measure("opus-5-5", null, dir);
     calls = stubRun("ok");
     assert.equal(mr.measure("opus-5-5", null, dir).ok, true);
-    assert.deepEqual(calls.map((c) => c[0] === "ssh" ? "ssh" : c.includes("--merge") ? "merge" : "mac"), ["ssh", "merge"]);
+    assert.deepEqual(calls.map((c) => c[0] === "ssh" ? "ssh" : "mac"), ["ssh"]);
   } finally { mr.M.run = saved; }
 });
 
@@ -118,13 +137,34 @@ test("model_review: 済みにするのは全部の段が rc 0 で amate の分�
     let { st, projects } = fixture();
     stubRun("ok", 1);
     mr.review({ now: T0, state: st, projects, say: () => {} });
-    assert.equal(mr.loadRec(st).done["opus-5-5"].ok, false, "この Mac の段が rc≠0 なら済みにしない");
+    const bad = mr.loadRec(st).done["opus-5-5"];
+    assert.equal(bad.ok, false, "この Mac の段が rc≠0 なら済みにしない");
+    assert.match(readFileSync(join(bad.dir, "summary.md"), "utf8"), /門ごとの率 が rc=1: Error: the reason/, "誤りは頭から書く");
+    //   logs of one machine, or of none, are not a measurement of both / 1 台分だけ・空のログの率では済みにしない
+    for (const got of [["maynae"], []]) {
+      const dir = join(st, `lack-${got.length}`);
+      stubRun("ok", 0, got);
+      const r = mr.measure("opus-5-5", null, dir);
+      assert.equal(r.ok, false);
+      assert.match(r.notes.join(), /集めた監査ログに amate.* の分が無い/);
+      assert.ok(!existsSync(join(dir, "rate.json")) && !existsSync(join(dir, "rate.md")), "次の回に取り直せるよう残さない");
+    }
+    //   half a pair (an old failed run's empty rate.md, or a run cut before rate.md) is made again / 片方だけの file は終わった印にしない
+    for (const left of ["rate.md", "rate.json"]) {
+      const dir = join(st, `half-${left}`);
+      mkdirSync(dir);
+      writeFileSync(join(dir, left), "");
+      const c = stubRun("ok");
+      assert.equal(mr.measure("opus-5-5", null, dir).ok, true);
+      assert.equal(c.filter((x) => x[1]?.endsWith("gate_rate.mts")).length, 1, `${left} だけなら率を取り直す`);
+      assert.equal(readFileSync(join(dir, "rate.md"), "utf8"), "the table\n");
+    }
     ({ st, projects } = fixture());
     stubRun("rc-with-mark");
     mr.review({ now: T0, state: st, projects, say: () => {} });
     const d = mr.loadRec(st).done["opus-5-5"];
     assert.equal(d.ok, false);
-    assert.ok(!existsSync(join(d.dir, "rate-amate.json")), "ssh の rc≠0 では amate の file を書かない");
+    assert.ok(!existsSync(join(d.dir, "replay-amate.md")), "ssh の rc≠0 では amate の file を書かない");
     ({ st, projects } = fixture());
     const calls = stubRun("ok");
     let n = 0;
