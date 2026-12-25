@@ -45,7 +45,7 @@ These are plain reviewing agents started on their own, not a gatekeeper-and-revi
 - **Safety**: "after this change, no sequence of inputs lets through what the gate should stop". The agent looks for a counterexample with its steps.
 - **Overstopping**: "no legitimate operation that passed before this change (the user's, another session's, the everyday flow of merge, pull, checkout and rebase) stops after it". The agent looks for one with its steps, and says why each rescuing branch does not apply.
 
-Each agent writes its findings with severity, lines, steps and a fix, and ends with the lines of attack where it found no counterexample.
+Each agent writes its findings with severity, lines, steps and a fix, and ends with the lines of attack where it found no counterexample, even when other lines did find one (for example: "Tried, no counterexample: a commit after `cd` into a path with a space"). Without that list, the reader cannot tell what was tried from what was missed.
 Known limits written in the code's comments are outside the proposition; say so in the request.
 In the background of the request, describe only what is in the diff under review, not later commits (an agent then reports the mismatch instead of reviewing).
 
@@ -90,7 +90,7 @@ Before putting a question to the gatekeeper and reviewers:
 - Give each reviewer and the replicator only the task text and where the materials are, not what others said or your view. Do not tell the replicator what the dispute is.
 - Launch the reviewers at the same time. One started after you have read the other's result is no longer independent.
 - Do not have the replicator check the gatekeeper's verdict. Open the line it cites yourself.
-- What the reviewers return are candidates. Have them reproduced, then let a person judge.
+- What the reviewers return are candidates, and the report to a person calls them that ("3 candidates, not reproduced yet"), not confirmed problems. Have them reproduced, then let a person judge.
 
 ### Before asking for the review of a guard
 
