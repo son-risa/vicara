@@ -1303,7 +1303,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/scripts/import_usage.mts`
-- 約束 8・試験 17・的 33
+- 約束 8・試験 17・的 34
 
   - PRM-201: status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す
   - PRM-212: status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total\_cost\_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE\_…

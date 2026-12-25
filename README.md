@@ -48,6 +48,7 @@ The gates in `plugins/vicara/hooks/`. The gates taken in from maynae are describ
 - `analogy-guard` — before Write/Edit, counts the analogies that a person has not judged sound (judging cards) before and after the edit. Stops when the count grows, and stops writes to the card ledger. Asleep when no card ledger is set.
 - `anchor-guard` — looks at writes to the anchor files (targets with a fixed answer that check the mutation harness). Stops them unless the user's own message in the turn allows it.
 - `defer-guard` — before a push to a tree with CI settings, looks at the deferred mutation tests merged into main. Stops when the oldest has waited too long without being judged.
+- `usage-note` — says once in each conversation when the 7-day usage will run out before its reset at the pace so far; when it is far over, asks one conversation to notify your phone. Notes only.
 - `idle-note` — at the start of a conversation, tells the alert session about idle-check letters it has not read, or that the idle check has never run. Notes only.
 - `ledger-watch` — takes fingerprints of the guarded ledgers before and after each tool. Stops when one changed in a way no gate saw or allowed, until it is put back.
 - `policy-guard` — at the end of a turn, looks for replies that hand the owner a choice, work or a wait that the policies say the AI should carry. Counts only.

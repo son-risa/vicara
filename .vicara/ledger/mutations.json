@@ -20837,5 +20837,17 @@
   "why": "人が返事を読まない走行が、電話への知らせの 1 回を使ってしまう",
   "by": "skill",
   "promise": "PRM-1034"
+ },
+ {
+  "key": "c3e89b48ee1c5aeb",
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "const tmp = join(dir, `latest.json.${process.pid}.tmp`);",
+  "replace": "const tmp = join(dir, \"latest.json\");",
+  "expect_red": [
+   "TST-2245"
+  ],
+  "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
+  "by": "skill",
+  "promise": "PRM-1024"
  }
 ]

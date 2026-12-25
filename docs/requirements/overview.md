@@ -500,7 +500,7 @@ Show how much of the usage limits is spent, keep it over time with the newest va
 
 - Design: D-22
 - Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/scripts/import_usage.mts`
-- 8 promises, 17 tests, 33 targets
+- 8 promises, 17 tests, 34 targets
 - Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028
 
 ## Check whether text is easy to understand

@@ -52,15 +52,20 @@ test("usage-note: 見込みが 100% 以下・まだ出ていない・枠が終�
   assert.deepEqual(rows(st), []);
 }));
 test("usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む", () => box((put, run, st) => {
-  put(latest(118));
-  run("S1");
-  put(latest(130));
-  assert.equal(run("S1"), "");
   put(latest(131));
   assert.ok(run("S1").includes("PushNotification"));
   const b = run("S2");
-  assert.ok(b.includes("131%") && !b.includes("PushNotification"), b);
-  assert.deepEqual(rows(st).map((r) => r.rule), ["usage_pace", "usage_pace_phone", "usage_pace"]);
+  assert.ok(b.includes("131%"), b);
+  assert.ok(!b.includes("PushNotification"), "電話への知らせは 1 つの会話だけ");
+  //   次の枠: 先に 118% で知らせた会話でも、130% を越えたら頼む。130% ちょうどでは頼まない
+  const next = { seven_resets: RESETS + 7 * 86400 };
+  put(latest(118, next));
+  assert.ok(!run("S1").includes("PushNotification"));
+  put(latest(130, next));
+  assert.equal(run("S1"), "");
+  put(latest(131, next));
+  assert.ok(run("S1").includes("PushNotification"));
+  assert.deepEqual(rows(st).map((r) => r.rule), ["usage_pace_phone", "usage_pace", "usage_pace", "usage_pace_phone"]);
 }));
 test("usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる", () => box((put, run) => {
   put(latest(118));

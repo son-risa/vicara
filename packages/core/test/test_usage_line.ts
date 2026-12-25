@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -131,6 +131,12 @@ test("入口: 最新の値の file は、動いた会話が置き換え、止ま
     assert.deepEqual([got.t, got.seven, got.seven_resets, got.session], ["2026-12-24T03:02:00.000Z", 15, 1798210800, "busy"]);
     assert.equal(got.projected, Math.round((15 * 7) / (7 - (1798210800 - Date.parse("2026-12-24T03:02:00Z") / 1000) / 86400)));
     assert.deepEqual(readdirSync(join(st, "usage")).filter((n) => n.endsWith(".tmp")), []);
+    //   A new file put in place has another inode; a file written over keeps its own (a gate could then read it half written) /
+    //   置き換えた file は inode が替わる。同じ file への上書きは替わらない（書きかけを門が読みうる）
+    const before = statSync(join(st, "usage", "latest.json")).ino;
+    run("busy", 3, 16, "2026-12-24T03:20:00Z");
+    assert.equal(JSON.parse(readFileSync(join(st, "usage", "latest.json"), "utf8")).seven, 16);
+    assert.notEqual(statSync(join(st, "usage", "latest.json")).ino, before);
   } finally { rmSync(st, { recursive: true, force: true }); }
 });
 

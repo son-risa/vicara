@@ -14758,5 +14758,14 @@
   "promise": "PRM-1034",
   "why": "人が返事を読まない走行が、電話への知らせの 1 回を使ってしまう",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "const tmp = join(dir, `latest.json.${process.pid}.tmp`);",
+  "replace": "const tmp = join(dir, \"latest.json\");",
+  "expect_red": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない",
+  "promise": "PRM-1024",
+  "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
+  "by": "skill"
  }
 ]
