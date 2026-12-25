@@ -7926,5 +7926,21 @@
  "TST-2020": {
   "name": "TS の試験 test_contract_parts.ts: **的の一覧: 約束を指していない的が 1 個でも在れば、台帳を作る器は的の名を言って止まる**",
   "runner": "contract"
+ },
+ "TST-2021": {
+  "name": "TS の試験 test_requirements.ts: 約束の check に太字の印を書かない",
+  "runner": "contract"
+ },
+ "TST-2022": {
+  "name": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験: ",
+  "runner": "contract"
+ },
+ "TST-2023": {
+  "name": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: ",
+  "runner": "contract"
+ },
+ "TST-2024": {
+  "name": "TS の試験 test_ledger_fit.ts: CI: ",
+  "runner": "contract"
  }
 }

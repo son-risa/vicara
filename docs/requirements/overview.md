@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-55 parts, 677 active promises. 0 targets are not tied to a promise yet.
+55 parts, 679 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -156,9 +156,9 @@ Name the places where another system's ledger no longer matches its code. What c
 Every part with an active promise has a requirement in plain words, and this overview matches the ledger. A pull request that changes a part's code (hooks, scripts, the core, the sending side) also changes one of its promises, or says why the behaviour is the same.
 
 - Design: D-29
-- Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
-- 3 promises, 6 tests, 7 targets
-- Promises: PRM-481, PRM-483, PRM-490
+- Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
+- 5 promises, 10 tests, 15 targets
+- Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888
 
 ### Documents that agree with the tools (docs)
 

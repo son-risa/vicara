@@ -16668,5 +16668,39 @@
    "subject": "的が守っているのに、約束の文に書かれていなかった"
   },
   "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 赤くならない的の便・読んだかの確かめ・会話の始めに、まだ読まれていない知らせの便を出す・空いていない回の位置"
+ },
+ "PRM-887": {
+  "text": "有効な約束の check に、太字の印（**）を書かない。約束試験の束ね役は、走った試験の名から印を外して照らすので、印を書くとどの試験にも当たらない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "f5fb88b",
+   "date": "2026-12-25",
+   "subject": "印を付けた 62 本を足し、push の前の検査は緑のまま、GitHub の CI で赤になった（12-25）"
+  },
+  "check": "TS の試験 test_requirements.ts: 約束の check に太字の印を書かない"
+ },
+ "PRM-888": {
+  "text": "台帳のどの名も届かない試験の数は、CI に書いた数と同じでなければ赤（増えたら約束を付け、減ったら数を下げる）。CI の約束試験の仕事が毎回数える。約束試験が走り切っていない出力は数えず、数えられなかったと返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "f5fb88b",
+   "date": "2026-12-25",
+   "subject": "オーナーの決め: 約束に結ばない試験の数を CI が読む（12-25）"
+  },
+  "check": "TS の試験 test_ledger_fit.ts: 台帳の名の届かない試験の口: 走り切っていない出力は数えず rc 2、書いた数と違えば rc 1"
  }
 }

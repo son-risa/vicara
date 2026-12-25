@@ -88,3 +88,10 @@ test("的の約束: 約束に結んでいない的は、決めた数から増え
   const loose = (real(".vicara/ledger/mutations.json") as { promise?: string }[]).filter((t) => !t.promise);
   assert.equal(loose.length, LOOSE_TARGETS, "増えたなら新しい的に promise を書く。減ったなら LOOSE_TARGETS を下げる");
 });
+
+//   run_contract.mts takes the marks out of the names that ran, not out of the check; only the whole run (GitHub CI) saw the difference /
+//   束ね役は走った名からだけ印を外す。違いが見えるのは丸ごとの走行（GitHub の CI）だけなので、短い試験でも見る
+test("約束の check に太字の印を書かない（束ね役は、走った試験の名から印を外して照らす）", () => {
+  const p = real(".vicara/ledger/promises.json") as Record<string, { state?: string; check?: string }>;
+  assert.deepEqual(Object.entries(p).filter(([k, v]) => !k.startsWith("_") && v.state === "active" && v.check?.includes("**")).map(([k]) => k), []);
+});

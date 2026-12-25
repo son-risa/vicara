@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 55・有効な約束 677。約束にまだ結んでいない的が 0 あります。
+部品 55・有効な約束 679。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -315,12 +315,14 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 有効な約束を持つどの部品にも、ふつうの言葉の要件が在り、この覧は台帳と一致する。部品のコード（門・台本・芯・送り口など）を変える PR は、その部品の約束も変えるか、動きが同じ理由を書く。
 
 - 設計: D-29
-- 的が壊す file: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `packages/core/bin/requirements.ts`
-- 約束 3・試験 6・的 7
+- 的が壊す file: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
+- 約束 5・試験 10・的 15
 
   - PRM-481: 要件の覧 docs/requirements/overview.md と overview\_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる
   - PRM-483: どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤
   - PRM-490: 部品のコード（どの file かは .vicara/follow.json に書く: plugins/vicara の hooks（門と配線の hooks.json・registry.json）・scripts・evals・behavio…
+  - PRM-887: 有効な約束の check に、太字の印（\*\*）を書かない
+  - PRM-888: 台帳のどの名も届かない試験の数は、CI に書いた数と同じでなければ赤（増えたら約束を付け、減ったら数を下げる）
 
 ### 文書と道具のつじつま (docs)
 

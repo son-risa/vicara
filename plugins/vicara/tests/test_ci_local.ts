@@ -837,7 +837,8 @@ test("**本物の宣言と workflow が、契約試験の束ね役を名指し�
   //   The workflow: the same command as a line of its own, and its failure reaches `fail` / workflow: 同じ命令が 1 行で在り、落ちたら fail に届く
   const wf = readFileSync(join(REPO, ".github", "workflows", "check-skills.yml"), "utf-8").split("\n").map((l) => l.trim());
   const runs = wf.filter((l) => !l.startsWith("#") && !l.startsWith("echo ") && l.includes(path));
-  assert.deepEqual(runs, [`${cmd} ${path} || fail=1`]);
+  //   Its output is also kept for ledger-fit.ts; test_ledger_fit.ts holds the pipefail / 出力は ledger-fit.ts にも渡す。pipefail は test_ledger_fit.ts が見る
+  assert.deepEqual(runs, [`${cmd} ${path} | tee "$RUNNER_TEMP/contract.txt" || fail=1`]);
 });
 
 // ======== push-guard copies the installed version from the stamp / push-guard は印の配布物の版を写す ========
