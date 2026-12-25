@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { countWeek, dayOf, main, monday, quietGates, table, weigh } from "../scripts/weekly_parts.mts";
+import { addSignals, countWeek, dayOf, main, monday, quietGates, signals0, table, weigh } from "../scripts/weekly_parts.mts";
 
 const FROM = Date.parse("2026-12-14T00:00:00+09:00"), H = 3600_000;
 const K = { "rc-guard": { kind: "B" }, "abspath-guard": { kind: "B" }, "branch-guard": { kind: "A" }, "cut-note": { kind: "C" } };
@@ -115,4 +115,46 @@ test("weekly_parts: 台帳や記録の置き場が無い・読めない・その
     assert.equal(main(["--week", "2026-12-16", "--guard", guard, "--projects", projects]), 0);
     assert.match(said[0], /2026-12-14 の週/u);
   } finally { console.log = log; console.error = err; }
+});
+
+/** One row of a conversation record / 会話の記録の 1 行 */
+const line = (t: number, uuid: string, type: "user" | "assistant", content: unknown, more: object = {}, stop = "end_turn") =>
+  JSON.stringify({ type, uuid, timestamp: iso(t), message: { content: typeof content === "string" && type === "assistant" ? [{ type: "text", text: content }] : content, stop_reason: stop }, ...more });
+const count = (rows: string[], child = false, times = 1) => {
+  const p = join(mkdtempSync(join(tmpdir(), "signals-")), "s.jsonl"), s = signals0(), seen = new Set<string>();
+  writeFileSync(p, rows.join("\n") + "\n");
+  for (let i = 0; i < times; i++) addSignals(p, FROM, FROM + 7 * 24 * H, child, seen, s);
+  return s;
+};
+
+test("weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない", () => {
+  const rows = [line(FROM - H, "u0", "user", "進捗は？"), line(FROM + H, "u1", "user", "進捗は？"), line(FROM + H, "u2", "user", [{ type: "text", text: "表を直して" }]),
+    line(FROM + H, "u3", "user", "進捗は？", { entrypoint: "sdk-cli" }), line(FROM + H, "u4", "user", "<task-notification>進捗"), line(FROM + H, "u5", "user", "進捗", { isCompactSummary: true }),
+    line(FROM + H, "u6", "user", "進捗", { origin: { kind: "peer" } }), line(FROM + H, "u7", "user", "進捗".repeat(300)), line(FROM + H, "u8", "user", "進捗", { isMeta: true }), line(FROM + 7 * 24 * H, "u9", "user", "進捗は？"),
+    line(FROM + H, "v1", "user", "[Image #1] この画面です"), line(FROM + H, "v2", "user", "<pasted_content id=\"a\">表</pasted_content>"), line(FROM + H, "v3", "user", "[Request interrupted by user]")];
+  const s = count(rows, false, 2);
+  assert.deepEqual([s.owner, s.asked, s.allowed], [4, 1, 0]);
+});
+
+test("weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない", () => {
+  const day = 24 * H, end = (n: number, text = "できました。") => line(FROM + n * day, `a${n}`, "assistant", text), ok = (n: number, after: number) => line(FROM + n * day + after, `u${n}`, "user", "よいです");
+  const s = count([end(0, "取り込んでよいですか？"), ok(0, H), end(1), ok(1, 20 * H), end(2), line(FROM + 2 * day + H, "n", "user", "<task-notification>"), ok(2, 2 * H),
+    line(FROM + 3 * day, "a3", "assistant", "見ます", {}, "tool_use"), ok(3, H), end(4), line(FROM + 4 * day + H, "u4", "user", "再起動した方が良いですか？")]);
+  assert.deepEqual([s.owner, s.allowed, s.waitMs / H, s.replies, s.questions], [5, 4, 9, 4, 1]);
+  //   a summary written while the reply waits does not end the wait / 待っている間に圧縮の要約が入っても、待ちは続く
+  const c = count([end(0), line(FROM + H, "c", "user", "要約", { isCompactSummary: true }), ok(0, 3 * H)]);
+  assert.deepEqual([c.owner, c.waitMs / H], [1, 3]);
+  //   one reply comes as two rows, the thinking and the words: it is one reply / 考えと本文の 2 行に分かれた返事は 1 つ
+  assert.equal(count([line(FROM, "t", "assistant", [{ type: "thinking", thinking: "x" }]), end(0)]).replies, 1);
+});
+
+test("weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る", () => {
+  const res = (id: string, more: object = {}, body: object = {}) => line(FROM + H, id, "user", [{ type: "tool_result", content: "x", ...body }], more);
+  const rows = [res("r1"), res("r2", {}, { is_error: true }), res("r3", { toolDenialKind: "permission-rule" }, { is_error: true }), res("r4", {}, { is_error: true, content: "PreToolUse:Bash hook error: x" }), res("r5", { toolDenialKind: "automode-unavailable" }, { is_error: true }), line(FROM + H, "u1", "user", "進めて")];
+  assert.deepEqual(count(rows), { ...signals0(), results: 4, errors: 1, stopped: 2, owner: 1, allowed: 1 });
+  assert.deepEqual(count(rows, true), { ...signals0(), results: 4, errors: 1, stopped: 2 });
+  const { guard, projects } = box([OLD], rows, rows.map((x) => x.replace(/"uuid":"/u, '"uuid":"k')));
+  const w = countWeek(guard, projects, FROM, 4);
+  assert.deepEqual([w.signals.results, w.signals.owner], [8, 1]);
+  assert.match(table(w, K), /\| 門などが道具を止めた割合（結果のうち） \| 50\.0%（4\/8） \|/u);
 });

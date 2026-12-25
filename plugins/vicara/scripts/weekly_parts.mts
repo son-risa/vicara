@@ -21,7 +21,12 @@
 //                  of past accidents. **The table decides nothing; retiring a gate is asked of the owner one at a time**
 //                  候補に出すのは B の門だけ（窓の前から台帳に在り、--quiet-weeks 週の間、見た回はあるのに、止め〔記録だけも〕・知らせ・落ちが 0）。A の門（権限・戻せない一手）はどれだけ静かでも候補に
 //                  せず、過去の事故を流し直す待ちとして並べる。**表は何も決めない。門の引退は 1 件ずつオーナーに伺う**
-//   Not seen / 見ていない物: whether a stop was right, time lost while waiting, which gate added which note text / 止めが正しかったか・待ちの時間・文を足した門の別
+//   Signals / 目安: the same measure every week, whatever the gates are that week (2026-12-25). How often the person asked how it was going, how often
+//                  their word was a permission and how long the conversation had waited for it, how often a reply ended in a question, and how
+//                  often a tool gave an error or was stopped. Words are matched, so read the direction, not the size
+//                  その週の門が何であっても同じ物差しで数える（2026-12-25）。人が進み具合を聞いた回・許しの返事とその前の待ち・問いで終えた返事・道具の誤りと止め。
+//                  言葉の一致で拾うので、大きさでなく向きを読む
+//   Not seen / 見ていない物: whether a stop was right, which gate added which note text, what was found after a merge / 止めが正しかったか・文を足した門の別・合流の後に見つかった抜け
 //
 //   Usage / 使い方:
 //     node weekly_parts.mts [--week YYYY-MM-DD] [--quiet-weeks 4] [--guard <guard.jsonl>] [--projects <dir>] [--json <out>]
@@ -79,6 +84,55 @@ export function readTalk(path: string, from: number, to: number): Talk {
   return o;
 }
 
+export type Signals = { owner: number; asked: number; allowed: number; waitMs: number; replies: number; questions: number; results: number; errors: number; stopped: number };
+export const signals0 = (): Signals => ({ owner: 0, asked: 0, allowed: 0, waitMs: 0, replies: 0, questions: 0, results: 0, errors: 0, stopped: 0 });
+export const WAIT_CAP = 8 * 3600_000;      // a night is not a wait / 一晩は待ちに数えない
+const ASKED = /進捗|どうなってい?(?:ます|る)|(?:終|お)わりましたか|[止と]まってい?(?:ます|る)|まだですか|何をしてい|あと何分/u;
+const ALLOWED = /[てで]も?(?:よい|良い|いい|ok)|(?:よい|良い)です|おすすめ|すすめて|進めて|続けて|許します|お願いします/iu;
+//   "Should I …?" is not a permission: sentences that ask are dropped first / 「〜した方が良いですか？」は許しでない。問いの文を先に外す
+const ASKING = /[^。？?\n]*(?:[？?]|か(?=[。\n]|$))/gu;
+const QUESTION = /(?:か|[？?])[。）)*]*$/u;
+type Block = { type?: string; text?: string; is_error?: boolean; content?: unknown };
+
+/** Adds the signals of one record inside [from, to) to `into`. `seen` holds the message ids: a resumed conversation carries copies of the old
+ *  ones / 会話の記録 1 本の目安を足す。続きの会話は前の通を写して持つので、通の番号（seen）で 1 回だけ数える */
+export function addSignals(path: string, from: number, to: number, child: boolean, seen: Set<string>, into: Signals): void {
+  let ended = 0;      // when the last reply ended the turn; 0 = nothing is waiting for the person / 直前の返事がターンを終えた時刻。0 は人を待っていない
+  for (const line of textLines(path)) {
+    if (!line.includes('"type":"assistant"') && !line.includes('"type":"user"')) continue;
+    let r;
+    try { r = JSON.parse(line); } catch { continue; }
+    //   Trial runs (`claude -p`) are nobody's work / 試しの走行（claude -p）は、人との仕事でない
+    if (r.isSidechain && !child || String(r.entrypoint).startsWith("sdk") || !r.uuid || seen.has(r.uuid)) continue;
+    const t = Date.parse(r.timestamp ?? "");
+    if (!(t < to)) continue;
+    seen.add(r.uuid);
+    const c = r.message?.content, parts: Block[] = Array.isArray(c) ? c : [], here = t >= from;
+    const text = (typeof c === "string" ? c : parts.filter((b) => b?.type === "text").map((b) => b.text ?? "").join("\n")).trim();
+    if (here) for (const b of parts) if (b?.type === "tool_result" && r.toolDenialKind !== "automode-unavailable") {
+      //   (the check that decides on a call could not be reached: neither the tool's error nor a stop / 判定が使えなかった回は、道具の誤りでも止めでもない)
+      into.results++;
+      if (b.is_error) into[r.toolDenialKind || JSON.stringify(b.content ?? "").includes("hook error") ? "stopped" : "errors"]++;
+    }
+    if (child) continue;
+    if (r.type === "assistant") {
+      ended = r.message?.stop_reason === "end_turn" ? t : 0;
+      if (here && ended && text) { into.replies++; if (QUESTION.test(text)) into.questions++; }
+      continue;
+    }
+    //   A summary written by the harness answers nobody: the reply before it is still waiting / 圧縮の要約は誰の返事でもない。前の返事はまだ待っている
+    if (!text || r.isCompactSummary) continue;
+    //   Only the person's own short words: not a notice, a peer's message, a scheduled text or a summary / 人が打った短い言葉だけ。知らせ・ほかの会話・定期の文・要約は外す
+    const own = !r.isMeta && !r.toolUseResult && !/^(?:<(?!pasted_content)|\[(?!Image))/u.test(text) && text.length <= 400 && [undefined, "human"].includes(r.origin?.kind);
+    if (own && here) {
+      into.owner++;
+      if (ASKED.test(text)) into.asked++;
+      if (ALLOWED.test(text.replace(ASKING, ""))) { into.allowed++; if (ended) into.waitMs += Math.min(t - ended, WAIT_CAP); }
+    }
+    ended = 0;
+  }
+}
+
 export type After = { denied: number; same: number; changed: number; other: number; end: number; chain: number };
 const after0 = (): After => ({ denied: 0, same: 0, changed: 0, other: 0, end: 0, chain: 0 });
 
@@ -105,7 +159,7 @@ type Gate = { first: number; looked: number; fires: number; stops: number; notes
  *  stop of a child, or of the main conversation, stands from it, up to 0.5 s / 台帳の止め 1 つ。call は道具の呼びを止めた物、child は子の止め、beside と own は、結べた子の止め・本体の止めまでの近さ（ミリ秒、0.5 秒まで） */
 type Stop = { t: number; gate: Gate; hook: string; call: boolean; child: boolean; beside: number; own: number; used: boolean };
 type Body = { n: number; weight: number; pre: number[] };
-export type Week = { week: string; quietFrom: string; rows: number; noCall: number; spare: number; gates: Map<string, Gate>; after: Map<string, After>; bodies: Map<string, Body>; main: Body; manners: Map<string, number>; badRows: number };
+export type Week = { week: string; quietFrom: string; rows: number; noCall: number; spare: number; gates: Map<string, Gate>; after: Map<string, After>; bodies: Map<string, Body>; main: Body; manners: Map<string, number>; badRows: number; signals: Signals };
 
 //   Not there is an empty folder; any other failure is raised, so that an unreadable place is not counted as 0 / 無いのは空と同じ。ほかの誤りは投げ、読めない置き場を 0 件と数えない
 const ls = (d: string): string[] => { try { return readdirSync(d); } catch (e) { if (["ENOENT", "ENOTDIR"].includes((e as { code?: string }).code ?? "")) return []; throw e; } };
@@ -144,7 +198,8 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
     v.push({ t, gate: g, hook: r.hook, call, child: "agent_id" in r || event.startsWith("SubagentStop"), beside: Infinity, own: Infinity, used: false });
   }
   const out: Week = { week: dayOf(from), quietFrom: dayOf(quiet), rows, noCall, spare: 0, gates, after: new Map(),
-    bodies: new Map(), main: { n: 0, weight: 0, pre: [] }, manners: new Map(), badRows };
+    bodies: new Map(), main: { n: 0, weight: 0, pre: [] }, manners: new Map(), badRows, signals: signals0() };
+  const seen = new Set<string>();
   const turns = new Map<string, [number, number][]>();
   const take = (k: Talk, b: Body, session: string, child: boolean): void => {
     for (const s of k.skills) out.manners.set(s, (out.manners.get(s) ?? 0) + 1);
@@ -174,6 +229,7 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
       if (!fresh(here, from)) continue;
       const k = readTalk(here, from, to), session = basename(f, ".jsonl");
       take(k, out.main, session, false);
+      addSignals(here, from, to, false, seen, out.signals);
       turns.set(session, [...(turns.get(session) ?? []), ...k.turns]);
       continue;
     }
@@ -186,6 +242,7 @@ export function countWeek(guard: string, projects: string, from: number, quietWe
       const b = out.bodies.get(kind) ?? { n: 0, weight: 0, pre: [] };
       take(readTalk(rec, from, to), b, f, true);
       if (b.n) out.bodies.set(kind, b);
+      addSignals(rec, from, to, true, seen, out.signals);
     }
   }
   //   After every record is read, so that a child's stop is known as one / 子の止めと分かるのは、全部の記録を読んだ後
@@ -212,8 +269,15 @@ export function quietGates(w: Week, K: ReturnType<typeof kinds>): { candidates: 
 const M = (n: number): string => (n / 1e6).toFixed(2) + "M";
 const mid = (v: number[]): number => { const s = [...v].sort((a, b) => a - b), n = s.length; return !n ? 0 : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 
+const rate = (n: number, of: number): string => (of ? `${(100 * n / of).toFixed(1)}%（${n}/${of}）` : "–（0 件）");
+export function signalLines(s: Signals): string[] {
+  return ["## 目安（毎週同じ物差し。言葉の一致で拾うので、大きさでなく向きを読む）", "", "| 目安 | この週 |", "|---|---|", `| 人が進み具合を聞いた割合（人の発言のうち） | ${rate(s.asked, s.owner)} |`,
+    `| 許しか「進めて」の返事の割合（人の発言のうち） | ${rate(s.allowed, s.owner)} |`, `| その返事の前に待った時間の合計（1 回 8 時間まで。並行する会話は足す） | ${(s.waitMs / 3600_000).toFixed(1)} 時間 |`,
+    `| 問いで終えた返事の割合 | ${rate(s.questions, s.replies)} |`, `| 道具が誤りを返した割合（結果のうち） | ${rate(s.errors, s.results)} |`, `| 門などが道具を止めた割合（結果のうち） | ${rate(s.stopped, s.results)} |`, ""];
+}
+
 export function table(w: Week, K: ReturnType<typeof kinds>): string {
-  const L: string[] = [`# 部品の週の表 ${w.week} の週`, ""];
+  const L: string[] = [`# 部品の週の表 ${w.week} の週`, "", ...signalLines(w.signals)];
   const bodies = [...w.bodies].sort((a, b) => b[1].weight - a[1].weight), sum = bodies.reduce((s, [, b]) => s + b.weight, 0), once = bodies.filter(([, b]) => b.n === 1);
   L.push("## 体", "", "| 体 | 回 | 重み | 前置きの中央値 |", "|---|---|---|---|", `| 本体の会話 | ${w.main.n} | ${M(w.main.weight)} | ${Math.round(mid(w.main.pre))} |`,
     `| 子の合計 | ${bodies.reduce((s, [, b]) => s + b.n, 0)} | ${M(sum)} | |`, ...bodies.filter(([, b]) => b.n > 1).map(([k, b]) => `| ${k} | ${b.n} | ${M(b.weight)} | ${Math.round(mid(b.pre))} |`),

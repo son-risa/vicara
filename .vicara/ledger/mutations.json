@@ -20394,5 +20394,149 @@
   "why": "名簿が名前順でなくなり、夜の走行が作法と体を回す順が機械ごとに変わります。",
   "by": "skill",
   "promise": "PRM-1011"
+ },
+ {
+  "key": "3c77499e54d34617",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "String(r.entrypoint).startsWith(\"sdk\") || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2240"
+  ],
+  "why": "試しの走行の言葉まで人の発言に数え、割合が動く（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1018"
+ },
+ {
+  "key": "a09b63e80e5f9522",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " || seen.has(r.uuid)",
+  "replace": "",
+  "expect_red": [
+   "TST-2240"
+  ],
+  "why": "続きの会話が写して持つ通を二重に数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1018"
+ },
+ {
+  "key": "b06c4413fe350f11",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " && text.length <= 400",
+  "replace": "",
+  "expect_red": [
+   "TST-2240"
+  ],
+  "why": "定期の仕事の長い文を人の発言に数え、進み具合を聞いた割合が薄まるか膨らむ（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1018"
+ },
+ {
+  "key": "870603e9ea87af89",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "Math.min(t - ended, WAIT_CAP)",
+  "replace": "t - ended",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "一晩の空きまで待ちに足し、待ちの時間が膨らむ（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "21adc9f9e633394f",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "text.replace(ASKING, \"\")",
+  "replace": "text",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "「〜した方が良いですか？」を許しと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "9aa29e7dd5be5624",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "r.message?.stop_reason === \"end_turn\" ? t : 0",
+  "replace": "t",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "仕事の途中の言葉まで、人を待った返事と数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "463feaad48961c56",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " || JSON.stringify(b.content ?? \"\").includes(\"hook error\")",
+  "replace": "",
+  "expect_red": [
+   "TST-2242"
+  ],
+  "why": "門の止めの一部を、道具の誤りと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1020"
+ },
+ {
+  "key": "a5a061e7d5c8f47d",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "      addSignals(rec, from, to, true, seen, out.signals);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2242"
+  ],
+  "why": "子の会話の道具の結果が、目安に入らない（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1020"
+ },
+ {
+  "key": "dc8216ea85f3c3e2",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "    if (child) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2242"
+  ],
+  "why": "親が子に渡した言葉を、人の発言と数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1020"
+ },
+ {
+  "key": "34e5c8c761358f44",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (!text || r.isCompactSummary) continue;",
+  "replace": "if (!text) continue;",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "自動の圧縮が入った待ちが 0 になる（査読が実物の 3 件で見つけた）（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "31237c171d9e5a5b",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "if (here && ended && text) {",
+  "replace": "if (here && ended) {",
+  "expect_red": [
+   "TST-2241"
+  ],
+  "why": "考えと本文の 2 行に分かれた返事を 2 つと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1019"
+ },
+ {
+  "key": "f26ba27a3991fbdc",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": " && r.toolDenialKind !== \"automode-unavailable\"",
+  "replace": "",
+  "expect_red": [
+   "TST-2242"
+  ],
+  "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
+  "by": "skill",
+  "promise": "PRM-1020"
  }
 ]
