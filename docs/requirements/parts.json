@@ -518,8 +518,8 @@
     "ja": "部品の週の表"
    },
    "req": {
-    "en": "Once a week, show what each gate, manner and body cost and what happened right after each stop, and measure the same signals every week (progress asked, permission waited for, replies ending in a question, tool errors and stops). List as retirement candidates only gates that correct a habit and stayed quiet; the owner decides each one.",
-    "ja": "週に 1 回、門・作法・体がどれだけ使い、止めた後に何が起きたかを見せる。進み具合を聞かれた割合・許しの待ち・問いで終えた返事・道具の誤りと止めを、毎週同じ物差しで並べる。引退の候補に出すのは、癖を直す門のうち静かだった物だけで、1 件ずつオーナーが決める。"
+    "en": "Once a week, show what each gate, manner and body cost and what happened right after each stop, and measure the same signals every week (progress asked, permission waited for, replies ending in a question, tool errors and stops). List as retirement candidates only gates that correct a habit and stayed quiet; who decides on each one follows docs/improvement-stages.md.",
+    "ja": "週に 1 回、門・作法・体がどれだけ使い、止めた後に何が起きたかを見せる。進み具合を聞かれた割合・許しの待ち・問いで終えた返事・道具の誤りと止めを、毎週同じ物差しで並べる。引退の候補に出すのは、癖を直す門のうち静かだった物だけで、1 件ずつ誰が決めるかは docs/improvement-stages_ja.md に従う。"
    }
   },
   "scorecard": {

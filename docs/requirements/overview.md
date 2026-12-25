@@ -478,7 +478,7 @@ Show which promise each paragraph of a manner or body keeps, by taking the parag
 
 ### The weekly table of the parts (weekly-parts)
 
-Once a week, show what each gate, manner and body cost and what happened right after each stop, and measure the same signals every week (progress asked, permission waited for, replies ending in a question, tool errors and stops). List as retirement candidates only gates that correct a habit and stayed quiet; the owner decides each one.
+Once a week, show what each gate, manner and body cost and what happened right after each stop, and measure the same signals every week (progress asked, permission waited for, replies ending in a question, tool errors and stops). List as retirement candidates only gates that correct a habit and stayed quiet; who decides on each one follows docs/improvement-stages.md.
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/weekly_parts.mts`
