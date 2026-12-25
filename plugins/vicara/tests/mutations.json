@@ -1904,9 +1904,8 @@
   "replace": "  return { mark: m[1] as Mark, name: m[2].trim() };\n",
   "expect_red": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
   "promise": "PRM-51",
-  "why": "★ **タブの後ろを名前に入れると、註ごと拾って名前が合わない**（TS 側）",
-  "by": "skill",
-  "exact": true
+  "why": "★ **タブの後ろを名前に入れると、註ごと拾って名前が合わない**（TS 側） **exact は付けない**（2026-12-26）: 後から足した test_judge.ts の「検査の行: タブの後ろは名前に入れない」（PRM-940）が同じ 1 行を直に見るので、この行を壊すとそちらも赤くなる。守りの重なりで、穴ではない",
+  "by": "skill"
  },
  {
   "file": "packages/core/src/ledger.ts",
