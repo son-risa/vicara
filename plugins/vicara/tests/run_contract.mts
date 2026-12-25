@@ -532,11 +532,16 @@ export function expectRedFindings(muts: Target[], names: string[], other: (test:
   return { ghost: muts.filter((m, i) => !h2[i].length && live(m)).map((m) => m.expect_red), outside: muts.filter((m) => !live(m)) };
 }
 
-function wholeRunChecks(): void {
-  //   ---- Names are unique over the whole run (mutation picks checks by name) ／ 検査の名前が、走った全件で一意である ----
+/** The names printed twice or more / 2 回以上刷られた名 */
+export function dupNames(names: string[]): string[] {
   const cnt = new Map<string, number>();
   for (const n of names) cnt.set(n, (cnt.get(n) ?? 0) + 1);
-  const dup = [...cnt].filter(([, c]) => c > 1).map(([n]) => n).sort();
+  return [...cnt].filter(([, c]) => c > 1).map(([n]) => n).sort();
+}
+
+function wholeRunChecks(): void {
+  //   ---- Names are unique over the whole run (mutation picks checks by name) ／ 検査の名前が、走った全件で一意である ----
+  const dup = dupNames(names);
   check(!dup.length, "機構", "**検査の名前が、走った全件で一意である**（変異は名前で検査を指すので、重複すると「どちらが赤いのか」が決まらない）",
     `2 回以上出た名前: ${JSON.stringify(dup)}`);
 

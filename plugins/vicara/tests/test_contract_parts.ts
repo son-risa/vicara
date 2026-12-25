@@ -25,7 +25,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mutKey, type Mutation } from "../../../packages/core/src/ledger.ts";
-import { realStateToo, timedOutSec, rowNote, notLedger, realLeaks, PH, TEST_BY, TEST_SID, someoneElse, TABLE, rowNames, rowsFor, planFor, onlyFor, onlyPattern, rowArgs, planOnly, onlyLines, NONE_RAN, eachName, namesFromOutput, wholePlan, WHOLE_HEADS, failReasons, umbrellaNote } from "./run_contract.mts";
+import { realStateToo, timedOutSec, rowNote, notLedger, realLeaks, PH, TEST_BY, TEST_SID, someoneElse, TABLE, rowNames, rowsFor, planFor, onlyFor, onlyPattern, rowArgs, planOnly, onlyLines, NONE_RAN, eachName, namesFromOutput, dupNames, wholePlan, WHOLE_HEADS, failReasons, umbrellaNote } from "./run_contract.mts";
 import * as CT from "./contract_tools.mts";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -735,4 +735,9 @@ test("**的の一覧: 約束を指していない的が 1 個でも在れば、�
   const m = { file: "hooks/x.py", find: "a", replace: "b", expect_red: "ある検査", why: "w", by: "skill" };
   assert.equal(buildTarget([{ ...m, promise: "PRM-1" }], {}, () => true).mutations.length, 1);
   for (const promise of [undefined, "", 1]) assert.throws(() => buildTarget([{ ...m, promise: "PRM-1" }, { ...m, promise }], {}, () => true), /1 targets name no promise.*hooks\/x\.py \(ある検査\)/u);
+});
+
+test("一意の検査: 2 回刷られた名だけを、名前順に挙げる", () => {
+  assert.deepEqual(dupNames(["乙", "甲", "丙", "乙", "甲"]), ["乙", "甲"]);
+  assert.deepEqual(dupNames(["甲", "乙", "丙"]), []);
 });

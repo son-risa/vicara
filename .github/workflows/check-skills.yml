@@ -346,7 +346,7 @@ jobs:
             #   出力を残し、台帳のどの名も届かない試験を数える。数は合っていなければ赤。下げるだけで、上げない
             set -o pipefail
             node plugins/vicara/tests/run_contract.mts | tee "$RUNNER_TEMP/contract.txt" || fail=1
-            node packages/core/bin/ledger-fit.ts "$RUNNER_TEMP/contract.txt" --loose 8 || fail=1
+            node packages/core/bin/ledger-fit.ts "$RUNNER_TEMP/contract.txt" --loose 0 || fail=1
           fi
           # **変異試験は TS の入口を直に呼ぶ**（2026-10-08、P3: Python の器 test_mutations.py を消した）。
           #   本番の既定（並列 4・土台・短い台本・早い打ち切り・錨あり）は `--production` が持ち、MAYNAE_MUT_SINCE があれば差分に絞る

@@ -14345,5 +14345,86 @@
   "promise": "PRM-1010",
   "why": "終わった走行の番号をほかの利用者の過程が使い回すと、走行が無いのに点検が何時間も始まりません。",
   "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "readdirSync(dir).filter((f) => f.endsWith(\".mts\"))",
+  "replace": "readdirSync(dir).filter(() => true)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: spec の名前: plugins/vicara/behavior/ の .mts を名前順に",
+  "promise": "PRM-1011",
+  "why": "名簿に覚え書きの file が混ざり、夜の走行が読み込みで落ちます。",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "export function slot_waiting(",
+  "replace": "export function slot_waits(",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）",
+  "promise": "PRM-1012",
+  "why": "点検の部品の名を替えると、夜の走行が始まってすぐ落ち、朝まで 1 回も回りません。",
+  "by": "skill"
+ },
+ {
+  "file": "ratchet.json",
+  "find": "          \"--self-check\"\n",
+  "replace": "          \"--all\"\n",
+  "expect_red": "TS の試験 test_ci_local.ts: **CI の段が写しにも在る**（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）",
+  "promise": "PRM-1013",
+  "why": "手元 CI が規約の検査をしないまま緑になり、GitHub で初めて赤になります。",
+  "by": "skill"
+ },
+ {
+  "file": "ratchet.json",
+  "find": "\"kind\": \"no_pycache\"",
+  "replace": "\"kind\": \"tests\"",
+  "expect_red": "TS の試験 test_ci_local.ts: **CI の段が写しにも在る**（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）",
+  "promise": "PRM-1013",
+  "why": "手元 CI が生成物の混入を見ないまま緑になり、GitHub で初めて赤になります。",
+  "by": "skill"
+ },
+ {
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          node plugins/vicara/scripts/check_platforms.mts\n",
+  "replace": "          true\n",
+  "expect_red": "TS の試験 test_ci_local.ts: **CI の段が写しにも在る**（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）",
+  "promise": "PRM-1013",
+  "why": "GitHub の CI が実行系の検査をしなくなっても、誰も気づきません。",
+  "by": "skill"
+ },
+ {
+  "file": "vicara/oss/public.json",
+  "find": "\"bell-guard\": {\"decided\": \"2026-12-06\", \"by\": \"owner-san\"",
+  "replace": "\"bell-guard\": {\"decided\": \"2026-12-06\", \"by\": \"\"",
+  "expect_red": "TS の試験 test_oss_check.ts: the real public list: each row says when, by whom and why; file-watch and drafter are not on it / 本物の公開の一覧の形",
+  "promise": "PRM-1014",
+  "why": "だれが公開してよいと決めたか判らない名が、公開の一覧に残ります。",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/publish.json",
+  "find": "\"words\": \"~/.config/vicara/maynae-deny-words.txt\"",
+  "replace": "\"words\": \"vicara/oss/deny-words.txt\"",
+  "expect_red": "TS の試験 test_oss_check.ts: the real .vicara/publish.json: both floor names have a row, word lists are outside the repo, manifest and public are files here / 本物の設定の形",
+  "promise": "PRM-1015",
+  "why": "出さない語の一覧そのものが、公開の repo に入ります。",
+  "by": "skill"
+ },
+ {
+  "file": "tests/run_contract.mts",
+  "find": ".filter(([, c]) => c > 1)",
+  "replace": ".filter(([, c]) => c > 2)",
+  "expect_red": "TS の試験 test_contract_parts.ts: 一意の検査: 2 回刷られた名だけを、名前順に挙げる",
+  "promise": "PRM-1016",
+  "why": "同じ名の試験が 2 本在っても気づかず、変異試験がどちらの赤か決められません。",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": ".map((f) => f.slice(0, -4)).sort();",
+  "replace": ".map((f) => f.slice(0, -4));",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: spec の名前: plugins/vicara/behavior/ の .mts を名前順に",
+  "promise": "PRM-1011",
+  "why": "名簿が名前順でなくなり、夜の走行が作法と体を回す順が機械ごとに変わります。",
+  "by": "skill"
  }
 ]

@@ -20286,5 +20286,113 @@
   "why": "終わった走行の番号をほかの利用者の過程が使い回すと、走行が無いのに点検が何時間も始まりません。",
   "by": "skill",
   "promise": "PRM-1010"
+ },
+ {
+  "key": "6b0f558ffe434e8a",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "readdirSync(dir).filter((f) => f.endsWith(\".mts\"))",
+  "replace": "readdirSync(dir).filter(() => true)",
+  "expect_red": [
+   "TST-2234"
+  ],
+  "why": "名簿に覚え書きの file が混ざり、夜の走行が読み込みで落ちます。",
+  "by": "skill",
+  "promise": "PRM-1011"
+ },
+ {
+  "key": "ab268afdcd359ae0",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "export function slot_waiting(",
+  "replace": "export function slot_waits(",
+  "expect_red": [
+   "TST-2235"
+  ],
+  "why": "点検の部品の名を替えると、夜の走行が始まってすぐ落ち、朝まで 1 回も回りません。",
+  "by": "skill",
+  "promise": "PRM-1012"
+ },
+ {
+  "key": "63f81c635b616ebe",
+  "file": "ratchet.json",
+  "find": "          \"--self-check\"\n",
+  "replace": "          \"--all\"\n",
+  "expect_red": [
+   "TST-2236"
+  ],
+  "why": "手元 CI が規約の検査をしないまま緑になり、GitHub で初めて赤になります。",
+  "by": "skill",
+  "promise": "PRM-1013"
+ },
+ {
+  "key": "d959496ea9801a36",
+  "file": "ratchet.json",
+  "find": "\"kind\": \"no_pycache\"",
+  "replace": "\"kind\": \"tests\"",
+  "expect_red": [
+   "TST-2236"
+  ],
+  "why": "手元 CI が生成物の混入を見ないまま緑になり、GitHub で初めて赤になります。",
+  "by": "skill",
+  "promise": "PRM-1013"
+ },
+ {
+  "key": "a0564a524d7ade61",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "          node plugins/vicara/scripts/check_platforms.mts\n",
+  "replace": "          true\n",
+  "expect_red": [
+   "TST-2236"
+  ],
+  "why": "GitHub の CI が実行系の検査をしなくなっても、誰も気づきません。",
+  "by": "skill",
+  "promise": "PRM-1013"
+ },
+ {
+  "key": "87073db788a095ff",
+  "file": "vicara/oss/public.json",
+  "find": "\"bell-guard\": {\"decided\": \"2026-12-06\", \"by\": \"owner-san\"",
+  "replace": "\"bell-guard\": {\"decided\": \"2026-12-06\", \"by\": \"\"",
+  "expect_red": [
+   "TST-2237"
+  ],
+  "why": "だれが公開してよいと決めたか判らない名が、公開の一覧に残ります。",
+  "by": "skill",
+  "promise": "PRM-1014"
+ },
+ {
+  "key": "a3c38f5fc646d923",
+  "file": ".vicara/publish.json",
+  "find": "\"words\": \"~/.config/vicara/maynae-deny-words.txt\"",
+  "replace": "\"words\": \"vicara/oss/deny-words.txt\"",
+  "expect_red": [
+   "TST-2238"
+  ],
+  "why": "出さない語の一覧そのものが、公開の repo に入ります。",
+  "by": "skill",
+  "promise": "PRM-1015"
+ },
+ {
+  "key": "cbcfd2e78b6ecd60",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": ".filter(([, c]) => c > 1)",
+  "replace": ".filter(([, c]) => c > 2)",
+  "expect_red": [
+   "TST-2239"
+  ],
+  "why": "同じ名の試験が 2 本在っても気づかず、変異試験がどちらの赤か決められません。",
+  "by": "skill",
+  "promise": "PRM-1016"
+ },
+ {
+  "key": "04fdd5f2fd208b4d",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": ".map((f) => f.slice(0, -4)).sort();",
+  "replace": ".map((f) => f.slice(0, -4));",
+  "expect_red": [
+   "TST-2234"
+  ],
+  "why": "名簿が名前順でなくなり、夜の走行が作法と体を回す順が機械ごとに変わります。",
+  "by": "skill",
+  "promise": "PRM-1011"
  }
 ]
