@@ -646,7 +646,7 @@
    "TS の試験 test_wiring.ts: 宣言が在るときも…",
    "TS の試験 test_wiring.ts: 同じ記録を2回書かない（分母が片側だけ膨らむ）",
    "TS の試験 test_decisions.ts: 陽性対照: 2行事を当てると、14本以上が台帳に行を出す（1行でも通る形にしない）",
-   "TS の試験 test_decisions.ts: 判定の配線は全部、通した段も台帳に書く（34配線に payload を投げた）",
+   "TS の試験 test_decisions.ts: 判定の配線は全部、通した段も台帳に書く（配線ごとに payload を投げる）",
    "TS の試験 test_topology_families.ts: すべてのフックが台帳へ書ける（record を持つ）"
   ],
   "PRM-921": [
@@ -1182,7 +1182,7 @@
    "TS の試験 test_wiring.ts: command がインタプリタを明示している",
    "TS の試験 test_wiring.ts: command のパスが引用符で囲まれている",
    "TS の試験 test_wiring.ts: hooks に timeout がある",
-   "TS の試験 test_decisions.ts: 全62配線に `role` が在る（判定 / 溜める / 数える）",
+   "TS の試験 test_decisions.ts: 全配線に `role` が在る（判定 / 溜める / 数える）",
    "TS の試験 test_mutation_harness.ts: hooks.json が宣言したとおりのコマンドで、実際に起動できる"
   ],
   "PRM-928": [
