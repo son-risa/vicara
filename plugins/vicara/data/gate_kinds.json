@@ -44,7 +44,6 @@
     "run-guard": {"kind": "A", "why": "測定中に計器を動かすと測りが壊れる / touching instruments during a measurement"},
     "secret-guard": {"kind": "A", "why": "秘密を読ませない・書かせない / secrets"},
     "token-advice": {"kind": "C", "why": "トークンの知らせ / token notices"},
-    "track-guard": {"kind": "B", "why": "宣言した仕事の外を触る癖 / touching outside the declared work"},
     "transcript-guard": {"kind": "A", "why": "会話の記録に書かない / never write into the transcript"},
     "stall-watch": {"kind": "C", "why": "残った仕事を動かす物が無い返事の終わりを数える（段 0 は止めない） / counts reply ends with work left and nothing to move it (stage 0 stops nothing)"},
     "policy-guard": {"kind": "C", "why": "方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える（段 0 は止めない） / counts reply ends that hand the owner a choice, work or a wait the policies say the AI should carry (stage 0 stops nothing)"},

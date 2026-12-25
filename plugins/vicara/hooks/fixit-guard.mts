@@ -21,10 +21,10 @@
 //
 //   PostToolUse: remembers the files written in the turn (Write / Edit / NotebookEdit) in <state>/fixit/<prompt_id or session_id>.json.
 //   Stop: reads the list and removes it (once a turn), then judges the last reply.
-//   **The declaration is the trigger**, the same as track-guard: with no .ratchet/track.md above cwd it does nothing.
+//   **The declaration is the trigger**: with no .ratchet/track.md above cwd it does nothing.
 //   Not bound: rewordings outside the table (「至らなかった」) do not hit; whether a touched hook is a real fix is not checked.
 //   PostToolUse: そのターンで書いた file を <状態の置き場>/fixit/<prompt_id か session_id>.json に覚える。Stop: 読んで消し（1 ターンにつき 1 回）、
-//   最後の返事を判定する。**宣言が引き金**（track-guard と同じ。cwd の上に .ratchet/track.md が無ければ何もしない）。
+//   最後の返事を判定する。**宣言が引き金**（cwd の上に .ratchet/track.md が無ければ何もしない）。
 //   縛れていないもの: 表に無い言い方（「至らなかった」）は当たらない。hooks を触っていても、それが本当に効く修正かは見ていない。
 //
 //   Moved from fixit-guard.py to TS on 2026-10-28 (the ninth gate of the move). The judging did not change. Python's re on str was

@@ -49,6 +49,7 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | Gate | What it watches | Effect |
 |---|---|---|
 | `dispatch` | The single entry point for every hook event. `registry.json` decides which gates run, side by side, with a 10-second limit. When several stop, all reasons are shown. | (entry point) |
+| `abspath-guard` | A home-directory absolute path, a path into another skill, or letters of an unintended writing system, before Write/Edit under a skill folder. | Stops |
 | `analogy-guard` | Analogies that a person has not judged sound, counted before and after Write/Edit. | Stops when the count grows |
 | `anchor-guard` | Writes to the anchor files, the targets with a fixed answer that check the mutation harness. | Stops unless the user's own message allows it |
 | `defer-guard` | Deferred mutation tests merged into main, before a push. | Stops when the oldest has waited too long |
@@ -60,7 +61,7 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | `publish-guard` | The tree, commit messages, author addresses, and PR title and body, before a push or a PR to a public repository. | Stops on a word that must not go out |
 | `run-guard` | Git commands that would move the measured plugin trees while a measurement runs. | Stops |
 
-Five more gates (`abspath-guard`, `fixit-guard`, `recall-guard`, `track-guard`, `verify-guard`) have been resting since 2026-12-03, because none of them would have stopped anything from 2026-11-19 to 12-03. Their code and tests stay. See the [README](https://github.com/son-risa/vicara/blob/main/README.md) for what each one watches.
+One more gate (`fixit-guard`) has been resting since 2026-12-03, because it would not have stopped anything from 2026-11-19 to 12-03. Its code and tests stay. See the [README](https://github.com/son-risa/vicara/blob/main/README.md) for what it watches.
 
 ## About this repository
 

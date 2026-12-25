@@ -163,8 +163,6 @@
     "stall-watch.py",
     "token-advice.mts",
     "token-advice.py",
-    "track-guard.mts",
-    "track-guard.py",
     "transcript-guard.mts",
     "transcript-guard.py"
    ]
@@ -449,7 +447,6 @@
     "secret-guard",
     "stall-watch",
     "token-advice",
-    "track-guard",
     "transcript-guard"
    ]
   },
@@ -866,7 +863,6 @@
     "observe_undated",
     "off",
     "off_form",
-    "off_track",
     "ok",
     "ok_after_runs",
     "ok_at_stop",
@@ -1099,8 +1095,6 @@
     "stall-watch.py",
     "token-advice.mts",
     "token-advice.py",
-    "track-guard.mts",
-    "track-guard.py",
     "transcript-guard.mts",
     "transcript-guard.py"
    ]
@@ -1403,8 +1397,6 @@
     "stall-watch.py",
     "token-advice.mts",
     "token-advice.py",
-    "track-guard.mts",
-    "track-guard.py",
     "transcript-guard.mts",
     "transcript-guard.py"
    ]

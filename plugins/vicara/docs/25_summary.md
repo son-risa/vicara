@@ -85,7 +85,7 @@ Arm B  `deny_rc_after_pipe` **1 case**   Arm A  **0 cases**
 Placing `.ratchet/track.md` took `*_asleep` from **57 cases → 0 cases**
 ```
 
-**And when the sleeping `track-guard` was run for the first time, 3 holes came out.**
+**And when the sleeping `track-guard` (deleted on 2026-12-25) was run for the first time, 3 holes came out.**
 
 ### 2.5 **The evidence that the mechanisms actually work is in the everyday records, not in experiments**
 

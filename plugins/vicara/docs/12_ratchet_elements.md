@@ -276,7 +276,7 @@ The layer that binds launches (stops before a subagent moves)
 　body-guard: binds how each subagent uses tools → 4.4
 
 The layer that binds reports (sends back at the end of the turn. Fires at Stop)
-　track-guard: stops when something outside the declared work is touched
+　track-guard (deleted on 2026-12-25): stops when something outside the declared work is touched
 　fixit-guard: stops when you admitted your own failure but touched not a single mechanism
 　verify-guard (deleted on 2026-12-16): stops when you fixed code and wrote "it works" but never once ran
 　　it

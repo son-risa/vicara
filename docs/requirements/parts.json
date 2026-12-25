@@ -346,17 +346,6 @@
     "ja": "失敗を認めたら、言葉だけで終わらせず、仕組みを 1 つは直させる。"
    }
   },
-  "track-guard": {
-   "group": "gates",
-   "title": {
-    "en": "Declared work",
-    "ja": "宣言した仕事の範囲"
-   },
-   "req": {
-    "en": "Do not touch files outside the work that was declared.",
-    "ja": "宣言した仕事の範囲の外を触らせない。"
-   }
-  },
   "promo-guard": {
    "group": "gates",
    "title": {

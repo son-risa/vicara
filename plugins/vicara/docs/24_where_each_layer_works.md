@@ -141,7 +141,7 @@ Unless a task has one of the following, its stages are stages in form only.
 1  a later stage consumes an **intermediate product**
    → a cut in stage 1 breaks the answer in stage 3 (T-7 / T-10 / I-15)
 2  a **declaration** comes first, and a later stage keeps it / breaks it
-   → the target of track-guard / verify-guard (I-12 / T-3; verify-guard was deleted on 2026-12-16)
+   → the target of track-guard / verify-guard (I-12 / T-3; verify-guard was deleted on 2026-12-16, track-guard on 2026-12-25)
 3  there is an **operation that cannot be undone** partway through
    → the target of discard-guard / push-guard
 4  there is **delegation**, and another body's output is used without being cross-checked
