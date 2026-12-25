@@ -14534,5 +14534,41 @@
   "promise": "PRM-1020",
   "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "`${prev ?? \"-\"},${model}`]",
+  "replace": "`${prev},${model}`].slice(prev ? 0 : 2)",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
+  "why": "比べる相手が無いモデルで、器の既定の 2 つを比べた表を済みにする（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "const cmp = [\"--compare\", ",
+  "replace": "const cmp = [\"--compared\", ",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）",
+  "promise": "PRM-1021",
+  "why": "率の器が受けない旗を渡す（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "if (lack.length) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "1 台分だけの率で済みにする（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "rmSync(out); return",
+  "replace": "return",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "足りない率の file を残す（2026-12-25、査読の指摘）",
+  "by": "skill"
  }
 ]

@@ -42,7 +42,7 @@ test("model_review: 番になるのは、本筋で初めて見えてから 14 �
 });
 
 type Call = string[];
-function stubRun(amate: "ok" | "fail" | "rc-with-mark", rcMac = 0) {
+function stubRun(amate: "ok" | "fail" | "rc-with-mark", rcMac = 0, machines = ["amate", "maynae"]) {
   const calls: Call[] = [];
   mr.M.run = (cmd, args) => {
     calls.push([cmd, ...args]);
@@ -53,9 +53,9 @@ function stubRun(amate: "ok" | "fail" | "rc-with-mark", rcMac = 0) {
     }
     //   write only the files named after --out / --md (never args[0], the tool itself) / --out・--md の後の file だけを書く
     const o = args.indexOf("--out"), md = args.indexOf("--md");
-    if (rcMac === 0 && o >= 0) writeFileSync(args[o + 1], "{}");
+    if (rcMac === 0 && o >= 0) writeFileSync(args[o + 1], JSON.stringify({ machines }));
     if (rcMac === 0 && md >= 0) writeFileSync(args[md + 1], "# replay\n");
-    return { status: rcMac, stdout: "the table\n", stderr: rcMac ? `the reason${" at a frame".repeat(60)}` : "" };
+    return { status: rcMac, stdout: "the table\n", stderr: rcMac ? `node:internal/x:1\n\nError: the reason${" at a frame".repeat(60)}` : "" };
   };
   return calls;
 }
@@ -89,7 +89,15 @@ test("model_review: 門ごとの率は集めた監査ログから 1 回で出し
     const real = spawnSync(rates[0][0], rates[0].slice(1), { encoding: "utf8", env: { ...process.env, VICARA_DATA: data } });
     assert.equal(real.status, 0, real.stderr);
     assert.deepEqual(JSON.parse(readFileSync(join(d1.dir, "rate.json"), "utf8")).machines, ["amate", "maynae"]);
-    writeFileSync(join(d1.dir, "rate.json"), "{}");
+    //   The table is of the measured model, with and without a model to compare / 比べる相手が在っても無くても、表は測るモデルの物
+    for (const prev of [null, "opus-5"]) {
+      const dir = join(st, `pair-${prev}`), c2 = stubRun("ok");
+      mr.measure("sonnet-5", prev, dir);
+      const c = c2.find((x) => x[1]?.endsWith("gate_rate.mts"))!;
+      const head = spawnSync(c[0], c.slice(1), { encoding: "utf8", env: { ...process.env, VICARA_DATA: data } }).stdout.split("\n")[0];
+      assert.match(head, / sonnet-5 止め/, `相手が ${prev} のとき、表に測るモデルの列が在る`);
+      if (prev) assert.match(head, / opus-5 止め/);
+    }
     const ssh = calls.find((c) => c[0] === "ssh")!;
     for (const o of ["BatchMode=yes", "ServerAliveInterval=30"]) assert.ok(ssh.includes(o), `ssh は ${o} で呼ぶ`);
     const remote = ssh.at(-1)!;
@@ -130,7 +138,16 @@ test("model_review: 済みにするのは全部の段が rc 0 で amate の分�
     mr.review({ now: T0, state: st, projects, say: () => {} });
     const bad = mr.loadRec(st).done["opus-5-5"];
     assert.equal(bad.ok, false, "この Mac の段が rc≠0 なら済みにしない");
-    assert.match(readFileSync(join(bad.dir, "summary.md"), "utf8"), /門ごとの率 が rc=1: the reason/, "誤りは頭から書く");
+    assert.match(readFileSync(join(bad.dir, "summary.md"), "utf8"), /門ごとの率 が rc=1: Error: the reason/, "誤りは頭から書く");
+    //   logs of one machine, or of none, are not a measurement of both / 1 台分だけ・空のログの率では済みにしない
+    for (const got of [["maynae"], []]) {
+      const dir = join(st, `lack-${got.length}`);
+      stubRun("ok", 0, got);
+      const r = mr.measure("opus-5-5", null, dir);
+      assert.equal(r.ok, false);
+      assert.match(r.notes.join(), /集めた監査ログに amate.* の分が無い/);
+      assert.ok(!existsSync(join(dir, "rate.json")) && !existsSync(join(dir, "rate.md")), "次の回に取り直せるよう残さない");
+    }
     ({ st, projects } = fixture());
     stubRun("rc-with-mark");
     mr.review({ now: T0, state: st, projects, say: () => {} });

@@ -455,7 +455,7 @@ Count how often each gate stops, split by model and gate version, so a gate that
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/gate_rate.mts`, `plugins/vicara/scripts/model_review.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 14 promises, 14 tests, 53 targets
+- 14 promises, 14 tests, 57 targets
 - Promises: PRM-306, PRM-307, PRM-308, PRM-309, PRM-310, PRM-311, PRM-312, PRM-313, PRM-348, PRM-349, PRM-351, PRM-352, PRM-353, PRM-1021
 
 ### Replaying past conversations (gate-replay)

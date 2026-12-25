@@ -30,7 +30,7 @@
 //   Usage / 使い方:
 //     node plugins/vicara/scripts/model_review.mts --status            which models are due / どのモデルが測り直しの番か
 //     node plugins/vicara/scripts/model_review.mts --run [--model M]   measure now (the due one, or M) / いま測る
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +49,7 @@ export const C = {
   STATE: idle_state_dir(),   // the idle check's folder (it calls review with its own) / 点検の置き場
   PROJECTS: join(process.env.HOME ?? "", ".claude", "projects"),
   AMATE: "amate",
+  MACHINES: ["amate", "maynae"],   // the machines whose collected logs the rates must cover / 率が覆っていなければならない機械
   AMATE_COPY: "~/.claude/plugins/local/vicara",
   AMATE_NODE: "/opt/homebrew/bin/node",   // Volta's default node on amate cannot run .mts (memory model-review-gate-rate-1124)
   //   One step's limit, about 3 times the longest step measured at the idle check's own priority. The idle check runs from launchd as
@@ -134,30 +135,37 @@ export function remoteCommand(tag: string): string {
 }
 
 /** Measure one model on both machines and write the folder. `busy` is asked between the steps; a busy answer stops with `stopped`.
- *  ok only when every step exited 0 and amate's part arrived
- *  1 つのモデルを 2 台で測り、folder を書く。段の間で `busy` に聞き、空いていなければ stopped で止める。ok は全部の段が rc 0 で amate の分が届いた時だけ */
+ *  ok only when every step exited 0, the rates cover every machine and amate's part arrived
+ *  1 つのモデルを 2 台で測り、folder を書く。段の間で `busy` に聞き、空いていなければ stopped で止める。ok は全部の段が rc 0 で、率が全部の機械を覆い、amate の分が届いた時だけ */
 export function measure(model: string, prev: string | null, dir: string, busy: () => string[] = () => []):
   { ok: boolean; amate: "ok" | "missing"; notes: string[]; stopped?: string } {
   mkdirSync(dir, { recursive: true });
   const notes: string[] = [];
   let failed = false;
   const node = process.execPath, rate = join(HERE, "gate_rate.mts"), replay = join(HERE, "gate_replay.mts");
-  const cmp = prev ? ["--compare", `${prev},${model}`] : [];
+  //   Always name the measured model: without a pair the tool compares its own two defaults, and the table would lack this model
+  //   測るモデルを必ず名指す。渡さないと器は自分の既定の 2 つを比べ、このモデルの無い表になる
+  const cmp = ["--compare", `${prev ?? "-"},${model}`];
   const lang = { MAYNAE_REPLY_LANG: "ja" };   // gate_replay refuses to replay lang under another language (PR 2) / ja でないと lang を流さない
   const step = (name: string, file: string, f: () => ReturnType<Run>): void => {
     if (existsSync(join(dir, file))) return;   // the same day's earlier try made it / 同じ日の前の回で作った
     const r = f();
     if (r.status === 0) return;
     failed = true;
-    notes.push(`${name} が rc=${r.status}: ${r.stderr.slice(0, 300)}`);
+    notes.push(`${name} が rc=${r.status}: ${(/^\w*Error: .*$/mu.exec(r.stderr)?.[0] ?? r.stderr).slice(0, 300)}`);
   };
   const stop = (): string | undefined => { const w = busy(); return w.length ? w.join("／") : undefined; };
   //   Until 2026-12-25 each machine's rates were taken and merged here; the tool's default had become the collected logs, already merged, so
   //   the merge was refused and the model stayed due for 8 days / 12-25 までは機械ごとに率を取って合わせていた。器の既定が合わせ済みの
   //   集めたログに替わっていたので合算が拒まれ、8 日続けて番のままだった
-  step("門ごとの率", "rate.json", () => {
-    const r = M.run(node, [rate, ...cmp, "--out", join(dir, "rate.json")]);
-    if (r.status === 0) writeFileSync(join(dir, "rate.md"), r.stdout);
+  //   rate.md is written last, so it marks a finished step / rate.md を最後に書く。在れば段が終わった印
+  step("門ごとの率", "rate.md", () => {
+    const out = join(dir, "rate.json"), r = M.run(node, [rate, ...cmp, "--out", out]);
+    if (r.status !== 0) return r;
+    const got: string[] = JSON.parse(readFileSync(out, "utf8")).machines ?? [];
+    const lack = C.MACHINES.filter((m) => !got.includes(m));
+    if (lack.length) { rmSync(out); return { ...r, status: 1, stderr: `集めた監査ログに ${lack.join("・")} の分が無い` }; }
+    writeFileSync(join(dir, "rate.md"), r.stdout);
     return r;
   });
   let s = stop(); if (s) return { ok: false, amate: "missing", notes, stopped: s };

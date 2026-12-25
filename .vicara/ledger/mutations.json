@@ -20538,5 +20538,53 @@
   "why": "判定が使えなかった回を、門の止めと数える（2026-12-25、案 A の続き）",
   "by": "skill",
   "promise": "PRM-1020"
+ },
+ {
+  "key": "9201fdad4afc06e1",
+  "file": "plugins/vicara/scripts/model_review.mts",
+  "find": "`${prev ?? \"-\"},${model}`]",
+  "replace": "`${prev},${model}`].slice(prev ? 0 : 2)",
+  "expect_red": [
+   "TST-1647"
+  ],
+  "why": "比べる相手が無いモデルで、器の既定の 2 つを比べた表を済みにする（2026-12-25、査読の指摘）",
+  "by": "skill",
+  "promise": "PRM-1021"
+ },
+ {
+  "key": "5e14d383bc305c97",
+  "file": "plugins/vicara/scripts/model_review.mts",
+  "find": "const cmp = [\"--compare\", ",
+  "replace": "const cmp = [\"--compared\", ",
+  "expect_red": [
+   "TST-1647"
+  ],
+  "why": "率の器が受けない旗を渡す（2026-12-25、査読の指摘）",
+  "by": "skill",
+  "promise": "PRM-1021"
+ },
+ {
+  "key": "850bbfbc219347ae",
+  "file": "plugins/vicara/scripts/model_review.mts",
+  "find": "if (lack.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-1649"
+  ],
+  "why": "1 台分だけの率で済みにする（2026-12-25、査読の指摘）",
+  "by": "skill",
+  "promise": "PRM-352"
+ },
+ {
+  "key": "808341047a92c79c",
+  "file": "plugins/vicara/scripts/model_review.mts",
+  "find": "rmSync(out); return",
+  "replace": "return",
+  "expect_red": [
+   "TST-1649"
+  ],
+  "why": "足りない率の file を残す（2026-12-25、査読の指摘）",
+  "by": "skill",
+  "promise": "PRM-352"
  }
 ]
