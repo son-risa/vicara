@@ -59,6 +59,7 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | `promo-guard` | A landing that promotes a review candidate to a rule. | Stops without a full review record |
 | `publish-guard` | The tree, commit messages, author addresses, and PR title and body, before a push or a PR to a public repository. | Stops on a word that must not go out |
 | `run-guard` | Git commands that would move the measured plugin trees while a measurement runs. | Stops |
+| `usage-note` | The pace of the 7-day usage, at each message. | Notes once per conversation when it would run out before the reset; past 130%, asks one conversation to notify your phone |
 
 One more gate (`fixit-guard`) has been resting since 2026-12-03, because it would not have stopped anything from 2026-11-19 to 12-03. Its code and tests stay. See the [README](https://github.com/son-risa/vicara/blob/main/README.md) for what it watches.
 

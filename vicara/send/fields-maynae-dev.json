@@ -162,7 +162,9 @@
     "token-advice.mts",
     "token-advice.py",
     "transcript-guard.mts",
-    "transcript-guard.py"
+    "transcript-guard.py",
+    "usage-note.mts",
+    "usage-note.py"
    ]
   },
   "capped": {
@@ -444,7 +446,8 @@
     "secret-guard",
     "stall-watch",
     "token-advice",
-    "transcript-guard"
+    "transcript-guard",
+    "usage-note"
    ]
   },
   "input": {
@@ -616,6 +619,9 @@
    "kind": "ver"
   },
   "probes": {
+   "kind": "B"
+  },
+  "projected": {
    "kind": "B"
   },
   "promises": {
@@ -972,6 +978,8 @@
     "unverified_hearsay",
     "unwatched_change",
     "upstream_removed",
+    "usage_pace",
+    "usage_pace_phone",
     "user_allowed",
     "verdict",
     "vm_baseline",
@@ -1087,7 +1095,9 @@
     "token-advice.mts",
     "token-advice.py",
     "transcript-guard.mts",
-    "transcript-guard.py"
+    "transcript-guard.py",
+    "usage-note.mts",
+    "usage-note.py"
    ]
   },
   "seeded": {
@@ -1387,7 +1397,9 @@
     "token-advice.mts",
     "token-advice.py",
     "transcript-guard.mts",
-    "transcript-guard.py"
+    "transcript-guard.py",
+    "usage-note.mts",
+    "usage-note.py"
    ]
   },
   "would_stop": {

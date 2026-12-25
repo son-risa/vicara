@@ -59,6 +59,7 @@ claude plugin install vicara@vicara
 | `promo-guard` | 査読の候補を決まりへ昇格させる着地。 | 部分でない査読の記録が無ければ止める |
 | `publish-guard` | 公開の repo への push・PR の前に、木・commit の文と作者のアドレス・PR の題と本文。 | 外へ出さない語が 1 つでもあれば止める |
 | `run-guard` | 測定が走っている間に、測っている plugin の木を動かす git の命令。 | 止める |
+| `usage-note` | 発言のたびに、7 日枠の使用量のペース。 | リセットの前に尽きる見込みなら、会話ごとに 1 回知らせる。130% を越えたら、1 つの会話に電話への知らせを頼む |
 
 ほかの 1 本（`fixit-guard`）は、2026-12-03 から休ませています。2026-11-19〜12-03 に止めるはずの場面が 1 度も無かったためで、コードと試験は残しています。見るものは [README](https://github.com/son-risa/vicara/blob/main/README_ja.md) にあります。
 

@@ -412,6 +412,17 @@
     "ja": "会話の始めに、受け持ちのセッションへ点検の結果を知らせる。一度も回っていないときも、そう知らせる。"
    }
   },
+  "usage-note": {
+   "group": "gates",
+   "title": {
+    "en": "News that usage will run short",
+    "ja": "使用量が足りなくなる知らせ"
+   },
+   "req": {
+    "en": "When the 7-day usage is set to run out before its reset, tell each conversation once, and ask one of them to notify the user's phone when it is far over.",
+    "ja": "7 日枠がリセットの前に尽きる見込みのとき、会話ごとに 1 回知らせる。大きく越える見込みなら、1 つの会話に、利用者の電話への知らせも頼む。"
+   }
+  },
   "dispatch": {
    "group": "gates",
    "title": {
@@ -529,8 +540,8 @@
     "ja": "使用量の表示"
    },
    "req": {
-    "en": "Show how much of the usage limits is spent, keep it over time, and warn when one conversation spends fast.",
-    "ja": "使用枠をどれだけ使ったかを画面に出して残し、1 つの会話の使い方が速いときは目立たせる。"
+    "en": "Show how much of the usage limits is spent, keep it over time with the newest value and its pace, and warn when one conversation spends fast.",
+    "ja": "使用枠をどれだけ使ったかを画面に出し、いちばん新しい値とペースも残す。1 つの会話の使い方が速いときは目立たせる。"
    }
   },
   "plain": {

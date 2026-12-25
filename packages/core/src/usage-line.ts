@@ -64,6 +64,68 @@ export function minuteKey(session: unknown, now: Date): string {
   return `${typeof session === "string" ? session : "-"}@${now.toISOString().slice(0, 16)}`;
 }
 
+/** The one shared "latest" value for every session on this machine, or null when this input must not replace it.
+ *  A session that is idle keeps redrawing the percentage of its last reply, so "the last one written" swings between old and new values
+ *  (December 2026, one machine: 189 false falls of 5 points or more). Only a session that has spent since its last row carries a new value.
+ *  この機械の全部の会話で使う「いちばん新しい値」1 つ。この入力で置き換えてはいけないときは null。
+ *  止まっている会話は、最後の返事のときの % を描き直し続けるので、「最後に書かれた値」は新旧を行き来する（2026 年 12 月、1 台で、
+ *  5 ポイント以上の偽の下がりが 189 回）。前の行から費用が増えた会話だけが、新しい値を持つ */
+export function latest(rows: unknown[], r: Record<string, unknown>): Record<string, unknown> | null {
+  const cost = num(r.session_cost_usd);
+  if (r.seven === null || r.session === null || cost === null) return null;
+  let last: { t: number; c: number } | null = null;
+  for (const x of rows) {
+    if (!x || typeof x !== "object") continue;
+    const o = x as Record<string, unknown>;
+    const t = typeof o.t === "string" ? Date.parse(o.t) : NaN;
+    const c = num(o.session_cost_usd);
+    if (o.session !== r.session || !Number.isFinite(t) || c === null) continue;
+    if (!last || t >= last.t) last = { t, c };
+  }
+  if (!last || cost <= last.c) return null;
+  return { t: r.t, seven: r.seven, seven_resets: r.seven_resets, session: r.session };
+}
+
+const WEEK_MS = 7 * 86400_000;
+const DAY_MS = 86400_000;
+
+/** Time from a to b, counting the part after doubleUntil twice: while "up to 2x usage" lasts the percentage already includes it, so after
+ *  it ends the same work can move the percentage up to twice as fast (taken as the maximum) /
+ *  a から b までの時間。doubleUntil より後は 2 倍に数える: 「最大 2 倍使える」間の % はもうそれを含んでいるので、終わった後は同じ仕事で
+ *  % が最大 2 倍の速さで伸びる（最大として扱う） */
+function weighted(a: number, b: number, doubleUntil: number | null): number {
+  if (b <= a) return 0;
+  return b - a + (doubleUntil === null ? 0 : Math.max(0, b - Math.max(a, doubleUntil)));
+}
+
+/** The latest value with its pace: projected is the percentage at the window's reset if the pace so far goes on (null for the first day, when it
+ *  swings too much); suggest_usage says since when there is a reason to look at /usage, each reason once per window.
+ *  The pace is counted from the window's start, or from a fall of 5 points or more inside the window (a free reset keeps the reset time). /
+ *  最新の値にペースを添える: projected は今までのペースが続いたときの、枠のリセットの時刻の %（始めの 1 日は振れが大きいので null）。
+ *  suggest_usage は /usage を見る理由がいつから在るか。同じ理由は 1 つの枠に 1 回。
+ *  ペースの起点は枠の始め。枠の中で 5 ポイント以上下がったらそこから（無料リセットは、リセットの時刻を変えない） */
+export function withPace(cur: Record<string, unknown>, prev: unknown, doubleUntil: number | null = null): Record<string, unknown> {
+  const now = Date.parse(String(cur.t)), seven = num(cur.seven), resets = num(cur.seven_resets);
+  if (!Number.isFinite(now) || seven === null || resets === null) return { ...cur, projected: null, from: null, suggest_usage: {} };
+  const end = resets * 1000;
+  const p = prev && typeof prev === "object" ? (prev as Record<string, unknown>) : {};
+  const same = p.seven_resets === resets;
+  const pf = same && p.from && typeof p.from === "object" ? (p.from as Record<string, unknown>) : {};
+  const pt = Date.parse(String(pf.t)), ps = num(pf.seven), before = num(p.seven);
+  let from = Number.isFinite(pt) && ps !== null ? { t: pt, seven: ps } : { t: end - WEEK_MS, seven: 0 };
+  if (same && before !== null && before - seven >= 5) from = { t: now, seven };
+  const spent = weighted(from.t, now, doubleUntil);
+  const projected = now - from.t < DAY_MS || end <= now || spent <= 0 ? null
+    : Math.round(seven + (Math.max(0, seven - from.seven) * weighted(now, end, doubleUntil)) / spent);
+  const told = same && p.suggest_usage && typeof p.suggest_usage === "object" ? (p.suggest_usage as Record<string, unknown>) : {};
+  const suggest: Record<string, unknown> = { ...told };
+  const add = (k: string, on: boolean) => { if (on && !(k in suggest)) suggest[k] = cur.t; };
+  add("week_start", true);
+  add("pace", projected !== null && projected > 100);
+  add("over80", seven > 80);
+  return { ...cur, projected, from: { t: new Date(from.t).toISOString(), seven: from.seven }, suggest_usage: suggest };
+}
+
 /** The hourly spend limit in USD: $MAYNAE_USAGE_HOURLY_USD when it is a positive number, else 10 (token inventory candidate 4) /
  *  1 時間の額の目安（ドル）: $MAYNAE_USAGE_HOURLY_USD が正の数ならそれ、無ければ 10（トークンの棚卸しの候補 4） */
 export function hourlyLimit(env: Record<string, string | undefined> = process.env): number {

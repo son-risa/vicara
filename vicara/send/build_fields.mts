@@ -55,8 +55,8 @@ const HAND: Record<string, string[]> = {
     "total", "stray", "seen", "capped", "seeded", "verdicts", "limit", "ts", "age_h", "配布_不明",
     "would_stop", "open", "bg_running", "crons", "work_lines", "bad_lines", "tail_cut", "stop_active",
     "hard", "waited_ms", "moved",
-    "word_asked", "p", "status",
-    "max"],  // 2026-12-17: vendor の maynae の peer-guard が規則 task_too_long で書く上限の数（4000 など）。秘密を含まない（team-lead の判じ）  // 2026-12-16: progress-guard（maynae 0.34.0）の語の印の答え・progress-judge の分類器の確率・Haiku の呼び出しの終了値（どれも数か真偽）  // moved: 2026-12-15 push-guard の rerun_stale が書く、main が進んだ commit の数  // 2026-12-15: dispatch の killed_stragglers が強く殺した数・ledger-watch の lock_busy が待った ms（どちらも数）
+    "word_asked", "p", "status", "projected",
+    "max"],  // projected: 2026-12-26 usage-note の見込みの %（数）  // 2026-12-17: vendor の maynae の peer-guard が規則 task_too_long で書く上限の数（4000 など）。秘密を含まない（team-lead の判じ）  // 2026-12-16: progress-guard（maynae 0.34.0）の語の印の答え・progress-judge の分類器の確率・Haiku の呼び出しの終了値（どれも数か真偽）  // moved: 2026-12-15 push-guard の rerun_stale が書く、main が進んだ commit の数  // 2026-12-15: dispatch の killed_stragglers が強く殺した数・ledger-watch の lock_busy が待った ms（どちらも数）
   C: ["session", "agent_id", "key", "sha", "task_hash", "stamp_key",
     "maynae", "配布", "pid"],
   //   2026-12-15: dispatch の gate_version の門の版。vicara を公開したので、版（commit の頭か "v" と plugin の版）は誰でも見られる。

@@ -8822,5 +8822,53 @@
  "TST-2244": {
   "name": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す",
   "runner": "contract"
+ },
+ "TST-2245": {
+  "name": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない",
+  "runner": "contract"
+ },
+ "TST-2246": {
+  "name": "TS の試験 test_usage_line.ts: 最新の値: 前の行から費用が増えた会話の値だけを採る。止まっている会話・初めて見る会話・費用や 7 日枠の無い入力は採らない",
+  "runner": "contract"
+ },
+ "TST-2247": {
+  "name": "TS の試験 test_usage_line.ts: ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない",
+  "runner": "contract"
+ },
+ "TST-2248": {
+  "name": "TS の試験 test_usage_line.ts: ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る",
+  "runner": "contract"
+ },
+ "TST-2249": {
+  "name": "TS の試験 test_usage_line.ts: ペース: 最大 2 倍の期間が終わった後の時間は、2 倍に数える（これから延ばす分も、過ぎた分も）",
+  "runner": "contract"
+ },
+ "TST-2250": {
+  "name": "TS の試験 test_usage_line.ts: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す",
+  "runner": "contract"
+ },
+ "TST-2251": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせる",
+  "runner": "contract"
+ },
+ "TST-2252": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
+  "runner": "contract"
+ },
+ "TST-2253": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
+  "runner": "contract"
+ },
+ "TST-2254": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる",
+  "runner": "contract"
+ },
+ "TST-2255": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
+  "runner": "contract"
+ },
+ "TST-2256": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
+  "runner": "contract"
  }
 }

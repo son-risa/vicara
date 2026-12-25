@@ -16,14 +16,20 @@
 //   この会話がこの 1 時間に $10（Claude Code の cost.total_cost_usd。会話で使ったモデルの API の値段）を超えて使ったら、行にそう添える
 //   （候補 4。目安は $MAYNAE_USAGE_HOURLY_USD で変えられる）。1 時間は、この機械の今日と昨日（UTC）の行から読む。
 //   行は入力に枠の使用率があるときだけ書くので、API キーのログイン（枠が無い）では知らせない。
+//   It also keeps <state>/usage/latest.json, the newest 7-day value on this machine (t, seven, seven_resets, session, and the pace: projected, from,
+//   suggest_usage; <state>/usage/double-until holds the ISO time an "up to 2x usage" period ends, if any), replaced whole
+//   (written beside it, then renamed). Only a session that has spent since its last row replaces it: an idle session redraws an old value.
+//   <状態の置き場>/usage/latest.json に、この機械でいちばん新しい 7 日枠の値（t・seven・seven_resets・session と、ペース: projected・from・suggest_usage）も 1 つ置く。
+//   「最大 2 倍使える」期間が在れば、終わりの時刻（ISO）を <状態の置き場>/usage/double-until に置く。丸ごと
+//   置き換える（隣に書いてから名前を替える）。置き換えるのは前の行から費用が増えた会話だけ（止まっている会話は古い値を描き直す）。
 //   $MAYNAE_USAGE_NOW (ISO time) fixes the clock, for tests only / $MAYNAE_USAGE_NOW（ISO の時刻）で時計を固定する（試験のため）。
 //   The state directory is $MAYNAE_STATE_DIR, else $XDG_STATE_HOME/ratchet, else ~/.local/state/ratchet (the same as the hooks).
 //   状態の置き場は $MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/ratchet、無ければ ~/.local/state/ratchet（フックと同じ）。
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { msg } from "../src/messages.ts";
-import { hourlyLimit, hourlyNote, hourlySpend, label, minuteKey, row, usageOf } from "../src/usage-line.ts";
+import { hourlyLimit, hourlyNote, hourlySpend, label, latest, minuteKey, row, usageOf, withPace } from "../src/usage-line.ts";
 
 const home = homedir();
 const dir = join(process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(home, ".local", "state"), "ratchet"), "usage");
@@ -47,6 +53,19 @@ try {
     }
     text += hourlyNote(hourlySpend(rows, r.session, r.session_cost_usd as number | null, now), hourlyLimit());
     mkdirSync(dir, { recursive: true });
+    const newest = latest(rows, r);
+    if (newest) {
+      //   Its own try: a failure here must not lose the row / 自分の try に入れる: ここの失敗で行を失わない
+      try {
+        const tmp = join(dir, `latest.json.${process.pid}.tmp`);
+        let prev: unknown = null;
+        try { prev = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8")); } catch { /* none yet, or broken / まだ無いか壊れている */ }
+        let until = NaN;
+        try { until = Date.parse(readFileSync(join(dir, "double-until"), "utf8").trim()); } catch { /* not in such a period / その期間でない */ }
+        writeFileSync(tmp, JSON.stringify(withPace(newest, prev, Number.isFinite(until) ? until : null)) + "\n");
+        renameSync(tmp, join(dir, "latest.json"));
+      } catch { /* the next reply writes it / 次の返事で書く */ }
+    }
     const lastPath = join(dir, "last-minute.json");
     let last: Record<string, string> = {};
     try {

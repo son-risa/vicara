@@ -1500,6 +1500,16 @@
     "条": "idle-note/点検の知らせを会話の始めに出す",
     "旧名": "idle_unread"
    },
+   "usage-note/usage_pace": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_pace"
+   },
+   "usage-note/usage_pace_phone": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_pace_phone"
+   },
    "peer-guard/vm_baseline": {
     "decision": "note",
     "条": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
