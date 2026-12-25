@@ -23,12 +23,18 @@ test("台帳の名の届かない試験: 的が狙う試験の名と有効な約
 test("試験を約束に結ぶ一覧: 走らなかった試験・有効でない約束・ほかの行がもう持つ試験を指す行は誤り（名は全文で比べ、頭か尻の … だけが残りの字の代わり）", () => {
   const promises = { "PRM-1": { state: "active" }, "PRM-2": { state: "active" }, "PRM-3": { state: "retired" } };
   const ran = ["甲の試験", "甲の試験（続き）", "a.mts: 落ちない", "b.mts: 落ちない", "在るだけ"];
-  const list = (b: Partial<Binds>) => { const r = readBinds({ binds: {}, apart: {}, ...b }, promises, ran); return [[...r.held], r.errors.map((e) => e.split(":")[0])]; };
-  assert.deepEqual(list({ binds: { "PRM-1": ["甲の試験"], "PRM-2": ["…: 落ちない"] }, apart: { "在ることだけを見る": ["在るだけ"] } }),
-    [["甲の試験", "a.mts: 落ちない", "b.mts: 落ちない", "在るだけ"], []]);
+  const list = (b: Partial<Binds>) => { const r = readBinds({ binds: {}, apart: {}, ...b }, promises, ran, ran); return [[...r.held], r.errors.map((e) => e.split(":")[0])]; };
+  assert.deepEqual(list({ binds: { "PRM-1": ["甲の試験"], "PRM-2": ["a.mts…"] }, apart: { "在ることだけを見る": ["在るだけ"] } }),
+    [["甲の試験", "a.mts: 落ちない", "在るだけ"], []]);
   assert.deepEqual(list({ binds: { "PRM-1": ["甲の", "落ちない", ""], "PRM-2": ["…甲の", "の試験…", "…無い…", "…"] } }), [[], ["PRM-1", "PRM-1", "PRM-1", "PRM-2", "PRM-2", "PRM-2", "PRM-2"]]);
   assert.deepEqual(list({ binds: { "PRM-3": ["在るだけ"], "PRM-9": ["甲の試験"] } })[1], ["PRM-3 is not an active promise / 有効な約束でない", "PRM-9 is not an active promise / 有効な約束でない"]);
-  assert.deepEqual(list({ binds: { "PRM-1": ["a.mts…"], "PRM-2": ["….mts…"] } })[1], ["PRM-2"]);
+  assert.deepEqual(list({ binds: { "PRM-1": ["a.mts…"], "PRM-2": ["…a.mts…"] } })[1], ["PRM-2"]);
+});
+
+test("試験を約束に結ぶ一覧の 1 行は、台帳のほかの名がまだ届いていない試験 1 本だけを指す（2 本に当たる … の行と、的か check が届いている試験の行は誤り）", () => {
+  const ran = ["a.mts: 落ちない", "b.mts: 落ちない", "届いた試験"], promises = { "PRM-1": { state: "active" } };
+  const errs = (names: string[]) => readBinds({ binds: { "PRM-1": names }, apart: {} }, promises, ran, ran.slice(0, 2)).errors.map((e) => e.split(" / ")[1]?.split(":")[0]);
+  assert.deepEqual([errs(["a.mts…"]), errs(["…: 落ちない"]), errs(["届いた試験"])], [[], ["2 本に当たる。1 本ずつ書く"], ["的か check がもう届いている。行を消す"]]);
 });
 
 const FIT = join(ROOT, "packages/core/bin/ledger-fit.ts");

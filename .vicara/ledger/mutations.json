@@ -18797,5 +18797,1422 @@
   "why": "記憶が足りない機械で、点検に並んで夜の走行が始まり、機械の記憶を使い切る",
   "by": "skill",
   "promise": "PRM-891"
+ },
+ {
+  "key": "080af231849ed3fc",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (hit.length > 1) errors.push(",
+  "replace": "if (hit.length > 2) errors.push(",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "… の行に、後から足した試験が黙って結ばれる",
+  "by": "skill",
+  "promise": "PRM-893"
+ },
+ {
+  "key": "f2570a2160408aa9",
+  "file": "packages/core/bin/ledger-fit.ts",
+  "find": "if (!free.has(h)) errors.push(",
+  "replace": "if (free.size === 0) errors.push(",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "的が付いた試験の古い行が一覧に黙って残る",
+  "by": "skill",
+  "promise": "PRM-893"
+ },
+ {
+  "key": "329f457ce5e41fb2",
+  "file": "ratchet.json",
+  "find": "\"theory\":",
+  "replace": "\"theory_off\":",
+  "expect_red": [
+   "TST-2150"
+  ],
+  "why": "資料の宣言が消えても資料は残るので、文書の照合が黙って止まる。",
+  "by": "skill",
+  "promise": "PRM-894"
+ },
+ {
+  "key": "0784c4c80ddf2ab4",
+  "file": "plugins/vicara/README_ja.md",
+  "find": "agents/gatekeeper.md   門番",
+  "replace": "   門番",
+  "expect_red": [
+   "TST-2151"
+  ],
+  "why": "実装に在る体が README から抜け、読む人はその体が在ることを知れない。",
+  "by": "skill",
+  "promise": "PRM-895"
+ },
+ {
+  "key": "60d3d3b501c5e04b",
+  "file": "plugins/vicara/scripts/check_consolidation.mts",
+  "find": "if (hit >= Math.max(3, Math.floor(n * 2 / 3))) common.push",
+  "replace": "if (hit > n) common.push",
+  "expect_red": [
+   "TST-2152"
+  ],
+  "why": "兄弟の 3 分の 2 以上に定型が在っても器が出さず、寄せる時を見逃す。",
+  "by": "skill",
+  "promise": "PRM-896"
+ },
+ {
+  "key": "dde40cbec96214c2",
+  "file": "plugins/vicara/data/patterns.json",
+  "find": "\"name\": \"存在しない材料を渡さない\",",
+  "replace": "\"name\": \"課題文に結論を入れない\",",
+  "expect_red": [
+   "TST-2153"
+  ],
+  "why": "同じ手筋の番号が文書と実装で違う規則を指し、片方を直しても伝わらない。",
+  "by": "skill",
+  "promise": "PRM-898"
+ },
+ {
+  "key": "57057ca86e9577e7",
+  "file": "plugins/vicara/scripts/check_consolidation.mts",
+  "find": "return pyIter(d).filter((k) => !startsUnder(k)).length;",
+  "replace": "return pyIter(d).filter((k) => !startsUnder(k)).length + 1;",
+  "expect_red": [
+   "TST-2154"
+  ],
+  "why": "器が刷る件数が実際の数と違い、誤った数をもとに寄せる判断をする。",
+  "by": "skill",
+  "promise": "PRM-897"
+ },
+ {
+  "key": "5930c68d7b39089f",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "if (line.includes(o) && existsSync(pyJoin(sibRoot(o), ref)))",
+  "replace": "if (line.includes(o))",
+  "expect_red": [
+   "TST-2155"
+  ],
+  "why": "兄弟の名が同じ行に在るだけで、実在しない参照先が警告に落ちて CI を通る。",
+  "by": "skill",
+  "promise": "PRM-899"
+ },
+ {
+  "key": "7483215625d4efbc",
+  "file": "plugins/vicara/data/families.md",
+  "find": "効き方で括る。原因では括らない。",
+  "replace": "効き方でも原因でも括る。",
+  "expect_red": [
+   "TST-2156"
+  ],
+  "why": "手で書き換えた頁が正本と食い違ったまま読まれる。",
+  "by": "skill",
+  "promise": "PRM-900"
+ },
+ {
+  "key": "4fef63e19fcb8230",
+  "file": "plugins/vicara/data/claims.json",
+  "find": "\"doc\": \"スキル作成規約\",\n  \"state\": \"current\",\n  \"named_by\": {}",
+  "replace": "\"doc\": \"スキル作成規約\",\n  \"state\": \"current\",\n  \"named_by\": {\"plugins/vicara/scripts/check_skill.mts\": \"例外\"}",
+  "expect_red": [
+   "TST-2157"
+  ],
+  "why": "効いていない例外が登録簿に残り、後で文書の名を直に書いても見逃される。",
+  "by": "skill",
+  "promise": "PRM-901"
+ },
+ {
+  "key": "bfc15a2d2dd9d683",
+  "file": "plugins/vicara/data/families.json",
+  "find": "**2件**（**2026-08-23 時点**）",
+  "replace": "**2件**（**少し前の時点**）",
+  "expect_red": [
+   "TST-2158"
+  ],
+  "why": "数がいつ測った値か分からなくなり、古い数を今の数として使う。",
+  "by": "skill",
+  "promise": "PRM-903"
+ },
+ {
+  "key": "7561ea75a7857e44",
+  "file": "plugins/vicara/data/claims.json",
+  "find": "\"state\": \"moved\",",
+  "replace": "\"state\": \"relocated\",",
+  "expect_red": [
+   "TST-2159"
+  ],
+  "why": "決めていない状態の語が増え、状態で選ぶ道具がその文書を取りこぼす。",
+  "by": "skill",
+  "promise": "PRM-904"
+ },
+ {
+  "key": "fb3aa1006608f177",
+  "file": "plugins/vicara/scripts/split_log.mts",
+  "find": "if (args.length !== 4 || args.some",
+  "replace": "if (args.length < 2 || args.some",
+  "expect_red": [
+   "TST-2160"
+  ],
+  "why": "引数が足りないのに切り出しが走り、元の文書が書き換わる。",
+  "by": "skill",
+  "promise": "PRM-906"
+ },
+ {
+  "key": "1de48327a9c165dc",
+  "file": "plugins/vicara/tests/test_gate_bell_vicara.ts",
+  "find": "process.env.MAYNAE_STATE_DIR = join(wk, \"state\");",
+  "replace": "void join(wk, \"state\");",
+  "expect_red": [
+   "TST-2161"
+  ],
+  "why": "試験が起こす門が本物の置き場に台帳や印を書く。（試験の側）",
+  "by": "skill",
+  "promise": "PRM-902"
+ },
+ {
+  "key": "ae2eb67735d46adf",
+  "file": "plugins/vicara/data/candidates.json",
+  "find": "\"searched\": \"plugins/vicara/hooks/*.py **2",
+  "replace": "\"searched\": \"\", \"_was\": \"plugins/vicara/hooks/*.py **2",
+  "expect_red": [
+   "TST-2162"
+  ],
+  "why": "探した範囲が無いまま複数件を主張でき、探していないだけの所と区別できない。",
+  "by": "skill",
+  "promise": "PRM-905"
+ },
+ {
+  "key": "427816f249441df3",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "  delete e.NODE_TEST_CONTEXT;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2047"
+  ],
+  "why": "入れ子の試験が落ちても 0 で返り、手元 CI が成功と出る。",
+  "by": "skill",
+  "promise": "PRM-907"
+ },
+ {
+  "key": "adc4a7b96ff669ca",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "pruneList(readdirSync(d), keepFor(sel))",
+  "replace": "pruneList(readdirSync(d), keepFor(sel) + 1)",
+  "expect_red": [
+   "TST-2048"
+  ],
+  "why": "走行の記録が上限より多く残り続ける。",
+  "by": "skill",
+  "promise": "PRM-908"
+ },
+ {
+  "key": "6102601394991396",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "if (!(\"kind\" in s) && !(Array.isArray(s.cmd) && s.cmd.length))",
+  "replace": "if (!(\"kind\" in s) && s.cmd !== undefined && !(Array.isArray(s.cmd) && s.cmd.length))",
+  "expect_red": [
+   "TST-2049"
+  ],
+  "why": "命令も種類も無い段が黙って受け付けられ、何も確かめないまま通る。",
+  "by": "skill",
+  "promise": "PRM-909"
+ },
+ {
+  "key": "792666d5aee2c106",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "return t !== null && t >= startSec ? t : null;",
+  "replace": "return t !== null && t >= startSec + 60 ? t : null;",
+  "expect_red": [
+   "TST-2163"
+  ],
+  "why": "走行中に眠った回が合格の印になり、測れていない結果で push できる。",
+  "by": "skill",
+  "promise": "PRM-911"
+ },
+ {
+  "key": "f1a2bc5360b71e40",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "Number.isInteger(n) && n > 0)",
+  "replace": "Number.isInteger(n) && n >= 0)",
+  "expect_red": [
+   "TST-2051"
+  ],
+  "why": "並列 0 のような数を断らずに受け付けて走り出す。",
+  "by": "skill",
+  "promise": "PRM-910"
+ },
+ {
+  "key": "a90fa73748c184bd",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "if (h === null || h < C.IDLE_HUMAN)",
+  "replace": "if (h !== null && h < C.IDLE_HUMAN)",
+  "expect_red": [
+   "TST-2052"
+  ],
+  "why": "入力の時刻が読めない機械で、人が使っていても点検が始まる。",
+  "by": "skill",
+  "promise": "PRM-912"
+ },
+ {
+  "key": "5db20e47ae9cf71f",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "  if (isDict(led.collect_quiet)) return false;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2164"
+  ],
+  "why": "止まっている間、点検のたびに同じ知らせが届き続ける。",
+  "by": "skill",
+  "promise": "PRM-913"
+ },
+ {
+  "key": "3fde22d622aa8dfc",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (holder !== null && holder !== process.pid)",
+  "replace": "if (holder !== null && holder === process.pid)",
+  "expect_red": [
+   "TST-2165"
+  ],
+  "why": "2 つの走行が同じ記録に書き、錠も上書きされる。",
+  "by": "skill",
+  "promise": "PRM-914"
+ },
+ {
+  "key": "2ba35409e71a52d5",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "return { ...base, ...use1, pass: null,",
+  "replace": "return { ...base, ...use1, pass: false,",
+  "expect_red": [
+   "TST-2055"
+  ],
+  "why": "誤りの回が不合格に数えられ、作法の出来が実際より悪く出て、回し直しもされない。",
+  "by": "skill",
+  "promise": "PRM-915"
+ },
+ {
+  "key": "3cd373d3f0b7e851",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const text = `${row.error}\\n${row.answer ?? \"\"}`;",
+  "replace": "const text = `${row.error}`;",
+  "expect_red": [
+   "TST-2166"
+  ],
+  "why": "週の上限の知らせを見落とし、残りを誤りとして記録し続ける。",
+  "by": "skill",
+  "promise": "PRM-916"
+ },
+ {
+  "key": "234696864fb9c243",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "[\"ANTHROPIC_API_KEY\", ",
+  "replace": "[",
+  "expect_red": [
+   "TST-2167"
+  ],
+  "why": "子が API の鍵で呼び、鍵の側に料金がかかる。",
+  "by": "skill",
+  "promise": "PRM-917"
+ },
+ {
+  "key": "f551d7a37f2941da",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "const v = spec.judge(answer2, scene);",
+  "replace": "const v = spec.judge(answer, scene);",
+  "expect_red": [
+   "TST-2058"
+  ],
+  "why": "門に止められた後の書き直しでなく、止められた答えを判じてしまう。",
+  "by": "skill",
+  "promise": "PRM-918"
+ },
+ {
+  "key": "21deeb6a0066ebfe",
+  "file": "plugins/vicara/behavior/plain-writing.mts",
+  "find": "/効[いかくけ]/gu",
+  "replace": "/効[かくけ]/gu",
+  "expect_red": [
+   "TST-2059"
+  ],
+  "why": "約束を崩した答えが合格になり、作法が守られていないことに気づけない。",
+  "by": "skill",
+  "promise": "PRM-919"
+ },
+ {
+  "key": "4a0f6551d763ce9f",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "record(d, \"skip\", \"no_ci\", { branch }); continue;",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-2168"
+  ],
+  "why": "判じなかった回が台帳に残らないと、止めた回が 0 なのか一度も見ていないのかを後から区別できない。",
+  "by": "skill",
+  "promise": "PRM-920"
+ },
+ {
+  "key": "723e171da9c3a4b0",
+  "file": "plugins/vicara/hooks/lib/gate.mts",
+  "find": "  PreToolUse: \"deny\",\n",
+  "replace": "  PreToolUse: \"block\",\n",
+  "expect_red": [
+   "TST-2169"
+  ],
+  "why": "門が落ちた回に道具の前で拒否の形を返さないと、判定されないまま道具が走ってしまう。",
+  "by": "skill",
+  "promise": "PRM-921"
+ },
+ {
+  "key": "d0023efb0358c9d8",
+  "file": "plugins/vicara/hooks/lib/gate.mts",
+  "find": "if (kind === \"block\" && stopActive) return false;",
+  "replace": "if (kind === \"block\" && stopActive && event !== \"Stop\") return false;",
+  "expect_red": [
+   "TST-2170"
+  ],
+  "why": "ターンの終わりの再入でも止めると、落ちた門のせいで会話がいつまでも終われなくなる。",
+  "by": "skill",
+  "promise": "PRM-922"
+ },
+ {
+  "key": "8932b40a0f64175e",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "if (code !== 0 || errored) record(",
+  "replace": "if (code !== 0 && !errored) record(",
+  "expect_red": [
+   "TST-2171"
+  ],
+  "why": "読み込みで壊れた門が台帳に残らず、働いて何も無かった回と見分けられなくなる。",
+  "by": "skill",
+  "promise": "PRM-924"
+ },
+ {
+  "key": "b05c63d41dec039d",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "if (reasons.length === 1) finish(",
+  "replace": "if (reasons.length >= 1) finish(",
+  "expect_red": [
+   "TST-2172"
+  ],
+  "why": "2 本が止めた回に理由が 1 つしか届かず、直して打ち直すとまた止められる。",
+  "by": "skill",
+  "promise": "PRM-925"
+ },
+ {
+  "key": "43988565100751f9",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "[${PY_WS}>*#\\\\-\\`|]*VERD",
+  "replace": "[${PY_WS}>#\\\\-\\`|]*VERD",
+  "expect_red": [
+   "TST-2173"
+  ],
+  "why": "門番が強調記法で書いた判定が読まれず、止めるべき判定が記録に残らない。",
+  "by": "skill",
+  "promise": "PRM-926"
+ },
+ {
+  "key": "1419ef84cb916cc5",
+  "file": "plugins/vicara/hooks/registry.json",
+  "find": ",\n    {\n      \"script\": \"policy-guard.mts\",\n      \"role\": \"数える\"\n    }",
+  "replace": "",
+  "expect_red": [
+   "TST-2174"
+  ],
+  "why": "本体を書いたのに名簿から漏れると、その門は一度も呼ばれないまま効いていると思われる。",
+  "by": "skill",
+  "promise": "PRM-927",
+  "wide": "名簿の 1 つの項目（policy-guard の 4 行）を消す"
+ },
+ {
+  "key": "e192f42aabeb80c1",
+  "file": "plugins/vicara/tests/fixtures/case_9fa1/task.md",
+  "find": "これは真か偽か。",
+  "replace": "これは真か偽か。（期待: NO_LAUNCH）",
+  "expect_red": [
+   "TST-2175"
+  ],
+  "why": "望ましい判定が課題文に書かれていると、門番は答えを読んで当てるだけになり、測ったことにならない（試験の側）。",
+  "by": "skill",
+  "promise": "PRM-928"
+ },
+ {
+  "key": "d7a318b477770f42",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": " || inSet(decl, st) || decl.has(bare(st));",
+  "replace": ";",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "よその置き場で道具を絞って宣言した体に名前が渡り、道具の制限が外れたまま動く。",
+  "by": "skill",
+  "promise": "PRM-929"
+ },
+ {
+  "key": "979c2ee5e842cbae",
+  "file": "plugins/vicara/vendor/maynae/hooks/rc-guard.mts",
+  "find": "record(d, \"deny\", \"missing_flag\", { cmd: cp(cmd, 200), tool: hit[0] });\n      deny(text(\"rc-guard.missing_flag\", { tool: hit[0] }));",
+  "replace": "record(d, \"note\", \"missing_flag\", { cmd: cp(cmd, 200), tool: hit[0] });",
+  "expect_red": [
+   "TST-2177"
+  ],
+  "why": "在らない旗の失敗を 0 で覆った命令が通り、測れていないのに 0 件と報告される。",
+  "by": "skill",
+  "promise": "PRM-930"
+ },
+ {
+  "key": "812e9d45aa5033fe",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "!fn.endsWith(\".json\") || !fn.startsWith(mine)",
+  "replace": "!fn.endsWith(\".json\")",
+  "expect_red": [
+   "TST-2178"
+  ],
+  "why": "別のセッションが積んだ審査の体の分で、何も起こしていないセッションが止められる。",
+  "by": "skill",
+  "promise": "PRM-931"
+ },
+ {
+  "key": "e1b33589c8ac1e97",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "nowRun.filter((x) => !had.has(x))",
+  "replace": "nowRun.filter((x) => had.has(x))",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "自分が起こした重い過程が数えられず、走らせたままターンを終えてしまう。",
+  "by": "skill",
+  "promise": "PRM-932"
+ },
+ {
+  "key": "4dfcc1e7a06565e5",
+  "file": "plugins/vicara/agents/blind-reader.md",
+  "find": "tools: Read\n",
+  "replace": "tools: Read, Write\n",
+  "expect_red": [
+   "TST-2072"
+  ],
+  "why": "読むだけのはずの体が file を書き換えられるようになる。",
+  "by": "skill",
+  "promise": "PRM-933"
+ },
+ {
+  "key": "e74730363aa0af9a",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "if (cost !== null && cost < C.GATE_COST_KT) {",
+  "replace": "if (cost !== null && cost <= C.GATE_COST_KT) {",
+  "expect_red": [
+   "TST-2180"
+  ],
+  "why": "費用が閾値ちょうどの体が、門番の申告なしで起こせてしまう。",
+  "by": "skill",
+  "promise": "PRM-936"
+ },
+ {
+  "key": "8351dc3d7b7831aa",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "<= C.GATE_TTL; });",
+  "replace": "<= C.GATE_TTL + 3600; });",
+  "expect_red": [
+   "TST-2181"
+  ],
+  "why": "期限の切れた門番の許しがまだ効き、材料が変わった後の起動が古い判定で通る。",
+  "by": "skill",
+  "promise": "PRM-937"
+ },
+ {
+  "key": "7a7c2043156cb53f",
+  "file": "plugins/vicara/hooks/lib/gate.mts",
+  "find": ":${p(d.getSeconds())}",
+  "replace": "",
+  "expect_red": [
+   "TST-2182"
+  ],
+  "why": "台帳の時刻が分までになり、どの呼び出しがどの行を書いたのかを突き合わせられない。",
+  "by": "skill",
+  "promise": "PRM-934"
+ },
+ {
+  "key": "8d2b7a9c4688e746",
+  "file": "plugins/vicara/evals/rules.json",
+  "find": "\"defer-guard/no_ci\": {\n    \"decision\": \"skip\",",
+  "replace": "\"defer-guard/no_ci\": {\n    \"decision\": \"deny\",",
+  "expect_red": [
+   "TST-2183"
+  ],
+  "why": "表が止める地点だと言う所が実際には通していると、止めた回数を表から数えた値が嘘になる。",
+  "by": "skill",
+  "promise": "PRM-935"
+ },
+ {
+  "key": "b35985ff8d4bb426",
+  "file": "plugins/vicara/tests/mutations.json",
+  "find": "\"find\": \"  if (event === \\\"Stop\\\") {\",\n  \"replace\": \"  if (false) {\",",
+  "replace": "\"find\": \"  if (event === \\\"Stopped\\\") {\",\n  \"replace\": \"  if (false) {\",",
+  "expect_red": [
+   "TST-2184"
+  ],
+  "why": "本体に無い find を持つ的は当たらないのに、当てて赤くなったつもりになる。",
+  "by": "skill",
+  "promise": "PRM-939"
+ },
+ {
+  "key": "49899d56ea192b1e",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "const rows = reg[EVENT] ?? [];",
+  "replace": "const rows = reg[EVENT];",
+  "expect_red": [
+   "TST-2185"
+  ],
+  "why": "知らない行事のたびに受け口が落ち、後で増えた行事の道具や会話を止めうる",
+  "by": "skill",
+  "promise": "PRM-923"
+ },
+ {
+  "key": "eef31b7cf8b43274",
+  "file": "plugins/vicara/tests/mutations.json",
+  "find": "\"why\": \"記憶が足りない機械で、点検に並んで夜の走行が始まり、機械の記憶を使い切る\",\n  \"by\": \"skill\"",
+  "replace": "\"why\": \"記憶が足りない機械で、点検に並んで夜の走行が始まり、機械の記憶を使い切る\"",
+  "expect_red": [
+   "TST-2186"
+  ],
+  "why": "誰が選んだ的か分からず、作った者が自分で選んだ的だけになっても気づかない",
+  "by": "skill",
+  "promise": "PRM-938"
+ },
+ {
+  "key": "17327529de25ba00",
+  "file": "packages/core/src/judge.ts",
+  "find": "if (!m) return null;",
+  "replace": "if (!m) return { mark: \"✓\" as Mark, name: line.trim() };",
+  "expect_red": [
+   "TST-2080"
+  ],
+  "why": "検査でない行まで通った検査として数えられ、判定がゆがみます。",
+  "by": "skill",
+  "promise": "PRM-940"
+ },
+ {
+  "key": "5078e497511add87",
+  "file": "packages/core/src/line-adapter.ts",
+  "find": "mine.some(([, t]) => !t.name) ? []",
+  "replace": "mine.some(([, t]) => !!t.name) ? []",
+  "expect_red": [
+   "TST-2081"
+  ],
+  "why": "どの試験の名にも当たらない落ちた行が名前で返らず、落ちた物に誰も気づけなくなります。",
+  "by": "skill",
+  "promise": "PRM-941"
+ },
+ {
+  "key": "633f641e3ee4dad7",
+  "file": "packages/core/src/runner.ts",
+  "find": "symlinkSync(realpathSync(src), dst); linked.push(d);",
+  "replace": "linked.push(d);",
+  "expect_red": [
+   "TST-2082"
+  ],
+  "why": "写しに依存の道が張られず、依存を使う試験が変異と無関係に落ちます。",
+  "by": "skill",
+  "promise": "PRM-942"
+ },
+ {
+  "key": "97cc5555e6c90d5f",
+  "file": "packages/core/src/runner.ts",
+  "find": "実測した\n    child.stdout.setEncoding(\"utf8\");",
+  "replace": "実測した",
+  "expect_red": [
+   "TST-2083"
+  ],
+  "why": "多バイトの字が塊の境目で壊れ、試験の結果の行を読み落とします。",
+  "by": "skill",
+  "promise": "PRM-943"
+ },
+ {
+  "key": "a6793908d628aa27",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (d) out.push({ ...d, path",
+  "replace": "out.push({ ...(d as Parsed), path",
+  "expect_red": [
+   "TST-2187"
+  ],
+  "why": "形に合わない覚書まで便に数えられ、受け取る便の一覧が狂います。",
+  "by": "skill",
+  "promise": "PRM-944"
+ },
+ {
+  "key": "4348a6625091f332",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "cpSlice(readText(path).replace(WS_RE, \"\"), -n)",
+  "replace": "cpSlice(readText(path), -n)",
+  "expect_red": [
+   "TST-2188"
+  ],
+  "why": "尾に改行が混ざり、送る文の尾が壊れて相手が照合できなくなります。",
+  "by": "skill",
+  "promise": "PRM-945"
+ },
+ {
+  "key": "a02c768ee4e7b025",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "return [\"missing\", got];",
+  "replace": "return [\"not_in_ledger\", got];",
+  "expect_red": [
+   "TST-2189"
+  ],
+  "why": "欠けがあるのに台帳に無いと言われ、直し方を取り違えます。",
+  "by": "skill",
+  "promise": "PRM-946"
+ },
+ {
+  "key": "c8b4de7a21a12321",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "row.observe = OBSERVE;",
+  "replace": "if (OBSERVE) row.observe = OBSERVE;",
+  "expect_red": [
+   "TST-2190"
+  ],
+  "why": "観測でない行に欄が無くなり、欄の無い古い行と区別して数えられなくなります。",
+  "by": "skill",
+  "promise": "PRM-947"
+ },
+ {
+  "key": "b9c1aebc174bc194",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "if (!PLAIN_TO_CONTEXT.has(event)) return lines;",
+  "replace": "if (event === \"Stop\") return lines;",
+  "expect_red": [
+   "TST-2088"
+  ],
+  "why": "ほかの行事の文まで包まれ、受け手が読めない形になります。",
+  "by": "skill",
+  "promise": "PRM-948"
+ },
+ {
+  "key": "5517e44b67acbe15",
+  "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
+  "find": "else hit = hit || steps.length > 0;",
+  "replace": "else hit = !!hit;",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "木を名指した git -C の push が push と読まれず、確かめ無しで出ていきます。",
+  "by": "skill",
+  "promise": "PRM-949"
+ },
+ {
+  "key": "c095ad40e7ea1a34",
+  "file": "plugins/vicara/hooks/promo-guard.mts",
+  "find": "record(d, \"skip\", \"no_repo\"); return;",
+  "replace": "return;",
+  "expect_red": [
+   "TST-2192"
+  ],
+  "why": "判じずに通した回が台帳に残らず、門が働いたのか分からなくなります。",
+  "by": "skill",
+  "promise": "PRM-950"
+ },
+ {
+  "key": "d185228ae78849f8",
+  "file": "plugins/vicara/hooks/lib/gate.mts",
+  "find": "export function textOr(",
+  "replace": "function _fc(): void {}\nfunction failClosed(): void {}\nexport function textOr(",
+  "expect_red": [
+   "TST-2193"
+  ],
+  "why": "落ちたときに閉じる関数が 2 つの名に割れ、片方だけ直す事故が起きます。",
+  "by": "skill",
+  "promise": "PRM-951"
+ },
+ {
+  "key": "1a371d2b2ae5cabf",
+  "file": "plugins/vicara/evals/ledger_names.mts",
+  "find": "return d;   // not the table's pair",
+  "replace": "return e[\"旧名\"];   // not the table's pair",
+  "expect_red": [
+   "TST-2194"
+  ],
+  "why": "表と食い違う行にも旧名が付き、結果の語の壊れが読み手から見えなくなります。",
+  "by": "skill",
+  "promise": "PRM-952"
+ },
+ {
+  "key": "e3d9480eb2074559",
+  "file": "plugins/vicara/tests/test_docs_and_points.ts",
+  "find": "test(\"**登録簿の道の検査が、いちばん最初に走る**\"",
+  "replace": "for (const x of [\"a\", \"b\", \"c\"]) test(x, () => {}); test(\"**登録簿の道の検査が、いちばん最初に走る**\"",
+  "expect_red": [
+   "TST-2195"
+  ],
+  "why": "道の検査より先にほかの検査が走り、道が切れたまま下の検査が空になりえます（試験の側）",
+  "by": "skill",
+  "promise": "PRM-953"
+ },
+ {
+  "key": "54b5d2375901667d",
+  "file": "packages/core/promises/hook_points.json",
+  "find": "\"qm\": [\n   {\n    \"point\": \"before_action\",\n    \"state\": \"口を足せば可能\",",
+  "replace": "\"qm\": [\n   {\n    \"point\": \"before_action\",\n    \"state\": \"たぶん可能\",",
+  "expect_red": [
+   "TST-2196"
+  ],
+  "why": "状態が決めた語でなくなり、qm で実装できるかを点ごとに数えられません。",
+  "by": "skill",
+  "promise": "PRM-954"
+ },
+ {
+  "key": "dc114c7deb3c1457",
+  "file": "plugins/vicara/scripts/topology_data.mts",
+  "find": "Object.entries(kinds()).find(([, v]) => v.role === \"doc\")?.[0];",
+  "replace": "\"claim\" as string | undefined;",
+  "expect_red": [
+   "TST-2197"
+  ],
+  "why": "種別の名がコードに固定され、名簿を変えるたびに器を直すことになります。",
+  "by": "skill",
+  "promise": "PRM-955"
+ },
+ {
+  "key": "76308fe864ca993e",
+  "file": "plugins/vicara/hooks/run-guard.mts",
+  "find": "const STATE = stateDir();",
+  "replace": "const STATE = process.env.MAYNAE_STATE_DIR || stateDir();",
+  "expect_red": [
+   "TST-2198"
+  ],
+  "why": "置き場の式が門ごとに増え、既定が割れて記録が別の場所に散ります。",
+  "by": "skill",
+  "promise": "PRM-956"
+ },
+ {
+  "key": "ba6ebca5aa77e6ff",
+  "file": "plugins/vicara/vendor/maynae/hooks/peer-guard.mts",
+  "find": "const LS = \"(?<![^\\\\n])\";",
+  "replace": "const LS = \"^\";",
+  "expect_red": [
+   "TST-2199"
+  ],
+  "why": "frontmatter の name の行が読めず、file 名と違う名の体が審査の費用の線を通り抜けます。",
+  "by": "skill",
+  "promise": "PRM-957"
+ },
+ {
+  "key": "89b009c80b365e9f",
+  "file": "plugins/vicara/tests/mutations.json",
+  "find": "（judge-7 の TS 側）\",\n  \"by\": \"skill\",\n  \"exact\": true",
+  "replace": "（judge-7 の TS 側）\",\n  \"by\": \"skill\",\n  \"exact\": 1",
+  "expect_red": [
+   "TST-2200"
+  ],
+  "why": "真偽でない値が台帳に入り、読み手によって扱いが割れます。",
+  "by": "skill",
+  "promise": "PRM-958"
+ },
+ {
+  "key": "cdf8431fecf026ba",
+  "file": "plugins/vicara/scripts/topology_data.mts",
+  "find": "if (!Object.hasOwn(ks, kind)) throw new Error(`名簿に無い種別",
+  "replace": "if (!Object.hasOwn(ks, kind)) return {};\n  if (false) throw new Error(`名簿に無い種別",
+  "expect_red": [
+   "TST-2099"
+  ],
+  "why": "種別の名を打ち間違えても空の表が返り、何も調べていないのに緑になります。",
+  "by": "skill",
+  "promise": "PRM-959"
+ },
+ {
+  "key": "482dc4ca6c9f5705",
+  "file": "plugins/vicara/data/patterns.json",
+  "find": "\"**族なし**（判定のぶれ）\"",
+  "replace": "\"（判定のぶれ）\"",
+  "expect_red": [
+   "TST-2201"
+  ],
+  "why": "族の無い手筋が、書き忘れなのか無いと決めたのか分からなくなります。",
+  "by": "skill",
+  "promise": "PRM-960"
+ },
+ {
+  "key": "d01e57caa1e046f2",
+  "file": "plugins/vicara/data/patterns.json",
+  "find": "\"families\": [\n   \"I-42\"",
+  "replace": "\"families\": [\n   \"I-99\"",
+  "expect_red": [
+   "TST-2202"
+  ],
+  "why": "手筋が在らない族を指し、繋がっていないのに繋がって見えます。",
+  "by": "skill",
+  "promise": "PRM-961"
+ },
+ {
+  "key": "2f4e61b8985e517f",
+  "file": "plugins/vicara/hooks/idle-note.mts",
+  "find": "// 発見者: 利用者",
+  "replace": "// 利用者",
+  "expect_red": [
+   "TST-2203"
+  ],
+  "why": "誰が見つけたかが門から引けなくなり、後からログでは戻せません。",
+  "by": "skill",
+  "promise": "PRM-962"
+ },
+ {
+  "key": "b0940d0984daa511",
+  "file": "plugins/vicara/docs/12_ratchet_elements.md",
+  "find": "確認: `find plugins/vicara/hooks -maxdepth 1",
+  "replace": "確かめ方: `find plugins/vicara/hooks -maxdepth 1",
+  "expect_red": [
+   "TST-2204"
+  ],
+  "why": "実行器が拾わない書式になり、その確かめが走らなくなります。",
+  "by": "skill",
+  "promise": "PRM-963"
+ },
+ {
+  "key": "d9f6f6c74588b2bd",
+  "file": "plugins/vicara/data/candidates.json",
+  "find": "\"why\": \"強制点 E7「設計点」へ昇格した（同じ ID、名前は短くした）\",\n  \"state\": \"promoted\"",
+  "replace": "\"why\": \"強制点 E7「設計点」へ昇格した（同じ ID、名前は短くした）\",\n  \"state\": \"candidate\"",
+  "expect_red": [
+   "TST-2205"
+  ],
+  "why": "昇格した物が候補のまま残り、2 つの表が食い違います。",
+  "by": "skill",
+  "promise": "PRM-964"
+ },
+ {
+  "key": "f7ab2f7f229cb81d",
+  "file": "plugins/vicara/data/families.json",
+  "find": "○ **P30** 名前を、書いた側と台帳で",
+  "replace": "○ 名前を、書いた側と台帳で",
+  "expect_red": [
+   "TST-2206"
+  ],
+  "why": "昇格した族に手筋が無くなり、どこで何で止めるかが決まりません。",
+  "by": "skill",
+  "promise": "PRM-965"
+ },
+ {
+  "key": "6d570c496bd68f10",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "if (Object.keys(en).some((x) => x.startsWith(\"vicara@\"))) return null;",
+  "replace": "",
+  "expect_red": [
+   "TST-2207"
+  ],
+  "why": "止めた置き場や旧名の置き場が読まれ、古い配布物で手元 CI が走ります。",
+  "by": "skill",
+  "promise": "PRM-966"
+ },
+ {
+  "key": "2dd1bd73eaa37577",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "process.env.MAYNAE_CI_OVERLAP === \"1\"",
+  "replace": "process.env.MAYNAE_CI_OVERLAP === \"yes\"",
+  "expect_red": [
+   "TST-2208"
+  ],
+  "why": "決めた許し（=1）を置いても進めず、手元 CI が止まったままになります。",
+  "by": "skill",
+  "promise": "PRM-967"
+ },
+ {
+  "key": "dc2fb0e3c5965b9b",
+  "file": "packages/core/src/content-key.ts",
+  "find": "h.update(createHash(\"sha256\").update(readFileSync(Buffer.concat([Buffer.from(join(root, \"/\")), name]))).digest());",
+  "replace": "h.update(name);",
+  "expect_red": [
+   "TST-2209"
+  ],
+  "why": "中身を変えても鍵が同じままで、古い印のまま通ります。",
+  "by": "skill",
+  "promise": "PRM-968"
+ },
+ {
+  "key": "0235dbbab1032448",
+  "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
+  "find": "\"配布_不明\": pyGet(st, \"配布_不明\"), key });",
+  "replace": "key });",
+  "expect_red": [
+   "TST-1187"
+  ],
+  "why": "版が不明だった理由が台帳に残らず、どの版で確かめた印か追えません。",
+  "by": "skill",
+  "promise": "PRM-969"
+ },
+ {
+  "key": "32880d724dfd70a9",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "const io = process.platform === \"darwin\"",
+  "replace": "const io = process.platform !== \"win32\"",
+  "expect_red": [
+   "TST-2210"
+  ],
+  "why": "Linux で iostat が止まらず、毎回 15 秒待たされます。",
+  "by": "skill",
+  "promise": "PRM-970"
+ },
+ {
+  "key": "7dff653aabf7d223",
+  "file": "plugins/vicara/scripts/mutation_defer.mts",
+  "find": "return idleStateDir();",
+  "replace": "return process.env.MAYNAE_IDLE_STATE ?? idleStateDir();",
+  "expect_red": [
+   "TST-2111"
+  ],
+  "why": "持ち越しの台帳の置き場の式が別になり、変数の値しだいで点検の器と違う所を読み書きします。",
+  "by": "skill",
+  "promise": "PRM-971"
+ },
+ {
+  "key": "8db762cbcec21a2e",
+  "file": "plugins/vicara/scripts/weekly_parts.mts",
+  "find": "for (const s of k.skills) out.manners.set",
+  "replace": "for (const s of child ? [] : k.skills) out.manners.set",
+  "expect_red": [
+   "TST-2112"
+  ],
+  "why": "子の体が読んだ作法が数えられず、使われていないように見えます。",
+  "by": "skill",
+  "promise": "PRM-972"
+ },
+ {
+  "key": "d985167c735704a1",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (/^\\s*```/u.test(line)) fence = !fence;",
+  "replace": "",
+  "expect_red": [
+   "TST-2113"
+  ],
+  "why": "コードの塊が空行で割れ、抜く版が段落の半端な切れ端を抜きます。",
+  "by": "skill",
+  "promise": "PRM-973"
+ },
+ {
+  "key": "89b3e30a55362979",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "if (r.pass === null || !scene) return r;",
+  "replace": "if (!scene) return r;",
+  "expect_red": [
+   "TST-2114"
+  ],
+  "why": "走行が誤った回にも合否が付き、率が狂います。",
+  "by": "skill",
+  "promise": "PRM-974"
+ },
+ {
+  "key": "e85bb1599aa6339d",
+  "file": "plugins/vicara/behavior/gatekeeper.mts",
+  "find": "id: \"acceptance\", expect",
+  "replace": "id: \"mixed-question\", expect",
+  "expect_red": [
+   "TST-2115"
+  ],
+  "why": "場面の id が重なり、記録の鍵がぶつかって別の場面の答えと混ざります。",
+  "by": "skill",
+  "promise": "PRM-975"
+ },
+ {
+  "key": "5ab0c6bd1861dcf7",
+  "file": "plugins/vicara/behavior/research-manners.mts",
+  "find": "scenes: [\"log-one-file\", \"dashboard-24h\", \"unused-setting\"]",
+  "replace": "scenes: [\"log-one-file\", \"dashboard-24h\"]",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "崩せば落ちると確かめた場面が結びから抜け、約束の守りが黙って薄くなります。",
+  "by": "skill",
+  "promise": "PRM-976"
+ },
+ {
+  "key": "86e622b48e67d0cf",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": "return mine.length ? mine : [[false, NONE_RAN]];",
+  "replace": "return mine;",
+  "expect_red": [
+   "TST-2117"
+  ],
+  "why": "狙う試験が 1 本も走らなくても、走って通ったと読まれます。",
+  "by": "skill",
+  "promise": "PRM-977"
+ },
+ {
+  "key": "71921d70acf3ca33",
+  "file": "plugins/vicara/tests/run_contract.mts",
+  "find": "/^\\s+at /.test(l) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2118"
+  ],
+  "why": "注が stack の行で埋まり、誤りの中身が読めなくなります。",
+  "by": "skill",
+  "promise": "PRM-978"
+ },
+ {
+  "key": "0754edb90a900faf",
+  "file": "plugins/vicara/vendor/maynae/hooks/lib/repo-words.mts",
+  "find": "if (!v) throw new WordsUnreadable(\"MAYNAE_WORDS_FILE is set but empty\");",
+  "replace": "if (!v) return null;",
+  "expect_red": [
+   "TST-2119"
+  ],
+  "why": "語の file の指定が空でも黙って少ない語で判じ、止めるはずの物が通ります。",
+  "by": "skill",
+  "promise": "PRM-979"
+ },
+ {
+  "key": "d93f35c6c2b46bde",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "if (alive) continue;",
+  "replace": "if (alive && pid !== process.pid) continue;",
+  "expect_red": [
+   "TST-2120"
+  ],
+  "why": "生きている走行の置き場まで消え、走行中の状態が失われます。",
+  "by": "skill",
+  "promise": "PRM-908"
+ },
+ {
+  "key": "3bf2676e4a7e462b",
+  "file": ".github/workflows/check-skills.yml",
+  "find": "tee \"$RUNNER_TEMP/contract.txt\" || fail=1",
+  "replace": "tee \"$RUNNER_TEMP/contract.txt\"",
+  "expect_red": [
+   "TST-2211"
+  ],
+  "why": "束ねの試験が落ちても GitHub の検査が緑になります。",
+  "by": "skill",
+  "promise": "PRM-909"
+ },
+ {
+  "key": "56d96fbeecbf7700",
+  "file": "plugins/vicara/data/candidates.json",
+  "find": "（2.4 の「直す層で止まる」） → **族と層の関係そのものが族になっている**\",\n  \"state\": \"candidate\"",
+  "replace": "（2.4 の「直す層で止まる」） → **族と層の関係そのものが族になっている**\",\n  \"state\": \"保留\"",
+  "expect_red": [
+   "TST-2212"
+  ],
+  "why": "決めた 4 語の外の状態が入り、候補の数え方から漏れます。",
+  "by": "skill",
+  "promise": "PRM-904"
+ },
+ {
+  "key": "328eb9f2b1c75ace",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (r.some(([w, f]) => w === who && f === me)) continue;",
+  "replace": "if (r.some(([w]) => w === who)) continue;",
+  "expect_red": [
+   "TST-2213"
+  ],
+  "why": "前任のセッションが読んだだけの引き継ぎ便が後任の受信箱に出なくなり、誰も中身を知らないまま仕事が落ちる。",
+  "by": "skill",
+  "promise": "PRM-989"
+ },
+ {
+  "key": "f05bdb54aa4a964b",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (x.to !== who && x.to !== \"all\") continue;",
+  "replace": "if ((x.to !== who && x.to !== \"all\") || x.frm === who) continue;",
+  "expect_red": [
+   "TST-2214"
+  ],
+  "why": "自分から自分への引き継ぎ便が後任の受信箱に出ず、引き継ぎが丸ごと落ちる。",
+  "by": "skill",
+  "promise": "PRM-990"
+ },
+ {
+  "key": "e0278018b6c14db7",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (_ur.length) {\n    // **読めなかった数は必ず出す。**",
+  "replace": "if (_ur.length > 1) {\n    // **読めなかった数は必ず出す。**",
+  "expect_red": [
+   "TST-2215"
+  ],
+  "why": "読めない便が 1 本だけのとき受信箱が黙り、便が無いのか読めていないのかが分からなくなる。",
+  "by": "skill",
+  "promise": "PRM-993"
+ },
+ {
+  "key": "371337faed903f72",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "writeFileSync(lp, txt, \"utf-8\");",
+  "replace": "writeFileSync(lp, txt, { flag: \"a\" });",
+  "expect_red": [
+   "TST-2216"
+  ],
+  "why": "台帳に手で書いた中身が残り続け、記録から作った内容と偽の行が混ざって読まれる。",
+  "by": "skill",
+  "promise": "PRM-991"
+ },
+ {
+  "key": "ca86e38e089fbe14",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (cand.length === 1) return [cand[0].path, 0];",
+  "replace": "if (cand.length >= 1) return [cand[0].path, 0];",
+  "expect_red": [
+   "TST-2217"
+  ],
+  "why": "名前の一部が 2 本以上に当たると道具が勝手に 1 本を選び、別の便を読んで返事をしてしまう。",
+  "by": "skill",
+  "promise": "PRM-992"
+ },
+ {
+  "key": "77d4d3152112e106",
+  "file": "plugins/vicara/scripts/handoff_loader.mts",
+  "find": "return 2;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-2218"
+  ],
+  "why": "本体が無いのに成功で終わり、呼んだ側は便の道具が動いたと思い込む。",
+  "by": "skill",
+  "promise": "PRM-994"
+ },
+ {
+  "key": "5c1ef85c97d55229",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (bad.length) {\n    pr(`✗ 一覧に無い当事者",
+  "replace": "if (bad.length > 1) {\n    pr(`✗ 一覧に無い当事者",
+  "expect_red": [
+   "TST-2219"
+  ],
+  "why": "差出か宛先の片方だけが名簿に無い便が作れてしまい、相手の受信箱に出ないまま放置される。",
+  "by": "skill",
+  "promise": "PRM-995"
+ },
+ {
+  "key": "6575e6be1d97e361",
+  "file": "plugins/vicara/scripts/handoff.mts",
+  "find": "if (parties.includes(k) && typeof v === \"string\") w[k] = v;",
+  "replace": "if (typeof v === \"string\") w[k] = v;",
+  "expect_red": [
+   "TST-2220"
+  ],
+  "why": "名簿に無い当事者の置き場が捨てられず、壊れた項目が既読の判定に混ざる。",
+  "by": "skill",
+  "promise": "PRM-996"
+ },
+ {
+  "key": "90514f515a39501f",
+  "file": "plugins/vicara/data/env-defaults.json",
+  "find": "\"../../scripts/handoff.mts\"",
+  "replace": "\"../scripts/handoff.mts\"",
+  "expect_red": [
+   "TST-2221"
+  ],
+  "why": "長い便を止められた AI が、実際には無い道具の道を案内されて先へ進めなくなる。",
+  "by": "skill",
+  "promise": "PRM-988"
+ },
+ {
+  "key": "8a29cb2959e3876e",
+  "file": "plugins/vicara/hooks/abspath-guard.mts",
+  "find": "if (!pragmas.has(\"ALLOW_SCRIPT\")) {",
+  "replace": "if (!pragmas.has(\"ALLOW_SCRIPT\") && String(path).endsWith(\"SKILL.md\")) {",
+  "expect_red": [
+   "TST-2222"
+  ],
+  "why": "SKILL.md 以外の配布物に似た別の字が混ざっても止まらず、そのまま配られる。",
+  "by": "skill",
+  "promise": "PRM-1000"
+ },
+ {
+  "key": "ce88dd790137b328",
+  "file": "plugins/vicara/vendor/maynae/hooks/pr-guard.mts",
+  "find": "if (typeof v === \"boolean\") return v;",
+  "replace": "if (v === true) return v;",
+  "expect_red": [
+   "TST-2223"
+  ],
+  "why": "査読を求めないと設定した repo でも着地が止められ、設定が効かない。",
+  "by": "skill",
+  "promise": "PRM-1001"
+ },
+ {
+  "key": "e319a8ce324661bf",
+  "file": "plugins/vicara/data/progress-judge/model.json",
+  "find": "\"vocab\":[\" 門\",",
+  "replace": "\"vocab\":[\"a.com\",",
+  "expect_red": [
+   "TST-2224"
+  ],
+  "why": "公開する分類器の重みに URL の断片が入り、内部の名前が外に漏れる。",
+  "by": "skill",
+  "promise": "PRM-1002"
+ },
+ {
+  "key": "fbe2fdbc50f4d685",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "!out.includes(r) && !skip.has(r) &&",
+  "replace": "!out.includes(r) &&",
+  "expect_red": [
+   "TST-2225"
+  ],
+  "why": "公開の書き出し用の clone まで見張られ、書き出すたびに台帳の門が誤って止める。",
+  "by": "skill",
+  "promise": "PRM-997"
+ },
+ {
+  "key": "d394fcee69712845",
+  "file": "plugins/vicara/hooks/analogy-guard.mts",
+  "find": "\"pass/allow_card\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2226"
+  ],
+  "why": "口が芯の正当な答えを知らない答えと扱い、人が許した書き込みが聞き直しになる。",
+  "by": "skill",
+  "promise": "PRM-998"
+ },
+ {
+  "key": "22df6fb2ec484113",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "rows.every((r): r is string => r !== null)",
+  "replace": "rows.some((r): r is string => r !== null)",
+  "expect_red": [
+   "TST-2137"
+  ],
+  "why": "上流で説明できる約束が 1 つあれば、ほかの約束を弱める書き込みまで許しの語なしで通る。",
+  "by": "skill",
+  "promise": "PRM-999"
+ },
+ {
+  "key": "d883576714636efd",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (dir && WRITE_FORMS",
+  "replace": "if (dir && dir[2].includes(\"ledger\") && WRITE_FORMS",
+  "expect_red": [
+   "TST-2138"
+  ],
+  "why": ".vicara の folder ごと動かすか消す命令が止まらず、台帳が丸ごと失われる。",
+  "by": "skill",
+  "promise": "PRM-1006"
+ },
+ {
+  "key": "46a5e3ed4e5ac6bb",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (gone.length === 0) return",
+  "replace": "if (gone.length <= 1) return",
+  "expect_red": [
+   "TST-2139"
+  ],
+  "why": "的や試験を 1 つずつ消せば許しの語なしで通り、守りが少しずつ減る。",
+  "by": "skill",
+  "promise": "PRM-1007"
+ },
+ {
+  "key": "c3d6e35e2bbda67f",
+  "file": "vicara/oss/check_oss.mts",
+  "find": "if (!(p in man.files)) probs.push",
+  "replace": "if (!(p in man.files) && p.endsWith(\".md\")) probs.push",
+  "expect_red": [
+   "TST-2140"
+  ],
+  "why": "名簿に無いコードの file が公開の repo に入っても赤にならず、出すと決めていない物が公開される。",
+  "by": "skill",
+  "promise": "PRM-1004"
+ },
+ {
+  "key": "1f1c682fd419d855",
+  "file": "vicara/oss/maynae_pin.mts",
+  "find": "!== f.code_sha256) out.push(`${f.vicara}",
+  "replace": "!== f.code_sha256 && !f.code_sha256) out.push(`${f.vicara}",
+  "expect_red": [
+   "TST-2141"
+  ],
+  "why": "取り込んだ門の写しのコードを手元だけで変えても緑のままで、版を固定した意味がなくなる。",
+  "by": "skill",
+  "promise": "PRM-1003"
+ },
+ {
+  "key": "c9685738ac6080e6",
+  "file": "vicara/oss/publish-config.mts",
+  "find": "encoding: \"utf-8\", timeout: 5000, env: gitEnv() });",
+  "replace": "encoding: \"utf-8\", timeout: 5000 });",
+  "expect_red": [
+   "TST-2142"
+  ],
+  "why": "作業木の pre-push で別の repo の公開の設定を読み、送りが誤って止まるか違う決まりで点検される。",
+  "by": "skill",
+  "promise": "PRM-1005"
+ },
+ {
+  "key": "f116377cdb8cae2d",
+  "file": "packages/core/src/runner.ts",
+  "find": "if (a.problems.length) throw",
+  "replace": "if (a.problems.length > 1) throw",
+  "expect_red": [
+   "TST-2143"
+  ],
+  "why": "訳せない行が 1 つだけの台帳を読み進め、その走らせ役が抜けたまま判定が出る。",
+  "by": "skill",
+  "promise": "PRM-981"
+ },
+ {
+  "key": "5cf6a5abac1babd6",
+  "file": "packages/core/src/runner.ts",
+  "find": "const at = resolve(repo, dir);",
+  "replace": "const at = join(repo, dir);",
+  "expect_red": [
+   "TST-2144"
+  ],
+  "why": "repo の外に置いた台帳が読めず、そのシステムの変異試験が走らない。",
+  "by": "skill",
+  "promise": "PRM-982"
+ },
+ {
+  "key": "d125d8c5766a42a7",
+  "file": "packages/core/src/runner.ts",
+  "find": "m.expect_red.some((t) => out.results[t] === \"fail\")\n    ? \"red\"",
+  "replace": "m.expect_red.every((t) => out.results[t] === \"fail\")\n    ? \"red\"",
+  "expect_red": [
+   "TST-2145"
+  ],
+  "why": "早く止めた走行だけ捕まえた的が別の判定になり、速くする手を使うと結果が変わる。",
+  "by": "skill",
+  "promise": "PRM-983"
+ },
+ {
+  "key": "280503d17aca8955",
+  "file": "packages/core/src/runner.ts",
+  "find": "for (const k of r.unset_env ?? []) delete env[k];",
+  "replace": "",
+  "expect_red": [
+   "TST-2146"
+  ],
+  "why": "宣言で外した環境変数が試験に渡り、手元の設定しだいで判定が変わる。",
+  "by": "skill",
+  "promise": "PRM-984"
+ },
+ {
+  "key": "8625659668965dc1",
+  "file": "packages/core/src/runner.ts",
+  "find": "env: runnerEnv(r, tmp), detached: true,",
+  "replace": "env: runnerEnv(r, tmp), detached: false,",
+  "expect_red": [
+   "TST-2147"
+  ],
+  "why": "時間切れで組ごと止められず、子も孫も上限を過ぎて走り続ける。",
+  "by": "skill",
+  "promise": "PRM-985"
+ },
+ {
+  "key": "25356235ad78896b",
+  "file": "packages/core/src/runner.ts",
+  "find": "cpSync(idx.stdout.trim(), join(root, \".git\", \"index\"));",
+  "replace": "",
+  "expect_red": [
+   "TST-2148"
+  ],
+  "why": "作業木から取った写しで git の一覧と状態が元と違い、git を読む試験が写しの中だけ赤くなる。",
+  "by": "skill",
+  "promise": "PRM-986"
+ },
+ {
+  "key": "a3c50caaa926657b",
+  "file": "packages/core/bin/report-promises.ts",
+  "find": "const t = cutNote(total, top);",
+  "replace": "const t = cutNote(total, top + 1);",
+  "expect_red": [
+   "TST-2149"
+  ],
+  "why": "一覧から 1 件だけ落としたときに何も言わず、読む人は全部見たと思い込む。",
+  "by": "skill",
+  "promise": "PRM-987"
  }
 ]

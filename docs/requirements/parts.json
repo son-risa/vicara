@@ -599,6 +599,28 @@
     "ja": "データとして書いた送りの字（覚え書き・commit の文・引用）では止めず、殻や台本が本当に走らせる送りは、データと読まずに止める。"
    }
   },
+  "bell-guard": {
+   "group": "gates",
+   "title": {
+    "en": "The bell gate's advice",
+    "ja": "呼び鈴の門の案内"
+   },
+   "req": {
+    "en": "When the gate stops a message, the tool its text points to is one that exists.",
+    "ja": "門が送る文を止めたとき、代わりに使えと案内する道具は、実際に在る物である。"
+   }
+  },
+  "rc-guard": {
+   "group": "gates",
+   "title": {
+    "en": "Commands that hide a failure",
+    "ja": "失敗を隠す命令"
+   },
+   "req": {
+    "en": "A command that covers a failed measurement with a default value, so that 'could not measure' looks like 0, is stopped.",
+    "ja": "測れなかった失敗を既定の値で覆い、「測れない」を「0」に見せる命令を止める。"
+   }
+  },
   "branch-guard": {
    "group": "gates",
    "title": {

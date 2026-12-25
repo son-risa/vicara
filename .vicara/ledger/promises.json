@@ -16770,5 +16770,1979 @@
    "subject": "オーナーの決め: 試験を約束に結ぶ一覧の file を 1 つ足し、数える器に読ませる（12-25）"
   },
   "check": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧: 走らなかった試験・有効でない約束・ほかの行がもう持つ試験を指す行は誤り"
+ },
+ "PRM-893": {
+  "text": "試験を約束に結ぶ一覧の 1 行は、台帳のほかの名がまだ届いていない試験 1 本だけを指す。2 本以上に当たる行と、的か check がもう届いている試験の行が在れば CI が赤",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "1 本目の PR #30 の査読（任意の指摘 I1・I2）: 古い行が黙って残り、後から足した試験が黙って結ばれる"
+  },
+  "check": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の 1 行は、台帳のほかの名がまだ届いていない試験 1 本だけを指す（2 本に当たる … の行と、的か check が届いている試験の行は誤り）"
+ },
+ "PRM-894": {
+  "text": "資料が在る木は、必ずそれを宣言する",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 資料が在る木は、必ず宣言する（宣言を消して資料だけ残さない）"
+ },
+ "PRM-895": {
+  "text": "README と文書は、実装に在る条・門・体を全部載せ、条は欠番なしで、両側の名指しが同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: すべての体が README に載っている"
+ },
+ "PRM-896": {
+  "text": "寄せ方を測る器は、兄弟の大半に在る定型と二重の名前を出し、まだ測っていない型が在ることも刷り、作業を止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 定型が兄弟の3分の2以上に在れば、出す（型10）"
+ },
+ "PRM-897": {
+  "text": "族と手筋の台帳・寄せ方の器・文書 11 と 12 が書く本数は、実際に数えた数と同じ。族の合計は台帳だけに書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 寄せ方の器が出す数が、台帳の実数と合う（族 31 / 手筋 36）"
+ },
+ "PRM-898": {
+  "text": "手筋の番号は、文書と実装で同じ規則を指し、「未実装」の番号は実装に現れない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 同じ P番号が、文書と実装で同じ規則を指している"
+ },
+ "PRM-899": {
+  "text": "スキルの参照先は、道が実在しなければ、同じ行に兄弟の名が在っても FAIL にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: check_skill: 兄弟の名前が同じ行に在っても、参照先が実在しなければ DANGLING_REF（FAIL）（もとは行に名前が在るだけで CROSS_SKILL_REF（WARN）に落ち、`--all` の `ok:[0,3]` を通っていた）"
+ },
+ "PRM-900": {
+  "text": "種別ごとの表は、名簿の決めた欄を持ち、必須の欄は空でなく、表どうしの参照は在る項目を指し、頁は正本から作り直した物と同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 族の生成物が、正本と一致する（手で書き換えたら落ちる）"
+ },
+ "PRM-901": {
+  "text": "文書の file の名は登録簿だけが持ち、試験に直に書かない。名乗ってよい例外は登録簿に名指し、効かなくなった例外は残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: `named_by` に死んだ行が無い（載っているのに、実際には名乗っていない器）"
+ },
+ "PRM-902": {
+  "text": "試験は、本物の台帳や置き場に書かないよう置き場ごと隔離し、渡す識別子は試験の物と分かる形にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: hooks を起こす所は、全数、置き場ごと隔離している（台帳だけ隔離して `gate/` を本物に書く形を塞ぐ）"
+ },
+ "PRM-903": {
+  "text": "族の台帳の数と、文書の「未解決」「いま何が測れていないか」の節は、日付を持つ。週 1 の集計（analyze_weekly）は、未測定と 0 を分ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_families.ts: 数を持つ族の行には、測った日が書いてある（日付の無い数は、いつの値か分からない）"
+ },
+ "PRM-904": {
+  "text": "候補と文書の状態・種別は、決めた語だけを使う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 文書の状態が4語のいずれか（archived/current/dropped/moved）"
+ },
+ "PRM-905": {
+  "text": "2 件以上を主張する候補は、探した範囲を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 2件以上を主張する候補は、探した範囲を書いている"
+ },
+ "PRM-906": {
+  "text": "日誌の切り出しは、引数が足りなければ 1 バイトも変えずに止まり、切り出した日誌は台帳に戻さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 日誌の器は、引数が足りなければ書かずに止まる（2 個・3 個で rc 2、元の文書は 1 バイトも変わらない。4 個なら切り出す）"
+ },
+ "PRM-907": {
+  "text": "手元 CI の段の子に、node の試験の印を渡さない（失敗が成功に見えない）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 段の子に NODE_TEST_CONTEXT を渡さない（入れ子の node --test が失敗を 0 で返す形を塞ぐ）・MAYNAE_LANG は既定 ja"
+ },
+ "PRM-908": {
+  "text": "手元 CI は、走行の記録を上限の数だけ残し、死んだ走行の置き場だけを消す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: ci_local: 走行の置き場の片づけは runs/ を本物へ写し、選び方ごとの上限で古い記録を消し、置き場を消す（2026-12-15、査読 F2・F5）"
+ },
+ "PRM-909": {
+  "text": "手元 CI は、段の宣言の形が違えば推測せずに落ち、束ねの試験を必ず名指しで走らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 宣言の形が違えば落ちる（推測で補わない）: 段が無い・name が無い・cmd も kind も無い"
+ },
+ "PRM-910": {
+  "text": "道具は、知らない引数と、その引数が受けない値を断り、何も走らせず、何も書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_precheck.ts: precheck: 知らない引数と、正の整数でない値は rc 2 で、何も走らせない"
+ },
+ "PRM-911": {
+  "text": "手元 CI は走行中に機械を眠らせず、眠った回は合格にしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: main: 走行中に眠った回は「走行中に眠らない」の段が 1 つ増えて落ち、印は ok: false（作り物の repo にはいつも落ちる段が 1 つある）"
+ },
+ "PRM-912": {
+  "text": "空いている時の点検は、電源につながっていない・人の入力が最近在る・入力が読めない機械では始めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 人の入力が最近ある・電源が AC でない（読めない）なら、空いていないと読む"
+ },
+ "PRM-913": {
+  "text": "空いている時の点検は、毎朝の記録集めが 30 時間止まったら、知らせ先ごとに 1 回知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 毎朝の記録集めの記録が 30 時間書かれなければ、知らせ先ごとに便を 1 通書く（続く間 1 回。書かれたら台帳から消す。記録が無い機械と起きて間もない機械では書かない）"
+ },
+ "PRM-914": {
+  "text": "作法と体の走行は、生きた走行の錠が在る記録に書かず、合図で止まるときは自分の印・錠・子だけを片づける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 別の走行が錠を持つ記録には、上書きも追記もしない（新しい目の査読）"
+ },
+ "PRM-915": {
+  "text": "作法と体の走行は、1 回ごとに判定・トークン・答えを残し、済んだ回は回し直さず、誤りの回を合否に数えず、まとめには回した版だけを、消費の平均と出来を並べて出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 1 回分: 判定・トークン・換算・答えを記録し、誤りは pass を null にする"
+ },
+ "PRM-916": {
+  "text": "作法と体の走行は、週の上限で全部止まり、混雑では待つ。上限の知らせは答えの文からも読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 上限の見分け: 答えの文も読む・週の上限は止める・混雑は待つ・ほかは記録（12-18 に答えの「weekly limit」を見ず 1720 回を誤りにした）"
+ },
+ "PRM-917": {
+  "text": "作法と体の走行は、API の鍵を使わず、道具なし・会話を残さない形で呼ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 子の env から API キーを外す（サブスクのログインだけで入る）"
+ },
+ "PRM-918": {
+  "text": "門を掛けた場面では、止めた文を返してもう 1 回書かせ、書き直しを判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 門を掛けた場面: 止めたら答えと門の文を付けてもう 1 ターン回し、判定は書き直しを読む。通せば 1 回で終わる"
+ },
+ "PRM-919": {
+  "text": "作法と体の場面の判定は、守った答えを通し、約束を 1 つ崩した答えを、その約束の番号か外れた訳を言って外す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-920": {
+  "text": "門は、通した回も判じなかった回も台帳に残し、止めた回と区別できる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_defer.ts: defer-guard: \"ci\" の無い木への押しは、判じずに skip の行だけ残す（0 件の分母が読める）"
+ },
+ "PRM-921": {
+  "text": "門や受け口が途中で落ちたら（読み込めた後の失敗）、道具の前では拒否し、ターンの終わりでは差し戻し、落ちたことを台帳に残す。閉じる行事の並びは 1 か所で持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、PreToolUse では拒否する"
+ },
+ "PRM-922": {
+  "text": "ターンの終わりの門は、再入では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: abspath-guard.mts: Stop の再入では止めない（止めると終われなくなる）"
+ },
+ "PRM-923": {
+  "text": "受け口と、配線に載る門は、どの行事の最小の入力でも、空の入力でも、知らない行事でも、落ちずに終了コード 0 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: 知らない行事では、受け口は何もしない"
+ },
+ "PRM-924": {
+  "text": "受け口は、読み込めない門・file の無い門・壊れた設定に当たったとき、黙らずに台帳へ残す。読み込めない門 1 本では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: 壊れた判定器が、台帳に1行残る（「働いて何も無かった」と区別する）"
+ },
+ "PRM-925": {
+  "text": "受け口ごしの門の判定は、直に呼んだときと同じで、2 本が止めれば理由を 2 つとも渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: 写しの門 2 本が同時に止めたら、理由を 2 つとも 1 つの JSON で渡し、台帳の by に 2 本残す"
+ },
+ "PRM-926": {
+  "text": "門番の判定の行は、書き方が揺れても読み、散文は判定と読まない。課題文の印が無ければ弾く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: 判定の行: 強調記法（実測で取り逃がした形）"
+ },
+ "PRM-927": {
+  "text": "門の配線の表は、実在する本体だけを指し、本体を全部載せ、受け口だけを決めた形の命令で呼ぶ。どの配線も役を持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: すべての本体が registry に載っている"
+ },
+ "PRM-928": {
+  "text": "門番を測る事例は、課題文・申告・凍結した資料だけを持ち、望ましい判定を中に書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: case_9fa1: task.md に望ましい判定が書かれていない"
+ },
+ "PRM-929": {
+  "text": "使える道具を宣言した体を起こすとき、名前を渡させない。宣言の無い体と、道具を絞らない体は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: `tools:` を宣言した外の体も、name を渡させない（qm の `code-reviewer` はこれで4回素通りしていた）"
+ },
+ "PRM-930": {
+  "text": "在るか分からない旗の失敗を既定の値で覆い、「測れない」を「0」に見せる命令を、その旗が無い実行系では止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "rc-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: 在らない旗を既定値で覆ったら止める（「測れない」が「0」に化ける）"
+ },
+ "PRM-931": {
+  "text": "審査の体の積みすぎは、積んだセッションだけを止め、他のセッションの分では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: 他のセッションの山では止めない（偽陽性。qm 側が実際に止められた）"
+ },
+ "PRM-932": {
+  "text": "自分が起こした重い過程を残したままターンを終えさせない。前から走っていた物と、他のセッションの物では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: K-30: 始めに無かったものが走っていたら止める"
+ },
+ "PRM-933": {
+  "text": "体の定義は、名前・説明・使う道具・費用を宣言し、禁じた道具を持たず、会話の履歴を読むなと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: blind-reader.md: 禁止された道具を持たない"
+ },
+ "PRM-934": {
+  "text": "台帳のどの行も、秒までの時刻と、書いた門の名を持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_decisions.ts: 時刻は秒まで在る（分までだと突き合わせがぼやける）"
+ },
+ "PRM-935": {
+  "text": "門が台帳に書く決定名は、宣言・実装・地点の表で過不足なく同じで、英小文字で綴り、ちょうど 1 つの規則に属し、重ならない旧名を持つ。結果の語は決めた 6 つだけで、deny の地点だけが実際に止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_decisions.ts: 表が `deny` と書く地点は、実装が実際に止める（逆も）"
+ },
+ "PRM-936": {
+  "text": "審査の申告は、見積もった費用が閾値ちょうどから課される",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: 条2: 費用の閾値そのものを試験する — 100kt は課される（閾値ちょうど）"
+ },
+ "PRM-937": {
+  "text": "門番の起動の許しは期限（6 時間）の内だけ効き、短すぎる FOUND の札は札と読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: 条6: 鮮度の境界を試験する — 期限のすぐ外は弾く"
+ },
+ "PRM-938": {
+  "text": "どの的も、選んだ者を名乗り、作った者以外が選んだ的が 1 件以上ある",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: すべての変異が、選んだ者を名乗っている"
+ },
+ "PRM-939": {
+  "text": "的の find は本体に実在し、組でまとめて当てても全部届く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: 変異の `find` が、すべて実装に実在する（台帳が腐っていない）"
+ },
+ "PRM-940": {
+  "text": "走らせ役の検査の行は、印と名前に分け、タブの後ろの註を名前に入れず、検査の行でない行は読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_judge.ts: 検査の行: タブの後ろは名前に入れない・検査の行でなければ null"
+ },
+ "PRM-941": {
+  "text": "どの試験の名にも当たらない落ちた行は、判定に使わず名前を返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_line_adapter.ts: 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）"
+ },
+ "PRM-942": {
+  "text": "変異の芯は、宣言した link_dirs の dir を写さず元への道を張り、依存を使う試験を写しの中で走らせ、元を変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "workspace",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない"
+ },
+ "PRM-943": {
+  "text": "走らせ役の出力は、多バイトの字が塊の境目で割れても、その行を落とさず読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）"
+ },
+ "PRM-944": {
+  "text": "便として扱うのは「日付-差出-to-宛先-件名」の形の名の file だけで、台帳（INDEX.md）や覚書は便に数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 日付-差出-to-宛先-件名 の形だけを便として扱う"
+ },
+ "PRM-945": {
+  "text": "便を出す道具は、空白と改行を除いた便の末尾の字を「尾」として、送る文の中に入れる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 尾に空白も改行も入らない"
+ },
+ "PRM-946": {
+  "text": "defer-guard は、理由・担当・期限がそろい、commit 済みの台帳の行と合う許しなら古い持ち越しでも通し、合わなければ何が悪いかを書き分けて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "defer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_defer.ts: defer-guard: 止める文に、欠け・期限切れ・遠すぎる・台帳に無いを書き分ける（Exit Zero 2）"
+ },
+ "PRM-947": {
+  "text": "受け口は、MAYNAE_OBSERVE に終わりの日付が在る間は何も止めず何も刷らず、台帳の全行に observe を真偽で残し、止めたはずの門の名を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: 旗が立っていない行にも `observe: false` が在る（欄が無い行と区別する）"
+ },
+ "PRM-948": {
+  "text": "受け口は、道具の前と後の門が出した素の文を additionalContext に包んで渡し、JSON とほかの行事の文は変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: 入口: PreToolUse・PostToolUse の素の文は additionalContext に包む。JSON とほかの行事はそのまま"
+ },
+ "PRM-949": {
+  "text": "push-guard は、素の push・つないだ命令や heredoc の後の push・サブシェルの中の push・木を名指した push を、どれも push と読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: git -C dir"
+ },
+ "PRM-950": {
+  "text": "昇格の門は、判じられない回と管轄の外の回を止めず、理由ごとの名で台帳に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promo-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_promo.ts: promo-guard: git の repo の外なら、判定せずに通し `promo_no_repo` を残す"
+ },
+ "PRM-951": {
+  "text": "門・受け口・共有の部品の、落ちたときに閉じる関数の名を、2 つ以上に割らない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_decisions.ts: 落ちたときの閉じ方の名前が、増えていない（Python の門・TS の門・受け口・lib/）"
+ },
+ "PRM-952": {
+  "text": "台帳の読み手は、行の結果の語が決定名の表と食い違えば行の側を返し、旧名を付けない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "scorecard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_decisions.ts: 表と食い違う行は、行の側を返す（判定が判定の材料を潰さない）"
+ },
+ "PRM-953": {
+  "text": "登録簿の道の検査は、それを持つ試験の file（test_docs_and_points.ts）の先頭に置く。前に在ってよい検査は 2 件まで",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 登録簿の道の検査が、いちばん最初に走る"
+ },
+ "PRM-954": {
+  "text": "強制点の一覧は、qm の結び付けにも、どの強制点にも、決めた 4 つの状態の語を過不足なく持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 強制点の一覧: qm の結び付けは、どの点にも状態（ある／口を足せば可能／要調査／実現できない）を持つ（qm でも実装できるかを点ごとに言う）"
+ },
+ "PRM-955": {
+  "text": "繋ぎの表を読む器は、種別の名をコードに直に書かず、名簿から回す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 器のコードに種別名が直書きされていない（名簿から回している）"
+ },
+ "PRM-956": {
+  "text": "置き場の式を書くのは門の土台と受け口の 2 本だけで、ほかの門は土台から取る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 置き場の式を自分で書いている本が、土台と受け口の 2 本だけ（既定が割れない）"
+ },
+ "PRM-957": {
+  "text": "peer-guard は、体の frontmatter の name で体を見分け、file の名と違っても審査の費用の線を当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: frontmatter の `name:` を読んで守備範囲に入れている（ファイル名と違っても拾う）"
+ },
+ "PRM-958": {
+  "text": "変異の台帳の exact の欄は、真か偽だけで書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: 変異の台帳の exact の欄は、真か偽だけ"
+ },
+ "PRM-959": {
+  "text": "種別ごとの表の読み手は、名簿に無い種別・登録簿に無い文書を聞かれたら、在る物の一覧を言って落ちる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_data.ts: kinds / load / why / get / missing"
+ },
+ "PRM-960": {
+  "text": "族を持たない手筋は、持たないと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_families.ts: 族を持たない手筋は、持たないと書いてある（黙って空にしない）"
+ },
+ "PRM-961": {
+  "text": "族・手筋・強制点・機構の表が互いを指す ID は、どれも相手の表に実在し、族と手筋は両側から同じ組を名指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_families.ts: 族の台帳が指す手筋が、その族を消すと書いている"
+ },
+ "PRM-962": {
+  "text": "どの門も、誰が見つけたか（発見者）を註に持ち、持たない門は錨に名指した物だけ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_families.ts: すべての機構が、発見者の欄を持っている"
+ },
+ "PRM-963": {
+  "text": "文書の確かめ方は「確認:」の書式で書き、すべて登録簿に在る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 確かめ方は `確認:` の書式で書く（`確かめ方:` は実行器が拾わない）"
+ },
+ "PRM-964": {
+  "text": "候補のままの ID は正本に無い",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 「候補」のままの番号が、正本に在らない"
+ },
+ "PRM-965": {
+  "text": "昇格した族は手筋を持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 昇格した族は、手筋を持っている"
+ },
+ "PRM-966": {
+  "text": "手元 CI は、有効になっている vicara の配布物の置き場だけを読み、止めた置き場・旧名 ratchet の置き場を選ばない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 配布物の置き場は、有効になっている ratchet を選ぶ（止めた置き場が先頭に残っても読まない。見本 4 通り）"
+ },
+ "PRM-967": {
+  "text": "手元 CI は、重ねる許し（MAYNAE_CI_OVERLAP=1）か、この機械の枠の札を持つ別の CI の印なら止めずに進み、その事実を台帳に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: ci_local: `MAYNAE_CI_OVERLAP=1` で通り、使った事実が自分の台帳に残る（allow の作法）"
+ },
+ "PRM-968": {
+  "text": "中身の鍵は、commit の有無によらず同じ中身なら同じで、中身が変われば変わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "key",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 印は中身で照合する（コミットしてもしなくても同じ中身なら同じ印。中身が変われば変わる）"
+ },
+ "PRM-969": {
+  "text": "push-guard は、手元 CI の印を読んだ台帳の行に、必ず配布物の版と、不明ならその理由を写す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: 印を読んだ段は、必ず配布物の版と、その不明の理由を写す（段の名前を書かずに縛る）"
+ },
+ "PRM-970": {
+  "text": "手元 CI は、機械の混み具合を測るとき、Mac の外では iostat を呼ばず待たない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: machine: Mac の外では iostat を呼ばない（Linux の `iostat -d -c 1` は止まらず、毎回 15 秒待った）"
+ },
+ "PRM-971": {
+  "text": "点検の器・持ち越しの台帳・持ち越しを判じる門は、同じ 1 つの式で同じ置き場を見る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "defer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_mutation_idle.ts: 持ち越しの台帳: 置き場の式は 1 か所（点検の器・持ち越しの台帳・push-guard が同じ置き場を見る）"
+ },
+ "PRM-972": {
+  "text": "週の表は、体を種類ごとに、作法を読んだ回で数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 体は種類ごとに、回・重み・前置きを数え、作法は本体と子の読んだ回を足す"
+ },
+ "PRM-973": {
+  "text": "本文（frontmatter を除く）を段落に分け、抜く版は決めた 1 段落だけを抜く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 段落: 空行で区切る・``` の中の空行では切らない・見出しだけの塊は次とまとめる"
+ },
+ "PRM-974": {
+  "text": "答えの付け直しは走り直さず、変わった行の数を返し、誤りの回はそのまま残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 付け直し: いまの判定で合否を付け直し、変わった行を数える・誤りの行はそのまま"
+ },
+ "PRM-975": {
+  "text": "作法と体の場面の id は重ならず（記録の鍵）、前から在る場面は順のまま先頭に残り、課題文に家の道を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: 場面の id は、どの spec でも重ならない（記録の鍵なので）"
+ },
+ "PRM-976": {
+  "text": "作法の結びに書いた約束と場面の組は、その約束を崩した答えが落ちるのを確かめた組と過不足なく同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners: 結びの場面は、どれもその約束を崩した答えで落ちるのを見た場面"
+ },
+ "PRM-977": {
+  "text": "試験 1 本だけの短い台本は、狙う試験が 1 本も走らなければ失敗を 1 行刷り、走ったと読ませない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_contract_parts.ts: 短い台本の 1 本だけ: 狙う試験が 1 本も走らなければ ✗ を 1 本刷り、file の絶対パスを名前にした ✓ の行は刷らない"
+ },
+ "PRM-978": {
+  "text": "試験の束ねは、落ちた file の行の注に、落ちた試験の名前と誤りの頭を stack 抜きの 1 行で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_contract_parts.ts: 束ね役の傘の注: node の「✖ failing tests:」の節から、落ちた試験の名前と誤りの頭を stack 抜きで取る（2026-12-01）"
+ },
+ "PRM-979": {
+  "text": "語の file が空か読めないとき、hearsay-guard と intent-guard は words_unreadable で止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_words.ts: words: an empty MAYNAE_WORDS_FILE stops both gates with words_unreadable / 空の MAYNAE_WORDS_FILE は 2 つの門を words_unreadable で止める"
+ },
+ "PRM-980": {
+  "text": "理論の文書の番号は重ならない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_topology_candidates.ts: 文書の番号が重なっていない",
+  "no_target": "試験は docs/ の file の名を見る。約束を破るのは file を足すことで、1 か所の字の置き換えでは作れない"
+ },
+ "PRM-981": {
+  "text": "amate の走らせ役の表と台帳は、入口で訳して読み、訳せない行があれば推測せずに止まる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: amate の台帳: 訳せない行があれば止める（推測で読まない）"
+ },
+ "PRM-982": {
+  "text": "変異の入口は、約束の file が在れば読み、repo の外に置いた台帳も読み、走らせ役の命令に台帳の置き場を渡す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "target",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える"
+ },
+ "PRM-983": {
+  "text": "早く止める走行は、止めない走行と同じ判定を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない"
+ },
+ "PRM-984": {
+  "text": "走らせ役は、壊した後の写しの中で準備の命令を走らせ、宣言した環境変数だけを足し引きする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する"
+ },
+ "PRM-985": {
+  "text": "時間切れの試験は、止まれの合図を無視する子も孫も残さず、上限で終わる。子が走り切れば、孫が出力をつかんでいても待ち続けず、走り切ったと読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない"
+ },
+ "PRM-986": {
+  "text": "変異の写しは、作業木から取っても、git から見た file の一覧・状態・参照・今の枝が元と同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "workspace",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_runner.ts: 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ"
+ },
+ "PRM-987": {
+  "text": "報告の一覧を上限で切ったら、残した数を必ず言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_report.ts: 一覧を --top で切ったら、残した数を言う（G3-2: 14 枚のうち 10 枚だけが並び、残したことをどこにも書いていなかった）"
+ },
+ "PRM-988": {
+  "text": "bell-guard の止めた文が案内する handoff.mts は、実際に在る絶対の道を指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "bell-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_bell_vicara.ts: bell-guard: 止めた文が案内する handoff.mts は、実際に在る絶対の道（repo の外の作業木でも組み立てられる）"
+ },
+ "PRM-989": {
+  "text": "便を開いたと数えるのは、道具で便に触れたときだけ。名前に触れただけでは数えず、既読はセッションごとに持ち、名簿に無い置き場のセッションが開いた分も数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 後任が名前に触れただけなら、まだ出る"
+ },
+ "PRM-990": {
+  "text": "受信箱には、自分宛・全員宛・自分から自分への引き継ぎの便が出る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 引き継ぎ便（自分から自分へ）が、後任の受信箱に出る"
+ },
+ "PRM-991": {
+  "text": "便の台帳は道具が作り直す物で、手で書いた中身は残らない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 手で書いた中身は残らない（生成物）"
+ },
+ "PRM-992": {
+  "text": "便は名前の一部で引け、全文を出す。2 つ以上に当たれば選ばずに止まり、無ければそう言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 曖昧なら止める。 どれかを勝手に選ばない"
+ },
+ "PRM-993": {
+  "text": "読めない便・名簿に無い当事者の便は、捨てずに数か名前を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: inbox が、読めない本数を必ず出す（族 I-23）"
+ },
+ "PRM-994": {
+  "text": "便の呼び出し器は中身を持たず、本体が無ければ古い版で動かずに、探した場所を言って落ちる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 本体が無ければ rc=2 で落ちる"
+ },
+ "PRM-995": {
+  "text": "名簿に無い当事者の便は作らせない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 一覧に無い当事者では作らせない（作れるが読めない、を消す）"
+ },
+ "PRM-996": {
+  "text": "便の道具は利用者の道と当事者の名を中に持たず、名簿の file から読む。壊れた項目は捨てて理由を言う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "handoff",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_handoff_letters.ts: 名前の形に合わない項目と、一覧に無い当事者の置き場は捨てて、理由に書く（正規表現に混ぜない）"
+ },
+ "PRM-997": {
+  "text": "公開の書き出しに使う clone は見張らない。設定が読めなければ何も外さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: 書き出しの clone は見張る repo の一覧から落ちる: rootsOf は外す一覧に在る根を返さず、一覧が空なら返す（2026-12-18、査読: 外す行を縛る）"
+ },
+ "PRM-998": {
+  "text": "門の口が持つ写し（守る道・答えの一覧・本文の欄）は、判定の芯の一覧と同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_analogy.ts: 人が選ぶ門: 口の受ける答えの一覧（_VERDICTS）の規則が、芯の答えの型の規則と同じ（食い違うと、芯の新しい正当な答えを知らない答えとして聞き直す）"
+ },
+ "PRM-999": {
+  "text": "上流の commit が消した試験の分だけ約束を狭める書き込みは、git で確かめられたときだけ許しの語なしで通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_promise_gate.ts: 案 A: 確かめが 1 つでも欠けたら今どおり止める（確かめごとに、それだけが止める場面）"
+ },
+ "PRM-1000": {
+  "text": "配布物に、見た目の似た別の文字体系の字が混ざれば止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "abspath-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_abspath.ts: abspath-guard: 配布物に、別の文字体系の字（ラテン文字の p に似たキリル文字）が混ざれば止める（foreign_script）"
+ },
+ "PRM-1001": {
+  "text": "査読の記録が無い PR の着地を、設定の無い repo でも止める。求めない設定なら知らせるだけにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_pr_vicara.ts: pr-guard: \"review\": {\"required\": false} か摘みの \"0\" なら、止めずに知らせる（摘みの \"1\" は file より先。maynae.json も読む）"
+ },
+ "PRM-1002": {
+  "text": "公開する分類器の語彙に、メール・道・URL の断片を入れない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-judge",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_gate_progress-judge.ts: progress-judge: 公開する重みの語彙に、メールの @・道の /・「字.字」の名・www・http の断片が無い"
+ },
+ "PRM-1003": {
+  "text": "取り込んだ門の写しは、版を固定した maynae と、コメントと許した名前のほかは同じ。確かめる相手が無ければ赤",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_oss_check.ts: maynae_pin: a code change in the copy alone is red / 写しのコードだけを変えると赤"
+ },
+ "PRM-1004": {
+  "text": "公開の maynae の点検は、git が追跡する file だけを見て、名簿に無い file・無くなった file・写しのずれ・出さない種類の file を赤にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_oss_check.ts: an unlisted tracked file is red / 名簿に無い file は赤"
+ },
+ "PRM-1005": {
+  "text": "公開の設定の読み手は、git の環境変数が別の repo を指していても、頼まれた木の設定を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_export.ts: loadPublishConfig: a GIT_DIR naming another repo (as a pre-push hook in a linked worktree gets) does not change which repo is read / 別の repo を指す GIT_DIR（作業用の木の pre-push が受ける形）があっても、読む repo は変わらない"
+ },
+ "PRM-1006": {
+  "text": "約束の台帳は、置き場の新旧の名・別の system の置き場・整えない道で書かれても、folder ごと動かす・消す命令でも守る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_promise_gate.ts: 台帳の置き場の 12-10 の名前 .vicara/ledger: 道で守り、2 段の深さでも古い名前の台帳と比べ、.vicara ごと動かす命令も止める"
+ },
+ "PRM-1007": {
+  "text": "台帳の残りの file（的・試験・走らせ役・対象）は、足すのは通し、消す・変えるのは許しの語を要る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_promise_gate.ts: 台帳の残りの file（mutations・tests・runners・target・unbound）: 足すのは通し、消す・変えるのは許しの語が要る（2026-12-10）"
+ },
+ "PRM-1008": {
+  "text": "門の置き場（plugins/vicara/hooks/）の直下に、ログ（.jsonl）を置かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ad1c8a1",
+   "date": "2026-12-25",
+   "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_wiring.ts: 配布物の中にログが無い",
+  "no_target": "試験は門の置き場の file の名を見る。約束を破るのは file を足すことで、1 か所の字の置き換えでは作れない"
  }
 }

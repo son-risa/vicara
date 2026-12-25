@@ -1005,9 +1005,10 @@ test("枠の札を待たずに取る: 空いていれば置いて返せば消え
     assert.deepEqual(readdirSync(dir), []);
     //   The ancestor's ticket is gone: take our own / 先祖の札がもう無い: 自分で取る
     const own = mi.try_slot("own");
-    assert.notEqual(own?.file, s!.file);
+    //   Not by the name: a ticket taken in the same millisecond has the same one / 名では比べない: 同じミリ秒に取った札は同じ名になる
+    assert.ok(own);
     assert.equal(readdirSync(dir).length, 1);
-    own!.release();
+    own.release();
   } finally {
     for (const [i, k] of ["MAYNAE_SLOT_DIR", "MAYNAE_SLOT_HELD"].entries()) if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i];
   }
