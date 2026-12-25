@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "36fdc38b6401b723d058d55d6b8015633b3ccb42",
+  "commit": "bb7c4b487750d8dc29e994ffd6f6841296aad09f",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -93,7 +93,7 @@
    "skills/report-manners/SKILL.md": "fbb620fcdddd632f600d2ba2d12e98b4021077ed8aa71f15411fdbe1601aece8",
    "skills/requirements-manners/SKILL.md": "4b28cf513605fc2875d40fc295b6e08df337be800cd94f936476013f936c1a3d",
    "skills/research-manners/SKILL.md": "4c5212efc7a203158d2e82bf3861fa913c57b20b58f115d65ed6ee5db9c70a1b",
-   "slot/slot.ts": "df8ad0996fe3a509c6688716d6faf77a94e75705b13e5af3fbe3d131b0e5605b"
+   "slot/slot.ts": "ae58ef908172a61a58ef6a02b6ec89cbd4b20a098082170acfb003e12f120bd1"
   },
   "targets": {
    "bin/plain-lint.mjs": 11,
@@ -120,8 +120,8 @@
    "hooks/payload-guard.mts": 5,
    "hooks/peer-guard.mts": 69,
    "hooks/plain-note.mts": 5,
-   "hooks/pr-guard.mts": 76,
-   "hooks/progress-guard.mts": 56,
+   "hooks/pr-guard.mts": 77,
+   "hooks/progress-guard.mts": 62,
    "hooks/progress-note.mts": 5,
    "hooks/push-guard.mts": 80,
    "hooks/rc-guard.mts": 11,
@@ -131,7 +131,8 @@
    "hooks/span-watch.mts": 14,
    "hooks/stall-watch.mts": 3,
    "hooks/token-advice.mts": 16,
-   "hooks/transcript-guard.mts": 40
+   "hooks/transcript-guard.mts": 40,
+   "slot/slot.ts": 6
   },
   "tests": {
    "hooks/bell-guard.mts": [
