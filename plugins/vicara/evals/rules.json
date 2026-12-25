@@ -211,17 +211,6 @@
   "hearsay-guard/一部だけ走らせて全部と言わない": [
    "deny_partial_test_claim"
   ],
-  "abspath-guard/配布物に機械依存のパスを書かない": [
-   "deny_abs_path",
-   "abspath_ok"
-  ],
-  "abspath-guard/終わる前に、触った配布物を見る": [
-   "deny_abs_path_at_stop",
-   "abspath_ok_at_stop"
-  ],
-  "abspath-guard/他所の器を持ち込ませない": [
-   "deny_foreign_script"
-  ],
   "payload-guard/渡すと役が消えるものを弾く": [
    "deny_payload"
   ],
@@ -509,9 +498,6 @@
    "plain_not_applicable",
    "plain_prompt_plain",
    "plain_not_doc",
-   "abspath_no_text",
-   "abspath_not_write",
-   "abspath_outside",
    "bell_no_letters",
    "bell_not_text",
    "body_main_thread",
@@ -803,46 +789,6 @@
     "decision": "skip",
     "条": "",
     "旧名": "heavy_not_heavy"
-   },
-   "abspath-guard/abs_path": {
-    "decision": "deny",
-    "条": "abspath-guard/配布物に機械依存のパスを書かない",
-    "旧名": "deny_abs_path"
-   },
-   "abspath-guard/abs_path_at_stop": {
-    "decision": "deny",
-    "条": "abspath-guard/終わる前に、触った配布物を見る",
-    "旧名": "deny_abs_path_at_stop"
-   },
-   "abspath-guard/foreign_script": {
-    "decision": "deny",
-    "条": "abspath-guard/他所の器を持ち込ませない",
-    "旧名": "deny_foreign_script"
-   },
-   "abspath-guard/no_text": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "abspath_no_text"
-   },
-   "abspath-guard/not_write": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "abspath_not_write"
-   },
-   "abspath-guard/ok": {
-    "decision": "pass",
-    "条": "abspath-guard/配布物に機械依存のパスを書かない",
-    "旧名": "abspath_ok"
-   },
-   "abspath-guard/ok_at_stop": {
-    "decision": "pass",
-    "条": "abspath-guard/終わる前に、触った配布物を見る",
-    "旧名": "abspath_ok_at_stop"
-   },
-   "abspath-guard/outside": {
-    "decision": "skip",
-    "条": "",
-    "旧名": "abspath_outside"
    },
    "bell-guard/no_letter": {
     "decision": "deny",

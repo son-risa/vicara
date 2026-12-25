@@ -16,11 +16,6 @@
       "role": "判定"
     },
     {
-      "matcher": "Write|Edit|NotebookEdit",
-      "script": "abspath-guard.mts",
-      "role": "判定"
-    },
-    {
       "matcher": "Bash",
       "script": "../vendor/maynae/hooks/branch-guard.mts",
       "role": "判定"
@@ -153,11 +148,6 @@
       "role": "溜める"
     },
     {
-      "matcher": "*",
-      "script": "abspath-guard.mts",
-      "role": "溜める"
-    },
-    {
       "matcher": "Bash",
       "script": "../vendor/maynae/hooks/cut-note.mts",
       "role": "数える",
@@ -197,10 +187,6 @@
     },
     {
       "script": "../vendor/maynae/hooks/hearsay-guard.mts",
-      "role": "判定"
-    },
-    {
-      "script": "abspath-guard.mts",
       "role": "判定"
     },
     {

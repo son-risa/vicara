@@ -324,17 +324,6 @@
     "ja": "利用者への返事を、決めた言語で書かせる。"
    }
   },
-  "abspath-guard": {
-   "group": "gates",
-   "title": {
-    "en": "Machine-dependent paths",
-    "ja": "機械に依存する道"
-   },
-   "req": {
-    "en": "Do not leave a path that works on only one machine in what is distributed.",
-    "ja": "配る物に、1 台の機械でしか通らない道を書かせず、終わる前にも確かめる。"
-   }
-  },
   "fixit-guard": {
    "group": "gates",
    "title": {

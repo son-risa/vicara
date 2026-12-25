@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { addSignals, countWeek, dayOf, main, monday, quietGates, signals0, table, weigh } from "../scripts/weekly_parts.mts";
 
 const FROM = Date.parse("2026-12-14T00:00:00+09:00"), H = 3600_000;
-const K = { "rc-guard": { kind: "B" }, "abspath-guard": { kind: "B" }, "branch-guard": { kind: "A" }, "cut-note": { kind: "C" } };
+const K = { "rc-guard": { kind: "B" }, "fixit-guard": { kind: "B" }, "branch-guard": { kind: "A" }, "cut-note": { kind: "C" } };
 const iso = (ms: number) => new Date(ms).toISOString();
 /** One assistant message with its calls, 100 tokens in / 道具の呼びを持つ 1 通。入力は 100 */
 const say = (t: number, id: string, calls: [string, string, unknown][], tokens = 100) => JSON.stringify({ timestamp: iso(t), message: { id, usage: { input_tokens: tokens },
@@ -83,14 +83,14 @@ test("weekly_parts: 体は種類ごとに、回・重み・前置きを数え、
 });
 
 test("weekly_parts: 引退の候補に出すのは B の門だけ。A の門は流し直し待ち、見た回の無い門・落ちた門・記録だけの止めが在る門・窓より若い門は候補に出さない", () => {
-  const before = row(FROM - 40 * 24 * H, "abspath-guard", "pass");
-  const rows = [row(FROM - 10 * 24 * H, "abspath-guard", "pass"), row(FROM + H, "branch-guard", "pass"), row(FROM + H, "rc-guard", "skip"), row(FROM + H, "new-guard", "pass")];
+  const before = row(FROM - 40 * 24 * H, "fixit-guard", "pass");
+  const rows = [row(FROM - 10 * 24 * H, "fixit-guard", "pass"), row(FROM + H, "branch-guard", "pass"), row(FROM + H, "rc-guard", "skip"), row(FROM + H, "new-guard", "pass")];
   const q = (r: string[], weeks = 4) => { const b = box(r, []); return quietGates(countWeek(b.guard, b.projects, FROM, weeks), K); };
-  assert.deepEqual(q([before, ...rows]), { candidates: ["abspath-guard"], young: [], replay: ["branch-guard"], unknown: ["new-guard"] });
+  assert.deepEqual(q([before, ...rows]), { candidates: ["fixit-guard"], young: [], replay: ["branch-guard"], unknown: ["new-guard"] });
   for (const [d, more] of [["note", {}], ["crash", {}], ["deny", { observe: true }]] as const)
-    assert.deepEqual(q([before, ...rows, row(FROM - 10 * 24 * H, "abspath-guard", d, more)]).candidates, [], d);
+    assert.deepEqual(q([before, ...rows, row(FROM - 10 * 24 * H, "fixit-guard", d, more)]).candidates, [], d);
   const young = q([OLD, ...rows]);
-  assert.deepEqual([young.candidates, young.young, young.replay], [[], ["abspath-guard"], ["branch-guard"]]);
+  assert.deepEqual([young.candidates, young.young, young.replay], [[], ["fixit-guard"], ["branch-guard"]]);
 });
 
 test("weekly_parts: 台帳や記録の置き場が無い・読めない・その週が空・旗が読めないときは 2 で終わり、0 件の表を出さない", () => {

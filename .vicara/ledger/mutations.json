@@ -1,18 +1,5 @@
 [
  {
-  "key": "5c39ac7291beb32a",
-  "file": "plugins/vicara/hooks/abspath-guard.mts",
-  "find": "  if (event === \"Stop\") {",
-  "replace": "  if (false) {",
-  "expect_red": [
-   "TST-790"
-  ],
-  "why": "終了点の層を無効にすると、Bash 経由が素通りする **`corpus: theory` を付けた**（2026-09-21、R1-4）—— **この的は外の資料が在る木だけの担当。**宣言が無い木では、的も、それが指す検査も存在しない。**宣言しないまま残すと「当たらない変異」「指す先が無い `expect_red`」として赤になる**（族 `I-25`: 測定器のほうが壊れる）。",
-  "by": "skill",
-  "promise": "PRM-89",
-  "requires": "theory"
- },
- {
   "key": "9824e3d8e9fe96fd",
   "file": "plugins/vicara/hooks/run-guard.mts",
   "find": "    if (!wt.pyIsfile(c) || wt.pyIsfile(wt.pyJoin(p, \"run.json\"))) continue;",
@@ -391,18 +378,6 @@
   "promise": "PRM-812"
  },
  {
-  "key": "64252d79f6a1b001",
-  "file": "plugins/vicara/hooks/abspath-guard.mts",
-  "find": "  [\"他スキルへのパス参照\", /\\.claude\\/skills\\/[A-Za-z0-9_-]+/gu],",
-  "replace": "  [\"ホーム相対の固定パス\", /~\\/(?!\\.claude(?![\\p{L}\\p{N}_]))[A-Za-z0-9._-]+/gu],",
-  "expect_red": [
-   "TST-798"
-  ],
-  "why": "**`~/` の規則を戻すと、外した判断が黙って消える。**（2026-09-02。利用者の指摘で外した） `~/` は**利用者を名指ししない** —— どの機械でも「その利用者のホーム」に解決される。 実測（走査範囲＝`SKILL.md` を持つ4ディレクトリを全数）で当たっていたのは **2件だけ**、どちらも規約の説明のための違反例で `allow ABS_PATH` で通していた。**正当な用途を止めた実績 0件。** → 検査を「弾く」から「**通す**」に反転させ、**外れたまま固定した**。戻すなら、この検査も一緒に戻すことになる",
-  "by": "skill",
-  "promise": "PRM-88"
- },
- {
   "key": "ec113ac09f95615d",
   "file": "plugins/vicara/tests/test_topology_candidates.ts",
   "find": "TD.pyStr(bind).split(\"（\")[0]",
@@ -704,10 +679,10 @@
   "promise": "PRM-810"
  },
  {
-  "key": "321f70b3a9d6760d",
+  "key": "7944e195575f63a8",
   "file": "plugins/vicara/data/enforcement.json",
-  "find": "abspath-guard・rc-guard",
-  "replace": "abspath-gaurd・rc-guard",
+  "find": "rc-guard・run-guard",
+  "replace": "rc-gaurd・run-guard",
   "expect_red": [
    "TST-1172"
   ],
@@ -2803,14 +2778,14 @@
   "promise": "PRM-807"
  },
  {
-  "key": "63748a3f5f320e89",
+  "key": "582d436fa4e4cc04",
   "file": "plugins/vicara/data/gate_messages.json",
-  "find": "\"en\": \"Cyrillic\"",
-  "replace": "\"en\": \"キリル文字\"",
+  "find": "\"en\": \"**{{n}} notices from the idle-time check",
+  "replace": "\"en\": \"**{{n}} 通の notices from the idle-time check",
   "expect_red": [
    "TST-1127"
   ],
-  "why": "★ **画面に出す名前を英語にしないと、英語の知らせに「キリル文字」と日本語が混ざる**（2026-10-02、2c-5c）",
+  "why": "★ **画面に出す文を英語にしないと、英語の知らせに日本語が混ざる**（2026-10-02、2c-5c。12-25 に、消した門の名前から今ある知らせへ張り直した）",
   "by": "skill",
   "promise": "PRM-807"
  },
@@ -19135,7 +19110,7 @@
   "promise": "PRM-920"
  },
  {
-  "key": "723e171da9c3a4b0",
+  "key": "dc3cb745f18179da",
   "file": "plugins/vicara/hooks/lib/gate.mts",
   "find": "  PreToolUse: \"deny\",\n",
   "replace": "  PreToolUse: \"block\",\n",
@@ -19147,7 +19122,7 @@
   "promise": "PRM-921"
  },
  {
-  "key": "d0023efb0358c9d8",
+  "key": "da92e18af50afb8f",
   "file": "plugins/vicara/hooks/lib/gate.mts",
   "find": "if (kind === \"block\" && stopActive) return false;",
   "replace": "if (kind === \"block\" && stopActive && event !== \"Stop\") return false;",
@@ -19328,10 +19303,10 @@
   "promise": "PRM-935"
  },
  {
-  "key": "b35985ff8d4bb426",
+  "key": "01a0a571128fc64e",
   "file": "plugins/vicara/tests/mutations.json",
-  "find": "\"find\": \"  if (event === \\\"Stop\\\") {\",\n  \"replace\": \"  if (false) {\",",
-  "replace": "\"find\": \"  if (event === \\\"Stopped\\\") {\",\n  \"replace\": \"  if (false) {\",",
+  "find": "\"find\": \"    if (age > stale) continue;\",\n  \"replace\": \"    if (false) continue;\",",
+  "replace": "\"find\": \"    if (age > stalest) continue;\",\n  \"replace\": \"    if (false) continue;\",",
   "expect_red": [
    "TST-2184"
   ],
@@ -19988,18 +19963,6 @@
   "promise": "PRM-988"
  },
  {
-  "key": "8a29cb2959e3876e",
-  "file": "plugins/vicara/hooks/abspath-guard.mts",
-  "find": "if (!pragmas.has(\"ALLOW_SCRIPT\")) {",
-  "replace": "if (!pragmas.has(\"ALLOW_SCRIPT\") && String(path).endsWith(\"SKILL.md\")) {",
-  "expect_red": [
-   "TST-2222"
-  ],
-  "why": "SKILL.md 以外の配布物に似た別の字が混ざっても止まらず、そのまま配られる。",
-  "by": "skill",
-  "promise": "PRM-1000"
- },
- {
   "key": "ce88dd790137b328",
   "file": "plugins/vicara/vendor/maynae/hooks/pr-guard.mts",
   "find": "if (typeof v === \"boolean\") return v;",
@@ -20238,30 +20201,6 @@
   "why": "刷らないと、当てた走行と飛ばした走行を記録から見分けられません。",
   "by": "skill",
   "promise": "PRM-1009"
- },
- {
-  "key": "5a08139ba5cbe260",
-  "file": "plugins/vicara/hooks/abspath-guard.mts",
-  "find": "if (!falsy(d.stop_hook_active)) return;\n    const touched",
-  "replace": "const touched",
-  "expect_red": [
-   "TST-2230"
-  ],
-  "why": "再入でも止めると、ターンを終えられなくなります。",
-  "by": "skill",
-  "promise": "PRM-922"
- },
- {
-  "key": "57227da714a85d41",
-  "file": "plugins/vicara/hooks/abspath-guard.mts",
-  "find": "for (const r of [repoAbove(start), includeOwn ? ownRepo() : null]) {",
-  "replace": "for (const r of [repoAbove(start), null]) {",
-  "expect_red": [
-   "TST-2231"
-  ],
-  "why": "リポジトリの外で働くと、変えた配布物を 1 本も見ずに通します。",
-  "by": "skill",
-  "promise": "PRM-89"
  },
  {
   "key": "b209c5c61981576d",
@@ -20610,5 +20549,53 @@
   "why": "表を書く前に止められた回を、終わったと読む（2026-12-25、査読の指摘）",
   "by": "skill",
   "promise": "PRM-352"
+ },
+ {
+  "key": "d266c461dba6e525",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "if (!allowed.has(\"ALLOW_SCRIPT\")) {",
+  "replace": "if (!allowed.has(\"ALLOW_SCRIPT\") && rel === \"SKILL.md\") {",
+  "expect_red": [
+   "TST-2243"
+  ],
+  "why": "SKILL.md のほかの配布物に別の文字体系の字が混ざっても、気づかれずに配られる",
+  "by": "skill",
+  "promise": "PRM-1022"
+ },
+ {
+  "key": "e69a1d4061989bfb",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "  [\"タイ文字\", /[\\u0e00-\\u0e7f]+/gu],\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2243"
+  ],
+  "why": "4 つの文字体系のうち 1 つを見なくなる",
+  "by": "skill",
+  "promise": "PRM-1022"
+ },
+ {
+  "key": "f244a03d40aad6b9",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "if (!allowed.has(\"ABS_PATH\")) {",
+  "replace": "if (!allowed.has(\"ABS_PATH\") && rel === \"SKILL.md\") {",
+  "expect_red": [
+   "TST-2244"
+  ],
+  "why": "SKILL.md のほかの配布物に、この機械でしか通らない道が残っても気づかない",
+  "by": "skill",
+  "promise": "PRM-1023"
+ },
+ {
+  "key": "e12ac4f7550d1b7b",
+  "file": "plugins/vicara/scripts/check_skill.mts",
+  "find": "const allowed = new Set(findall(ALLOW_PRAGMA, text));",
+  "replace": "const allowed = new Set<string>();",
+  "expect_red": [
+   "TST-2244"
+  ],
+  "why": "外す印を書いた file も落とすと、例として道を書く文書を配れなくなる（印を見る試験は、消した門の側にだけ在った）",
+  "by": "skill",
+  "promise": "PRM-1023"
  }
 ]

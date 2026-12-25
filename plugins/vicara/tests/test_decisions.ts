@@ -215,7 +215,7 @@ type Wire = { matcher?: string; script: string; role?: string };
 const REG = JSON.parse(read(join(HOOKS, "registry.json"))) as Record<string, Wire[]>;
 const roles: [string, string, string, string | undefined][] = Object.entries(REG).flatMap(([ev, ws]) =>
   ws.map((w) => [ev, w.matcher ?? "*", w.script, w.role] as [string, string, string, string | undefined]));
-test(`**全${roles.length}配線に \`role\` が在る**（判定 / 溜める / 数える）`, () => {
+test(`**全配線に \`role\` が在る**（判定 / 溜める / 数える）`, () => {
   const norole = roles.filter((r) => !["判定", "溜める", "数える"].includes(r[3] ?? ""));
   assert.deepEqual(norole, []);
 });
@@ -234,7 +234,7 @@ const TOOLIN: Record<string, Row> = {
 //   fully isolated and the ledger must hold a row of that gate that is not a crash or an undeclared name /
 //   旧い走行は空でない台帳なら落ちた行でも数え、HOME・XDG_STATE_HOME・MAYNAE_GATE_DIR を本物のままにしていた。走行を隔離し、その門の行で、落ちた行でも
 //   宣言に無い名前でもないものを求める
-test(`**判定の配線は全部、通した段も台帳に書く**（${roles.filter((r) => r[3] === "判定").length}配線に payload を投げた）`, () => {
+test(`**判定の配線は全部、通した段も台帳に書く**（配線ごとに payload を投げる）`, () => {
   const nodenom: string[] = [];
   for (const [ev, m, sc, role] of roles) {
     if (role !== "判定") continue;

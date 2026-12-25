@@ -78,24 +78,6 @@
   "PRM-82": [
    "TS の試験 test_gate_lang_vicara.ts: 返事の言語の門: 日付の無い「1」の摘みは、取り込んだ木（0.65 の版が無い）では中国語のときも止める"
   ],
-  "PRM-88": [
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `/home/<誰か>/` は、いまも弾く（陽性対照）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 他スキルへの参照も弾く",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 伏せ字は通す（偽陽性を避ける）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `~/.claude` は通す（実行系の標準位置。検査器と同じ）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: 検査器の対象外は弾かない（範囲を揃える）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath: `allow ABS_PATH` は通す（検査器と同じ逃げ道）"
-  ],
-  "PRM-89": [
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 家を触っていないターンでは、家を見ない（評価の体を巻き込まない）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: abspath-guard の配線に Stop も在る（書き方によらず止める）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: 検査器の対象外は止めない（範囲を揃える）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点: `allow ABS_PATH` は通す（書く前の層と同じ逃げ道）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 終了点の網が、自分の家を持っている（`own_repo`）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: その置き場は、本当にリポジトリの外（検査の前提）",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 自分の家が、リポジトリとして見つかる",
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 触ったかを溜める配線が在る（PostToolUse / 溜める）"
-  ],
   "PRM-98": [
    "TS の試験 test_gate_run.ts: run-guard: 走行中は `git checkout` を止める",
    "TS の試験 test_gate_run.ts: run-guard: 走行中は `git merge` を止める",
@@ -664,7 +646,7 @@
    "TS の試験 test_wiring.ts: 宣言が在るときも…",
    "TS の試験 test_wiring.ts: 同じ記録を2回書かない（分母が片側だけ膨らむ）",
    "TS の試験 test_decisions.ts: 陽性対照: 2行事を当てると、14本以上が台帳に行を出す（1行でも通る形にしない）",
-   "TS の試験 test_decisions.ts: 判定の配線は全部、通した段も台帳に書く（34配線に payload を投げた）",
+   "TS の試験 test_decisions.ts: 判定の配線は全部、通した段も台帳に書く（配線ごとに payload を投げる）",
    "TS の試験 test_topology_families.ts: すべてのフックが台帳へ書ける（record を持つ）"
   ],
   "PRM-921": [
@@ -673,10 +655,6 @@
    "TS の試験 test_gate_dispatch.ts: dispatch: 受け口が落ちたら通さない — Stop（期待=止める）",
    "TS の試験 test_gate_dispatch.ts: dispatch: 受け口が落ちたら通さない — SubagentStop（期待=止める）",
    "TS の試験 test_gate_dispatch.ts: dispatch: 受け口が落ちたら通さない — PostToolUse（期待=通す）",
-   "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、Stop で差し戻す",
-   "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、Stop でも閉じる",
-   "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、SubagentStop でも閉じる",
-   "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、UserPromptSubmit でも閉じる",
    "TS の試験 test_wiring.ts: analogy-guard.mts が落ちたら、Stop で差し戻す",
    "TS の試験 test_wiring.ts: analogy-guard.mts が落ちたら、Stop でも閉じる",
    "TS の試験 test_wiring.ts: analogy-guard.mts が落ちたら、SubagentStop でも閉じる",
@@ -836,7 +814,6 @@
    "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、Stop でも閉じる",
    "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、SubagentStop でも閉じる",
    "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、UserPromptSubmit でも閉じる",
-   "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、PreToolUse では拒否する",
    "TS の試験 test_wiring.ts: secret-guard.mts が落ちたら、Stop で差し戻す",
    "TS の試験 test_wiring.ts: secret-guard.mts が落ちたら、Stop でも閉じる",
    "TS の試験 test_wiring.ts: secret-guard.mts が落ちたら、SubagentStop でも閉じる",
@@ -897,7 +874,6 @@
    "TS の試験 test_wiring.ts: push-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: rc-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: review-recorder.mts: Stop の再入では止めない（止めると終われなくなる）",
-   "TS の試験 test_wiring.ts: run-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: secret-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: stall-watch.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: token-advice.mts: Stop の再入では止めない（止めると終われなくなる）",
@@ -905,13 +881,6 @@
   ],
   "PRM-923": [
    "TS の試験 test_gate_dispatch.ts: dispatch: 空の入力でも、受け口は黙って通す",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: 空の入力で落ちない",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: 終了コードが 0",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: Stop の最小入力で落ちない",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: SubagentStop の最小入力で落ちない",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: UserPromptSubmit の最小入力で落ちない",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: PreToolUse の最小入力で落ちない",
-   "TS の試験 test_wiring.ts: abspath-guard.mts: PostToolUse の最小入力で落ちない",
    "TS の試験 test_wiring.ts: analogy-guard.mts: 空の入力で落ちない",
    "TS の試験 test_wiring.ts: analogy-guard.mts: 終了コードが 0",
    "TS の試験 test_wiring.ts: analogy-guard.mts: Stop の最小入力で落ちない",
@@ -1213,7 +1182,7 @@
    "TS の試験 test_wiring.ts: command がインタプリタを明示している",
    "TS の試験 test_wiring.ts: command のパスが引用符で囲まれている",
    "TS の試験 test_wiring.ts: hooks に timeout がある",
-   "TS の試験 test_decisions.ts: 全62配線に `role` が在る（判定 / 溜める / 数える）",
+   "TS の試験 test_decisions.ts: 全配線に `role` が在る（判定 / 溜める / 数える）",
    "TS の試験 test_mutation_harness.ts: hooks.json が宣言したとおりのコマンドで、実際に起動できる"
   ],
   "PRM-928": [
@@ -1526,9 +1495,6 @@
    "TS の試験 test_promise_gate.ts: 案 A: 上流の commit が消した試験の分だけ約束の文を狭める Write は、git で確かめて語なしで通す（新しい文の中身は比べない）",
    "TS の試験 test_promise_gate.ts: 案 A: 遠くの行き先・grep の落ち方・記録の書き方を変えても通さない（査読 B1〜B4）",
    "TS の試験 test_promise_gate.ts: 案 A: 入口（bin）は git を渡す。遠くが GitHub でない（ここでは手元の道）と、上流と認めず今どおり止める"
-  ],
-  "PRM-1000": [
-   "TS の試験 test_gate_abspath.ts: abspath-guard: 同じ語をラテン文字だけで書けば、止めない（foreign_script の陰性対照）"
   ],
   "PRM-1001": [
    "TS の試験 test_gate_pr_vicara.ts: pr-guard: `ci_local.py` を持たないリポジトリでも止める（qm を覆うため）",

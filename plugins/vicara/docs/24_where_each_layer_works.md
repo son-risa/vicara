@@ -66,7 +66,7 @@ and split them by whether they hold **state that spans turns** (`turn_file` / `s
 
 ```
 **Span steps: 7**
-  abspath-guard   fixit-guard   hearsay-guard   intent-guard
+  abspath-guard (deleted 2026-12-25)   fixit-guard   hearsay-guard   intent-guard
   peer-guard      track-guard   verify-guard
 
 **Decided in one go: 9**
@@ -98,7 +98,7 @@ when it breaks it           generalizing from a cut sample makes **the answer it
 ## 5. Some mechanisms are **a layer that does not guard the shape of the deliverable**
 
 ```
-**Guard the shape of the deliverable**    hearsay (support) / abspath (paths that cannot be distributed) / rc (misreading)
+**Guard the shape of the deliverable**    hearsay (support) / abspath (paths that cannot be distributed; the gate was deleted on 2026-12-25, the distribution check `check_skill` looks instead) / rc (misreading)
 **Do not lose the work itself**           discard (do not let uncommitted work be erased) /
                                           push (do not drop what has piled up) / run (mix-ups during a run)
 ```

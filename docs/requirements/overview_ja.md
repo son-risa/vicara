@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 810。約束にまだ結んでいない的が 0 あります。
+部品 55・有効な約束 809。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -606,18 +606,6 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
   - PRM-82: 利用者への返事を、決めた言語で書く
 
-### 機械に依存する道 (abspath-guard)
-
-配る物に、1 台の機械でしか通らない道を書かせず、終わる前にも確かめる。
-
-- 設計: D-06, D-22
-- 的が壊す file: `plugins/vicara/hooks/abspath-guard.mts`
-- 約束 3・試験 5・的 4
-
-  - PRM-88: 配布物に機械依存のパスを書かない
-  - PRM-89: 終わる前に、触った配布物を見る
-  - PRM-1000: 配布物に、見た目の似た別の文字体系の字が混ざれば止める
-
 ### 失敗を仕組みで受ける (fixit-guard)
 
 失敗を認めたら、言葉だけで終わらせず、仕組みを 1 つは直させる。
@@ -710,8 +698,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 門はどれも 1 つの受け口から走る。名指しした門は、期日まで止めずに数えるだけにでき、止めたはずの回は記録に残る。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/abspath-guard.mts`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 26・試験 50・的 50
+- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 約束 26・試験 50・的 49
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ
@@ -881,7 +869,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-33
 - 的が壊す file: `.vicara/publish.json`, `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/public.json`, `vicara/oss/publish-config.mts`
-- 約束 19・試験 30・的 63
+- 約束 21・試験 32・的 67
 
   - PRM-167: OSS に出さない物の印は、スキルなら SKILL.md の frontmatter の maynae-private: true の行、ほかの file なら先頭 5 行の中の註の maynae-private: true だけで読む（…
   - PRM-170: 契約試験が追跡下の file の一覧を取る入口（\_dn\_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない
@@ -902,6 +890,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1008: 門の置き場（plugins/vicara/hooks/）の直下に、ログ（.jsonl）を置かない
   - PRM-1014: 公開してよい門・agent・skill の一覧の行は、どれも、決めた日・決めた人・理由を持つ
   - PRM-1015: vicara の公開の設定は、公開の maynae と vicara の両方の行を持ち、出さない語の一覧は repo の外を指し、名簿と公開の一覧は在る file を指す
+  - PRM-1022: スキルの folder と、plugins/vicara の docs・scripts・platform・schema・templates の文書に、キリル・ハングル・タイ・デーヴァナーガリーの字が 1 つでも在れば、配布の検査（chec…
+  - PRM-1023: スキルの folder の中のどの文書でも、家の道（人の名の入った道）と、ほかのスキルの中を直に指す道が在れば、配布の検査（check\_skill.mts）が FAIL にする
 
 ## 門の効き目を測り、要らない物を退かせる
 

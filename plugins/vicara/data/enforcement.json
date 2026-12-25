@@ -63,7 +63,7 @@
  "E2": {
   "name": "呼び出し点",
   "when": "体が道具や外部を叩く直前・直後",
-  "material": "`tool_input`（打った命令の字面）と走行の印（`mutation-run*.txt`）・HEAD —— abspath-guard・rc-guard・run-guard が読む",
+  "material": "`tool_input`（打った命令の字面）と走行の印（`mutation-run*.txt`）・HEAD —— rc-guard・run-guard が読む",
   "made_by": "命令は体がその場で／印は走行を始めた過程が開始時に（走行より前には無い）",
   "seam": "`PreToolUse`／`PostToolUse`（**直接対応**）",
   "seam_kind": "直接"

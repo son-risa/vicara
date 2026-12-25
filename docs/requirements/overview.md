@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 810 active promises. 0 targets are not tied to a promise yet.
+55 parts, 809 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -283,15 +283,6 @@ Replies to the user are written in the chosen language.
 - 1 promises, 5 tests, 5 targets
 - Promises: PRM-82
 
-### Machine-dependent paths (abspath-guard)
-
-Do not leave a path that works on only one machine in what is distributed.
-
-- Design: D-06, D-22
-- Files the targets break: `plugins/vicara/hooks/abspath-guard.mts`
-- 3 promises, 5 tests, 4 targets
-- Promises: PRM-88, PRM-89, PRM-1000
-
 ### A failure ends in a mechanism (fixit-guard)
 
 When a failure is admitted, at least one mechanism is changed, not only words.
@@ -369,8 +360,8 @@ At the start of a conversation, tell the session in charge what the idle checks 
 All gates run through one entrance. A named gate can be put on observation until a date: it stops nothing, and what it would have stopped is kept.
 
 - Design: D-22
-- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/abspath-guard.mts`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 26 promises, 50 tests, 50 targets
+- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 26 promises, 50 tests, 49 targets
 - Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956
 
 ### Combining notes (compact-note)
@@ -444,8 +435,8 @@ Things marked as private to vicara and words that are not public do not appear i
 
 - Design: D-33
 - Files the targets break: `.vicara/publish.json`, `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/public.json`, `vicara/oss/publish-config.mts`
-- 19 promises, 30 tests, 63 targets
-- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491, PRM-1003, PRM-1004, PRM-1008, PRM-1014, PRM-1015
+- 21 promises, 32 tests, 67 targets
+- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491, PRM-1003, PRM-1004, PRM-1008, PRM-1014, PRM-1015, PRM-1022, PRM-1023
 
 ## Measure the gates and retire what no longer helps
 

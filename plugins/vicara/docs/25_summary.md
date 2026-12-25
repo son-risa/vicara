@@ -213,7 +213,7 @@ Layer the mechanisms can close       shapes that spelling reveals (truncated / n
 ```
 **What the mechanisms closed**  claims made with a truncating tool (`hearsay-guard` stopped them many times)
                                 edits during a run (`deny_mutation_running`. **2 times on the day it was repaired**)
-                                machine-specific paths in distributions (`abspath-guard`. **2 times**)
+                                machine-specific paths in distributions (`abspath-guard`, deleted 2026-12-25. **2 times**)
                                 missed registration of decision names (the join check. **3 times**)
 
 **What the mechanisms could not close**  **①②③④ above, all 14 cases**

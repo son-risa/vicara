@@ -219,7 +219,7 @@ Cannot show  **7 is enough** (sufficient)          —— that "a failure needin
 ### ① **「遊んでいる軸は無い（冗長でない）」 ("no axis is idle (not redundant)")**
 
 ```
-確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"` → `E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1`
+確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"` → `E1:7 E2:3 E3:8 E4:3 E5:7 E6:7 E7:1`
 ```
 
 **All 7 have at least 1 tactic.** → **No axis is idle.**
@@ -335,7 +335,7 @@ full scan of 2.1.267 with `strings -n 6` (357,360 lines)              → 33 eve
 cross-check of the 9 keys in `hooks.json` with the tools in `registry.json` → **only 5 have tools**
 full count of the 404,834 ledger lines by `event` / `decision` / `hook`  → 5 events, 2,647 stops, 3 events
 the `seam` field of the 7 items of `topology_data.load('point')`         → **all 7/7 already filled**
-number of tactics per enforcement point                                → `E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1`
+number of tactics per enforcement point                                → `E1:7 E2:3 E3:8 E4:3 E5:7 E6:7 E7:1`
 official docs `learn.chatgpt.com/docs/hooks`                           → 12 codex events
 ```
 

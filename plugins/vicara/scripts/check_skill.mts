@@ -471,6 +471,15 @@ const PII_PATTERNS: [string, RegExp][] = [
       + `|192\\.168\\.|255\\.)(?:${D}{1,3}\\.){3}${D}{1,3}(?![${WC}.])`)],
 ];
 
+//   Letters of a writing system nobody meant to use (2026-08-22, pointed out by the owner; looked for by the gate abspath-guard until
+//   2026-12-25). The file may say `skills-check: allow ALLOW_SCRIPT` / 使うつもりの無い文字体系の字。2026-12-25 までは門 abspath-guard が書く前に見ていた
+const SCRIPTS: [string, RegExp][] = [
+  ["キリル文字", /[\u0400-\u04ff]+/gu],
+  ["ハングル", /[\uac00-\ud7a3]+/gu],
+  ["タイ文字", /[\u0e00-\u0e7f]+/gu],
+  ["デーヴァナーガリー", /[\u0900-\u097f]+/gu],
+];
+
 // 可搬性の欠陥。**個人情報ではないので PII と混ぜない。**
 //   混ぜると、パスの問題を PII として報告することになり、
 //   読む側が「何を直せばよいか」を取り違える。
@@ -635,6 +644,11 @@ export function checkSkill(rootIn: string, denyWords: string[], siblings: string
               `${label}: 他 ${hits.length - 3} 件`));
           }
         }
+      }
+      if (!allowed.has("ALLOW_SCRIPT")) {
+        const odd = SCRIPTS.flatMap(([label, pat]) => [...new Set(text.match(pat) ?? [])].map((h) => `${label}: ${h}`));
+        for (const h of odd.slice(0, 5)) fs.push(new Finding("FAIL", "FOREIGN_SCRIPT", rel, h));
+        if (odd.length > 5) fs.push(new Finding("FAIL", "FOREIGN_SCRIPT", rel, `他 ${odd.length - 5} 件`));
       }
       if (allowed.has("PII")) continue;
       for (const [label, pat] of PII_PATTERNS) {
