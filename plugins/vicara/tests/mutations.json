@@ -10,15 +10,6 @@
   "corpus": "theory"
  },
  {
-  "file": "hooks/track-guard.mts",
-  "find": "export const record = recorder(HOOK, DECISIONS, RULES);",
-  "replace": "export const _record_unused = recorder(HOOK, DECISIONS, RULES);",
-  "expect_red": "TS の試験 test_wiring.ts: track-guard.mts: **Stop の最小入力で落ちない**",
-  "promise": "PRM-109",
-  "why": "record が無いと、実運用の Stop で落ちる（qm が踏んだ）",
-  "by": "skill"
- },
- {
   "file": "hooks/run-guard.mts",
   "find": "    if (!wt.pyIsfile(c) || wt.pyIsfile(wt.pyJoin(p, \"run.json\"))) continue;",
   "replace": "    if (!wt.pyIsfile(c)) continue;",

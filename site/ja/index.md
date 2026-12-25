@@ -49,6 +49,7 @@ claude plugin install vicara@vicara
 | 門 | 見るもの | 効き目 |
 |---|---|---|
 | `dispatch` | どの行事も来る受け口。`registry.json` が呼ぶ門を決め、門を並べて 10 秒の持ち時間で走らせる。複数の門が止めたら理由を全部並べる。 | （受け口） |
+| `abspath-guard` | スキルの folder の下への Write・Edit の前に、ホームの絶対パス・ほかのスキルへのパス・意図しない文字体系の混入。 | 止める |
 | `analogy-guard` | 人が妥当と判じていないたとえの数を、Write・Edit の前後で比べる。 | 増えるなら止める |
 | `anchor-guard` | 錨の file（変異試験の器を確かめる、答えの決まった的）を書く呼び出し。 | 利用者自身の一言の許しが無ければ止める |
 | `defer-guard` | push の前に、main に入った変異試験の持ち越し。 | 最も古いものが長く待っていれば止める |
@@ -60,7 +61,7 @@ claude plugin install vicara@vicara
 | `publish-guard` | 公開の repo への push・PR の前に、木・commit の文と作者のアドレス・PR の題と本文。 | 外へ出さない語が 1 つでもあれば止める |
 | `run-guard` | 測定が走っている間に、測っている plugin の木を動かす git の命令。 | 止める |
 
-ほかの 5 本（`abspath-guard`・`fixit-guard`・`recall-guard`・`track-guard`・`verify-guard`）は、2026-12-03 から休ませています。2026-11-19〜12-03 に止めるはずの場面が 1 度も無かったためで、コードと試験は残しています。それぞれが見るものは [README](https://github.com/son-risa/vicara/blob/main/README_ja.md) にあります。
+ほかの 1 本（`fixit-guard`）は、2026-12-03 から休ませています。2026-11-19〜12-03 に止めるはずの場面が 1 度も無かったためで、コードと試験は残しています。見るものは [README](https://github.com/son-risa/vicara/blob/main/README_ja.md) にあります。
 
 ## この repo について
 

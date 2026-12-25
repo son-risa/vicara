@@ -45,14 +45,6 @@
   "ja": "**測定が走っている間は、計器の版を動かさないこと。**\n\n走行中:\n{{lines}}\n\n事前登録に「**同じ版で全走行**」と書いてあり、**2回破っている。**\n\n  第1便  走行中にツリーが **7回**切り替わり、**2事例ぶんを捨てた**\n  第4便  走行中に commit し、1走行の版が **2通り**（stable=False）\n\n**走行が終わってからにすること。** 終われば `run.json` が書かれ、この機構は黙る。**{{stale}}分**を超えた走行は「見捨てられた」と読んで通す。",
   "en": "**Do not move the instrument's version while a measurement is running.**\n\nRunning:\n{{lines}}\n\nThe pre-registration says \"**all runs on the same version**\", and **it was broken twice.**\n\n  Batch 1  the tree switched **7 times** during the run, and **2 cases were thrown away**\n  Batch 4  a commit during the run gave one run **2 versions** (stable=False)\n\n**Wait until the run ends.** When it ends, `run.json` is written and this mechanism goes quiet. A run past **{{stale}} minutes** is read as \"abandoned\" and passed."
  },
- "track-guard.off_track_criteria": {
-  "ja": "**合否基準を先に固定していない。**\n\n{{listed}}\n\n結果を見ながら期待を書き換えると、何でも当たりになる。実際に、事例に期待値を書いてしまい、その行を消したら判定が反転した回がある。**自己申告の「根拠にしていません」は当てにならなかった。**\n\n先に期待を書いて、**走らせたあとは変えないこと。**結果は別のファイルに書くこと。",
-  "en": "**The pass/fail criteria were not fixed in advance.**\n\n{{listed}}\n\nRewriting the expectation while looking at the result makes anything a hit. It actually happened: an expected value was written into a case, and removing that line flipped the verdict. **A self-report of \"I did not rely on it\" could not be trusted.**\n\nWrite the expectation first, and **do not change it after running.** Write results to a separate file."
- },
- "track-guard.off_track": {
-  "ja": "宣言している仕事の外を触っている。**気づかずにやっているなら、それが問題。**\n\n宣言: {{what}}\n（{{track_path}}）\n\nこのターンで触った、宣言の外:\n{{listed}}{{more}}\n\n（**道具の記録と、宣言の外の指紋の両方**で見ている。指紋のほうは**誰が書いたかまでは分からない** —— `python3 -c \"open(p,'w')\"` のような形でも当たる）\n\nどちらかを行うこと。**黙って続けない。**\n  1. これは別の仕事だと認め、**利用者に伝えてから**進む\n  2. 宣言が古いなら track.md を直す（**直した理由も書く**）",
-  "en": "You are touching things outside the work you declared. **If you are doing it without noticing, that is the problem.**\n\nDeclared: {{what}}\n({{track_path}})\n\nTouched this turn, outside the declaration:\n{{listed}}{{more}}\n\n(Seen **both from tool records and from fingerprints outside the declaration**. The fingerprints **cannot tell who wrote them** — even a form like `python3 -c \"open(p,'w')\"` matches.)\n\nDo one of these. **Do not carry on silently.**\n  1. Accept that this is separate work, and **tell the user before** going on\n  2. If the declaration is stale, fix track.md (**and write why**)"
- },
  "abspath-guard.abs_path_at_stop": {
   "ja": "**配布物に、この機械でしか通らないパスが入っている。**\n\n{{listed}}\n\n書く前に止める層は **Write / Edit / NotebookEdit しか見ない。**\n**Bash のヒアドキュメントや `sed -i` は通り抜ける** —— この機構を入れた当日に、それで**3回**踏んだ。\n\n**伏せ字にするか（`<ホーム>` など）、本当に必要なら `allow ABS_PATH` と書くこと。**",
   "en": "**The distributed files contain a path that only works on this machine.**\n\n{{listed}}\n\nThe layer that stops before writing **only sees Write / Edit / NotebookEdit.**\n**Bash heredocs and `sed -i` slip through** — on the day this mechanism went in, that happened **3 times**.\n\n**Mask it (e.g. `<home>`), or if it is really needed, write `allow ABS_PATH`.**"
@@ -176,22 +168,6 @@
  "abspath-guard.skill_path": {
   "ja": "他スキルへのパス参照",
   "en": "path reference to another skill"
- },
- "track-guard.prereg_missing": {
-  "ja": "事前登録が**存在しない**",
-  "en": "the pre-registration **does not exist**"
- },
- "track-guard.prereg_touched": {
-  "ja": "事前登録を**同じターンで触っている**",
-  "en": "the pre-registration **was touched in the same turn**"
- },
- "track-guard.result_line": {
-  "ja": "  結果 {{name}}\n    ← {{why}}（{{pre}}）",
-  "en": "  Result {{name}}\n    ← {{why}} ({{pre}})"
- },
- "track-guard.more": {
-  "ja": "\n  （他 {{n}} 件）",
-  "en": "\n  ({{n}} more)"
  },
  "run-guard.running_line": {
   "ja": "  {{name}}  開始から **{{min}}分**",

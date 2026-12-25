@@ -358,7 +358,7 @@ hearsay-guard  `("Stop", "SubagentStop")` で通す
 
 塞ぐと何が変わるか。
 ```
-いま   hearsay-guard／verify-guard／recall-guard／fixit-guard／track-guard は（verify・recall は 12-16 に削除）
+いま   hearsay-guard／verify-guard／recall-guard／fixit-guard／track-guard は（verify・recall は 12-16、track は 12-25 に削除）
        **リーダーだけ**を縛る
 塞ぐと 体が書いた文章にも、同じ規律が掛かる
        → 査読者が「確かめていない根拠で断定する」のを、機構で止められる

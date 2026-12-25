@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-57 parts, 799 active promises. 0 targets are not tied to a promise yet.
+56 parts, 798 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -300,15 +300,6 @@ When a failure is admitted, at least one mechanism is changed, not only words.
 - Files the targets break: `plugins/vicara/hooks/fixit-guard.mts`
 - 1 promises, 4 tests, 4 targets
 - Promises: PRM-105
-
-### Declared work (track-guard)
-
-Do not touch files outside the work that was declared.
-
-- Design: D-06, D-22
-- Files the targets break: `plugins/vicara/hooks/track-guard.mts`
-- 1 promises, 1 tests, 1 targets
-- Promises: PRM-109
 
 ### Promotion needs a judge (promo-guard)
 

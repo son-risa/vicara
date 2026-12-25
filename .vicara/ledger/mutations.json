@@ -13,18 +13,6 @@
   "requires": "theory"
  },
  {
-  "key": "f82420d26487d626",
-  "file": "plugins/vicara/hooks/track-guard.mts",
-  "find": "export const record = recorder(HOOK, DECISIONS, RULES);",
-  "replace": "export const _record_unused = recorder(HOOK, DECISIONS, RULES);",
-  "expect_red": [
-   "TST-1094"
-  ],
-  "why": "record が無いと、実運用の Stop で落ちる（qm が踏んだ）",
-  "by": "skill",
-  "promise": "PRM-109"
- },
- {
   "key": "9824e3d8e9fe96fd",
   "file": "plugins/vicara/hooks/run-guard.mts",
   "find": "    if (!wt.pyIsfile(c) || wt.pyIsfile(wt.pyJoin(p, \"run.json\"))) continue;",

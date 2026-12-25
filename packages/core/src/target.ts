@@ -17,10 +17,10 @@ import { cardProblems } from "./promises.ts";
 import { isEquivalent, mutKey } from "./ledger.ts";
 
 /** The ledger's default location. The trademark of the name is undecided, so inside the harness it is written only here, in one place / The one place the folder name lives.
- *  **Not `.ratchet/`**: `.ratchet/` is where track-guard's personal declaration (`track.md`) lives, and it is excluded by .gitignore (by design, only the person who put it there is bound).
+ *  **Not `.ratchet/`**: `.ratchet/` is where fixit-guard's personal declaration (`track.md`) lives, and it is excluded by .gitignore (by design, only the person who put it there is bound).
  *  With the same name, the repo's ledger would not get into commits (2026-10-02, found by ratchetreview with a fresh clone in stage 2). The name from owner-san's decision A2 was changed to this
  *  台帳の既定の置き場。名前の商標が未決なので、器の中ではここ 1 か所だけに書く
- *  **`.ratchet/` ではない**: `.ratchet/` は track-guard の個人の宣言（`track.md`）の置き場で、.gitignore で除かれている（置いた人だけが縛られる設計）。
+ *  **`.ratchet/` ではない**: `.ratchet/` は fixit-guard の個人の宣言（`track.md`）の置き場で、.gitignore で除かれている（置いた人だけが縛られる設計）。
  *  同じ名前にすると repo の台帳が commit に入らない（2026-10-02、段2 で ratchetreview が新しい clone で見つけた）。オーナーさんの決め A2 の名前をこう変えた */
 export const LEDGER_DIR_DEFAULT = ".ratchet-ledger";
 

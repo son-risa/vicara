@@ -342,11 +342,6 @@
    "secret_ok",
    "pass_allow_secret"
   ],
-  "track-guard/宣言した仕事の外を触らない": [
-   "deny_off_track",
-   "track_ok",
-   "track_asleep"
-  ],
   "cut-note/切った結果に、全体の行数と見ていない範囲を添える": [
    "cut_rewrote",
    "cut_noted",
@@ -2133,21 +2128,6 @@
     "decision": "skip",
     "条": "",
     "旧名": "progress_not_applicable"
-   },
-   "track-guard/asleep": {
-    "decision": "idle",
-    "条": "track-guard/宣言した仕事の外を触らない",
-    "旧名": "track_asleep"
-   },
-   "track-guard/off_track": {
-    "decision": "deny",
-    "条": "track-guard/宣言した仕事の外を触らない",
-    "旧名": "deny_off_track"
-   },
-   "track-guard/ok": {
-    "decision": "pass",
-    "条": "track-guard/宣言した仕事の外を触らない",
-    "旧名": "track_ok"
    },
    "publish-guard/publish_problems": {
     "decision": "deny",

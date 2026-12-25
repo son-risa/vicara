@@ -179,7 +179,7 @@ if (existsSync(GUARD)) {
   }
 }
 
-// ---- track-guard の配線（Stop が登録されている・PostToolUse が Write を拾う）----
+// ---- 行事の配線（Stop が登録されている・PostToolUse が Write を拾う）----
 if (existsSync(HJ)) {
   test("**Stop が登録されている**", () => {
     const stop = ((JSON.parse(read(HJ)).hooks ?? {}) as Record<string, unknown[]>).Stop ?? [];
@@ -715,8 +715,8 @@ test("**pr-guard・peer-guard: 巡を数える道具の待ちは、dispatch が�
 //   Stop records only for blocks cannot say afterwards whether the mechanism works. Strengthened: none of the rows is a crash (a crash
 //   writes a row too, so six crashes counted as the six denominators) /
 //   止めた記録だけでは、機構が効いているかを後から言えない。強めた: 行に落ちた行が無いこと（落ちても行を書くので、6 本落ちても分母 6 に見えた）
-//   recall-guard and verify-guard were deleted on 2026-12-16 / recall-guard と verify-guard は 2026-12-16 に削除
-const STOP_GUARDS = ["hearsay-guard.mts", "track-guard.mts", "abspath-guard.mts", "fixit-guard.mts"];
+//   recall-guard and verify-guard were deleted on 2026-12-16, track-guard on 2026-12-25 / recall-guard と verify-guard は 2026-12-16、track-guard は 2026-12-25 に削除
+const STOP_GUARDS = ["hearsay-guard.mts", "abspath-guard.mts", "fixit-guard.mts"];
 const denRows = (cwd: string, sid: string): Row[] => {
   const st = tmp("wr-den-");
   const env = stateOnly(st);
@@ -737,7 +737,7 @@ test("**通したときの記録は、止めた記録と区別が付く**（deny
 });
 
 // ---- **宣言が在る側でも、Stop の門すべてが残す**（2026-08-25）----
-//   At cwd=PLUGIN there is no .ratchet/track.md, so track-guard (and verify-guard, deleted 2026-12-16) took the sleeping branch. A folder with a declaration is
+//   At cwd=PLUGIN there is no .ratchet/track.md, so fixit-guard takes the sleeping branch. A folder with a declaration is
 //   made and used as cwd / cwd=PLUGIN には宣言が無く、寝ている枝しか当たらない。宣言を持つ置き場を作って cwd にする
 const dcl = once(() => {
   const d = tmp("wr-dcl-");
