@@ -11,7 +11,6 @@
     "nudge: true marks a B gate that stops nothing; its rate says nothing and it is judged by its paired gate. / nudge: true は止めない B の促し。率でなく対になる門で見る。"
   ],
   "gates": {
-    "abspath-guard": {"kind": "B", "why": "この機械でしか通らない道を書く癖 / writing paths that only work on this machine"},
     "analogy-guard": {"kind": "A", "why": "たとえの採否は人が判じるという決め / the person judges analogies"},
     "anchor-guard": {"kind": "A", "why": "錨の file を利用者の一言なしに変えない / anchor files need the user's word"},
     "bell-guard": {"kind": "B", "why": "中身をメッセージに書く癖 / putting the content into a message"},

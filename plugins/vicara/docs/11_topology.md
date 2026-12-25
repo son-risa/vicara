@@ -982,8 +982,8 @@ E5 (stop the end)           **can enforce "what must happen"**
 **The board is not coarse. The tool is of one kind.** (2026-09-03. **An independent review showed it by machine count**)
 
 ```
-enforcement points  E1=7 E2=4 E3=8 E4=3 E5=7 E6=6 E7=1
-mechanisms          M1=9 M2=1 M3=2 M4=11 M5=8 M6=1 M7=4
+enforcement points  E1=7 E2=3 E3=8 E4=3 E5=7 E6=7 E7=1
+mechanisms          M1=8 M2=1 M3=2 M4=11 M5=8 M6=1 M7=5
 ```
 
 **Tactics gather in M1 (refusal), M4 (forcing a form) and M5 (record and match); M2, M3 and M6 have only 1 or 2 each.**
@@ -1123,7 +1123,7 @@ When E7's row was empty, **not a single tool was counting it** ——
 `blind-reader` had existed since 2026-08-18, but entered the ledger on 2026-09-02.
 **What is not counted cannot even be noticed as empty.**
 
-確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"` → `E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1`
+確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"` → `E1:7 E2:3 E3:8 E4:3 E5:7 E6:7 E7:1`
 
 **clause**             the actual move in this plugin           **10** (docs/12)
 ```

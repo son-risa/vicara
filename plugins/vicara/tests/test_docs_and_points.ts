@@ -467,7 +467,7 @@ test("check_skill: **`--self-check` は道が無くても通る**（0本の門�
 //   check_skill --all looks only below a SKILL.md). Only what must not be distributed: home paths, personal data, binaries /
 //   **配布の検査は、スキルでない置き場も見る**（12-24 に文書と道具が skills/ を出た。--all は SKILL.md の下だけを見る）。見るのは配ってはいけない物だけ
 const DIST_DIRS = ["docs", "scripts", "platform", "schema", "templates"];
-const DIST_CODES = new Set(["ABS_PATH", "PII", "BINARY", "BINARY_EXT"]);
+const DIST_CODES = new Set(["ABS_PATH", "PII", "BINARY", "BINARY_EXT", "FOREIGN_SCRIPT"]);
 async function distFindings(dir: string): Promise<string[]> {
   const { checkSkill } = await import(pathToFileURL(CHECK_SKILL).href) as { checkSkill: (d: string, deny: string[]) => [string, { code: string }[], string[]] };
   return checkSkill(dir, [])[1].filter((f) => DIST_CODES.has(f.code)).map((f) => JSON.stringify(f));
@@ -482,6 +482,30 @@ test("配布の検査: 部品の文書・道具・雛形の置き場（docs・sc
   assert.deepEqual([...got].sort(), ["ABS_PATH", "BINARY", "BINARY_EXT", "PII"], "入れた 4 つを 1 つずつ見つける");
   for (const x of ["docs", "scripts", "platform", "schema", "templates"]) assert.ok(DIST_DIRS.includes(x), `${x} を見ていない`);
   for (const x of DIST_DIRS) assert.deepEqual(await distFindings(join(REPO, "plugins", "vicara", x)), [], x);
+});
+
+//   What the gate abspath-guard looked for before a write until 2026-12-25 / 2026-12-25 まで、門 abspath-guard が書く前に見ていた物
+const codesOf = async (body: string): Promise<string[]> => {
+  const d = tmp("vicara-dist-one-");
+  mkdirSync(join(d, "docs"));
+  writeFileSync(join(d, "SKILL.md"), "---\nname: x\ndescription: t\n---\n\n# x\n");
+  writeFileSync(join(d, "docs", "a.md"), body + "\n");
+  return (await distFindings(d)).map((f) => (JSON.parse(f) as { code: string }).code);
+};
+test("配布の検査: 文書に別の文字体系の字（キリル・ハングル・タイ・デーヴァナーガリー）が混ざれば FOREIGN_SCRIPT で落とす。`allow ALLOW_SCRIPT` を書いた file は落とさない", async () => {
+  //   Both ends of each range, by number, so that this file holds none of them / 範囲の両端。字は番号で作る（この file に字を置かない）
+  for (const n of [0x400, 0x440, 0x4ff, 0xac00, 0xd7a3, 0xe00, 0xe7f, 0x900, 0x97f]) {
+    const c = String.fromCodePoint(n);
+    assert.deepEqual(await codesOf(`re${c}lace`), ["FOREIGN_SCRIPT"], n.toString(16));
+    assert.deepEqual(await codesOf(`re${c}lace <!-- skills-check: allow ALLOW_SCRIPT -->`), [], n.toString(16));
+  }
+  assert.deepEqual(await codesOf("replace 置き換える é ü α"), []);
+});
+test("配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す", async () => {
+  const skill = ".claude/" + "skills/other";
+  for (const x of ["/Us" + "ers/taro/a.txt", "/ho" + "me/taro/a.txt", "~/" + skill + "/x.md"]) assert.deepEqual(await codesOf(`see ${x}`), ["ABS_PATH"], x);
+  for (const x of ["~/work/a.txt", "/Us" + "ers/<name>/a.txt", "/Us" + "ers/$USER/a.txt"]) assert.deepEqual(await codesOf(`see ${x}`), [], x);
+  assert.deepEqual(await codesOf("see /Us" + "ers/taro/a.txt <!-- skills-check: allow ABS_PATH -->"), []);
 });
 
 // ---- **check_skill: 兄弟の名前が同じ行に在るだけでは「他スキルの参照」にしない**（2026-09-08。独立レビュー）

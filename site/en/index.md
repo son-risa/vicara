@@ -49,7 +49,6 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | Gate | What it watches | Effect |
 |---|---|---|
 | `dispatch` | The single entry point for every hook event. `registry.json` decides which gates run, side by side, with a 10-second limit. When several stop, all reasons are shown. | (entry point) |
-| `abspath-guard` | A home-directory absolute path, a path into another skill, or letters of an unintended writing system, before Write/Edit under a skill folder. | Stops |
 | `analogy-guard` | Analogies that a person has not judged sound, counted before and after Write/Edit. | Stops when the count grows |
 | `anchor-guard` | Writes to the anchor files, the targets with a fixed answer that check the mutation harness. | Stops unless the user's own message allows it |
 | `defer-guard` | Deferred mutation tests merged into main, before a push. | Stops when the oldest has waited too long |

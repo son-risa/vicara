@@ -89,8 +89,6 @@
   "by": {
    "kind": "A",
    "values": [
-    "abspath-guard.mts",
-    "abspath-guard.py",
     "analogy-guard.mts",
     "analogy-guard.py",
     "anchor-guard.mts",
@@ -410,7 +408,6 @@
   "hook": {
    "kind": "A",
    "values": [
-    "abspath-guard",
     "analogy-guard",
     "anchor-guard",
     "bell-guard",
@@ -642,8 +639,6 @@
   "rule": {
    "kind": "A",
    "values": [
-    "abs_path",
-    "abs_path_at_stop",
     "admin_merge",
     "advised",
     "after_pipe",
@@ -725,7 +720,6 @@
     "file_found",
     "fixit",
     "foreign_material",
-    "foreign_script",
     "form_ok",
     "gate_async_pending",
     "gate_edit",
@@ -814,7 +808,6 @@
     "no_rules",
     "no_snapshot",
     "no_target",
-    "no_text",
     "no_transcript",
     "no_turn",
     "no_usage",
@@ -1021,8 +1014,6 @@
   "script": {
    "kind": "A",
    "values": [
-    "abspath-guard.mts",
-    "abspath-guard.py",
     "analogy-guard.mts",
     "analogy-guard.py",
     "anchor-guard.mts",
@@ -1323,8 +1314,6 @@
   "would_block": {
    "kind": "A",
    "values": [
-    "abspath-guard.mts",
-    "abspath-guard.py",
     "analogy-guard.mts",
     "analogy-guard.py",
     "anchor-guard.mts",

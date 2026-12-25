@@ -72,6 +72,12 @@ The ledger (195,400 lines) does not record which of the 3 kinds it stopped.
 **What breaks with `~/<something>` is "whether that place exists"**,
 and that is a matter of **declaring runtime requirements** (→ "If it has executable code, declare its requirements").
 
+### Do not let letters of another writing system slip in — `FOREIGN_SCRIPT`
+
+Cyrillic, Hangul, Thai or Devanagari letters in a distributed text are almost always a slip of the writer:
+a word replaced by its synonym in another language, or a Latin letter replaced by one that looks the same.
+Nobody sees it by reading, and a search for the word misses it. When the text needs them, write `skills-check: allow ALLOW_SCRIPT` in the file.
+
 ### Do not call other skills at run time — `CROSS_SKILL_PATH` `CROSS_SKILL_IN_MUST` `CROSS_SKILL_REF`
 
 Do not refer to another skill's files by path. There is no guarantee that skill is distributed at the same time.

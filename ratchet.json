@@ -59,9 +59,10 @@
       "**98 → 99（2026-12-25）**: 命令の書き方が打たれた回数を数える道具で `plugins/vicara/tests/test_typed_count.ts` を足した。床は上げる一方",
       "**99 → 101（2026-12-25）**: maynae の作法 4 つの約束の場面で `plugins/vicara/tests/test_behavior_scenes_writing.ts` と `plugins/vicara/tests/test_behavior_scenes_research.ts` を足した。床は上げる一方",
       "**101 → 110（2026-12-25）**: `packages/core/test/test_ledger_fit.ts` を足した。ほかの 8 本は前から在り、上げていなかったので、いまの本数まで上げる。床は上げる一方",
-      "**110 → 109（2026-12-25、下げた）**: 使われていない門 `track-guard` を消し（PRM-109 を引退）、その試験 `plugins/vicara/tests/test_gate_track.ts` の 33 本も一緒に消した（オーナーの決め）。試す相手ごと無くなったので、検査は減っている"
+      "**110 → 109（2026-12-25、下げた）**: 使われていない門 `track-guard` を消し（PRM-109 を引退）、その試験 `plugins/vicara/tests/test_gate_track.ts` の 33 本も一緒に消した（オーナーの決め）。試す相手ごと無くなったので、検査は減っている",
+      "**109 → 108（2026-12-25、下げた）**: 12-16 から止めが 0 だった門 `abspath-guard` を消し（PRM-88・PRM-89・PRM-1000 を引退）、その試験 `plugins/vicara/tests/test_gate_abspath.ts` も一緒に消した（オーナーの決め）。見ていた 2 つは配布の検査 `check_skill.mts` が見る（PRM-1022・PRM-1023）"
     ],
-    "tests": 109,
+    "tests": 108,
     "skill_rc": 0
   },
   "ci_local": {

@@ -35,12 +35,6 @@
  ],
  "unreached": [
   {
-   "file": "abspath-guard.mts",
-   "decision": "skip",
-   "rule": "no_text",
-   "why": "道具の入力に文字列が無い場面。試験は必ず文面を渡している"
-  },
-  {
    "file": "discard-guard.mts",
    "decision": "pass",
    "rule": "unknown",

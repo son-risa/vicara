@@ -417,7 +417,7 @@ test("dispatch: **名指しの観測の旗: 日付までは名指しの門だけ
   const rc = rowsN.filter((r) => r.hook === "rc-guard");
   assert.ok(rc.length > 0 && rc.every((r) => r.observe === true), JSON.stringify(rc.map((r) => [r.decision, r.observe])));
   assert.ok(rowsN.filter((r) => r.hook !== "rc-guard" && r.hook !== "dispatch").every((r) => r.observe === false), "名指しでない門の行まで observe");
-  const [outO] = obsG(`${SOON}:abspath-guard`, BADCMD);
+  const [outO] = obsG(`${SOON}:run-guard`, BADCMD);
   assert.ok(stopped(outO), `名指しでない門が止めなかった: ${outO.slice(0, 120)}`);
 });
 test("dispatch: **名指しの観測の旗: 日付を過ぎた・日付が無い・形が違うときは止め、Stop で台帳に 1 行残す**", () => {
@@ -434,7 +434,7 @@ test("dispatch: **名指しの観測の旗: 名指しの門と名指しでない
   //   secret-guard stands in for the unnamed gate (vicara's push-guard no longer asks for the local CI stamp, 2026-12-20) /
   //   名指しでない門は secret-guard にする（vicara の push-guard は手元 CI の印を求めなくなった。2026-12-20）
   const both = BADCMD + "; cat ~/.s" + "sh/id_ed" + "25519";
-  const [out0] = obsG(`${SOON}:abspath-guard`, both);
+  const [out0] = obsG(`${SOON}:run-guard`, both);
   assert.ok(out0.includes("rc-guard") || out0.includes("2つ") || out0.includes("同時"), `陽性対照: 2 つの門が止めていない: ${out0.slice(0, 160)}`);
   const [out, rows] = obsG(`${new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)}:rc-guard`, both);
   assert.ok(stopped(out), `名指しでない門の止めまで消えた: ${out.slice(0, 160)}`);

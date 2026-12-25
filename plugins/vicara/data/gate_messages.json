@@ -45,18 +45,6 @@
   "ja": "**測定が走っている間は、計器の版を動かさないこと。**\n\n走行中:\n{{lines}}\n\n事前登録に「**同じ版で全走行**」と書いてあり、**2回破っている。**\n\n  第1便  走行中にツリーが **7回**切り替わり、**2事例ぶんを捨てた**\n  第4便  走行中に commit し、1走行の版が **2通り**（stable=False）\n\n**走行が終わってからにすること。** 終われば `run.json` が書かれ、この機構は黙る。**{{stale}}分**を超えた走行は「見捨てられた」と読んで通す。",
   "en": "**Do not move the instrument's version while a measurement is running.**\n\nRunning:\n{{lines}}\n\nThe pre-registration says \"**all runs on the same version**\", and **it was broken twice.**\n\n  Batch 1  the tree switched **7 times** during the run, and **2 cases were thrown away**\n  Batch 4  a commit during the run gave one run **2 versions** (stable=False)\n\n**Wait until the run ends.** When it ends, `run.json` is written and this mechanism goes quiet. A run past **{{stale}} minutes** is read as \"abandoned\" and passed."
  },
- "abspath-guard.abs_path_at_stop": {
-  "ja": "**配布物に、この機械でしか通らないパスが入っている。**\n\n{{listed}}\n\n書く前に止める層は **Write / Edit / NotebookEdit しか見ない。**\n**Bash のヒアドキュメントや `sed -i` は通り抜ける** —— この機構を入れた当日に、それで**3回**踏んだ。\n\n**伏せ字にするか（`<ホーム>` など）、本当に必要なら `allow ABS_PATH` と書くこと。**",
-  "en": "**The distributed files contain a path that only works on this machine.**\n\n{{listed}}\n\nThe layer that stops before writing **only sees Write / Edit / NotebookEdit.**\n**Bash heredocs and `sed -i` slip through** — on the day this mechanism went in, that happened **3 times**.\n\n**Mask it (e.g. `<home>`), or if it is really needed, write `allow ABS_PATH`.**"
- },
- "abspath-guard.foreign_script": {
-  "ja": "**意図しない文字体系が混ざっている。**\n\n{{listed}}{{more}}\n\n  書き先: {{path}}\n\n実測5件（2026-08-22）は、すべて**書こうとした日本語の語が別の言語の同義語に置き換わった**ものだった。\n  `измерить`=測る ／ `файл`=ファイル ／ `читать`=読む ／\n  `транс`=トランス ／ `방향`=方向\n\n**`транс` は `recall-guard.py` の生きた正規表現に5日間残り、日本語にも英語にも当たらない死んだ枝になっていた。**\n\n**書き直すこと。** 本当に必要なら `allow ALLOW_SCRIPT` と書く。",
-  "en": "**An unintended writing system is mixed in.**\n\n{{listed}}{{more}}\n\n  Writing to: {{path}}\n\nAll 5 measured cases (2026-08-22) were **a Japanese word being replaced by a synonym in another language**.\n  `измерить`=measure / `файл`=file / `читать`=read /\n  `транс`=trance / `방향`=direction\n\n**`транс` stayed for 5 days in a live regex in `recall-guard.py`, a dead branch that matched neither Japanese nor English.**\n\n**Rewrite it.** If it is really needed, write `allow ALLOW_SCRIPT`."
- },
- "abspath-guard.abs_path": {
-  "ja": "**配布物に、この機械でしか通らないパスを書こうとしている。**\n\n{{listed}}{{more}}\n\n  書き先: {{path}}\n\n`check_skill` の `ABS_PATH` は**書いたあと**に落ちる。このセッションだけで **13回**踏んでいる（08-13 に3回、08-20 には5回。**日を追って増えている**）。\n\n**伏せ字にするか（`<ホーム>` など）、本当に必要なら `allow ABS_PATH` と書くこと。**",
-  "en": "**You are about to write a path that only works on this machine into the distributed files.**\n\n{{listed}}{{more}}\n\n  Writing to: {{path}}\n\n`ABS_PATH` in `check_skill` fails **after** writing. This session alone hit it **13 times** (3 on 08-13, 5 on 08-20. **Increasing day by day**).\n\n**Mask it (e.g. `<home>`), or if it is really needed, write `allow ABS_PATH`.**"
- },
  "publish-guard.no_check": {
   "ja": "**公開の {{repo}} へ出す前の点検が読めない**（`{{path}}`）。点検を走らせずには出さない。vicara の clone の写しから門を起こしているか確かめる。",
   "en": "**The check to run before anything goes to the public {{repo}} cannot be read** (`{{path}}`). Nothing goes out unchecked. Check that the gate runs from a vicara clone."
@@ -109,10 +97,6 @@
   "ja": "**持ち越した変異試験が、{{days}} 日を超えて当たっていない。**\n\n{{line}}\n\nPR では変えたところだけ訓練し、残りは空いている時の点検が当てる決まりである。\n**点検が追いついていない**（空いている時間が来ない・点検の器が止まっている）。\n\n**自分で解く**（見込み: 的 1 本 1〜2 分 ÷ 並列 3）:\n  `node plugins/vicara/scripts/mutation_idle.mts --force --deferred`\n点検の器・持ち越しの台帳・この門だけを直す枝なら止めない。\nどうしても今押すなら、同じ命令に `allow DEFERRED 理由=… 担当=… 期限=YYYY-MM-DD` と書き、同じ 3 つを `.ratchet-ledger/deferred-allow.json` に commit する。",
   "en": "**Deferred mutation tests have not been run for more than {{days}} days.**\n\n{{line}}\n\nThe rule is: a PR trains only what it changed, and idle-time checks run the rest.\n**The checks are not keeping up** (no idle time comes, or the checker is stopped).\n\n**Settle it yourself** (estimate: 1–2 minutes per target ÷ 3 in parallel):\n  `node plugins/vicara/scripts/mutation_idle.mts --force --deferred`\nA branch that only fixes the checker, the deferred ledger or this gate is not stopped.\nIf you must push now, write `allow DEFERRED reason=… owner=… until=YYYY-MM-DD` in the same command and commit the same three to `.ratchet-ledger/deferred-allow.json`."
  },
- "abspath-guard.more": {
-  "ja": "他 {{n}} 件",
-  "en": "{{n}} more"
- },
  "defer-guard.allow_deferred_invalid": {
   "ja": "**`allow DEFERRED` の書き方が足りないので通さない。**\n\n{{why}}\n\n長く続く見逃しには理由・担当・期限が要る（期限は今日から {{days}} 日まで）。次の 2 つを揃える:\n  1. 同じ命令に `allow DEFERRED 理由=… 担当=… 期限=YYYY-MM-DD` と書く（値に空白は入れない）\n  2. 同じ 3 つを `{{ledger}}` の `rows` に `{\"reason\": …, \"owner\": …, \"until\": …}` として書き、commit する（合流後も読める）\nいちばんよいのは、点検を回して見逃しを無くすこと:\n  `node plugins/vicara/scripts/mutation_idle.mts --force --deferred`",
   "en": "**`allow DEFERRED` is incomplete, so the push is not passed.**\n\n{{why}}\n\nA long-lived pass needs a reason, an owner and a deadline (at most {{days}} days from today). Provide both:\n  1. In the same command write `allow DEFERRED reason=… owner=… until=YYYY-MM-DD` (no spaces in the values)\n  2. Write the same three into `rows` of `{{ledger}}` as `{\"reason\": …, \"owner\": …, \"until\": …}` and commit it (it stays readable after the merge)\nBest of all, run the checks and clear the deferral:\n  `node plugins/vicara/scripts/mutation_idle.mts --force --deferred`"
@@ -144,30 +128,6 @@
  "defer-guard.n_keys": {
   "ja": "{{n}} 本",
   "en": "{{n}}"
- },
- "abspath-guard.script_cyrillic": {
-  "ja": "キリル文字",
-  "en": "Cyrillic"
- },
- "abspath-guard.script_hangul": {
-  "ja": "ハングル",
-  "en": "Hangul"
- },
- "abspath-guard.script_thai": {
-  "ja": "タイ文字",
-  "en": "Thai script"
- },
- "abspath-guard.script_devanagari": {
-  "ja": "デーヴァナーガリー",
-  "en": "Devanagari"
- },
- "abspath-guard.home_path": {
-  "ja": "ホームディレクトリの絶対パス",
-  "en": "absolute path to a home directory"
- },
- "abspath-guard.skill_path": {
-  "ja": "他スキルへのパス参照",
-  "en": "path reference to another skill"
  },
  "run-guard.running_line": {
   "ja": "  {{name}}  開始から **{{min}}分**",

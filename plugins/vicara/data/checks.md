@@ -156,7 +156,7 @@
 
 - **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"
-- **expect** … E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1
+- **expect** … E1:7 E2:3 E3:8 E4:3 E5:7 E6:7 E7:1
 
 ### V23 — 
 
@@ -204,7 +204,7 @@
 
 - **doc** … plugins/vicara/docs/41_hook_coverage.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');const P=T.load('pattern');const f=(v)=>typeof v.point==='string'?[v.point]:v.point;console.log(T.ids('point').map((e)=>e+':'+Object.values(P).filter((v)=>f(v).includes(e)).length).join(' '))"
-- **expect** … E1:7 E2:4 E3:8 E4:3 E5:7 E6:6 E7:1
+- **expect** … E1:7 E2:3 E3:8 E4:3 E5:7 E6:7 E7:1
 
 ### V31 — 
 

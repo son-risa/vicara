@@ -8088,11 +8088,11 @@
   "runner": "contract"
  },
  "TST-2061": {
-  "name": "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、PreToolUse では拒否する",
+  "name": "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、PreToolUse では拒否する",
   "runner": "contract"
  },
  "TST-2062": {
-  "name": "TS の試験 test_wiring.ts: abspath-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
+  "name": "TS の試験 test_wiring.ts: run-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
   "runner": "contract"
  },
  "TST-2063": {
@@ -8520,11 +8520,11 @@
   "runner": "contract"
  },
  "TST-2169": {
-  "name": "TS の試験 test_wiring.ts: **abspath-guard.mts が落ちたら、PreToolUse では拒否する",
+  "name": "TS の試験 test_wiring.ts: **run-guard.mts が落ちたら、PreToolUse では拒否する",
   "runner": "contract"
  },
  "TST-2170": {
-  "name": "TS の試験 test_wiring.ts: **abspath-guard.mts: Stop の再入では止めない**（止めると終われなくなる）",
+  "name": "TS の試験 test_wiring.ts: **run-guard.mts: Stop の再入では止めない**（止めると終われなくなる）",
   "runner": "contract"
  },
  "TST-2171": {
@@ -8813,6 +8813,14 @@
  },
  "TST-2242": {
   "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "runner": "contract"
+ },
+ "TST-2243": {
+  "name": "TS の試験 test_docs_and_points.ts: 配布の検査: 文書に別の文字体系の字（キリル・ハングル・タイ・デーヴァナーガリー）が混ざれば FOREIGN_SCRIPT で落とす。`allow ALLOW_SCRIPT` を書いた file は落とさない",
+  "runner": "contract"
+ },
+ "TST-2244": {
+  "name": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す",
   "runner": "contract"
  }
 }

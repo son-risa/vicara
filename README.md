@@ -45,7 +45,6 @@ This repository is a snapshot of a private development repository, published wit
 The gates in `plugins/vicara/hooks/`. The gates taken in from maynae are described in maynae's `docs/gates`. "Stops" means the tool call or the turn is sent back with the reason; "notes" or "counts" means it only tells or records, and never stops.
 
 - `dispatch` — the single entry point, not a gate: every hook event comes here, and `registry.json` decides which gates run, side by side, with a 10-second limit. When several gates stop, all their reasons are shown.
-- `abspath-guard` — before Write/Edit under a skill folder, looks for a home-directory absolute path, a path into another skill, or letters of an unintended writing system. Stops.
 - `analogy-guard` — before Write/Edit, counts the analogies that a person has not judged sound (judging cards) before and after the edit. Stops when the count grows, and stops writes to the card ledger. Asleep when no card ledger is set.
 - `anchor-guard` — looks at writes to the anchor files (targets with a fixed answer that check the mutation harness). Stops them unless the user's own message in the turn allows it.
 - `defer-guard` — before a push to a tree with CI settings, looks at the deferred mutation tests merged into main. Stops when the oldest has waited too long without being judged.
@@ -59,7 +58,7 @@ The gates in `plugins/vicara/hooks/`. The gates taken in from maynae are describ
 
 ### Resting
 
-This one is switched off since 2026-12-03 (`plugins/vicara/hooks/resting.json`): it would not have stopped anything from 2026-11-19 to 12-03. Its code and tests stay. Three others that rested with it were deleted: `recall-guard` and `verify-guard` on 2026-12-16, `track-guard` on 2026-12-25.
+This one is switched off since 2026-12-03 (`plugins/vicara/hooks/resting.json`): it would not have stopped anything from 2026-11-19 to 12-03. Its code and tests stay. Four others that rested with it were deleted: `recall-guard` and `verify-guard` on 2026-12-16, `track-guard` and `abspath-guard` on 2026-12-25 (what `abspath-guard` looked for is now looked for by the distribution check, `check_skill.mts`, in this repository's CI; skills in other repositories are checked only where that script is run).
 
 - `fixit-guard` — at the end of a turn, looks at whether the reply admits its own failure while the turn changed only documents and no mechanism. Stops. Only where the work is declared in `.ratchet/track.md`.
 

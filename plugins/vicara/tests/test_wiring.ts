@@ -438,9 +438,10 @@ test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **publish-guard 1**（2026-12-07、公開の maynae へ push・PR を出す前に、木・commit の文と作者・PR の文を点検する。PreToolUse:Bash）"
   + "＋ **policy-guard 1**（2026-12-10、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える。止めない。Stop）"
   + "＋ **progress-judge 1**（2026-12-16、進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く。止めない。UserPromptSubmit）"
-  + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）", () => {
+  + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）"
+  + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）", () => {
   const n = Object.values(REG()).reduce((a, v) => a + v.length, 0);
-  assert.equal(n, 62, `いま ${n}本。**落ちた／増えた**`);
+  assert.equal(n, 59, `いま ${n}本。**落ちた／増えた**`);
 });
 
 // ---- **止めない JSON を出す門の組と、入口の束ね方**（門をまたぐ）----
@@ -509,8 +510,8 @@ const wires = async () => {
   });
 }
 test("**書き込みの機構は、Bash では呼ばれない**", async () => {
-  //   Per entry, not per gate: run-guard has a Bash entry too (abspath-guard, the old example, rests since 2026-12-03) /
-  //   門ごとでなく項目ごとに見る。run-guard は Bash の項目も持つ（前の例の abspath-guard は 2026-12-03 から休み中）
+  //   Per entry, not per gate: run-guard has a Bash entry too (abspath-guard, the old example, was deleted on 2026-12-25) /
+  //   門ごとでなく項目ごとに見る。run-guard は Bash の項目も持つ（前の例の abspath-guard は 2026-12-25 に削除）
   const { matches } = await dispMod();
   const wo = (REG().PreToolUse ?? []).filter((r) => r.matcher === "Write|Edit|NotebookEdit");
   assert.ok(wo.length >= 1 && wo.every((r) => matches(r.matcher, "Write") && !matches(r.matcher, "Bash")), "matcher を無視すると、`Write|Edit|NotebookEdit` が全 Bash で走る");
@@ -715,8 +716,9 @@ test("**pr-guard・peer-guard: 巡を数える道具の待ちは、dispatch が�
 //   Stop records only for blocks cannot say afterwards whether the mechanism works. Strengthened: none of the rows is a crash (a crash
 //   writes a row too, so six crashes counted as the six denominators) /
 //   止めた記録だけでは、機構が効いているかを後から言えない。強めた: 行に落ちた行が無いこと（落ちても行を書くので、6 本落ちても分母 6 に見えた）
-//   recall-guard and verify-guard were deleted on 2026-12-16, track-guard on 2026-12-25 / recall-guard と verify-guard は 2026-12-16、track-guard は 2026-12-25 に削除
-const STOP_GUARDS = ["hearsay-guard.mts", "abspath-guard.mts", "fixit-guard.mts"];
+//   recall-guard and verify-guard were deleted on 2026-12-16, track-guard and abspath-guard on 2026-12-25 /
+//   recall-guard と verify-guard は 2026-12-16、track-guard と abspath-guard は 2026-12-25 に削除
+const STOP_GUARDS = ["hearsay-guard.mts", "fixit-guard.mts"];
 const denRows = (cwd: string, sid: string): Row[] => {
   const st = tmp("wr-den-");
   const env = stateOnly(st);

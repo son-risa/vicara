@@ -1756,7 +1756,20 @@
  },
  "PRM-88": {
   "text": "配布物に機械依存のパスを書かない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "門 abspath-guard は 12-16 から、書く前に中身を見たのが 22 回、終わりの判定が 4,028 回（読む文書は毎回 0 本）で、止めが 0 だった。門と試験を削除する（オーナーの決め、2026-12-25）。配布の検査 check_skill が CI で同じ道を落とす",
+   "date": "2026-12-25",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1023",
+    "PRM-491"
+   ]
+  },
+  "no_target": "引退した。門ごと削除した（2026-12-25）",
   "kind": "own",
   "source": "unrecorded",
   "module": "abspath-guard",
@@ -1772,7 +1785,20 @@
  },
  "PRM-89": {
   "text": "終わる前に、触った配布物を見る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "門 abspath-guard は 12-16 から、書く前に中身を見たのが 22 回、終わりの判定が 4,028 回（読む文書は毎回 0 本）で、止めが 0 だった。門と試験を削除する（オーナーの決め、2026-12-25）。配布の検査 check_skill が、書き方によらず CI で全部の文書を見る",
+   "date": "2026-12-25",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1023",
+    "PRM-491"
+   ]
+  },
+  "no_target": "引退した。門ごと削除した（2026-12-25）",
   "kind": "own",
   "source": "unrecorded",
   "module": "abspath-guard",
@@ -1788,7 +1814,8 @@
  },
  "PRM-90": {
   "text": "他所の器を持ち込ませない",
-  "state": "candidate",
+  "state": "rejected",
+  "reason": "門 abspath-guard を削除するので採らない（オーナーの決め、2026-12-25）。字の混入を見る働きは PRM-1022 として配布の検査が持つ",
   "kind": "own",
   "source": "unrecorded",
   "module": "abspath-guard",
@@ -1800,7 +1827,7 @@
    "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
   },
   "legacy_id": "abspath-guard/他所の器を持ち込ませない",
-  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+  "no_target": "採らなかった。門ごと削除した（2026-12-25）"
  },
  "PRM-91": {
   "text": "渡すと役が消えるものを弾く",
@@ -17285,7 +17312,7 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、PreToolUse では拒否する"
+  "check": "TS の試験 test_wiring.ts: run-guard.mts が落ちたら、PreToolUse では拒否する"
  },
  "PRM-922": {
   "text": "ターンの終わりの門は、再入では止めない",
@@ -17302,7 +17329,7 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_wiring.ts: abspath-guard.mts: Stop の再入では止めない（止めると終われなくなる）"
+  "check": "TS の試験 test_wiring.ts: run-guard.mts: Stop の再入では止めない（止めると終われなくなる）"
  },
  "PRM-923": {
   "text": "受け口と、配線に載る門は、どの行事の最小の入力でも、空の入力でも、知らない行事でも、落ちずに終了コード 0 で終わる",
@@ -18616,7 +18643,19 @@
  },
  "PRM-1000": {
   "text": "配布物に、見た目の似た別の文字体系の字が混ざれば止める",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "門 abspath-guard は 12-16 から、書く前に中身を見たのが 22 回、終わりの判定が 4,028 回（読む文書は毎回 0 本）で、止めが 0 だった。門と試験を削除する（オーナーの決め、2026-12-25）。同じ 4 つの文字体系を配布の検査 check_skill へ移した",
+   "date": "2026-12-25",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1022"
+   ]
+  },
+  "no_target": "引退した。門ごと削除した（2026-12-25）",
   "kind": "own",
   "source": "requirement",
   "module": "abspath-guard",
@@ -18989,5 +19028,39 @@
    "subject": "モデルの測り直しが 12-18 から 8 回続けて落ちていた。率の器の既定が集めた監査ログに替わったのに、台本は機械ごとに取って合わせていた"
   },
   "check": "TS の試験 test_model_review.ts: model_review: 門ごとの率は集めた監査ログから 1 回で出し、流し直しは 2 台で取る。率の器は渡す引数のまま本物で動く。amate の ssh が通らなければ「amate 未取得」と書き、そのモデルは番のまま別の日にもう一度（同じ日の file は使い回す）"
+ },
+ "PRM-1022": {
+  "text": "スキルの folder と、plugins/vicara の docs・scripts・platform・schema・templates の文書に、キリル・ハングル・タイ・デーヴァナーガリーの字が 1 つでも在れば、配布の検査（check_skill.mts）が FAIL にする。file に外す印（ALLOW_SCRIPT）を書いた物は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a42e900",
+   "date": "2026-12-25",
+   "subject": "止めが 0 だった門 abspath-guard を削除し、見ていた 2 つを配布の検査へ移した（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 配布の検査: 文書に別の文字体系の字（キリル・ハングル・タイ・デーヴァナーガリー）が混ざれば FOREIGN_SCRIPT で落とす。`allow ALLOW_SCRIPT` を書いた file は落とさない"
+ },
+ "PRM-1023": {
+  "text": "スキルの folder の中のどの文書でも、家の道（人の名の入った道）と、ほかのスキルの中を直に指す道が在れば、配布の検査（check_skill.mts）が FAIL にする。~/ で始まる道と、名を伏せた道は通す。file に外す印（ABS_PATH）を書いた物は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a42e900",
+   "date": "2026-12-25",
+   "subject": "止めが 0 だった門 abspath-guard を削除し、見ていた 2 つを配布の検査へ移した（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す"
  }
 }

@@ -1,15 +1,5 @@
 [
  {
-  "file": "hooks/abspath-guard.mts",
-  "find": "  if (event === \"Stop\") {",
-  "replace": "  if (false) {",
-  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **終了点: 書き方によらず、絶対パスを止める",
-  "promise": "PRM-89",
-  "why": "終了点の層を無効にすると、Bash 経由が素通りする **`corpus: theory` を付けた**（2026-09-21、R1-4）—— **この的は外の資料が在る木だけの担当。**宣言が無い木では、的も、それが指す検査も存在しない。**宣言しないまま残すと「当たらない変異」「指す先が無い `expect_red`」として赤になる**（族 `I-25`: 測定器のほうが壊れる）。",
-  "by": "skill",
-  "corpus": "theory"
- },
- {
   "file": "hooks/run-guard.mts",
   "find": "    if (!wt.pyIsfile(c) || wt.pyIsfile(wt.pyJoin(p, \"run.json\"))) continue;",
   "replace": "    if (!wt.pyIsfile(c)) continue;",
@@ -295,15 +285,6 @@
   "by": "skill"
  },
  {
-  "file": "hooks/abspath-guard.mts",
-  "find": "  [\"他スキルへのパス参照\", /\\.claude\\/skills\\/[A-Za-z0-9_-]+/gu],",
-  "replace": "  [\"ホーム相対の固定パス\", /~\\/(?!\\.claude(?![\\p{L}\\p{N}_]))[A-Za-z0-9._-]+/gu],",
-  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **abspath: `~/` は通す",
-  "promise": "PRM-88",
-  "why": "**`~/` の規則を戻すと、外した判断が黙って消える。**（2026-09-02。利用者の指摘で外した） `~/` は**利用者を名指ししない** —— どの機械でも「その利用者のホーム」に解決される。 実測（走査範囲＝`SKILL.md` を持つ4ディレクトリを全数）で当たっていたのは **2件だけ**、どちらも規約の説明のための違反例で `allow ABS_PATH` で通していた。**正当な用途を止めた実績 0件。** → 検査を「弾く」から「**通す**」に反転させ、**外れたまま固定した**。戻すなら、この検査も一緒に戻すことになる",
-  "by": "skill"
- },
- {
   "file": "tests/test_topology_candidates.ts",
   "find": "TD.pyStr(bind).split(\"（\")[0]",
   "replace": "TD.pyStr(bind)",
@@ -531,8 +512,8 @@
  },
  {
   "file": "data/enforcement.json",
-  "find": "abspath-guard・rc-guard",
-  "replace": "abspath-gaurd・rc-guard",
+  "find": "rc-guard・run-guard",
+  "replace": "rc-gaurd・run-guard",
   "expect_red": "TS の試験 test_topology_families.ts: enforcement: **material から抽出した名の総数が、名簿の錨と一致する",
   "promise": "PRM-810",
   "why": "**綴りを崩した名は正規表現に当たらず視界から消える。**（2026-09-05。独立レビュー）実在の検査は緑のまま（「実在しない名は無い」と「読めなかった」が同じ）。総数の錨が1減って赤 —— 抽出できない崩れを「無い」と読まない、を示す。",
@@ -2108,11 +2089,11 @@
  },
  {
   "file": "data/gate_messages.json",
-  "find": "\"en\": \"Cyrillic\"",
-  "replace": "\"en\": \"キリル文字\"",
+  "find": "\"en\": \"**{{n}} notices from the idle-time check",
+  "replace": "\"en\": \"**{{n}} 通の notices from the idle-time check",
   "expect_red": "TS の試験 test_docs_and_points.ts: **門の文の表: 英語の文に、日本語の文字が混ざっていない",
   "promise": "PRM-807",
-  "why": "★ **画面に出す名前を英語にしないと、英語の知らせに「キリル文字」と日本語が混ざる**（2026-10-02、2c-5c）",
+  "why": "★ **画面に出す文を英語にしないと、英語の知らせに日本語が混ざる**（2026-10-02、2c-5c。12-25 に、消した門の名前から今ある知らせへ張り直した）",
   "by": "skill"
  },
  {
@@ -13485,7 +13466,7 @@
   "file": "hooks/lib/gate.mts",
   "find": "  PreToolUse: \"deny\",\n",
   "replace": "  PreToolUse: \"block\",\n",
-  "expect_red": "TS の試験 test_wiring.ts: **abspath-guard.mts が落ちたら、PreToolUse では拒否する",
+  "expect_red": "TS の試験 test_wiring.ts: **run-guard.mts が落ちたら、PreToolUse では拒否する",
   "promise": "PRM-921",
   "why": "門が落ちた回に道具の前で拒否の形を返さないと、判定されないまま道具が走ってしまう。",
   "by": "skill"
@@ -13494,7 +13475,7 @@
   "file": "hooks/lib/gate.mts",
   "find": "if (kind === \"block\" && stopActive) return false;",
   "replace": "if (kind === \"block\" && stopActive && event !== \"Stop\") return false;",
-  "expect_red": "TS の試験 test_wiring.ts: **abspath-guard.mts: Stop の再入では止めない**（止めると終われなくなる）",
+  "expect_red": "TS の試験 test_wiring.ts: **run-guard.mts: Stop の再入では止めない**（止めると終われなくなる）",
   "promise": "PRM-922",
   "why": "ターンの終わりの再入でも止めると、落ちた門のせいで会話がいつまでも終われなくなる。",
   "by": "skill"
@@ -13628,8 +13609,8 @@
  },
  {
   "file": "tests/mutations.json",
-  "find": "\"find\": \"  if (event === \\\"Stop\\\") {\",\n  \"replace\": \"  if (false) {\",",
-  "replace": "\"find\": \"  if (event === \\\"Stopped\\\") {\",\n  \"replace\": \"  if (false) {\",",
+  "find": "\"find\": \"    if (age > stale) continue;\",\n  \"replace\": \"    if (false) continue;\",",
+  "replace": "\"find\": \"    if (age > stalest) continue;\",\n  \"replace\": \"    if (false) continue;\",",
   "expect_red": "TS の試験 test_mutation_harness.ts: **変異の `find` が、すべて実装に実在する**（台帳が腐っていない）",
   "promise": "PRM-939",
   "why": "本体に無い find を持つ的は当たらないのに、当てて赤くなったつもりになる。",
@@ -14122,15 +14103,6 @@
   "by": "skill"
  },
  {
-  "file": "hooks/abspath-guard.mts",
-  "find": "if (!pragmas.has(\"ALLOW_SCRIPT\")) {",
-  "replace": "if (!pragmas.has(\"ALLOW_SCRIPT\") && String(path).endsWith(\"SKILL.md\")) {",
-  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **配布物に、別の文字体系の字（ラテン文字の p に似たキリル文字）が混ざれば止める**（foreign_script）",
-  "promise": "PRM-1000",
-  "why": "SKILL.md 以外の配布物に似た別の字が混ざっても止まらず、そのまま配られる。",
-  "by": "skill"
- },
- {
   "file": "vendor/maynae/hooks/pr-guard.mts",
   "find": "if (typeof v === \"boolean\") return v;",
   "replace": "if (v === true) return v;",
@@ -14308,24 +14280,6 @@
   "expect_red": "TS の試験 test_mutation_harness.ts: **飛ばした事実を印字する**（黙って減らさない）",
   "promise": "PRM-1009",
   "why": "刷らないと、当てた走行と飛ばした走行を記録から見分けられません。",
-  "by": "skill"
- },
- {
-  "file": "hooks/abspath-guard.mts",
-  "find": "if (!falsy(d.stop_hook_active)) return;\n    const touched",
-  "replace": "const touched",
-  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **終了点: Stop の再入では止めない**",
-  "promise": "PRM-922",
-  "why": "再入でも止めると、ターンを終えられなくなります。",
-  "by": "skill"
- },
- {
-  "file": "hooks/abspath-guard.mts",
-  "find": "for (const r of [repoAbove(start), includeOwn ? ownRepo() : null]) {",
-  "replace": "for (const r of [repoAbove(start), null]) {",
-  "expect_red": "TS の試験 test_gate_abspath.ts: abspath-guard: **リポジトリの外から呼んでも、家の中で変わった文書を全部見る**",
-  "promise": "PRM-89",
-  "why": "リポジトリの外で働くと、変えた配布物を 1 本も見ずに通します。",
   "by": "skill"
  },
  {
@@ -14587,6 +14541,42 @@
   "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
   "promise": "PRM-352",
   "why": "表を書く前に止められた回を、終わったと読む（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/check_skill.mts",
+  "find": "if (!allowed.has(\"ALLOW_SCRIPT\")) {",
+  "replace": "if (!allowed.has(\"ALLOW_SCRIPT\") && rel === \"SKILL.md\") {",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: 文書に別の文字体系の字（キリル・ハングル・タイ・デーヴァナーガリー）が混ざれば FOREIGN_SCRIPT で落とす。`allow ALLOW_SCRIPT` を書いた file は落とさない",
+  "promise": "PRM-1022",
+  "why": "SKILL.md のほかの配布物に別の文字体系の字が混ざっても、気づかれずに配られる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/check_skill.mts",
+  "find": "  [\"タイ文字\", /[\\u0e00-\\u0e7f]+/gu],\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: 文書に別の文字体系の字（キリル・ハングル・タイ・デーヴァナーガリー）が混ざれば FOREIGN_SCRIPT で落とす。`allow ALLOW_SCRIPT` を書いた file は落とさない",
+  "promise": "PRM-1022",
+  "why": "4 つの文字体系のうち 1 つを見なくなる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/check_skill.mts",
+  "find": "if (!allowed.has(\"ABS_PATH\")) {",
+  "replace": "if (!allowed.has(\"ABS_PATH\") && rel === \"SKILL.md\") {",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す",
+  "promise": "PRM-1023",
+  "why": "SKILL.md のほかの配布物に、この機械でしか通らない道が残っても気づかない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/check_skill.mts",
+  "find": "const allowed = new Set(findall(ALLOW_PRAGMA, text));",
+  "replace": "const allowed = new Set<string>();",
+  "expect_red": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す",
+  "promise": "PRM-1023",
+  "why": "外す印を書いた file も落とすと、例として道を書く文書を配れなくなる（印を見る試験は、消した門の側にだけ在った）",
   "by": "skill"
  }
 ]
