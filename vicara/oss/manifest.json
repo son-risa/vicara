@@ -15,6 +15,7 @@
   ".vicara/ledger/runners.json": "own",
   ".vicara/ledger/target.json": "own",
   ".vicara/ledger/tests.json": "own",
+  ".vicara/ledger/unbound.json": "own",
   ".vicara/node-slice.mts": "own",
   ".vicara/node-tap.sh": "own",
   "LICENSE": "own",
