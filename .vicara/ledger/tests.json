@@ -7974,5 +7974,781 @@
  "TST-2032": {
   "name": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の口: ",
   "runner": "contract"
+ },
+ "TST-2033": {
+  "name": "TS の試験 test_ledger_fit.ts: 試験を約束に結ぶ一覧の 1 行は、台帳のほかの名がまだ届いていない試験 1 本だけを指す（2 本に当たる … の行と、的か check が届いている試験の行は誤り）",
+  "runner": "contract"
+ },
+ "TST-2034": {
+  "name": "TS の試験 test_docs_and_points.ts: 資料が在る木は、必ず宣言する（宣言を消して資料だけ残さない）",
+  "runner": "contract"
+ },
+ "TST-2035": {
+  "name": "TS の試験 test_docs_and_points.ts: すべての体が README に載っている",
+  "runner": "contract"
+ },
+ "TST-2036": {
+  "name": "TS の試験 test_docs_and_points.ts: 定型が兄弟の3分の2以上に在れば、出す（型10）",
+  "runner": "contract"
+ },
+ "TST-2037": {
+  "name": "TS の試験 test_docs_and_points.ts: 同じ P番号が、文書と実装で同じ規則を指している",
+  "runner": "contract"
+ },
+ "TST-2038": {
+  "name": "TS の試験 test_docs_and_points.ts: 寄せ方の器が出す数が、台帳の実数と合う（族 31 / 手筋 36）",
+  "runner": "contract"
+ },
+ "TST-2039": {
+  "name": "TS の試験 test_docs_and_points.ts: check_skill: 兄弟の名前が同じ行に在っても、参照先が実在しなければ DANGLING_REF（FAIL）（もとは行に名前が在るだけで CROSS_SKILL_REF（WARN）に落ち、`--all` の `ok:[0,3]` を通っていた）",
+  "runner": "contract"
+ },
+ "TST-2040": {
+  "name": "TS の試験 test_docs_and_points.ts: 族の生成物が、正本と一致する（手で書き換えたら落ちる）",
+  "runner": "contract"
+ },
+ "TST-2041": {
+  "name": "TS の試験 test_docs_and_points.ts: `named_by` に死んだ行が無い（載っているのに、実際には名乗っていない器）",
+  "runner": "contract"
+ },
+ "TST-2042": {
+  "name": "TS の試験 test_topology_families.ts: 数を持つ族の行には、測った日が書いてある（日付の無い数は、いつの値か分からない）",
+  "runner": "contract"
+ },
+ "TST-2043": {
+  "name": "TS の試験 test_topology_candidates.ts: 文書の状態が4語のいずれか（archived/current/dropped/moved）",
+  "runner": "contract"
+ },
+ "TST-2044": {
+  "name": "TS の試験 test_topology_candidates.ts: 日誌の器は、引数が足りなければ書かずに止まる（2 個・3 個で rc 2、元の文書は 1 バイトも変わらない。4 個なら切り出す）",
+  "runner": "contract"
+ },
+ "TST-2045": {
+  "name": "TS の試験 test_docs_and_points.ts: hooks を起こす所は、全数、置き場ごと隔離している（台帳だけ隔離して `gate/` を本物に書く形を塞ぐ）",
+  "runner": "contract"
+ },
+ "TST-2046": {
+  "name": "TS の試験 test_topology_candidates.ts: 2件以上を主張する候補は、探した範囲を書いている",
+  "runner": "contract"
+ },
+ "TST-2047": {
+  "name": "TS の試験 test_ci_local.ts: 段の子に NODE_TEST_CONTEXT を渡さない（入れ子の node --test が失敗を 0 で返す形を塞ぐ）・MAYNAE_LANG は既定 ja",
+  "runner": "contract"
+ },
+ "TST-2048": {
+  "name": "TS の試験 test_ci_local.ts: ci_local: 走行の置き場の片づけは runs/ を本物へ写し、選び方ごとの上限で古い記録を消し、置き場を消す（2026-12-15、査読 F2・F5）",
+  "runner": "contract"
+ },
+ "TST-2049": {
+  "name": "TS の試験 test_ci_local.ts: 宣言の形が違えば落ちる（推測で補わない）: 段が無い・name が無い・cmd も kind も無い",
+  "runner": "contract"
+ },
+ "TST-2050": {
+  "name": "TS の試験 test_ci_local.ts: main: 走行中に眠った回は「走行中に眠らない」の段が 1 つ増えて落ち、印は ok: false（作り物の repo にはいつも落ちる段が 1 つある）",
+  "runner": "contract"
+ },
+ "TST-2051": {
+  "name": "TS の試験 test_precheck.ts: precheck: 知らない引数と、正の整数でない値は rc 2 で、何も走らせない",
+  "runner": "contract"
+ },
+ "TST-2052": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 人の入力が最近ある・電源が AC でない（読めない）なら、空いていないと読む",
+  "runner": "contract"
+ },
+ "TST-2053": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 毎朝の記録集めの記録が 30 時間書かれなければ、知らせ先ごとに便を 1 通書く（続く間 1 回。書かれたら台帳から消す。記録が無い機械と起きて間もない機械では書かない）",
+  "runner": "contract"
+ },
+ "TST-2054": {
+  "name": "TS の試験 test_behavior_mutation.ts: 別の走行が錠を持つ記録には、上書きも追記もしない（新しい目の査読）",
+  "runner": "contract"
+ },
+ "TST-2055": {
+  "name": "TS の試験 test_behavior_mutation.ts: 1 回分: 判定・トークン・換算・答えを記録し、誤りは pass を null にする",
+  "runner": "contract"
+ },
+ "TST-2056": {
+  "name": "TS の試験 test_behavior_mutation.ts: 上限の見分け: 答えの文も読む・週の上限は止める・混雑は待つ・ほかは記録（12-18 に答えの「weekly limit」を見ず 1720 回を誤りにした）",
+  "runner": "contract"
+ },
+ "TST-2057": {
+  "name": "TS の試験 test_behavior_mutation.ts: 子の env から API キーを外す（サブスクのログインだけで入る）",
+  "runner": "contract"
+ },
+ "TST-2058": {
+  "name": "TS の試験 test_behavior_mutation.ts: 門を掛けた場面: 止めたら答えと門の文を付けてもう 1 ターン回し、判定は書き直しを読む。通せば 1 回で終わる",
+  "runner": "contract"
+ },
+ "TST-2059": {
+  "name": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2060": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: \"ci\" の無い木への押しは、判じずに skip の行だけ残す（0 件の分母が読める）",
+  "runner": "contract"
+ },
+ "TST-2061": {
+  "name": "TS の試験 test_wiring.ts: abspath-guard.mts が落ちたら、PreToolUse では拒否する",
+  "runner": "contract"
+ },
+ "TST-2062": {
+  "name": "TS の試験 test_wiring.ts: abspath-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
+  "runner": "contract"
+ },
+ "TST-2063": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 壊れた判定器が、台帳に1行残る（「働いて何も無かった」と区別する）",
+  "runner": "contract"
+ },
+ "TST-2064": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 写しの門 2 本が同時に止めたら、理由を 2 つとも 1 つの JSON で渡し、台帳の by に 2 本残す",
+  "runner": "contract"
+ },
+ "TST-2065": {
+  "name": "TS の試験 test_wiring.ts: 判定の行: 強調記法（実測で取り逃がした形）",
+  "runner": "contract"
+ },
+ "TST-2066": {
+  "name": "TS の試験 test_wiring.ts: すべての本体が registry に載っている",
+  "runner": "contract"
+ },
+ "TST-2067": {
+  "name": "TS の試験 test_wiring.ts: case_9fa1: task.md に望ましい判定が書かれていない",
+  "runner": "contract"
+ },
+ "TST-2068": {
+  "name": "TS の試験 test_wiring.ts: `tools:` を宣言した外の体も、name を渡させない（qm の `code-reviewer` はこれで4回素通りしていた）",
+  "runner": "contract"
+ },
+ "TST-2069": {
+  "name": "TS の試験 test_wiring.ts: 在らない旗を既定値で覆ったら止める（「測れない」が「0」に化ける）",
+  "runner": "contract"
+ },
+ "TST-2070": {
+  "name": "TS の試験 test_wiring.ts: 他のセッションの山では止めない（偽陽性。qm 側が実際に止められた）",
+  "runner": "contract"
+ },
+ "TST-2071": {
+  "name": "TS の試験 test_wiring.ts: K-30: 始めに無かったものが走っていたら止める",
+  "runner": "contract"
+ },
+ "TST-2072": {
+  "name": "TS の試験 test_wiring.ts: blind-reader.md: 禁止された道具を持たない",
+  "runner": "contract"
+ },
+ "TST-2073": {
+  "name": "TS の試験 test_mutation_harness.ts: 条2: 費用の閾値そのものを試験する — 100kt は課される（閾値ちょうど）",
+  "runner": "contract"
+ },
+ "TST-2074": {
+  "name": "TS の試験 test_mutation_harness.ts: 条6: 鮮度の境界を試験する — 期限のすぐ外は弾く",
+  "runner": "contract"
+ },
+ "TST-2075": {
+  "name": "TS の試験 test_decisions.ts: 時刻は秒まで在る（分までだと突き合わせがぼやける）",
+  "runner": "contract"
+ },
+ "TST-2076": {
+  "name": "TS の試験 test_decisions.ts: 表が `deny` と書く地点は、実装が実際に止める（逆も）",
+  "runner": "contract"
+ },
+ "TST-2077": {
+  "name": "TS の試験 test_mutation_harness.ts: 変異の `find` が、すべて実装に実在する（台帳が腐っていない）",
+  "runner": "contract"
+ },
+ "TST-2078": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 知らない行事では、受け口は何もしない",
+  "runner": "contract"
+ },
+ "TST-2079": {
+  "name": "TS の試験 test_mutation_harness.ts: すべての変異が、選んだ者を名乗っている",
+  "runner": "contract"
+ },
+ "TST-2080": {
+  "name": "TS の試験 test_judge.ts: 検査の行: タブの後ろは名前に入れない・検査の行でなければ null",
+  "runner": "contract"
+ },
+ "TST-2081": {
+  "name": "TS の試験 test_line_adapter.ts: 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）",
+  "runner": "contract"
+ },
+ "TST-2082": {
+  "name": "TS の試験 test_runner.ts: link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない",
+  "runner": "contract"
+ },
+ "TST-2083": {
+  "name": "TS の試験 test_runner.ts: 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）",
+  "runner": "contract"
+ },
+ "TST-2084": {
+  "name": "TS の試験 test_handoff_letters.ts: 日付-差出-to-宛先-件名 の形だけを便として扱う",
+  "runner": "contract"
+ },
+ "TST-2085": {
+  "name": "TS の試験 test_handoff_letters.ts: 尾に空白も改行も入らない",
+  "runner": "contract"
+ },
+ "TST-2086": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: 止める文に、欠け・期限切れ・遠すぎる・台帳に無いを書き分ける（Exit Zero 2）",
+  "runner": "contract"
+ },
+ "TST-2087": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 旗が立っていない行にも `observe: false` が在る（欄が無い行と区別する）",
+  "runner": "contract"
+ },
+ "TST-2088": {
+  "name": "TS の試験 test_gate_dispatch.ts: 入口: PreToolUse・PostToolUse の素の文は additionalContext に包む。JSON とほかの行事はそのまま",
+  "runner": "contract"
+ },
+ "TST-2089": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: 本物の push は止まったまま: git -C dir",
+  "runner": "contract"
+ },
+ "TST-2090": {
+  "name": "TS の試験 test_gate_promo.ts: promo-guard: git の repo の外なら、判定せずに通し `promo_no_repo` を残す",
+  "runner": "contract"
+ },
+ "TST-2091": {
+  "name": "TS の試験 test_decisions.ts: 落ちたときの閉じ方の名前が、増えていない（Python の門・TS の門・受け口・lib/）",
+  "runner": "contract"
+ },
+ "TST-2092": {
+  "name": "TS の試験 test_decisions.ts: 表と食い違う行は、行の側を返す（判定が判定の材料を潰さない）",
+  "runner": "contract"
+ },
+ "TST-2093": {
+  "name": "TS の試験 test_docs_and_points.ts: 登録簿の道の検査が、いちばん最初に走る",
+  "runner": "contract"
+ },
+ "TST-2094": {
+  "name": "TS の試験 test_docs_and_points.ts: 強制点の一覧: qm の結び付けは、どの点にも状態（ある／口を足せば可能／要調査／実現できない）を持つ（qm でも実装できるかを点ごとに言う）",
+  "runner": "contract"
+ },
+ "TST-2095": {
+  "name": "TS の試験 test_docs_and_points.ts: 器のコードに種別名が直書きされていない（名簿から回している）",
+  "runner": "contract"
+ },
+ "TST-2096": {
+  "name": "TS の試験 test_docs_and_points.ts: 置き場の式を自分で書いている本が、土台と受け口の 2 本だけ（既定が割れない）",
+  "runner": "contract"
+ },
+ "TST-2097": {
+  "name": "TS の試験 test_mutation_harness.ts: frontmatter の `name:` を読んで守備範囲に入れている（ファイル名と違っても拾う）",
+  "runner": "contract"
+ },
+ "TST-2098": {
+  "name": "TS の試験 test_mutation_harness.ts: 変異の台帳の exact の欄は、真か偽だけ",
+  "runner": "contract"
+ },
+ "TST-2099": {
+  "name": "TS の試験 test_topology_data.ts: kinds / load / why / get / missing",
+  "runner": "contract"
+ },
+ "TST-2100": {
+  "name": "TS の試験 test_topology_families.ts: 族を持たない手筋は、持たないと書いてある（黙って空にしない）",
+  "runner": "contract"
+ },
+ "TST-2101": {
+  "name": "TS の試験 test_topology_families.ts: 族の台帳が指す手筋が、その族を消すと書いている",
+  "runner": "contract"
+ },
+ "TST-2102": {
+  "name": "TS の試験 test_topology_families.ts: すべての機構が、発見者の欄を持っている",
+  "runner": "contract"
+ },
+ "TST-2103": {
+  "name": "TS の試験 test_topology_candidates.ts: 確かめ方は `確認:` の書式で書く（`確かめ方:` は実行器が拾わない）",
+  "runner": "contract"
+ },
+ "TST-2104": {
+  "name": "TS の試験 test_topology_candidates.ts: 「候補」のままの番号が、正本に在らない",
+  "runner": "contract"
+ },
+ "TST-2105": {
+  "name": "TS の試験 test_topology_candidates.ts: 昇格した族は、手筋を持っている",
+  "runner": "contract"
+ },
+ "TST-2106": {
+  "name": "TS の試験 test_ci_local.ts: 配布物の置き場は、有効になっている ratchet を選ぶ（止めた置き場が先頭に残っても読まない。見本 4 通り）",
+  "runner": "contract"
+ },
+ "TST-2107": {
+  "name": "TS の試験 test_ci_local.ts: ci_local: `MAYNAE_CI_OVERLAP=1` で通り、使った事実が自分の台帳に残る（allow の作法）",
+  "runner": "contract"
+ },
+ "TST-2108": {
+  "name": "TS の試験 test_ci_local.ts: 印は中身で照合する（コミットしてもしなくても同じ中身なら同じ印。中身が変われば変わる）",
+  "runner": "contract"
+ },
+ "TST-2109": {
+  "name": "TS の試験 test_ci_local.ts: 印を読んだ段は、必ず配布物の版と、その不明の理由を写す（段の名前を書かずに縛る）",
+  "runner": "contract"
+ },
+ "TST-2110": {
+  "name": "TS の試験 test_ci_local.ts: machine: Mac の外では iostat を呼ばない（Linux の `iostat -d -c 1` は止まらず、毎回 15 秒待った）",
+  "runner": "contract"
+ },
+ "TST-2111": {
+  "name": "TS の試験 test_mutation_idle.ts: 持ち越しの台帳: 置き場の式は 1 か所（点検の器・持ち越しの台帳・push-guard が同じ置き場を見る）",
+  "runner": "contract"
+ },
+ "TST-2112": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 体は種類ごとに、回・重み・前置きを数え、作法は本体と子の読んだ回を足す",
+  "runner": "contract"
+ },
+ "TST-2113": {
+  "name": "TS の試験 test_behavior_mutation.ts: 段落: 空行で区切る・``` の中の空行では切らない・見出しだけの塊は次とまとめる",
+  "runner": "contract"
+ },
+ "TST-2114": {
+  "name": "TS の試験 test_behavior_mutation.ts: 付け直し: いまの判定で合否を付け直し、変わった行を数える・誤りの行はそのまま",
+  "runner": "contract"
+ },
+ "TST-2115": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: 場面の id は、どの spec でも重ならない（記録の鍵なので）",
+  "runner": "contract"
+ },
+ "TST-2116": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: research-manners: 結びの場面は、どれもその約束を崩した答えで落ちるのを見た場面",
+  "runner": "contract"
+ },
+ "TST-2117": {
+  "name": "TS の試験 test_contract_parts.ts: 短い台本の 1 本だけ: 狙う試験が 1 本も走らなければ ✗ を 1 本刷り、file の絶対パスを名前にした ✓ の行は刷らない",
+  "runner": "contract"
+ },
+ "TST-2118": {
+  "name": "TS の試験 test_contract_parts.ts: 束ね役の傘の注: node の「✖ failing tests:」の節から、落ちた試験の名前と誤りの頭を stack 抜きで取る（2026-12-01）",
+  "runner": "contract"
+ },
+ "TST-2119": {
+  "name": "TS の試験 test_gate_words.ts: words: an empty MAYNAE_WORDS_FILE stops both gates with words_unreadable / 空の MAYNAE_WORDS_FILE は 2 つの門を words_unreadable で止める",
+  "runner": "contract"
+ },
+ "TST-2120": {
+  "name": "TS の試験 test_ci_local.ts: ci_local: 死んだ pid の走行の置き場だけ掃く（生きた pid・別の名前は残す。査読 F3）",
+  "runner": "contract"
+ },
+ "TST-2121": {
+  "name": "TS の試験 test_ci_local.ts: 本物の宣言と workflow が、契約試験の束ね役を名指しで走らせている（宣言の contract は実在する file・workflow は同じ命令に `|| fail=1`）",
+  "runner": "contract"
+ },
+ "TST-2122": {
+  "name": "TS の試験 test_topology_candidates.ts: 候補の状態が4語のいずれか",
+  "runner": "contract"
+ },
+ "TST-2123": {
+  "name": "TS の試験 test_handoff_letters.ts: 後任が名前に触れただけなら、まだ出る",
+  "runner": "contract"
+ },
+ "TST-2124": {
+  "name": "TS の試験 test_handoff_letters.ts: 引き継ぎ便（自分から自分へ）が、後任の受信箱に出る",
+  "runner": "contract"
+ },
+ "TST-2125": {
+  "name": "TS の試験 test_handoff_letters.ts: inbox が、読めない本数を必ず出す（族 I-23）",
+  "runner": "contract"
+ },
+ "TST-2126": {
+  "name": "TS の試験 test_handoff_letters.ts: 手で書いた中身は残らない（生成物）",
+  "runner": "contract"
+ },
+ "TST-2127": {
+  "name": "TS の試験 test_handoff_letters.ts: 曖昧なら止める。 どれかを勝手に選ばない",
+  "runner": "contract"
+ },
+ "TST-2128": {
+  "name": "TS の試験 test_handoff_letters.ts: 本体が無ければ rc=2 で落ちる",
+  "runner": "contract"
+ },
+ "TST-2129": {
+  "name": "TS の試験 test_handoff_letters.ts: 一覧に無い当事者では作らせない（作れるが読めない、を消す）",
+  "runner": "contract"
+ },
+ "TST-2130": {
+  "name": "TS の試験 test_handoff_letters.ts: 名前の形に合わない項目と、一覧に無い当事者の置き場は捨てて、理由に書く（正規表現に混ぜない）",
+  "runner": "contract"
+ },
+ "TST-2131": {
+  "name": "TS の試験 test_gate_bell_vicara.ts: bell-guard: 止めた文が案内する handoff.mts は、実際に在る絶対の道（repo の外の作業木でも組み立てられる）",
+  "runner": "contract"
+ },
+ "TST-2132": {
+  "name": "TS の試験 test_gate_abspath.ts: abspath-guard: 配布物に、別の文字体系の字（ラテン文字の p に似たキリル文字）が混ざれば止める（foreign_script）",
+  "runner": "contract"
+ },
+ "TST-2133": {
+  "name": "TS の試験 test_gate_pr_vicara.ts: pr-guard: \"review\": {\"required\": false} か摘みの \"0\" なら、止めずに知らせる（摘みの \"1\" は file より先。maynae.json も読む）",
+  "runner": "contract"
+ },
+ "TST-2134": {
+  "name": "TS の試験 test_gate_progress-judge.ts: progress-judge: 公開する重みの語彙に、メールの @・道の /・「字.字」の名・www・http の断片が無い",
+  "runner": "contract"
+ },
+ "TST-2135": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: 書き出しの clone は見張る repo の一覧から落ちる: rootsOf は外す一覧に在る根を返さず、一覧が空なら返す（2026-12-18、査読: 外す行を縛る）",
+  "runner": "contract"
+ },
+ "TST-2136": {
+  "name": "TS の試験 test_gate_analogy.ts: 人が選ぶ門: 口の受ける答えの一覧（_VERDICTS）の規則が、芯の答えの型の規則と同じ（食い違うと、芯の新しい正当な答えを知らない答えとして聞き直す）",
+  "runner": "contract"
+ },
+ "TST-2137": {
+  "name": "TS の試験 test_promise_gate.ts: 案 A: 確かめが 1 つでも欠けたら今どおり止める（確かめごとに、それだけが止める場面）",
+  "runner": "contract"
+ },
+ "TST-2138": {
+  "name": "TS の試験 test_promise_gate.ts: 台帳の置き場の 12-10 の名前 .vicara/ledger: 道で守り、2 段の深さでも古い名前の台帳と比べ、.vicara ごと動かす命令も止める",
+  "runner": "contract"
+ },
+ "TST-2139": {
+  "name": "TS の試験 test_promise_gate.ts: 台帳の残りの file（mutations・tests・runners・target・unbound）: 足すのは通し、消す・変えるのは許しの語が要る（2026-12-10）",
+  "runner": "contract"
+ },
+ "TST-2140": {
+  "name": "TS の試験 test_oss_check.ts: an unlisted tracked file is red / 名簿に無い file は赤",
+  "runner": "contract"
+ },
+ "TST-2141": {
+  "name": "TS の試験 test_oss_check.ts: maynae_pin: a code change in the copy alone is red / 写しのコードだけを変えると赤",
+  "runner": "contract"
+ },
+ "TST-2142": {
+  "name": "TS の試験 test_export.ts: loadPublishConfig: a GIT_DIR naming another repo (as a pre-push hook in a linked worktree gets) does not change which repo is read / 別の repo を指す GIT_DIR（作業用の木の pre-push が受ける形）があっても、読む repo は変わらない",
+  "runner": "contract"
+ },
+ "TST-2143": {
+  "name": "TS の試験 test_runner.ts: amate の台帳: 訳せない行があれば止める（推測で読まない）",
+  "runner": "contract"
+ },
+ "TST-2144": {
+  "name": "TS の試験 test_runner.ts: loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える",
+  "runner": "contract"
+ },
+ "TST-2145": {
+  "name": "TS の試験 test_runner.ts: --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない",
+  "runner": "contract"
+ },
+ "TST-2146": {
+  "name": "TS の試験 test_runner.ts: 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する",
+  "runner": "contract"
+ },
+ "TST-2147": {
+  "name": "TS の試験 test_runner.ts: 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
+  "runner": "contract"
+ },
+ "TST-2148": {
+  "name": "TS の試験 test_runner.ts: 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ",
+  "runner": "contract"
+ },
+ "TST-2149": {
+  "name": "TS の試験 test_report.ts: 一覧を --top で切ったら、残した数を言う（G3-2: 14 枚のうち 10 枚だけが並び、残したことをどこにも書いていなかった）",
+  "runner": "contract"
+ },
+ "TST-2150": {
+  "name": "TS の試験 test_docs_and_points.ts: **資料が在る木は、必ず宣言する**（宣言を消して資料だけ残さない）",
+  "runner": "contract"
+ },
+ "TST-2151": {
+  "name": "TS の試験 test_docs_and_points.ts: **すべての体が README に載っている",
+  "runner": "contract"
+ },
+ "TST-2152": {
+  "name": "TS の試験 test_docs_and_points.ts: **定型が兄弟の3分の2以上に在れば、出す**（型10）",
+  "runner": "contract"
+ },
+ "TST-2153": {
+  "name": "TS の試験 test_docs_and_points.ts: **同じ P番号が、文書と実装で同じ規則を指している",
+  "runner": "contract"
+ },
+ "TST-2154": {
+  "name": "TS の試験 test_docs_and_points.ts: **寄せ方の器が出す数が、台帳の実数と合う**（族 31 / 手筋 36）",
+  "runner": "contract"
+ },
+ "TST-2155": {
+  "name": "TS の試験 test_docs_and_points.ts: check_skill: **兄弟の名前が同じ行に在っても、参照先が実在しなければ DANGLING_REF（FAIL）**（もとは行に名前が在るだけで CROSS_SKILL_REF（WARN）に落ち、`--all` の `ok:[0,3]` を通っていた）",
+  "runner": "contract"
+ },
+ "TST-2156": {
+  "name": "TS の試験 test_docs_and_points.ts: **族の生成物が、正本と一致する**（手で書き換えたら落ちる）",
+  "runner": "contract"
+ },
+ "TST-2157": {
+  "name": "TS の試験 test_docs_and_points.ts: **`named_by` に死んだ行が無い**（載っているのに、実際には名乗っていない器）",
+  "runner": "contract"
+ },
+ "TST-2158": {
+  "name": "TS の試験 test_topology_families.ts: **数を持つ族の行には、測った日が書いてある**（**日付の無い数は、いつの値か分からない**）",
+  "runner": "contract"
+ },
+ "TST-2159": {
+  "name": "TS の試験 test_topology_candidates.ts: **文書の状態が4語のいずれか**（archived/current/dropped/moved）",
+  "runner": "contract"
+ },
+ "TST-2160": {
+  "name": "TS の試験 test_topology_candidates.ts: **日誌の器は、引数が足りなければ書かずに止まる**（2 個・3 個で rc 2、元の文書は 1 バイトも変わらない。4 個なら切り出す）",
+  "runner": "contract"
+ },
+ "TST-2161": {
+  "name": "TS の試験 test_docs_and_points.ts: **hooks を起こす所は、全数、置き場ごと隔離している**（台帳だけ隔離して `gate/` を本物に書く形を塞ぐ）",
+  "runner": "contract"
+ },
+ "TST-2162": {
+  "name": "TS の試験 test_topology_candidates.ts: **2件以上を主張する候補は、探した範囲を書いている",
+  "runner": "contract"
+ },
+ "TST-2163": {
+  "name": "TS の試験 test_ci_local.ts: main: **走行中に眠った回は「走行中に眠らない」の段が 1 つ増えて落ち、印は ok: false**（作り物の repo にはいつも落ちる段が 1 つある）",
+  "runner": "contract"
+ },
+ "TST-2164": {
+  "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: **毎朝の記録集めの記録が 30 時間書かれなければ、知らせ先ごとに便を 1 通書く**（続く間 1 回。書かれたら台帳から消す。記録が無い機械と起きて間もない機械では書かない）",
+  "runner": "contract"
+ },
+ "TST-2165": {
+  "name": "TS の試験 test_behavior_mutation.ts: **別の走行が錠を持つ記録には、上書きも追記もしない**（新しい目の査読）",
+  "runner": "contract"
+ },
+ "TST-2166": {
+  "name": "TS の試験 test_behavior_mutation.ts: **上限の見分け: 答えの文も読む・週の上限は止める・混雑は待つ・ほかは記録**（12-18 に答えの「weekly limit」を見ず 1720 回を誤りにした）",
+  "runner": "contract"
+ },
+ "TST-2167": {
+  "name": "TS の試験 test_behavior_mutation.ts: **子の env から API キーを外す**（サブスクのログインだけで入る）",
+  "runner": "contract"
+ },
+ "TST-2168": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: **\"ci\" の無い木への押しは、判じずに skip の行だけ残す**（0 件の分母が読める）",
+  "runner": "contract"
+ },
+ "TST-2169": {
+  "name": "TS の試験 test_wiring.ts: **abspath-guard.mts が落ちたら、PreToolUse では拒否する",
+  "runner": "contract"
+ },
+ "TST-2170": {
+  "name": "TS の試験 test_wiring.ts: **abspath-guard.mts: Stop の再入では止めない**（止めると終われなくなる）",
+  "runner": "contract"
+ },
+ "TST-2171": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: **壊れた判定器が、台帳に1行残る**（「働いて何も無かった」と区別する）",
+  "runner": "contract"
+ },
+ "TST-2172": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: **写しの門 2 本が同時に止めたら、理由を 2 つとも 1 つの JSON で渡し、台帳の by に 2 本残す",
+  "runner": "contract"
+ },
+ "TST-2173": {
+  "name": "TS の試験 test_wiring.ts: 判定の行: **強調記法**（実測で取り逃がした形）",
+  "runner": "contract"
+ },
+ "TST-2174": {
+  "name": "TS の試験 test_wiring.ts: **すべての本体が registry に載っている",
+  "runner": "contract"
+ },
+ "TST-2175": {
+  "name": "TS の試験 test_wiring.ts: case_9fa1: **task.md に望ましい判定が書かれていない",
+  "runner": "contract"
+ },
+ "TST-2176": {
+  "name": "TS の試験 test_wiring.ts: **`tools:` を宣言した外の体も、name を渡させない**（qm の `code-reviewer` はこれで4回素通りしていた）",
+  "runner": "contract"
+ },
+ "TST-2177": {
+  "name": "TS の試験 test_wiring.ts: **在らない旗を既定値で覆ったら止める**（「測れない」が「0」に化ける）",
+  "runner": "contract"
+ },
+ "TST-2178": {
+  "name": "TS の試験 test_wiring.ts: **他のセッションの山では止めない**（偽陽性。qm 側が実際に止められた）",
+  "runner": "contract"
+ },
+ "TST-2179": {
+  "name": "TS の試験 test_wiring.ts: K-30: **始めに無かったものが走っていたら止める",
+  "runner": "contract"
+ },
+ "TST-2180": {
+  "name": "TS の試験 test_mutation_harness.ts: 条2: 費用の**閾値そのもの**を試験する — **100kt は課される**（閾値ちょうど）",
+  "runner": "contract"
+ },
+ "TST-2181": {
+  "name": "TS の試験 test_mutation_harness.ts: 条6: 鮮度の**境界**を試験する — **期限のすぐ外は弾く",
+  "runner": "contract"
+ },
+ "TST-2182": {
+  "name": "TS の試験 test_decisions.ts: **時刻は秒まで在る**（分までだと突き合わせがぼやける）",
+  "runner": "contract"
+ },
+ "TST-2183": {
+  "name": "TS の試験 test_decisions.ts: **表が `deny` と書く地点は、実装が実際に止める**（逆も）",
+  "runner": "contract"
+ },
+ "TST-2184": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異の `find` が、すべて実装に実在する**（台帳が腐っていない）",
+  "runner": "contract"
+ },
+ "TST-2185": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: **知らない行事では、受け口は何もしない",
+  "runner": "contract"
+ },
+ "TST-2186": {
+  "name": "TS の試験 test_mutation_harness.ts: **すべての変異が、選んだ者を名乗っている",
+  "runner": "contract"
+ },
+ "TST-2187": {
+  "name": "TS の試験 test_handoff_letters.ts: **日付-差出-to-宛先-件名 の形だけを便として扱う",
+  "runner": "contract"
+ },
+ "TST-2188": {
+  "name": "TS の試験 test_handoff_letters.ts: **尾に空白も改行も入らない",
+  "runner": "contract"
+ },
+ "TST-2189": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: **止める文に、欠け・期限切れ・遠すぎる・台帳に無いを書き分ける**（Exit Zero 2）",
+  "runner": "contract"
+ },
+ "TST-2190": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: **旗が立っていない行にも `observe: false` が在る**（欄が無い行と区別する）",
+  "runner": "contract"
+ },
+ "TST-2191": {
+  "name": "TS の試験 test_gate_push_vicara.ts: push-guard: **本物の push は止まったまま**: git -C dir",
+  "runner": "contract"
+ },
+ "TST-2192": {
+  "name": "TS の試験 test_gate_promo.ts: promo-guard: **git の repo の外なら、判定せずに通し `promo_no_repo` を残す",
+  "runner": "contract"
+ },
+ "TST-2193": {
+  "name": "TS の試験 test_decisions.ts: **落ちたときの閉じ方の名前が、増えていない**（Python の門・TS の門・受け口・lib/）",
+  "runner": "contract"
+ },
+ "TST-2194": {
+  "name": "TS の試験 test_decisions.ts: **表と食い違う行は、行の側を返す**（判定が判定の材料を潰さない）",
+  "runner": "contract"
+ },
+ "TST-2195": {
+  "name": "TS の試験 test_docs_and_points.ts: **登録簿の道の検査が、いちばん最初に走る",
+  "runner": "contract"
+ },
+ "TST-2196": {
+  "name": "TS の試験 test_docs_and_points.ts: **強制点の一覧: qm の結び付けは、どの点にも状態（ある／口を足せば可能／要調査／実現できない）を持つ**（qm でも実装できるかを点ごとに言う）",
+  "runner": "contract"
+ },
+ "TST-2197": {
+  "name": "TS の試験 test_docs_and_points.ts: **器のコードに種別名が直書きされていない**（名簿から回している）",
+  "runner": "contract"
+ },
+ "TST-2198": {
+  "name": "TS の試験 test_docs_and_points.ts: **置き場の式を自分で書いている本が、土台と受け口の 2 本だけ**（既定が割れない）",
+  "runner": "contract"
+ },
+ "TST-2199": {
+  "name": "TS の試験 test_mutation_harness.ts: **frontmatter の `name:` を読んで守備範囲に入れている**（ファイル名と違っても拾う）",
+  "runner": "contract"
+ },
+ "TST-2200": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異の台帳の exact の欄は、真か偽だけ",
+  "runner": "contract"
+ },
+ "TST-2201": {
+  "name": "TS の試験 test_topology_families.ts: **族を持たない手筋は、持たないと書いてある**（黙って空にしない）",
+  "runner": "contract"
+ },
+ "TST-2202": {
+  "name": "TS の試験 test_topology_families.ts: **族の台帳が指す手筋が、その族を消すと書いている",
+  "runner": "contract"
+ },
+ "TST-2203": {
+  "name": "TS の試験 test_topology_families.ts: **すべての機構が、発見者の欄を持っている",
+  "runner": "contract"
+ },
+ "TST-2204": {
+  "name": "TS の試験 test_topology_candidates.ts: **確かめ方は `確認:` の書式で書く**（`確かめ方:` は実行器が拾わない）",
+  "runner": "contract"
+ },
+ "TST-2205": {
+  "name": "TS の試験 test_topology_candidates.ts: **「候補」のままの番号が、正本に在らない",
+  "runner": "contract"
+ },
+ "TST-2206": {
+  "name": "TS の試験 test_topology_candidates.ts: **昇格した族は、手筋を持っている",
+  "runner": "contract"
+ },
+ "TST-2207": {
+  "name": "TS の試験 test_ci_local.ts: **配布物の置き場は、有効になっている ratchet を選ぶ**（止めた置き場が先頭に残っても読まない。見本 4 通り）",
+  "runner": "contract"
+ },
+ "TST-2208": {
+  "name": "TS の試験 test_ci_local.ts: ci_local: **`MAYNAE_CI_OVERLAP=1` で通り、使った事実が自分の台帳に残る**（allow の作法）",
+  "runner": "contract"
+ },
+ "TST-2209": {
+  "name": "TS の試験 test_ci_local.ts: **印は中身で照合する**（コミットしてもしなくても同じ中身なら同じ印。中身が変われば変わる）",
+  "runner": "contract"
+ },
+ "TST-2210": {
+  "name": "TS の試験 test_ci_local.ts: machine: **Mac の外では iostat を呼ばない**（Linux の `iostat -d -c 1` は止まらず、毎回 15 秒待った）",
+  "runner": "contract"
+ },
+ "TST-2211": {
+  "name": "TS の試験 test_ci_local.ts: **本物の宣言と workflow が、契約試験の束ね役を名指しで走らせている**（宣言の contract は実在する file・workflow は同じ命令に `|| fail=1`）",
+  "runner": "contract"
+ },
+ "TST-2212": {
+  "name": "TS の試験 test_topology_candidates.ts: **候補の状態が4語のいずれか",
+  "runner": "contract"
+ },
+ "TST-2213": {
+  "name": "TS の試験 test_handoff_letters.ts: 後任が**名前に触れただけ**なら、まだ出る",
+  "runner": "contract"
+ },
+ "TST-2214": {
+  "name": "TS の試験 test_handoff_letters.ts: **引き継ぎ便（自分から自分へ）が、後任の受信箱に出る",
+  "runner": "contract"
+ },
+ "TST-2215": {
+  "name": "TS の試験 test_handoff_letters.ts: **inbox が、読めない本数を必ず出す**（族 I-23）",
+  "runner": "contract"
+ },
+ "TST-2216": {
+  "name": "TS の試験 test_handoff_letters.ts: **手で書いた中身は残らない**（生成物）",
+  "runner": "contract"
+ },
+ "TST-2217": {
+  "name": "TS の試験 test_handoff_letters.ts: **曖昧なら止める。** どれかを勝手に選ばない",
+  "runner": "contract"
+ },
+ "TST-2218": {
+  "name": "TS の試験 test_handoff_letters.ts: **本体が無ければ rc=2 で落ちる",
+  "runner": "contract"
+ },
+ "TST-2219": {
+  "name": "TS の試験 test_handoff_letters.ts: **一覧に無い当事者では作らせない**（作れるが読めない、を消す）",
+  "runner": "contract"
+ },
+ "TST-2220": {
+  "name": "TS の試験 test_handoff_letters.ts: **名前の形に合わない項目と、一覧に無い当事者の置き場は捨てて、理由に書く**（正規表現に混ぜない）",
+  "runner": "contract"
+ },
+ "TST-2221": {
+  "name": "TS の試験 test_gate_bell_vicara.ts: bell-guard: **止めた文が案内する handoff.mts は、実際に在る絶対の道**（repo の外の作業木でも組み立てられる）",
+  "runner": "contract"
+ },
+ "TST-2222": {
+  "name": "TS の試験 test_gate_abspath.ts: abspath-guard: **配布物に、別の文字体系の字（ラテン文字の p に似たキリル文字）が混ざれば止める**（foreign_script）",
+  "runner": "contract"
+ },
+ "TST-2223": {
+  "name": "TS の試験 test_gate_pr_vicara.ts: pr-guard: **\"review\": {\"required\": false} か摘みの \"0\" なら、止めずに知らせる**（摘みの \"1\" は file より先。maynae.json も読む）",
+  "runner": "contract"
+ },
+ "TST-2224": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 公開する重みの語彙に、メールの @・道の /・「字.字」の名・www・http の断片が無い",
+  "runner": "contract"
+ },
+ "TST-2225": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **書き出しの clone は見張る repo の一覧から落ちる**: rootsOf は外す一覧に在る根を返さず、一覧が空なら返す（2026-12-18、査読: 外す行を縛る）",
+  "runner": "contract"
+ },
+ "TST-2226": {
+  "name": "TS の試験 test_gate_analogy.ts: 人が選ぶ門: **口の受ける答えの一覧（_VERDICTS）の規則が、芯の答えの型の規則と同じ**（食い違うと、芯の新しい正当な答えを知らない答えとして聞き直す）",
+  "runner": "contract"
  }
 }

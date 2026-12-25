@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-55 parts, 683 active promises. 0 targets are not tied to a promise yet.
+57 parts, 799 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -37,9 +37,9 @@ Before breaking anything, confirm that the unbroken baseline is green and ran to
 Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.
 
 - Design: D-05, D-17, D-22, D-30, D-31
-- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 32 promises, 61 tests, 147 targets
-- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-228, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889
+- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 40 promises, 69 tests, 155 targets
+- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-228, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985
 
 ### The working copy (workspace)
 
@@ -47,8 +47,8 @@ Break only a copy; the original does not change by one byte. The copy cannot pus
 
 - Design: D-30
 - Files the targets break: `packages/core/bin/run-mutation.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/runner.ts`
-- 6 promises, 6 tests, 7 targets
-- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-38, PRM-480
+- 8 promises, 8 tests, 9 targets
+- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-38, PRM-480, PRM-942, PRM-986
 
 ### Choosing the targets for a change (select)
 
@@ -73,18 +73,18 @@ While targets are being applied, a mark says so, and it is removed at the end.
 Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.
 
 - Design: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
-- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/shadow.ts`
-- 12 promises, 11 tests, 49 targets
-- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400
+- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
+- 14 promises, 13 tests, 51 targets
+- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987
 
 ### Targets and other repositories (target)
 
 Any repository can be measured by declaring its targets, tests and runners in its own ledger. A declaration that contradicts itself is named before anything is broken, and one target makes one small change.
 
-- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29
+- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29, D-30
 - Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
-- 14 promises, 19 tests, 78 targets
-- Promises: PRM-56, PRM-57, PRM-58, PRM-59, PRM-60, PRM-61, PRM-62, PRM-63, PRM-65, PRM-115, PRM-121, PRM-210, PRM-254, PRM-258
+- 15 promises, 20 tests, 79 targets
+- Promises: PRM-56, PRM-57, PRM-58, PRM-59, PRM-60, PRM-61, PRM-62, PRM-63, PRM-65, PRM-115, PRM-121, PRM-210, PRM-254, PRM-258, PRM-982
 
 ### Checks while the computer is idle (idle)
 
@@ -92,8 +92,8 @@ Break tests run by themselves only while nobody uses the computer, oldest first,
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/mutation_idle.mts`
-- 13 promises, 22 tests, 32 targets
-- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886
+- 15 promises, 25 tests, 34 targets
+- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913
 
 ## Keep promises, targets and their ties
 
@@ -103,8 +103,8 @@ The same content always gets the same key, and other content gets another, so a 
 
 - Design: D-22, D-30
 - Files the targets break: `packages/core/src/content-key.ts`, `packages/core/src/ledger.ts`, `plugins/vicara/scripts/ci_local.mts`
-- 4 promises, 5 tests, 13 targets
-- Promises: PRM-33, PRM-39, PRM-52, PRM-839
+- 5 promises, 7 tests, 14 targets
+- Promises: PRM-33, PRM-39, PRM-52, PRM-839, PRM-968
 
 ### Reading a ledger (ledger)
 
@@ -112,17 +112,17 @@ Targets from another repository's ledger get a key by the same rule, so their re
 
 - Design: D-22, D-24
 - Files the targets break: `.vicara/ledger/promises.json`, `packages/core/src/runner.ts`
-- 6 promises, 9 tests, 10 targets
-- Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796
+- 9 promises, 15 tests, 13 targets
+- Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958
 
 ### Guarding the promises (promise-guard)
 
 A promise can be added freely, but not weakened, retired or removed without the owner's own word. A dated permission works until its last day and only when the owner typed it.
 
 - Design: D-05, D-06, D-22
-- Files the targets break: `packages/core/bin/promise-gate.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/standing-scan.ts`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`
-- 9 promises, 13 tests, 27 targets
-- Promises: PRM-118, PRM-277, PRM-282, PRM-284, PRM-285, PRM-287, PRM-288, PRM-289, PRM-291
+- Files the targets break: `packages/core/bin/promise-gate.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/standing-scan.ts`, `plugins/vicara/hooks/analogy-guard.mts`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`
+- 13 promises, 18 tests, 31 targets
+- Promises: PRM-118, PRM-277, PRM-282, PRM-284, PRM-285, PRM-287, PRM-288, PRM-289, PRM-291, PRM-998, PRM-999, PRM-1006, PRM-1007
 
 ### Watching the guarded files (ledger-watch)
 
@@ -130,8 +130,8 @@ If the ledger or a gate file changes by a route that skipped the gates, notice i
 
 - Design: D-05, D-06, D-22, D-33
 - Files the targets break: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
-- 40 promises, 73 tests, 115 targets
-- Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452, PRM-828, PRM-829, PRM-830, PRM-831
+- 41 promises, 75 tests, 116 targets
+- Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452, PRM-828, PRM-829, PRM-830, PRM-831, PRM-997
 
 ### Guarding the anchors (anchor-guard)
 
@@ -157,17 +157,17 @@ Every part with an active promise has a requirement in plain words, and this ove
 
 - Design: D-29
 - Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
-- 6 promises, 12 tests, 21 targets
-- Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888, PRM-892
+- 7 promises, 13 tests, 23 targets
+- Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888, PRM-892, PRM-893
 
 ### Documents that agree with the tools (docs)
 
 Numbers, names and paths written in documents and lists match what is really there. A list that shrinks or grows without notice turns a check red.
 
 - Design: D-22
-- Files the targets break: `packages/core/bin/ratchet-target.ts`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`
-- 16 promises, 45 tests, 58 targets
-- Promises: PRM-810, PRM-811, PRM-812, PRM-813, PRM-814, PRM-815, PRM-816, PRM-817, PRM-818, PRM-819, PRM-820, PRM-821, PRM-822, PRM-823, PRM-835, PRM-885
+- Files the targets break: `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
+- 41 promises, 94 tests, 83 targets
+- Promises: PRM-810, PRM-811, PRM-812, PRM-813, PRM-814, PRM-815, PRM-816, PRM-817, PRM-818, PRM-819, PRM-820, PRM-821, PRM-822, PRM-823, PRM-835, PRM-885, PRM-894, PRM-895, PRM-896, PRM-897, PRM-898, PRM-899, PRM-900, PRM-901, PRM-902, PRM-903, PRM-904, PRM-905, PRM-906, PRM-935, PRM-953, PRM-954, PRM-955, PRM-959, PRM-960, PRM-961, PRM-962, PRM-963, PRM-964, PRM-965, PRM-980
 
 ## Run the checks before a change goes out
 
@@ -177,8 +177,8 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 27 promises, 42 tests, 76 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846
+- 35 promises, 57 tests, 86 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-463, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970
 
 ### Not disturbing a measurement (run-guard)
 
@@ -195,8 +195,8 @@ Do not push while the carried-over mutation tests are left stale.
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/scripts/mutation_defer.mts`
-- 4 promises, 12 tests, 21 targets
-- Promises: PRM-81, PRM-825, PRM-826, PRM-827
+- 6 promises, 15 tests, 23 targets
+- Promises: PRM-81, PRM-825, PRM-826, PRM-827, PRM-946, PRM-971
 
 ## Keep reviews honest and finite
 
@@ -214,9 +214,9 @@ Keep review records in one shape, count the rounds from them, and advise whether
 Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, only the owner can let it go on.
 
 - Design: D-06, D-22, D-32
-- Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 5 promises, 12 tests, 22 targets
-- Promises: PRM-76, PRM-196, PRM-198, PRM-200, PRM-389
+- Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 14 promises, 29 tests, 31 targets
+- Promises: PRM-76, PRM-196, PRM-198, PRM-200, PRM-389, PRM-926, PRM-928, PRM-929, PRM-931, PRM-932, PRM-933, PRM-936, PRM-937, PRM-957
 
 ### Recording reviews (review-recorder)
 
@@ -233,8 +233,8 @@ Do not let a pull request land while the review of its current content still has
 
 - Design: D-32
 - Files the targets break: none
-- 1 promises, 1 tests, 1 targets
-- Promises: PRM-133
+- 2 promises, 3 tests, 2 targets
+- Promises: PRM-133, PRM-1001
 
 ### Counting drafts (drafts)
 
@@ -268,9 +268,9 @@ Lay out what should be covered as cells, and show which are confirmed, unconfirm
 A letter names what it is about and which version it speaks of, and shows whether the person it was sent to has opened it.
 
 - Design: D-22
-- Files the targets break: `plugins/vicara/scripts/handoff.mts`
-- 3 promises, 10 tests, 11 targets
-- Promises: PRM-847, PRM-848, PRM-849
+- Files the targets break: `plugins/vicara/scripts/handoff.mts`, `plugins/vicara/scripts/handoff_loader.mts`
+- 13 promises, 30 tests, 21 targets
+- Promises: PRM-847, PRM-848, PRM-849, PRM-944, PRM-945, PRM-989, PRM-990, PRM-991, PRM-992, PRM-993, PRM-994, PRM-995, PRM-996
 
 ## Stop an agent at the moment it slips
 
@@ -289,8 +289,8 @@ Do not leave a path that works on only one machine in what is distributed.
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/abspath-guard.mts`
-- 2 promises, 2 tests, 2 targets
-- Promises: PRM-88, PRM-89
+- 3 promises, 4 tests, 3 targets
+- Promises: PRM-88, PRM-89, PRM-1000
 
 ### A failure ends in a mechanism (fixit-guard)
 
@@ -316,8 +316,8 @@ A candidate is not promoted without the record of someone who judged it.
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/promo-guard.mts`
-- 1 promises, 3 tests, 4 targets
-- Promises: PRM-114
+- 2 promises, 5 tests, 5 targets
+- Promises: PRM-114, PRM-950
 
 ### Words shown by the gates (hearsay-guard)
 
@@ -325,8 +325,8 @@ What a gate shows can be read in Japanese and in English, and words specific to 
 
 - Design: D-22, D-28, D-33
 - Files the targets break: `plugins/vicara/data/env-defaults.json`, `plugins/vicara/hooks/lib/gate.mts`
-- 2 promises, 2 tests, 3 targets
-- Promises: PRM-211, PRM-376
+- 3 promises, 3 tests, 4 targets
+- Promises: PRM-211, PRM-376, PRM-979
 
 ### The waiting period for npm (npm-age-gate)
 
@@ -350,10 +350,10 @@ Record in what form each turn ends: a question that can be undone, one that cann
 
 Tell whether the user is asking how the work is going, with fixed rules first and a small model only for the unclear cases.
 
-- Design: D-22
-- Files the targets break: `plugins/vicara/hooks/progress-judge.mts`
-- 1 promises, 6 tests, 8 targets
-- Promises: PRM-419
+- Design: D-22, D-33
+- Files the targets break: `plugins/vicara/data/progress-judge/model.json`, `plugins/vicara/hooks/progress-judge.mts`
+- 2 promises, 8 tests, 9 targets
+- Promises: PRM-419, PRM-1002
 
 ### Text for other people (plain-note)
 
@@ -378,9 +378,9 @@ At the start of a conversation, tell the session in charge what the idle checks 
 All gates run through one entrance. A named gate can be put on observation until a date: it stops nothing, and what it would have stopped is kept.
 
 - Design: D-22
-- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 14 promises, 26 tests, 37 targets
-- Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884
+- Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 26 promises, 49 tests, 49 targets
+- Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956
 
 ### Combining notes (compact-note)
 
@@ -406,8 +406,26 @@ A push written as data (a note, a commit message, a quoted string) does not stop
 
 - Design: D-22
 - Files the targets break: none
-- 3 promises, 17 tests, 17 targets
-- Promises: PRM-868, PRM-869, PRM-870
+- 5 promises, 21 tests, 19 targets
+- Promises: PRM-868, PRM-869, PRM-870, PRM-949, PRM-969
+
+### The bell gate's advice (bell-guard)
+
+When the gate stops a message, the tool its text points to is one that exists.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/data/env-defaults.json`
+- 1 promises, 2 tests, 1 targets
+- Promises: PRM-988
+
+### Commands that hide a failure (rc-guard)
+
+A command that covers a failed measurement with a default value, so that 'could not measure' looks like 0, is stopped.
+
+- Design: D-22
+- Files the targets break: none
+- 1 promises, 2 tests, 1 targets
+- Promises: PRM-930
 
 ### Which repos the branch gate watches (branch-guard)
 
@@ -426,8 +444,8 @@ Before a push or a GitHub command reaches a public repository, check the content
 
 - Design: D-22, D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 59 promises, 80 tests, 261 targets
-- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-467, PRM-468, PRM-469, PRM-477, PRM-478, PRM-479, PRM-484, PRM-832, PRM-833, PRM-871, PRM-872, PRM-873, PRM-874, PRM-875, PRM-876, PRM-877, PRM-878, PRM-879, PRM-880, PRM-881, PRM-882, PRM-883
+- 60 promises, 81 tests, 262 targets
+- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-467, PRM-468, PRM-469, PRM-477, PRM-478, PRM-479, PRM-484, PRM-832, PRM-833, PRM-871, PRM-872, PRM-873, PRM-874, PRM-875, PRM-876, PRM-877, PRM-878, PRM-879, PRM-880, PRM-881, PRM-882, PRM-883, PRM-1005
 
 ### What does not go into maynae (oss-boundary)
 
@@ -435,8 +453,8 @@ Things marked as private to vicara and words that are not public do not appear i
 
 - Design: D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
-- 14 promises, 26 tests, 59 targets
-- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491
+- 17 promises, 28 tests, 61 targets
+- Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491, PRM-1003, PRM-1004, PRM-1008
 
 ## Measure the gates and retire what no longer helps
 
@@ -463,9 +481,9 @@ Run today's gates over past conversations and compare what they stop with an ear
 Show which promise each paragraph of a manner or body keeps, by taking the paragraph out and running the promise's scenes. A result counts only for the current text and the model version that answers now.
 
 - Design: D-22
-- Files the targets break: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 293 promises, 13 tests, 27 targets
-- Promises: PRM-492, PRM-493, PRM-494, PRM-495, PRM-496, PRM-497, PRM-498, PRM-499, PRM-500, PRM-501, PRM-502, PRM-503, PRM-504, PRM-505, PRM-506, PRM-507, PRM-508, PRM-509, PRM-510, PRM-511, PRM-512, PRM-513, PRM-514, PRM-515, PRM-516, PRM-517, PRM-518, PRM-519, PRM-520, PRM-521, PRM-522, PRM-523, PRM-524, PRM-525, PRM-526, PRM-527, PRM-528, PRM-529, PRM-530, PRM-531, PRM-532, PRM-533, PRM-534, PRM-535, PRM-536, PRM-537, PRM-538, PRM-539, PRM-540, PRM-541, PRM-542, PRM-543, PRM-544, PRM-545, PRM-546, PRM-547, PRM-548, PRM-549, PRM-550, PRM-551, PRM-552, PRM-553, PRM-554, PRM-555, PRM-556, PRM-557, PRM-558, PRM-559, PRM-560, PRM-561, PRM-562, PRM-563, PRM-564, PRM-565, PRM-566, PRM-567, PRM-568, PRM-569, PRM-570, PRM-571, PRM-572, PRM-573, PRM-574, PRM-575, PRM-576, PRM-577, PRM-578, PRM-579, PRM-580, PRM-581, PRM-582, PRM-583, PRM-584, PRM-585, PRM-586, PRM-587, PRM-588, PRM-589, PRM-590, PRM-591, PRM-592, PRM-593, PRM-594, PRM-595, PRM-596, PRM-597, PRM-598, PRM-599, PRM-600, PRM-601, PRM-602, PRM-603, PRM-604, PRM-605, PRM-606, PRM-607, PRM-608, PRM-609, PRM-610, PRM-611, PRM-612, PRM-613, PRM-614, PRM-615, PRM-616, PRM-617, PRM-618, PRM-619, PRM-620, PRM-621, PRM-622, PRM-623, PRM-624, PRM-625, PRM-626, PRM-627, PRM-628, PRM-629, PRM-630, PRM-631, PRM-632, PRM-633, PRM-634, PRM-635, PRM-636, PRM-637, PRM-638, PRM-639, PRM-640, PRM-641, PRM-642, PRM-643, PRM-644, PRM-645, PRM-646, PRM-647, PRM-648, PRM-649, PRM-650, PRM-651, PRM-652, PRM-653, PRM-654, PRM-655, PRM-656, PRM-657, PRM-658, PRM-659, PRM-660, PRM-661, PRM-662, PRM-663, PRM-664, PRM-665, PRM-666, PRM-667, PRM-668, PRM-669, PRM-670, PRM-677, PRM-678, PRM-680, PRM-681, PRM-682, PRM-683, PRM-684, PRM-685, PRM-686, PRM-687, PRM-688, PRM-689, PRM-690, PRM-691, PRM-692, PRM-693, PRM-694, PRM-695, PRM-696, PRM-697, PRM-698, PRM-699, PRM-700, PRM-701, PRM-702, PRM-703, PRM-704, PRM-705, PRM-706, PRM-707, PRM-708, PRM-709, PRM-710, PRM-711, PRM-712, PRM-713, PRM-714, PRM-715, PRM-716, PRM-717, PRM-718, PRM-719, PRM-720, PRM-721, PRM-722, PRM-723, PRM-724, PRM-725, PRM-726, PRM-727, PRM-728, PRM-729, PRM-730, PRM-731, PRM-732, PRM-733, PRM-734, PRM-735, PRM-736, PRM-737, PRM-738, PRM-739, PRM-740, PRM-741, PRM-742, PRM-743, PRM-744, PRM-745, PRM-746, PRM-747, PRM-748, PRM-749, PRM-750, PRM-751, PRM-752, PRM-753, PRM-754, PRM-755, PRM-756, PRM-757, PRM-758, PRM-759, PRM-760, PRM-761, PRM-762, PRM-763, PRM-764, PRM-765, PRM-766, PRM-767, PRM-768, PRM-769, PRM-770, PRM-771, PRM-772, PRM-773, PRM-774, PRM-775, PRM-776, PRM-777, PRM-778, PRM-779, PRM-780, PRM-781, PRM-782, PRM-783, PRM-785, PRM-786, PRM-787, PRM-788, PRM-789, PRM-809, PRM-890, PRM-891
+- Files the targets break: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 303 promises, 26 tests, 37 targets
+- Promises: PRM-492, PRM-493, PRM-494, PRM-495, PRM-496, PRM-497, PRM-498, PRM-499, PRM-500, PRM-501, PRM-502, PRM-503, PRM-504, PRM-505, PRM-506, PRM-507, PRM-508, PRM-509, PRM-510, PRM-511, PRM-512, PRM-513, PRM-514, PRM-515, PRM-516, PRM-517, PRM-518, PRM-519, PRM-520, PRM-521, PRM-522, PRM-523, PRM-524, PRM-525, PRM-526, PRM-527, PRM-528, PRM-529, PRM-530, PRM-531, PRM-532, PRM-533, PRM-534, PRM-535, PRM-536, PRM-537, PRM-538, PRM-539, PRM-540, PRM-541, PRM-542, PRM-543, PRM-544, PRM-545, PRM-546, PRM-547, PRM-548, PRM-549, PRM-550, PRM-551, PRM-552, PRM-553, PRM-554, PRM-555, PRM-556, PRM-557, PRM-558, PRM-559, PRM-560, PRM-561, PRM-562, PRM-563, PRM-564, PRM-565, PRM-566, PRM-567, PRM-568, PRM-569, PRM-570, PRM-571, PRM-572, PRM-573, PRM-574, PRM-575, PRM-576, PRM-577, PRM-578, PRM-579, PRM-580, PRM-581, PRM-582, PRM-583, PRM-584, PRM-585, PRM-586, PRM-587, PRM-588, PRM-589, PRM-590, PRM-591, PRM-592, PRM-593, PRM-594, PRM-595, PRM-596, PRM-597, PRM-598, PRM-599, PRM-600, PRM-601, PRM-602, PRM-603, PRM-604, PRM-605, PRM-606, PRM-607, PRM-608, PRM-609, PRM-610, PRM-611, PRM-612, PRM-613, PRM-614, PRM-615, PRM-616, PRM-617, PRM-618, PRM-619, PRM-620, PRM-621, PRM-622, PRM-623, PRM-624, PRM-625, PRM-626, PRM-627, PRM-628, PRM-629, PRM-630, PRM-631, PRM-632, PRM-633, PRM-634, PRM-635, PRM-636, PRM-637, PRM-638, PRM-639, PRM-640, PRM-641, PRM-642, PRM-643, PRM-644, PRM-645, PRM-646, PRM-647, PRM-648, PRM-649, PRM-650, PRM-651, PRM-652, PRM-653, PRM-654, PRM-655, PRM-656, PRM-657, PRM-658, PRM-659, PRM-660, PRM-661, PRM-662, PRM-663, PRM-664, PRM-665, PRM-666, PRM-667, PRM-668, PRM-669, PRM-670, PRM-677, PRM-678, PRM-680, PRM-681, PRM-682, PRM-683, PRM-684, PRM-685, PRM-686, PRM-687, PRM-688, PRM-689, PRM-690, PRM-691, PRM-692, PRM-693, PRM-694, PRM-695, PRM-696, PRM-697, PRM-698, PRM-699, PRM-700, PRM-701, PRM-702, PRM-703, PRM-704, PRM-705, PRM-706, PRM-707, PRM-708, PRM-709, PRM-710, PRM-711, PRM-712, PRM-713, PRM-714, PRM-715, PRM-716, PRM-717, PRM-718, PRM-719, PRM-720, PRM-721, PRM-722, PRM-723, PRM-724, PRM-725, PRM-726, PRM-727, PRM-728, PRM-729, PRM-730, PRM-731, PRM-732, PRM-733, PRM-734, PRM-735, PRM-736, PRM-737, PRM-738, PRM-739, PRM-740, PRM-741, PRM-742, PRM-743, PRM-744, PRM-745, PRM-746, PRM-747, PRM-748, PRM-749, PRM-750, PRM-751, PRM-752, PRM-753, PRM-754, PRM-755, PRM-756, PRM-757, PRM-758, PRM-759, PRM-760, PRM-761, PRM-762, PRM-763, PRM-764, PRM-765, PRM-766, PRM-767, PRM-768, PRM-769, PRM-770, PRM-771, PRM-772, PRM-773, PRM-774, PRM-775, PRM-776, PRM-777, PRM-778, PRM-779, PRM-780, PRM-781, PRM-782, PRM-783, PRM-785, PRM-786, PRM-787, PRM-788, PRM-789, PRM-809, PRM-890, PRM-891, PRM-914, PRM-915, PRM-916, PRM-917, PRM-918, PRM-919, PRM-973, PRM-974, PRM-975, PRM-976
 
 ### The weekly table of the parts (weekly-parts)
 
@@ -473,8 +491,8 @@ Once a week, show what each gate, manner and body cost and what happened right a
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/weekly_parts.mts`
-- 4 promises, 5 tests, 16 targets
-- Promises: PRM-485, PRM-486, PRM-487, PRM-488
+- 5 promises, 6 tests, 17 targets
+- Promises: PRM-485, PRM-486, PRM-487, PRM-488, PRM-972
 
 ### The scorecard of the gates (scorecard)
 
@@ -482,8 +500,8 @@ Draw a fair sample of what each gate stopped, and show how much of it was right 
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/evals/ledger_names.mts`, `plugins/vicara/evals/ledger_read.mts`, `plugins/vicara/scripts/scorecard.mts`
-- 3 promises, 14 tests, 17 targets
-- Promises: PRM-233, PRM-342, PRM-824
+- 4 promises, 16 tests, 18 targets
+- Promises: PRM-233, PRM-342, PRM-824, PRM-952
 
 ### Usage limits (usage)
 

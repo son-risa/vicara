@@ -332,6 +332,8 @@ test("dispatch: **Stop の再入で受け口が終了する**（無限に止め�
 test("dispatch: **知らない行事では、受け口は何もしない**", () => {
   const r = run(DISP, { hook_event_name: "MadeUpEvent", session_id: "T-unknown" });
   assert.ok(r.status === 0 && !r.stdout.trim(), `rc=${r.status} 出力=${r.stdout.slice(0, 60)}`);
+  //   A crash on such an event is silent too, so only the ledger tells / 落ちても、この行事では何も出ない。落ちたことは台帳にだけ残る
+  assert.deepEqual(r.rows.filter((x) => x.decision === "crash"), []);
 });
 
 //   **An empty input says nothing extra** (the same as the declared mouth's tests) / **空の入力で、余計なことを言わないこと**
