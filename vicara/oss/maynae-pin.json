@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "7250af57065c8c77552be8feb371bc8465863ff7",
+  "commit": "32d00c3b626b68181dd4e249bc1f6c47c4d4b5e1",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -72,7 +72,7 @@
    "hooks/pr-guard.mts": "eb874ae23112d1e2cee74f0ace62f2e343c3b41a709b2c2c9d5c4038c4b6f21e",
    "hooks/progress-guard.mts": "ea982b15d2b020c380f686312ea78746ff56a55722c4acb4bc1bb0e4f6e2dad0",
    "hooks/progress-note.mts": "564c11ed7cd9eb9fd0346e2eb7271fff1cedc7ee256e490dac79da9563acfa96",
-   "hooks/push-guard.mts": "8cf9cd6bbbd43548fe3f9d6e935f5a52422f34d35314147c27b73d1693b37612",
+   "hooks/push-guard.mts": "68d5e2a8188b40d071cc0669a39aa92f360c839127dcac8a75c778f26ce4cf1e",
    "hooks/rc-guard.mts": "5bda86cee5bcb2f93ca0c292c4f8f2a02705bc7636300b445a0e91a8506db9e6",
    "hooks/registry.json": "7fe8c01992b98d590e9a1521a208cf759acaedb8e10aa3cd2fcb1d9ed48434c7",
    "hooks/review-recorder.mts": "fb2538bae3fb5bb5e896b5abba813ec055054941cb8513ba077eab145a1e679c",
@@ -127,7 +127,7 @@
    "hooks/pr-guard.mts": 85,
    "hooks/progress-guard.mts": 62,
    "hooks/progress-note.mts": 5,
-   "hooks/push-guard.mts": 84,
+   "hooks/push-guard.mts": 93,
    "hooks/rc-guard.mts": 11,
    "hooks/registry.json": 2,
    "hooks/review-recorder.mts": 2,

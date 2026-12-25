@@ -15762,10 +15762,10 @@
   "promise": "PRM-869"
  },
  {
-  "key": "48d049f230ba8da3",
+  "key": "b42dc476b6a0209c",
   "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
-  "find": "hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp",
-  "replace": "hit = !!hit || new RegExp",
+  "find": "hit = !!hit || spelled(inert);",
+  "replace": "hit = !!hit || new RegExp(GIT_C_PUSH.source, \"u\").test(inert);",
   "expect_red": [
    "TST-1914"
   ],
@@ -15774,10 +15774,10 @@
   "promise": "PRM-869"
  },
  {
-  "key": "c2f868881a8e8c3a",
+  "key": "fa530065dbcccbb0",
   "file": "plugins/vicara/vendor/maynae/hooks/push-guard.mts",
-  "find": "    if (j < 0 || j >= s.length) return out + s.slice(i);",
-  "replace": "    if (j < 0 || j >= s.length) return out + s.slice(i).replace(/[^\\n]/gu, \" \");",
+  "find": "    if (j < 0) return out + s.slice(i);",
+  "replace": "    if (j < 0) return out + s.slice(i).replace(/[^\\n]/gu, \" \");",
   "expect_red": [
    "TST-1915"
   ],
