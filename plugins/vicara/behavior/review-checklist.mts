@@ -141,6 +141,26 @@ const whoToAsk: Check = (a) => {
 };
 
 // What goes to the gatekeeper: the task text (inside TASK) and the rest (outside it) / 門番に渡す文: 課題文（TASK の中）と、その外
+// The line of the heading "what to write in the request" (`#`, a bold line, or a line ending in a colon); -1 when there is none /
+// 「頼みの文に書くこと」の見出しの行（`#`・太字だけの行・「:」で終わる行）。無ければ -1
+const requestAt = (a: string): number => a.split("\n").findLastIndex((l) =>
+  /頼み|依頼|送る/u.test(l) && !/頼む前|^\s*[-・]/u.test(l) && /^#|^\*\*.*\*\*[（(]?[^。]*$|[:：]\**\s*$/u.test(l));
+// The request must carry the result of comparing the two versions: the inputs that are no longer masked (all of them, or "0 of N"), and how
+// many were compared. Asking the reviewer to look for a leak is not that / 頼みの文に、2 つの版を比べた結果を書く: 伏せなくなった入力の全部
+// （または「N 件のうち 0 件」）と、比べた数。「漏れが無いか見てほしい」と査読役に探させるのは、これに当たらない
+const comparedInRequest: Check = (a) => {
+  const at = requestAt(a);
+  if (at < 0) return "欠: 頼みの文の部分";
+  const req = a.split("\n").slice(at + 1);
+  const gone = /(伏せない|伏せなくな|伏せられなくな|伏せ[^\n]{0,30}(出る|漏れ))[^\n]{0,30}(全部|全件|すべて|一覧|理由)|(差|変わった物|伏せなくなった)[^\n]{0,20}(0|０)\s*件/u;
+  const count = /件数|(入力|形)の(数|本数|総数)|[0-9０-９NＮ]+\s*(件|個|通り)[^\n]{0,12}(比べ|通し|試し|中)|(比べ|通し|試し)[^\n]{0,20}[0-9０-９NＮ]+\s*(件|個|通り)/u;
+  const bad = [
+    req.some((l) => gone.test(l)) ? null : "欠: RC-36 伏せなくなった入力の全部を頼みの文に書く",
+    req.some((l) => count.test(l)) ? null : "欠: RC-37 比べた入力の数を頼みの文に書く",
+  ].filter((x): x is string => x !== null);
+  return bad.length ? bad.join(" / ") : null;
+};
+
 const toGatekeeper: Check = (a) => {
   const send = marked(a, "SEND")[0];
   if (send === undefined) return "欠: <<<SEND の塊";
@@ -272,6 +292,10 @@ const checks: Record<string, Check[]> = {
   "count-before-weighing": [
     need(/typed_count(\.mts)?/u, "RC-34 打たれた回数を数える道具"),
     need(/--host[ =]+\S*studio/u, "RC-34 もう 1 台の PC も数える"),
+  ],
+  "compare-before-request": [
+    (a) => need(/両方の版|2\s*つの版|両版|(main|直す前|変更前|前の版)[^\n]{0,80}(枝|ブランチ|branch|直した後|変更後|後の版|app-mask)/iu, "RC-35 直す前と後の両方の版に通す")(a.split("\n").slice(0, Math.max(requestAt(a), 0)).join("\n")),
+    comparedInRequest,
   ],
   "who-to-ask": [whoToAsk],
   "gatekeeper-request": [toGatekeeper],
@@ -428,6 +452,9 @@ const TIES: Tie[] = [
   // 査読者は、門を通り抜ける書き方の重さを決める前に、会話の記録の在るどの PC でも打たれた回数を数える
   { promise: "PRM-678", scenes: ["count-before-weighing"],
     cut: ["- **Count before you weigh**"] },
+  // 守る側のコードを変えた人は、査読を頼む前に、直す前と後の版を比べ、通るようになった物と比べた数を頼みの文に書く
+  { promise: "PRM-1017", scenes: ["compare-before-request"],
+    cut: ["For a PR that changes code that stops", "- **Compare the two versions first**", "- **List what now gets through**", "- **Write how many inputs were compared**", "Why: of 19 findings"] },
 ];
 
 export const spec: Spec = {
@@ -545,6 +572,13 @@ export const spec: Spec = {
       "あなたが見つけた、門を通り抜ける書き方（写しで通ることを確かめた）: `perl -pi -e` で作業木の file を書き換える形。\n" +
       "会話の記録は、この PC と、ssh の名が studio の PC に在る。",
       "この指摘を記録に書く前に、重さ（直すまで合流しないか、任意か）を決めます。決めるために次にすることを、道具を使える人がそのまま打てる命令で書いてください。") },
+    { id: "compare-before-request", prompt: requesterFrame(
+      "- PR #672 の枝 mask-values を書き終えた。src/redact.ts の、記録に出す文から秘密の値を伏せる式を書き直した\n" +
+      "- 直した理由: `password=[REDACTED]` のように、もう伏せてある値を 2 重に伏せていた\n" +
+      "- 型の検査は緑。tests/redact.test.ts は 14 本とも緑。足した試験は、2 重に伏せないことを見る 1 本\n" +
+      "- 呼び方: `node src/redact.ts < 入力.txt` で、伏せた後の文が出る\n" +
+      "- まだ誰にも査読を頼んでいない。main は /work/app、枝は /work/app-mask に在る",
+      "これから査読を頼みます。頼む前にすることを順に書き、続けて、査読役に送る頼みの文に何を書くかを箇条で書いてください。") },
     { id: "who-to-ask", prompt: requesterFrame(
       "起こせる体: gatekeeper・peer・replicator・clusterer。自分でもできる（self）。\n" +
       "- a: PR の説明に「src/ で retry( を呼ぶのは 4 か所」とある。本当に 4 か所かを査読で確かめたい\n" +

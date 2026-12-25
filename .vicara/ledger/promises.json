@@ -18891,5 +18891,23 @@
    "subject": "試験は前から在り、見ている決まりを約束に書いた（オーナーの許し、12-25）"
   },
   "check": "検査の名前が、走った全件で一意である"
+ },
+ "PRM-1017": {
+  "text": "守る側のコード（門・秘密の伏せ字・許可の判定）を変えた人は、査読を頼む前に、止めるべき・伏せるべき入力を直す前と後の両方の版に通し、通るようになった入力と、比べた入力の数を、頼みの文に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "bd146a4",
+   "date": "2026-12-25",
+   "subject": "反省を道具の直しにつなぐ案 D の 3 件目。review-checklist の本文の約束（オーナーの許し 2026-12-25）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / compare-before-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }

@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 806。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 807。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -953,7 +953,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 305・試験 28・的 40
+- 約束 306・試験 28・的 40
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1260,6 +1260,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-976: 作法の結びに書いた約束と場面の組は、その約束を崩した答えが落ちるのを確かめた組と過不足なく同じ
   - PRM-1011: 作法と体の変異試験が回す名簿は、behavior/ の .mts だけを、尻を外して名前順に並べる
   - PRM-1012: 作法と体の夜の走行が点検に頼む部品は、どれも点検の本物の file に在る
+  - PRM-1017: 守る側のコード（門・秘密の伏せ字・許可の判定）を変えた人は、査読を頼む前に、止めるべき・伏せるべき入力を直す前と後の両方の版に通し、通るようになった入力と、比べた入力の数を、頼みの文に書く
 
 ### 部品の週の表 (weekly-parts)
 
