@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 800。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 806。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -232,7 +232,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-22, D-24
 - 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/src/runner.ts`
-- 約束 9・試験 15・的 13
+- 約束 10・試験 16・的 14
 
   - PRM-128: 外の対象の台帳の的が鍵を持たないとき、台帳を読む口は中身から ratchet 自身の台帳と同じ式で鍵を作る
   - PRM-792: 約束の一覧のどの約束も、部品と由来を持ち、的か、的が無い理由を持つ
@@ -243,6 +243,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-938: どの的も、選んだ者を名乗り、作った者以外が選んだ的が 1 件以上ある
   - PRM-939: 的の find は本体に実在し、組でまとめて当てても全部届く
   - PRM-958: 変異の台帳の exact の欄は、真か偽だけで書く
+  - PRM-1016: 走った検査の名は、全件でどれも 1 回だけ出る
 
 ### 約束の番人 (promise-guard)
 
@@ -410,7 +411,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-09, D-22, D-30
 - 的が壊す file: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 約束 36・試験 60・的 89
+- 約束 37・試験 61・的 92
 
   - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
   - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
@@ -448,6 +449,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-967: 手元 CI は、重ねる許し（MAYNAE\_CI\_OVERLAP=1）か、この機械の枠の札を持つ別の CI の印なら止めずに進み、その事実を台帳に残す
   - PRM-970: 手元 CI は、機械の混み具合を測るとき、Mac の外では iostat を呼ばず待たない
   - PRM-1009: GitHub の CI は、試験の段を走らせて変異を当てない回に、変異を飛ばしたことを走行の記録に 1 行刷る
+  - PRM-1013: GitHub の CI の検査の段（呼び出しの引数・規約と検査器・実行系すべて・生成物・差分の絞り）は、手元 CI の宣言にも在る
 
 ### 測定をじゃましない番人 (run-guard)
 
@@ -878,8 +880,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 vicara だけの物の印が付いた file と、公開しない語を、公開の maynae に入れない。取り込んだ門と的は、取り込んだ版と一致させる。
 
 - 設計: D-33
-- 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/publish-config.mts`
-- 約束 17・試験 28・的 61
+- 的が壊す file: `.vicara/publish.json`, `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/public.json`, `vicara/oss/publish-config.mts`
+- 約束 19・試験 30・的 63
 
   - PRM-167: OSS に出さない物の印は、スキルなら SKILL.md の frontmatter の maynae-private: true の行、ほかの file なら先頭 5 行の中の註の maynae-private: true だけで読む（…
   - PRM-170: 契約試験が追跡下の file の一覧を取る入口（\_dn\_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない
@@ -898,6 +900,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1003: 取り込んだ門の写しは、版を固定した maynae と、コメントと許した名前のほかは同じ
   - PRM-1004: 公開の maynae の点検は、git が追跡する file だけを見て、名簿に無い file・無くなった file・写しのずれ・出さない種類の file を赤にする
   - PRM-1008: 門の置き場（plugins/vicara/hooks/）の直下に、ログ（.jsonl）を置かない
+  - PRM-1014: 公開してよい門・agent・skill の一覧の行は、どれも、決めた日・決めた人・理由を持つ
+  - PRM-1015: vicara の公開の設定は、公開の maynae と vicara の両方の行を持ち、出さない語の一覧は repo の外を指し、名簿と公開の一覧は在る file を指す
 
 ## 門の効き目を測り、要らない物を退かせる
 
@@ -949,7 +953,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 303・試験 26・的 37
+- 約束 305・試験 28・的 40
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1254,6 +1258,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-974: 答えの付け直しは走り直さず、変わった行の数を返し、誤りの回はそのまま残す
   - PRM-975: 作法と体の場面の id は重ならず（記録の鍵）、前から在る場面は順のまま先頭に残り、課題文に家の道を書かない
   - PRM-976: 作法の結びに書いた約束と場面の組は、その約束を崩した答えが落ちるのを確かめた組と過不足なく同じ
+  - PRM-1011: 作法と体の変異試験が回す名簿は、behavior/ の .mts だけを、尻を外して名前順に並べる
+  - PRM-1012: 作法と体の夜の走行が点検に頼む部品は、どれも点検の本物の file に在る
 
 ### 部品の週の表 (weekly-parts)
 

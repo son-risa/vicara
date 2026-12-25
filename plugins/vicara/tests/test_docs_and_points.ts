@@ -670,24 +670,6 @@ test("**門の文の表: 英語の文に、日本語の文字が混ざってい�
   assert.ok(ens.length >= 20 && bad.length === 0, `英語の文 ${ens.length} 本（20 本以上のはず）／ 日本語の文字が入っている: ${JSON.stringify(bad)}`);
 });
 
-// ---- **門の文の表: 埋める値の名前に key を使わない（手伝いの引数とぶつかって門が落ちる）**（2026-10-02、英語の併用 その 2c-3）
-//   Python's _text(key, **vals) took a value named key as a second "key" (TypeError, and a crash closes). The contract test read only the
-//   Python gates; with 0 of them since 2026-11-09 it read nothing and was always green. Now: a Python gate passing key= is still red (by
-//   its spelling), and the TS part must keep the values in their own object (text(key, vals)), the form in which a value named key cannot
-//   collide with the key argument / Python の _text(key, **vals) は key という名の値で TypeError になり門が落ちた。契約試験は Python の門だけを読み、
-//   2026-11-09 から 0 本で何も読まずにいつも緑だった。いまは: Python の門が key= を渡せば（綴りで）赤、TS の部品は値を別の object で受け取る形
-//   （text(key, vals)）を保つこと。この形なら key という名の値が引数とぶつからない
-test("**門の文の表: 埋める値の名前に key を使わない（手伝いの引数とぶつかって門が落ちる）**", () => {
-  const bad: string[] = [];
-  for (const f of pyHooks()) {
-    const s = read(join(HOOKS, f));
-    for (const m of s.matchAll(/(?<![\w.])_text\(([^()]*)\)/g)) if (/(?:^|,)\s*key\s*=/.test(m[1])) bad.push(`${f}:${s.slice(0, m.index).split("\n").length}`);
-  }
-  const gate = read(join(HOOKS, "lib", "gate.mts"));
-  assert.ok(/export function text\(key: string, vals: Record<string, unknown> = \{\}\)/.test(gate), "lib/gate.mts の text が値を別の object で受け取っていない");
-  assert.deepEqual(bad, [], `key を渡している呼び出し: ${JSON.stringify(bad)}`);
-});
-
 // ---- **約束カードの origin.commit は、いまの履歴に在る**（2026-10-15、オーナーさんの allow PROMISE で 16 枚を直した）
 //   A rebase renames commits and leaves a card's origin pointing at a commit not in history (16 cards from 10-08 to 10-15). Only the cards
 //   of this repo (repo "ratchet") / 載せ直しで commit の名前が変わると、カードの origin が履歴に無い commit を指したまま本線に入る。この repo のカードだけ

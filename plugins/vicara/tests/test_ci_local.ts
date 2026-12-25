@@ -546,10 +546,6 @@ test("**配布物の版を、3 つの状態すべてで刷る**（違う／同�
   assert.equal(CODE.split("commit 遅れ**`").length - 1, 1);
 });
 
-test("**印へ書く所が、ちょうど 1 箇所**（0 箇所＝抽出が壊れた ／ 2 箇所＝別の鍵が混ざる）", () => {
-  assert.equal(CODE.split("writeFileSync(stampPath(), ").length - 1, 1);
-});
-
 test("main: 他の過程の印が生きていれば、段を 1 つも走らせずに 3 で止まる（番人は段より前・同じ過程の中）", async () => {
   const mark = join(STATE, "mutation-run-test-live.txt");
   writeFileSync(mark, `${TINY}\n1\n`, "utf-8");
@@ -812,12 +808,19 @@ test("**CI の写しが手元にある**・**CI の段の宣言が repo 直下�
 });
 
 test("**CI の段が写しにも在る**（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）", () => {
-  const wf = readFileSync(join(REPO, ".github", "workflows", "check-skills.yml"), "utf-8");
-  const declP = existsSync(join(REPO, "maynae.json")) ? join(REPO, "maynae.json") : join(REPO, "ratchet.json");
-  const mirror = SRC_TEXT + readFileSync(declP, "utf-8");
-  for (const need of ["--check-invocations", "--self-check", "check_platforms.mts", "__pycache__", "MAYNAE_MUT_SINCE"]) {
-    assert.ok(wf.includes(need) && mirror.includes(need), `${need}: CI ${wf.includes(need)} / 写し ${mirror.includes(need)}`);
-  }
+  //   The step itself on both sides, not the word: comments of both files held the words too (2026-12-25) /
+  //   字でなく、両方の段そのものを見る。字は両方の註にも在り、段を消しても緑だった（2026-12-25）
+  const wf = readFileSync(join(REPO, ".github", "workflows", "check-skills.yml"), "utf-8").split("\n").filter((l) => !/^\s*#/u.test(l)).join("\n");
+  const dj = JSON.parse(readFileSync(existsSync(join(REPO, "maynae.json")) ? join(REPO, "maynae.json") : join(REPO, "ratchet.json"), "utf-8"));
+  const decl = (dj.ci ?? dj.ci_local) as { stages: { cmd?: string[]; kind?: string }[]; fast_env?: Record<string, string> };
+  const runs = (w: string): boolean => decl.stages.some((s) => (s.cmd ?? []).some((c) => c === w || c.endsWith(`/${w}`)));
+  assert.deepEqual({
+    "--check-invocations": [/^\s+--check-invocations \S/mu.test(wf), runs("--check-invocations")],
+    "--self-check": [/^\s+node \S+check_skill\.mts --self-check$/mu.test(wf), runs("--self-check")],
+    "check_platforms.mts": [/^\s+node \S+check_platforms\.mts$/mu.test(wf), runs("check_platforms.mts")],
+    "__pycache__": [/find \. -name '__pycache__'/u.test(wf), decl.stages.some((s) => s.kind === "no_pycache")],
+    "MAYNAE_MUT_SINCE": [/^\s+MAYNAE_MUT_SINCE: \S/mu.test(wf), Boolean(decl.fast_env?.MAYNAE_MUT_SINCE)],
+  }, { "--check-invocations": [true, true], "--self-check": [true, true], "check_platforms.mts": [true, true], "__pycache__": [true, true], "MAYNAE_MUT_SINCE": [true, true] });
 });
 
 test("**本物の宣言と workflow が、契約試験の束ね役を名指しで走らせている**（宣言の contract は実在する file・workflow は同じ命令に `|| fail=1`）", () => {

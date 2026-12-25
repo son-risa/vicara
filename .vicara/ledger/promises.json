@@ -18789,5 +18789,107 @@
    "subject": "終わった走行の番号を macOS の過程が使い回し、点検が朝から昼まで始まらなかった（オーナーの許し、12-25）"
   },
   "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの利用者の過程でも、印より後に始まった番号は走行に数えない（2026-12-25。朝から昼まで止まった）"
+ },
+ "PRM-1011": {
+  "text": "作法と体の変異試験が回す名簿は、behavior/ の .mts だけを、尻を外して名前順に並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "試験は前から在り、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: spec の名前: plugins/vicara/behavior/ の .mts を名前順に"
+ },
+ "PRM-1012": {
+  "text": "作法と体の夜の走行が点検に頼む部品は、どれも点検の本物の file に在る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "字が在るかだけを見ていた試験を直し、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）"
+ },
+ "PRM-1013": {
+  "text": "GitHub の CI の検査の段（呼び出しの引数・規約と検査器・実行系すべて・生成物・差分の絞り）は、手元 CI の宣言にも在る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "字が在るかだけを見ていた試験を直し、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_ci_local.ts: CI の段が写しにも在る（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）"
+ },
+ "PRM-1014": {
+  "text": "公開してよい門・agent・skill の一覧の行は、どれも、決めた日・決めた人・理由を持つ。file-watch と drafter は載せない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "試験は前から在り、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_oss_check.ts: the real public list: each row says when, by whom and why; file-watch and drafter are not on it / 本物の公開の一覧の形"
+ },
+ "PRM-1015": {
+  "text": "vicara の公開の設定は、公開の maynae と vicara の両方の行を持ち、出さない語の一覧は repo の外を指し、名簿と公開の一覧は在る file を指す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "試験は前から在り、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "TS の試験 test_oss_check.ts: the real .vicara/publish.json: both floor names have a row, word lists are outside the repo, manifest and public are files here / 本物の設定の形"
+ },
+ "PRM-1016": {
+  "text": "走った検査の名は、全件でどれも 1 回だけ出る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "277e4ec",
+   "date": "2026-12-25",
+   "subject": "試験は前から在り、見ている決まりを約束に書いた（オーナーの許し、12-25）"
+  },
+  "check": "検査の名前が、走った全件で一意である"
  }
 }

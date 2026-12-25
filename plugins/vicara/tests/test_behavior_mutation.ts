@@ -310,7 +310,11 @@ test("**夜の入口: 空いていなければ回さない・残りのある spe
 test("spec の名前: plugins/vicara/behavior/ の .mts を名前順に", () => {
   const names = B.specNames();
   assert.ok(names.includes("report-manners") && names.includes("peer"));
-  assert.deepEqual(names, [...names].sort());
+  //   Only the .mts files, without the ending. "a-b.mts" comes before "a.mts" as a file but after it as a name, so an unsorted list shows /
+  //   .mts だけを、尻を外して。a-b.mts は file としては a.mts より先、名としては後なので、並べ直さない形が見える
+  const d = mkdtempSync(join(tmpdir(), "bm-specs-"));
+  for (const f of ["b.mts", "a.mts", "a-b.mts", "note.md", "old.mts.bak"]) writeFileSync(join(d, f), "");
+  assert.deepEqual(B.specNames(d), ["a", "a-b", "b"]);
 });
 
 test("**night の数は正の整数だけ**: `--max 3OO`・0・負・数でない並列は断る（査読 b9ee4642: 上限なしで回った）", () => {
@@ -442,9 +446,19 @@ test("夜の走行は、上限 1 本の機械でも点検の札だけでは見�
 });
 
 test("夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）", async () => {
-  const I = await import("../scripts/mutation_idle.mts");
-  for (const k of ["idle_reasons", "state_dir", "other_runs", "ci_reserved", "try_slot", "slot_waiting"] as const) assert.equal(typeof I[k], "function", k);
-  assert.equal(typeof I.C.STATE, "string");
+  //   Every part night really asks for is looked up in the real file; the answers are made up, so nothing is measured and no ticket is put /
+  //   夜の走行が実際に呼ぶ部品を 1 つずつ本物の file に探す。答えは作り物なので、機械を測らず、枠の札も置かない
+  const I = await import("../scripts/mutation_idle.mts") as Record<string, unknown>;
+  const answers: Record<string, unknown> = { idle_reasons: () => [], state_dir: () => "/st", other_runs: () => ["/st/none"], ci_reserved: () => null, try_slot: () => null, slot_waiting: () => [], C: I.C };
+  const asked = new Set<string>();
+  const n = B.nightDeps(new Proxy({}, { get: (_t, k) => {
+    asked.add(String(k));
+    assert.equal(typeof I[String(k)], k === "C" ? "object" : "function", `点検の file に ${String(k)} が無い`);
+    return answers[String(k)];
+  } }) as B.IdleParts, () => {});
+  n.reasons(); n.others(); n.markDir(); n.slot();
+  assert.deepEqual([...asked].sort(), Object.keys(answers).sort());
+  assert.equal(typeof (I.C as { STATE: unknown }).STATE, "string");
 });
 
 test("**合図（SIGTERM）を受けたら、印と自分の錠を消して 143 で抜ける**（査読 b1a3a1ea: 登録を外しても緑だった）", { timeout: 30_000 }, async () => {

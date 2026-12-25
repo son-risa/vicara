@@ -8778,5 +8778,29 @@
  "TST-2233": {
   "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: **ほかの利用者の過程でも、印より後に始まった番号は走行に数えない**（2026-12-25。朝から昼まで止まった）",
   "runner": "contract"
+ },
+ "TST-2234": {
+  "name": "TS の試験 test_behavior_mutation.ts: spec の名前: plugins/vicara/behavior/ の .mts を名前順に",
+  "runner": "contract"
+ },
+ "TST-2235": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行の配線は本物の点検の file の口に合う（IdleParts の名前を違えると main が落ちる）",
+  "runner": "contract"
+ },
+ "TST-2236": {
+  "name": "TS の試験 test_ci_local.ts: **CI の段が写しにも在る**（--check-invocations・--self-check・check_platforms.mts・__pycache__・MAYNAE_MUT_SINCE）",
+  "runner": "contract"
+ },
+ "TST-2237": {
+  "name": "TS の試験 test_oss_check.ts: the real public list: each row says when, by whom and why; file-watch and drafter are not on it / 本物の公開の一覧の形",
+  "runner": "contract"
+ },
+ "TST-2238": {
+  "name": "TS の試験 test_oss_check.ts: the real .vicara/publish.json: both floor names have a row, word lists are outside the repo, manifest and public are files here / 本物の設定の形",
+  "runner": "contract"
+ },
+ "TST-2239": {
+  "name": "TS の試験 test_contract_parts.ts: 一意の検査: 2 回刷られた名だけを、名前順に挙げる",
+  "runner": "contract"
  }
 }
