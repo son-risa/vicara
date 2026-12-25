@@ -8599,10 +8599,10 @@
   "promise": "PRM-219"
  },
  {
-  "key": "236de5ab99f50635",
+  "key": "392f3c14bff81617",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "M.run_batch(fresh, hd, a.force, \"wide\")",
-  "replace": "M.run_batch(fresh, hd, a.force, true)",
+  "find": "M.run_batch(fresh, hd, a.force, \"wide\"",
+  "replace": "M.run_batch(fresh, hd, a.force, true",
   "expect_red": [
    "TST-1223"
   ],
@@ -8683,10 +8683,10 @@
   "promise": "PRM-226"
  },
  {
-  "key": "ec72f88504eb9878",
+  "key": "351073f469ffd78e",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "M.run_batch(fb, hd, false, \"full\")",
-  "replace": "M.run_batch(fb, hd, false, true)",
+  "find": "M.run_batch(fb, hd, false, \"full\"",
+  "replace": "M.run_batch(fb, hd, false, true",
   "expect_red": [
    "TST-1303"
   ],
@@ -14311,10 +14311,10 @@
   "promise": "PRM-418"
  },
  {
-  "key": "492597474a578c65",
+  "key": "e73e0b03cfdff9df",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "return M.run_batch(b, s.hd!, false, true, s.o);",
-  "replace": "return M.run_batch(b, s.hd!, false, false, s.o);",
+  "find": "return M.run_batch(b, s.hd!, false, true",
+  "replace": "return M.run_batch(b, s.hd!, false, false",
   "expect_red": [
    "TST-1831"
   ],
@@ -18523,10 +18523,10 @@
   "promise": "PRM-888"
  },
  {
-  "key": "8159a2284b9a5d78",
+  "key": "76a8c45e276a827f",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "M.run_batch(fresh, hd, a.force, \"wide\"), a.force)",
-  "replace": "M.run_batch(fresh, hd, a.force, \"wide\"), true)",
+  "find": "), a.force);\n      if (!got?.got) ret",
+  "replace": "), true);\n      if (!got?.got) ret",
   "expect_red": [
    "TST-2025"
   ],
@@ -18547,10 +18547,10 @@
   "promise": "PRM-889"
  },
  {
-  "key": "e74b7ade96cb004b",
+  "key": "cb50fe6af9a61204",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "M.run_batch(fb, hd, false, \"full\"))",
-  "replace": "M.run_batch(fb, hd, false, \"full\"), true)",
+  "find": "));\n          if (!fg?.got)",
+  "replace": "), true);\n          if (!fg?.got)",
   "expect_red": [
    "TST-2025"
   ],
@@ -18583,10 +18583,10 @@
   "promise": "PRM-889"
  },
  {
-  "key": "1ad10ec364e31884",
+  "key": "007d123933036109",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "SL.freeGb())) { release(); return null; }",
-  "replace": "SL.freeGb())) { return null; }",
+  "find": ")) { release(); return null; }",
+  "replace": ")) { return null; }",
   "expect_red": [
    "TST-2026"
   ],
@@ -18715,10 +18715,10 @@
   "promise": "PRM-891"
  },
  {
-  "key": "c7f1ac8a50a1bfba",
+  "key": "d41a145ea279c8a9",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "{ ...mine, file }, lim, SL.freeGb())",
-  "replace": "{ ...mine, file }, lim, null)",
+  "find": "{ ...mine, file }, lim, SL.freeGb()",
+  "replace": "{ ...mine, file }, lim, null",
   "expect_red": [
    "TST-2030"
   ],
