@@ -20597,5 +20597,257 @@
   "why": "外す印を書いた file も落とすと、例として道を書く文書を配れなくなる（印を見る試験は、消した門の側にだけ在った）",
   "by": "skill",
   "promise": "PRM-1023"
+ },
+ {
+  "key": "4367b00c7c47dce4",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "if (!last || cost <= last.c) return null;",
+  "replace": "if (!last) return null;",
+  "expect_red": [
+   "TST-2245"
+  ],
+  "why": "止まっている会話が描き直す古い % で、最新の値が戻る",
+  "by": "skill",
+  "promise": "PRM-1024"
+ },
+ {
+  "key": "9849296103fb345b",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "if (!last || t >= last.t) last = { t, c };",
+  "replace": "if (!last || t < last.t) last = { t, c };",
+  "expect_red": [
+   "TST-2246"
+  ],
+  "why": "いちばん古い行の費用と比べ、止まっている会話を動いたと読む",
+  "by": "skill",
+  "promise": "PRM-1024"
+ },
+ {
+  "key": "7189f94e311cc93f",
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "renameSync(tmp, join(dir, \"latest.json\"));",
+  "replace": "",
+  "expect_red": [
+   "TST-2245"
+  ],
+  "why": "最新の値の file が置かれず、知らせが一度も出ない",
+  "by": "skill",
+  "promise": "PRM-1024"
+ },
+ {
+  "key": "50f24e7236c06aa6",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "const projected = now - from.t < DAY_MS || end <= now",
+  "replace": "const projected = end <= now",
+  "expect_red": [
+   "TST-2247"
+  ],
+  "why": "始めの 1 日の大きな振れで、外れた知らせが出る",
+  "by": "skill",
+  "promise": "PRM-1025"
+ },
+ {
+  "key": "e3b8aa04f2015851",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "Math.round(seven + (Math.max(0, seven - from.seven)",
+  "replace": "Math.round((Math.max(0, seven - from.seven)",
+  "expect_red": [
+   "TST-2247"
+  ],
+  "why": "使った分を足し忘れ、見込みが少なく出て知らせない",
+  "by": "skill",
+  "promise": "PRM-1025"
+ },
+ {
+  "key": "f1bf5693ca62efff",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "if (same && before !== null && before - seven >= 5) from = { t: now, seven };",
+  "replace": "",
+  "expect_red": [
+   "TST-2248"
+  ],
+  "why": "無料リセットの後も枠の始めから数え、見込みが少なく出る",
+  "by": "skill",
+  "promise": "PRM-1026"
+ },
+ {
+  "key": "ed1d76b037aa6765",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "const pf = same && p.from",
+  "replace": "const pf = p.from",
+  "expect_red": [
+   "TST-2248"
+  ],
+  "why": "前の枠の起点が次の枠に残る",
+  "by": "skill",
+  "promise": "PRM-1026"
+ },
+ {
+  "key": "97ea313d2688ee5a",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "Math.max(0, b - Math.max(a, doubleUntil))",
+  "replace": "0",
+  "expect_red": [
+   "TST-2249"
+  ],
+  "why": "期間が終わった後の速い伸びを見込みに入れず、知らせが遅れる",
+  "by": "skill",
+  "promise": "PRM-1027"
+ },
+ {
+  "key": "8ccf7da428de1ac6",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "if (on && !(k in suggest)) suggest[k] = cur.t;",
+  "replace": "if (on) suggest[k] = cur.t;",
+  "expect_red": [
+   "TST-2250"
+  ],
+  "why": "立った時刻が毎回替わり、同じ理由で何度も勧める",
+  "by": "skill",
+  "promise": "PRM-1028"
+ },
+ {
+  "key": "fa907ce46cda40f1",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "const told = same && p.suggest_usage",
+  "replace": "const told = p.suggest_usage",
+  "expect_red": [
+   "TST-2250"
+  ],
+  "why": "前の枠の理由が残り、次の週に一度も勧めない",
+  "by": "skill",
+  "promise": "PRM-1028"
+ },
+ {
+  "key": "89ef452e6581b8da",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "add(\"over80\", seven > 80);",
+  "replace": "",
+  "expect_red": [
+   "TST-2250"
+  ],
+  "why": "80% を超えても勧めない",
+  "by": "skill",
+  "promise": "PRM-1028"
+ },
+ {
+  "key": "df091b98f323a937",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "if (!phone && !first) return null;",
+  "replace": "",
+  "expect_red": [
+   "TST-2251"
+  ],
+  "why": "発言のたびに同じ知らせが入り、雑音になる",
+  "by": "skill",
+  "promise": "PRM-1029"
+ },
+ {
+  "key": "ba931ac021eec6c1",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "projected === null || projected <= 100) return null;",
+  "replace": "projected === null) return null;",
+  "expect_red": [
+   "TST-2252"
+  ],
+  "why": "足りる見込みなのに、足りないと知らせる",
+  "by": "skill",
+  "promise": "PRM-1030"
+ },
+ {
+  "key": "724aa857c2cd036d",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "if (left <= 0 || !(now - t < 6 * HOUR)) return null;",
+  "replace": "if (left <= 0) return null;",
+  "expect_red": [
+   "TST-2252"
+  ],
+  "why": "何時間も前の値で知らせる",
+  "by": "skill",
+  "promise": "PRM-1030"
+ },
+ {
+  "key": "c07ed0b89c4e6479",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "writeFileSync(join(folder, name), \"\", { flag: \"wx\" });",
+  "replace": "writeFileSync(join(folder, name), \"\");",
+  "expect_red": [
+   "TST-2253"
+  ],
+  "why": "全部の会話が電話への知らせを頼まれ、同じ知らせが何通も届く",
+  "by": "skill",
+  "promise": "PRM-1031"
+ },
+ {
+  "key": "cb0b52f65956cd04",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "const phone = projected > 130 && claim",
+  "replace": "const phone = projected > 100 && claim",
+  "expect_red": [
+   "TST-2253"
+  ],
+  "why": "少しのずれで電話が鳴る",
+  "by": "skill",
+  "promise": "PRM-1031"
+ },
+ {
+  "key": "c13fdf684f78fc62",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "`${resets}-${Number.isFinite(from) ? from : 0}`",
+  "replace": "`${resets}`",
+  "expect_red": [
+   "TST-2254"
+  ],
+  "why": "無料リセットの後にまた足りなくなっても黙る",
+  "by": "skill",
+  "promise": "PRM-1032"
+ },
+ {
+  "key": "6a4686f614198161",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "if (left >= 24 * HOUR) {",
+  "replace": "if (left > 0) {",
+  "expect_red": [
+   "TST-2255"
+  ],
+  "why": "リセットの直前に、もったいない押し方を勧める",
+  "by": "skill",
+  "promise": "PRM-1033"
+ },
+ {
+  "key": "4d67058224998458",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "return until && !(Date.parse(until) > now) ? 0 : count;",
+  "replace": "return count;",
+  "expect_red": [
+   "TST-2255"
+  ],
+  "why": "期限の切れた無料リセットを押す案を出す",
+  "by": "skill",
+  "promise": "PRM-1033"
+ },
+ {
+  "key": "deef7018441218d7",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? \"\").startsWith(\"sdk\")) return;",
+  "replace": "",
+  "expect_red": [
+   "TST-2256"
+  ],
+  "why": "人が返事を読まない走行が、電話への知らせの 1 回を使ってしまう",
+  "by": "skill",
+  "promise": "PRM-1034"
+ },
+ {
+  "key": "c3e89b48ee1c5aeb",
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "const tmp = join(dir, `latest.json.${process.pid}.tmp`);",
+  "replace": "const tmp = join(dir, \"latest.json\");",
+  "expect_red": [
+   "TST-2245"
+  ],
+  "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
+  "by": "skill",
+  "promise": "PRM-1024"
  }
 ]

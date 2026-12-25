@@ -439,9 +439,10 @@ test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **policy-guard 1**（2026-12-10、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡した返事の終わりを数える。止めない。Stop）"
   + "＋ **progress-judge 1**（2026-12-16、進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く。止めない。UserPromptSubmit）"
   + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）"
-  + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）", () => {
+  + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）"
+  + "＋ **usage-note 1**（2026-12-26、7 日枠がリセットの前に尽きる見込みを会話ごとに 1 回知らせる。止めない。UserPromptSubmit）", () => {
   const n = Object.values(REG()).reduce((a, v) => a + v.length, 0);
-  assert.equal(n, 59, `いま ${n}本。**落ちた／増えた**`);
+  assert.equal(n, 60, `いま ${n}本。**落ちた／増えた**`);
 });
 
 // ---- **止めない JSON を出す門の組と、入口の束ね方**（門をまたぐ）----

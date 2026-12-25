@@ -77,6 +77,7 @@
   "system-drift": "別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす器（packages/core/src/system-drift.ts）。照合の項目は spec-qa の check-drift.sh から少しずつ移す（2026-12-05、rust-idp と合意）",
   "publish-guard": "門 publish-guard（公開の maynae へ出す前の点検。2026-12-07 から）",
   "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
+  "usage-note": "門 usage-note（7 日枠がリセットの前に尽きる見込みの知らせ。2026-12-26）",
   "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）",
   "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）",
   "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表",
@@ -19062,5 +19063,198 @@
    "subject": "止めが 0 だった門 abspath-guard を削除し、見ていた 2 つを配布の検査へ移した（オーナーの許し、12-25）"
   },
   "check": "TS の試験 test_docs_and_points.ts: 配布の検査: スキルの中の文書でも、家の道と、ほかのスキルの中を指す道を ABS_PATH で落とす。`~/` と伏せ字は通す"
+ },
+ "PRM-1024": {
+  "text": "使用率の「いちばん新しい値」の file（usage/latest.json）を置き換えるのは、前の行から費用が増えた会話だけ。止まっている会話が描き直す古い % では戻らない。書くときは隣に書いてから名前を替える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "止まっている会話の古い値で、12 月に 1 台で 5 ポイント以上の偽の下がりが 189 回あった"
+  },
+  "check": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない"
+ },
+ "PRM-1025": {
+  "text": "使用率の見込み（projected）は、今までのペースを 7 日枠のリセットの時刻まで延ばした %。起点から 1 日たつまでは出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "TS の試験 test_usage_line.ts: ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない"
+ },
+ "PRM-1026": {
+  "text": "使用率のペースの起点は枠の始め。同じ枠の中で 5 ポイント以上下がったら（無料リセット）、そこを起点に数え直す。次の枠では枠の始めに戻る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "無料リセットは週のリセットの日時を変えないので、起点を替えないと、押した後の見込みが少なく出る"
+  },
+  "check": "TS の試験 test_usage_line.ts: ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る"
+ },
+ "PRM-1027": {
+  "text": "「最大 2 倍使える」期間の終わり（usage/double-until）より後の時間は、使用率の見込みで 2 倍に数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "期間の間の % はもう 2 倍を含むので、終わった後は同じ仕事で最大 2 倍の速さで伸びる"
+  },
+  "check": "TS の試験 test_usage_line.ts: ペース: 最大 2 倍の期間が終わった後の時間は、2 倍に数える（これから延ばす分も、過ぎた分も）"
+ },
+ "PRM-1028": {
+  "text": "/usage を見る理由（週の始め・足りなくなる見込み・80% 超え）を latest.json に、立った時刻で残す。同じ枠の同じ理由は 1 回だけで、次の枠で数え直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "TS の試験 test_usage_line.ts: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す"
+ },
+ "PRM-1029": {
+  "text": "usage-note は、見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせ、行 usage_pace を書く。何も止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせる"
+ },
+ "PRM-1030": {
+  "text": "usage-note は、見込みが 100% 以下か、まだ出ていないか、枠が終わったか、値が 6 時間より古いか、file が無いか壊れているときは黙る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "古い値や壊れた file で知らせると、外れた知らせになる"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る"
+ },
+ "PRM-1031": {
+  "text": "usage-note は、見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせ（PushNotification）を頼み、行 usage_pace_phone を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "並んで走る会話の全部が電話へ知らせると、同じ知らせが何通も届く"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む"
+ },
+ "PRM-1032": {
+  "text": "usage-note は、無料リセットで起点が替わった後と次の枠では、同じ会話にもう 1 回知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "1 回知らせた印が次の週まで残ると、次に足りなくなるときに黙る"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる"
+ },
+ "PRM-1033": {
+  "text": "usage-note は、期限の切れていない無料リセットが手元に在り（usage/free-resets）、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "リセットの直前に押すと、新しい枠を使える時間が短い（オーナーの指摘、2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える"
+ },
+ "PRM-1034": {
+  "text": "usage-note は、利用者の発言のとき（UserPromptSubmit）だけ動き、claude -p の走行では何もせず、印も残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "電話への知らせを頼む 1 回を、人が返事を読まない走行が使ってしまうと、誰にも届かない"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない"
  }
 }

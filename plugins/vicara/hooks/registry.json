@@ -247,6 +247,10 @@
     {
       "script": "../vendor/maynae/hooks/plain-note.mts",
       "role": "数える"
+    },
+    {
+      "script": "usage-note.mts",
+      "role": "数える"
     }
   ],
   "SubagentStop": [

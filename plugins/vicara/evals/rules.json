@@ -141,6 +141,10 @@
    "idle_never_ran",
    "idle_unread"
   ],
+  "usage-note/7 日枠が足りなくなる見込みを会話に知らせる": [
+   "usage_pace",
+   "usage_pace_phone"
+  ],
   "push-guard/マージ済みの枝へ押さない": [
    "deny_push_merged_branch",
    "push_not_merged",
@@ -1499,6 +1503,16 @@
     "decision": "note",
     "条": "idle-note/点検の知らせを会話の始めに出す",
     "旧名": "idle_unread"
+   },
+   "usage-note/usage_pace": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_pace"
+   },
+   "usage-note/usage_pace_phone": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_pace_phone"
    },
    "peer-guard/vm_baseline": {
     "decision": "note",

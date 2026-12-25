@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hourlyLimit, hourlyNote, hourlySpend, label, minuteKey, row, usageOf } from "../src/usage-line.ts";
+import { hourlyLimit, hourlyNote, hourlySpend, label, latest, minuteKey, row, usageOf, withPace } from "../src/usage-line.ts";
 
 const BIN = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "usage-line.ts");
 const sample = {
@@ -102,6 +102,77 @@ test("入口: 決して落ちない（壊れた入力・枠の無い入力・書
     assert.equal(unwritable.status, 0);
     assert.equal(unwritable.stdout, "7日 41% · 5時間 24%\n");
   } finally { rmSync(st, { recursive: true, force: true }); }
+});
+
+//   ---- The one shared latest value / 全部の会話で使う最新の値 ----
+test("最新の値: 前の行から費用が増えた会話の値だけを採る。止まっている会話・初めて見る会話・費用や 7 日枠の無い入力は採らない", () => {
+  const r = (cost: number | null, seven: number | null = 15) => ({ t: "2026-12-24T03:00:00Z", session: "S1", seven, seven_resets: 9, session_cost_usd: cost });
+  const rows = [{ t: "2026-12-24T02:59:00Z", session: "S1", session_cost_usd: 3 }, { t: "2026-12-24T02:00:00Z", session: "S1", session_cost_usd: 1 },
+    { t: "2026-12-24T02:59:30Z", session: "S2", session_cost_usd: 0 }, null];
+  assert.deepEqual(latest(rows, r(4)), { t: "2026-12-24T03:00:00Z", seven: 15, seven_resets: 9, session: "S1" });
+  assert.equal(latest(rows, r(3)), null);         // 止まっている会話
+  assert.equal(latest([], r(4)), null);           // 初めて見る会話
+  assert.equal(latest(rows, r(null)), null);
+  assert.equal(latest(rows, r(4, null)), null);
+});
+
+test("入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない", () => {
+  const st = mkdtempSync(join(tmpdir(), "usage-line-"));
+  try {
+    const run = (session: string, cost: number, pct: number, now: string) => spawnSync(process.execPath, [BIN], {
+      input: JSON.stringify({ session_id: session, cost: { total_cost_usd: cost }, rate_limits: { seven_day: { used_percentage: pct, resets_at: 1798210800 } } }),
+      encoding: "utf8", env: { ...process.env, MAYNAE_LANG: "ja", MAYNAE_STATE_DIR: st, MAYNAE_USAGE_NOW: now } });
+    run("idle", 5, 10, "2026-12-24T03:00:00Z");
+    run("busy", 1, 14, "2026-12-24T03:01:00Z");
+    assert.equal(readdirSync(join(st, "usage")).includes("latest.json"), false);
+    run("busy", 2, 15, "2026-12-24T03:02:00Z");
+    run("idle", 5, 10, "2026-12-24T03:10:00Z");
+    const got = JSON.parse(readFileSync(join(st, "usage", "latest.json"), "utf8"));
+    assert.deepEqual([got.t, got.seven, got.seven_resets, got.session], ["2026-12-24T03:02:00.000Z", 15, 1798210800, "busy"]);
+    assert.equal(got.projected, Math.round((15 * 7) / (7 - (1798210800 - Date.parse("2026-12-24T03:02:00Z") / 1000) / 86400)));
+    assert.deepEqual(readdirSync(join(st, "usage")).filter((n) => n.endsWith(".tmp")), []);
+    //   A new file put in place has another inode; a file written over keeps its own (a gate could then read it half written) /
+    //   置き換えた file は inode が替わる。同じ file への上書きは替わらない（書きかけを門が読みうる）
+    const before = statSync(join(st, "usage", "latest.json")).ino;
+    run("busy", 3, 16, "2026-12-24T03:20:00Z");
+    assert.equal(JSON.parse(readFileSync(join(st, "usage", "latest.json"), "utf8")).seven, 16);
+    assert.notEqual(statSync(join(st, "usage", "latest.json")).ino, before);
+  } finally { rmSync(st, { recursive: true, force: true }); }
+});
+
+const END = Date.parse("2027-01-09T00:00:00Z");
+const day = (n: number) => new Date(END - (7 - n) * 86400_000).toISOString();
+const v = (n: number, seven: number) => ({ t: day(n), seven, seven_resets: END / 1000, session: "S1" });
+
+test("ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない", () => {
+  assert.equal(withPace(v(3.5, 40), null).projected, 80);
+  assert.equal(withPace(v(0.9, 20), null).projected, null);
+  assert.equal(withPace(v(1, 20), null).projected, 140);
+});
+
+test("ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る", () => {
+  const a = withPace(v(4, 84), withPace(v(3.9, 84), null));
+  const b = withPace(v(5, 2), a);
+  assert.deepEqual([b.projected, (b.from as { t: string }).t], [null, day(5)]);
+  assert.equal(withPace(v(6, 12), b).projected, 22);
+  const next = withPace({ ...v(9, 20), seven_resets: END / 1000 + 7 * 86400 }, b);
+  assert.equal(next.projected, 70);
+});
+
+test("ペース: 最大 2 倍の期間が終わった後の時間は、2 倍に数える（これから延ばす分も、過ぎた分も）", () => {
+  const until = Date.parse(day(4));
+  assert.equal(withPace(v(2, 20), null, until).projected, 100);   // 残り 2 日 ＋ 3 日 × 2 = 8 日ぶん
+  assert.equal(withPace(v(5, 60), null, until).projected, 100);   // 過ぎた 4 日 ＋ 1 日 × 2 = 6 日ぶんで 60、残りは 4 日ぶん
+});
+
+test("/usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す", () => {
+  const a = withPace(v(0.1, 1), null);
+  assert.deepEqual(a.suggest_usage, { week_start: day(0.1) });
+  const b = withPace(v(3, 60), a);
+  assert.deepEqual(b.suggest_usage, { week_start: day(0.1), pace: day(3) });
+  const c = withPace(v(4, 81), b);
+  assert.deepEqual(c.suggest_usage, { week_start: day(0.1), pace: day(3), over80: day(4) });
+  assert.deepEqual(withPace({ ...v(7.1, 1), seven_resets: END / 1000 + 7 * 86400 }, c).suggest_usage, { week_start: day(7.1) });
 });
 
 //   ---- Candidate 4: the hour's spend over the limit / 候補 4: 1 時間の額が目安を超えたら ----

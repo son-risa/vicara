@@ -177,6 +177,18 @@
   "ja": "- `{{path}}`（赤くならない的 {{targets}} 本、版 `{{head}}`）",
   "en": "- `{{path}}` ({{targets}} targets that do not turn red, version `{{head}}`)"
  },
+ "usage-note.pace": {
+  "ja": "**7 日枠の使用量が、いまのペースだとリセットの前に尽きる見込みです。**いま {{seven}}%、リセットまで {{days}} 日。このまま続くと {{projected}}% にあたります。次の返事に、この見込みを 1 行で添えてください。急がない重い仕事は、リセットの後へ回せるかを考えてください。",
+  "en": "**At the pace so far, the 7-day usage will run out before it resets.** Now {{seven}}%, {{days}} days to the reset; going on like this comes to {{projected}}%. Add one line about this to your next reply, and see whether heavy work that is not urgent can wait until after the reset."
+ },
+ "usage-note.free_reset": {
+  "ja": "手元に無料リセットが {{free}} 回あります。95% になったら 1 回押す案も添えてください。押すのは利用者です。",
+  "en": "{{free}} free resets are in hand. Also offer the plan of pressing one at 95%. The user is the one to press it."
+ },
+ "usage-note.phone": {
+  "ja": "見込みが 130% を越えたので、PushNotification の道具が使えるなら、利用者の電話へ 1 回だけ知らせてください（頼むのはこの会話だけです）。文の例: 「使用量 {{seven}}%。リセットまで {{days}} 日。いまのペースだと足りなくなります」",
+  "en": "The estimate is over 130%, so if the PushNotification tool is available, notify the user's phone once (only this conversation is asked). For example: \"Usage {{seven}}%, {{days}} days to the reset. At this pace it will run out.\""
+ },
  "promise-guard.standing_pass": {
   "ja": "**期限つきの許し（{{until}} まで）で、約束の門が守る file の変更を通しました。**（{{file}}）弱めた約束: {{promises}}。この行は台帳に `standing` つきで残ります。",
   "en": "**The standing allow (until {{until}}) let a change to a file the promise gate guards through.** ({{file}}) Weakened: {{promises}}. The row is recorded with `standing`."

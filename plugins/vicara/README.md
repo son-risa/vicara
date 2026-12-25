@@ -52,7 +52,7 @@ hooks/hooks.json     All 10 events → dispatch.mts (rarely touched)
 hooks/registry.json  Which event and tool call which gate (add mechanisms here)
 ```
 
-The dispatcher is a single point of failure for 21 gates, so contract tests check that a call through the dispatcher gives the same decision as calling the gate directly, and that when two gates block, both reasons are passed on.
+The dispatcher is a single point of failure for every gate, so contract tests check that a call through the dispatcher gives the same decision as calling the gate directly, and that when two gates block, both reasons are passed on.
 
 ## How verification runs
 

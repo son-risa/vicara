@@ -71,6 +71,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_gate_pr_vicara.ts"], "umb": "**test_gate_pr.ts が通る**（PR を作る前に、HEAD の査読の記録を確かめる門。門は取り込んだ maynae の file）", "each": "test_gate_pr_vicara.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_promo.ts"], "umb": "**promo-guard の試験（TypeScript）が通る**（候補を昇格させる着地に、判定者の査読の記録を求める門。2026-12-05 に pr-guard から切り出した）", "each": "test_gate_promo.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_publish.ts"], "umb": "**publish-guard の試験（TypeScript）が通る**（公開の maynae への push・PR の前に、木・commit の文と作者・PR の文を点検して止める）", "each": "test_gate_publish.ts", "timeout": 600},
+  {"files": ["plugins/vicara/tests/test_gate_usage-note.ts"], "umb": "**usage-note の試験（TypeScript）が通る**（今までのペースだと 7 日枠がリセットの前に尽きる見込みのとき、会話ごとに 1 回だけ知らせる門。止めない）", "each": "test_gate_usage-note.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_idle-note.ts"], "umb": "**idle-note の試験（TypeScript）が通る**（会話の始めに、知らせ先のセッションへ、まだ読まれていない空いている時の点検の便を知らせる門。止めない）", "each": "test_gate_idle-note.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_policy.ts"], "umb": "**policy-guard の試験（TypeScript）が通る**（返事の終わりに、方針で AI が進めるはずの選択・作業・待ちをオーナーに渡したかを数える門。止めない）", "each": "test_gate_policy.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_progress-judge.ts"], "umb": "**progress-judge の試験（TypeScript）が通る**（進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く門。止めない）", "each": "test_gate_progress-judge.ts", "timeout": 120},

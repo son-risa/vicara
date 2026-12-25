@@ -21,6 +21,7 @@
     "discard-guard": {"kind": "A", "why": "未 commit の作業を消すのは戻せない / discarding uncommitted work"},
     "fixit-guard": {"kind": "B", "why": "失敗を認めて機構を触らない癖 / admitting a failure without fixing the mechanism"},
     "idle-note": {"kind": "C", "why": "空いている時の点検の知らせ / the idle-check notice"},
+    "usage-note": {"kind": "C", "why": "7 日枠が足りなくなる見込みの知らせ / says when the 7-day usage will run out early"},
     "hearsay-guard": {"kind": "B", "why": "確かめずに断定する癖 / asserting without checking"},
     "intent-guard": {"kind": "B", "why": "他人の意図を確かめずに言う癖 / stating others' intent unchecked"},
     "lang-guard": {"kind": "B", "why": "決めた言語で返さない癖 / replying in another language"},
