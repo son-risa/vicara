@@ -2529,17 +2529,16 @@
   "exact": true
  },
  {
-  "key": "fa121f16d5e2b7e3",
+  "key": "25e40b3e7c3b77c9",
   "file": "packages/core/src/judge.ts",
   "find": "  return { mark: m[1] as Mark, name: m[2].split(\"\\t\")[0].trim() };\n",
   "replace": "  return { mark: m[1] as Mark, name: m[2].trim() };\n",
   "expect_red": [
    "TST-397"
   ],
-  "why": "★ **タブの後ろを名前に入れると、註ごと拾って名前が合わない**（TS 側）",
+  "why": "★ **タブの後ろを名前に入れると、註ごと拾って名前が合わない**（TS 側） **exact は付けない**（2026-12-26）: 後から足した test_judge.ts の「検査の行: タブの後ろは名前に入れない」（PRM-940）が同じ 1 行を直に見るので、この行を壊すとそちらも赤くなる。守りの重なりで、穴ではない",
   "by": "skill",
-  "promise": "PRM-51",
-  "exact": true
+  "promise": "PRM-51"
  },
  {
   "key": "338aa0c13a0ffb82",
