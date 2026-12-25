@@ -911,7 +911,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/scripts/gate_rate.mts`, `plugins/vicara/scripts/model_review.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 14・試験 14・的 57
+- 約束 14・試験 14・的 59
 
   - PRM-306: 門ごとの止めた率の分母は、門が対象として見た回（pass・note・deny）にする
   - PRM-307: 門ごとの止めた率は、2026-08-31 より前の古い判定の綴りも台帳の綴りの表で 6 語に読み替えて数え、読み替えられない行は unknown として別に数える（黙って落とさない）

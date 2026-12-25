@@ -158,7 +158,9 @@ export function measure(model: string, prev: string | null, dir: string, busy: (
   //   Until 2026-12-25 each machine's rates were taken and merged here; the tool's default had become the collected logs, already merged, so
   //   the merge was refused and the model stayed due for 8 days / 12-25 までは機械ごとに率を取って合わせていた。器の既定が合わせ済みの
   //   集めたログに替わっていたので合算が拒まれ、8 日続けて番のままだった
-  //   rate.md is written last, so it marks a finished step / rate.md を最後に書く。在れば段が終わった印
+  //   rate.md is written last, so with rate.json it marks a finished step. Alone it is what a failed run of before 2026-12-25 left (empty)
+  //   rate.md を最後に書く。rate.json と揃っていれば段が終わった印。rate.md だけなら、12-25 より前の失敗した回が残した空の file
+  if (!existsSync(join(dir, "rate.json"))) rmSync(join(dir, "rate.md"), { force: true });
   step("門ごとの率", "rate.md", () => {
     const out = join(dir, "rate.json"), r = M.run(node, [rate, ...cmp, "--out", out]);
     if (r.status !== 0) return r;

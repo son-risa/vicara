@@ -14570,5 +14570,23 @@
   "promise": "PRM-352",
   "why": "足りない率の file を残す（2026-12-25、査読の指摘）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "if (!existsSync(join(dir, \"rate.json\"))) rmSync(",
+  "replace": "if (false) rmSync(",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "前の失敗が残した空の rate.md を終わった印と読む（2026-12-25、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/model_review.mts",
+  "find": "step(\"門ごとの率\", \"rate.md\",",
+  "replace": "step(\"門ごとの率\", \"rate.json\",",
+  "expect_red": "TS の試験 test_model_review.ts: model_review: 済みにするのは全部の段が rc 0 で amate の分が届いた時だけ。ssh の rc が 0 でなければ印があっても取らない。空いていなくなったら段の間で止め、記録しない。壊れた記録は空で上書きしない",
+  "promise": "PRM-352",
+  "why": "表を書く前に止められた回を、終わったと読む（2026-12-25、査読の指摘）",
+  "by": "skill"
  }
 ]

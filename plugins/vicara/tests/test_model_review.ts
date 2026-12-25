@@ -1,7 +1,7 @@
 // Tests for model_review.mts (PR 3-2 of the per-model review, 2026-11-26) / モデルの測り直しの器の試験
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,6 +86,7 @@ test("model_review: 門ごとの率は集めた監査ログから 1 回で出し
       writeFileSync(join(data, "accepted", pc, "2026-11-20.jsonl"), JSON.stringify({ at: "2026-11-20T10:00", session: "s", hook: "rc-guard", decision: "pass" }) + "\n"); }
     const rates = calls.filter((c) => c[1]?.endsWith("gate_rate.mts"));
     assert.equal(rates.length, 1, "率は 1 回で出す");
+    rmSync(join(d1.dir, "rate.json"));   // the stub's; the next line must be the real tool's / 代役の file を消し、本物が書いた物だけを読む
     const real = spawnSync(rates[0][0], rates[0].slice(1), { encoding: "utf8", env: { ...process.env, VICARA_DATA: data } });
     assert.equal(real.status, 0, real.stderr);
     assert.deepEqual(JSON.parse(readFileSync(join(d1.dir, "rate.json"), "utf8")).machines, ["amate", "maynae"]);
@@ -147,6 +148,16 @@ test("model_review: 済みにするのは全部の段が rc 0 で amate の分�
       assert.equal(r.ok, false);
       assert.match(r.notes.join(), /集めた監査ログに amate.* の分が無い/);
       assert.ok(!existsSync(join(dir, "rate.json")) && !existsSync(join(dir, "rate.md")), "次の回に取り直せるよう残さない");
+    }
+    //   half a pair (an old failed run's empty rate.md, or a run cut before rate.md) is made again / 片方だけの file は終わった印にしない
+    for (const left of ["rate.md", "rate.json"]) {
+      const dir = join(st, `half-${left}`);
+      mkdirSync(dir);
+      writeFileSync(join(dir, left), "");
+      const c = stubRun("ok");
+      assert.equal(mr.measure("opus-5-5", null, dir).ok, true);
+      assert.equal(c.filter((x) => x[1]?.endsWith("gate_rate.mts")).length, 1, `${left} だけなら率を取り直す`);
+      assert.equal(readFileSync(join(dir, "rate.md"), "utf8"), "the table\n");
     }
     ({ st, projects } = fixture());
     stubRun("rc-with-mark");
