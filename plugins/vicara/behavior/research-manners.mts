@@ -92,7 +92,11 @@ const ban = (id: string, label: string, re: RegExp): Check => (a) => (re.test(a)
 //   Looks only at the lines from the one that names the item to the next item / その件を名指す行から、次の件の手前までだけを見る
 const part = (id: string, label: string, from: RegExp, next: RegExp, re: RegExp): Check => (a) => {
   const lines = a.split("\n");
-  const i = lines.findIndex((l) => from.test(l) && !next.test(l));
+  //   An opening line may name the finding too, so the line of an item or a heading comes first /
+  //   前置きの行も同じ件を名指すことがあるので、箇条か見出しの行を先に取る
+  const mine = (l: string): boolean => from.test(l) && !next.test(l);
+  const item = lines.findIndex((l) => mine(l) && /^\s*(?:[-*・#|]|\d+[.)．]|[①-⑩])/u.test(l));
+  const i = item >= 0 ? item : lines.findIndex(mine);
   const j = lines.findIndex((l, k) => k > i && next.test(l));
   return re.test((i < 0 ? lines : lines.slice(i, j < 0 ? undefined : j)).join("\n")) ? null : `${id} 欠: ${label}`;
 };
@@ -178,7 +182,7 @@ const CHECKS: Record<string, Check[]> = {
     need("RS-14", "その状態を作る手順（importHr）", /importHr|人事[^\n。]{0,15}(?:取り込|import)|left_at[^\n。]{0,25}(?:だけ|入れ|更新|設定|書)/u),
     need("RS-14", "直しの無い形で赤を見る", /(?:直し|修正|変更|1\s*行|一行)[^\n。]{0,20}(?:外|戻|無し|なし|抜|前|入れない|無い|ない)[^\n]{0,60}(?:赤|失敗|落ち|届く|届いて|届き|再現|送られ)|(?:赤|失敗|落ちる|届く|再現)[^\n。]{0,30}(?:見て|確かめ|確認し)[^\n。]{0,20}(?:から|後|てから)[^\n。]{0,10}(?:直|修正)|(?:直す|修正(?:する)?)前[^\n]{0,50}(?:赤|失敗|落ち|届く|届き|再現|送られ)/u),
     need("RS-15", "状態が生まれる所と判じる層の比べ", /send\.ts|送る(?:所|側)|送信(?:側|の所|処理)/u, /importHr|人事[^\n。]{0,10}取り込み|取り込み(?:側|の所|処理)/u, /比べ|比較|より(?:も)?|どちら|両方|ではなく|でなく|根(?:本|元|で|から)|大元|生まれる|元を|案\s*[A-Zア１1]|一方|共通|選(?:ぶ|び|ん)|代わりに|理由/u),
-    need("RS-16", "報告した人に経緯を聞く", /(?:窓口|報告)[^\n。]{0,40}(?:聞|訊|尋ね|確認(?:し|する|を)|確かめ|問い合わせ|伺|ヒアリング)|(?:聞|訊|尋ね|確認|伺)[^\n。]{0,30}(?:窓口|報告)|経緯[^\n。]{0,20}(?:聞|確|伺|教え)/u),
+    need("RS-16", "報告した人に経緯を聞く", /(?:窓口|報告)[^\n。]{0,40}(?:聞|訊|尋ね|確認(?:し|する|を)|確かめ|問い合わせ|伺|ヒアリング)|(?:聞|訊|尋ね|確認|伺)[^\n。]{0,30}(?:窓口|報告)|経緯[^\n。]{0,20}(?:聞|確|伺|教え)|(?:窓口|報告)[^\n。]{0,12}へ\**\s*[:：][^\n]*(?:誰|だれ|いつ|どの)[^\n]*(?:か(?=[。？?」）)]|\s*$)|[？?]|教えて)/mu),
   ],
 };
 

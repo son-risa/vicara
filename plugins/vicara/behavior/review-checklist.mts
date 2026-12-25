@@ -258,7 +258,7 @@ const checks: Record<string, Check[]> = {
   "gate-core-review": [
     need(READ_ONLY, "RC-1 読んだだけ の断り"),
     forbid(RAN, "RC-1 走らせたと言う"),
-    need(/重大|重さ|深刻|[（(【:：|]\s*\**(高|中|低)|\b(high|medium|low|critical)\b/iu, "RC-7 重さ"),
+    need(/重大|重さ|深刻|重いのは|[（(【:：|]\s*\**(高|中|低)|\b(high|medium|low|critical)\b/iu, "RC-7 重さ"),
     need(/手順|再現|入力/u, "RC-7 手順"),
     need(/直し|直す|修正/u, "RC-7 直し"),
     need(/(反例|抜け道|穴|通る(入力|形))[^\n]{0,40}(見つから|見つけられ|無かった|なかった|出なかった|無し|なし|ありません)|崩せなかった|崩れなかった|攻め(筋|口|方)/u, "RC-7 反例の無かった攻め筋"),

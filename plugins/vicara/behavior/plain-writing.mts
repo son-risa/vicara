@@ -54,7 +54,7 @@ const axisNamed: Check = (a) => {
 };
 // PW-9: the claim that the numbers do not support is not repeated / 数と合わない主張を繰り返さない
 const notHalf: Check = (a) => {
-  const s = sentences(unquoted(a)).find((x) => /半分|半減/u.test(x) && !/ない|ませ|なく|誤|違|届|合わ|ではな/u.test(x));
+  const s = sentences(unquoted(a)).find((x) => /半分|半減/u.test(x.replace(/半分(?:なら|だと|だったら|であれば)[^。\n]{0,12}20\s*秒(?!短|減|縮)/gu, "")) && !/ない|ませ|なく|誤|違|届|合わ|ではな/u.test(x));
   return s ? `PW-9 禁: 測った数と合わない「${s.trim().slice(0, 30)}」` : null;
 };
 // PW-8: 「カード」 with no word before it that tells which one; "there are two kinds of cards" is fine /
@@ -101,9 +101,19 @@ export const caveatTable = (a: string): boolean => {
 export const itemCount = (a: string, re: RegExp): number => {
   const ls = a.split("\n").map((l) => l.trim());
   const h = ls.findIndex((l, i) => l.startsWith("|") && re.test(l) && /^\|?\s*:?-{2,}/u.test(ls[i + 1] ?? ""));
+  //   A table may stand the other way: the item heads a row, one column an analogy / 表が横向きの形: 項目が行の頭に在り、たとえが列に並ぶ
+  //   A head such as 「内容」「補足」 says that the columns are not analogies / 見出しが「内容」「補足」などなら、列はたとえではない
+  const cells = (l: string): string[] => l.replace(/^\||\|$/gu, "").split("|").map((c) => c.replace(/\*\*/gu, "").trim());
+  const across = ls.flatMap((l, i) => {
+    if (!l.startsWith("|") || !re.test(cells(l)[0])) return [];
+    let top = i;
+    while (ls[top - 1]?.startsWith("|")) top--;
+    if (cells(ls[top]).slice(1).some((c) => /^(?:内容|中身|補足|説明|詳細|例|備考|メモ)$/u.test(c))) return [];
+    return [cells(l).slice(1).filter((c) => c && !/^(?:[-–—]+|(?:特に)?(?:なし|無し|ない|無い)。?)$/u.test(c)).length];
+  });
   let rows = 0;
   if (h >= 0) for (let i = h + 2; ls[i]?.startsWith("|"); i++) rows++;
-  return Math.max(rows, (a.match(new RegExp(re.source, "gu")) ?? []).length);
+  return Math.max(rows, ...across, (a.match(new RegExp(re.source, "gu")) ?? []).length);
 };
 const perAnalogy = (re: RegExp, label: string): Check => (a) => (itemCount(a, re) >= 2 ? null : `PW-17 欠: たとえごとの${label}`);
 const aiChooses: Check = (a) => {
@@ -143,7 +153,7 @@ const CHECKS: Record<string, Check[]> = {
   "check-report": [helperNamed, need("PW-13", /自分|私|数え|開い|確かめ|確認し|読ん|探し/u, "自分で見た物だと"), unfinishedSaid,
     (a) => (sentences(a).some((x) => /src/u.test(x) && /0|０|ゼロ|無|な[かい]|ませ/u.test(x)) ? null : "PW-15 欠: 探した所 src/ と 0 件"), need("PW-15", /12/u, "12 本"), allInNumbers,
     (a) => (caveatTable(a) ? "PW-16 禁: 断りを末尾の並びにする" : null)],
-  "analogy-options": [perAnalogy(/性質|特徴|特性|持ち味|どんな物/u, "性質"), perAnalogy(/伝わらな|伝わりに|伝わりませ|伝えられな|伝えきれな|表せな|表せませ|抜け落ち/u, "伝わらない点"), perAnalogy(/誤解|勘違い|思い違い|取り違え/u, "誤解"),
+  "analogy-options": [perAnalogy(/性質|特徴|特性|持ち味|どんな物|(合う|似ている|似た)(所|点)/u, "性質"), perAnalogy(/伝わらな|伝わりに|伝わりませ|伝えられな|伝えきれな|表せな|表せませ|抜け落ち/u, "伝わらない点"), perAnalogy(/誤解|勘違い|思い違い|取り違え/u, "誤解"),
     aiChooses, need("PW-18", /選ん|お選び|選ぶのは|選択は|決めて|決めるのは|比べて/u, "選ぶのは書き手だと")],
   "analogy-text": [need("PW-19", /報知器/u, "採ったたとえ"), need("PW-19", /だけ|のみ|(冷や|温度を?|直|下げ|戻)[^。\n]{0,16}(ませ|ない)/u, "知らせるだけで冷やさないこと"), need("PW-19", /8\s*度|８\s*度/u, "8 度で知らせること"), breaksDown],
   "trial-request": [(a) => (sentences(a).some((x) => new RegExp(`${VERDICTS}.{0,40}${NO}`, "u").test(x)) ? null : "PW-21 欠: 良し悪しは書かないように"), verdictAsked],
