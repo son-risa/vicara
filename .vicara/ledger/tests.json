@@ -8802,5 +8802,17 @@
  "TST-2239": {
   "name": "TS の試験 test_contract_parts.ts: 一意の検査: 2 回刷られた名だけを、名前順に挙げる",
   "runner": "contract"
+ },
+ "TST-2240": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない",
+  "runner": "contract"
+ },
+ "TST-2241": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "runner": "contract"
+ },
+ "TST-2242": {
+  "name": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "runner": "contract"
  }
 }

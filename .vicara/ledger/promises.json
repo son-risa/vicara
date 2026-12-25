@@ -18909,5 +18909,56 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / compare-before-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1018": {
+  "text": "部品の週の表の目安は、人が自分で打った言葉（400 字まで）だけを、その週の分だけ、同じ通は 1 回だけ数える。試しの走行（claude -p）・自動の知らせ・ほかの会話からの便・圧縮の要約・定期の仕事の長い文は、人の発言に数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ae4a4df",
+   "date": "2026-12-25",
+   "subject": "部品の週の表に、毎週同じ物差しで数える目安を足す（案 A の続き、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない"
+ },
+ "PRM-1019": {
+  "text": "部品の週の表の待ちの時間は、返事がターンを終えた時刻から、次に来た人の許しの返事までを足した物。1 回は 8 時間までとし、間に別の知らせが入った分・ターンが終わっていない分は足さない。問いの文（〜ですか？）は許しと数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ae4a4df",
+   "date": "2026-12-25",
+   "subject": "部品の週の表に、毎週同じ物差しで数える目安を足す（案 A の続き、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない"
+ },
+ "PRM-1020": {
+  "text": "部品の週の表は、道具の結果を、道具の誤りと、門などが止めた物に分けて割合を出し、子の会話の分も足す。子に渡された言葉は、人の発言に数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "weekly-parts",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "ae4a4df",
+   "date": "2026-12-25",
+   "subject": "部品の週の表に、毎週同じ物差しで数える目安を足す（案 A の続き、オーナーの許し 2026-12-24）"
+  },
+  "check": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る"
  }
 }

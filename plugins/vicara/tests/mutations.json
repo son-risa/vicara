@@ -14426,5 +14426,86 @@
   "promise": "PRM-1011",
   "why": "名簿が名前順でなくなり、夜の走行が作法と体を回す順が機械ごとに変わります。",
   "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "String(r.entrypoint).startsWith(\"sdk\") || ",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない",
+  "promise": "PRM-1018",
+  "why": "試しの走行の言葉まで人の発言に数え、割合が動く（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " || seen.has(r.uuid)",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない",
+  "promise": "PRM-1018",
+  "why": "続きの会話が写して持つ通を二重に数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " && text.length <= 400",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 目安は、人が打った言葉だけを週の中で 1 回ずつ数える。試しの走行・知らせ・要約・長い定期の文・写しの通は数えない",
+  "promise": "PRM-1018",
+  "why": "定期の仕事の長い文を人の発言に数え、進み具合を聞いた割合が薄まるか膨らむ（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "Math.min(t - ended, WAIT_CAP)",
+  "replace": "t - ended",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "promise": "PRM-1019",
+  "why": "一晩の空きまで待ちに足し、待ちの時間が膨らむ（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "text.replace(ASKING, \"\")",
+  "replace": "text",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "promise": "PRM-1019",
+  "why": "「〜した方が良いですか？」を許しと数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "r.message?.stop_reason === \"end_turn\" ? t : 0",
+  "replace": "t",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 待ちは、返事がターンを終えてから許しの返事までの時間。1 回 8 時間で切り、間に別の知らせが入った分と、問いの文は数えない",
+  "promise": "PRM-1019",
+  "why": "仕事の途中の言葉まで、人を待った返事と数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": " || JSON.stringify(b.content ?? \"\").includes(\"hook error\")",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "promise": "PRM-1020",
+  "why": "門の止めの一部を、道具の誤りと数える（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "      addSignals(rec, from, to, true, seen, out.signals);\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "promise": "PRM-1020",
+  "why": "子の会話の道具の結果が、目安に入らない（2026-12-25、案 A の続き）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/weekly_parts.mts",
+  "find": "    if (child) continue;\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_weekly_parts.ts: weekly_parts: 道具の結果は、誤りと門などの止めに分け、子の分も足す。子の言葉は人の発言に数えない。目安は表に出る",
+  "promise": "PRM-1020",
+  "why": "親が子に渡した言葉を、人の発言と数える（2026-12-25、案 A の続き）",
+  "by": "skill"
  }
 ]
