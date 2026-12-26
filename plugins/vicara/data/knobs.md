@@ -27,7 +27,7 @@
 ### K1 — モデルの使い分け
 
 - **turns** … 本体の会話、体（サブエージェント）、門が判じに使うモデルを、それぞれどれにするか
-- **value** … 本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま（4 巡目から指摘の種類を数える係だけ Fable）。利用者の発言が進み具合を聞く物かを判じる門は、分類器で迷うときだけ Haiku
+- **value** … vicara では、本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま（4 巡目から指摘の種類を数える係だけ Fable）。利用者の発言が進み具合を聞く物かを判じる門は、分類器で迷うときだけ Haiku。ほかの repo では違ってよい
 - **where** … 体は `plugins/vicara/agents/*.md` の `model:`。数える係は `plugins/vicara/skills/review-checklist/SKILL.md` の 3 節。門は `plugins/vicara/hooks/progress-judge.mts`。本体は利用者の設定の `model`
 - **since** … 2026-12-24（clusterer を Sonnet に）
 
@@ -52,11 +52,11 @@
 - **where** … 利用者の設定の `permissions.defaultMode` と、会話を開くときの指定
 - **since** … 日付の記録は見つけていない
 
-### K5 — 査読の深さ
+### K5 — 査読の深さと巡数
 
-- **turns** … PR の触る物の危なさで、当てる形の数と査読係の数を変える
-- **value** … 門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件
-- **where** … `plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表
+- **turns** … PR の触る物の危なさで、当てる形の数と査読係の数を変える。何巡目から扱いを変えるかも決める
+- **value** … 門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件。4 巡目からは直す前に指摘の種類を数える。巡数の上限は決めていない
+- **where** … `plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表（深さと係の数）と 3 節（巡数）
 - **since** … 2026-10-22（係の数）
 
 ### K6 — 重い処理の同時の本数
@@ -89,28 +89,28 @@
 
 ### K10 — 置き場
 
-- **turns** … 1 つの決まりを、作法の文で頼むか、門で止めるか、体に分けるか、repo の CI で見るか
+- **turns** … 1 つの決まりを、作法の文で頼むか、門で止めるか、体に分けるか、repo の CI で見るか。決まり 1 つの置き方の選び方で、新しい門の種類のことではない
 - **value** … 決まりごとに違う
 - **where** … 作法・門・体のどれにするかは `docs/improvement-stages.md` の段 3 で決める。repo の CI か plugin かは `plugins/vicara/docs/gate-placement.md`
 - **since** … 2026-12-02（置き場の決まり）
 
 ### K11 — 効かせる時点
 
-- **turns** … 1 つの決まりを、聞かれた時・道具の前・道具の後・返事の終わりのどこで効かせるか
+- **turns** … 1 つの決まりを、聞かれた時・道具の前・道具の後・返事の終わりのどこで効かせるか。決まり 1 つの置き方の選び方で、新しい門の種類のことではない
 - **value** … 決まりごとに違う
 - **where** … `plugins/vicara/hooks/registry.json`（行事ごとに、どの門を呼ぶか）。強制点の説明は `plugins/vicara/data/enforcement.json`
 - **since** … 決まりごと。例: 返事の言語の門を道具の前にも当てた（2026-11-04）
 
 ### K12 — 読む物
 
-- **turns** … 門が判じる材料を、命令の字・実行される段・書いた後の中身のどれにするか
+- **turns** … 門が判じる材料を、命令の字・実行される段・書いた後の中身のどれにするか。決まり 1 つの置き方の選び方で、新しい門の種類のことではない
 - **value** … 決まりごとに違う。命令を読む門は、実行される段だけを読む形に寄せている
 - **where** … 門ごとの code。`plugins/vicara/data/enforcement.json` の `material`
 - **since** … 2026-12-20（実行される段だけを読む決め）
 
 ### K13 — 強さ
 
-- **turns** … 破られたとき、数えるだけか、知らせを添えるか、1 回止めるか、必ず止めるか
+- **turns** … 破られたとき、数えるだけか、知らせを添えるか、1 回止めるか、必ず止めるか。決まり 1 つの置き方の選び方で、新しい門の種類のことではない
 - **value** … 決まりごとに違う。新しい規則は先に数えるだけで走らせる
 - **where** … 門ごとの code。環境変数 `MAYNAE_OBSERVE`・`MAYNAE_OBSERVE_GATES` で、門を数えるだけにできる（`plugins/vicara/hooks/dispatch.mts`）
 - **since** … 決まりごと
