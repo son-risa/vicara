@@ -27,7 +27,7 @@
 ### K1 — モデルの使い分け
 
 - **turns** … 本体の会話、体（サブエージェント）、門が判じに使うモデルを、それぞれどれにするか
-- **value** … 本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま（4 巡目から指摘の種類を数える係だけ Fable）。進み具合の返事を判じる門は Haiku
+- **value** … 本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま（4 巡目から指摘の種類を数える係だけ Fable）。利用者の発言が進み具合を聞く物かを判じる門は、分類器で迷うときだけ Haiku
 - **where** … 体は `plugins/vicara/agents/*.md` の `model:`。数える係は `plugins/vicara/skills/review-checklist/SKILL.md` の 3 節。門は `plugins/vicara/hooks/progress-judge.mts`。本体は利用者の設定の `model`
 - **since** … 2026-12-24（clusterer を Sonnet に）
 
