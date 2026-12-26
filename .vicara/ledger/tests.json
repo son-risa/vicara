@@ -8974,5 +8974,29 @@
  "TST-2282": {
   "name": "TS の試験 test_contract_parts.ts: **PR の絞り: 的の一覧が 1 MiB を超えても",
   "runner": "contract"
+ },
+ "TST-2283": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh 8 種類（pr list・view・checks、run view・list・watch、repo view・list）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
+  "runner": "contract"
+ },
+ "TST-2284": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・書く api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
+  "runner": "contract"
+ },
+ "TST-2285": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と、file に書く本文（区切りを引用した heredoc。ほかの段が全部読むだけなら、後ろに段が在ってもよい）の中の gh・push・cd の字は数えず、公開の clone でも通す",
+  "runner": "contract"
+ },
+ "TST-2286": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の、送り先を指す -R の値と、文を出さない呼び出し（pr list・view・checks、run list・view・watch、repo view・list）は一覧の語に当てない",
+  "runner": "contract"
+ },
+ "TST-2287": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
+  "runner": "contract"
+ },
+ "TST-2288": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api（repos/ の道 1 つと、答えの形だけを決める旗）は、公開の clone の輪・$( )・2 つ目の cd の中でも数えずに通す",
+  "runner": "contract"
  }
 }

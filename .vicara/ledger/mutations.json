@@ -16733,64 +16733,64 @@
   "promise": "PRM-465"
  },
  {
-  "key": "2f067d8fb63a89cf",
+  "key": "bf317068a5d1b5bc",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "steps === null ? !onlyReads && /",
   "replace": "steps === null ? /",
   "expect_red": [
-   "TST-1959"
+   "TST-2283"
   ],
   "why": "読めない命令で読むだけの形を外さないと、引用の閉じ忘れで読めない gh pr view が止まる",
   "by": "skill",
-  "promise": "PRM-467"
+  "promise": "PRM-1062"
  },
  {
-  "key": "020cda67ba2047b9",
+  "key": "a9168129e7890000",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "const rawGh = onlyReads ? 0 : (said",
   "replace": "const rawGh = (said",
   "expect_red": [
-   "TST-1959"
+   "TST-2283"
   ],
   "why": "読むだけの gh を数えると、輪・$( )・2 つ目の cd の中の gh pr view が止まる（2026-12-23）",
   "by": "skill",
-  "promise": "PRM-467"
+  "promise": "PRM-1062"
  },
  {
-  "key": "25d00626e6674fab",
+  "key": "2eee8fac64d63d55",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "!/(?<![\\w-])gh(?![\\w-])/u.test(cmd.replace(GH_READ, \" \"));",
-  "replace": "cmd.search(GH_READ) >= 0;",
+  "find": "return !/(?<![\\w-])gh(?![\\w-])/u.test(left);",
+  "replace": "return cmd.search(GH_READ) >= 0;",
   "expect_red": [
-   "TST-1960"
+   "TST-2284"
   ],
   "why": "読むだけの gh が 1 つ在れば通す形にすると、並べて書いた gh pr create が輪の中で素通りする",
   "by": "skill",
-  "promise": "PRM-467"
+  "promise": "PRM-1062"
  },
  {
-  "key": "81b2ddf56a0358c5",
+  "key": "8f5e382dc4f37b47",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "!GH_ESCAPED.test(cmd) && ",
+  "find": "if (GH_ESCAPED.test(cmd)) return false;",
   "replace": "",
   "expect_red": [
-   "TST-1960"
+   "TST-2284"
   ],
   "why": "逃がし字（\\n・\\t）のすぐ後の gh を見ないと、読むだけの gh の次の行に書いた送りが通る（#18 の査読）",
   "by": "skill",
-  "promise": "PRM-467"
+  "promise": "PRM-1062"
  },
  {
-  "key": "7266d9107a6ac1dd",
+  "key": "cf6428727ad742cd",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "(?:list|view|checks)|run",
   "replace": "(?:list|view|checks|comment)|run",
   "expect_red": [
-   "TST-1960"
+   "TST-2284"
   ],
   "why": "一覧に文を送る副命令が混ざると、$( ) の中の gh pr comment が確かめずに通る",
   "by": "skill",
-  "promise": "PRM-467"
+  "promise": "PRM-1062"
  },
  {
   "key": "68ef7b42d86ef262",
@@ -16901,16 +16901,16 @@
   "promise": "PRM-468"
  },
  {
-  "key": "c6061b159befc426",
+  "key": "a7aab98f2df1ed50",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "const said = dataBlanked(cmd);",
   "replace": "const said = cmd;",
   "expect_red": [
-   "TST-1964"
+   "TST-2285"
   ],
   "why": "データの字まで数えると、gh や push の字を探す・書き留めるだけの命令が止まる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
   "key": "f614d2989c7274ea",
@@ -16922,7 +16922,7 @@
   ],
   "why": "書いた後の段を見ないと、書いて走らせる台本の gh が隠れる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
   "key": "6874b8b7221dec55",
@@ -16934,19 +16934,19 @@
   ],
   "why": "git の hooks へ書く本文は、後の commit が走らせる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
-  "key": "7e63f84f1c1fa67e",
+  "key": "9119e4a8e1213b6e",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "steps === null || !steps.every(readStep)",
+  "find": "steps === null || !steps.every(ok)",
   "replace": "steps === null",
   "expect_red": [
    "TST-1965"
   ],
   "why": "読むだけでない段が在っても空けると、探した字を殻へ流す形が隠れる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
   "key": "57e8470bfbc69855",
@@ -16958,7 +16958,7 @@
   ],
   "why": "輪の変数が PATH だと、道具の探し先が替わる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
   "key": "eb63388abd87c64f",
@@ -16970,7 +16970,7 @@
   ],
   "why": "sort -o と uniq の 2 つ目の名は書き先になる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
   "key": "595b0e380a2f138d",
@@ -16982,55 +16982,55 @@
   ],
   "why": "rg --pre は渡した語を走らせる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
-  "key": "0dfb189a951b8d76",
+  "key": "fdbabd95523e7646",
   "file": "plugins/vicara/hooks/publish-guard.mts",
-  "find": "if (!to) return cmd;",
+  "find": "if (!to) return null;",
   "replace": "if (!to) continue;",
   "expect_red": [
    "TST-1965"
   ],
   "why": "探した字を file に書く形は、後で走らせる台本になりうる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-477"
+  "promise": "PRM-1064"
  },
  {
-  "key": "9419a43e540e44e6",
+  "key": "303a1611bcfebaa5",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "if (Object.hasOwn(GH_LOOKS, seg[1] ?? \"\") && seg[0] === \"gh\" && GH_LOOKS[seg[1]].includes(seg[2] ?? \"\")) continue;",
   "replace": "",
   "expect_red": [
-   "TST-1966"
+   "TST-2286"
   ],
   "why": "文を出さない呼び出しまで一覧に当てると、読むだけの gh が止まる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-478"
+  "promise": "PRM-1065"
  },
  {
-  "key": "7cc6808907529163",
+  "key": "ddb5b81da4b8a42c",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "!ts.some((t) => t.repo.toLowerCase() === r.toLowerCase())",
   "replace": "true",
   "expect_red": [
-   "TST-1966"
+   "TST-2286"
   ],
   "why": "送り先の repo の名前が一覧の語に当たると、その repo へは -R の付いた gh が全部止まる（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-478"
+  "promise": "PRM-1065"
  },
  {
-  "key": "49a81d2ddcc9ce42",
+  "key": "54a5c1d3a6e65f67",
   "file": "plugins/vicara/hooks/publish-guard.mts",
   "find": "const odd = g.flagged",
   "replace": "const odd = ([] as string[])",
   "expect_red": [
-   "TST-1966"
+   "TST-2286"
   ],
   "why": "送り先でない -R の値を外すと、そこに書いた語を見落とす（2026-12-24）",
   "by": "skill",
-  "promise": "PRM-478"
+  "promise": "PRM-1065"
  },
  {
   "key": "2f858fa5c58978a7",
@@ -21832,5 +21832,281 @@
   "why": "台帳が 1 MiB を超えると前の版の鍵が読めず、全部の的を新しいと数える",
   "by": "skill",
   "promise": "PRM-61"
+ },
+ {
+  "key": "b51c0ad22f271979",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "|repo\\s+(?:view|list))(?=",
+  "replace": ")(?=",
+  "expect_red": [
+   "TST-2283"
+  ],
+  "why": "repo の様子を輪の中で見るだけの命令が止まる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1062"
+ },
+ {
+  "key": "ad845a60d3158cd7",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (!ADDS_WORDS.test(cmd)) left = ",
+  "replace": "left = ",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "eval が後ろに -X DELETE を足す形を、読むだけと言ってしまう（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "d59292aa90633d5d",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "|(?:^|[;&|({\\n]|(?<![\\w-])(?:do|then|else))[ \\t]*\\.[ \\t]+[^\\s;&|]/u;",
+  "replace": "/u;",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "読み込んだ file が輪の変数を決め直すと、道の後ろに語が足される（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "2398d1a953718336",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "every((v) => loopWord(cmd, v[1]))",
+  "replace": "every(() => true)",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "裸の変数は殻が 2 語以上に割りうるので、方法や欄が隠れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "34fcd7b80dda2728",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!SETS_NAMES.test(cmd) && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "read や set -A で決め直した変数を、素の語と読んでしまう（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "64ac37022b41066f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "sets.length > 0 && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "この命令が決めていない変数を、素の語と読んでしまう（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "a3c65714e7b78707",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "sets.every((m) => ",
+  "replace": "sets.some((m) => ",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "輪の後ろで決め直した変数を、素の語と読んでしまう（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "6ff67199229ba684",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "|[;|)\\\\n\\`])`, \"gu\")",
+  "replace": "|[;|)\\\\n\\` -])`, \"gu\")",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "道の後ろの -f や -X を見ないと、書く gh api が輪の中で通る（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "dd9ec02ed4306f36",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "/^[\"']/u.test(where) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2288"
+  ],
+  "why": "二重引用の中の変数は 1 語のままなので、止めると読むだけの命令が止まる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "e14ed483850a5171",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "const notes = noteSpans(cmd);",
+  "replace": "const notes = null as [number, number][] | null;",
+  "expect_red": [
+   "TST-2285"
+  ],
+  "why": "控えを書いた後に読むだけの段が続く命令が、本文の字で止まる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "966f82df7de92df7",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": " || (m && !place(m[2]))",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "決めていない変数の道は、git の hooks を指しうる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "917a984840e0565c",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "RUN_PLACE.test(v[2]) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "変数に git の hooks の道を入れると、そこへ書く本文が隠れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "7ef5985fdc4b6861",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "set.has(v[1])) return false",
+  "replace": "false) return false",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "決め直した変数では、どこへ書くかを 1 行ずつ読めない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "1207b8d5f746eaa8",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "bare.slice(1).every((w) => w === \"-p\" || place(w))",
+  "replace": "true",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "git の hooks へ移ってから書く本文は、後の commit が走らせる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "7e3b0e8969eb418e",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "seg[0] === \"date\"",
+  "replace": "true",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "書いた file を同じ命令で走らせる台本の gh が隠れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "fb247feef6294911",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": ", repo: [\"view\", \"list\"] };",
+  "replace": " };",
+  "expect_red": [
+   "TST-2286"
+  ],
+  "why": "文を出さない gh repo view が、repo の名そのもので止まる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1065"
+ },
+ {
+  "key": "46bf8bb606b93316",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "|[\\w\\]]\\+?=\\(",
+  "replace": "",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "配列に入れた gh api は、後ろで欄や方法を足せる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "87b3c09d548e00b8",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(?:[12]|&)?>>?(?:&[12]|",
+  "replace": "[12]?>>?(?:&[12]|",
+  "expect_red": [
+   "TST-2288"
+  ],
+  "why": "両方の出力を捨てる読むだけの命令が止まる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "bb386f10b3f4b256",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "seg.slice(seg.findIndex((w) => !LEAD_WORD.has(w)))",
+  "replace": "seg",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": "輪の中で git の hooks へ移ってから書く本文は、後の送りが走らせる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
+ },
+ {
+  "key": "d77303de5442f71c",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "$|&(?!>)",
+  "replace": "$|&",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "&> の & を呼び出しの終わりと読むと、その後ろの欄が隠れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "7fe9f8367c489b9f",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "!/(?<!\\w)IFS(?!\\w)/u.test(cmd) && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "IFS を替えると、素の語の変数も 2 語以上に割れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "a2ebcef2517a89aa",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "\\\\$\\\\w+(?!\\\\w)|",
+  "replace": "\\\\$\\\\w+|",
+  "expect_red": [
+   "TST-2287"
+  ],
+  "why": "変数の多い道で判定が 60 秒より長くなり、門が間に合わない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1063"
+ },
+ {
+  "key": "96f4eacb32f7e4cd",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "|\\.?hooks|\\.?githooks|",
+  "replace": "|hooks|githooks|",
+  "expect_red": [
+   "TST-1965"
+  ],
+  "why": ".githooks へ書く本文は、後の送りが走らせる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1064"
  }
 ]

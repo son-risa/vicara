@@ -9412,7 +9412,19 @@
  },
  "PRM-467": {
   "text": "publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks と gh run view・list・watch を素の字で書いた形）なら、段で読めない gh の数え（PRM-432・PRM-437・PRM-438）に入れない。輪・$( )・2 つ目の cd の中でも、命令が読めない形でも同じ。それ以外の gh の語が 1 つでも在れば、前と同じに数える。送り（git push）の数えは変えない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "読むだけの呼び出しに gh repo view・list と、読むだけの gh api を足した。オーナーの許し（2026-12-27）。1 週間に 246 回止め、ほとんどが読むだけの命令か、file に書く文章だった",
+   "date": "2026-12-27",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1062",
+    "PRM-1063"
+   ]
+  },
   "kind": "own",
   "source": "requirement",
   "module": "publish-guard",
@@ -9423,6 +9435,7 @@
    "date": "2026-12-23",
    "subject": "公開の clone で、PR や CI の様子を輪や $( ) の中で読むだけの命令が unreadable で止まった（12-22〜12-23 に 7 件ほど）。オーナーの許し（2026-12-23）"
   },
+  "no_target": "引退した。的は PRM-1062 に移した（2026-12-27）",
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh（pr list・view・checks、run view・list・watch）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す"
  },
  "PRM-468": {
@@ -9457,7 +9470,18 @@
  },
  "PRM-477": {
   "text": "publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない。データの字は、次の 2 つだけ。(1) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。(2) file を 1 つ書いてそこで終わる命令の、区切りを引用した heredoc の本文（cat と tee）。それ以外は前と同じに数えて止める",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "データの字に、控えを書いた後に読むだけの段が続く命令の本文を足した。オーナーの許し（2026-12-27）。1 週間に 246 回止め、ほとんどが読むだけの命令か、file に書く文章だった",
+   "date": "2026-12-27",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1064"
+   ]
+  },
   "kind": "own",
   "source": "requirement",
   "module": "publish-guard",
@@ -9470,11 +9494,23 @@
    "date": "2026-12-24",
    "subject": "7 日で止めた 137 命令のうち 63 は、gh・push の字が検索の型・引用・heredoc の本文だけに在った。オーナーの許し（2026-12-24、朝の 1 通の 2）"
   },
+  "no_target": "引退した。的は PRM-1064 に移した（2026-12-27）",
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と file に書く本文（区切りを引用した heredoc）の中の gh・push・cd の字は数えず、公開の clone でも通す"
  },
  "PRM-478": {
   "text": "publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す。外すのは、その値が公開と判じた repo の名と同じときだけ。文を出さない呼び出し（gh pr list・view・checks と gh run list・view・watch を、前に何も置かず書いた形）は、語も file も当てない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "文を出さない呼び出しに gh repo view・list を足した。オーナーの許し（2026-12-27）。1 週間に 246 回止め、ほとんどが読むだけの命令か、file に書く文章だった",
+   "date": "2026-12-27",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1065"
+   ]
+  },
   "kind": "own",
   "source": "requirement",
   "module": "publish-guard",
@@ -9487,6 +9523,7 @@
    "date": "2026-12-24",
    "subject": "idp の gh pr list -R son-risa/maynae が、repo の名前そのものが一覧の語に当たって止まった。オーナーの許し（2026-12-24）"
   },
+  "no_target": "引退した。的は PRM-1065 に移した（2026-12-27）",
   "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の、送り先を指す -R の値と、文を出さない呼び出し（pr list・view・checks、run list・view・watch）は一覧の語に当てない"
  },
  "PRM-479": {
@@ -19733,5 +19770,73 @@
    "subject": "的の一覧が 1 MiB を超えて前の版を読めず、どの PR も全部の的を当てていた"
   },
   "check": "PR の絞り: 的の一覧が 1 MiB を超えても、前の版と比べて選ぶ"
+ },
+ "PRM-1062": {
+  "text": "publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks、gh run view・list・watch、gh repo view・list を素の字で書いた形と、PRM-1063 の gh api）なら、段で読めない gh の数え（PRM-432・PRM-437・PRM-438）に入れない。輪・$( )・2 つ目の cd の中でも、命令が読めない形でも同じ。それ以外の gh の語が 1 つでも在れば、前と同じに数える。送り（git push）の数えは変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a740490",
+   "date": "2026-12-27",
+   "subject": "publish-guard の「読めない形」が 12-19〜12-26 に 246 回止めた。読むだけの命令と、file に書く文章を止めていた。オーナーの許し（2026-12-27）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh 8 種類（pr list・view・checks、run view・list・watch、repo view・list）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す"
+ },
+ "PRM-1063": {
+  "text": "publish-guard は、読むだけと言い切れる gh api を、読むだけの gh（PRM-1062）に数える。言い切れるのは、命令の頭に在り、repos/ で始まる道が 1 つで、ほかの語が答えの形だけを決める旗（--paginate・--slurp・--silent・--jq・-q）と出力先だけの形。道の中の変数は、二重引用の中か、素の語を回す for の変数だけ。方法・欄・入力・見出しの旗が在る形と、語を足す道具や殻（xargs・eval・sh など）か配列の代入が命令に在る形と、IFS が在る命令の裸の変数は、前と同じに数えて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a740490",
+   "date": "2026-12-27",
+   "subject": "publish-guard の「読めない形」が 12-19〜12-26 に 246 回止めた。読むだけの命令と、file に書く文章を止めていた。オーナーの許し（2026-12-27）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api（repos/ の道 1 つと、答えの形だけを決める旗）は、公開の clone の輪・$( )・2 つ目の cd の中でも数えずに通す"
+ },
+ "PRM-1064": {
+  "text": "publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない。データの字は、次の 3 つだけ。(1) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。(2) file を 1 つ書いてそこで終わる命令の、区切りを引用した heredoc の本文（cat と tee）。(3) 控えの file を 1 つ以上書き、ほかの段が全部読むだけの命令の、同じ形の本文と、検索の一重引用の語。書く先が git の hooks や設定の場所なら含めない。それ以外は前と同じに数えて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a740490",
+   "date": "2026-12-27",
+   "subject": "publish-guard の「読めない形」が 12-19〜12-26 に 246 回止めた。読むだけの命令と、file に書く文章を止めていた。オーナーの許し（2026-12-27）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と、file に書く本文（区切りを引用した heredoc。ほかの段が全部読むだけなら、後ろに段が在ってもよい）の中の gh・push・cd の字は数えず、公開の clone でも通す"
+ },
+ "PRM-1065": {
+  "text": "publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す。外すのは、その値が公開と判じた repo の名と同じときだけ。文を出さない呼び出し（gh pr list・view・checks、gh run list・view・watch、gh repo view・list を、前に何も置かず書いた形）は、語も file も当てない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "publish-guard",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a740490",
+   "date": "2026-12-27",
+   "subject": "publish-guard の「読めない形」が 12-19〜12-26 に 246 回止めた。読むだけの命令と、file に書く文章を止めていた。オーナーの許し（2026-12-27）"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 公開の repo への gh の、送り先を指す -R の値と、文を出さない呼び出し（pr list・view・checks、run list・view・watch、repo view・list）は一覧の語に当てない"
  }
 }
