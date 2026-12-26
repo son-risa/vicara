@@ -14918,5 +14918,149 @@
   "promise": "PRM-1041",
   "why": "別の台帳の結果が混ざっても気づかない",
   "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "add(\"門\", \"maynae\", `${UPSTREAM.hooks}/${basename(script)}`, event);",
+  "replace": ";",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 拾うのは作法・体・方針の 1 つずつと、門の台本 × 時点。maynae の写しは 1 回だけ数え、元の file が無ければ落ちる",
+  "promise": "PRM-1046",
+  "why": "取り込んだ門が拾う一覧から抜け、行を書き忘れても緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "if (!command.includes(\"/hooks/dispatch.mts\")) add(",
+  "replace": "if (false) add(",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+  "promise": "PRM-1046",
+  "why": "入口を通らず直につないだ門のもれに気づかない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "if (!upstream.has(n)) add(\"体\"",
+  "replace": "if (true) add(\"体\"",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 拾うのは作法・体・方針の 1 つずつと、門の台本 × 時点。maynae の写しは 1 回だけ数え、元の file が無ければ落ちる",
+  "promise": "PRM-1046",
+  "why": "maynae の体の写しを 2 回数える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "add(\"方針\", \"vicara\", `.vicara/policies.json#${p.id}`, \"選ぶ前\");",
+  "replace": "void p;",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+  "promise": "PRM-1046",
+  "why": "方針を足しても、もれに出ない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "missing: [...have].filter((k) => !named.has(k))",
+  "replace": "missing: [] as string[]",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+  "promise": "PRM-1046",
+  "why": "名簿に無い箱が在っても緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "gone: live.filter(([, b]) => !have.has(keyOf(b)))",
+  "replace": "gone: live.filter(() => false)",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: repo から消えた箱の行と、同じ箱の 2 つ目の行が出る。引退の行は出ず、引退と書いた箱がまだ在ればもれに出る",
+  "promise": "PRM-1046",
+  "why": "無くなった箱の行が残っても緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "const live = Object.entries(rows).filter(([, b]) => b.state !== \"引退\");\n  const have",
+  "replace": "const live = Object.entries(rows);\n  const have",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: repo から消えた箱の行と、同じ箱の 2 つ目の行が出る。引退の行は出ず、引退と書いた箱がまだ在ればもれに出る",
+  "promise": "PRM-1046",
+  "why": "引退と書いた箱がまだ動いていても気づかない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "[p.kind, p.repo, p.where, eventOf(p.point)]",
+  "replace": "[p.kind, p.repo, p.where]",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+  "promise": "PRM-1046",
+  "why": "同じ門に時点を足しても、もれに出ない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "process.exitCode = missing.length + gone.length",
+  "replace": "process.exitCode = 0 * missing.length + gone.length",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 入口の check は、合えば終了値 0、もれ・消えた箱・決めていない語・的の無い行のどれか 1 つで終了値 1。知らない命令は 2",
+  "promise": "PRM-1046",
+  "why": "もれを出しても終了値が 0 で、赤にならない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "if (!HOWS.includes(b.how.split(\"（\")[0]))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 種類・効き方・状態は決めた語、族と手筋は表に在る番号だけ。外れた欄が 1 つずつ出る",
+  "promise": "PRM-1047",
+  "why": "決めていない言い方の行が混ざり、種類ごとに数えられない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "if (f !== \"無し\" && !families.includes(f))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 種類・効き方・状態は決めた語、族と手筋は表に在る番号だけ。外れた欄が 1 つずつ出る",
+  "promise": "PRM-1047",
+  "why": "表に無い族の番号を書いても気づかない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "aimed.has(b.where.replace(\"plugins/vicara/\", \"\"))",
+  "replace": "true",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）",
+  "promise": "PRM-1048",
+  "why": "的の無い門を「在る」と書いても緑のまま",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "return !existsSync(scenes) || !/\\bcut: \\[/.test(readFileSync(scenes, \"utf-8\"));",
+  "replace": "return !existsSync(scenes);",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）",
+  "promise": "PRM-1048",
+  "why": "行を 1 つも抜かない場面の file を、的と数える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "b[c].startsWith(YET)",
+  "replace": "b[c] === YET",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない",
+  "promise": "PRM-1049",
+  "why": "註を添えた「まだ」が数から抜け、済んだように見える",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "b.kind === kind && b.state !== \"引退\"",
+  "replace": "b.kind === kind",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない",
+  "promise": "PRM-1049",
+  "why": "引退の行まで数え、残りの数が減らない",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/boxes.mts",
+  "find": "b.target.split(\"（\")[0] === AIMS && ",
+  "replace": "",
+  "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）",
+  "promise": "PRM-1048",
+  "why": "行が別の所を指していても、的が在ることにする",
+  "by": "skill"
  }
 ]

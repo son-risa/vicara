@@ -333,5 +333,38 @@
    "where",
    "since"
   ]
+ },
+ "box": {
+  "label": "箱",
+  "prefix": "B",
+  "file": "boxes.json",
+  "doc": "走っている間に、人の手なしで AI の動きを変える**仕掛け**（作法・門・体・方針）。もれは `scripts/boxes.mts` が見る",
+  "columns": [
+   "kind",
+   "repo",
+   "where",
+   "point",
+   "how",
+   "families",
+   "pattern",
+   "target",
+   "runs",
+   "line",
+   "state"
+  ],
+  "layout": "table",
+  "required": [
+   "kind",
+   "repo",
+   "where",
+   "point",
+   "how",
+   "families",
+   "pattern",
+   "target",
+   "runs",
+   "line",
+   "state"
+  ]
  }
 }

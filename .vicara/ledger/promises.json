@@ -19457,5 +19457,73 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / owner-not-mentioned: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1046": {
+  "text": "repo に在る作法・門（台本 × 時点）・体・方針に、箱の名簿（boxes.json）の行が無い物が 1 つでも在るか、名簿の行の指す箱が repo に無ければ、確かめ（boxes.mts check）が赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "箱の名簿と、もれの確かめ。オーナーの許し 2026-12-26（vicara にこの名簿ともれの確かめを作り、約束の台帳に足す）"
+  },
+  "check": "TS の試験 test_boxes.ts: 箱の名簿: repo に在る作法・門・体・方針のどれにも、名簿の行がちょうど 1 つ在る"
+ },
+ "PRM-1047": {
+  "text": "箱の名簿の種類・効き方・状態は決めた語だけ、失敗の族と手筋は表に在る番号だけを使い、外れた行は確かめが赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "箱の名簿と、もれの確かめ。オーナーの許し 2026-12-26（vicara にこの名簿ともれの確かめを作り、約束の台帳に足す）"
+  },
+  "check": "TS の試験 test_boxes.ts: 箱の名簿: 種類・効き方・状態は決めた語、族と手筋は表に在る番号だけ。外れた欄が 1 つずつ出る"
+ },
+ "PRM-1048": {
+  "text": "箱の名簿で的が在ると書いた vicara の門・作法・体の、書いた所に的が無ければ、確かめが赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "箱の名簿と、もれの確かめ。オーナーの許し 2026-12-26（vicara にこの名簿ともれの確かめを作り、約束の台帳に足す）"
+  },
+  "check": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）"
+ },
+ "PRM-1049": {
+  "text": "箱の名簿の数え（boxes.mts count）は、種類ごとに、生きている行と「まだ」で始まる欄の数を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "箱の名簿と、もれの確かめ。オーナーの許し 2026-12-26（vicara にこの名簿ともれの確かめを作り、約束の台帳に足す）"
+  },
+  "check": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない"
  }
 }

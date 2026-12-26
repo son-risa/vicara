@@ -81,6 +81,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_docs_and_points.ts"], "umb": "**文書・skill・強制点・門の文・OSS の試験（TypeScript）が通る**（文書と実装がずれず、門の文が表を通り、出さない物が OSS 側に混ざらないこと）", "each": "test_docs_and_points.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_mutation_harness.ts"], "umb": "**変異の器と台帳の試験（TypeScript）が通る**（台帳が腐らず、器の綴り・出口・約束の一覧がそろうこと）", "each": "test_mutation_harness.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_topology_data.ts"], "umb": "**繋ぎの正本の器の TS 版の試験（TypeScript）が通る**（同じ data で Python 版と同じ印字と .md を出すこと）", "each": "test_topology_data.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_boxes.ts"], "umb": "**箱の名簿と、もれの確かめの試験（TypeScript）が通る**", "each": "test_boxes.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_topology_families.ts"], "umb": "**族・手筋・軸2 の試験（TypeScript）が通る**（繋ぎの正本が両側から食い違わず、一軍の欄が埋まっていること）", "each": "test_topology_families.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_topology_candidates.ts"], "umb": "**候補・未決・文書の番号の試験（TypeScript）が通る**（登録した確かめ方がいまも同じ値を返し、候補の昇格が両側で食い違わないこと）", "each": "test_topology_candidates.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_ci_local.ts"], "umb": "**手元 CI の走らせ役の試験（TypeScript）が通る**（印・配布物の版・重なりの番人・段の一時の置き場が、走らせ役の振る舞いのまま保たれること）", "each": "test_ci_local.ts", "timeout": 300},

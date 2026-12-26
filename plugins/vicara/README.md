@@ -20,9 +20,9 @@ hooks/         Gates (21) behind a single dispatcher (dispatch.mts + registry.js
 tests/         Contract tests (run_contract.mts runs the test_*.ts files), mutation testing (test_mutations.py + mutations.json),
                and other tests (reachability, letters, ...)
 data/          Canonical ledgers: families, patterns, enforcement points, mechanisms, topologies,
-               candidates, checks
+               candidates, checks, knobs, boxes
 scripts/       Local CI (ci_local.mts), idle-time checking (mutation_idle.mts), deferred targets
-               (mutation_defer.mts), and more
+               (mutation_defer.mts), what the roster of boxes misses (boxes.mts), and more
 evals/         Ledger readers the tests use (ledger_names.mts, ledger_read.mts, rules.json).
                The evaluation tools and pre-registrations moved to son-risa/maynae-evals (private) on 2026-11-09
 docs/          Authoring rules, theory and operations (docs/README.md is the index), incident map, plan, requirements

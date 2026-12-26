@@ -1,0 +1,1770 @@
+{
+ "_why": [
+  "**箱 —— 走っている間に、人の手なしで AI の動きを変える仕掛け。**（2026-12-26）",
+  "",
+  "**何に使うか。** 仕掛けが名簿にもれなく在り、どの仕掛けにも、効かなくなったら赤になる確かめ（的）が在るかを見る。",
+  "  **作法・門・体・方針を足す・外す・時点を変える PR は、ここの行も同じ PR で直す。** 忘れると試験 `test_boxes.ts` が赤になる。",
+  "  手元で見るのは `node plugins/vicara/scripts/boxes.mts check`、「まだ」の数は `… boxes.mts count`。",
+  "",
+  "**1 行が 1 箱。** 作法は skill 1 つ、体は定義 1 つ、方針は `.vicara/policies.json` の 1 件、門は台本 1 本 × 効く時点 1 つ。",
+  "  maynae から取り込んだ物は 1 回だけ数え、`repo` を maynae、`where` を maynae の中の道にする。",
+  "  入れない物: 値（`knobs.json`）・人が手で打つ道具・repo の CI の決まり（次の段で足す）・memory（個人の話が混ざるので、公開の repo に書かない）。",
+  "  もれの確かめが見ない所: plugin の `commands/`、`agents/` の下の folder、repo 直下の `.claude/` と `CLAUDE.md`（2026-12-26 はどれも無い）。",
+  "  `registry.json` の `on_failure` の印も見ない。印の在る門（PostToolUse の cut-note と ledger-watch）は、道具が失敗したとき（PostToolUseFailure）にも動くが、行は PostToolUse の 1 つ。失敗のときは止められず、知らせるだけになる。",
+  "",
+  "**`how`** は 止める・書き直す・知らせる・読ませる・数えるだけ のどれかで始める。「数えるだけ」は、その時点では AI の動きを変えない物。",
+  "**`families`** は `families.json` の番号。**読んで選んだ物で、測った結びではない。** 31 の族のどれにも当たらなければ「無し」。",
+  "**`pattern`** は `patterns.json` の番号。合う手筋が在るときだけ書く。",
+  "**`target`** は、的の在る file。門は台本の単位で見た。**どの時点にも的が在ることは、まだ確かめていない。** 的が全部赤になることも言っていない。",
+  "**`runs` と `line`** は、答えが毎回変わる作法・体・方針だけ。1 回の走りで決まる門は「−」。",
+  "  作法と体の値は `scripts/behavior_mutation.mts` の夜の走りの物（`--n` と `verdict`）。",
+  "**決まっていない欄は「まだ」で始める。** 数えられるようにするため、ほかの言い方をしない。",
+  "**`state`** は 有効・試し・引退。方針は、オーナーが妥当と言った物が有効、提案のままの物が試し。止める前に数を見ている門も試し。",
+  ""
+ ],
+ "B1": {
+  "kind": "作法",
+  "repo": "vicara",
+  "where": "plugins/vicara/skills/estimation-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "T-4"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/estimation-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B2": {
+  "kind": "作法",
+  "repo": "vicara",
+  "where": "plugins/vicara/skills/git-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/git-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B3": {
+  "kind": "作法",
+  "repo": "vicara",
+  "where": "plugins/vicara/skills/policy-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/policy-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B4": {
+  "kind": "作法",
+  "repo": "vicara",
+  "where": "plugins/vicara/skills/review-checklist/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "I-11",
+   "I-13"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/review-checklist.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B5": {
+  "kind": "作法",
+  "repo": "maynae",
+  "where": "packages/manners/skills/plain-writing/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/plain-writing.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B6": {
+  "kind": "作法",
+  "repo": "maynae",
+  "where": "packages/manners/skills/report-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/report-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B7": {
+  "kind": "作法",
+  "repo": "maynae",
+  "where": "packages/manners/skills/requirements-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/requirements-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B8": {
+  "kind": "作法",
+  "repo": "maynae",
+  "where": "packages/manners/skills/research-manners/SKILL.md",
+  "point": "仕事の前（作法を呼び出したとき）",
+  "how": "読ませる",
+  "families": [
+   "T-2",
+   "T-7"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/research-manners.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B9": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/peer-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "K-28",
+   "K-29",
+   "T-5",
+   "T-7",
+   "T-9",
+   "T-10"
+  ],
+  "pattern": [
+   "P1",
+   "P2",
+   "P4",
+   "P5",
+   "P6",
+   "P8",
+   "P12",
+   "P21"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B10": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/body-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "K-28"
+  ],
+  "pattern": [
+   "P28"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B11": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/payload-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "T-4",
+   "T-5"
+  ],
+  "pattern": [
+   "P18",
+   "P19"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B12": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/branch-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B13": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/run-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "K-27"
+  ],
+  "pattern": [
+   "P21",
+   "P27"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B14": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/bell-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "K-29"
+  ],
+  "pattern": [
+   "P21"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B15": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/rc-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "I-24"
+  ],
+  "pattern": [
+   "P32"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B16": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/push-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "I-26"
+  ],
+  "pattern": [
+   "P33"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B17": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/defer-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B18": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/discard-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B19": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/secret-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B20": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/review-recorder.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B21": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/pr-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "T-9"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B22": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/promo-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "T-9"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B23": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/publish-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B24": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/cut-note.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "書き直す（切る命令を、全体の行数も出す形に）",
+  "families": [
+   "T-2"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B25": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/anchor-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B26": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/promise-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B27": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/npm-age-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B28": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/transcript-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B29": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/heavy-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B30": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/analogy-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B31": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/ledger-watch.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B32": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/lang-guard.mts",
+  "point": "PreToolUse（道具を使う前）",
+  "how": "止める（合間の文が決めた言語でなかった次の道具を 1 回だけ）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B33": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/peer-guard.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "T-6",
+   "T-9"
+  ],
+  "pattern": [
+   "P3"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B34": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/hearsay-guard.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "I-19",
+   "T-2",
+   "T-3",
+   "T-7"
+  ],
+  "pattern": [
+   "P26",
+   "P34",
+   "P35"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B35": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/intent-guard.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "T-2",
+   "T-8"
+  ],
+  "pattern": [
+   "P22"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B36": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/cut-note.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "知らせる",
+  "families": [
+   "T-2"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B37": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/ledger-watch.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B38": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/plain-note.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B39": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/lang-guard.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B40": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/lang-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B41": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/peer-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "K-30",
+   "T-2",
+   "T-5",
+   "T-6"
+  ],
+  "pattern": [
+   "P3",
+   "P7",
+   "P9",
+   "P13"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B42": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/hearsay-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める（形によっては、既定では記録だけ）",
+  "families": [
+   "I-19",
+   "T-2",
+   "T-3",
+   "T-7"
+  ],
+  "pattern": [
+   "P26",
+   "P34",
+   "P35"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B43": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/rc-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "数えるだけ（何もせずに返す。判じるのは道具を使う前だけ）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B44": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/push-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B45": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/intent-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "T-2",
+   "T-8"
+  ],
+  "pattern": [
+   "P22"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B46": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/token-advice.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "数えるだけ（人の画面に知らせ、AI には渡さない）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B47": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/ledger-watch.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B48": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/progress-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "止める",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B49": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/plain-note.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B50": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/stall-watch.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "試し"
+ },
+ "B51": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/policy-guard.mts",
+  "point": "Stop（返事の終わり）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "試し"
+ },
+ "B52": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/ledger-watch.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B53": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/review-recorder.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "数えるだけ",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B54": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/progress-note.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B55": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/progress-judge.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "知らせる（語の一覧が外れ、判定が当たったときだけ）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B56": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/plain-note.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B57": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/usage-note.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B58": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/hearsay-guard.mts",
+  "point": "SubagentStop（体の終わり）",
+  "how": "止める（形によっては、既定では記録だけ）",
+  "families": [
+   "I-19",
+   "T-2",
+   "T-3",
+   "T-7"
+  ],
+  "pattern": [
+   "P26",
+   "P34",
+   "P35"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B59": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/intent-guard.mts",
+  "point": "SubagentStop（体の終わり）",
+  "how": "止める",
+  "families": [
+   "T-2",
+   "T-8"
+  ],
+  "pattern": [
+   "P22"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B60": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/peer-guard.mts",
+  "point": "SubagentStop（体の終わり）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "T-9"
+  ],
+  "pattern": [
+   "P3"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B61": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/idle-note.mts",
+  "point": "SessionStart（会話の始め）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B62": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/peer-guard.mts",
+  "point": "SessionStart（会話の始め）",
+  "how": "数えるだけ（後の判定のために控える）",
+  "families": [
+   "K-30"
+  ],
+  "pattern": [
+   "P3"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B63": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/compact-note.mts",
+  "point": "SessionStart（会話の始め）",
+  "how": "読ませる",
+  "families": [
+   "T-7"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B64": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/token-advice.mts",
+  "point": "SessionStart（会話の始め）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B65": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/compact-note.mts",
+  "point": "PreCompact（圧縮の前）",
+  "how": "数えるだけ（圧縮の後に読ませる便を書く）",
+  "families": [
+   "T-7"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B66": {
+  "kind": "体",
+  "repo": "maynae",
+  "where": "packages/bodies/agents/blind-reader.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "I-21",
+   "T-5",
+   "T-10"
+  ],
+  "pattern": [
+   "P28"
+  ],
+  "target": "plugins/vicara/behavior/blind-reader.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B67": {
+  "kind": "体",
+  "repo": "maynae",
+  "where": "packages/bodies/agents/clusterer.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "T-5",
+   "T-6"
+  ],
+  "pattern": [
+   "P7"
+  ],
+  "target": "plugins/vicara/behavior/clusterer.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B68": {
+  "kind": "体",
+  "repo": "maynae",
+  "where": "packages/bodies/agents/gatekeeper.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "T-9"
+  ],
+  "pattern": [
+   "P2"
+  ],
+  "target": "plugins/vicara/behavior/gatekeeper.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B69": {
+  "kind": "体",
+  "repo": "maynae",
+  "where": "packages/bodies/agents/peer.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "T-5"
+  ],
+  "pattern": [
+   "P14"
+  ],
+  "target": "plugins/vicara/behavior/peer.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B70": {
+  "kind": "体",
+  "repo": "maynae",
+  "where": "packages/bodies/agents/replicator.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "T-5"
+  ],
+  "pattern": [
+   "P14"
+  ],
+  "target": "plugins/vicara/behavior/replicator.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B71": {
+  "kind": "体",
+  "repo": "vicara",
+  "where": "plugins/vicara/agents/drafter.md",
+  "point": "起動のとき",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/behavior/drafter.mts（約束の行を抜く版）",
+  "runs": "場面 1 つ・版 1 つにつき 40 回",
+  "line": "全文の合格の率が、本文なしよりはっきり高い（片側の Fisher の正確検定で 0.05 未満）",
+  "state": "有効"
+ },
+ "B72": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P01",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B73": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P02",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B74": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P03",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B75": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P04",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B76": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P05",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "T-7"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B77": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P06",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B78": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P07",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B79": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P08",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B80": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P09",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B81": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P10",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B82": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P11",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B83": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P12",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B84": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P13",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B85": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P14",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B86": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P15",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B87": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P16",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B88": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P17",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B89": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P18",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B90": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P19",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B91": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P20",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B92": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P21",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B93": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P22",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B94": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P23",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B95": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P24",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B96": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P25",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B97": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P26",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B98": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P27",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "I-19"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B99": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P28",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "試し"
+ },
+ "B100": {
+  "kind": "方針",
+  "repo": "vicara",
+  "where": ".vicara/policies.json#P29",
+  "point": "選ぶ前（作法 policy-manners から読む）",
+  "how": "読ませる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "まだ",
+  "runs": "まだ",
+  "line": "まだ",
+  "state": "有効"
+ }
+}

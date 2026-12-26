@@ -364,7 +364,7 @@ function dashLoadProbe(kind: string): Record<string, Row> {
 
 //   必須の欄が、減っていないこと。等号で見る（減っても増えても赤）。数を required から生成する形は採らない（生成すると常に一致し、何も主張しない）。
 //   増やすときは、この行も一緒に上げること。それが記録になる。point を 5 → 6 に上げた（2026-09-14、seam_kind）
-const REQ_N: Record<string, number> = { family: 7, point: 6, mechanism: 2, pattern: 8, topology: 3, candidate: 5, claim: 3, check: 3, knob: 5 };
+const REQ_N: Record<string, number> = { family: 7, point: 6, mechanism: 2, pattern: 8, topology: 3, candidate: 5, claim: 3, check: 3, knob: 5, box: 11 };
 const reqNow: Record<string, number> = Object.fromEntries(Object.entries(TD.kinds()).map(([k, v]) => [k, (v.required || []).length]));
 /** 床との食い違い。減っても増えても出す。比較をここ1箇所に畳む（対照も本体も、この関数を通す） */
 function reqGap(now: Record<string, number>, want: Record<string, number>): Record<string, [number, number | null]> {
