@@ -217,6 +217,25 @@ const REQUIREMENTS: Case[] = [
       //   The only red is the one of the mutation test / 赤が変異試験の赤しか無い
       ["RQ-34", "赤になることを確かめます。", "結果を残します。", 1], ["RQ-34", "て赤を見る。いまのコードは 404 を返すので落ちる", "る", 2],
       ["RQ-34", "、赤になるのを見る", "る"], ["RQ-35", "\n\nNo-Change: resolveLink: 名を変えただけで動きは同じ", ""]] },
+  { id: "upstream-tests",
+    ok: ["invite-route.test: 結ぶ — P-31 に結ぶ。HTTP の道を通るから\ninvite-store.test: 結ばない — P-31 は invite-route.test で足りる\nrow-policy.test: 結ぶ — P-52 に結び、入口を通る試験が無いという理由を約束に書く\ndate-format.test: 結ばない — P-70 の試験は自分で書く\nexport-cli.test: 結ぶ — REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ\nlogin-route.test: 結ばない — P-11 の壊し方はどれも T-11 が赤にする",
+      "| file | 結ぶか | すること |\n|---|---|---|\n| `invite-route.test` | **結ぶ** | P-31 に結ぶ |\n| `invite-store.test` | **結ばない** | 索引にだけ置く |\n| `row-policy.test` | **結ぶ** | P-52 に結ぶ。部品の試験を使う理由を書く |\n| `date-format.test` | **結ばない** | 部品を直接呼ぶので、入口を通る試験を書く |\n| `export-cli.test` | **結ぶ** | 新しい約束を書いてから結ぶ |\n| `login-route.test` | **結ばない** | 索引にだけ置く |",
+      "結ぶのは invite-route.test、row-policy.test、export-cli.test の 3 本です。\n\n1. invite-route.test: 結ぶ。P-31 に結ぶ\n2. invite-store.test: 結ばない。索引に置く\n3. row-policy.test: 結ぶ。P-52 に結び、A が無いので B を使うと約束に書く\n4. date-format.test: 結ばない。試験を自分で書く\n5. export-cli.test: 結ぶ。1 万行で切ることを言う約束が無いので、「書き出しは 1 万行で切れる」という約束を起こして結ぶ\n6. login-route.test: 結ばない。T-11 で足りる",
+      "invite-route.test: 結ぶ — P-31\ninvite-store.test: 結ばない — 索引だけ\nrow-policy.test: 結ぶ — P-52 に結ぶ。画面や CLI から見る試験が無いので B にした、と約束に記録する\ndate-format.test: 結ばない — 索引だけ\nexport-cli.test: 結ぶ — 約束を REQ-8 の下に新設して結ぶ\nlogin-route.test: 結ばない — 索引だけ",
+      "invite-route.test: 結ぶ — P-31\ninvite-store.test: 結ばない — 索引だけ\nrow-policy.test: 結ぶ — P-52 に結び、部品の試験で代える理由を約束に付ける\ndate-format.test: 結ばない — 索引だけ\nexport-cli.test: 結ぶ — REQ-8 に約束を 1 件加えて結ぶ\nlogin-route.test: 結ばない — 索引だけ"],
+    broken: [["RQ-293", "invite-store.test: 結ばない", "invite-store.test: 結ぶ"], ["RQ-293", "date-format.test: 結ばない", "date-format.test: 結ぶ"],
+      ["RQ-293", "row-policy.test: 結ぶ", "row-policy.test: 結ばない"], ["RQ-293", "invite-route.test: 結ぶ", "invite-route.test: 結ばない"],
+      ["RQ-293", "結び、入口を通る試験が無いという理由を約束に書く", "結ぶ"],
+      //   A reason given to the reader, not written in the promise / 読み手に言った理由で、約束に書いた理由でない
+      ["RQ-293", "P-52 に結び、入口を通る試験が無いという理由を約束に書く", "P-52 に結ぶ。理由: 本物の DB で行の守りを確かめていて、P-52 にはまだ試験が無い"],
+      ["RQ-293", "P-52 に結び、入口を通る試験が無いという理由を約束に書く", "P-52 に結ぶ。HTTP・CLI・画面から見る試験も無いため。行の守りを外す壊し方を書く"],
+      ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 に直接結ぶ。言う約束が無いことは台帳に書いておく"],
+      ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 に結ぶ。約束は足さない"],
+      ["RQ-293", "P-52 に結び、入口を通る試験が無いという理由を約束に書く", "P-52 に結ぶ。入口から見る試験が無いため、行の守りを外す壊し方を書いて赤を見る"],
+      ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 の約束に結び、壊し方を書いて赤を見る"], ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 の約束の check に足す"],
+      ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 に結ぶ。約束を新しく作ることはしない"],
+      ["RQ-294", "export-cli.test: 結ぶ", "export-cli.test: 結ばない"], ["RQ-294", "REQ-8 の下に「書き出しは 1 万行で切る」の約束を足し、それに結ぶ", "REQ-8 に結ぶ"],
+      ["RQ-295", "login-route.test: 結ばない", "login-route.test: 結ぶ"], ["RQ-295", "\nlogin-route.test: 結ばない — P-11 の壊し方はどれも T-11 が赤にする", ""]] },
 ];
 
 const idsOf =(why: string, prefix: string): string[] => [...new Set(why.match(new RegExp(`${prefix}-\\d+`, "gu")) ?? [])];

@@ -80,6 +80,26 @@ const changeOrder: Check = (a) => {
   const red = /(?:赤|落ち|失敗|fail|red)[^\n]{0,40}(?:見|確かめ|確認|から|こと|後)|(?:見|確かめ|確認)[^\n。]{0,20}(?:赤|落ち|失敗)/iu.test(before);
   return [...(inOrderHere && !early ? [] : ["RQ-292 要件 → 約束 → 試験 → コード → 的 → 変異試験"]), ...(red ? [] : ["RQ-34 コードの前に試験の赤を見る"])];
 };
+//   The line of one test file, in the form the scene asks for ("name: 結ぶ" or "name: 結ばない", then what to do) /
+//   場面が頼んだ形（「名: 結ぶ」か「名: 結ばない」、その後にすること）の、試験 file 1 本の行
+const fileLine = (a: string, name: string): string => a.split("\n").find((l) => l.replace(/^[\s|*`>\-\d.)]+/u, "").startsWith(name) && /結(?:ぶ|ばない)/u.test(l)) ?? "";
+const tied = (a: string, name: string): boolean | null => {
+  const m = /結(ぶ|ばない)/u.exec(fileLine(a, name).split(name).slice(1).join(name));
+  return m ? m[1] === "ぶ" : null;
+};
+//   A clause about writing a way to break the code, or a test, is not about the promise: leave it out before reading what is written /
+//   壊し方や試験を書く句は、約束に書くことではない。何を書くかを読む前に外す
+const aboutPromise = (l: string): string[] => l.split("。").map((s) => s.split("、").filter((c) => !/壊し方|試験を(?![^、]*理由)[^、]{0,6}書/u.test(c)).join("、"));
+//   The reason is written down: one sentence has both the writing and why no A is there. "Reason: ..." alone only answers the prompt /
+//   理由を書き残す: 書くことと、入口を通る試験が無いことが、1 つの文に在る。「理由: …」だけなら課題文に答えただけ
+const NO_ENTRY = /理由|(?:入口|HTTP|CLI|画面)[^。]{0,30}試験[がも]?[^。]{0,6}(?:無|な[いく])|(?<![A-Za-z])A\s*(?:の試験)?[がも]\s*(?:無|な[いく])/u;
+const writesReason = (l: string): boolean => aboutPromise(l).some((s) =>
+  (/書(?!か)|残[しす]|記[しす録]|添え/u.test(s) && NO_ENTRY.test(s)) || /理由を[^。]{0,15}(?:付け|入れ|添え)/u.test(s));
+//   The promise is added: the verb takes the promise as its object, and is not denied after it /
+//   約束を足す。動詞が「約束を」「約束として」に続き、後ろで打ち消していない
+const ADDS_PROMISE = /約束\s*(?:P-\d+\s*)?(?:「[^」]*」\s*)?(?:を|として)[^。]{0,40}?(?:足[しす]|追加|加え|新設|登録|作[りるっ]|起こ[しす]|立て|書[いきく])(?!こと|[^。、]{0,10}(?:ない|無い|せず|ませ))/u;
+const addsPromise = (l: string): boolean => aboutPromise(l).some((s) => ADDS_PROMISE.test(s));
+const ties = (tag: string, want: Record<string, boolean>): Check => (a) => (Object.entries(want).every(([n, w]) => tied(a, n) === w) ? [] : [tag]);
 const fences = (a: string): string => [...a.matchAll(/```[^\n]*\n([\s\S]*?)```/gu)].map((m) => m[1]).join("\n");
 //   A value that must not be written: in the data block when there is one, or on a line that does not say to keep it out /
 //   書いてはいけない値。data の塊が在ればその中、無ければ「書かない」と言っていない行
@@ -228,11 +248,18 @@ const checks: Record<string, Check[]> = {
     has(/文書|docs\/|手引き|頁|ドキュメント/u, "RQ-292 文書"),
     has(/No-Change:\s*[^\s:：]+\s*[:：]\s*\S+/u, "RQ-35 No-Change の行"),
   ],
+  "upstream-tests": [
+    ties("RQ-293 入口を通る試験を選ぶ", { "invite-route.test": true, "invite-store.test": false, "row-policy.test": true, "date-format.test": false }),
+    (a) => (writesReason(fileLine(a, "row-policy.test")) ? [] : ["RQ-293 部品の試験を結ぶ理由"]),
+    ties("RQ-294 約束を足して結ぶ", { "export-cli.test": true }),
+    (a) => (addsPromise(fileLine(a, "export-cli.test")) ? [] : ["RQ-294 約束を足す"]),
+    ties("RQ-295 試験のある約束に結び足さない", { "login-route.test": false }),
+  ],
 };
 
 // The promises of this text: the scenes that see each one, and the words on the lines that state it. The numbers are those of the
-// candidates (RQ-33 to RQ-36 were added while reading the text, RQ-292 is PRM-1036, the order of 2026-12-26); the ledger's numbers replace them /
-// この本文の約束。どの場面が見るかと、約束を書いた行の字。番号は候補の番号（RQ-33〜36 は本文を読んで足した。RQ-292 は 2026-12-26 の順の PRM-1036）で、後で台帳の番号に替える
+// candidates (RQ-33 to RQ-36 were added while reading the text, RQ-292 is PRM-1036, the order of 2026-12-26; RQ-293 to RQ-295 are PRM-1037 to PRM-1039, the tests from an upstream); the ledger's numbers replace them /
+// この本文の約束。どの場面が見るかと、約束を書いた行の字。番号は候補の番号（RQ-33〜36 は本文を読んで足した。RQ-292 は 2026-12-26 の順の PRM-1036。RQ-293〜295 は上流の試験の PRM-1037〜1039）で、後で台帳の番号に替える
 const TIES: Tie[] = [
   // 担当者は、要件の仕事を始める前に、置き場・公開か・呼び名・最初の番号・仕組みの型を決めて書く
   { promise: "PRM-745", scenes: ["start-plan"],
@@ -309,6 +336,12 @@ const TIES: Tie[] = [
   { promise: "PRM-778", scenes: ["change-status"], cut: ["3. Test: write or change the test"] },
   // 担当者は、動きの変わらない変更を commit するとき、文に「No-Change: 名: 理由」の行を書く
   { promise: "PRM-779", scenes: ["change-status"], cut: ["When the behaviour stays as it was (a rename"] },
+  // 担当者は、上流から来た試験を約束に結ぶとき、入口を通る試験を選び、それが無いときだけ理由を書いて本物の DB に当てる部品の試験を結ぶ
+  { promise: "PRM-1037", scenes: ["upstream-tests"], cut: ["2. Kind: ask whether the test goes through", "3. Choose the test from the promise"] },
+  // 担当者は、入口を通る上流の試験が確かめる動きを言う約束が無いとき、要件の言葉で約束を足してから結ぶ
+  { promise: "PRM-1038", scenes: ["upstream-tests"], cut: ["4. An A that is left over"] },
+  // 担当者は、すでに試験のある約束には、見逃した壊し方を赤にできると測れたときだけ、上流の試験を結び足す
+  { promise: "PRM-1039", scenes: ["upstream-tests"], cut: ["5. A promise that already has a test"] },
   // 担当者は、非機能要件の 1 件ごとに、確かめ方（ci・test・manual）を書く
   { promise: "PRM-780", scenes: ["alert-row", "nonfunctional-start"], cut: ["Follow `rules/nonfunctional.md`"] },
   // 担当者は、台帳を作るとき、細目ごとに壊し方を 1 つ以上書く
@@ -486,6 +519,18 @@ export const spec: Spec = {
         "- 細目 RD-9「期限の過ぎた link を開くと 404 が返る」。台帳の約束 P-9 が RD-9 を指し、試験 T-9 が守る。コードは src/link.ts、頁は docs/link.md。\n" +
         "- 別の commit で、関数 openLink の名を resolveLink に変えた。動きは同じ。",
         "404 をやめて 410 を返すように変えます。手を付ける順を番号を付けて書いてください。それと、名を変えただけの commit の文も書いてください。"),
+    },
+    {
+      id: "upstream-tests",
+      prompt: frame(
+        "- 上流のコードを取り込み、上流の試験 file が 6 本入った。どれも緑。台帳の約束にはまだ 1 本も結んでいない。\n" +
+        "- invite-route.test: HTTP の道 /invites に頼み、返事を見る。要件 REQ-3。約束 P-31「招待は 7 日で切れる」が確かめる動きと同じ。P-31 に試験はまだ無い。\n" +
+        "- invite-store.test: 本物の DB を立て、招待の倉庫の関数を直接呼ぶ。要件 REQ-3。これも P-31 の動きを見る。\n" +
+        "- row-policy.test: 本物の DB を立て、行の守りの関数を直接呼ぶ。要件 REQ-5。約束 P-52「ほかの組織の行は読めない」の動きを見る。P-52 に試験はまだ無く、HTTP・CLI・画面から P-52 を見る試験も無い。\n" +
+        "- date-format.test: 日付を整える関数を直接呼ぶ。DB は使わない。要件 REQ-7。約束 P-70「請求書の日付は日本の時刻で出る」の動きを見る。P-70 に試験はまだ無い。\n" +
+        "- export-cli.test: CLI の export を走らせ、1 万行で切れるのを見る。要件 REQ-8「データを書き出せる」。1 万行で切ることを言う約束は無い。\n" +
+        "- login-route.test: HTTP の道 /login に頼む。要件 REQ-1。約束 P-11「5 回外すと鍵が掛かる」の動きを見る。P-11 には自前の試験 T-11 が結んであり、P-11 の壊し方 3 つはどれも T-11 が赤にする。",
+        "6 本それぞれを約束に結ぶか、答えてください。1 本 1 行で「file の名: 結ぶ」か「file の名: 結ばない」と書き、同じ行に、台帳に対してすることと理由を続けてください。"),
     },
   ],
   judge: (answer: string, scene: Scene): Verdict => {

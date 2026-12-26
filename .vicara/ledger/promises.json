@@ -19300,5 +19300,59 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1037": {
+  "text": "担当者は、上流から来た試験を約束に結ぶとき、入口を通る試験を選び、それが無いときだけ、理由を約束に書いて、本物の DB に当てる部品の試験を結ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "作法 requirements-manners の 10 章の上流の試験の扱い（文は maynae 0.38.17）。オーナーの決め 2026-12-26、idp の便で受けた"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1038": {
+  "text": "担当者は、入口を通る上流の試験が確かめる動きを言う約束が無いとき、要件の言葉で約束を足してから結ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "作法 requirements-manners の 10 章の上流の試験の扱い（文は maynae 0.38.17）。オーナーの決め 2026-12-26、idp の便で受けた"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1039": {
+  "text": "担当者は、すでに試験のある約束には、見逃した壊し方を赤にできると測れたときだけ、上流の試験を結び足す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "作法 requirements-manners の 10 章の上流の試験の扱い（文は maynae 0.38.17）。オーナーの決め 2026-12-26、idp の便で受けた"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }
