@@ -133,7 +133,7 @@ tests/test_harness.ts    **測定器そのものの契約**（Instrumentation）
 tests/run_fixtures.sh    事例を**宣言した条件でだけ**走らせる
 docs/                理論と運用の文書（族・手筋・強制点・構成。索引は `docs/README.md`、`docs/11_topology.md` が地図）
 platform/・schema/・templates/  道具が読む、実行系ごとの性質・出力の約束・雛形
-data/                台帳の正本（族・手筋・強制点・機構・構成・候補・確かめ方 ほか）
+data/                台帳の正本（族・手筋・強制点・機構・構成・候補・確かめ方・つまみ ほか）
 scripts/             手元の CI（`ci_local.mts`）・空いている時の点検（`mutation_idle.mts`）・変異の持ち越し（`mutation_defer.mts`）ほか
 evals/               試験が使う台帳の読み手（`ledger_names.mts`・`ledger_read.mts`・`rules.json`）。
                      評価の道具と事前登録は 2026-11-09 に son-risa/maynae-evals（非公開）へ移した
@@ -768,7 +768,7 @@ hearsay の言い換え    表に無い言い方は当たらない。**網羅し
 そのまま移した。**候補は `plugins/vicara/data/candidates.json` が正本**（ここには書かない）。
 
   確認: `python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"` → `93`
-  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
+  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ14`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
   確認: `node plugins/vicara/scripts/fix_anchors.mts --check` → `動いている参照: **0件** / 見た 6件`（錨の引き直し。2026-09-08 に skill-ops から移り、2026-11-14 に .py から書き直した）
 
 ### 解決したもの（記録）
