@@ -19439,5 +19439,23 @@
    "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
   },
   "check": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える"
+ },
+ "PRM-1045": {
+  "text": "査読者は、使う人から見える動きの変化を差分から書き出し、オーナーに聞いた記録も、聞かなくてよい理由も PR の説明に無い物を、直す指摘にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "680b297",
+   "date": "2026-12-26",
+   "subject": "段の順番は機械で止めず、オーナーに聞いたかを査読で見る。review-checklist の本文の約束（オーナーの許し 2026-12-26）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / owner-not-mentioned: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }
