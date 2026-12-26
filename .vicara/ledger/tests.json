@@ -8874,5 +8874,25 @@
  "TST-2257": {
   "name": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ",
   "runner": "contract"
+ },
+ "TST-2258": {
+  "name": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
+  "runner": "contract"
+ },
+ "TST-2259": {
+  "name": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "runner": "contract"
+ },
+ "TST-2260": {
+  "name": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+  "runner": "contract"
+ },
+ "TST-2261": {
+  "name": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
+  "runner": "contract"
+ },
+ "TST-2262": {
+  "name": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "runner": "contract"
  }
 }

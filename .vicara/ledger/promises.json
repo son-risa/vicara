@@ -19354,5 +19354,90 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1040": {
+  "text": "変異試験の通しを分割して走らせるとき、どの的もちょうど 1 つの分割に入る（mutation-results.ts の pick）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
+  },
+  "check": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る"
+ },
+ "PRM-1041": {
+  "text": "分割した変異試験の結果は、いまの commit の台帳の全部の的に結果が 1 つずつ在るときだけ 1 つの要約にまとめる。違えば何も書かずに理由を言い、前の要約を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
+  },
+  "check": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない"
+ },
+ "PRM-1042": {
+  "text": "変異試験の要約には、的の鍵と結果の語（赤・生き残り・動きが変わらない宣言・判定できない）と数だけを書き、的の中身は書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
+  },
+  "check": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない"
+ },
+ "PRM-1043": {
+  "text": "変異試験の要約をまとめたとき、生き残りか判定できない的が在れば、要約を書いたうえで終了値 1 で知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
+  },
+  "check": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1"
+ },
+ "PRM-1044": {
+  "text": "要約をいまの台帳と照らすとき、中身の変わった的と結果の読めない的は「記録なし」に数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "report",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9c66541",
+   "date": "2026-12-26",
+   "subject": "変異試験の結果を台帳の在る repo に残す。オーナーの許し 2026-12-26（変異試験の結果をまとめる道具を vicara に作る）"
+  },
+  "check": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える"
  }
 }

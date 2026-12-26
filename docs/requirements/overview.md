@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 824 active promises. 0 targets are not tied to a promise yet.
+56 parts, 829 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -73,9 +73,9 @@ While targets are being applied, a mark says so, and it is removed at the end.
 Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.
 
 - Design: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
-- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
-- 14 promises, 13 tests, 51 targets
-- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987
+- Files the targets break: `packages/core/bin/mutation-results.ts`, `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
+- 19 promises, 18 tests, 65 targets
+- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987, PRM-1040, PRM-1041, PRM-1042, PRM-1043, PRM-1044
 
 ### Targets and other repositories (target)
 

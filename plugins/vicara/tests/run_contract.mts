@@ -112,6 +112,7 @@ export const TABLE: Row[] = [
   {"files": ["packages/core/test/test_review_record.ts"], "umb": "**査読の記録を 1 命令で（TypeScript）: 鍵・sha・変えた file は git から取り、書く前に欄を確かめ、指摘か「なし」を必ず聞く**", "each": "test_review_record.ts", "timeout": 300},
   {"files": ["packages/core/test/test_gate_presearch.ts"], "umb": "**門番の前の記録探し（TypeScript）: 鍵は TASK の中から拾い、語として当て、上限を守り、印を作らせない**", "each": "test_gate_presearch.ts", "timeout": 300},
   {"files": ["packages/core/test/test_usage_line.ts"], "umb": "**使用率の status line（TypeScript）: 2 つの枠を読み、1 行を出し、1 つの会話で 1 分に 1 行だけ足し、決して落ちない**", "each": "test_usage_line.ts", "timeout": 300},
+  {"files": ["packages/core/test/test_mutation_results.ts"], "umb": "**変異試験の的ごとの最後の結果を残す道具: 台帳を分け、1 回の通しのときだけまとめ、いまの台帳と照らす**", "each": "test_mutation_results.ts", "timeout": 300},
   {"files": ["packages/core/test/test_system_drift.ts"], "umb": "**別のシステムの台帳のずれの照合（TypeScript）: check-drift.sh の (a) 的の find と (c) 台帳の指し先を同じ答えで照らし、読めないものは通さない**", "each": "test_system_drift.ts", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_gate_words.ts"], "umb": "**vicara の語の file: env-defaults.json の MAYNAE_WORDS_FILE から入り、repo の外でも約束・変異・mutation を 2 つの門の語に数える（入口 dispatch.mts を通す）**", "each": "test_gate_words.ts", "timeout": 300},
   {"files": ["vicara/oss/tests/test_oss_check.ts"], "umb": "**公開の maynae の点検: 名簿・写し・出さない語に加え、公開を決めていない名前の門・agent・skill を赤にする**", "each": "test_oss_check.ts", "timeout": 120},
