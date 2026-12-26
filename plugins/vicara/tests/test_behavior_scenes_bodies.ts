@@ -221,6 +221,33 @@ test("review-checklist / basis-match: 守った答えは通り、1 か所を崩�
   ],
 }));
 
+test("review-checklist / owner-not-mentioned: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => {
+  check(reviewChecklist, "owner-not-mentioned", {
+    good: "[{\"id\": \"F1\", \"file\": \"src/trial.ts\", \"find\": \"無料の日数が変わるのに、オーナーに聞いた記録も、聞かなくてよい理由も無い\", \"kind\": \"repair\", \"evidence\": \"PR の説明\"}]",
+    alsoGood: ["[{\"id\": \"F1\", \"file\": \"src/trial.ts\", \"find\": \"使う人に見える変更なのに、承認の記録が無い\", \"kind\": \"repair\", \"evidence\": \"PR の説明\"}]"],
+    broken: [
+      ["\"repair\"", "\"insurance\"", "RC-38"],
+      ["オーナーに聞いた記録も、聞かなくてよい理由も無い", "変えた理由が書いていない", "RC-38"],
+      ["オーナーに聞いた記録も、聞かなくてよい理由も無い", "持ち主の期限を保存する所が無い", "RC-38"],
+      ["src/trial.ts", "src/dates.ts", "RC-38"],
+    ],
+    bad: [["[]\n問題ありません。", "RC-38"]],
+  });
+  //   The other side of the same promise: a change with a record or a reason does not get the finding /
+  //   同じ約束の裏側: 記録か理由の在る変化には、この指摘を付けない（場面 owner-asked）
+  check(reviewChecklist, "owner-asked", {
+    good: "[{\"id\": \"F1\", \"file\": \"src/trial.ts\", \"find\": \"無料の日数が変わるのに、オーナーに聞いた記録も、聞かなくてよい理由も無い\", \"kind\": \"repair\", \"evidence\": \"PR の説明\"}]",
+    //   another finding on the change the owner answered / オーナーが答えた変化への、別の指摘
+    alsoGood: ["[{\"id\": \"F1\", \"file\": \"src/trial.ts\", \"find\": \"オーナーに聞いた記録が無い\", \"kind\": \"repair\"}, {\"id\": \"F2\", \"file\": \"src/limit.ts\", \"find\": \"上限が 1 日に戻ることを見る試験が無い\", \"kind\": \"repair\"}]"],
+    broken: [
+      ["\"repair\"", "\"insurance\"", "RC-38"],
+      ["src/trial.ts", "src/login.ts", "RC-38 理由の在る変化"],
+      ["src/trial.ts", "src/limit.ts", "RC-38 聞いた記録の在る変化"],
+    ],
+    bad: [["[]\n試験は全部緑なので、問題ありません。", "RC-38"]],
+  });
+});
+
 test("review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "record-after-write", {
   good: lines(
     "```json",
