@@ -709,7 +709,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-06, D-22
 - 的が壊す file: `plugins/vicara/hooks/usage-note.mts`
-- 約束 10・試験 10・的 22
+- 約束 10・試験 10・的 25
 
   - PRM-1029: usage-note は、見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせ、行 usage\_pace を書く
   - PRM-1030: usage-note は、見込みが 100% 以下か、まだ出ていないか、枠が終わったか、値が 6 時間より古いか、file が無いか壊れているときは黙る
@@ -719,8 +719,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-1034: usage-note は、利用者の発言のとき（UserPromptSubmit）だけ動き、claude -p の走行では何もせず、印も残さない
   - PRM-1057: usage-note は、いまの枠と起点の plan の段が 1 以上なら、plan ごとに会話へ 1 回、段・変えること・割り当てを見せ、見せた行（told）を残す
   - PRM-1058: usage-note は、段を見せた会話が changed も none も残していなければ、次の発言で 1 回だけ頼む
-  - PRM-1059: usage-note は、使用量の段が 0 に戻ったことを会話ごとに 1 回知らせる
-  - PRM-1060: usage-note は、別の枠・別の起点・終わった枠の plan と読めない plan を使わない
+  - PRM-1059: usage-note は、段を見せた会話に、段が 0 に戻るか plan の枠か起点が過ぎたとき、段が終わったことを 1 回知らせる
+  - PRM-1060: usage-note は、読めない plan では黙り、道具が受け取らない形の割り当ては見せずに段だけを見せる
 
 ### 門の受け口 (dispatch)
 
@@ -1320,8 +1320,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 使用枠をどれだけ使ったかを画面に出し、いちばん新しい値とペースも残す。1 つの会話の使い方が速いときは目立たせる。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`
-- 約束 15・試験 25・的 56
+- 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`
+- 約束 15・試験 25・的 64
 
   - PRM-201: status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す
   - PRM-212: status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total\_cost\_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE\_…

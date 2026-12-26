@@ -8936,15 +8936,15 @@
   "runner": "contract"
  },
  "TST-2273": {
-  "name": "TS の試験 test_usage_plan.ts: 使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 0〜100 で、合計 100 まで",
+  "name": "TS の試験 test_usage_plan.ts: 使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 1〜100 で、合計 100 まで。名前に、表の行に見える字は入れられない",
   "runner": "contract"
  },
  "TST-2274": {
-  "name": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない",
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 区切りは起点から 18・72・120 時間と、使用率 80%・90%。plan は同じ枠・同じ起点のときだけ効く",
   "runner": "contract"
  },
  "TST-2275": {
-  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 区切りは起点から 18・72・120 時間と、使用率 80%・90%。plan は同じ枠・同じ起点のときだけ効く",
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない",
   "runner": "contract"
  },
  "TST-2276": {
@@ -8964,11 +8964,11 @@
   "runner": "contract"
  },
  "TST-2280": {
-  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 段が 0 に戻ったら会話ごとに 1 回だけ知らせ、答えは頼まない。始めから 0 なら黙る",
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "runner": "contract"
  },
  "TST-2281": {
-  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 別の枠・別の起点・終わった枠の plan と、壊れた plan は使わない。段の側が壊れていても、ペースの知らせは出る",
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
   "runner": "contract"
  }
 }

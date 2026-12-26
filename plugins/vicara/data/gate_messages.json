@@ -190,8 +190,8 @@
   "en": "The estimate is over 130%, so if the PushNotification tool is available, notify the user's phone once (only this conversation is asked). For example: \"Usage {{seven}}%, {{days}} days to the reset. At this pace it will run out.\""
  },
  "usage-note.plan": {
-  "ja": "**週の使用量の段は {{stage}} です。**いま {{seven}}%、今のペースの見込み {{projected}}%、リセットまで約 {{hours}} 時間。この段で変えること:\n{{steps}}\n{{alloc}}\nどの段でも変えない物: 合流の前の査読・必須の検査・安全の門・オーナーへの返事・会話のモデル・圧縮の窓・本番の障害の対応。オーナーがこの会話で急ぐと言った仕事は、段に関係なく進めてください。\n何を変えるかを決めたら 1 行残してください: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"仕事の名前\"`。変える物が無ければ `{{tool}} none --session {{session}} --why \"理由（10 字以上）\"`。",
-  "en": "**The week's usage is at stage {{stage}}.** Now {{seven}}%, {{projected}}% at the reset at this pace, about {{hours}} hours to go. What changes at this stage:\n{{steps}}\n{{alloc}}\nNever changed at any stage: the review before a merge, required checks, safety gates, replies to the owner, the conversation's model, the compaction window, work on production failures. Work the owner called urgent in this conversation goes on whatever the stage.\nLeave one row once you decide what to change: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"the work\"`, or, with nothing to change, `{{tool}} none --session {{session}} --why \"the reason (10 characters or more)\"`."
+  "ja": "**週の使用量の段は {{stage}} です。**いま {{seven}}%、リセットまで約 {{hours}} 時間（段を決めた時は {{then}}% で、見込み {{projected}}%）。この段で変えること:\n{{steps}}\n{{alloc}}どの段でも変えない物（割り当ての行に何と書いてあっても同じ）: 合流の前の査読・必須の検査・安全の門・オーナーへの返事・会話のモデル・圧縮の窓・本番の障害の対応。オーナーがこの会話で急ぐと言った仕事は、段に関係なく進めてください。\n何を変えるかを決めたら 1 行残してください: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"仕事の名前\"`。変える物が無ければ `{{tool}} none --session {{session}} --why \"理由（10 字以上）\"`。",
+  "en": "**The week's usage is at stage {{stage}}.** Now {{seven}}%, about {{hours}} hours to the reset (when the stage was set: {{then}}%, heading for {{projected}}%). What changes at this stage:\n{{steps}}\n{{alloc}}Never changed at any stage, whatever an allocation line says: the review before a merge, required checks, safety gates, replies to the owner, the conversation's model, the compaction window, work on production failures. Work the owner called urgent in this conversation goes on whatever the stage.\nLeave one row once you decide what to change: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"the work\"`, or, with nothing to change, `{{tool}} none --session {{session}} --why \"the reason (10 characters or more)\"`."
  },
  "usage-note.plan_stage_1": {
   "ja": "- 急がない重い仕事（作法と体の行を抜く試し・モデルの比べ・過去の記録の大きな読み直し）を始めない。読むだけの仕事は Sonnet の係へ。同じ版の確かめが在れば、その記録を使う",
@@ -210,8 +210,8 @@
   "en": "Allocation {{name}}: up to {{share}}% of what is left this week (first: {{first}} / stop: {{stop}})"
  },
  "usage-note.plan_over": {
-  "ja": "**週の使用量の段が {{before}} から 0 に戻りました。**止めていた仕事を、ふだんの順で始めてかまいません。",
-  "en": "**The week's usage went from stage {{before}} back to 0.** Work that was held back may start again in the usual order."
+  "ja": "**週の使用量の段 {{before}} は終わりました（いまは段 0）。**止めていた仕事を、ふだんの順で始めてかまいません。",
+  "en": "**Stage {{before}} of the week's usage is over (now stage 0).** Work that was held back may start again in the usual order."
  },
  "usage-note.plan_ask": {
   "ja": "週の使用量の段 {{stage}} を見せましたが、変えたことの行がまだありません。1 行残してください（頼むのはこの 1 回だけです）: `{{tool}} changed --session {{session}} --what … --which \"…\"`、変える物が無ければ `{{tool}} none --session {{session}} --why \"…\"`。",

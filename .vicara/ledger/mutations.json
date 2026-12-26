@@ -21354,8 +21354,8 @@
   "promise": "PRM-1052"
  },
  {
-  "key": "bc2fdcd7ac720382",
-  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "key": "0947d204a7837494",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
   "find": " || STOPS[s].stage > stage",
   "replace": "",
   "expect_red": [
@@ -21366,8 +21366,8 @@
   "promise": "PRM-1053"
  },
  {
-  "key": "71c9591581886220",
-  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "key": "538b4337329c89e0",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
   "find": "!Object.hasOwn(STOPS, s)",
   "replace": "!(s in STOPS)",
   "expect_red": [
@@ -21378,8 +21378,8 @@
   "promise": "PRM-1053"
  },
  {
-  "key": "f786ce1680ca1a48",
-  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "key": "d9d69efd563b928b",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
   "find": "return sum > 100 ?",
   "replace": "return false ?",
   "expect_red": [
@@ -21390,12 +21390,108 @@
   "promise": "PRM-1053"
  },
  {
+  "key": "62985024a033a5af",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
+  "find": "!(share >= 1 && share <= 100)",
+  "replace": "!(share >= 0 && share <= 100)",
+  "expect_red": [
+   "TST-2273"
+  ],
+  "why": "割り当て 0 で、どの段でもその会話の仕事を全部止められる",
+  "by": "skill",
+  "promise": "PRM-1053"
+ },
+ {
+  "key": "5d1ab8a1028b83a4",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
+  "find": "if (!/^[\\w-]{1,30}$/.test(name))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2273"
+  ],
+  "why": "会話の名に改行を入れて、表に無い決まりを足せる",
+  "by": "skill",
+  "promise": "PRM-1053"
+ },
+ {
+  "key": "cb381c44f760e294",
+  "file": "plugins/vicara/hooks/lib/usage-stops.mts",
+  "find": "/^[^\\p{C}\\p{Zl}\\p{Zp}「」]{1,40}$/u",
+  "replace": "/^[^]{1,40}$/u",
+  "expect_red": [
+   "TST-2273"
+  ],
+  "why": "仕事の名に改行を入れて、表に無い決まりを足せる",
+  "by": "skill",
+  "promise": "PRM-1053"
+ },
+ {
+  "key": "e7b0ccf19047c9f5",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "p > 150 ||",
+  "replace": "p > 160 ||",
+  "expect_red": [
+   "TST-2271"
+  ],
+  "why": "150% を越えても係を減らさない",
+  "by": "skill",
+  "promise": "PRM-1051"
+ },
+ {
+  "key": "1078896ec83bde81",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "HOURS = [18, 72, 120]",
+  "replace": "HOURS = [18, 96, 144]",
+  "expect_red": [
+   "TST-2274"
+  ],
+  "why": "途中の引き直しが遅れ、後から増えた週に気づかない",
+  "by": "skill",
+  "promise": "PRM-1054"
+ },
+ {
+  "key": "5546ac466b9f76df",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "PERCENTS = [80, 90]",
+  "replace": "PERCENTS = [90]",
+  "expect_red": [
+   "TST-2274"
+  ],
+  "why": "80% に届いても引き直さない",
+  "by": "skill",
+  "promise": "PRM-1054"
+ },
+ {
+  "key": "5930394e1cbc8330",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "if (stage === 3 && before < 3) console.log(",
+  "replace": "if (false) console.log(",
+  "expect_red": [
+   "TST-2275"
+  ],
+  "why": "段 3 に入っても、無料リセットを伺うことが出ない",
+  "by": "skill",
+  "promise": "PRM-1054"
+ },
+ {
+  "key": "a46e3dab8dc41685",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "if (!flags[cmd].some((f) => rest[i] === `--${f}`) || !rest[i + 1]?.trim())",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2275"
+  ],
+  "why": "旗の打ち間違いで、割り当ての無い plan を書いてしまう",
+  "by": "skill",
+  "promise": "PRM-1054"
+ },
+ {
   "key": "cae9834863bf96be",
   "file": "plugins/vicara/scripts/usage_plan.mts",
   "find": "if (!due.length) return no(",
   "replace": "if (false) return no(",
   "expect_red": [
-   "TST-2274"
+   "TST-2275"
   ],
   "why": "区切りの間に何度も段が変わり、会話が落ち着かない",
   "by": "skill",
@@ -21407,7 +21503,7 @@
   "find": "done.filter((c) => !plan?.done.includes(c))",
   "replace": "[...done]",
   "expect_red": [
-   "TST-2274"
+   "TST-2275"
   ],
   "why": "使った区切りで、何度でも書き直せる",
   "by": "skill",
@@ -21419,7 +21515,7 @@
   "find": "if (typeof alloc === \"string\") return no(alloc);",
   "replace": "",
   "expect_red": [
-   "TST-2274"
+   "TST-2275"
   ],
   "why": "断るはずの割り当てを、そのまま plan に書く",
   "by": "skill",
@@ -21431,7 +21527,7 @@
   "find": "plan.resets === v.resets && ",
   "replace": "",
   "expect_red": [
-   "TST-2275"
+   "TST-2274"
   ],
   "why": "前の週の段が、今週も効き続ける",
   "by": "skill",
@@ -21443,7 +21539,7 @@
   "find": "Date.parse(plan.from) === v.from.t",
   "replace": "true",
   "expect_red": [
-   "TST-2275"
+   "TST-2274"
   ],
   "why": "無料リセットの後も、前の段が効き続ける",
   "by": "skill",
@@ -21522,9 +21618,9 @@
   "promise": "PRM-1057"
  },
  {
-  "key": "d71b27fdfa50a616",
+  "key": "f7cdf53ed413dcc5",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "if (claim(told, \"s-\" + mark)) {",
+  "find": "if (claim(told, shown + mark)) {",
   "replace": "if (true) {",
   "expect_red": [
    "TST-2278"
@@ -21558,6 +21654,30 @@
   "promise": "PRM-1057"
  },
  {
+  "key": "c47cc02e58ae66ff",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "seven: Math.round(seven), then:",
+  "replace": "seven: num(p.seven), then:",
+  "expect_red": [
+   "TST-2278"
+  ],
+  "why": "plan を書いた時の使用率を、いまの値として見せる",
+  "by": "skill",
+  "promise": "PRM-1057"
+ },
+ {
+  "key": "b8c71a4e41a606db",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "(resets * 1000 - now) / 3600_000",
+  "replace": "p.hours_left",
+  "expect_red": [
+   "TST-2278"
+  ],
+  "why": "plan を書いた時の残り時間を、いまの値として見せる",
+  "by": "skill",
+  "promise": "PRM-1057"
+ },
+ {
   "key": "520c71c922e73995",
   "file": "plugins/vicara/hooks/usage-note.mts",
   "find": "r.session === session && ",
@@ -21570,26 +21690,14 @@
   "promise": "PRM-1058"
  },
  {
-  "key": "809a5f3dc32759c5",
+  "key": "1e1bc5d356b285b3",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "r.plan === p.t && ",
-  "replace": "",
+  "find": "r.plan === p.t && (",
+  "replace": "(",
   "expect_red": [
    "TST-2279"
   ],
   "why": "前の plan への答えで済んだことになる",
-  "by": "skill",
-  "promise": "PRM-1058"
- },
- {
-  "key": "92facc062f8e8008",
-  "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "answered || !claim(told, \"ask-\" + mark)",
-  "replace": "answered",
-  "expect_red": [
-   "TST-2279"
-  ],
-  "why": "答えるまで、発言のたびに頼み続ける",
   "by": "skill",
   "promise": "PRM-1058"
  },
@@ -21606,62 +21714,86 @@
   "promise": "PRM-1058"
  },
  {
-  "key": "637919df411d092e",
+  "key": "6384367380ff9859",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "(stage === 0 && !(before > 0))",
-  "replace": "false",
+  "find": "!claim(told, \"ask-\" + mark) || answered",
+  "replace": "answered",
+  "expect_red": [
+   "TST-2279"
+  ],
+  "why": "答えるまで、発言のたびに頼み続ける",
+  "by": "skill",
+  "promise": "PRM-1058"
+ },
+ {
+  "key": "0d9b5ad5414f3edf",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "if (stage === 0 && !(before > 0)) return null;",
+  "replace": "",
   "expect_red": [
    "TST-2280"
   ],
-  "why": "段が一度も上がっていないのに、戻ったと知らせる",
+  "why": "段を見せていない会話に、終わったと知らせる",
   "by": "skill",
   "promise": "PRM-1059"
  },
  {
-  "key": "ae01b2791c09ffbc",
+  "key": "6e145765a46740cc",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "if (stage === 0 || !existsSync(log)) return null;",
-  "replace": "if (!existsSync(log)) return null;",
+  "find": "writeFileSync(join(dir, \"shown\", mark), String(stage));",
+  "replace": "",
   "expect_red": [
    "TST-2280"
   ],
-  "why": "段が 0 に戻ったのに、変えたことの行を頼む",
+  "why": "段を見せた会話が、終わったことを知らされず、仕事を止めたままになる",
   "by": "skill",
   "promise": "PRM-1059"
  },
  {
-  "key": "921db77ffa9c012c",
+  "key": "2120f9a9ec63d4f8",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "p.resets !== v.seven_resets || ",
-  "replace": "",
+  "find": "Date.parse(p.from) === Date.parse(v.from?.t)",
+  "replace": "true",
   "expect_red": [
-   "TST-2281"
+   "TST-2280"
   ],
-  "why": "前の週の段を、今週の会話に見せる",
+  "why": "無料リセットの後も、前の段が続く",
   "by": "skill",
-  "promise": "PRM-1060"
+  "promise": "PRM-1059"
  },
  {
-  "key": "2c6e0e54a33f69da",
+  "key": "09328c6b14b7a470",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": " || Date.parse(p.from) !== Date.parse(v.from?.t)",
+  "find": "resets * 1000 > now && ",
   "replace": "",
   "expect_red": [
-   "TST-2281"
+   "TST-2280"
   ],
-  "why": "無料リセットの後も、前の段を見せる",
+  "why": "枠が終わった後も、終わった段が続く",
   "by": "skill",
-  "promise": "PRM-1060"
+  "promise": "PRM-1059"
  },
  {
-  "key": "311fbbbe33e4e773",
+  "key": "63bd24e033d58537",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "!(p.resets * 1000 > now)",
-  "replace": "false",
+  "find": "resets === v.seven_resets && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2280"
+  ],
+  "why": "前の週の段が、次の週も続く",
+  "by": "skill",
+  "promise": "PRM-1059"
+ },
+ {
+  "key": "9229026f01cfcd5f",
+  "file": "plugins/vicara/hooks/usage-note.mts",
+  "find": "typeof checked === \"string\" ? \"\" :",
+  "replace": "typeof checked === \"string\" ? checked :",
   "expect_red": [
    "TST-2281"
   ],
-  "why": "枠が終わった後も、終わった段を見せる",
+  "why": "断った理由の文が、割り当ての代わりに会話に出る",
   "by": "skill",
   "promise": "PRM-1060"
  }

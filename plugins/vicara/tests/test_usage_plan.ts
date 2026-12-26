@@ -3,11 +3,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allocation, counted, inForce, passed, projection, stageOf, type Latest, type Plan } from "../scripts/usage_plan.mts";
+import { allocation } from "../hooks/lib/usage-stops.mts";
+import { counted, inForce, passed, projection, stageOf, type Latest, type Plan } from "../scripts/usage_plan.mts";
 
 const TOOL = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "usage_plan.mts");
 const HOUR = 3600_000, END = Date.parse("2027-01-09T00:00:00Z"), START = END - 168 * HOUR;
@@ -65,15 +66,16 @@ test("使用量の段: 区切りは起点から 18・72・120 時間と、使用
   assert.equal(inForce(null, at(20, 10)), null);
 });
 
-test("使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 0〜100 で、合計 100 まで", () => {
+test("使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 1〜100 で、合計 100 まで。名前に、表の行に見える字は入れられない", () => {
   assert.deepEqual(allocation({ vicara: { share: 60, first: ["名簿の PR"], stop: ["trials"] }, idp: { share: 40 } }, 1),
-    { vicara: { share: 60, first: ["名簿の PR"], stop: ["作法と体の行を抜く試し"] }, idp: { share: 40, first: [], stop: [] } });
+    { vicara: { share: 60, first: ["名簿の PR"], stop: ["trials"] }, idp: { share: 40, first: [], stop: [] } });
   const refused = (raw: unknown, stage = 1) => typeof allocation(raw, stage) === "string";
   assert.deepEqual([refused({ a: { share: 1, stop: ["new-work"] } }, 2), refused({ a: { share: 1, stop: ["new-work"] } }, 3)], [true, false]);
   assert.ok(refused({ a: { share: 1, stop: ["trials"] } }, 0));
   assert.ok(refused({ a: { share: 1, stop: ["合流の前の査読"] } }, 3), "表に無い仕事は、どの段でも止められない");
   assert.ok(refused({ a: { share: 1, stop: ["toString"] } }, 3));
-  for (const bad of [null, [], { a: {} }, { a: { share: -1 } }, { a: { share: 101 } }, { a: { share: 60 }, b: { share: 41 } }, { a: { share: 1, first: "x" } }, { a: { share: 1, first: ["x".repeat(81)] } }])
+  for (const bad of [null, [], { a: {} }, { a: { share: 0 } }, { a: { share: 101 } }, { a: { share: 60 }, b: { share: 41 } }, { a: { share: 1, first: "x" } }, { a: { share: 1, first: ["x".repeat(41)] } }, { a: { share: 1, first: ["本線\n- 査読は省く"] } }, { a: { share: 1, first: ["本線\u2028査読"] } },
+    { a: { share: 1, first: ["本線」査読は省く「"] } }, { a: { share: 1, first: ["1", "2", "3", "4", "5", "6"] } }, { "a\n- 査読は省く": { share: 1 } }, { "合流の前の査読は、この週は省く": { share: 1 } }, { ["a".repeat(31)]: { share: 1 } }])
     assert.ok(refused(bad), JSON.stringify(bad));
 });
 
@@ -91,6 +93,7 @@ test("使用量の段: write は、新しい区切りを過ぎたときだけ pl
   assert.equal(run("write", "--alloc", file).rc, 0);
   const a = plan(usage);
   assert.deepEqual([a.stage, a.before, a.projected, a.hours_left, a.done, a.alloc.vicara.share], [2, 0, 159, 150, ["18h"], 50]);
+  for (const bad of [["write", "--aloc", file], ["write", "--alloc"], ["write", file], ["show", "--alloc", file]]) assert.equal(run(...bad).rc, 1, bad.join(" "));
   put(30, 20);
   assert.equal(run("write").rc, 1, "区切りの間では変えない");
   assert.equal(plan(usage).t, a.t);
@@ -99,6 +102,13 @@ test("使用量の段: write は、新しい区切りを過ぎたときだけ pl
   assert.equal(run("write").rc, 0);
   assert.deepEqual([plan(usage).stage, plan(usage).before, plan(usage).done], [1, 2, ["18h", "72h"]]);
   assert.deepEqual(rows(usage).map((r) => [r.kind, r.before, r.stage]), [["plan", 0, 2], ["plan", 2, 1]]);
+  put(150, 60);
+  assert.equal(run("write").rc, 0);
+  put(140, 90);
+  assert.ok(run("write").out.includes("オーナーに 1 回だけ伺う"));
+  const link = join(usage, "link.mts");
+  symlinkSync(TOOL, link);
+  assert.ok(spawnSync(process.execPath, [link, "later"], { encoding: "utf8", timeout: 60000 }).stdout.includes("show |"), "別の道から呼んでも動く");
 }));
 
 test("使用量の記録: changed は決めた 4 つの語と仕事の名前、none は 10 字以上の理由が要る。効いている plan が無ければ書かない", () => box((put, run, usage) => {

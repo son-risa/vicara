@@ -7,8 +7,8 @@
 //       passed that the plan in force has not used: 18, 72 and 120 hours from the starting point, and 80% and 90%.
 //       <状態の置き場>/usage/plan.json を書く。段は下の表から出し、呼ぶ側は選べない。書けるのは、いまの plan がまだ使っていない区切り
 //       （起点から 18・72・120 時間、使用率 80%・90%）を過ぎたときだけ。
-//       alloc: {"<session name>": {"share": 40, "first": ["…"], "stop": ["trials"]}}. `stop` takes only what the stage's row stops.
-//       alloc の `stop` に書けるのは、その段の行が止める仕事だけ。
+//       alloc: {"<session name>": {"share": 40, "first": ["…"], "stop": ["trials"]}}. `stop` takes only what the stage's row stops
+//       (hooks/lib/usage-stops.mts) / alloc の `stop` に書けるのは、その段の行が止める仕事だけ（hooks/lib/usage-stops.mts）。
 //   node … usage_plan.mts changed --session <id> --what deferred|fewer-agents|cheaper-model|reused-check --which "<work>" [--until "<when>"]
 //   node … usage_plan.mts none --session <id> --why "<10 characters or more>"
 //   node … usage_plan.mts count
@@ -22,22 +22,15 @@
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { weighted } from "../../../packages/core/src/usage-line.ts";
+import { isEntry } from "../hooks/lib/gate.mts";
+import { allocation, type Alloc } from "../hooks/lib/usage-stops.mts";
 
 const HOUR = 3600_000;
 export type Latest = { t: number; seven: number; resets: number; from: { t: number; seven: number } };
 export type Plan = { t: string; resets: number; from: string; seven: number; projected: number | null; hours_left: number; stage: number;
-  before: number; done: string[]; alloc: Record<string, { share: number; first: string[]; stop: string[] }> };
+  before: number; done: string[]; alloc: Alloc };
 
-/** What each stage stops, added to the stages below it / 段ごとに止める仕事。下の段の分も含む */
-export const STOPS: Record<string, { stage: number; ja: string; en: string }> = {
-  trials: { stage: 1, ja: "作法と体の行を抜く試し", en: "trials that cut lines from manners and bodies" },
-  "model-compare": { stage: 1, ja: "モデルの比べ", en: "comparing models" },
-  "old-records": { stage: 1, ja: "過去の記録の大きな読み直し", en: "large re-reads of old records" },
-  "optional-fixes": { stage: 2, ja: "任意の直し", en: "optional fixes" },
-  "new-work": { stage: 3, ja: "新しい仕事", en: "new work" },
-};
 export const WHATS = ["deferred", "fewer-agents", "cheaper-model", "reused-check"];
 const HOURS = [18, 72, 120], PERCENTS = [80, 90];
 
@@ -69,25 +62,6 @@ export function inForce(plan: Plan | null, v: Latest): Plan | null {
   return plan && plan.resets === v.resets && Date.parse(plan.from) === v.from.t ? plan : null;
 }
 
-const words = (x: unknown): string[] | null => (Array.isArray(x) && x.every((s) => typeof s === "string" && s.trim() && s.length <= 80) ? x as string[] : null);
-
-/** The allocation in the shape the plan holds, or the reason it is refused / plan に入れる形の割り当て。断るときは理由の文 */
-export function allocation(raw: unknown, stage: number, lang: "ja" | "en" = "ja"): Plan["alloc"] | string {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "alloc is not an object / 割り当てが object でない";
-  const out: Plan["alloc"] = {};
-  let sum = 0;
-  for (const [name, v] of Object.entries(raw as Record<string, any>)) {
-    const share = v?.share, first = words(v?.first ?? []), stop = words(v?.stop ?? []);
-    if (typeof share !== "number" || !(share >= 0 && share <= 100)) return `${name}: share must be 0 to 100 / share は 0〜100`;
-    if (!first || !stop) return `${name}: first and stop are lists of short texts / first と stop は短い文の並び`;
-    const beyond = stop.filter((s) => !Object.hasOwn(STOPS, s) || STOPS[s].stage > stage);
-    if (beyond.length) return `${name}: stage ${stage} does not stop / 段 ${stage} の表に無い: ${beyond.join(", ")}`;
-    sum += share;
-    out[name] = { share, first, stop: stop.map((s) => STOPS[s][lang]) };
-  }
-  return sum > 100 ? `shares add up to ${sum} / share の合計が ${sum}` : out;
-}
-
 // ---- files / file ----
 export function usageDir(env: NodeJS.ProcessEnv = process.env): string {
   return join(env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "ratchet"), "usage");
@@ -112,11 +86,14 @@ export function counted(rows: Record<string, unknown>[], t: string): { told: num
 
 function main(argv: string[]): number {
   const [cmd, ...rest] = argv, dir = usageDir();
+  const flags: Record<string, string[]> = { show: [], write: ["alloc"], count: [], changed: ["session", "what", "which", "until"], none: ["session", "why"] };
   const opt = (k: string): string => { const i = rest.indexOf(`--${k}`); return i < 0 ? "" : (rest[i + 1] ?? "").trim(); };
   const no = (why: string): number => { console.log(why); return 1; };
   const now = process.env.MAYNAE_USAGE_NOW ? new Date(process.env.MAYNAE_USAGE_NOW) : new Date();
   const add = (row: Record<string, unknown>): void => { mkdirSync(dir, { recursive: true }); appendFileSync(join(dir, "changes.jsonl"), JSON.stringify({ t: now.toISOString(), ...row }) + "\n"); };
-  if (!["show", "write", "changed", "none", "count"].includes(cmd)) { console.log("show | write | changed | none | count"); return 2; }
+  if (!Object.hasOwn(flags, cmd ?? "")) { console.log("show | write | changed | none | count"); return 2; }
+  for (let i = 0; i < rest.length; i += 2)
+    if (!flags[cmd].some((f) => rest[i] === `--${f}`) || !rest[i + 1]?.trim()) return no(`unknown option or no value / 知らない旗か、値が無い: ${rest[i]}`);
   const v = readLatest(dir);
   if (!v || v.resets * 1000 <= now.getTime()) return no("no usage of this window yet (usage/latest.json) / この枠の使用率がまだ無い");
   const plan = inForce(json(join(dir, "plan.json")) as Plan | null, v);
@@ -127,8 +104,7 @@ function main(argv: string[]): number {
     const done = passed(v), due = done.filter((c) => !plan?.done.includes(c));
     if (cmd === "show") { console.log(JSON.stringify({ seven: v.seven, projected, hours_left, stage, due, plan }, null, 1)); return 0; }
     if (!due.length) return no("no new checkpoint, so the plan stays / 新しい区切りを過ぎていないので、plan は変えない");
-    const lang = /^en/i.test(process.env.MAYNAE_LANG ?? "") ? "en" : "ja";
-    const file = opt("alloc"), alloc = file ? allocation(json(file), stage, lang) : {};
+    const file = opt("alloc"), alloc = file ? allocation(json(file), stage) : {};
     if (typeof alloc === "string") return no(alloc);
     const next: Plan = { t: now.toISOString(), resets: v.resets, from: new Date(v.from.t).toISOString(), seven: v.seven, projected, hours_left, stage, before, done, alloc };
     const tmp = join(dir, `plan.json.${process.pid}.tmp`);
@@ -136,6 +112,7 @@ function main(argv: string[]): number {
     renameSync(tmp, join(dir, "plan.json"));
     add({ kind: "plan", plan: next.t, stage, before, seven: v.seven, projected, done });
     console.log(`stage ${before} → ${stage} (${due.join(", ")}) / 段 ${before} → ${stage}`);
+    if (stage === 3 && before < 3) console.log("Ask the owner once whether to press a free reset / 無料リセットを押すかを、オーナーに 1 回だけ伺う");
     return 0;
   }
   if (!plan) return no("no plan in force / いま効いている plan が無い");
@@ -152,4 +129,4 @@ function main(argv: string[]): number {
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
+if (isEntry(import.meta.url)) process.exitCode = main(process.argv.slice(2));

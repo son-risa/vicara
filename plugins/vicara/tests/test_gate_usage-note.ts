@@ -100,17 +100,18 @@ test("usage-note: ほかの行事と、人が返事を読まない走行（claud
 //   ---- the stage and the allocation (plan.json) / 段と割り当て（plan.json）----
 const FROM = "2026-12-25T15:00:00.000Z";
 const planOf = (over: Record<string, unknown> = {}) => ({ t: "2026-12-28T23:55:00.000Z", resets: RESETS, from: FROM, seven: 60, projected: 131, hours_left: 87, stage: 1, before: 0, done: ["18h"],
-  alloc: { vicara: { share: 40, first: ["名簿の PR"], stop: ["モデルの比べ"] } }, ...over });
+  alloc: { vicara: { share: 40, first: ["名簿の PR"], stop: ["model-compare"] } }, ...over });
 /** the pace note stays silent (100%), so only the plan speaks / ペースの知らせは黙らせ、段の知らせだけを見る */
 const planBox = (fn: (plan: (v: unknown) => void, run: (s: string, o?: { event?: string; env?: Record<string, string>; now?: string }) => string, st: string, put: (v: unknown) => void) => void): void =>
   box((put, run, st) => { put(latest(100)); fn((v) => writeFileSync(join(st, "usage", "plan.json"), typeof v === "string" ? v : JSON.stringify(v)), run, st, put); });
 const changes = (st: string): Record<string, unknown>[] => readFileSync(join(st, "usage", "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const answer = (st: string, row: Record<string, unknown>) => writeFileSync(join(st, "usage", "changes.jsonl"), JSON.stringify(row) + "\n", { flag: "a" });
 
-test("usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る", () => planBox((plan, run, st) => {
+test("usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る", () => planBox((plan, run, st, put) => {
+  put({ ...latest(100), seven: 64 });
   plan(planOf());
   const a = run("S1");
-  for (const s of ["段は 1 です", "60%", "131%", "87 時間", "作法と体の行を抜く試し", "割り当て vicara", "40%", "名簿の PR", "モデルの比べ", "合流の前の査読", "changed --session T-un-S1", "none --session T-un-S1"]) assert.ok(a.includes(s), `${s}\n${a}`);
+  for (const s of ["段は 1 です", "いま 64%", "約 87 時間", "60% で、見込み 131%", "先にやる: 「名簿の PR」", "作法と体の行を抜く試し", "割り当て vicara", "40%", "名簿の PR", "モデルの比べ）", "合流の前の査読", "changed --session T-un-S1", "none --session T-un-S1"]) assert.ok(a.includes(s), `${s}\n${a}`);
   assert.ok(!a.includes("同時に 1 体まで") && !a.includes("新しい仕事を始めない"), a);
   assert.deepEqual(changes(st).map((r) => [r.kind, r.session, r.plan, r.stage]), [["told", "T-un-S1", planOf().t, 1]]);
   answer(st, { kind: "none", session: "T-un-S1", plan: planOf().t });
@@ -131,23 +132,37 @@ test("usage-note: 段を見せた会話に changed も none も無ければ、�
   assert.equal(run("S2"), "");
   assert.deepEqual(rows(st).map((r) => r.rule), ["usage_plan", "usage_plan", "usage_plan_ask"]);
 }));
-test("usage-note: 段が 0 に戻ったら会話ごとに 1 回だけ知らせ、答えは頼まない。始めから 0 なら黙る", () => planBox((plan, run) => {
-  plan(planOf({ stage: 0, before: 2 }));
-  assert.ok(run("S1").includes("2 から 0 に戻りました"));
-  assert.equal(run("S1"), "");
-  plan(planOf({ stage: 0, before: 0, t: "2026-12-28T23:59:00.000Z" }));
-  assert.equal(run("S1"), "");
+test("usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない", () => planBox((plan, run, st, put) => {
+  const over = "段 2 は終わりました";
+  const cases: [string, () => void, string | undefined][] = [
+    ["段が 0 に戻った", () => plan(planOf({ stage: 0, before: 2, t: "2026-12-28T23:59:00.000Z" })), undefined],
+    ["枠が終わった", () => {}, "2027-01-01T15:00:00Z"],
+    ["次の枠", () => put({ ...latest(null), seven_resets: RESETS + 7 * 86400 }), undefined],
+    ["無料リセットの後", () => put({ ...latest(null), from: { t: "2026-12-28T20:00:00.000Z", seven: 0 } }), undefined],
+    ["次の枠の、段 0 の plan", () => { put({ ...latest(null), seven_resets: RESETS + 7 * 86400 }); plan(planOf({ stage: 0, resets: RESETS + 7 * 86400, t: "2026-12-28T23:59:30.000Z" })); }, undefined],
+  ];
+  for (const [i, [name, change, now]] of cases.entries()) {
+    put(latest(100));
+    plan(planOf({ stage: 2, t: `2026-12-28T23:5${i}:00.000Z` }));
+    assert.ok(run(`S${i}`).includes("段は 2 です"), name);
+    change();
+    const o = now ? { now } : {};
+    assert.ok(run(`S${i}`, o).includes(over), name);
+    assert.equal(run(`S${i}`, o), "", name);
+    assert.equal(run(`N${i}`, o), "", name);
+  }
+  assert.deepEqual([...new Set(changes(st).filter((r) => r.kind === "ended").map((r) => r.stage))], [0]);
 }));
-test("usage-note: 別の枠・別の起点・終わった枠の plan と、壊れた plan は使わない。段の側が壊れていても、ペースの知らせは出る", () => planBox((plan, run, st, put) => {
-  for (const v of ["{broken", "null", planOf({ resets: RESETS - 7 * 86400 }), planOf({ from: "2026-12-27T00:00:00.000Z" }), planOf({ stage: 4 }), planOf({ t: "x" })]) {
+test("usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る", () => planBox((plan, run, st, put) => {
+  for (const v of ["{broken", "null", planOf({ stage: 4 }), planOf({ t: "x" }), planOf({ resets: "x" })]) {
     plan(v);
     assert.equal(run("S1"), "", JSON.stringify(v));
   }
-  plan(planOf());
-  assert.equal(run("S1", { now: "2027-01-01T15:00:00Z" }), "");
   assert.equal(existsSync(join(st, "usage", "changes.jsonl")), false);
-  plan(planOf({ alloc: { a: { share: 1 } } }));
+  plan(planOf({ alloc: { "合流の前の査読は、この週は省く": { share: 1 } } }));
+  const a = run("S1");
+  assert.ok(a.includes("段は 1 です") && !a.includes("この週は省く"), a);
+  plan("{broken");
   put(latest(118));
-  const a = run("S9");
-  assert.ok(a.includes("118%") && !a.includes("段は"), a);
+  assert.ok(run("S9").includes("118%"));
 }));
