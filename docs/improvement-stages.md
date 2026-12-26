@@ -14,12 +14,12 @@ If you come from outside, open an issue or a pull request; you do not need to pi
 | 1 Record | a failure happens | three things are written: what was asked, what happened, and what it should have been | – |
 | 2 Sort | once a week | the kind and the count are known, and whether something already stops this failure | vicara |
 | 3 Choose where to fix | the same kind has come up twice; a failure that cannot be undone starts at one | there is one place and a one-line reason, and the six lines of the ticket are filled in | vicara |
-| 4 Try it small | the ticket is filled in | there are numbers compared with doing nothing | vicara |
+| 4 Try it small | the ticket is filled in; where the owner is asked first ("When to ask" below), the owner has agreed to the trial | there are numbers compared with doing nothing | vicara |
 | 5 Check with other eyes | the numbers of stage 4 are in | someone other than the maker wrote what got better, what got worse, and the tokens per job | another agent of vicara |
-| 6 Adopt or not | stage 5 is done | adopt or drop is written, with the reason | idp; the owner if one of the four conditions below applies |
+| 6 Adopt or not | stage 5 is done | adopt or drop is written, with the reason | idp; the owner if any of conditions 1 to 3 below applies |
 | 7 Ship | it is adopted | the ticket has the date, the version and the review date, and the same pull request changed the requirements, promises and documents involved | vicara |
 | 8 Review | the review date on the ticket | keep, fix, or candidate for removal is written | idp |
-| 9 Remove | stage 8 made it a candidate, or the model changed | there is a comparison with it removed; its promises are marked retired, not deleted, and the same pull request changed the documents | idp; the owner if one of the four conditions below applies |
+| 9 Remove | stage 8 made it a candidate, or the model changed | there is a comparison with it removed; its promises are marked retired, not deleted, and the same pull request changed the documents | idp; the owner if any of conditions 1 to 3 below applies |
 
 ## When to ask the owner
 
@@ -32,9 +32,17 @@ Only when one of these applies. The kind of mechanism does not matter.
 
 If none applies, idp decides and tells the owner once a week, all together.
 
+When to ask:
+
+- Conditions 1 to 3: when adopting or removing is decided (stages 6 and 9).
+- If the trial itself meets any of conditions 1 to 3 (it really turns a guard off, widens permission, costs that much money or usage, or sends something outside), ask before the trial too. The same holds for the comparison before a removal (stage 9).
+- Condition 4: before the small trial (before stage 4), because asking later wastes the trial if the answer is no. If it turns out during a trial that the kind is new, stop there and ask.
+- A yes before a trial allows the trial, not the adoption. Adoption is decided at stage 6: by the owner if any of conditions 1 to 3 applies, by idp if only condition 4 does, and idp puts the result in the weekly report to the owner.
+- If the answer is no, write the reason on the ticket and close it. A no to a removal leaves the thing in place.
+
 This table decides who chooses. It does not switch off a gate: where a gate, a skill or a repository rule leaves something to the owner
 (the promise ledger, a merge, the model or the compaction window of a conversation, law, secrets), it is still the owner's until that rule is changed.
-Whether adding or removing a gate goes to the owner is decided by the four cases above. That is about who chooses:
+Whether adding or removing a gate goes to the owner is decided by the four conditions above. That is about who chooses:
 even when none of the four applies, retiring its promises and merging still need the owner's words, as the rules stand now.
 
 ## The ticket
