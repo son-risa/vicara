@@ -126,7 +126,7 @@
 
 - **doc** … plugins/vicara/README_ja.md
 - **cmd** … python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"
-- **expect** … 93
+- **expect** … 96
 
 ### V18 — 
 
@@ -144,7 +144,7 @@
 
 - **doc** … plugins/vicara/README_ja.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"
-- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ15/箱100
+- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補96/文書7/確かめ方34/つまみ15/箱100
 
 ### V21 — 
 

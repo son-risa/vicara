@@ -767,8 +767,8 @@ hearsay の言い換え    表に無い言い方は当たらない。**網羅し
 ここに在った3件（気づきを候補に落とす機構の段b ／ 文書に書いた数を外に出す ／ 規則の検知精度）は
 そのまま移した。**候補は `plugins/vicara/data/candidates.json` が正本**（ここには書かない）。
 
-  確認: `python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"` → `93`
-  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ15/箱100`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
+  確認: `python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"` → `96`
+  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補96/文書7/確かめ方34/つまみ15/箱100`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
   確認: `node plugins/vicara/scripts/fix_anchors.mts --check` → `動いている参照: **0件** / 見た 6件`（錨の引き直し。2026-09-08 に skill-ops から移り、2026-11-14 に .py から書き直した）
 
 ### 解決したもの（記録）
