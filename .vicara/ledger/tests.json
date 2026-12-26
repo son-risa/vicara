@@ -8922,5 +8922,53 @@
  "TST-2269": {
   "name": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない",
   "runner": "contract"
+ },
+ "TST-2270": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 見込みは起点から 18 時間たってから出す。無料リセットの後はそこから数え、最大 2 倍の期間が終わった後の時間は 2 倍に数える",
+  "runner": "contract"
+ },
+ "TST-2271": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 見込み 120% 超で 1、150% 超か、80% でリセットまで 48 時間以上なら 2、90% で 24 時間以上なら 3。ほかは 0",
+  "runner": "contract"
+ },
+ "TST-2272": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 上がるのはすぐ。戻すのは見込み 100% 以下で 1 段ずつ、リセットまで 48 時間を切って見込み 80% 以下なら 0 まで",
+  "runner": "contract"
+ },
+ "TST-2273": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 1〜100 で、合計 100 まで。名前に、表の行に見える字は入れられない",
+  "runner": "contract"
+ },
+ "TST-2274": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: 区切りは起点から 18・72・120 時間と、使用率 80%・90%。plan は同じ枠・同じ起点のときだけ効く",
+  "runner": "contract"
+ },
+ "TST-2275": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない",
+  "runner": "contract"
+ },
+ "TST-2276": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の記録: changed は決めた 4 つの語と仕事の名前、none は 10 字以上の理由が要る。効いている plan が無ければ書かない",
+  "runner": "contract"
+ },
+ "TST-2277": {
+  "name": "TS の試験 test_usage_plan.ts: 使用量の記録: 数えるのは、その plan を見せた会話・変えた会話・変える物の無い会話と、答えの無い会話の名",
+  "runner": "contract"
+ },
+ "TST-2278": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "runner": "contract"
+ },
+ "TST-2279": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "runner": "contract"
+ },
+ "TST-2280": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "runner": "contract"
+ },
+ "TST-2281": {
+  "name": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
+  "runner": "contract"
  }
 }

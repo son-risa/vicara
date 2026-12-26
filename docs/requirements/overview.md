@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 834 active promises. 0 targets are not tied to a promise yet.
+56 parts, 845 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -361,8 +361,8 @@ When the 7-day usage is set to run out before its reset, tell each conversation 
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/usage-note.mts`
-- 6 promises, 6 tests, 9 targets
-- Promises: PRM-1029, PRM-1030, PRM-1031, PRM-1032, PRM-1033, PRM-1034
+- 10 promises, 10 tests, 25 targets
+- Promises: PRM-1029, PRM-1030, PRM-1031, PRM-1032, PRM-1033, PRM-1034, PRM-1057, PRM-1058, PRM-1059, PRM-1060
 
 ### One entrance for the gates (dispatch)
 
@@ -499,9 +499,9 @@ Draw a fair sample of what each gate stopped, and show how much of it was right 
 Show how much of the usage limits is spent, keep it over time with the newest value and its pace, and warn when one conversation spends fast.
 
 - Design: D-22
-- Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/scripts/import_usage.mts`
-- 8 promises, 17 tests, 34 targets
-- Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028
+- Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`
+- 15 promises, 25 tests, 65 targets
+- Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056
 
 ## Check whether text is easy to understand
 

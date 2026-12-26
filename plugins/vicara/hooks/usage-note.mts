@@ -16,15 +16,25 @@
 //       残りが在れば（「2 2027-03-09T07:59:00Z」）、95% で無料リセットを押す案を添える。
 //       知らせた印は <状態の置き場>/usage/told/<枠と起点>/ の空の file。次の枠か無料リセットの後は、数え直す。
 //
+//       It also shows <state>/usage/plan.json, the stage the owner's table gives (scripts/usage_plan.mts writes it), once per conversation and
+//       plan, and adds a `told` row to usage/changes.jsonl. A conversation shown a stage of 1 or more that left no `changed` or `none` row is
+//       asked once more. When the stage goes back to 0, or the plan's window or starting point has passed, a conversation that was shown a
+//       stage is told once that it is over.
+//       <状態の置き場>/usage/plan.json（scripts/usage_plan.mts が、オーナーの決めた表で出した段）も、plan ごとに会話へ 1 回見せ、
+//       usage/changes.jsonl に `told` の行を足す。段 1 以上を見せたのに `changed` も `none` も無い会話には、もう 1 回だけ頼む。
+//       段が 0 に戻るか、plan の枠か起点が過ぎたら、段を見せた会話に、終わったことを 1 回知らせる。
+//
 //   It never stops anything: whatever cannot be read or written means no note. A `claude -p` run gets none (nobody reads its replies).
 //   何も止めない: 読めない・書けないときは知らせないだけ。`claude -p` の走行には出さない（返事を読む人がいない）。
 //   Not bound: whether the conversation passes the note on; a value older than 6 hours is not used, so the first message after a night is silent.
 //   縛れていないもの: 会話が知らせを人に伝えたか。6 時間より古い値は使わないので、夜の後の最初の発言では黙る。
 //
 // 発見者: 利用者 —— 2026-12-26、このままでは足りなくなることを早く知りたいと頼んだ
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { isEntry, recorder, run, safeKey, stateDir, text, type Payload } from "./lib/gate.mts";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { isEntry, recorder, run, safeKey, stateDir, text, type Payload, lang } from "./lib/gate.mts";
+import { allocation, STOPS } from "./lib/usage-stops.mts";
 
 const HOOK = "usage-note";
 const HOUR = 3600_000;
@@ -37,6 +47,8 @@ export const DECISIONS = [
 export const RULES = [
   "usage_pace",        // told this conversation / この会話に知らせた
   "usage_pace_phone",  // also asked this conversation to notify the phone / 電話への知らせも、この会話に頼んだ
+  "usage_plan",        // showed the stage and the allocation / 段と割り当てを見せた
+  "usage_plan_ask",    // asked again for the row of what changed / 変えたことの行を、もう 1 回頼んだ
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
@@ -44,6 +56,9 @@ export const RULES = [
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test (undeclared names) / 契約試験が宣言に無い名前を払い出すため
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+const read = (path: string): string | null => { try { return readFileSync(path, "utf8"); } catch { return null; } };
+const sessionOf = (d: Payload): string => (typeof d.session_id === "string" ? d.session_id : "-");
 
 /** Creates the mark; true only for the one that made it / 印を作る。作った 1 つだけが true */
 function claim(folder: string, name: string): boolean {
@@ -88,14 +103,56 @@ export function usageNotice(d: Payload, now: number, dir = join(stateDir(), "usa
   return { rule: phone ? "usage_pace_phone" : "usage_pace", note, projected };
 }
 
+/** The stage and the allocation for this conversation, or the one reminder, or null / この会話へ見せる段と割り当て、か 1 回だけの促し。無ければ null */
+export function planNotice(d: Payload, now: number, dir = join(stateDir(), "usage")): { rule: "usage_plan" | "usage_plan_ask"; note: string; projected: number | null } | null {
+  let p: Record<string, any>, v: Record<string, any>;
+  try { p = JSON.parse(readFileSync(join(dir, "plan.json"), "utf8")); v = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8")); } catch { return null; }
+  if (!p || !v) return null;
+  const made = Date.parse(p.t), resets = num(p.resets), seven = num(v.seven), before = Number(read(join(dir, "shown", safeKey(sessionOf(d)))) ?? 0);
+  if (![0, 1, 2, 3].includes(p.stage) || !Number.isFinite(made) || resets === null || seven === null) return null;
+  //   A plan holds for one window and starting point; after them no stage holds / plan は 1 つの枠と起点の物。過ぎたら、どの段も効かない
+  const holds = resets * 1000 > now && resets === v.seven_resets && Date.parse(p.from) === Date.parse(v.from?.t);
+  const stage = holds ? p.stage as number : 0;
+  if (stage === 0 && !(before > 0)) return null;
+  const session = sessionOf(d), mark = safeKey(session), log = join(dir, "changes.jsonl"), projected = num(p.projected);
+  const told = join(dir, "told", `plan-${made}`), shown = holds ? "s-" : "end-";
+  const tool = `node ${join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "usage_plan.mts")}`;
+  if (claim(told, shown + mark)) {
+    try {
+      mkdirSync(join(dir, "shown"), { recursive: true });
+      writeFileSync(join(dir, "shown", mark), String(stage));
+      appendFileSync(log, JSON.stringify({ t: new Date(now).toISOString(), session, plan: p.t, stage, kind: stage > 0 ? "told" : "ended" }) + "\n");
+    } catch { /* the note still goes out / 知らせは出す */ }
+    if (stage === 0) return { rule: "usage_plan", note: text("usage-note.plan_over", { before }), projected };
+    const checked = allocation(p.alloc ?? {}, stage), names = (x: string[]) => x.map((s) => `「${s}」`).join("") || "–";
+    const alloc = typeof checked === "string" ? "" : Object.entries(checked)
+      .map(([name, a]) => text("usage-note.plan_share", { name, share: a.share, first: names(a.first), stop: a.stop.map((s) => STOPS[s][lang()]).join(lang() === "ja" ? "・" : ", ") || "–" }) + "\n").join("");
+    const steps = [1, 2, 3].filter((n) => n <= stage).map((n) => text(`usage-note.plan_stage_${n}`)).join("\n");
+    const hours = Math.round((resets * 1000 - now) / 3600_000);
+    return { rule: "usage_plan", projected, note: text("usage-note.plan", { stage, seven: Math.round(seven), then: num(p.seven) ?? "–", projected: projected ?? "–", hours, steps, alloc, tool, session }) };
+  }
+  if (stage === 0 || existsSync(join(told, "ask-" + mark))) return null;
+  const answered = (read(log) ?? "").split("\n").some((l) => {
+    try { const r = JSON.parse(l); return r.session === session && r.plan === p.t && (r.kind === "changed" || r.kind === "none"); } catch { return false; }
+  });
+  //   The mark is made for an answer too, so the rows are not read again / 答えが在っても印を作り、行を読み直さない
+  return !claim(told, "ask-" + mark) || answered ? null : { rule: "usage_plan_ask", projected, note: text("usage-note.plan_ask", { stage, tool, session }) };
+}
+
 function main(d: Payload): void {
   if (d.hook_event_name !== "UserPromptSubmit") return;
   if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk")) return;
-  let r: ReturnType<typeof usageNotice>;
-  try { r = usageNotice(d, process.env.MAYNAE_USAGE_NOW ? Date.parse(process.env.MAYNAE_USAGE_NOW) : Date.now()); } catch { return; }
-  if (!r) return;
-  record(d, "note", r.rule, { projected: r.projected });
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: r.note } }) + "\n");
+  const now = process.env.MAYNAE_USAGE_NOW ? Date.parse(process.env.MAYNAE_USAGE_NOW) : Date.now();
+  const notes: string[] = [];
+  //   One that fails must not silence the other / 片方の失敗で、もう片方を黙らせない
+  for (const f of [usageNotice, planNotice]) {
+    let r: ReturnType<typeof usageNotice> | ReturnType<typeof planNotice>;
+    try { r = f(d, now); } catch { continue; }
+    if (!r) continue;
+    record(d, "note", r.rule, { projected: r.projected });
+    notes.push(r.note);
+  }
+  if (notes.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: notes.join("\n\n") } }) + "\n");
 }
 
 export { main };

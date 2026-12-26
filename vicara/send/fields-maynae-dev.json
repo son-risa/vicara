@@ -980,6 +980,8 @@
     "upstream_removed",
     "usage_pace",
     "usage_pace_phone",
+    "usage_plan",
+    "usage_plan_ask",
     "user_allowed",
     "verdict",
     "vm_baseline",
