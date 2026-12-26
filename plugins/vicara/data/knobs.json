@@ -7,6 +7,9 @@
   "  **行が無い種類を比べたいときは、オーナーに聞く。** 許しが出たら、同じ PR でここに 1 行足す。",
   "",
   "**行が在ることは、変えてよいことではない。** モデル・圧縮の窓・許しの形は、値を変えるときもオーナーが決める。",
+  "  オーナーに聞く使用量の線と、直し始める件数は、段の表の中の数なので、変えるには idp の了承が要る（段の表の冒頭）。",
+  "",
+  "**ここは設定の種類だけの名簿。** 新しい種類の**仕組み**を比べる対象に加えるときは、近い行（置き場など）が在ってもオーナーに聞く。",
   "",
   "**`value` は `since` か 2026-12-26 に見た値。** 正本は `where` に書いた所で、食い違ったら `where` が正しい。",
   "  値を変えた PR で、ここも直す。利用者の設定に在る値は repo から見えないので、変えた人が直す。",
@@ -17,9 +20,9 @@
  ],
  "K1": {
   "name": "モデルの使い分け",
-  "turns": "本体の会話と、体（サブエージェント）ごとに、どのモデルで走らせるか",
-  "value": "本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま",
-  "where": "体は `plugins/vicara/agents/*.md` の `model:`。本体は利用者の設定の `model`",
+  "turns": "本体の会話、体（サブエージェント）、門が判じに使うモデルを、それぞれどれにするか",
+  "value": "本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま（4 巡目から指摘の種類を数える係だけ Fable）。進み具合の返事を判じる門は Haiku",
+  "where": "体は `plugins/vicara/agents/*.md` の `model:`。数える係は `plugins/vicara/skills/review-checklist/SKILL.md` の 3 節。門は `plugins/vicara/hooks/progress-judge.mts`。本体は利用者の設定の `model`",
   "since": "2026-12-24（clusterer を Sonnet に）"
  },
  "K2": {
@@ -82,14 +85,14 @@
   "name": "置き場",
   "turns": "1 つの決まりを、作法の文で頼むか、門で止めるか、体に分けるか、repo の CI で見るか",
   "value": "決まりごとに違う",
-  "where": "`plugins/vicara/docs/gate-placement.md`",
+  "where": "作法・門・体のどれにするかは `docs/improvement-stages.md` の段 3 で決める。repo の CI か plugin かは `plugins/vicara/docs/gate-placement.md`",
   "since": "2026-12-02（置き場の決まり）"
  },
  "K11": {
   "name": "効かせる時点",
   "turns": "1 つの決まりを、聞かれた時・道具の前・道具の後・返事の終わりのどこで効かせるか",
   "value": "決まりごとに違う",
-  "where": "`plugins/vicara/hooks/hooks.json` と `plugins/vicara/data/enforcement.json`",
+  "where": "`plugins/vicara/hooks/registry.json`（行事ごとに、どの門を呼ぶか）。強制点の説明は `plugins/vicara/data/enforcement.json`",
   "since": "決まりごと。例: 返事の言語の門を道具の前にも当てた（2026-11-04）"
  },
  "K12": {
@@ -103,7 +106,7 @@
   "name": "強さ",
   "turns": "破られたとき、数えるだけか、知らせを添えるか、1 回止めるか、必ず止めるか",
   "value": "決まりごとに違う。新しい規則は先に数えるだけで走らせる",
-  "where": "門ごとの code と `plugins/vicara/hooks/registry.json`",
+  "where": "門ごとの code。環境変数 `MAYNAE_OBSERVE`・`MAYNAE_OBSERVE_GATES` で、門を数えるだけにできる（`plugins/vicara/hooks/dispatch.mts`）",
   "since": "決まりごと"
  },
  "K14": {
