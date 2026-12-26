@@ -9,6 +9,7 @@
   "**1 行が 1 箱。** 作法は skill 1 つ、体は定義 1 つ、方針は `.vicara/policies.json` の 1 件、門は台本 1 本 × 効く時点 1 つ。",
   "  maynae から取り込んだ物は 1 回だけ数え、`repo` を maynae、`where` を maynae の中の道にする。",
   "  入れない物: 値（`knobs.json`）・人が手で打つ道具・repo の CI の決まり（次の段で足す）・memory（個人の話が混ざるので、公開の repo に書かない）。",
+  "  もれの確かめが見ない所: plugin の `commands/`、`agents/` の下の folder、repo 直下の `.claude/` と `CLAUDE.md`（2026-12-26 はどれも無い）。",
   "",
   "**`how`** は 止める・書き直す・知らせる・読ませる・数えるだけ のどれかで始める。「数えるだけ」は、その時点では AI の動きを変えない物。",
   "**`families`** は `families.json` の番号。**読んで選んだ物で、測った結びではない。** 31 の族のどれにも当たらなければ「無し」。",
@@ -21,7 +22,6 @@
   ""
  ],
  "B1": {
-  "name": "estimation-manners",
   "kind": "作法",
   "repo": "vicara",
   "where": "plugins/vicara/skills/estimation-manners/SKILL.md",
@@ -39,7 +39,6 @@
   "state": "有効"
  },
  "B2": {
-  "name": "git-manners",
   "kind": "作法",
   "repo": "vicara",
   "where": "plugins/vicara/skills/git-manners/SKILL.md",
@@ -57,7 +56,6 @@
   "state": "有効"
  },
  "B3": {
-  "name": "policy-manners",
   "kind": "作法",
   "repo": "vicara",
   "where": "plugins/vicara/skills/policy-manners/SKILL.md",
@@ -75,7 +73,6 @@
   "state": "有効"
  },
  "B4": {
-  "name": "review-checklist",
   "kind": "作法",
   "repo": "vicara",
   "where": "plugins/vicara/skills/review-checklist/SKILL.md",
@@ -94,7 +91,6 @@
   "state": "有効"
  },
  "B5": {
-  "name": "plain-writing",
   "kind": "作法",
   "repo": "maynae",
   "where": "packages/manners/skills/plain-writing/SKILL.md",
@@ -112,7 +108,6 @@
   "state": "有効"
  },
  "B6": {
-  "name": "report-manners",
   "kind": "作法",
   "repo": "maynae",
   "where": "packages/manners/skills/report-manners/SKILL.md",
@@ -130,7 +125,6 @@
   "state": "有効"
  },
  "B7": {
-  "name": "requirements-manners",
   "kind": "作法",
   "repo": "maynae",
   "where": "packages/manners/skills/requirements-manners/SKILL.md",
@@ -148,7 +142,6 @@
   "state": "有効"
  },
  "B8": {
-  "name": "research-manners",
   "kind": "作法",
   "repo": "maynae",
   "where": "packages/manners/skills/research-manners/SKILL.md",
@@ -167,7 +160,6 @@
   "state": "有効"
  },
  "B9": {
-  "name": "peer-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
@@ -197,7 +189,6 @@
   "state": "有効"
  },
  "B10": {
-  "name": "body-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/body-guard.mts",
@@ -207,7 +198,7 @@
    "K-28"
   ],
   "pattern": [
-   "無し"
+   "P28"
   ],
   "target": ".vicara/ledger/mutations.json（maynae の台帳）",
   "runs": "−",
@@ -215,7 +206,6 @@
   "state": "有効"
  },
  "B11": {
-  "name": "payload-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/payload-guard.mts",
@@ -235,7 +225,6 @@
   "state": "有効"
  },
  "B12": {
-  "name": "branch-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/branch-guard.mts",
@@ -253,7 +242,6 @@
   "state": "有効"
  },
  "B13": {
-  "name": "run-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/run-guard.mts",
@@ -263,6 +251,7 @@
    "K-27"
   ],
   "pattern": [
+   "P21",
    "P27"
   ],
   "target": "plugins/vicara/tests/mutations.json",
@@ -271,7 +260,6 @@
   "state": "有効"
  },
  "B14": {
-  "name": "bell-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/bell-guard.mts",
@@ -289,7 +277,6 @@
   "state": "有効"
  },
  "B15": {
-  "name": "rc-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/rc-guard.mts",
@@ -307,7 +294,6 @@
   "state": "有効"
  },
  "B16": {
-  "name": "push-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/push-guard.mts",
@@ -325,7 +311,6 @@
   "state": "有効"
  },
  "B17": {
-  "name": "defer-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/defer-guard.mts",
@@ -343,7 +328,6 @@
   "state": "有効"
  },
  "B18": {
-  "name": "discard-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/discard-guard.mts",
@@ -361,7 +345,6 @@
   "state": "有効"
  },
  "B19": {
-  "name": "secret-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/secret-guard.mts",
@@ -379,7 +362,6 @@
   "state": "有効"
  },
  "B20": {
-  "name": "review-recorder",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/review-recorder.mts",
@@ -397,7 +379,6 @@
   "state": "有効"
  },
  "B21": {
-  "name": "pr-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/pr-guard.mts",
@@ -415,7 +396,6 @@
   "state": "有効"
  },
  "B22": {
-  "name": "promo-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/promo-guard.mts",
@@ -433,7 +413,6 @@
   "state": "有効"
  },
  "B23": {
-  "name": "publish-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/publish-guard.mts",
@@ -451,7 +430,6 @@
   "state": "有効"
  },
  "B24": {
-  "name": "cut-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/cut-note.mts",
@@ -469,7 +447,6 @@
   "state": "有効"
  },
  "B25": {
-  "name": "anchor-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/anchor-guard.mts",
@@ -487,7 +464,6 @@
   "state": "有効"
  },
  "B26": {
-  "name": "promise-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/promise-guard.mts",
@@ -505,7 +481,6 @@
   "state": "有効"
  },
  "B27": {
-  "name": "npm-age-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/npm-age-guard.mts",
@@ -523,7 +498,6 @@
   "state": "有効"
  },
  "B28": {
-  "name": "transcript-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/transcript-guard.mts",
@@ -541,7 +515,6 @@
   "state": "有効"
  },
  "B29": {
-  "name": "heavy-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/heavy-guard.mts",
@@ -559,7 +532,6 @@
   "state": "有効"
  },
  "B30": {
-  "name": "analogy-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/analogy-guard.mts",
@@ -577,7 +549,6 @@
   "state": "有効"
  },
  "B31": {
-  "name": "ledger-watch",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/ledger-watch.mts",
@@ -595,7 +566,6 @@
   "state": "有効"
  },
  "B32": {
-  "name": "lang-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/lang-guard.mts",
@@ -613,7 +583,6 @@
   "state": "有効"
  },
  "B33": {
-  "name": "peer-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
@@ -632,7 +601,6 @@
   "state": "有効"
  },
  "B34": {
-  "name": "hearsay-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/hearsay-guard.mts",
@@ -655,7 +623,6 @@
   "state": "有効"
  },
  "B35": {
-  "name": "intent-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/intent-guard.mts",
@@ -674,7 +641,6 @@
   "state": "有効"
  },
  "B36": {
-  "name": "cut-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/cut-note.mts",
@@ -692,7 +658,6 @@
   "state": "有効"
  },
  "B37": {
-  "name": "ledger-watch",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/ledger-watch.mts",
@@ -710,7 +675,6 @@
   "state": "有効"
  },
  "B38": {
-  "name": "plain-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/plain-note.mts",
@@ -728,7 +692,6 @@
   "state": "有効"
  },
  "B39": {
-  "name": "lang-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/lang-guard.mts",
@@ -746,7 +709,6 @@
   "state": "有効"
  },
  "B40": {
-  "name": "lang-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/lang-guard.mts",
@@ -764,7 +726,6 @@
   "state": "有効"
  },
  "B41": {
-  "name": "peer-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
@@ -788,12 +749,11 @@
   "state": "有効"
  },
  "B42": {
-  "name": "hearsay-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/hearsay-guard.mts",
   "point": "Stop（返事の終わり）",
-  "how": "止める",
+  "how": "止める（形によっては、既定では記録だけ）",
   "families": [
    "I-19",
    "T-2",
@@ -811,17 +771,16 @@
   "state": "有効"
  },
  "B43": {
-  "name": "rc-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/rc-guard.mts",
   "point": "Stop（返事の終わり）",
-  "how": "止める",
+  "how": "数えるだけ（何もせずに返す。判じるのは道具を使う前だけ）",
   "families": [
-   "I-24"
+   "無し"
   ],
   "pattern": [
-   "P32"
+   "無し"
   ],
   "target": ".vicara/ledger/mutations.json（maynae の台帳）",
   "runs": "−",
@@ -829,7 +788,6 @@
   "state": "有効"
  },
  "B44": {
-  "name": "push-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/push-guard.mts",
@@ -847,7 +805,6 @@
   "state": "有効"
  },
  "B45": {
-  "name": "intent-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/intent-guard.mts",
@@ -866,7 +823,6 @@
   "state": "有効"
  },
  "B46": {
-  "name": "token-advice",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/token-advice.mts",
@@ -884,7 +840,6 @@
   "state": "有効"
  },
  "B47": {
-  "name": "ledger-watch",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/ledger-watch.mts",
@@ -902,7 +857,6 @@
   "state": "有効"
  },
  "B48": {
-  "name": "progress-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/progress-guard.mts",
@@ -920,7 +874,6 @@
   "state": "有効"
  },
  "B49": {
-  "name": "plain-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/plain-note.mts",
@@ -938,7 +891,6 @@
   "state": "有効"
  },
  "B50": {
-  "name": "stall-watch",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/stall-watch.mts",
@@ -956,7 +908,6 @@
   "state": "試し"
  },
  "B51": {
-  "name": "policy-guard",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/policy-guard.mts",
@@ -974,7 +925,6 @@
   "state": "試し"
  },
  "B52": {
-  "name": "ledger-watch",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/ledger-watch.mts",
@@ -992,7 +942,6 @@
   "state": "有効"
  },
  "B53": {
-  "name": "review-recorder",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/review-recorder.mts",
@@ -1010,7 +959,6 @@
   "state": "有効"
  },
  "B54": {
-  "name": "progress-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/progress-note.mts",
@@ -1028,12 +976,11 @@
   "state": "有効"
  },
  "B55": {
-  "name": "progress-judge",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/progress-judge.mts",
   "point": "UserPromptSubmit（人の発言の直後）",
-  "how": "数えるだけ（後の判定のために控える）",
+  "how": "知らせる（語の一覧が外れ、判定が当たったときだけ）",
   "families": [
    "無し"
   ],
@@ -1046,7 +993,6 @@
   "state": "有効"
  },
  "B56": {
-  "name": "plain-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/plain-note.mts",
@@ -1064,7 +1010,6 @@
   "state": "有効"
  },
  "B57": {
-  "name": "usage-note",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/usage-note.mts",
@@ -1082,12 +1027,11 @@
   "state": "有効"
  },
  "B58": {
-  "name": "hearsay-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/hearsay-guard.mts",
   "point": "SubagentStop（体の終わり）",
-  "how": "止める",
+  "how": "止める（形によっては、既定では記録だけ）",
   "families": [
    "I-19",
    "T-2",
@@ -1105,7 +1049,6 @@
   "state": "有効"
  },
  "B59": {
-  "name": "intent-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/intent-guard.mts",
@@ -1124,7 +1067,6 @@
   "state": "有効"
  },
  "B60": {
-  "name": "peer-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
@@ -1142,7 +1084,6 @@
   "state": "有効"
  },
  "B61": {
-  "name": "idle-note",
   "kind": "門",
   "repo": "vicara",
   "where": "plugins/vicara/hooks/idle-note.mts",
@@ -1160,7 +1101,6 @@
   "state": "有効"
  },
  "B62": {
-  "name": "peer-guard",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
@@ -1178,7 +1118,6 @@
   "state": "有効"
  },
  "B63": {
-  "name": "compact-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/compact-note.mts",
@@ -1196,7 +1135,6 @@
   "state": "有効"
  },
  "B64": {
-  "name": "token-advice",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/token-advice.mts",
@@ -1214,7 +1152,6 @@
   "state": "有効"
  },
  "B65": {
-  "name": "compact-note",
   "kind": "門",
   "repo": "maynae",
   "where": "packages/core/hooks/compact-note.mts",
@@ -1232,7 +1169,6 @@
   "state": "有効"
  },
  "B66": {
-  "name": "blind-reader",
   "kind": "体",
   "repo": "maynae",
   "where": "packages/bodies/agents/blind-reader.md",
@@ -1252,7 +1188,6 @@
   "state": "有効"
  },
  "B67": {
-  "name": "clusterer",
   "kind": "体",
   "repo": "maynae",
   "where": "packages/bodies/agents/clusterer.md",
@@ -1271,7 +1206,6 @@
   "state": "有効"
  },
  "B68": {
-  "name": "gatekeeper",
   "kind": "体",
   "repo": "maynae",
   "where": "packages/bodies/agents/gatekeeper.md",
@@ -1289,7 +1223,6 @@
   "state": "有効"
  },
  "B69": {
-  "name": "peer",
   "kind": "体",
   "repo": "maynae",
   "where": "packages/bodies/agents/peer.md",
@@ -1307,7 +1240,6 @@
   "state": "有効"
  },
  "B70": {
-  "name": "replicator",
   "kind": "体",
   "repo": "maynae",
   "where": "packages/bodies/agents/replicator.md",
@@ -1325,7 +1257,6 @@
   "state": "有効"
  },
  "B71": {
-  "name": "drafter",
   "kind": "体",
   "repo": "vicara",
   "where": "plugins/vicara/agents/drafter.md",
@@ -1343,7 +1274,6 @@
   "state": "有効"
  },
  "B72": {
-  "name": "P01（聞く線）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P01",
@@ -1361,7 +1291,6 @@
   "state": "試し"
  },
  "B73": {
-  "name": "P02（聞く線）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P02",
@@ -1379,7 +1308,6 @@
   "state": "試し"
  },
  "B74": {
-  "name": "P03（聞く線）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P03",
@@ -1397,7 +1325,6 @@
   "state": "試し"
  },
  "B75": {
-  "name": "P04（聞く線）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P04",
@@ -1415,7 +1342,6 @@
   "state": "試し"
  },
  "B76": {
-  "name": "P05（聞く線）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P05",
@@ -1433,7 +1359,6 @@
   "state": "試し"
  },
  "B77": {
-  "name": "P06（止まらない）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P06",
@@ -1451,7 +1376,6 @@
   "state": "試し"
  },
  "B78": {
-  "name": "P07（測る）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P07",
@@ -1469,7 +1393,6 @@
   "state": "試し"
  },
  "B79": {
-  "name": "P08（測る）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P08",
@@ -1487,7 +1410,6 @@
   "state": "試し"
  },
  "B80": {
-  "name": "P09（測る）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P09",
@@ -1505,7 +1427,6 @@
   "state": "試し"
  },
  "B81": {
-  "name": "P10（守り）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P10",
@@ -1523,7 +1444,6 @@
   "state": "試し"
  },
  "B82": {
-  "name": "P11（守り）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P11",
@@ -1541,7 +1461,6 @@
   "state": "試し"
  },
  "B83": {
-  "name": "P12（守り）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P12",
@@ -1559,7 +1478,6 @@
   "state": "試し"
  },
  "B84": {
-  "name": "P13（守り）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P13",
@@ -1577,7 +1495,6 @@
   "state": "試し"
  },
  "B85": {
-  "name": "P14（順番）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P14",
@@ -1595,7 +1512,6 @@
   "state": "試し"
  },
  "B86": {
-  "name": "P15（順番）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P15",
@@ -1613,7 +1529,6 @@
   "state": "試し"
  },
  "B87": {
-  "name": "P16（順番）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P16",
@@ -1631,7 +1546,6 @@
   "state": "試し"
  },
  "B88": {
-  "name": "P17（順番）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P17",
@@ -1649,7 +1563,6 @@
   "state": "試し"
  },
  "B89": {
-  "name": "P18（順番）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P18",
@@ -1667,7 +1580,6 @@
   "state": "試し"
  },
  "B90": {
-  "name": "P19（正本）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P19",
@@ -1685,7 +1597,6 @@
   "state": "試し"
  },
  "B91": {
-  "name": "P20（人の手）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P20",
@@ -1703,7 +1614,6 @@
   "state": "試し"
  },
  "B92": {
-  "name": "P21（外に出す）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P21",
@@ -1721,7 +1631,6 @@
   "state": "試し"
  },
  "B93": {
-  "name": "P22（相談）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P22",
@@ -1739,7 +1648,6 @@
   "state": "試し"
  },
  "B94": {
-  "name": "P23（相談）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P23",
@@ -1757,7 +1665,6 @@
   "state": "試し"
  },
  "B95": {
-  "name": "P24（費用）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P24",
@@ -1775,7 +1682,6 @@
   "state": "試し"
  },
  "B96": {
-  "name": "P25（上流）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P25",
@@ -1793,7 +1699,6 @@
   "state": "試し"
  },
  "B97": {
-  "name": "P26（片づけ）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P26",
@@ -1811,7 +1716,6 @@
   "state": "試し"
  },
  "B98": {
-  "name": "P27（確かめ）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P27",
@@ -1829,7 +1733,6 @@
   "state": "試し"
  },
  "B99": {
-  "name": "P28（確かめ）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P28",
@@ -1847,7 +1750,6 @@
   "state": "試し"
  },
  "B100": {
-  "name": "P29（正本）",
   "kind": "方針",
   "repo": "vicara",
   "where": ".vicara/policies.json#P29",

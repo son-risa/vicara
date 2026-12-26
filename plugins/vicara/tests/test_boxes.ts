@@ -42,7 +42,7 @@ const KEYS = [
   "方針 vicara .vicara/policies.json#P01 選ぶ前",
 ];
 /** Rows that fit the boxes found / 在る箱にちょうど合う行 */
-const rowsFor = (root: string): Record<string, Box> => Object.fromEntries(found(root).map((p, i) => [`B${i + 1}`, { ...p, name: p.where, how: "止める",
+const rowsFor = (root: string): Record<string, Box> => Object.fromEntries(found(root).map((p, i) => [`B${i + 1}`, { ...p, how: "止める",
   families: ["無し"], pattern: ["無し"], target: "まだ", runs: "−", line: "−", state: "有効" }]));
 
 test("箱の名簿: repo に在る作法・門・体・方針のどれにも、名簿の行がちょうど 1 つ在る", () => {
@@ -123,6 +123,9 @@ test("箱の名簿: 的が在ると書いた行の、書いた所に的が無け
   put(root, "plugins/vicara/tests/mutations.json", JSON.stringify([{ file: "hooks/a.mts" }]));
   put(root, "plugins/vicara/behavior/own.mts", 'export const TIES = [{ cut: ["x"] }];');
   for (const r of [gate, manner]) assert.deepEqual(withoutTarget(r, root), []);
+  //   the target is there, but the row names another place / 的は在るが、行が別の所を指す
+  const elsewhere = at("hooks/a.mts", "plugins/vicara/tests/other.json");
+  assert.deepEqual(withoutTarget(elsewhere, root), say(elsewhere));
 });
 
 test("箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない", () => {

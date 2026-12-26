@@ -21186,9 +21186,9 @@
   "promise": "PRM-1047"
  },
  {
-  "key": "ac0651e16d4c58a6",
+  "key": "3d21db1c21fafda7",
   "file": "plugins/vicara/scripts/boxes.mts",
-  "find": "return b.repo === \"vicara\" && !aimed.has(b.where.replace(\"plugins/vicara/\", \"\"));",
+  "find": "return b.repo === \"vicara\" && !(b.target.split(\"（\")[0] === AIMS && aimed.has(b.where.replace(\"plugins/vicara/\", \"\")));",
   "replace": "return false;",
   "expect_red": [
    "TST-2268"
@@ -21232,5 +21232,17 @@
   "why": "引退の行まで数え、残りの数が減らない",
   "by": "skill",
   "promise": "PRM-1049"
+ },
+ {
+  "key": "20afb2eea1a47c14",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "b.target.split(\"（\")[0] === AIMS && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2268"
+  ],
+  "why": "行が別の所を指していても、的が在ることにする",
+  "by": "skill",
+  "promise": "PRM-1048"
  }
 ]

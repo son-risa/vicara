@@ -365,7 +365,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 約束 45・試験 101・的 98
+- 約束 45・試験 101・的 99
 
   - PRM-810: 族の表は、どの族も入口と種類の欄を持ち、族や候補や器を指す名はどれも台帳か木に実在する
   - PRM-811: 族の台帳の必須の欄・空欄の数は、錨とちょうど同じで、増えても減っても赤になる

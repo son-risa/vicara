@@ -340,7 +340,6 @@
   "file": "boxes.json",
   "doc": "走っている間に、人の手なしで AI の動きを変える**仕掛け**（作法・門・体・方針）。もれは `scripts/boxes.mts` が見る",
   "columns": [
-   "name",
    "kind",
    "repo",
    "where",
@@ -355,7 +354,6 @@
   ],
   "layout": "table",
   "required": [
-   "name",
    "kind",
    "repo",
    "where",

@@ -13,7 +13,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type Box = { name: string; kind: string; repo: string; where: string; point: string; how: string; families: string[];
+export type Box = { kind: string; repo: string; where: string; point: string; how: string; families: string[];
   pattern: string[]; target: string; runs: string; line: string; state: string };
 export type Place = Pick<Box, "kind" | "repo" | "where" | "point">;
 
@@ -99,15 +99,17 @@ export function misstated(rows: Record<string, Box>, families: string[], pattern
   return out;
 }
 
+/** The ledger of targets of vicara's gates / vicara の門の的の台帳 */
+const AIMS = "plugins/vicara/tests/mutations.json";
 /** Rows of this repository that name a target where there is none: a gate with no row in the target ledger, a manner or body whose
  *  scene file is missing or cuts no line. maynae's gates are left out: their ledger is in maynae.
  *  的が在ると書いたのに無い行: 的の台帳に 1 本も無い門と、場面の file が無いか、行を 1 つも抜かない作法・体。maynae の門は見ない
  *  （的の台帳が maynae に在る） */
 export function withoutTarget(rows: Record<string, Box>, root: string): string[] {
-  const aimed = new Set((readJson(join(root, "plugins/vicara/tests/mutations.json")) as { file: string }[]).map((m) => m.file));
+  const aimed = new Set((readJson(join(root, AIMS)) as { file: string }[]).map((m) => m.file));
   return Object.entries(rows).filter(([, b]) => {
     if (b.state === "引退" || b.target.startsWith(YET)) return false;
-    if (b.kind === "門") return b.repo === "vicara" && !aimed.has(b.where.replace("plugins/vicara/", ""));
+    if (b.kind === "門") return b.repo === "vicara" && !(b.target.split("（")[0] === AIMS && aimed.has(b.where.replace("plugins/vicara/", "")));
     const scenes = join(root, b.target.split("（")[0]);
     return !existsSync(scenes) || !/\bcut: \[/.test(readFileSync(scenes, "utf-8"));
   }).map(([id, b]) => `${id} ${b.target}`);

@@ -166,7 +166,7 @@ Numbers, names and paths written in documents and lists match what is really the
 
 - Design: D-22
 - Files the targets break: `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 45 promises, 101 tests, 98 targets
+- 45 promises, 101 tests, 99 targets
 - Promises: PRM-810, PRM-811, PRM-812, PRM-813, PRM-814, PRM-815, PRM-816, PRM-817, PRM-818, PRM-819, PRM-820, PRM-821, PRM-822, PRM-823, PRM-835, PRM-885, PRM-894, PRM-895, PRM-896, PRM-897, PRM-898, PRM-899, PRM-900, PRM-901, PRM-902, PRM-903, PRM-904, PRM-905, PRM-906, PRM-935, PRM-953, PRM-954, PRM-955, PRM-959, PRM-960, PRM-961, PRM-962, PRM-963, PRM-964, PRM-965, PRM-980, PRM-1046, PRM-1047, PRM-1048, PRM-1049
 
 ## Run the checks before a change goes out
