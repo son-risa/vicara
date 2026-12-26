@@ -289,6 +289,7 @@
   "tests/test_repo_words.ts": "own",
   "tests/test_requirements_data.ts": "own",
   "tests/test_smoke.ts": "own",
+  "tests/test_state_store.ts": "own",
   "tests/test_out_of_scope.ts": "own",
   ".github/workflows/pages.yml": "own",
   "site/.gitignore": "own",
