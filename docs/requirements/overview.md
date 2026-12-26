@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 845 active promises. 0 targets are not tied to a promise yet.
+56 parts, 846 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -56,8 +56,8 @@ For a pull request, apply the targets its changes can affect. When shared ground
 
 - Design: D-30
 - Files the targets break: `packages/core/data/full-when.json`, `packages/core/src/deps-map.ts`
-- 9 promises, 12 tests, 19 targets
-- Promises: PRM-15, PRM-16, PRM-17, PRM-41, PRM-42, PRM-49, PRM-50, PRM-215, PRM-366
+- 10 promises, 13 tests, 20 targets
+- Promises: PRM-15, PRM-16, PRM-17, PRM-41, PRM-42, PRM-49, PRM-50, PRM-215, PRM-366, PRM-1061
 
 ### The running mark (lock)
 
@@ -83,7 +83,7 @@ Any repository can be measured by declaring its targets, tests and runners in it
 
 - Design: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29, D-30
 - Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
-- 15 promises, 20 tests, 79 targets
+- 15 promises, 20 tests, 80 targets
 - Promises: PRM-56, PRM-57, PRM-58, PRM-59, PRM-60, PRM-61, PRM-62, PRM-63, PRM-65, PRM-115, PRM-121, PRM-210, PRM-254, PRM-258, PRM-982
 
 ### Checks while the computer is idle (idle)

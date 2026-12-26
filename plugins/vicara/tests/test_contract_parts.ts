@@ -444,6 +444,13 @@ const NR2_M = [
 const nr2 = (edit: (d: string) => void, muts = NR2_M, stack = 0) => nrCase(NR2_FILES, edit, muts, stack);
 const nr2At = (rel: string, t: string) => (d: string) => nrAppend(join(d, "plugins/vicara", rel), t);
 
+test("**PR の絞り: 的の一覧が 1 MiB を超えても、前の版と比べて選ぶ**（途中までしか読めず、全部の的を新しいと数えていた。2026-12-26）", () => {
+  const long = [{ file: "hooks/g.py", find: "a = 1", replace: "a = 2", expect_red: "甲", why: "x".repeat(2 << 20) }] as CT.Target[];
+  const files = { "plugins/vicara/hooks/g.py": "a = 1\n", "plugins/vicara/hooks/other.py": "x = 1\n" };
+  const touch = (r: string) => nrCase(files, (d) => nrAppend(join(d, "plugins/vicara/hooks", r), "y = 2\n"), long).kept;
+  assert.deepEqual(touch("other.py"), []);
+  assert.deepEqual(touch("g.py"), ["甲"]);
+});
 test("**PR の絞り: TS の試験 file を触ったら、その file の検査を狙う的を選ぶ**（ほかの TS の試験の的は選ばない）", () => {
   const r = nr2(nr2At("tests/test_x.ts", "// 変えた\n"), [...NR2_M,
     { file: "hooks/g.py", find: "a = 1", replace: "a = 3", expect_red: "TS の試験 test_x.ts: 戊" },

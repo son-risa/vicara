@@ -23,7 +23,7 @@ type Row = { file: string; key?: string; expect_red: string[] };
 /** Files the diff `ref...HEAD` touched, or null when git cannot tell (the caller applies everything)
  *  差分 `ref...HEAD` が触った file。git が答えられなければ null（呼ぶ側は全件を当てる） */
 export function touchedFiles(repo: string, ref: string): string[] | null {
-  const r = spawnSync("git", ["-C", repo, "diff", "--name-only", `${ref}...HEAD`], { encoding: "utf-8" });
+  const r = spawnSync("git", ["-C", repo, "diff", "--name-only", `${ref}...HEAD`], { encoding: "utf-8", maxBuffer: 1 << 28 });
   if (r.status !== 0) return null;
   return r.stdout.split("\n").filter((x) => x.trim());
 }
@@ -31,7 +31,7 @@ export function touchedFiles(repo: string, ref: string): string[] | null {
 /** Keys of the ledger at `ref`, or null when it cannot be read
  *  `ref` の版の台帳の鍵。読めなければ null */
 export function keysAt(repo: string, ref: string, ledgerDir: string): Set<string> | null {
-  const r = spawnSync("git", ["-C", repo, "show", `${ref}:${ledgerDir}/mutations.json`], { encoding: "utf-8" });
+  const r = spawnSync("git", ["-C", repo, "show", `${ref}:${ledgerDir}/mutations.json`], { encoding: "utf-8", maxBuffer: 1 << 28 });
   if (r.status !== 0) return null;
   try { return new Set((JSON.parse(r.stdout) as { key?: string }[]).map((x) => x.key).filter((x): x is string => !!x)); } catch { return null; }
 }

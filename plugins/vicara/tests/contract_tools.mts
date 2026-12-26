@@ -69,7 +69,9 @@ export type Target = Mutation & { test?: string };
 export interface Where { repo: string; plugin: string }
 const HOME: Where = { repo: REPO, plugin: PLUGIN };
 
-const git = (repo: string, ...a: string[]) => spawnSync("git", a, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+//   `maxBuffer`: without it node stops reading at 1 MiB, and a longer ledger counts as unreadable, so every target was chosen (2026-12-26) /
+//   `maxBuffer`: 無いと node は 1 MiB で読むのをやめる。それより長い台帳が「読めない」になり、全部の的が選ばれていた（2026-12-26）
+const git = (repo: string, ...a: string[]) => spawnSync("git", a, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
 
 /** Where a target's file is: heads in OUTSIDE from the repo root, the rest from the plugin (2026-08-23)
  *  的を当てる先を解く: OUTSIDE の頭の道はリポジトリの根から、それ以外はプラグインから */

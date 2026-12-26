@@ -83,6 +83,11 @@ test("git: 触った file と、版の台帳の鍵", () => {
     assert.equal(touchedFiles(repo, "no-such-ref"), null);
     assert.deepEqual([...keysAt(repo, "HEAD~1", "L")!].sort(), ["k-a", "k-b", "k-c"]);
     assert.equal(keysAt(repo, "HEAD~1", "nowhere"), null);
+    //   A ledger longer than 1 MiB (node's default limit for a child's output) is read whole / 1 MiB（node の既定の上限）より長い台帳も全部読む
+    writeFileSync(join(repo, "L", "mutations.json"), JSON.stringify([{ key: "k-long", why: "x".repeat(2 << 20) }]));
+    const g = spawnSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "long"], { encoding: "utf-8" });
+    assert.equal(g.status, 0, g.stderr);
+    assert.deepEqual([...(keysAt(repo, "HEAD", "L") ?? [])], ["k-long"]);
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
