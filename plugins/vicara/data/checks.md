@@ -144,7 +144,7 @@
 
 - **doc** … plugins/vicara/README_ja.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"
-- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34
+- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ14
 
 ### V21 — 
 

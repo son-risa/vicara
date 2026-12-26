@@ -28,7 +28,7 @@ Only when one of these applies. The kind of mechanism does not matter.
 1. It weakens or removes a guard on an operation that cannot be undone.
 2. It widens what an AI may do without permission.
 3. It costs more money, visibly raises the weekly usage (1% or more, for now), or sends something outside.
-4. It adds a new kind of mechanism, or a new kind of setting to vary, to what we compare.
+4. It adds a new kind of mechanism, or a new kind of setting to vary, to what we compare. The kinds of setting we already vary are listed in [knobs.md](../plugins/vicara/data/knobs.md); a kind not listed there is new.
 
 If none applies, idp decides and tells the owner once a week, all together.
 

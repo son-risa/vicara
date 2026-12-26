@@ -1,0 +1,120 @@
+# つまみ —— **生成物。手で書かない**
+
+正本は `plugins/vicara/data/knobs.json`。
+直すときは JSON を直し、`node plugins/vicara/scripts/topology_data.mts` を走らせる。
+**桁も並びも、器がそろえる。**
+
+比べるために値を変える**設定の種類**。ここに無い種類を比べる対象に足すときは、オーナーに聞く（`docs/improvement-stages.md`）
+
+**つまみ —— 比べるために値を変える設定の種類。**（2026-12-26）
+
+**何に使うか。** `docs/improvement-stages.md` の「オーナーに聞くとき」の 4 は「新しい種類の設定を、比べる対象に加える」とき。
+  **ここに行が在る種類は「新しい」に当たらない。** 値を変えるだけなら、ほかの 3 つに当たるかを見る。
+  **行が無い種類を比べたいときは、オーナーに聞く。** 許しが出たら、同じ PR でここに 1 行足す。
+
+**行が在ることは、変えてよいことではない。** モデル・圧縮の窓・許しの形は、値を変えるときもオーナーが決める。
+
+**`value` は `since` か 2026-12-26 に見た値。** 正本は `where` に書いた所で、食い違ったら `where` が正しい。
+  値を変えた PR で、ここも直す。利用者の設定に在る値は repo から見えないので、変えた人が直す。
+
+**「トークンの配分」は 1 行にしない。** モデル・考える深さ・圧縮の窓・査読の深さ・渡す文脈を組み合わせた結果なので、その 5 行で持つ。
+
+**門の 1 つずつの閾値や、試験の秒は載せない。** 種類の名簿であって、設定の一覧ではない。
+
+### K1 — モデルの使い分け
+
+- **turns** … 本体の会話と、体（サブエージェント）ごとに、どのモデルで走らせるか
+- **value** … 本体は Opus。体は clusterer だけ Sonnet、ほかは本体と同じ（inherit）。査読も Opus のまま
+- **where** … 体は `plugins/vicara/agents/*.md` の `model:`。本体は利用者の設定の `model`
+- **since** … 2026-12-24（clusterer を Sonnet に）
+
+### K2 — 考える深さ（effort）
+
+- **turns** … 同じモデルに、どれだけ考えさせるか
+- **value** … この開発機の本体は xhigh。体ごとの指定は無い
+- **where** … 利用者の設定の `effortLevel`
+- **since** … 体ごとには決めていない。2026-12-23 に門番と束ね係で「低」と「中」を比べ、消費に差が見えなかった
+
+### K3 — 圧縮の窓
+
+- **turns** … 会話がどれだけ長くなったら要約に縮めるか
+- **value** … ふつう 15 万トークン。amate と vicara の作業 folder は 25 万
+- **where** … 利用者の設定の env `CLAUDE_CODE_AUTO_COMPACT_WINDOW`（folder ごとの設定が勝つ）
+- **since** … 2026-12-23（vicara を 25 万に）
+
+### K4 — 許しの形
+
+- **turns** … 道具を使う前に人の確かめを挟むか
+- **value** … 会話ごとに選ぶ（確かめあり・自動の判定・確かめなし）。既定は自動の判定
+- **where** … 利用者の設定の `permissions.defaultMode` と、会話を開くときの指定
+- **since** … 日付の記録は見つけていない
+
+### K5 — 査読の深さ
+
+- **turns** … PR の触る物の危なさで、当てる形の数と査読係の数を変える
+- **value** … 門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件
+- **where** … `plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表
+- **since** … 2026-10-22（係の数）
+
+### K6 — 重い処理の同時の本数
+
+- **turns** … 重い試験や CI を、1 台の機械で同時に何本まで走らせるか
+- **value** … この開発機は 2 本。設定の file が無い機械は 1 本
+- **where** … 機械ごとの `slots.json` の `max`（読む器は `plugins/vicara/vendor/maynae/slot/slot.ts`）
+- **since** … 2026-12-24（2 本に）
+
+### K7 — 変更の追随の検査の強さ
+
+- **turns** … code だけ変えて約束や頁を変えていない PR を、挙げるだけにするか、赤にするか
+- **value** … 赤にする（fail）
+- **where** … `.vicara/follow.json` の `mode`（list／fail）
+- **since** … 2026-12-24
+
+### K8 — オーナーに聞く使用量の線
+
+- **turns** … 週の使用量が何 % 以上増える直しで、オーナーに聞くか
+- **value** … 仮に 1%
+- **where** … `docs/improvement-stages.md` の「オーナーに聞くとき」の 3
+- **since** … 2026-12-26
+
+### K9 — 直し始める件数
+
+- **turns** … 同じ種類の失敗が何件たまったら、直しや昇格を始めるか
+- **value** … 2 件。戻せない失敗は 1 件
+- **where** … `docs/improvement-stages.md` の段 3。候補の昇格は `plugins/vicara/data/candidates.json` の昇格の規則
+- **since** … 2026-12-26（段の表）。候補の昇格の 2 件は 2026-08-23 から
+
+### K10 — 置き場
+
+- **turns** … 1 つの決まりを、作法の文で頼むか、門で止めるか、体に分けるか、repo の CI で見るか
+- **value** … 決まりごとに違う
+- **where** … `plugins/vicara/docs/gate-placement.md`
+- **since** … 2026-12-02（置き場の決まり）
+
+### K11 — 効かせる時点
+
+- **turns** … 1 つの決まりを、聞かれた時・道具の前・道具の後・返事の終わりのどこで効かせるか
+- **value** … 決まりごとに違う
+- **where** … `plugins/vicara/hooks/hooks.json` と `plugins/vicara/data/enforcement.json`
+- **since** … 決まりごと。例: 返事の言語の門を道具の前にも当てた（2026-11-04）
+
+### K12 — 読む物
+
+- **turns** … 門が判じる材料を、命令の字・実行される段・書いた後の中身のどれにするか
+- **value** … 決まりごとに違う。命令を読む門は、実行される段だけを読む形に寄せている
+- **where** … 門ごとの code。`plugins/vicara/data/enforcement.json` の `material`
+- **since** … 2026-12-20（実行される段だけを読む決め）
+
+### K13 — 強さ
+
+- **turns** … 破られたとき、数えるだけか、知らせを添えるか、1 回止めるか、必ず止めるか
+- **value** … 決まりごとに違う。新しい規則は先に数えるだけで走らせる
+- **where** … 門ごとの code と `plugins/vicara/hooks/registry.json`
+- **since** … 決まりごと
+
+### K14 — 渡す文脈
+
+- **turns** … 体に、会話や決まりの文書をどこまで渡すか
+- **value** … 体ごとに違う
+- **where** … `plugins/vicara/agents/*.md` の頭の欄と、起こすときの課題文
+- **since** … 2026-12-23（査読役に CLAUDE.md を渡さない）

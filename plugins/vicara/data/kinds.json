@@ -312,5 +312,26 @@
    "cmd",
    "expect"
   ]
+ },
+ "knob": {
+  "label": "つまみ",
+  "prefix": "K",
+  "file": "knobs.json",
+  "doc": "比べるために値を変える**設定の種類**。ここに無い種類を比べる対象に足すときは、オーナーに聞く（`docs/improvement-stages.md`）",
+  "columns": [
+   "name",
+   "turns",
+   "value",
+   "where",
+   "since"
+  ],
+  "layout": "list",
+  "required": [
+   "name",
+   "turns",
+   "value",
+   "where",
+   "since"
+  ]
  }
 }
