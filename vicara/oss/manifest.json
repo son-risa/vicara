@@ -22,6 +22,7 @@
   "README.md": "own",
   "README_ja.md": "own",
   ".github/workflows/test.yml": "own",
+  ".github/workflows/mutation.yml": "own",
   "docs/gates/README.md": "own",
   "docs/gates/README_ja.md": "own",
   "docs/gates/bell-guard.md": "own",
