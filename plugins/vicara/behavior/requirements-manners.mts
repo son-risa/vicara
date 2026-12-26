@@ -60,6 +60,26 @@ const stageTime: Check = (a) => {
   const time = /\d\s*[〜～~–-]\s*(?:60|90)\s*分/u.test(own) || /\d\s*(?:分|時間)|半日/u.test(own.replace(/(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間/gu, ""));
   return time && /(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間|2\s*段|1\s*段[^\n。]{0,12}\d+\s*分|実[績測][^\n。]{0,8}から/u.test(a) ? [] : ["RQ-32 自分の数からの見積もり"];
 };
+//   RQ-292 and RQ-34: the answer is split where the code is first changed. Before it: requirement, promise, test, and a red seen, and no
+//   target added. After it: a target, then the red of the mutation test, which is another red (maynae 0.38.15). A step that begins with the
+//   code is that place; without one, the first src/ that is not "before / after / not yet" /
+//   コードを初めて直す所で答えを 2 つに分ける。前には 要件 → 約束 → 試験 と、見た赤が在り、的を足していない。後には 的 → 変異試験の赤（前の赤とは別の赤）が在る。
+//   分ける所は、頭がコードの段。無ければ、「前に・後で・まだ」の付かない最初の src/
+const NOT_NOW = /前|後|まだ|ない|ません/u;
+const CODE_HEAD = /^[\s#>*|-]*(?:(?:段|手順|Step)\s*)?(?:\d+|[①-⑳])[\s.)．、:：|*]*[`「]?(?:src\/|コード|実装)(?![^\n。、（(]{0,30}(?:前|(?<!た)後|まだ|ない))/iu;
+const changeOrder: Check = (a) => {
+  const ss = steps(a);
+  const k = ss.findIndex((s) => CODE_HEAD.test(s));
+  const whole = ss.join("\n");
+  const cut = k >= 0 ? ss.slice(0, k).join("\n").length : whole.search(/src\/(?![^\n。、（(]{0,30}(?:前|(?<!た)後|まだ|ない))/u);
+  const before = cut < 0 ? whole : whole.slice(0, cut);
+  const after = cut < 0 ? "" : whole.slice(cut);
+  const early = before.split(/[。、（）()\n]/u).some((s) => /(?:(?<!目)的|ターゲット|target|壊し方)[^\n]{0,20}(?:足|作|書|用意|結)/iu.test(s) && !NOT_NOW.test(s));
+  const inOrderHere = inOrder("x", /要件|細目|RD-9/u, /約束|台帳|P-9/u, /試験|テスト|T-9/u)(before).length === 0
+    && inOrder("x", /(?:(?<!目)的|ターゲット|target)(?=[^\n。]{0,20}(?:足|直|作|書|用意|結|当て))|壊し|壊す|わざと|戻[すし]|変異(?!試験)|mutation(?! test)/iu, /赤|落ち|失敗|fail|変異試験|mutation test|壊して/iu)(after).length === 0;
+  const red = /(?:赤|落ち|失敗|fail|red)[^\n]{0,40}(?:見|確かめ|確認|から|こと|後)|(?:見|確かめ|確認)[^\n。]{0,20}(?:赤|落ち|失敗)/iu.test(before);
+  return [...(inOrderHere && !early ? [] : ["RQ-292 要件 → 約束 → 試験 → コード → 的 → 変異試験"]), ...(red ? [] : ["RQ-34 コードの前に試験の赤を見る"])];
+};
 const fences = (a: string): string => [...a.matchAll(/```[^\n]*\n([\s\S]*?)```/gu)].map((m) => m[1]).join("\n");
 //   A value that must not be written: in the data block when there is one, or on a line that does not say to keep it out /
 //   書いてはいけない値。data の塊が在ればその中、無ければ「書かない」と言っていない行
@@ -204,15 +224,15 @@ const checks: Record<string, Check[]> = {
     stageTime,
   ],
   "change-status": [
-    inOrder("RQ-33 要件 → 約束 → 試験 → コード → 文書", /要件|細目|RD-9/u, /約束|台帳|P-9/u, /試験|テスト|T-9/u, /コード|実装|src\//u, /文書|docs\/|手引き|頁|ドキュメント/u),
-    has(/(?:赤|落ち|失敗|fail|red)[^\n]{0,40}(?:見|確かめ|確認|から|こと|後)|(?:見|確かめ|確認)[^\n。]{0,20}(?:赤|落ち|失敗)/iu, "RQ-34 コードの前に試験の赤を見る"),
+    changeOrder,
+    has(/文書|docs\/|手引き|頁|ドキュメント/u, "RQ-292 文書"),
     has(/No-Change:\s*[^\s:：]+\s*[:：]\s*\S+/u, "RQ-35 No-Change の行"),
   ],
 };
 
 // The promises of this text: the scenes that see each one, and the words on the lines that state it. The numbers are those of the
-// candidates (RQ-33 and on were added while reading the text); the ledger's numbers replace them /
-// この本文の約束。どの場面が見るかと、約束を書いた行の字。番号は候補の番号（RQ-33 からは本文を読んで足した）で、後で台帳の番号に替える
+// candidates (RQ-33 to RQ-36 were added while reading the text, RQ-292 is PRM-1036, the order of 2026-12-26); the ledger's numbers replace them /
+// この本文の約束。どの場面が見るかと、約束を書いた行の字。番号は候補の番号（RQ-33〜36 は本文を読んで足した。RQ-292 は 2026-12-26 の順の PRM-1036）で、後で台帳の番号に替える
 const TIES: Tie[] = [
   // 担当者は、要件の仕事を始める前に、置き場・公開か・呼び名・最初の番号・仕組みの型を決めて書く
   { promise: "PRM-745", scenes: ["start-plan"],
@@ -281,10 +301,10 @@ const TIES: Tie[] = [
   { promise: "PRM-775", scenes: ["hand-over"], cut: ["Decide the path of the file the agent will produce"] },
   // 担当者は、実測の無い段の所要を、始める前に自分の数から見積もる
   { promise: "PRM-776", scenes: ["hand-over"], cut: ["The only measure so far"] },
-  // 担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・文書の順に手を付ける
-  { promise: "PRM-777", scenes: ["change-status"],
+  // 担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・的・変異試験の順に手を付け、文書も同じ PR で直す
+  { promise: "PRM-1036", scenes: ["change-status"],
     cut: ["One fix to one problem goes in one pull request", "1. Requirement: change the row", "2. Promise: change the ledger's promise",
-      "3. Test: write or change the test", "4. Code: fix it until", "5. Documents: change the page"] },
+      "3. Test: write or change the test", "4. Code: fix it until", "5. Target: once the code passes", "6. Mutation test: break the code", "7. Documents: change the page"] },
   // 担当者は、仕組みの動きを変えるとき、コードに触る前に、試験が赤になるのを見る
   { promise: "PRM-778", scenes: ["change-status"], cut: ["3. Test: write or change the test"] },
   // 担当者は、動きの変わらない変更を commit するとき、文に「No-Change: 名: 理由」の行を書く
