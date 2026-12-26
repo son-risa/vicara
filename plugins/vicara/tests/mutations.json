@@ -14792,5 +14792,131 @@
   "promise": "PRM-1024",
   "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "k % n === i - 1",
+  "replace": "k % n <= i - 1",
+  "expect_red": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
+  "promise": "PRM-1040",
+  "why": "同じ的が 2 つ以上の分割に入り、時間がむだになって、まとめが断る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "if (i < 1 || i > n) return null;",
+  "replace": "if (i < 1) return null;",
+  "expect_red": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
+  "promise": "PRM-1040",
+  "why": "3/2 のような指定が空の分割として通り、打ち間違いに気づけない",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "shards.filter((s) => s.head && s.head !== head)",
+  "replace": "shards.filter((s) => s.head && s.head === \"\")",
+  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "promise": "PRM-1041",
+  "why": "別の commit で走った結果が混ざり、いまのコードの結果のように残る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "add(\"missing\", rows",
+  "replace": "if (!got.size) add(\"missing\", rows",
+  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "promise": "PRM-1041",
+  "why": "分割の 1 つが落ちても、残りだけで通しの要約ができる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "if (problems.length) return",
+  "replace": "if (problems.length > 1) return",
+  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "promise": "PRM-1041",
+  "why": "食い違いが 1 種類なら要約を作ってしまう",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/mutation-results.ts",
+  "find": "if (!m.summary) stop(",
+  "replace": "if (!m.summary && !write(out, \"\")) stop(",
+  "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+  "promise": "PRM-1041",
+  "why": "通しでない結果で、前の要約を消してしまう",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "return isEquivalent(row) ? \"equivalent\" : \"survived\";",
+  "replace": "return \"equivalent\";",
+  "expect_red": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
+  "promise": "PRM-1042",
+  "why": "生き残りが、動きの変わらない的として残り、試験の穴に気づけない",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "return `not_judged:${result}`;",
+  "replace": "return \"red\";",
+  "expect_red": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
+  "promise": "PRM-1042",
+  "why": "走らせ役が落ちた的が赤（守れている）に数えられる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/mutation-results.ts",
+  "find": "process.exit(m.attention.length ? 1 : 0);",
+  "replace": "process.exit(0);",
+  "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+  "promise": "PRM-1043",
+  "why": "生き残りが在っても走行が緑で終わり、誰も見ない",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "else none.push(key);",
+  "replace": "else if (kind) none.push(key);",
+  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "promise": "PRM-1044",
+  "why": "中身の変わった的が、記録の無い数から落ちる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "const { key: _k, ...content } = row;",
+  "replace": "if (row.key) return row.key; const { key: _k, ...content } = row;",
+  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "promise": "PRM-1044",
+  "why": "手書きの番号の台帳で、中身を直した的に古い赤が残る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "kind = isEquivalent(r) ? \"equivalent\" : \"survived\";",
+  "replace": "kind = String(kind);",
+  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "promise": "PRM-1044",
+  "why": "宣言を外しても生き残りに数えず、決めの無い生き残りを見落とす",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "add(\"twice\", twice);",
+  "replace": "",
+  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "promise": "PRM-1041",
+  "why": "1 本の的に結果が 2 つ在っても、どちらかを黙って捨てる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "add(\"unknown_key\", unknown);",
+  "replace": "",
+  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "promise": "PRM-1041",
+  "why": "別の台帳の結果が混ざっても気づかない",
+  "by": "skill"
  }
 ]

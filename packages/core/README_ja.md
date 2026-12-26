@@ -70,6 +70,11 @@ node packages/core/bin/ratchet-target.ts [--check]
 node packages/core/bin/deps-map.ts        # 絞りのための依存の地図（標準入力に FULL_WHEN など）
 node packages/core/bin/content-key.ts     # 作業木の指紋
 node packages/core/bin/judge-records.ts   # Python の器の記録を TS の部品で判定し直す
+
+# 的ごとの最後の結果を台帳の folder（mutation_results.json）に残す: 通しを分ける・分割した結果をまとめる・台帳と照らす
+node packages/core/bin/mutation-results.ts pick --shard <i>/<n> --out <鍵の file>     # 続けて run-mutation.ts --only-keys <鍵の file> --result-json <分割.json>
+node packages/core/bin/mutation-results.ts merge --out <file> --tool <commit> --run <url> <分割.json> …
+node packages/core/bin/mutation-results.ts check
 ```
 
 `run-mutation.ts` の選び方:
@@ -98,6 +103,8 @@ node packages/core/bin/judge-records.ts   # Python の器の記録を TS の部�
 | `unjudged` | 狙った検査が出力に無い、または走らせ役を走らせられなかった |
 
 終了値 2 は入力の誤り（範囲外の番号・読めない台帳）です。
+
+`mutation-results.ts merge` は、分割した結果が HEAD の台帳の 1 回の通しのとき（同じ commit で、どの的にも結果がちょうど 1 つ）だけ書きます。違えば理由を言い、何も書きません（終了値 2）。終了値 1 は、要約を書いたうえで、生き残りか、判定できない的か、動きが変わらないと宣言したのに赤い的が在ることを表します。鍵の file・結果・この道具は、対象の repo の外に置きます。中に置くと「commit していない変更」になり、`merge` がその結果を断ります。要約に書くのは、数と commit と、的ごとの鍵（中身から作る）と `red`・`survived`・`equivalent`（動きが変わらないと宣言した的）・`not_judged:<結果の語>` です。コードと試験の名は書きません。中身の変わった的は鍵が変わるので、`check` は「記録なし」に数えます。`equivalent` かどうかは、いまの台帳の宣言で決めます。
 
 ## 言語
 

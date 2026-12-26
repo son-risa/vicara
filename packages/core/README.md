@@ -70,6 +70,11 @@ node packages/core/bin/ratchet-target.ts [--check]
 node packages/core/bin/deps-map.ts        # dependency map for narrowing (stdin: FULL_WHEN etc.)
 node packages/core/bin/content-key.ts     # working-tree fingerprint
 node packages/core/bin/judge-records.ts   # re-judge the Python harness's records with the TS parts
+
+# Keep the last result of every target in the ledger's folder (mutation_results.json): split a full run, put the shards together, compare with the ledger
+node packages/core/bin/mutation-results.ts pick --shard <i>/<n> --out <keys>     # then: run-mutation.ts --only-keys <keys> --result-json <shard.json>
+node packages/core/bin/mutation-results.ts merge --out <file> --tool <commit> --run <url> <shard.json> …
+node packages/core/bin/mutation-results.ts check
 ```
 
 `run-mutation.ts` options:
@@ -98,6 +103,8 @@ One JSON line per mutation, and a run record in `<state>/runs/generic/` (`<state
 | `unjudged` | The targeted check was not in the output, or the runner could not be run |
 
 Exit code 2 means bad input (unknown index, unreadable ledger).
+
+`mutation-results.ts merge` writes only when the shards are one full run of the ledger at HEAD (same commit, every target exactly once); otherwise it says why and writes nothing (exit code 2). Exit code 1 means it wrote the summary and some target survived, could not be judged, or turned red though declared equivalent. Keep the key files, the results and this tool outside the target repository; a file added inside is an uncommitted change, and `merge` then refuses the results. The summary holds the counts, the commit and, for each target, a key made from its content and `red`, `survived`, `equivalent` (declared not to change the output) or `not_judged:<result>`. It holds no code and no test name. A target whose content changed has a new key, so `check` counts it as having no result. Whether a target is `equivalent` is read from today's ledger.
 
 ## Language
 

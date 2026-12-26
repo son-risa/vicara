@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 824。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 829。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -143,8 +143,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 的ごとの結果を、記録だけから判定をやり直せる形で残す。約束ごとに、反応する・しない・まだ試していない・壊し方が無いを名指し、検査の重なりも出す。
 
 - 設計: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
-- 的が壊す file: `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
-- 約束 14・試験 13・的 51
+- 的が壊す file: `packages/core/bin/mutation-results.ts`, `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
+- 約束 19・試験 18・的 65
 
   - PRM-14: 進捗: 的が終わるたびに 1 行出す（2026-10-06 の切り替えの PR で、Python の器の母数から TS の入口の的ごとの行に変えた）
   - PRM-40: 的ごとの判定の file は、全部当て終えた後にだけ書く
@@ -160,6 +160,11 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-400: 約束の報告は、文の無い札では要件の詳細の番号（detail）を文の欄に出す
   - PRM-981: amate の走らせ役の表と台帳は、入口で訳して読み、訳せない行があれば推測せずに止まる
   - PRM-987: 報告の一覧を上限で切ったら、残した数を必ず言う
+  - PRM-1040: 変異試験の通しを分割して走らせるとき、どの的もちょうど 1 つの分割に入る（mutation-results.ts の pick）
+  - PRM-1041: 分割した変異試験の結果は、いまの commit の台帳の全部の的に結果が 1 つずつ在るときだけ 1 つの要約にまとめる
+  - PRM-1042: 変異試験の要約には、的の鍵と結果の語（赤・生き残り・動きが変わらない宣言・判定できない）と数だけを書き、的の中身は書かない
+  - PRM-1043: 変異試験の要約をまとめたとき、生き残りか判定できない的が在れば、要約を書いたうえで終了値 1 で知らせる
+  - PRM-1044: 要約をいまの台帳と照らすとき、中身の変わった的と結果の読めない的は「記録なし」に数える
 
 ### 的の宣言と、ほかの repo (target)
 
