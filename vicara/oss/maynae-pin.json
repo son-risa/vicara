@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "32d00c3b626b68181dd4e249bc1f6c47c4d4b5e1",
+  "commit": "9eb99241c890970e42b6d0eee0807bd3b7f0ca7a",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -56,7 +56,7 @@
    "hooks/intent-guard.mts": "1438fe9532e407c7d76af9f584f18d076c479d2754e1b2b7b74de15c3f7ccd87",
    "hooks/lang-guard.mts": "b234bd664755410bbf4c03b1bd1e3ecf9da1b2690d02c965a37783b263f1d2ed",
    "hooks/lib/evaluate.mts": "d1ed61e5cc3fc32b9394d0bd801f1cf18172921c75bd2d3f0f503fbef793c13c",
-   "hooks/lib/gate.mts": "3872f86e77204e5ae253fb87542ddc749721e1171485ab4b19aa8e7c332eef0f",
+   "hooks/lib/gate.mts": "2cb57686aa0e3b4323cfa048e386788bc24858d0a7831a445bbe00f6322f4f69",
    "hooks/lib/npm-age-gate.mts": "7d8aa6332dffa38c7bc801d6ebe44ba3f98c01e0264a5f5d0e079fb5ada10013",
    "hooks/lib/plans.mts": "627a8a5eae2895bbc2708f15740ba7d22b5c7d0e065d9d6ae95260832d1b900f",
    "hooks/lib/repo-words.mts": "5c3404000b602d16bd6339d8f66f4c6c372031c0f301b60fe715e462c461916b",
@@ -91,7 +91,7 @@
    "agents/replicator.md": "38beb017f83c711e20c78140f751c04eb78dcd3b6e75d0ae6f6896543661015d",
    "skills/plain-writing/SKILL.md": "1abdd2cb1f5a06c217fd8f6fd92be46cd2cae6ffd45d42df88d903e09176b63d",
    "skills/report-manners/SKILL.md": "fbb620fcdddd632f600d2ba2d12e98b4021077ed8aa71f15411fdbe1601aece8",
-   "skills/requirements-manners/SKILL.md": "4b28cf513605fc2875d40fc295b6e08df337be800cd94f936476013f936c1a3d",
+   "skills/requirements-manners/SKILL.md": "4a16a67ff57be66d102742fa539d27987e64dfb0c82562fdcbf9487029ada899",
    "skills/research-manners/SKILL.md": "4c5212efc7a203158d2e82bf3861fa913c57b20b58f115d65ed6ee5db9c70a1b",
    "slot/slot.ts": "ae58ef908172a61a58ef6a02b6ec89cbd4b20a098082170acfb003e12f120bd1"
   },
@@ -111,7 +111,7 @@
    "hooks/intent-guard.mts": 3,
    "hooks/lang-guard.mts": 27,
    "hooks/lib/evaluate.mts": 6,
-   "hooks/lib/gate.mts": 35,
+   "hooks/lib/gate.mts": 38,
    "hooks/lib/npm-age-gate.mts": 25,
    "hooks/lib/plans.mts": 2,
    "hooks/lib/repo-words.mts": 1,
@@ -127,7 +127,7 @@
    "hooks/pr-guard.mts": 85,
    "hooks/progress-guard.mts": 62,
    "hooks/progress-note.mts": 5,
-   "hooks/push-guard.mts": 93,
+   "hooks/push-guard.mts": 95,
    "hooks/rc-guard.mts": 11,
    "hooks/registry.json": 2,
    "hooks/review-recorder.mts": 2,

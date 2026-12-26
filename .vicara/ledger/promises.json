@@ -14840,7 +14840,18 @@
  },
  "PRM-777": {
   "text": "担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・文書の順に手を付ける",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "作法 requirements-manners の 10 章の順が変わった（maynae 0.38.15、#106）。コードの後に的と変異試験の段が入り、文書は途中で並行してよい（オーナーの許し、2026-12-26）",
+   "date": "2026-12-26",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1036"
+   ]
+  },
   "kind": "own",
   "source": "requirement",
   "module": "behavior",
@@ -19271,5 +19282,23 @@
    "subject": "スキルと係の本文・workflow を変えた PR は、約束を変えなくても緑だった（オーナーの許し 2026-12-26）"
   },
   "check": "TS の試験 test_requirements.ts: 要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ"
+ },
+ "PRM-1036": {
+  "text": "担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・的・変異試験の順に手を付け、文書も同じ PR で直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "9e9429c",
+   "date": "2026-12-26",
+   "subject": "作法 requirements-manners の 10 章の新しい順（文は maynae 0.38.15）。PRM-777 を替える"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }
