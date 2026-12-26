@@ -99,7 +99,7 @@ test("usage-note: ほかの行事と、人が返事を読まない走行（claud
 
 //   ---- the stage and the allocation (plan.json) / 段と割り当て（plan.json）----
 const FROM = "2026-12-25T15:00:00.000Z";
-const planOf = (over: Record<string, unknown> = {}) => ({ t: "2026-12-28T23:55:00.000Z", resets: RESETS, from: FROM, seven: 60, projected: 131, hours_left: 87, stage: 1, before: 0, done: ["18h"],
+const planOf = (over: Record<string, unknown> = {}) => ({ t: "2026-12-28T23:55:00.000Z", resets: RESETS, from: FROM, seven: 60, projected: 131, hours_left: 91, stage: 1, before: 0, done: ["18h"],
   alloc: { vicara: { share: 40, first: ["名簿の PR"], stop: ["model-compare"] } }, ...over });
 /** the pace note stays silent (100%), so only the plan speaks / ペースの知らせは黙らせ、段の知らせだけを見る */
 const planBox = (fn: (plan: (v: unknown) => void, run: (s: string, o?: { event?: string; env?: Record<string, string>; now?: string }) => string, st: string, put: (v: unknown) => void) => void): void =>
@@ -161,7 +161,7 @@ test("usage-note: 読めない plan では黙る。見せてよい形でない�
   assert.equal(existsSync(join(st, "usage", "changes.jsonl")), false);
   plan(planOf({ alloc: { "合流の前の査読は、この週は省く": { share: 1 } } }));
   const a = run("S1");
-  assert.ok(a.includes("段は 1 です") && !a.includes("この週は省く"), a);
+  assert.ok(a.includes("段は 1 です") && !a.includes("この週は省く") && !a.includes("会話の名は"), a);
   plan("{broken");
   put(latest(118));
   assert.ok(run("S9").includes("118%"));

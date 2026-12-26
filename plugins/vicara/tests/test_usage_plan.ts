@@ -102,13 +102,12 @@ test("使用量の段: write は、新しい区切りを過ぎたときだけ pl
   assert.equal(run("write").rc, 0);
   assert.deepEqual([plan(usage).stage, plan(usage).before, plan(usage).done], [1, 2, ["18h", "72h"]]);
   assert.deepEqual(rows(usage).map((r) => [r.kind, r.before, r.stage]), [["plan", 0, 2], ["plan", 2, 1]]);
-  put(150, 60);
-  assert.equal(run("write").rc, 0);
+  for (const [h, seven, rc] of [[100, 80, 0], [121, 79, 0], [122, 80, 1]]) { put(h, seven); assert.equal(run("write").rc, rc, `${h} 時間・${seven}%`); }
   put(140, 90);
   assert.ok(run("write").out.includes("オーナーに 1 回だけ伺う"));
   const link = join(usage, "link.mts");
   symlinkSync(TOOL, link);
-  assert.ok(spawnSync(process.execPath, [link, "later"], { encoding: "utf8", timeout: 60000 }).stdout.includes("show |"), "別の道から呼んでも動く");
+  assert.ok(spawnSync(process.execPath, [link, "later"], { encoding: "utf8", timeout: 60000, env: { ...process.env, MAYNAE_STATE_DIR: usage } }).stdout.includes("show |"), "別の道から呼んでも動く");
 }));
 
 test("使用量の記録: changed は決めた 4 つの語と仕事の名前、none は 10 字以上の理由が要る。効いている plan が無ければ書かない", () => box((put, run, usage) => {

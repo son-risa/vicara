@@ -15254,8 +15254,8 @@
  },
  {
   "file": "scripts/usage_plan.mts",
-  "find": "done.filter((c) => !plan?.done.includes(c))",
-  "replace": "[...done]",
+  "find": ".filter((c) => !used.includes(c))",
+  "replace": "",
   "expect_red": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない",
   "promise": "PRM-1054",
   "why": "使った区切りで、何度でも書き直せる",
@@ -15398,8 +15398,8 @@
  },
  {
   "file": "hooks/usage-note.mts",
-  "find": "r.plan === p.t && (",
-  "replace": "(",
+  "find": "r.plan === p.t",
+  "replace": "true",
   "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
   "promise": "PRM-1058",
   "why": "前の plan への答えで済んだことになる",
@@ -15475,6 +15475,15 @@
   "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
   "promise": "PRM-1060",
   "why": "断った理由の文が、割り当ての代わりに会話に出る",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/usage_plan.mts",
+  "find": "done = [...used, ...due]",
+  "replace": "done = passed(v)",
+  "expect_red": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない",
+  "promise": "PRM-1054",
+  "why": "使用率が下がってまた 80% を越えると、同じ区切りでもう 1 回書ける",
   "by": "skill"
  }
 ]

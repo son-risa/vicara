@@ -21498,10 +21498,10 @@
   "promise": "PRM-1054"
  },
  {
-  "key": "7a612dbd7b89ddbe",
+  "key": "086ee95aee5896a8",
   "file": "plugins/vicara/scripts/usage_plan.mts",
-  "find": "done.filter((c) => !plan?.done.includes(c))",
-  "replace": "[...done]",
+  "find": ".filter((c) => !used.includes(c))",
+  "replace": "",
   "expect_red": [
    "TST-2275"
   ],
@@ -21690,10 +21690,10 @@
   "promise": "PRM-1058"
  },
  {
-  "key": "1e1bc5d356b285b3",
+  "key": "cb4e22aacb640419",
   "file": "plugins/vicara/hooks/usage-note.mts",
-  "find": "r.plan === p.t && (",
-  "replace": "(",
+  "find": "r.plan === p.t",
+  "replace": "true",
   "expect_red": [
    "TST-2279"
   ],
@@ -21796,5 +21796,17 @@
   "why": "断った理由の文が、割り当ての代わりに会話に出る",
   "by": "skill",
   "promise": "PRM-1060"
+ },
+ {
+  "key": "ecaf0ad2e29622b7",
+  "file": "plugins/vicara/scripts/usage_plan.mts",
+  "find": "done = [...used, ...due]",
+  "replace": "done = passed(v)",
+  "expect_red": [
+   "TST-2275"
+  ],
+  "why": "使用率が下がってまた 80% を越えると、同じ区切りでもう 1 回書ける",
+  "by": "skill",
+  "promise": "PRM-1054"
  }
 ]

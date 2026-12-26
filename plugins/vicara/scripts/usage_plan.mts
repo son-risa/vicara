@@ -12,6 +12,8 @@
 //   node … usage_plan.mts changed --session <id> --what deferred|fewer-agents|cheaper-model|reused-check --which "<work>" [--until "<when>"]
 //   node … usage_plan.mts none --session <id> --why "<10 characters or more>"
 //   node … usage_plan.mts count
+//       Counts the rows of the plan in force. Read it before `write`, which starts a new plan / いまの plan の行を数える。`write` で新しい plan に
+//       替わるので、その前に読む。
 //
 //   Exit codes / 終了値: 0 done／1 refused (the reason is printed / 理由を出す)／2 unknown command / 知らない命令
 //   The gate usage-note shows plan.json to each conversation and adds the `told` rows. The rows are in <state>/usage/changes.jsonl.
@@ -101,7 +103,9 @@ function main(argv: string[]): number {
     const until = Date.parse((() => { try { return readFileSync(join(dir, "double-until"), "utf8").trim(); } catch { return ""; } })());
     const projected = projection(v, Number.isFinite(until) ? until : null), hours_left = Math.round((v.resets * 1000 - v.t) / HOUR);
     const before = plan?.stage ?? 0, stage = stageOf(v.seven, projected, (v.resets * 1000 - v.t) / HOUR, before);
-    const done = passed(v), due = done.filter((c) => !plan?.done.includes(c));
+    const used = plan?.done ?? [], due = passed(v).filter((c) => !used.includes(c));
+    //   A percentage can go down and pass its line again; a used checkpoint stays used / % は下がってまた線を越えることがある。使った区切りは使ったまま
+    const done = [...used, ...due];
     if (cmd === "show") { console.log(JSON.stringify({ seven: v.seven, projected, hours_left, stage, due, plan }, null, 1)); return 0; }
     if (!due.length) return no("no new checkpoint, so the plan stays / 新しい区切りを過ぎていないので、plan は変えない");
     const file = opt("alloc"), alloc = file ? allocation(json(file), stage) : {};
