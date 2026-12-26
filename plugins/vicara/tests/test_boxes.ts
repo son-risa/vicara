@@ -63,12 +63,12 @@ test("箱の名簿: 作法・体・門・門の時点・方針・hooks.json に�
   const P = "plugins/vicara";
   const registry = (rows: object): string => JSON.stringify(rows);
   const cases: [string, string, string, string][] = [
+    ["event", `${P}/hooks/registry.json`, registry({ PreToolUse: [{ script: "a.mts" }], PostToolUse: [{ script: "a.mts" }],
+      Stop: [{ script: "a.mts" }, { script: "../vendor/maynae/hooks/b.mts" }] }), "門 vicara plugins/vicara/hooks/a.mts PostToolUse"],
     ["skill", `${P}/skills/new/SKILL.md`, "x", "作法 vicara plugins/vicara/skills/new/SKILL.md 仕事の前"],
     ["their-skill", `${P}/vendor/maynae/skills/new/SKILL.md`, "x", "作法 maynae packages/manners/skills/new/SKILL.md 仕事の前"],
     ["agent", `${P}/agents/new.md`, "x", "体 vicara plugins/vicara/agents/new.md 起動のとき"],
     ["plugin", "plugins/other/agents/new.md", "x", "体 vicara plugins/other/agents/new.md 起動のとき"],
-    ["event", `${P}/hooks/registry.json`, registry({ PreToolUse: [{ script: "a.mts" }], PostToolUse: [{ script: "a.mts" }],
-      Stop: [{ script: "a.mts" }, { script: "../vendor/maynae/hooks/b.mts" }] }), "門 vicara plugins/vicara/hooks/a.mts PostToolUse"],
     ["direct", `${P}/hooks/hooks.json`, JSON.stringify({ hooks: { Stop: [{ hooks: [DISPATCH, { command: "node x.mts" }] }] } }), "門 vicara node x.mts Stop"],
     ["policy", ".vicara/policies.json", JSON.stringify({ policies: [{ id: "P01" }, { id: "P02" }] }), "方針 vicara .vicara/policies.json#P02 選ぶ前"],
   ];

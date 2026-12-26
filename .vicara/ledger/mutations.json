@@ -21186,10 +21186,10 @@
   "promise": "PRM-1047"
  },
  {
-  "key": "3d21db1c21fafda7",
+  "key": "8c276a50d6b264ab",
   "file": "plugins/vicara/scripts/boxes.mts",
-  "find": "return b.repo === \"vicara\" && !(b.target.split(\"（\")[0] === AIMS && aimed.has(b.where.replace(\"plugins/vicara/\", \"\")));",
-  "replace": "return false;",
+  "find": "aimed.has(b.where.replace(\"plugins/vicara/\", \"\"))",
+  "replace": "true",
   "expect_red": [
    "TST-2268"
   ],

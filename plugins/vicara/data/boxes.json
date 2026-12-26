@@ -10,6 +10,7 @@
   "  maynae から取り込んだ物は 1 回だけ数え、`repo` を maynae、`where` を maynae の中の道にする。",
   "  入れない物: 値（`knobs.json`）・人が手で打つ道具・repo の CI の決まり（次の段で足す）・memory（個人の話が混ざるので、公開の repo に書かない）。",
   "  もれの確かめが見ない所: plugin の `commands/`、`agents/` の下の folder、repo 直下の `.claude/` と `CLAUDE.md`（2026-12-26 はどれも無い）。",
+  "  `registry.json` の `on_failure` の印も見ない。印の在る門（PostToolUse の cut-note と ledger-watch）は、道具が失敗したとき（PostToolUseFailure）にも動くが、行は PostToolUse の 1 つ。失敗のときは止められず、知らせるだけになる。",
   "",
   "**`how`** は 止める・書き直す・知らせる・読ませる・数えるだけ のどれかで始める。「数えるだけ」は、その時点では AI の動きを変えない物。",
   "**`families`** は `families.json` の番号。**読んで選んだ物で、測った結びではない。** 31 の族のどれにも当たらなければ「無し」。",

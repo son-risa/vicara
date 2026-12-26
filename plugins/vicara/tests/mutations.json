@@ -15020,8 +15020,8 @@
  },
  {
   "file": "scripts/boxes.mts",
-  "find": "return b.repo === \"vicara\" && !(b.target.split(\"（\")[0] === AIMS && aimed.has(b.where.replace(\"plugins/vicara/\", \"\")));",
-  "replace": "return false;",
+  "find": "aimed.has(b.where.replace(\"plugins/vicara/\", \"\"))",
+  "replace": "true",
   "expect_red": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）",
   "promise": "PRM-1048",
   "why": "的の無い門を「在る」と書いても緑のまま",
