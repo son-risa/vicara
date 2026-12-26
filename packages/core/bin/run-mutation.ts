@@ -295,11 +295,7 @@ process.on("exit", () => { abortCurrent(); unmark(); });
 //   (the signal handlers are added before the start-of-run copy, above) ／ （合図の受け手は、走り始めの写しより前、上で足す）
 //   Keys of the targets in the previous version's ledger (for "new targets never use the short script")
 //   前の版の台帳の的の鍵（「新しく足した的は短い台本を使わない」のため）
-const oldKeys = new Set<string>();
-if (useSlice) {
-  const prev = spawnSync("git", ["-C", src, "show", `${sliceRef}:${ledger}/mutations.json`], { encoding: "utf-8" });
-  try { for (const x of JSON.parse(prev.stdout) as { key?: string }[]) if (x.key) oldKeys.add(x.key); } catch { /* unreadable: all new ／ 読めない: 全部新しい */ }
-}
+const oldKeys = (useSlice ? keysAt(src, sliceRef, ledger) : null) ?? new Set<string>();   // unreadable: all new ／ 読めない: 全部新しい
 //   Anchors before anything is applied: if the harness gets a known answer wrong, none of this run's results can be trusted, so nothing is applied
 //   and no record is written (rc=3)
 //   何も当てる前に錨: 器が答えの決まった的を間違えるなら、この回の結果はどれも信用できないので、1 本も当てず記録も書かない（rc=3）

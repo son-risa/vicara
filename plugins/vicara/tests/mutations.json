@@ -15485,5 +15485,23 @@
   "promise": "PRM-1054",
   "why": "使用率が下がってまた 80% を越えると、同じ区切りでもう 1 回書ける",
   "by": "skill"
+ },
+ {
+  "file": "tests/contract_tools.mts",
+  "find": "stdio: [\"ignore\", \"pipe\", \"pipe\"], maxBuffer: 1 << 28 });",
+  "replace": "stdio: [\"ignore\", \"pipe\", \"pipe\"] });",
+  "expect_red": "TS の試験 test_contract_parts.ts: **PR の絞り: 的の一覧が 1 MiB を超えても",
+  "promise": "PRM-1061",
+  "why": "的の一覧が 1 MiB を超えると前の版が読めず、どの PR も全部の的を当てる（#60 で 1,816 本、約 82 分）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/select.ts",
+  "find": "/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });",
+  "replace": "/mutations.json`], { encoding: \"utf-8\" });",
+  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
+  "promise": "PRM-61",
+  "why": "台帳が 1 MiB を超えると前の版の鍵が読めず、全部の的を新しいと数える",
+  "by": "skill"
  }
 ]

@@ -21808,5 +21808,29 @@
   "why": "使用率が下がってまた 80% を越えると、同じ区切りでもう 1 回書ける",
   "by": "skill",
   "promise": "PRM-1054"
+ },
+ {
+  "key": "798e246842cabe09",
+  "file": "plugins/vicara/tests/contract_tools.mts",
+  "find": "stdio: [\"ignore\", \"pipe\", \"pipe\"], maxBuffer: 1 << 28 });",
+  "replace": "stdio: [\"ignore\", \"pipe\", \"pipe\"] });",
+  "expect_red": [
+   "TST-2282"
+  ],
+  "why": "的の一覧が 1 MiB を超えると前の版が読めず、どの PR も全部の的を当てる（#60 で 1,816 本、約 82 分）",
+  "by": "skill",
+  "promise": "PRM-1061"
+ },
+ {
+  "key": "aca52eb7cb75544e",
+  "file": "packages/core/src/select.ts",
+  "find": "/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });",
+  "replace": "/mutations.json`], { encoding: \"utf-8\" });",
+  "expect_red": [
+   "TST-372"
+  ],
+  "why": "台帳が 1 MiB を超えると前の版の鍵が読めず、全部の的を新しいと数える",
+  "by": "skill",
+  "promise": "PRM-61"
  }
 ]

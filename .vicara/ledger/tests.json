@@ -8970,5 +8970,9 @@
  "TST-2281": {
   "name": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
   "runner": "contract"
+ },
+ "TST-2282": {
+  "name": "TS の試験 test_contract_parts.ts: **PR の絞り: 的の一覧が 1 MiB を超えても",
+  "runner": "contract"
  }
 }

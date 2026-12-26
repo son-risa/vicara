@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 845。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 846。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -115,7 +115,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-30
 - 的が壊す file: `packages/core/data/full-when.json`, `packages/core/src/deps-map.ts`
-- 約束 9・試験 12・的 19
+- 約束 10・試験 13・的 20
 
   - PRM-15: 変異の絞りは、プラグインの外の的も選ぶ
   - PRM-16: 変異の絞りは、プラグインの中の的も今までどおり選ぶ
@@ -126,6 +126,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-50: 全件に戻る条件の決め（向き・閾値）は環境変数で切り替わり、どの決めで走ったかが地図に残る
   - PRM-215: PR の絞り: TS の試験 file を触ったら、その file の検査を狙う的を選ぶ（ほかの TS の試験の的は選ばない）
   - PRM-366: PR の絞りの入口（contract\_tools.mts の main）は、引数が欠ければ rc 2、宣言が両方あれば rc 1 で終わり、宣言していない資料の的を外して残した的の鍵を --out に書き、持ち越しを点検の台帳に積む（MA…
+  - PRM-1061: PR の絞りは、的の一覧が 1 MiB を超えても、前の版の一覧と比べて、足した・書き換えた的だけを新しいと数える
 
 ### 走行中の印 (lock)
 
@@ -172,7 +173,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29, D-30
 - 的が壊す file: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
-- 約束 15・試験 20・的 79
+- 約束 15・試験 20・的 80
 
   - PRM-56: 対象の宣言の食い違い（知らない検査・約束・走らせ役、何も壊さない変異）を名指しし、走らせ役の出力の「走り切らなかった」を赤と分ける
   - PRM-57: ratchet 自身を最初の対象にする宣言（.ratchet/）が食い違い 0 で、的の表から作り直しても同じ
