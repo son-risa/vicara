@@ -8894,5 +8894,33 @@
  "TST-2262": {
   "name": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
   "runner": "contract"
+ },
+ "TST-2263": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 拾うのは作法・体・方針の 1 つずつと、門の台本 × 時点。maynae の写しは 1 回だけ数え、元の file が無ければ落ちる",
+  "runner": "contract"
+ },
+ "TST-2264": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+  "runner": "contract"
+ },
+ "TST-2265": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: repo から消えた箱の行と、同じ箱の 2 つ目の行が出る。引退の行は出ず、引退と書いた箱がまだ在ればもれに出る",
+  "runner": "contract"
+ },
+ "TST-2266": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 入口の check は、合えば終了値 0、もれ・消えた箱・決めていない語・的の無い行のどれか 1 つで終了値 1。知らない命令は 2",
+  "runner": "contract"
+ },
+ "TST-2267": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 種類・効き方・状態は決めた語、族と手筋は表に在る番号だけ。外れた欄が 1 つずつ出る",
+  "runner": "contract"
+ },
+ "TST-2268": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 的が在ると書いた行の、書いた所に的が無ければ出る（門は的の台帳、作法と体は行を抜く場面の file）",
+  "runner": "contract"
+ },
+ "TST-2269": {
+  "name": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない",
+  "runner": "contract"
  }
 }

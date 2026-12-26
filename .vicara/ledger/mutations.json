@@ -21052,5 +21052,185 @@
   "why": "別の台帳の結果が混ざっても気づかない",
   "by": "skill",
   "promise": "PRM-1041"
+ },
+ {
+  "key": "5ae0c306de38d4b2",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "add(\"門\", \"maynae\", `${UPSTREAM.hooks}/${basename(script)}`, event);",
+  "replace": ";",
+  "expect_red": [
+   "TST-2263"
+  ],
+  "why": "取り込んだ門が拾う一覧から抜け、行を書き忘れても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "8cf0e32afffbd7d8",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "if (!command.includes(\"/hooks/dispatch.mts\")) add(",
+  "replace": "if (false) add(",
+  "expect_red": [
+   "TST-2264"
+  ],
+  "why": "入口を通らず直につないだ門のもれに気づかない",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "fdbd8a9657b1a4b0",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "if (!upstream.has(n)) add(\"体\"",
+  "replace": "if (true) add(\"体\"",
+  "expect_red": [
+   "TST-2263"
+  ],
+  "why": "maynae の体の写しを 2 回数える",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "dceb27f59a3b3fcb",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "add(\"方針\", \"vicara\", `.vicara/policies.json#${p.id}`, \"選ぶ前\");",
+  "replace": "void p;",
+  "expect_red": [
+   "TST-2264"
+  ],
+  "why": "方針を足しても、もれに出ない",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "fb4c54a1c967169d",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "missing: [...have].filter((k) => !named.has(k))",
+  "replace": "missing: [] as string[]",
+  "expect_red": [
+   "TST-2264"
+  ],
+  "why": "名簿に無い箱が在っても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "4999d1db5ac87b2e",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "gone: live.filter(([, b]) => !have.has(keyOf(b)))",
+  "replace": "gone: live.filter(() => false)",
+  "expect_red": [
+   "TST-2265"
+  ],
+  "why": "無くなった箱の行が残っても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "d1edbec70cc3d1ac",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "const live = Object.entries(rows).filter(([, b]) => b.state !== \"引退\");\n  const have",
+  "replace": "const live = Object.entries(rows);\n  const have",
+  "expect_red": [
+   "TST-2265"
+  ],
+  "why": "引退と書いた箱がまだ動いていても気づかない",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "172c65a3a1ecf2eb",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "[p.kind, p.repo, p.where, eventOf(p.point)]",
+  "replace": "[p.kind, p.repo, p.where]",
+  "expect_red": [
+   "TST-2264"
+  ],
+  "why": "同じ門に時点を足しても、もれに出ない",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "61f5ef7d13ef112a",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "process.exitCode = missing.length + gone.length",
+  "replace": "process.exitCode = 0 * missing.length + gone.length",
+  "expect_red": [
+   "TST-2266"
+  ],
+  "why": "もれを出しても終了値が 0 で、赤にならない",
+  "by": "skill",
+  "promise": "PRM-1046"
+ },
+ {
+  "key": "8d0f324bea88a609",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "if (!HOWS.includes(b.how.split(\"（\")[0]))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2267"
+  ],
+  "why": "決めていない言い方の行が混ざり、種類ごとに数えられない",
+  "by": "skill",
+  "promise": "PRM-1047"
+ },
+ {
+  "key": "bb6746696434568d",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "if (f !== \"無し\" && !families.includes(f))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-2267"
+  ],
+  "why": "表に無い族の番号を書いても気づかない",
+  "by": "skill",
+  "promise": "PRM-1047"
+ },
+ {
+  "key": "ac0651e16d4c58a6",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "return b.repo === \"vicara\" && !aimed.has(b.where.replace(\"plugins/vicara/\", \"\"));",
+  "replace": "return false;",
+  "expect_red": [
+   "TST-2268"
+  ],
+  "why": "的の無い門を「在る」と書いても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1048"
+ },
+ {
+  "key": "0fcd3ebc870e8d73",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "return !existsSync(scenes) || !/\\bcut: \\[/.test(readFileSync(scenes, \"utf-8\"));",
+  "replace": "return !existsSync(scenes);",
+  "expect_red": [
+   "TST-2268"
+  ],
+  "why": "行を 1 つも抜かない場面の file を、的と数える",
+  "by": "skill",
+  "promise": "PRM-1048"
+ },
+ {
+  "key": "d500fc7be925c42f",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "b[c].startsWith(YET)",
+  "replace": "b[c] === YET",
+  "expect_red": [
+   "TST-2269"
+  ],
+  "why": "註を添えた「まだ」が数から抜け、済んだように見える",
+  "by": "skill",
+  "promise": "PRM-1049"
+ },
+ {
+  "key": "22fe5d29d76a0a6b",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "b.kind === kind && b.state !== \"引退\"",
+  "replace": "b.kind === kind",
+  "expect_red": [
+   "TST-2269"
+  ],
+  "why": "引退の行まで数え、残りの数が減らない",
+  "by": "skill",
+  "promise": "PRM-1049"
  }
 ]

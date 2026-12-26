@@ -545,6 +545,9 @@
    "TS の試験 test_docs_and_points.ts: つまみが通番でそろっている…",
    "TS の試験 test_docs_and_points.ts: つまみの全項目が、名簿の欄を持つ",
    "TS の試験 test_docs_and_points.ts: つまみの生成物が、正本と一致する（手で書き換えたら落ちる）",
+   "TS の試験 test_docs_and_points.ts: 箱が通番でそろっている…",
+   "TS の試験 test_docs_and_points.ts: 箱の全項目が、名簿の欄を持つ",
+   "TS の試験 test_docs_and_points.ts: 箱の生成物が、正本と一致する（手で書き換えたら落ちる）",
    "TS の試験 test_topology_data.ts: the CLI writes the committed .md files, on a copy of the repository's data / repo の data の写しで、CLI が commit した .md を書く",
    "TS の試験 test_topology_data.ts: render() equals the .md files in the repository / render() が repo の .md と一致する",
    "TS の試験 test_topology_data.ts: the repository's data: every sequence number is whole and no required column is empty / repo の data: 通番に欠番なし、必須の欄に空なし",
@@ -1543,6 +1546,12 @@
   ],
   "PRM-1007": [
    "TS の試験 test_promise_gate.ts: lost: 前に在って後に無いものの道（鍵・値・配列の要素。順は問わない）"
+  ],
+  "PRM-1046": [
+   "TS の試験 test_boxes.ts: 箱の名簿: 拾うのは作法・体・方針の 1 つずつと、門の台本 × 時点。maynae の写しは 1 回だけ数え、元の file が無ければ落ちる",
+   "TS の試験 test_boxes.ts: 箱の名簿: 作法・体・門・門の時点・方針・hooks.json に直につないだ門の、どれを 1 つ足しても、もれに出る",
+   "TS の試験 test_boxes.ts: 箱の名簿: repo から消えた箱の行と、同じ箱の 2 つ目の行が出る。引退の行は出ず、引退と書いた箱がまだ在ればもれに出る",
+   "TS の試験 test_boxes.ts: 箱の名簿: 入口の check は、合えば終了値 0、もれ・消えた箱・決めていない語・的の無い行のどれか 1 つで終了値 1。知らない命令は 2"
   ]
  },
  "apart": {

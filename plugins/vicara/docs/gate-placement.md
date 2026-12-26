@@ -38,6 +38,11 @@ Who decides to add or remove a gate, and the ticket it needs, is in [the stages 
    lives in one place, on the side of what it watches, and the other side only reads it. Example: the rules for Japanese
    notation watch the product, so the product's repo holds the table and the reply gate reads it.
 
+**A row in the roster of boxes.** Every gate (script × event), manner, body and policy that vicara runs, maynae's
+included, has a row in `plugins/vicara/data/boxes.json`: where it lives, when it acts, how, and where its target is. A PR
+that adds or removes one, or changes the events a gate runs on, changes the row too; `node plugins/vicara/scripts/boxes.mts
+check` says what is missing, and `test_boxes.ts` turns red.
+
 ## Public or not: vicara first (2026-12-06)
 
 maynae went private again on 2026-12-06: a gate that should not be public (file-watch, which watches promise ledgers) had
@@ -146,3 +151,4 @@ it resets); 7. publish vicara (2026-12-16).
 9. **置き場（2026-12-14）**: 約束・約束試験・的は各 repo の `.vicara/ledger/`。vicara には壊して走らせて判じる器と走行の記録だけ。約束カードは人が読む欄だけにし、約束→約束試験の結びは `bindings.json` へ（約束→的は mutations.json のまま、二重にしない）。作法と体の的は API キーでなくサブスクのログインの `claude -p` で回す。maynae の的は公開の木に置いたまま。**12-08 の線（公開の maynae に変異試験と vicara を書かない）は引退**（2026-12-14 オーナー: vicara と変異試験の仕組みは公開し、それを武器に宣伝する。vicara の公開は 12-16）。
 10. **直す作業の順（2026-12-14 時点で未着手）**: bindings.json の器 → maynae の結びを埋める → maynae が自分を判じる試験を vicara へ → maynae の的 711 本を組ごとに回す → 判定の道具を集めた監査ログへ → 作法と体の的（12-16 13:59 の週のリセットまでにサブスクを約 95% まで使うので、先に回す）→ vicara の公開（12-16）。
 11. **ターンで足りる門／スパンに直す門（2026-12-16、オーナー合意）**: 1 ターンで（または門が自分の状態の file に既に持つ物で）判じられる門は「ターンで足りる」。ターン・会話・圧縮をまたがないと形が見えない門は「スパンに直す」（maynae の帳面と時計の見張りを使う）。スパンに直す門は push・progress・bell・peer・progress-note・stall-watch、vicara だけの run-guard・policy。作法では report-manners をスパンに直す。abspath は戻してターンで足りる。hearsay（verify を形 6 として取り込む）・compact-note・idle-note・休みの track・fixit は、確かめた実例が 0 なのでターン（雛形 S1・S8・S10・S9 あり・実例が出たらスパンへ）。recall は削除。根拠は便 `~/handoff/2026-12-16-span-extract/table-span.md` と `~/handoff/2026-12-16-span-promises-v2.md`。maynae の門のスパンの部分は、名前に span を付けた新しい門として maynae で作り、元の門の配線は変えない。
+12. **箱の名簿（2026-12-26）**: vicara が走らせる門（台本 × 時点）・作法・体・方針は、maynae の物も含めて `plugins/vicara/data/boxes.json` に 1 行ずつ在る（在る所・効く時点・効き方・的の在る所）。足す・外す・時点を変える PR は行も直す。もれは `node plugins/vicara/scripts/boxes.mts check` が言い、忘れると `test_boxes.ts` が赤になる。
