@@ -189,6 +189,34 @@
   "ja": "見込みが 130% を越えたので、PushNotification の道具が使えるなら、利用者の電話へ 1 回だけ知らせてください（頼むのはこの会話だけです）。文の例: 「使用量 {{seven}}%。リセットまで {{days}} 日。いまのペースだと足りなくなります」",
   "en": "The estimate is over 130%, so if the PushNotification tool is available, notify the user's phone once (only this conversation is asked). For example: \"Usage {{seven}}%, {{days}} days to the reset. At this pace it will run out.\""
  },
+ "usage-note.plan": {
+  "ja": "**週の使用量の段は {{stage}} です。**いま {{seven}}%、今のペースの見込み {{projected}}%、リセットまで約 {{hours}} 時間。この段で変えること:\n{{steps}}\n{{alloc}}\nどの段でも変えない物: 合流の前の査読・必須の検査・安全の門・オーナーへの返事・会話のモデル・圧縮の窓・本番の障害の対応。オーナーがこの会話で急ぐと言った仕事は、段に関係なく進めてください。\n何を変えるかを決めたら 1 行残してください: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"仕事の名前\"`。変える物が無ければ `{{tool}} none --session {{session}} --why \"理由（10 字以上）\"`。",
+  "en": "**The week's usage is at stage {{stage}}.** Now {{seven}}%, {{projected}}% at the reset at this pace, about {{hours}} hours to go. What changes at this stage:\n{{steps}}\n{{alloc}}\nNever changed at any stage: the review before a merge, required checks, safety gates, replies to the owner, the conversation's model, the compaction window, work on production failures. Work the owner called urgent in this conversation goes on whatever the stage.\nLeave one row once you decide what to change: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"the work\"`, or, with nothing to change, `{{tool}} none --session {{session}} --why \"the reason (10 characters or more)\"`."
+ },
+ "usage-note.plan_stage_1": {
+  "ja": "- 急がない重い仕事（作法と体の行を抜く試し・モデルの比べ・過去の記録の大きな読み直し）を始めない。読むだけの仕事は Sonnet の係へ。同じ版の確かめが在れば、その記録を使う",
+  "en": "- Do not start heavy work that is not urgent (trials that cut lines from manners and bodies, comparing models, large re-reads of old records). Give read-only work to a Sonnet agent. Use the record when the same version was already checked"
+ },
+ "usage-note.plan_stage_2": {
+  "ja": "- 係は会話ごとに同時に 1 体まで。本線の段だけを進め、任意の直しは控えに書いて終える",
+  "en": "- At most one agent at a time per conversation. Do only the main line; write optional fixes down and leave them"
+ },
+ "usage-note.plan_stage_3": {
+  "ja": "- 新しい仕事を始めない。いまの PR を区切りまで進める",
+  "en": "- Start no new work. Take the current PR to a stopping point"
+ },
+ "usage-note.plan_share": {
+  "ja": "割り当て {{name}}: 週の残りの {{share}}% まで（先にやる: {{first}}／止める: {{stop}}）",
+  "en": "Allocation {{name}}: up to {{share}}% of what is left this week (first: {{first}} / stop: {{stop}})"
+ },
+ "usage-note.plan_over": {
+  "ja": "**週の使用量の段が {{before}} から 0 に戻りました。**止めていた仕事を、ふだんの順で始めてかまいません。",
+  "en": "**The week's usage went from stage {{before}} back to 0.** Work that was held back may start again in the usual order."
+ },
+ "usage-note.plan_ask": {
+  "ja": "週の使用量の段 {{stage}} を見せましたが、変えたことの行がまだありません。1 行残してください（頼むのはこの 1 回だけです）: `{{tool}} changed --session {{session}} --what … --which \"…\"`、変える物が無ければ `{{tool}} none --session {{session}} --why \"…\"`。",
+  "en": "Stage {{stage}} of the week's usage was shown, but no row says what changed. Leave one (asked only this once): `{{tool}} changed --session {{session}} --what … --which \"…\"`, or `{{tool}} none --session {{session}} --why \"…\"`."
+ },
  "promise-guard.standing_pass": {
   "ja": "**期限つきの許し（{{until}} まで）で、約束の門が守る file の変更を通しました。**（{{file}}）弱めた約束: {{promises}}。この行は台帳に `standing` つきで残ります。",
   "en": "**The standing allow (until {{until}}) let a change to a file the promise gate guards through.** ({{file}}) Weakened: {{promises}}. The row is recorded with `standing`."

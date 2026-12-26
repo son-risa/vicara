@@ -93,7 +93,7 @@ const DAY_MS = 86400_000;
  *  it ends the same work can move the percentage up to twice as fast (taken as the maximum) /
  *  a から b までの時間。doubleUntil より後は 2 倍に数える: 「最大 2 倍使える」間の % はもうそれを含んでいるので、終わった後は同じ仕事で
  *  % が最大 2 倍の速さで伸びる（最大として扱う） */
-function weighted(a: number, b: number, doubleUntil: number | null): number {
+export function weighted(a: number, b: number, doubleUntil: number | null): number {
   if (b <= a) return 0;
   return b - a + (doubleUntil === null ? 0 : Math.max(0, b - Math.max(a, doubleUntil)));
 }

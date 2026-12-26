@@ -143,7 +143,9 @@
   ],
   "usage-note/7 日枠が足りなくなる見込みを会話に知らせる": [
    "usage_pace",
-   "usage_pace_phone"
+   "usage_pace_phone",
+   "usage_plan",
+   "usage_plan_ask"
   ],
   "push-guard/マージ済みの枝へ押さない": [
    "deny_push_merged_branch",
@@ -1513,6 +1515,16 @@
     "decision": "note",
     "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
     "旧名": "usage_pace_phone"
+   },
+   "usage-note/usage_plan": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_plan"
+   },
+   "usage-note/usage_plan_ask": {
+    "decision": "note",
+    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "旧名": "usage_plan_ask"
    },
    "peer-guard/vm_baseline": {
     "decision": "note",

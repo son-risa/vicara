@@ -61,7 +61,7 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
   verify-guard  **効くと書いて走らせていなければ止める**（12-16 に削除）
   abspath-guard **この機械でしか通らないパスを、書く前に弾く**（12-25 に削除。配布の検査 check_skill が見る）
   idle-note     会話の始めに、空いている時の点検の便がまだ読まれていなければ知らせる（2026-12-04、peer-guard から切り出した）
-  usage-note    今までのペースだと 7 日枠がリセットの前に尽きる見込みのとき、会話ごとに 1 回知らせる。130% を越えたら、1 つの会話にだけ電話への知らせも頼む（2026-12-26）
+  usage-note    今までのペースだと 7 日枠がリセットの前に尽きる見込みのとき、会話ごとに 1 回知らせる。130% を越えたら、1 つの会話にだけ電話への知らせも頼む。使用量の段（`scripts/usage_plan.mts`）が 1 以上なら、段と割り当ても会話ごとに 1 回見せる（2026-12-26）
   defer-guard   **持ち越した変異試験が古いまま押すのを止める**（2026-12-04、push-guard から切り出した。push-guard は maynae の file から動く）
 `run-guard.mts` — **測定が走っている間、計器の版を動かすのを止める**（`git commit` / `checkout` / `merge` …）。事前登録に「同じ版で全走行」と書きながら**2回破った**ので機構にした（第1便で7回、第4便で1回）。走行中かどうかは **`conditions.txt` が在り `run.json` が無い**で見る。**30分**を超えた走行は「見捨てられた」と読んで通す。変異試験の走行中の書き込みは止めない（2026-11-20 に外した。変異試験は走り始めに木の写しを 1 度だけ取って、そこで走る）。
 `bell-guard.mts` — **中身をメッセージに書かせない。便に書いて、呼び鈴だけ送らせる**。本文が800字未満か、**便の尾**（末尾60字、空白を除く）が在れば通す。実測 SendMessage **74通**のうち呼び鈴は **0通**で、measure の3通（10,264字＝便の34%）に**便へ書いていない発見が4件**埋まっていた。尾は**便を読まないと書けない**ので、**回避のコストが正しくやるコストと同じ**になる（条9 と同じ形）
@@ -768,7 +768,7 @@ hearsay の言い換え    表に無い言い方は当たらない。**網羅し
 そのまま移した。**候補は `plugins/vicara/data/candidates.json` が正本**（ここには書かない）。
 
   確認: `python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"` → `93`
-  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ14/箱100`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
+  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補93/文書7/確かめ方34/つまみ15/箱100`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
   確認: `node plugins/vicara/scripts/fix_anchors.mts --check` → `動いている参照: **0件** / 見た 6件`（錨の引き直し。2026-09-08 に skill-ops から移り、2026-11-14 に .py から書き直した）
 
 ### 解決したもの（記録）

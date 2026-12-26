@@ -19525,5 +19525,196 @@
    "subject": "箱の名簿と、もれの確かめ。オーナーの許し 2026-12-26（vicara にこの名簿ともれの確かめを作り、約束の台帳に足す）"
   },
   "check": "TS の試験 test_boxes.ts: 箱の名簿: 数えるのは種類ごとの生きている行と、「まだ」で始まる欄。引退の行は数えない"
+ },
+ "PRM-1050": {
+  "text": "段のための見込みは、起点から 18 時間たつまでは出さず、その後は今までのペースをリセットの時刻まで延ばした %",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の段: 見込みは起点から 18 時間たってから出す。無料リセットの後はそこから数え、最大 2 倍の期間が終わった後の時間は 2 倍に数える"
+ },
+ "PRM-1051": {
+  "text": "使用量の段は表から出す: 見込みが 120% を越えたら 1、150% を越えるか使用率 80% 以上でリセットまで 48 時間以上なら 2、90% 以上で 24 時間以上なら 3",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の段: 見込み 120% 超で 1、150% 超か、80% でリセットまで 48 時間以上なら 2、90% で 24 時間以上なら 3。ほかは 0"
+ },
+ "PRM-1052": {
+  "text": "使用量の段を戻すのは、見込みが 100% 以下のとき 1 段ずつ。リセットまで 48 時間を切り見込みが 80% 以下なら 0 まで戻す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の段: 上がるのはすぐ。戻すのは見込み 100% 以下で 1 段ずつ、リセットまで 48 時間を切って見込み 80% 以下なら 0 まで"
+ },
+ "PRM-1053": {
+  "text": "使用量の割り当てで止める仕事に書けるのは、その段の表に在る物だけ。会話ごとの割り当ては 0〜100 で、合計 100 まで",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の割り当て: 止める仕事に書けるのは、その段の表に在る物だけ。割り当ては 0〜100 で、合計 100 まで"
+ },
+ "PRM-1054": {
+  "text": "使用量の段と割り当て（plan.json）を書けるのは、起点から 18・72・120 時間か使用率 80%・90% の区切りを新しく過ぎたときだけ。断ったときは何も書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の段: write は、新しい区切りを過ぎたときだけ plan.json を書く。段は表から出し、断った割り当てでは何も書かない"
+ },
+ "PRM-1055": {
+  "text": "使用量の段で変えたことの行（changed）は決めた 4 つの語と仕事の名前、変える物が無い行（none）は 10 字以上の理由が無ければ書けない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の記録: changed は決めた 4 つの語と仕事の名前、none は 10 字以上の理由が要る。効いている plan が無ければ書かない"
+ },
+ "PRM-1056": {
+  "text": "使用量の数え（usage_plan.mts count）は、いまの plan を見せた会話・変えた会話・変える物の無い会話の数と、答えの無い会話の名を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_usage_plan.ts: 使用量の記録: 数えるのは、その plan を見せた会話・変えた会話・変える物の無い会話と、答えの無い会話の名"
+ },
+ "PRM-1057": {
+  "text": "usage-note は、いまの枠と起点の plan の段が 1 以上なら、plan ごとに会話へ 1 回、段・変えること・割り当てを見せ、見せた行（told）を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る"
+ },
+ "PRM-1058": {
+  "text": "usage-note は、段を見せた会話が changed も none も残していなければ、次の発言で 1 回だけ頼む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない"
+ },
+ "PRM-1059": {
+  "text": "usage-note は、使用量の段が 0 に戻ったことを会話ごとに 1 回知らせる。始めから 0 なら何も言わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段が 0 に戻ったら会話ごとに 1 回だけ知らせ、答えは頼まない。始めから 0 なら黙る"
+ },
+ "PRM-1060": {
+  "text": "usage-note は、別の枠・別の起点・終わった枠の plan と読めない plan を使わない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "c3be96b",
+   "date": "2026-12-26",
+   "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
+  },
+  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 別の枠・別の起点・終わった枠の plan と、壊れた plan は使わない。段の側が壊れていても、ペースの知らせは出る"
  }
 }

@@ -16,14 +16,22 @@
 //       残りが在れば（「2 2027-03-09T07:59:00Z」）、95% で無料リセットを押す案を添える。
 //       知らせた印は <状態の置き場>/usage/told/<枠と起点>/ の空の file。次の枠か無料リセットの後は、数え直す。
 //
+//       It also shows <state>/usage/plan.json, the stage the owner's table gives (scripts/usage_plan.mts writes it), once per conversation and
+//       plan, and adds a `told` row to usage/changes.jsonl. A conversation shown a stage of 1 or more that left no `changed` or `none` row is
+//       asked once more. A plan of another window or starting point is not used.
+//       <状態の置き場>/usage/plan.json（scripts/usage_plan.mts が、オーナーの決めた表で出した段）も、plan ごとに会話へ 1 回見せ、
+//       usage/changes.jsonl に `told` の行を足す。段 1 以上を見せたのに `changed` も `none` も無い会話には、もう 1 回だけ頼む。
+//       別の枠・別の起点の plan は使わない。
+//
 //   It never stops anything: whatever cannot be read or written means no note. A `claude -p` run gets none (nobody reads its replies).
 //   何も止めない: 読めない・書けないときは知らせないだけ。`claude -p` の走行には出さない（返事を読む人がいない）。
 //   Not bound: whether the conversation passes the note on; a value older than 6 hours is not used, so the first message after a night is silent.
 //   縛れていないもの: 会話が知らせを人に伝えたか。6 時間より古い値は使わないので、夜の後の最初の発言では黙る。
 //
 // 発見者: 利用者 —— 2026-12-26、このままでは足りなくなることを早く知りたいと頼んだ
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isEntry, recorder, run, safeKey, stateDir, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "usage-note";
@@ -37,6 +45,8 @@ export const DECISIONS = [
 export const RULES = [
   "usage_pace",        // told this conversation / この会話に知らせた
   "usage_pace_phone",  // also asked this conversation to notify the phone / 電話への知らせも、この会話に頼んだ
+  "usage_plan",        // showed the stage and the allocation / 段と割り当てを見せた
+  "usage_plan_ask",    // asked again for the row of what changed / 変えたことの行を、もう 1 回頼んだ
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
@@ -88,14 +98,46 @@ export function usageNotice(d: Payload, now: number, dir = join(stateDir(), "usa
   return { rule: phone ? "usage_pace_phone" : "usage_pace", note, projected };
 }
 
+/** The stage and the allocation for this conversation, or the one reminder, or null / この会話へ見せる段と割り当て、か 1 回だけの促し。無ければ null */
+export function planNotice(d: Payload, now: number, dir = join(stateDir(), "usage")): { rule: "usage_plan" | "usage_plan_ask"; note: string; projected: number | null } | null {
+  let p: Record<string, any>, v: Record<string, any>;
+  try { p = JSON.parse(readFileSync(join(dir, "plan.json"), "utf8")); v = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8")); } catch { return null; }
+  if (!p || !v || !(p.resets * 1000 > now) || p.resets !== v.seven_resets || Date.parse(p.from) !== Date.parse(v.from?.t)) return null;
+  const { stage, before } = p, made = Date.parse(p.t);
+  if (![0, 1, 2, 3].includes(stage) || !Number.isFinite(made) || (stage === 0 && !(before > 0))) return null;
+  const session = typeof d.session_id === "string" ? d.session_id : "-";
+  const told = join(dir, "told", `plan-${made}`), mark = safeKey(session), log = join(dir, "changes.jsonl");
+  const tool = `node ${join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "usage_plan.mts")}`;
+  const projected = num(p.projected);
+  if (claim(told, "s-" + mark)) {
+    try { appendFileSync(log, JSON.stringify({ t: new Date(now).toISOString(), session, plan: p.t, stage, kind: "told" }) + "\n"); } catch { /* the note still goes out / 知らせは出す */ }
+    if (stage === 0) return { rule: "usage_plan", note: text("usage-note.plan_over", { before }), projected };
+    const alloc = Object.entries((p.alloc ?? {}) as Record<string, { share: number; first: string[]; stop: string[] }>)
+      .map(([name, a]) => text("usage-note.plan_share", { name, share: a.share, first: a.first.join("・") || "–", stop: a.stop.join("・") || "–" })).join("\n");
+    const steps = [1, 2, 3].filter((n) => n <= stage).map((n) => text(`usage-note.plan_stage_${n}`)).join("\n");
+    return { rule: "usage_plan", projected, note: text("usage-note.plan", { stage, seven: Math.round(p.seven), projected: projected ?? "–", hours: p.hours_left, steps, alloc, tool, session }) };
+  }
+  if (stage === 0 || !existsSync(log)) return null;
+  const answered = readFileSync(log, "utf8").split("\n").some((l) => {
+    try { const r = JSON.parse(l); return r.session === session && r.plan === p.t && (r.kind === "changed" || r.kind === "none"); } catch { return false; }
+  });
+  return answered || !claim(told, "ask-" + mark) ? null : { rule: "usage_plan_ask", projected, note: text("usage-note.plan_ask", { stage, tool, session }) };
+}
+
 function main(d: Payload): void {
   if (d.hook_event_name !== "UserPromptSubmit") return;
   if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk")) return;
-  let r: ReturnType<typeof usageNotice>;
-  try { r = usageNotice(d, process.env.MAYNAE_USAGE_NOW ? Date.parse(process.env.MAYNAE_USAGE_NOW) : Date.now()); } catch { return; }
-  if (!r) return;
-  record(d, "note", r.rule, { projected: r.projected });
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: r.note } }) + "\n");
+  const now = process.env.MAYNAE_USAGE_NOW ? Date.parse(process.env.MAYNAE_USAGE_NOW) : Date.now();
+  const notes: string[] = [];
+  //   One that fails must not silence the other / 片方の失敗で、もう片方を黙らせない
+  for (const f of [usageNotice, planNotice]) {
+    let r: ReturnType<typeof usageNotice> | ReturnType<typeof planNotice>;
+    try { r = f(d, now); } catch { continue; }
+    if (!r) continue;
+    record(d, "note", r.rule, { projected: r.projected });
+    notes.push(r.note);
+  }
+  if (notes.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: notes.join("\n\n") } }) + "\n");
 }
 
 export { main };
