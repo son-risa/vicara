@@ -49,8 +49,8 @@
  "K5": {
   "name": "査読の深さと巡数",
   "turns": "PR の触る物の危なさで、当てる形の数と査読係の数を変える。何巡目から扱いを変えるかも決める",
-  "value": "門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件。4 巡目からは直す前に指摘の種類を数える。巡数の上限は決めていない",
-  "where": "`plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表（深さと係の数）と 3 節（巡数）",
+  "value": "門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件。4 巡目からは直す前に指摘の種類を数える。巡数に数の上限は無い。続けるかは前の巡の指摘への助言で決まり、門番を起こすときに門が止める。止めを抜けるのを決めるのは利用者だけ（CI の赤から始まった巡は別）",
+  "where": "`plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表（深さと係の数）と 3 節（巡数）。続けるかの助言は `packages/core/src/review-rounds.ts`、止める門は `plugins/vicara/vendor/maynae/hooks/peer-guard.mts` の条 11",
   "since": "2026-10-22（係の数）"
  },
  "K6": {
