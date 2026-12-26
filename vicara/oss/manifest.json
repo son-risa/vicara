@@ -9,6 +9,7 @@
   ".vicara/drift.json": "own",
   ".vicara/follow.json": "own",
   ".vicara/ledger/bindings.json": "own",
+  ".vicara/ledger/mutation_results.json": "own",
   ".vicara/ledger/mutations.json": "own",
   ".vicara/ledger/promises.json": "own",
   ".vicara/ledger/requirements.json": "own",
