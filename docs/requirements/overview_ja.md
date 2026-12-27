@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 865。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 866。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -366,8 +366,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 文書や名簿に書いた数・名前・道が、実物と合っている。知らないうちに増えたり減ったりしたら検査が赤になる。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 約束 46・試験 102・的 106
+- 的が壊す file: `.github/workflows/check-skills.yml`, `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
+- 約束 47・試験 104・的 116
 
   - PRM-810: 族の表は、どの族も入口と種類の欄を持ち、族や候補や器を指す名はどれも台帳か木に実在する
   - PRM-811: 族の台帳の必須の欄・空欄の数は、錨とちょうど同じで、増えても減っても赤になる
@@ -415,6 +415,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-1048: 箱の名簿で的が在ると書いた vicara の門・作法・体の、書いた所に的が無ければ、確かめが赤になる
   - PRM-1049: 箱の名簿の数え（boxes.mts count）は、種類ごとに、生きている行と「まだ」で始まる欄の数を出す
   - PRM-1086: repo の workflow の名前の付いた段に、CI の決まりの一覧（ci\_rules.json）の行がちょうど 1 つ無いか、一覧の行の指す段が無いか、書いた的が的の台帳に無ければ、確かめ（boxes.mts check）が赤になる
+  - PRM-1087: workflow が node で呼ぶこの repo の道具（\`.mts\`・\`.ts\`）が無いか、渡す長い引数が道具のコードに書かれていないか、見た呼び出しが 1 件も無ければ、呼び出しの引数の検査（check\_skill.mts --c…
 
 ## 変更を出す前に検査を走らせる
 

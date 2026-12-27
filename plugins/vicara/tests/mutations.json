@@ -17357,5 +17357,95 @@
     "promise": "PRM-1086",
     "why": "CI の一覧のもれを出しても終了値が 0 で、赤にならない",
     "by": "skill"
+  },
+  {
+    "file": ".github/workflows/check-skills.yml",
+    "find": "            --check-invocations .github/workflows",
+    "replace": "            --self-check",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: CI の段に書いた命令そのままで緑になり、見た数は workflow が node で呼ぶこの repo の道具の数と同じ",
+    "promise": "PRM-1087",
+    "why": "CI の段が呼び出しの引数を見なくなっても緑のまま",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "const NODE_CALL = /(?:^|[\\s;&|(])node(?:\\s+-\\S+)*",
+    "replace": "const NODE_CALL = /(?:^|[\\s;&|(])node",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "旗の後ろに道具の道が在る呼び出し（`node --test x.mts`）を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "if (!checked && !fs.length) {",
+    "replace": "if (false) {",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "見た呼び出しが 0 件でも緑になる（直す前の形）",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": ".filter((l) => !/^\\s*(?:\\/\\/|\\/?\\*)/u.test(l))",
+    "replace": "",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "註にだけ残った古い引数を、受け付けると読む",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": ".filter((l) => !/^\\s*#/u.test(l))",
+    "replace": "",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "註にした呼び出しを、見た数に入れる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": ".replace(/\\\\\\n\\s*/gu, \" \")",
+    "replace": "",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "`\\` で折った次の行の引数を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "if (/^[$/~]/u.test(called)) { outside += 1; continue; }",
+    "replace": "if (false) { outside += 1; continue; }",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "道が変数の呼び出しを「無い道具」と言う",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "...(copy ? [called.slice(copy.length)] : [])",
+    "replace": "",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "checkout が別の名で置いた写しの道具を「無い道具」と言う",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "if (!sp) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_MISSING\", path, `${called} を呼んでいるが実在しない`));",
+    "replace": "if (!sp) {",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "無い道具を呼んでいても、そうと言わない",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/check_skill.mts",
+    "find": "if (bad.length) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_BAD_FLAG\", path, `${called}",
+    "replace": "if (false) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_BAD_FLAG\", path, `${called}",
+    "expect_red": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+    "promise": "PRM-1087",
+    "why": "道具が受け付けない引数を渡していても緑のまま",
+    "by": "skill"
   }
 ]

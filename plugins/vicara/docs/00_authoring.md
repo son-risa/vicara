@@ -814,7 +814,7 @@ The last one becomes **the signal to split**. If detections tied to no phrase of
 the skill has started carrying another job. **The machine gives the candidates and the basis,
 and a person decides whether to split** — it is a bet on future reuse, so measurement gives no answer.
 
-## Check the caller's arguments — `INVOKE_BAD_FLAG` / `INVOKE_MISSING`
+## Check the caller's arguments — `INVOKE_BAD_FLAG` / `INVOKE_MISSING` / `INVOKE_NONE`
 
 Check that the side being called accepts the arguments CI and operations scripts pass.
 
@@ -829,8 +829,9 @@ It actually happened (2026-08-14). When `--harness` was renamed to `--platform`,
 CI was not fixed, and **4 PRs were merged while the checker never started.**
 
 ```
-INVOKE_BAD_FLAG   the script does not accept an argument the caller passes   FAIL
+INVOKE_BAD_FLAG   the tool does not know a long option the caller passes     FAIL
 INVOKE_MISSING    the script being called does not exist                     FAIL
+INVOKE_NONE       not one call was found, so nothing was checked             FAIL
 ```
 
 **Do not go looking for the arguments' place from the skill's side.** The caller's place is received

@@ -20235,5 +20235,22 @@
    "subject": "方針 29 個と CI の決まりの名簿。オーナーの頼み 2026-12-27（箱の種類は増やさず、的・回数・合格の線を書き、まだの物は「まだ」とする）"
   },
   "check": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる"
+ },
+ "PRM-1087": {
+  "text": "workflow が node で呼ぶこの repo の道具（`.mts`・`.ts`）が無いか、渡す長い引数が道具のコードに書かれていないか、見た呼び出しが 1 件も無ければ、呼び出しの引数の検査（check_skill.mts --check-invocations）が赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "5c02f48",
+   "date": "2026-12-28",
+   "subject": "CI の段「呼び出しの引数」が Python の道具しか数えず、道具を TypeScript に移した後は 0 件のまま緑だった（CI の決まりの名簿を作るときに見つけた）"
+  },
+  "check": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑"
  }
 }
