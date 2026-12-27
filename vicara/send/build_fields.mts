@@ -72,6 +72,7 @@ const HAND: Record<string, string[]> = {
     "reason", "owner", "until",  // 2026-11-18: allow DEFERRED の理由・担当・期限。自由な文なので送らない
     "tell_only", "also_changed",  // 2026-11-19: hearsay-guard の知らせるだけの印と、ledger-watch の戻した回のほかの変化。判じていないので送らない
     "standing",  // 2026-11-22: 期限つきの許しの最後の日（allow PROMISE until）。until と同じく送らない
+    "earlier",  // 2026-12-28: peer-guard の no_launch の、期限内の前の判定に断りが在って止めた印。判じていないので送らない
     "what", "free_gb", "min_gb", "unseen",  // 2026-11-25: heavy-guard の命令の文・空きの GB・閾値・見えなかったもの。判じていないので送らない
     "n", "first",  // 2026-12-09: hearsay-guard の web_lookups の回数と最初の検索の文（自由な文）。この日にはじめて台帳に出た。送らない
     "failed",  // 2026-12-15: dispatch の killed_stragglers が ps の失敗の文を入れる欄。道が混ざりうるので送らない

@@ -68,10 +68,11 @@ A fix that does not change the meaning, such as a typo, needs no ticket: give th
 2. A failure that happens rarely: replay past logs and compare on prepared scenes. Do not wait for a week of real numbers.
 3. A failure that cannot be undone: see whether it is stopped, with past accidents and mutation testing (break the code on purpose and see whether a test fails).
 
-## Reviews are weekly
+## Reviews come three days after shipping
 
-The review date is one week after shipping unless there is a reason for another. If a week gives too few cases, write "cannot tell yet",
-then check it the second way or set a date in the next week. Do not write "it got better" while the cases are too few.
+The review date is three days after shipping unless there is a reason for another. Count with a script first; another agent reads only what
+missed the passing line. If there are too few cases, write "cannot tell yet" and first replay past logs (the second way); if that does not
+settle it, set the next date. Do not write "it got better" while the cases are too few. Dates set before 2026-12-28 stay as they are.
 
 Three numbers here are provisional and looked at every week: "twice" in stage 3, "1% or more", and "20 a week or more".
 
