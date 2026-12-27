@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 851 active promises. 0 targets are not tied to a promise yet.
+56 parts, 855 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.
 
@@ -482,8 +482,8 @@ Once a week, show what each gate, manner and body cost and what happened right a
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/failure_weekly.mts`, `plugins/vicara/scripts/weekly_parts.mts`
-- 12 promises, 21 tests, 65 targets
-- Promises: PRM-485, PRM-486, PRM-487, PRM-488, PRM-972, PRM-1018, PRM-1019, PRM-1020, PRM-1066, PRM-1067, PRM-1068, PRM-1069
+- 16 promises, 27 tests, 93 targets
+- Promises: PRM-485, PRM-486, PRM-487, PRM-488, PRM-972, PRM-1018, PRM-1019, PRM-1020, PRM-1066, PRM-1067, PRM-1068, PRM-1069, PRM-1073, PRM-1074, PRM-1075, PRM-1076
 
 ### The scorecard of the gates (scorecard)
 

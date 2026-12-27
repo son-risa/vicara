@@ -2,10 +2,10 @@
 //   No model is called: the answers are given by the test / モデルは呼ばない。答えは試験が渡す
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Ask, askNames, collect, gatesOf, known, main, nameAll, readGroups, readNames, readPlaces, section, split } from "../scripts/failure_weekly.mts";
+import { type Ask, askNames, collect, gatesOf, known, literalNames, main, nameAll, notSteady, readGroups, readNames, readPlaces, section, split, stillGood, unmatched } from "../scripts/failure_weekly.mts";
 import { dayOf, monday } from "../scripts/weekly_parts.mts";
 
 const FROM = Date.parse("2026-12-14T00:00:00+09:00"), H = 3600_000, WEEK = 7 * 24 * H;
@@ -145,4 +145,90 @@ test("failure_weekly: 門の止めは、同じ週の表からだけ読む", () =
   writeFileSync(p, JSON.stringify({ week: "2026-12-07", gates: { "a-guard": { stops: 3 } } }));
   assert.throws(() => gatesOf(p, "2026-12-14"), /2026-12-07 の週の表/u);
   assert.deepEqual(gatesOf(p, "2026-12-07"), [{ gate: "a-guard", stops: 3, changed: 0 }]);
+});
+
+/** A record of the gates with one stop at each time / 門の止めが、渡した時刻に 1 回ずつ在る記録 */
+const gateLog = (d: string, ...at: number[]): string => {
+  const p = join(d, "guard.jsonl");
+  writeFileSync(p, at.map((t) => JSON.stringify({ at: new Date(t).toISOString(), hook: "a-guard", decision: "deny", session: "T-1", event: "PreToolUse" })).join("\n") + "\n");
+  return p;
+};
+const nums = (p: string): string[] => [...p.slice(p.indexOf("# 行")).matchAll(/^(\d+)\t/gmu)].map((m) => m[1]);
+const tool = (t: number, id: string, content: string, more: object = {}) => JSON.stringify({ type: "user", timestamp: new Date(t).toISOString(), message: { content: [{ type: "tool_result", tool_use_id: id, content }] }, ...more });
+test("failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す", async () => {
+  const a = "配列の file を辞書として読んで落ちた", b = "存在しない旗を付けて、道具に断られた", c = "待ちの条件がゆるくて早く鳴った", at = Date.parse("2026-12-20T00:00:00+09:00");
+  const d = box({ p: [sum(at + H, "u1", [a]), tool(at + H, "t1", "(eval):1: no matches found: x*")], q: [sum(at + 25 * H, "u2", [b])], r: [sum(at + 49 * H, "u3", [c])] });
+  const keep = join(mkdtempSync(join(tmpdir(), "failure-")), "new", "daily"), guard = gateLog(d, at + H, at + 2 * H), asked: string[][] = [];
+  const places = mkdtempSync(join(tmpdir(), "failure-")), ask: Ask = async (p) => { if (p.includes("# 名（")) return reply("束\t1\t無し"); asked.push(nums(p)); return reply(nums(p).map((n) => `${n}\tNEW\t思い込み`).join("\n")); };
+  const day = (until: string) => run(["--daily", keep, "--until", until, "--projects", d, "--guard", guard, "--places", places], ask);
+  const one = await day("2026-12-22"), two = await day("2026-12-23");
+  assert.deepEqual([one.rc, two.rc, asked], [0, 0, [["1", "2"], ["3"]]], one.err + two.err);
+  const L = two.out.split("\n");
+  assert.match(L[0], /^# 失敗の一覧 2026-12-16 から 7 日$/u);
+  assert.match(L[2], /^1\. \*\*2 回以上起きたのに、型にも候補にも無い物: 1 件\*\*/u);
+  assert.deepEqual([L[3], L[4]], ["2. **合わない * で止まった命令: 1 回**（N-123）", "3. **門が止めた回数: 2 回**（N-124）"]);
+  assert.match(L[6], /file: 0 個$/u);
+  assert.match(two.out, /\| 束 \| 3 \| 3 \|/u);
+  //   The same day run again replaces its row / 同じ日をもう 1 度回しても、行は増えない
+  await day("2026-12-23");
+  const rows = readFileSync(join(keep, "history.jsonl"), "utf-8").trim().split("\n").map((l) => JSON.parse(l) as { until: string; open: number });
+  assert.deepEqual([asked.length, rows.map((x) => [x.until, x.open])], [2, [["2026-12-22", 1], ["2026-12-23", 1]]]);
+  //   An earlier day is refused: it would drop the later day and its answers / 前の日は断る。後の日の数と答えが消えるため
+  const kept = ["history.jsonl", "answers.json"].map((x) => readFileSync(join(keep, x), "utf-8")), back = await day("2026-12-22");
+  assert.deepEqual([back.rc, back.out], [2, ""]); assert.match(back.err, /2026-12-22 より後の日の数が在る/u);
+  assert.deepEqual(["history.jsonl", "answers.json"].map((x) => readFileSync(join(keep, x), "utf-8")), kept);
+});
+
+test("failure_weekly: 前の答えは、名簿から消えた記号と、名簿が変わった後の「当たる所が無い」だけを聞き直す", async () => {
+  const xs = [1, 2, 3, 4].map((n) => item(n)), keep = mkdtempSync(join(tmpdir(), "failure-")), d = box({ p: [sum(FROM + H, "u1", ["配列の file を辞書として読んで落ちた"])] });
+  await run(["--daily", keep, "--until", "2026-12-21", "--projects", d, "--guard", gateLog(d, FROM + H), "--places", keep], async (p) => reply(p.includes("# 名（") ? "束\t1\t無し" : "1\tNEW\t思い込み"));
+  const [[key, row]] = Object.entries(JSON.parse(readFileSync(join(keep, "answers.json"), "utf-8")) as Record<string, { roster: string }>), one = collect(d, FROM, FROM + WEEK).items;
+  assert.deepEqual([...stillGood(one, { [key]: row } as never, known())], [[1, { code: "NEW", name: "思い込み" }]]);
+  assert.equal(stillGood(one, { [key]: row } as never, K).size, 0);
+  const put = (code: string) => stillGood(one, { [key]: { code, name: "" } }, K).size;
+  assert.deepEqual([put("T-1"), put("N-1"), put("NOT"), put("N-2"), put("UNK"), stillGood(xs, {}, K).size], [1, 1, 1, 0, 0, 0]);
+});
+
+test("failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える", () => {
+  const d = box({ p: [tool(FROM + H, "t1", "先の出力\n(eval):3: no matches found: a*\n(eval):4: no matches found: b*"), tool(FROM + H, "t2", "zsh: no matches found: c*"), tool(FROM + H, "t3", "控えに「no matches found: d*」と書いた"),
+    tool(FROM - H, "t4", "(eval):1: no matches found: e*"), tool(FROM + WEEK, "t5", "(eval):1: no matches found: f*")], q: [tool(FROM + H, "t1", "(eval):3: no matches found: a*")] });
+  mkdirSync(join(d, "p", "s", "subagents"), { recursive: true });
+  writeFileSync(join(d, "p", "s", "subagents", "a.jsonl"), tool(FROM + H, "t6", "(eval):1: no matches found: g*") + "\n");
+  assert.equal(unmatched(d, FROM, FROM + WEEK), 3);
+});
+
+test("failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く", async () => {
+  const w = mkdtempSync(join(tmpdir(), "failure-")), now = Date.now();
+  for (const p of ["a", "node_modules"]) mkdirSync(join(w, p));
+  for (const f of ["x*.log", "a/y?.ts", "a/z.ts", "node_modules/n*.js"]) writeFileSync(join(w, f), "");
+  assert.deepEqual(literalNames([w, join(w, "none")], now - H, now + H).sort(), [join(w, "a", "y?.ts"), join(w, "x*.log")]);
+  assert.deepEqual(literalNames([w], now + H, now + 2 * H), []);
+  const until = dayOf(now), d = box({ p: [sum(Date.parse(`${until}T00:00:00+09:00`) - H, "u1", ["配列の file を辞書として読んで落ちた"])] }), guard = gateLog(d, Date.parse(`${until}T00:00:00+09:00`) - H);
+  const list = () => run(["--daily", join(d, "keep"), "--projects", d, "--guard", guard, "--places", w], async (p) => reply(p.includes("# 名（") ? "束\t1\t無し" : "1\tNEW\t思い込み"));
+  const two = await list(); assert.match(two.out, /file: 2 個（/u, two.err);
+  writeFileSync(join(w, "a", "w*"), "");
+  assert.match((await list()).out, /file: 3 個。\*\*2 個を超えたので idp に知らせる\*\*/u);
+});
+
+test("failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ", () => {
+  const p = (until: string, open: number, top = "a b c d e") => ({ until, open, top: top.split(" ") });
+  const ok = [p("2027-01-01", 40), p("2027-01-02", 48, "e d c b a"), p("2027-01-03", 39)];
+  assert.deepEqual(notSteady(ok), []);
+  assert.deepEqual(notSteady([p("2026-12-20", 9, "z"), ...ok]), []);
+  assert.match(notSteady([p("2026-12-31", 40), ...ok.slice(0, 2)]).join(), /^2027-01-03 より前$/u);
+  assert.match(notSteady(ok.slice(1)).join(), /続けて 3 日分/u);
+  assert.match(notSteady([p("2026-12-31", 40), ...ok.slice(1)]).join(), /続けて 3 日分/u);
+  assert.match(notSteady([ok[0], ok[1], p("2027-01-03", 48, "a b c d f")]).join(), /顔ぶれが変わった/u);
+  assert.match(notSteady([ok[0], ok[1], p("2027-01-03", 38)]).join(), /20% を超えて/u);
+});
+
+test("failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない", async () => {
+  const d = box({ p: [sum(FROM + H, "u1", ["配列の file を辞書として読んで落ちた"])] }), keep = join(d, "keep"), none: Ask = async () => ({ text: "", weight: 0, err: "上限" }), at = ["--until", "2026-12-21", "--projects", d], log = gateLog(d, FROM + H), old = gateLog(mkdtempSync(join(tmpdir(), "failure-")), FROM - 30 * 24 * H);
+  for (const [argv, rc, err] of [[["--daily", keep, "--week", "2026-12-14"], 2, /--daily なしで使う/u], [["--until", "2026-12-21"], 2, /--daily なしで使う/u], [["--daily", keep, "--until", "きのう"], 2, /YYYY-MM-DD/u],
+    [["--daily", "", ...at], 2, /--daily なしで使う/u], [["--daily", keep, ...at, "--guard", old, "--places", d], 2, /行が 1 つも無い/u], [["--daily", keep, ...at, "--guard", log, "--places", join(d, "none")], 2, /場所が 1 つも無い/u],
+    [["--daily", new URL("./x", import.meta.url).pathname], 2, /--daily の置き場が git の木の中/u], [["--daily", keep, ...at, "--guard", join(d, "none")], 2, /数えられない/u]] as [string[], number, RegExp][]) {
+    const r = await run(argv, none);
+    assert.deepEqual([r.rc, r.out], [rc, ""], r.err); assert.match(r.err, err);
+  }
+  assert.ok(!existsSync(join(keep, "history.jsonl")));
 });

@@ -9046,5 +9046,29 @@
  "TST-2300": {
   "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 答えは、聞いた番号と在る記号だけを受け取る。落とした候補と、名の無い NEW は受け取らない",
   "runner": "contract"
+ },
+ "TST-2301": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "runner": "contract"
+ },
+ "TST-2302": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 前の答えは、名簿から消えた記号と、名簿が変わった後の「当たる所が無い」だけを聞き直す",
+  "runner": "contract"
+ },
+ "TST-2303": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える",
+  "runner": "contract"
+ },
+ "TST-2304": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く",
+  "runner": "contract"
+ },
+ "TST-2305": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "runner": "contract"
+ },
+ "TST-2306": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "runner": "contract"
  }
 }

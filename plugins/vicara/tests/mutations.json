@@ -16034,5 +16034,257 @@
   "promise": "PRM-1069",
   "why": "在りもしない箱を見る所に出す（2026-12-27）",
   "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "new Map(had)",
+  "replace": "new Map<number, Named>()",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "promise": "PRM-1073",
+  "why": "毎日、全部の行を聞き直す（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": ".slice(0, 24);\nconst rosterOf",
+  "replace": ".slice(0, 0);\nconst rosterOf",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "promise": "PRM-1073",
+  "why": "違う行に同じ答えが付く（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": " || v.roster === roster",
+  "replace": "",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 前の答えは、名簿から消えた記号と、名簿が変わった後の「当たる所が無い」だけを聞き直す",
+  "promise": "PRM-1073",
+  "why": "当たる所の無い行を毎日聞き直す（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "[...k.families.keys(), \"|\", ...k.candidates.keys()].join(\" \")",
+  "replace": "\"\"",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 前の答えは、名簿から消えた記号と、名簿が変わった後の「当たる所が無い」だけを聞き直す",
+  "promise": "PRM-1073",
+  "why": "候補を足しても、前の「どこにも無い」が残る（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (v && (k.families.has(v.code) ||",
+  "replace": "if (v && (true ||",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 前の答えは、名簿から消えた記号と、名簿が変わった後の「当たる所が無い」だけを聞き直す",
+  "promise": "PRM-1073",
+  "why": "落とした候補の答えが残る（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "past.filter((x) => x.until < until)",
+  "replace": "past",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "promise": "PRM-1073",
+  "why": "同じ日の行が 2 つになり、続いた日数がずれる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "end - 7 * DAY, week = dayOf(from)",
+  "replace": "monday(at), week = dayOf(from)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "promise": "PRM-1073",
+  "why": "直近の 7 日でなく前の週を数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "/^(?:\\(eval\\)|zsh)(?::\\d+)?: no matches found: /mu",
+  "replace": "/no matches found: /mu",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える",
+  "promise": "PRM-1074",
+  "why": "控えに引いた文まで、止まった命令に数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "seen.add(b.tool_use_id)",
+  "replace": "seen.add(`${seen.size}`)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える",
+  "promise": "PRM-1074",
+  "why": "続きの会話が持つ写しを 2 度数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "readdirSync(projects, { recursive: true, encoding: \"utf8\" })",
+  "replace": "readdirSync(projects, { recursive: false, encoding: \"utf8\" }).flatMap((x) => statSync(join(projects, x)).isDirectory() ? readdirSync(join(projects, x)).map((y) => join(x, y)) : [])",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える",
+  "promise": "PRM-1074",
+  "why": "係の会話の止まりが数から落ちる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "!(t >= from && t < to) || !Array",
+  "replace": "!Array",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 合わない * の止まりは、行の頭に在るシェルの言葉だけを、呼び出しごとに 1 回、係の会話も含めて数える",
+  "promise": "PRM-1074",
+  "why": "窓の外の日の止まりまで数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "v.literal.length > 2 ?",
+  "replace": "v.literal.length > 3 ?",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く",
+  "promise": "PRM-1074",
+  "why": "3 個でも知らせない（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (e.name === \"node_modules\" || e.name === \".git\") continue;",
+  "replace": "",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く",
+  "promise": "PRM-1074",
+  "why": "よその部品の file を、作られた物と数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (e.isDirectory()) walk(p);\n      else if",
+  "replace": "if",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く",
+  "promise": "PRM-1074",
+  "why": "下の folder に作られた物が見えない（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (t >= from && t < to) out.push(p);",
+  "replace": "out.push(p);",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 字のままの * と ? を名に持つ file を数え、2 個を超えたら知らせると書く",
+  "promise": "PRM-1074",
+  "why": "前から在る file を、新しく作られた物と数える（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "now.until < WEEKLY_FROM",
+  "replace": "false",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "promise": "PRM-1075",
+  "why": "決めた日より前に週 1 へ戻す（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "Date.parse(x.until) - Date.parse(last[i - 1].until) !== DAY",
+  "replace": "false",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "promise": "PRM-1075",
+  "why": "抜けた日が在っても、続いたと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (last.some((x) => set(x) !== set(last[0])))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "promise": "PRM-1075",
+  "why": "顔ぶれが変わっている間に戻す（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "[...x.top].sort()",
+  "replace": "[...x.top]",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "promise": "PRM-1075",
+  "why": "順が入れ替わっただけで、変わったと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "Math.abs(x.open - last[i - 1].open)",
+  "replace": "(x.open - last[i - 1].open)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 週 1 に戻してよいのは、01-03 から後で、続いた 3 日の上位 5 つが同じで、数の動きが 20% までのときだけ",
+  "promise": "PRM-1075",
+  "why": "大きく減った日を、落ち着いたと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "a.has(\"--week\") || a.has(\"--parts\")",
+  "replace": "false",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "週の旗が黙って無視される（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": " || Number.isNaN(end)",
+  "replace": "",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "読めない日で走り出す（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "[\"--daily\", daily && resolve(daily)]",
+  "replace": "[\"--daily\", \"\"]",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "原文の行の答えが repo に入る（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "0 件とは数えない）: ${e instanceof Error ? e.message : e}`); return 2; }\n  const cwd",
+  "replace": "0 件とは数えない）: ${e instanceof Error ? e.message : e}`); }\n  const cwd",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "門の記録が読めない日を先へ進める（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (!w.rows)",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "行の無い門の記録を、止めが 0 回の日と読ませる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (!places.some((x) => existsSync(x)))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1074",
+  "why": "打ち間違えた場所を、字のままの名が 0 個と読ませる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": "if (past.some((x) => x.until > until))",
+  "replace": "if (false)",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の形は、2 日目に新しい行だけを聞き、前の日の答えも数えて、頭に 3 つの数と字のままの名の数を出す",
+  "promise": "PRM-1073",
+  "why": "前の日を回すと、後の日の数と答えが消えて聞き直しになる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/failure_weekly.mts",
+  "find": " || !daily) {",
+  "replace": ") {",
+  "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
+  "promise": "PRM-1076",
+  "why": "空の置き場で、週の形の一覧が黙って出る",
+  "by": "skill"
  }
 ]
