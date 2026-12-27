@@ -273,6 +273,10 @@
       "role": "数える"
     },
     {
+      "script": "shell-env.mts",
+      "role": "数える"
+    },
+    {
       "script": "../vendor/maynae/hooks/peer-guard.mts",
       "role": "溜める"
     },

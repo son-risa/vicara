@@ -1766,5 +1766,22 @@
   "runs": "まだ",
   "line": "まだ",
   "state": "有効"
+ },
+ "B101": {
+  "kind": "門",
+  "repo": "vicara",
+  "where": "plugins/vicara/hooks/shell-env.mts",
+  "point": "SessionStart（会話の始まり）",
+  "how": "書き直す（Claude の Bash の設定に 1 行足す）",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": "plugins/vicara/tests/mutations.json",
+  "runs": "−",
+  "line": "−",
+  "state": "試し"
  }
 }

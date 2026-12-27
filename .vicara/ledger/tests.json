@@ -9074,5 +9074,33 @@
  "TST-2307": {
   "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする",
   "runner": "contract"
+ },
+ "TST-2308": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: 会話の始めに、zsh で no_nomatch を効かせる行を足し、台帳に shell_env_set を書く",
+  "runner": "contract"
+ },
+ "TST-2309": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: 前から在る中身を残し、行事が何度来ても行は 1 つ",
+  "runner": "contract"
+ },
+ "TST-2310": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: 会話の始まりのほかの行事では、何も書かない",
+  "runner": "contract"
+ },
+ "TST-2311": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: zsh でないシェルでは、足した行は何もしない",
+  "runner": "contract"
+ },
+ "TST-2312": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: 切る file を置くと、行を書いた後の会話でも効かなくなり、消すと戻る",
+  "runner": "contract"
+ },
+ "TST-2313": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: file を渡されない・書けないときは、会話を止めずに行を残す",
+  "runner": "contract"
+ },
+ "TST-2314": {
+  "name": "TS の試験 test_gate_shell-env.ts: shell-env: 利用者のシェルの設定の file には書かない",
+  "runner": "contract"
  }
 }

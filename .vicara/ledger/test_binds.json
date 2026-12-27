@@ -701,10 +701,15 @@
    "TS の試験 test_wiring.ts: defer-guard.mts が落ちたら、SubagentStop でも閉じる",
    "TS の試験 test_wiring.ts: defer-guard.mts が落ちたら、UserPromptSubmit でも閉じる",
    "TS の試験 test_wiring.ts: defer-guard.mts が落ちたら、PreToolUse では拒否する",
+   "TS の試験 test_wiring.ts: shell-env.mts が落ちたら、Stop で差し戻す",
    "TS の試験 test_wiring.ts: discard-guard.mts が落ちたら、Stop で差し戻す",
+   "TS の試験 test_wiring.ts: shell-env.mts が落ちたら、Stop でも閉じる",
    "TS の試験 test_wiring.ts: discard-guard.mts が落ちたら、Stop でも閉じる",
+   "TS の試験 test_wiring.ts: shell-env.mts が落ちたら、SubagentStop でも閉じる",
    "TS の試験 test_wiring.ts: discard-guard.mts が落ちたら、SubagentStop でも閉じる",
+   "TS の試験 test_wiring.ts: shell-env.mts が落ちたら、UserPromptSubmit でも閉じる",
    "TS の試験 test_wiring.ts: discard-guard.mts が落ちたら、UserPromptSubmit でも閉じる",
+   "TS の試験 test_wiring.ts: shell-env.mts が落ちたら、PreToolUse では拒否する",
    "TS の試験 test_wiring.ts: discard-guard.mts が落ちたら、PreToolUse では拒否する",
    "TS の試験 test_wiring.ts: fixit-guard.mts が落ちたら、Stop で差し戻す",
    "TS の試験 test_wiring.ts: fixit-guard.mts が落ちたら、Stop でも閉じる",
@@ -862,6 +867,7 @@
    "TS の試験 test_wiring.ts: compact-note.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: cut-note.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: defer-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
+   "TS の試験 test_wiring.ts: shell-env.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: discard-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: fixit-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
    "TS の試験 test_wiring.ts: hearsay-guard.mts: Stop の再入では止めない（止めると終われなくなる）",
@@ -949,12 +955,19 @@
    "TS の試験 test_wiring.ts: defer-guard.mts: UserPromptSubmit の最小入力で落ちない",
    "TS の試験 test_wiring.ts: defer-guard.mts: PreToolUse の最小入力で落ちない",
    "TS の試験 test_wiring.ts: defer-guard.mts: PostToolUse の最小入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: 空の入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: 空の入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: 終了コードが 0",
    "TS の試験 test_wiring.ts: discard-guard.mts: 終了コードが 0",
+   "TS の試験 test_wiring.ts: shell-env.mts: Stop の最小入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: Stop の最小入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: SubagentStop の最小入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: SubagentStop の最小入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: UserPromptSubmit の最小入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: UserPromptSubmit の最小入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: PreToolUse の最小入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: PreToolUse の最小入力で落ちない",
+   "TS の試験 test_wiring.ts: shell-env.mts: PostToolUse の最小入力で落ちない",
    "TS の試験 test_wiring.ts: discard-guard.mts: PostToolUse の最小入力で落ちない",
    "TS の試験 test_wiring.ts: fixit-guard.mts: 空の入力で落ちない",
    "TS の試験 test_wiring.ts: fixit-guard.mts: 終了コードが 0",
@@ -1546,6 +1559,9 @@
   ],
   "PRM-1007": [
    "TS の試験 test_promise_gate.ts: lost: 前に在って後に無いものの道（鍵・値・配列の要素。順は問わない）"
+  ],
+  "PRM-1070": [
+   "TS の試験 test_gate_shell-env.ts: shell-env: 本物の zsh で、合わない * の後の命令が動く"
   ]
  },
  "apart": {
