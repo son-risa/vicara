@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 846。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 847。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
 
@@ -830,7 +830,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-22, D-33
 - 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 約束 60・試験 81・的 262
+- 約束 61・試験 83・的 285
 
   - PRM-409: publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のア…
   - PRM-410: publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める
@@ -869,11 +869,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-456: publish-guard は、送る命令の中に、送りの行き先・pre-push フック・読む設定を変える段（remote set-url・add・rename・remove、config の remote.\*・url.\*・core.hoo…
   - PRM-460: publish-guard は、送る命令の中で語の一覧・名簿を決める環境変数（VICARA\_ の名前と HOME）を代入・export・env で変えていれば、行き先と clone を問わず止める（setup\_in\_send）
   - PRM-461: publish-guard は、素の commit の文（git の commit の段の -m・-am・--message の後ろの、丸ごと 1 つの一重の引用か、$・逆引用符・\\ の無い二重の引用）の中身を、命令として読まない
-  - PRM-467: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks と gh run view・list・watch を素の字で書いた形）なら、段で読めない gh の数え（PRM…
   - PRM-468: publish-guard は、repo の旗（-R・--repo）をサブコマンドの前や間に書いた gh も、後ろに書いた形と同じに扱う
   - PRM-469: publish-guard は、値に create・new と書いただけの gh pr（edit の札・comment の本文・list の探す語・view の枝の名）を PR を作る形と読まず、手元の木と commit の問題では止めない
-  - PRM-477: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
-  - PRM-478: publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す
   - PRM-479: publish-guard は、公開の repo への gh が文を取る file（--body-file・--notes-file・--input、pr・issue・release の -F、gh api の key=@file）が、門…
   - PRM-484: publish-guard は、公開の repo を読むだけの gh api の道に在る repo の名を、一覧の語に当てない
   - PRM-832: publish-guard は、査読の記録の道具に渡す文の中の送りの語では止めない
@@ -892,6 +889,10 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-882: 公開の見張りは、設定・命令・中身を同じ先端から取る
   - PRM-883: 公開の見張りは、手元 CI の走行中か予約の間はその回を飛ばし、過程の一致だけで飛ばし続けたら記録して進む
   - PRM-1005: 公開の設定の読み手は、git の環境変数が別の repo を指していても、頼まれた木の設定を読む
+  - PRM-1062: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks、gh run view・list・watch、gh repo view・list を素の字で書いた形と、PRM…
+  - PRM-1063: publish-guard は、読むだけと言い切れる gh api を、読むだけの gh（PRM-1062）に数える
+  - PRM-1064: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
+  - PRM-1065: publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す
 
 ### maynae に入れない物 (oss-boundary)
 

@@ -296,11 +296,39 @@ const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+(?:[A-Za-z]|-R|--repo(?![\w-]))/gu;
 //   cd) loses nothing, so they are not counted. One gh word outside the list → counted as before /
 //   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
 //   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
-const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*(?:[\w./-]+|"[\w./${}-]+")\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch))(?=[\s;&|)"'`]|$)/gu;
+const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*(?:[\w./-]+|"[\w./${}-]+")\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch)|repo\s+(?:view|list))(?=[\s;&|)"'`]|$)/gu;
 //   gh right after an escape (`\ngh`, `\tgh`): printf, echo -e or $'…' makes it a word of its own, so it is not "only reads" (review, 2026-12-23) /
 //   逃がし字のすぐ後の gh（`\ngh`・`\tgh`）。printf・echo -e・$'…' が 1 つの語に開くので、読むだけとは言わない（査読、2026-12-23）
 const GH_ESCAPED = /\\\w+gh(?![\w-])/u;
-const ghOnlyReads = (cmd: string): boolean => !GH_ESCAPED.test(cmd) && !/(?<![\w-])gh(?![\w-])/u.test(cmd.replace(GH_READ, " "));
+//   `gh api` that only reads, written whole (2026-12-27, the owner's choice): gh where a command starts, one path under repos/, and flags
+//   that only shape the answer; then the call ends. Any other word (a method, a field, an input, a header) leaves it counted. A variable
+//   in the path is read inside double quotes, or bare when it is a loop's plain word: a shell may split a bare one into more words /
+//   読むだけの `gh api` を丸ごと書いた形（2026-12-27、オーナーの決め）。命令の頭の gh・repos/ の道 1 つ・答えの形だけを決める旗で、そこで呼び出しが
+//   終わる。ほかの語（方法・欄・入力・見出し）が在れば数える。道の変数は、二重引用の中か、輪の素の語のときの裸だけを読む（殻は裸の変数を 2 語以上に割りうる）
+//   `(?!\w)`: a name is read one way only, or many variables make the match very slow / 名の読み方を 1 通りにする。無いと変数が多い道で急に遅くなる
+const API_VAR = "\\$\\w+(?!\\w)|\\$\\{\\w+\\}", API_HOLE = "\\{(?:owner|repo|branch)\\}";
+const API_WHERE = `(?:"/?repos/(?:[\\w./?=&%:@+,~-]|${API_HOLE}|${API_VAR})+"|'/?repos/[^'\\n]+'|/?repos/(?:[\\w./?=%:@+,~-]|${API_HOLE}|${API_VAR})+)`;
+const API_FLAG = `(?:--paginate|--slurp|--silent|(?:--jq|-q)[ \\t=]+(?:'[^']*'|"(?:[^"\\\\\`$]|\\\\[^\\n])*"|\\.[\\w.]*))`;
+const API_TO = "(?:[ \\t]*(?:[12]|&)?>>?(?:&[12]|[ \\t]*(?:[\\w./~$-]+(?![\\w./~$-])|\"[\\w./~$-]+\")))*";
+const GH_API_READ = new RegExp(`(?<=(?:^|[;&|(\\n\`]|(?<![\\w-])(?:do|then|else))[ \\t]*)gh[ \\t]+api(?:[ \\t]+${API_FLAG})*[ \\t]+(${API_WHERE})(?:[ \\t]+${API_FLAG})*${API_TO}[ \\t]*(?=$|&(?!>)|[;|)\\n\`])`, "gu");
+//   Tools that may add words to a call, or run text, and a call kept in an array (`a=(gh api …)`), anywhere in the command: then no `gh api` is read as only reading /
+//   呼び出しに語を足すか、文を走らせうる道具と、配列に入れた呼び出し（`a=(gh api …)`）。命令のどこかに在れば、`gh api` を読むだけとは言わない
+const ADDS_WORDS = /(?<![\w.-])(?:xargs|parallel|eval|source|alias|(?:ba|z|da|k)?sh)(?![\w.-])|[\w\]]\+?=\(|(?<![\w-])-exec|(?:^|[;&|({\n]|(?<![\w-])(?:do|then|else))[ \t]*\.[ \t]+[^\s;&|]/u;
+//   Builtins that set a name without `name=` / `名=` と書かずに名を決める組み込み
+const SETS_NAMES = /(?<![\w.-])(?:read|typeset|declare|local|getopts|mapfile|readarray|select|vared|set[ \t]+-A|printf[ \t]+-v)(?=[ \t\n;"']|$)/u;
+/** Is this name set only as the variable of a `for … in` over plain words / その名は、素の語を回す for の変数としてだけ決まるか */
+function loopWord(cmd: string, name: string): boolean {
+  const sets = [...cmd.matchAll(new RegExp(`(?<![\\w$])${name}(?=(?:\\[[^\\]\\n]*\\])?[+:]*=|[ \\t]+in[ \\t])`, "gu"))];
+  return !SETS_NAMES.test(cmd) && !/(?<!\w)IFS(?!\w)/u.test(cmd) && sets.length > 0 && sets.every((m) => /(?:^|[\s;&|(])for[ \t]+$/u.test(cmd.slice(0, m.index))
+    && /^\w+[ \t]+in(?:[ \t]+[\w./:@+][\w./:@+-]*)+[ \t]*(?:;|\n)/u.test(cmd.slice(m.index)));
+}
+export function ghOnlyReads(cmd: string): boolean {
+  if (GH_ESCAPED.test(cmd)) return false;
+  let left = cmd.replace(GH_READ, " ");
+  if (!ADDS_WORDS.test(cmd)) left = left.replace(GH_API_READ, (all: string, where: string) =>
+    /^["']/u.test(where) || [...where.matchAll(/\$\{?(\w+)/gu)].every((v) => loopWord(cmd, v[1])) ? " " : all);
+  return !/(?<![\w-])gh(?![\w-])/u.test(left);
+}
 //   A remote or -C word is read only when it is plain (no $, backquote, braces or globs) / remote・-C の語は、素のとき（$・逆引用符・波括弧・glob が無い）だけ読む
 const PLAIN = /^[A-Za-z0-9_.@:/~+%=,-]+$/u;
 //   cd, pushd and popd anywhere (in quotes too) / どこかの cd・pushd・popd（引用の中も）
@@ -366,7 +394,7 @@ export function ghCall(seg: string[], env: Record<string, string>, names: readon
 }
 
 //   gh calls that send no text to the repo (closed: these alone, with nothing before them) / repo へ文を出さない gh（閉じる向き: これだけ。前に何も無い形）
-const GH_LOOKS: Record<string, string[]> = { pr: ["list", "view", "checks"], run: ["view", "list", "watch"] };
+const GH_LOOKS: Record<string, string[]> = { pr: ["list", "view", "checks"], run: ["view", "list", "watch"], repo: ["view", "list"] };
 //   The one-letter switches that may stand in front of `-F` in one word (`-dF b.md`) / 1 語の中で `-F` の前に立てる 1 字の切り替え
 const SWITCHES: Record<string, string> = { review: "acr", merge: "dmrs", release: "dp" };
 /** The files a gh call takes its text from, "-" for standard input. `-F` names a file in every call but `gh api` and `gh workflow`, where
@@ -793,48 +821,96 @@ const NAME = "(?!-)[\\w./~@+-]+";
 const WRITE_ONLY = new RegExp(`^\\s*(?:(?:cd|mkdir(?:[ \\t]+-p)?)(?:[ \\t]+${NAME})+[ \\t]*(?:&&|;|\\n)\\s*)*`
   + `(?:cat[ \\t]*>>?[ \\t]*(${NAME})|tee(?:[ \\t]+-a)?[ \\t]+(${NAME}))[ \\t]*<<[ \\t]*(['"])(\\w+)\\3[ \\t]*\\n`, "u");
 //   A place git or a shell runs files from / git や殻が file を走らせる場所
-const RUN_PLACE = /(?:^|\/)(?:\.git|\.husky|hooks|githooks|\.config|\.[a-z]*(?:rc|profile|env|config))(?:\/|$)/u;
+const RUN_PLACE = /(?:^|\/)(?:\.git|\.husky|\.?hooks|\.?githooks|\.config|\.[a-z_]*(?:rc|profile|env|config|login|logout))(?:\/|$)/u;
+
+/** The searched words of a command whose steps are all `ok`; null when it holds anything this cannot read / 段が全部 `ok` の命令の、検索の語の所。
+ *  ここで読めない物が在れば null */
+function searchSpans(cmd: string, ok: (seg: string[]) => boolean): [number, number][] | null {
+  if (cmd.includes("<<")) return null;
+  const spans: [number, number][] = [];
+  const steps = flatSteps(cmd);
+  if (steps === null || !steps.every(ok)) return null;
+  let step = 0;   // where the step begins / 段の始まり
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    //   Outside quotes: no escape, substitution, parenthesis or comment / 引用の外に、逃がし・置換・括弧・注釈が無い
+    if ("\\`()#".includes(c) || /^\$[^\w{]|^\$\{\W/u.test(cmd.slice(i, i + 3))) return null;
+    if (c === ">") {
+      const to = /^>(?:[ \t]*\/dev\/null|&[12])(?=[\s;|&]|$)/u.exec(cmd.slice(i));
+      if (!to) return null;
+      i += to[0].length - 1;
+    } else if (";&|\n".includes(c)) step = i + 1;
+    else if (c === "'") {
+      const j = cmd.indexOf("'", i + 1);
+      if (j < 0) return null;
+      if (/\s/u.test(cmd[i - 1] ?? "") && /^(?:$|[\s;&|])/u.test(cmd.slice(j + 1, j + 2)) && SEARCH_HEAD.test(cmd.slice(step, i))) spans.push([i + 1, j]);
+      i = j;
+    } else if (c === '"') {
+      const q = /^"(?:[^"\\`$]|\\[^\n]|\$(?=\w)|\$\{\w+\})*"/u.exec(cmd.slice(i));
+      if (!q) return null;
+      i += q[0].length - 1;
+    }
+  }
+  return spans;
+}
+//   A line that writes a note: plain steps, then `cat > name` or `tee name` with a quoted marker, and nothing after it. The name may begin
+//   with a one-letter variable the command itself sets / 控えを書く行: 素の段の後に、区切りを引用した `cat > 名` か `tee 名` で終わる。名の頭には、
+//   同じ命令が決めた 1 字の変数を置ける
+const NOTE_LINE = new RegExp(`^((?:[^'"<]*(?:&&|;))?[ \\t]*)(?:cat[ \\t]*>>?[ \\t]*|tee(?:[ \\t]+-a)?[ \\t]+)((?:\\$[A-Z]/)?${NAME})[ \\t]*<<[ \\t]*(['"])(\\w+)\\3[ \\t]*$`, "u");
+/** The bodies of notes, and the searched words, in a command that writes notes and otherwise only reads (2026-12-27, the owner's choice);
+ *  null for any other command. Read line by line, so a quote left open on one line cannot hide a step on the next /
+ *  控えを書き、ほかの段は読むだけの命令の、本文と検索の語の所（2026-12-27、オーナーの決め）。ほかの命令は null。1 行ずつ読むので、ある行の閉じない
+ *  引用が次の行の段を隠せない */
+function noteSpans(cmd: string): [number, number][] | null {
+  const spans: [number, number][] = [], set = new Set<string>();
+  let at = 0, end: string | null = null, from = 0, notes = 0;
+  //   A place is plain, or begins with a letter this command has set to a plain place / 場所は素の道か、この命令が素の道に決めた 1 字で始まる道
+  const place = (w: string): boolean => !RUN_PLACE.test(w) && !w.replace(/^\$([A-Z])(?=\/|$)/u, (all, v: string) => (set.has(v) ? "" : all)).includes("$");
+  for (const line of cmd.split("\n")) {
+    if (end !== null) {
+      if (line === end) { spans.push([from, at]); end = null; }
+    } else {
+      const m = NOTE_LINE.exec(line);
+      const text = m ? `${m[1]}true` : line;
+      const quiet = searchSpans(text, (seg) => {
+        const v = seg.length === 1 ? /^([A-Z])=([\w./~-]+)$/u.exec(seg[0]) : null;
+        if (v) { if (RUN_PLACE.test(v[2]) || set.has(v[1])) return false; set.add(v[1]); return true; }
+        const bare = seg.slice(seg.findIndex((w) => !LEAD_WORD.has(w)));   // `do cd x`, `command cd x`
+        if (bare[0] === "cd" || bare[0] === "mkdir") return bare.slice(1).every((w) => w === "-p" || place(w));
+        return readStep(seg) || seg[0] === "date" || (seg[0] === "gh" && ghOnlyReads(text));
+      });
+      if (quiet === null || (m && !place(m[2]))) return null;
+      for (const [a, b] of quiet) spans.push([at + a, at + b]);
+      if (m) { end = m[4]; from = at + line.length + 1; notes++; }
+    }
+    at += line.length + 1;
+  }
+  return end === null && notes > 0 ? spans : null;
+}
 
 /** The command as the counts below read it (2026-12-24, the owner's choice): the spelling of a send or of gh is counted anywhere in the
- *  text, so a search for the words, or a note holding them, was stopped. Two forms are blanked to spaces, each read whole, and any other
+ *  text, so a search for the words, or a note holding them, was stopped. Three forms are blanked to spaces, each read whole, and any other
  *  command comes back as written: (1) a command that writes one text file and ends there: the body; (2) a command whose every step only
- *  reads: a word of a search (grep, rg, git grep, jq) that is one single-quoted string. Places and newlines do not move /
+ *  reads: a word of a search (grep, rg, git grep, jq) that is one single-quoted string; (3) a command that writes
+ *  notes and otherwise only reads (noteSpans). Places and newlines do not move /
  *  下の数えが読む命令（2026-12-24、オーナーの決め）。送りと gh の綴りは字の全体から数えるので、その語を探す命令や、その語を含む控えの本文で止まった。
- *  空白にする形は 2 つで、どちらも命令の全体を読んで決める。ほかの命令は書いたまま返す。(1) file を 1 つ書いて、そこで終わる命令の本文。
- *  (2) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。位置と改行は動かない */
+ *  空白にする形は 3 つで、どれも命令の全体を読んで決める。ほかの命令は書いたまま返す。(1) file を 1 つ書いて、そこで終わる命令の本文。
+ *  (2) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。(3) 控えを書き、ほかの段は読むだけの
+ *  命令（noteSpans）。位置と改行は動かない */
 export function dataBlanked(cmd: string): string {
   const spans: [number, number][] = [];
+  const notes = noteSpans(cmd);
   const w = WRITE_ONLY.exec(cmd);
-  if (w) {
+  if (notes) spans.push(...notes);
+  else if (w) {
     //   The first line that is the marker closes the body; after it, nothing / 区切りの語だけの最初の行が本文を閉じる。その後ろには何も無い
     const a = w[0].length, lines = cmd.slice(a).split("\n"), n = lines.indexOf(w[4]);
     if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || w[0].split(/[\s>]+/u).some((x) => RUN_PLACE.test(x))) return cmd;
     spans.push([a, a + lines.slice(0, n).join("\n").length]);
   } else {
-    if (!cmd.includes("'") || cmd.includes("<<")) return cmd;
-    const steps = flatSteps(cmd);
-    if (steps === null || !steps.every(readStep)) return cmd;
-    let step = 0;   // where the step begins / 段の始まり
-    for (let i = 0; i < cmd.length; i++) {
-      const c = cmd[i];
-      //   Outside quotes: no escape, substitution, parenthesis or comment / 引用の外に、逃がし・置換・括弧・注釈が無い
-      if ("\\`()#".includes(c) || /^\$[^\w{]|^\$\{\W/u.test(cmd.slice(i, i + 3))) return cmd;
-      if (c === ">") {
-        const to = /^>(?:[ \t]*\/dev\/null|&[12])(?=[\s;|&]|$)/u.exec(cmd.slice(i));
-        if (!to) return cmd;
-        i += to[0].length - 1;
-      } else if (";&|\n".includes(c)) step = i + 1;
-      else if (c === "'") {
-        const j = cmd.indexOf("'", i + 1);
-        if (j < 0) return cmd;
-        if (/\s/u.test(cmd[i - 1] ?? "") && /^(?:$|[\s;&|])/u.test(cmd.slice(j + 1, j + 2)) && SEARCH_HEAD.test(cmd.slice(step, i))) spans.push([i + 1, j]);
-        i = j;
-      } else if (c === '"') {
-        const q = /^"(?:[^"\\`$]|\\[^\n]|\$(?=\w)|\$\{\w+\})*"/u.exec(cmd.slice(i));
-        if (!q) return cmd;
-        i += q[0].length - 1;
-      }
-    }
+    const quiet = cmd.includes("'") ? searchSpans(cmd, readStep) : null;
+    if (quiet === null) return cmd;
+    spans.push(...quiet);
   }
   let out = cmd;
   for (const [a, b] of spans) out = out.slice(0, a) + out.slice(a, b).replace(/[^\n]/g, " ") + out.slice(b);   // code units / 符号単位
