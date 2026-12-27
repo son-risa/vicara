@@ -8998,5 +8998,53 @@
  "TST-2288": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api（repos/ の道 1 つと、答えの形だけを決める旗）は、公開の clone の輪・$( )・2 つ目の cd の中でも数えずに通す",
   "runner": "contract"
+ },
+ "TST-2289": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 1 行に詰めた何件もの失敗を、丸数字と、矢印を持つ文ごとに分ける。1 件の行は分けない",
+  "runner": "contract"
+ },
+ "TST-2290": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 長くて後ろを読ませなかった件数と、週がまだ途中であることを書く",
+  "runner": "contract"
+ },
+ "TST-2291": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 箱の結びの無い候補が 2 回以上起きたら、見る所の案を聞いて並べる。無い記号と聞いていない型は捨てる",
+  "runner": "contract"
+ },
+ "TST-2292": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 読めないとき・答えが足りないとき・失敗の行が 0 のときは、一覧を出さずに 0 以外で終わる",
+  "runner": "contract"
+ },
+ "TST-2293": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 回以上起きた型の無い束だけを一覧の先に出し、1 回の物は出さない",
+  "runner": "contract"
+ },
+ "TST-2294": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 回は同じ日・同じ folder を 1 回に畳む。答えが落とした名は 1 つの束として残し、無い箱の記号は捨てる",
+  "runner": "contract"
+ },
+ "TST-2295": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 週の中の要約だけを読み、写しの要約と、後の要約が持ち越した行は 1 回だけ残す",
+  "runner": "contract"
+ },
+ "TST-2296": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 別の会話の同じ行は別の 1 件に数え、写しでつながる 2 つの file は 1 つの会話と見る",
+  "runner": "contract"
+ },
+ "TST-2297": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 失敗の節の行だけを取り、前の区間の言い直しと短すぎる行は取らない",
+  "runner": "contract"
+ },
+ "TST-2298": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 門の止めは、同じ週の表からだけ読む",
+  "runner": "contract"
+ },
+ "TST-2299": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 答えの無かった行だけを、もう 1 度だけ聞く",
+  "runner": "contract"
+ },
+ "TST-2300": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 答えは、聞いた番号と在る記号だけを受け取る。落とした候補と、名の無い NEW は受け取らない",
+  "runner": "contract"
  }
 }

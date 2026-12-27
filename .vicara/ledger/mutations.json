@@ -22108,5 +22108,437 @@
   "why": ".githooks へ書く本文は、後の送りが走らせる（2026-12-27）",
   "by": "skill",
   "promise": "PRM-1064"
+ },
+ {
+  "key": "86c23f31a5da7d30",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": ".flatMap(split)",
+  "replace": "",
+  "expect_red": [
+   "TST-2289"
+  ],
+  "why": "1 行に何件も在ると、2 件目から落ちる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "aa1a100bc6ea7dd9",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "last.includes(\"→\") && x.includes(\"→\")",
+  "replace": "false",
+  "expect_red": [
+   "TST-2289"
+  ],
+  "why": "矢印で並べた失敗が 1 件に見える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "c049e62a787de239",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (x.text.length > LONG) cut++;",
+  "replace": "",
+  "expect_red": [
+   "TST-2290"
+  ],
+  "why": "後ろを読ませていないことが見えない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "01738b6a7dc701e9",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "? [] : null;",
+  "replace": "? [] : [];",
+  "expect_red": [
+   "TST-2291"
+  ],
+  "why": "読めない答えを「合う物が無い」と読ませる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "ca5c1570b4b37dbb",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "none > items.length * 0.6",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "全部を「失敗でない」と答えられて、0 件と読ませる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "c90de1dd969aeda0",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "無い物: ${twice.length} 件",
+  "replace": "無い物: ${r.groups.length} 件",
+  "expect_red": [
+   "TST-2293"
+  ],
+  "why": "1 回きりの物まで、目的の数に入る（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "33e09783803e3d88",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (codes.includes(c) && !out.has(c) && ps)",
+  "replace": "if (!out.has(c) && ps)",
+  "expect_red": [
+   "TST-2291"
+  ],
+  "why": "聞いていない型に見る所を付ける（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "bd317dccd37b8671",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "const many = r.codes.filter((c) => c.times >= 2);",
+  "replace": "const many = r.codes.filter((c) => c.times >= 2).slice(0, 15);",
+  "expect_red": [
+   "TST-2291"
+  ],
+  "why": "16 個目からの型が、断りなしに消える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "b3a6c294cab928c5",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "x.places = p.get(x.code) ?? [];",
+  "replace": "x.places = [];",
+  "expect_red": [
+   "TST-2291"
+  ],
+  "why": "多く起きた候補に、見る所が出ない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "2e1b12e91ed3b39c",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "g.times >= 2);",
+  "replace": "g.times >= 1);",
+  "expect_red": [
+   "TST-2293"
+  ],
+  "why": "1 回だけの失敗が並び、繰り返す物が埋もれる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "11f9d3e8c8c68549",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "new Set(xs.map((x) => `${x.day} ${x.where}`)).size",
+  "replace": "xs.length",
+  "expect_red": [
+   "TST-2294"
+  ],
+  "why": "同じ日の同じ失敗が何回にも数わる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "f271c6b9ce96b01e",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "for (const i of left) add(names[i], [i], null);",
+  "replace": "",
+  "expect_red": [
+   "TST-2294"
+  ],
+  "why": "まとめる答えが落とした名が、黙って消える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1066"
+ },
+ {
+  "key": "2db90e32032ee64a",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (seen !== undefined) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2295"
+  ],
+  "why": "続きの会話が持つ写しの要約を 2 度数える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "627da6588986e50e",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "!r.isCompactSummary || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2295"
+  ],
+  "why": "要約でない通の字を失敗として拾う（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "577fa09b2a36d90e",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (x.t < from) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2295"
+  ],
+  "why": "前の週の失敗が混ざる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "c71eaa68c1231611",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "id = talkOf(x.talk)",
+  "replace": "id = 0",
+  "expect_red": [
+   "TST-2296"
+  ],
+  "why": "別の会話でもう一度起きた失敗が、1 回に見える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "64c8b889d8a34b1a",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "joined[talkOf(talk)] = talkOf(seen); ",
+  "replace": "",
+  "expect_red": [
+   "TST-2296"
+  ],
+  "why": "続きの会話が持ち越した行を、別の失敗に数える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "30324efaccd86b06",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "(?:Errors? and fixes|誤りと直し)",
+  "replace": "(?:Errors? and fixes)",
+  "expect_red": [
+   "TST-2297"
+  ],
+  "why": "日本語の見出しの要約を丸ごと落とす（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "d55420892683877d",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "end < 0 ? rest : rest.slice(0, end)",
+  "replace": "rest",
+  "expect_red": [
+   "TST-2297"
+  ],
+  "why": "後ろの節の、失敗でない行まで拾う（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "077df0627335e634",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": " || kept.some((o) => same(me, o))",
+  "replace": "",
+  "expect_red": [
+   "TST-2295"
+  ],
+  "why": "後の要約が持ち越した行を数え直す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "d6be0e1d05c9c30c",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": ".filter((x) => !CARRIED.test(x))",
+  "replace": "",
+  "expect_red": [
+   "TST-2297"
+  ],
+  "why": "前の区間の言い直しを数え直す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "1ca5c5789ac1dd73",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "j.week !== week || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2298"
+  ],
+  "why": "別の週の門の止めを、この週の物として出す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1067"
+ },
+ {
+  "key": "50e44c10bdd427ea",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "unread > items.length * 0.05",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "答えが無いのに一覧を出す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "aa080c0f6b09ea37",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "c.without > c.summaries * 0.2",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "読めない見出しの要約が多いのに、残りだけで一覧を出す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "165fb4af82066e9f",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "unk > items.length * 0.2",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "決められない物ばかりなのに、0 束と読ませる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "9b63d9b92f1fb499",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "mute.length > open.length * 0.2",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "崩れた答えを「合う物が無い」と読ませる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "a65b0f27b5a389c9",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (r.err) { console.error(`failure_weekly: 名をまとめる",
+  "replace": "if (false) { console.error(`failure_weekly: 名をまとめる",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "まとめの答えが無いのに先へ進む（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "881a2601bbb4bcf0",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (r.err) { console.error(`failure_weekly: 見る所",
+  "replace": "if (false) { console.error(`failure_weekly: 見る所",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "見る所を聞けなかったのに、案が無いように見せる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "4a41002dbb49c7d0",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "g.left > names.length * 0.2",
+  "replace": "false",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "まとめ損ねたまま、繰り返しが無いように見せる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "b783b51593289f42",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (!c.items.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2292"
+  ],
+  "why": "0 件の一覧を出す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "0e3a3cbaa127ae0d",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "round < 2",
+  "replace": "round < 1",
+  "expect_red": [
+   "TST-2299"
+  ],
+  "why": "1 度の取りこぼしで一覧が出なくなる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1068"
+ },
+ {
+  "key": "09d526519b208b64",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "!asked.has(Number(n)) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2300"
+  ],
+  "why": "聞いていない番号の答えを数える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "882d870f16a73233",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "!k.families.has(code) && !k.candidates.has(code)",
+  "replace": "false",
+  "expect_red": [
+   "TST-2300"
+  ],
+  "why": "在りもしない記号を受け取る（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "ffe40e00bd3410ea",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "if (code === \"NEW\" && !name) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2300"
+  ],
+  "why": "名の無い失敗が、まとめられずに残る（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "253bef9517e9d9cf",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "v.kind === \"family\" && v.state === \"candidate\"",
+  "replace": "v.kind === \"family\"",
+  "expect_red": [
+   "TST-2300"
+  ],
+  "why": "落とした候補に当てる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
+ },
+ {
+  "key": "2ddef5dee48dbb4f",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": ")].filter((x) => k.places.has(x));",
+  "replace": ")];",
+  "expect_red": [
+   "TST-2294"
+  ],
+  "why": "在りもしない箱を見る所に出す（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1069"
  }
 ]
