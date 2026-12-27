@@ -1562,6 +1562,9 @@
   ],
   "PRM-1070": [
    "TS の試験 test_gate_shell-env.ts: shell-env: 本物の zsh で、合わない * の後の命令が動く"
+  ],
+  "PRM-1086": [
+   "TS の試験 test_boxes.ts: CI の決まりの一覧: workflow の名前の付いた段のどれにも、行がちょうど 1 つ在り、書いた的は台帳に在る"
   ]
  },
  "apart": {

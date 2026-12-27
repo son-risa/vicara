@@ -9150,5 +9150,9 @@
  "TST-2326": {
   "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない",
   "runner": "contract"
+ },
+ "TST-2327": {
+  "name": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+  "runner": "contract"
  }
 }

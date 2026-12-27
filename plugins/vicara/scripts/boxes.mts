@@ -7,6 +7,8 @@
 //
 //   node plugins/vicara/scripts/boxes.mts check    say what the roster misses or misstates; exit code 1 when there is any
 //                                                  名簿のもれと書き誤りを出す。1 つでもあれば終了値 1
+//                                                  (and what the list of CI rules, data/ci_rules.json, misses)
+//                                                  （CI の決まりの一覧 data/ci_rules.json のもれも出す）
 //   node plugins/vicara/scripts/boxes.mts count    rows of each kind, and how many cells still say まだ
 //                                                  種類ごとの行数と、「まだ」と書いた欄の数
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
@@ -115,6 +117,30 @@ export function withoutTarget(rows: Record<string, Box>, root: string): string[]
   }).map(([id, b]) => `${id} ${b.target}`);
 }
 
+export type CiRule = { where: string; red: string; target: string; promise: string; runs: string; line: string; state: string };
+const CI_LIST = "ci_rules.json";
+const WORKFLOWS = ".github/workflows";
+/** Every named step of the repository's workflows, as `<file>#<name>`. A step with no name (checkout, setup) is not a rule /
+ *  repo の workflow の、名前の付いた段の全部（`<file>#<名>`）。名前の無い段（checkout・setup）は決まりではない */
+export function ciSteps(root: string): string[] {
+  return list(join(root, WORKFLOWS)).filter((f) => /\.ya?ml$/.test(f)).flatMap((f) =>
+    [...readFileSync(join(root, WORKFLOWS, f), "utf-8").matchAll(/^ +- name: *(.+?) *$/gm)].map((m) => `${WORKFLOWS}/${f}#${m[1]}`));
+}
+/** What the list of CI rules misses or misstates: a step with no row, a row with no step, a row whose target is not in the ledger /
+ *  CI の決まりの一覧のもれと書き誤り: 行の無い段・段の無い行・的の台帳に無い的を書いた行 */
+export function ciWrong(root: string, rows: Record<string, CiRule>): string[] {
+  const steps = ciSteps(root), live = Object.entries(rows).filter(([, r]) => r.state !== "引退");
+  const named = live.map(([, r]) => r.where);
+  const aims = existsSync(join(root, AIMS)) ? readJson(join(root, AIMS)) as { file: string; promise?: string }[] : [];
+  return [
+    ...steps.filter((s) => !named.includes(s)).map((s) => `no CI row / CI の一覧に行が無い: ${s}`),
+    ...live.filter(([, r]) => !steps.includes(r.where)).map(([id, r]) => `no such CI step / CI の段がもう無い: ${id} ${r.where}`),
+    ...named.filter((w, i) => named.indexOf(w) !== i).map((w) => `two CI rows / CI の行が 2 つ在る: ${w}`),
+    ...live.filter(([, r]) => !r.target.startsWith(YET) && !(r.target === AIMS && aims.some((m) => m.promise === r.promise
+      && m.file.endsWith(r.where.split("#")[0])))).map(([id, r]) => `no CI target there / 書いた的が台帳に無い: ${id} ${r.promise}`),
+  ];
+}
+
 /** Rows in force of each kind, and the cells among them that begin with まだ / 種類ごとの生きている行の数と、「まだ」で始まる欄の数 */
 export function count(rows: Record<string, Box>): Record<string, Record<string, number>> {
   return Object.fromEntries(KINDS.map((kind) => {
@@ -142,8 +168,11 @@ if (isEntry) {
     const bare = withoutTarget(rows, root);
     for (const k of bare) console.log(`no target there / 書いた所に的が無い: ${k}`);
     for (const k of wrong) console.log(`undefined word or number / 決めていない語か番号: ${k}`);
+    const ci = existsSync(join(root, "plugins/vicara/data", CI_LIST)) ? data(CI_LIST) as Record<string, CiRule> : {};
+    const ciBad = ciWrong(root, ci);
+    for (const k of ciBad) console.log(k);
     console.log(`${places.length} boxes found, ${Object.keys(rows).length} rows / 在る箱 ${places.length}・名簿の行 ${Object.keys(rows).length}`);
-    process.exitCode = missing.length + gone.length + twice.length + wrong.length + bare.length ? 1 : 0;
+    process.exitCode = missing.length + gone.length + twice.length + wrong.length + bare.length + ciBad.length ? 1 : 0;
   } else {
     console.error("usage / 使い方: node plugins/vicara/scripts/boxes.mts check|count");
     process.exitCode = 2;
