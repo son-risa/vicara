@@ -23920,5 +23920,209 @@
   "why": "利用者の端末の設定が変わる（オーナーの条件、2026-12-27）",
   "by": "skill",
   "promise": "PRM-1072"
+ },
+ {
+  "key": "583e134ec4478253",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "days < 1 ? left : left / days",
+  "replace": "left / days",
+  "expect_red": [
+   "TST-2318"
+  ],
+  "why": "リセットまで 1 日を切ると、残りより多く使えると出る",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "541b0074f8028e49",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "left = 100 - v.seven",
+  "replace": "left = v.seven",
+  "expect_red": [
+   "TST-2318"
+  ],
+  "why": "使った % を残りと出す",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "c2ba2e1f701ea198",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (inc <= 0) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2319"
+  ],
+  "why": "止まっている会話が描き直した古い % から、今日の % を数える",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "708936b8e6b7a49e",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "&& r.resets === v.resets",
+  "replace": "",
+  "expect_red": [
+   "TST-2319"
+  ],
+  "why": "前の枠の % から、今日の % を数える",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "43e6c51680d3f1a9",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "Math.max(v.from.t, dayStart - BASE_AGE)",
+  "replace": "v.from.t",
+  "expect_red": [
+   "TST-2319"
+  ],
+  "why": "この機械が何日か休んだ後、その間の分まで今日と出る",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "277354ef2b1aa939",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "v.from.t >= dayStart ? v.from.seven : before",
+  "replace": "before",
+  "expect_red": [
+   "TST-2319"
+  ],
+  "why": "今日リセットした枠で、リセットの前の % から数える",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "30d7916378d91fe9",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "inc = r.cost - p;",
+  "replace": "inc = r.cost < p ? r.cost : r.cost - p;",
+  "expect_red": [
+   "TST-2320"
+  ],
+  "why": "再開した会話が前の低い額を出すと、使っていない額が割合に入る（2026-12-06 の記録で約 $173）",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "d480f38f82641779",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (r.t > now) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2320"
+  ],
+  "why": "先の時刻の行を数える",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "0c1cdd79dd53a5aa",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (r.t >= weekStart) week",
+  "replace": "week",
+  "expect_red": [
+   "TST-2320"
+  ],
+  "why": "前の枠の額が今週の割合に入る",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "aef3aad1580167d0",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (r.t >= dayStart) today",
+  "replace": "if (r.t >= weekStart) today",
+  "expect_red": [
+   "TST-2320"
+  ],
+  "why": "昨日までの額が今日の割合に入る",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "1fc7f62115a8342d",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "r.sessions.filter((s) => s.todayShare >= 0.01)",
+  "replace": "r.sessions.filter((s) => s.todayShare > 0)",
+  "expect_red": [
+   "TST-2321"
+  ],
+  "why": "1% に満たない会話まで 1 行に並ぶ",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "f8093c25477fd271",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (rest > 0) parts.push(",
+  "replace": "if (false) parts.push(",
+  "expect_red": [
+   "TST-2321"
+  ],
+  "why": "小さい会話の分が、黙って消える",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "288f91c8f1c4b73f",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "s.todayShare >= 0.01 || s.weekShare >= 0.01",
+  "replace": "s.todayShare >= 0.01",
+  "expect_red": [
+   "TST-2322"
+  ],
+  "why": "今日休んでいる会話が、今週いちばん使っていても表に出ない",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "7aad0b9db02815b7",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "const small = r.sessions.filter((s) => !big(s));",
+  "replace": "const small: Spent[] = [];",
+  "expect_red": [
+   "TST-2322"
+  ],
+  "why": "表から小さい会話の分が消える",
+  "by": "skill",
+  "promise": "PRM-1082"
+ },
+ {
+  "key": "05173b56db55f1e0",
+  "file": "plugins/vicara/scripts/usage_report.mts",
+  "find": "if (!v || v.resets * 1000 <= now)",
+  "replace": "if (!v)",
+  "expect_red": [
+   "TST-2322"
+  ],
+  "why": "終わった枠の % を、いまの物として出す",
+  "by": "skill",
+  "promise": "PRM-1081"
+ },
+ {
+  "key": "a1d67446e4966e47",
+  "file": "packages/core/src/usage-line.ts",
+  "find": "[\\p{C}\\s]+",
+  "replace": "[\\s]+",
+  "expect_red": [
+   "TST-2323"
+  ],
+  "why": "会話の名の制御文字が、名を出す画面を壊す",
+  "by": "skill",
+  "promise": "PRM-1083"
+ },
+ {
+  "key": "60ef166bdcf4ae83",
+  "file": "packages/core/src/usage-line.ts",
+  "find": ".slice(0, 40)",
+  "replace": "",
+  "expect_red": [
+   "TST-2323"
+  ],
+  "why": "長い題が 1 行を埋める",
+  "by": "skill",
+  "promise": "PRM-1083"
  }
 ]

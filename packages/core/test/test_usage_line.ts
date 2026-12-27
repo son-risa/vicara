@@ -44,12 +44,20 @@ test("台帳の行: 枠の % とリセットの時刻・会話・モデル・会
   const now = new Date("2026-10-25T01:02:03Z");
   assert.deepEqual(row(sample, usageOf(sample), now, "maynae"), {
     t: "2026-10-25T01:02:03.000Z", host: "maynae", session: "S1", model: "claude-opus-5-5",
-    five: 23.5, five_resets: 1738425600, seven: 41.2, seven_resets: 1738857600, session_cost_usd: 1.25,
+    five: 23.5, five_resets: 1738425600, seven: 41.2, seven_resets: 1738857600, session_cost_usd: 1.25, name: null,
   });
   assert.equal(row({ session_id: "S1" }, usageOf({}), now, "maynae"), null);
   //   片方の枠だけでも行を作る（5 時間枠のリセットの直後など）
   assert.equal(row({}, usageOf({ rate_limits: { seven_day: { used_percentage: 9 } } }), now, "h")?.seven, 9);
   assert.equal(row({}, usageOf({ rate_limits: { five_hour: { used_percentage: 7 } } }), now, "h")?.five, 7);
+});
+
+test("台帳の行: 会話の名（session_name）を 1 行・40 字までで残す。無いか形が違えば null で、行は残す", () => {
+  const name = (session_name: unknown) => row({ ...sample, session_name }, usageOf(sample), new Date("2026-12-27T01:02:03Z"), "h")?.name;
+  assert.equal(name("vicara"), "vicara");
+  assert.equal(name(" a\u001b[31m\n b\t"), "a [31m b");
+  assert.equal(name("あ".repeat(41)), "あ".repeat(40));
+  assert.deepEqual([name(undefined), name(""), name("\n"), name(7)], [null, null, null, null]);
 });
 
 test("分の鍵は会話と分で決まる（同じ分の 2 回目は書かない）", () => {

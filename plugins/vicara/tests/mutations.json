@@ -17069,5 +17069,158 @@
     "promise": "PRM-1072",
     "why": "利用者の端末の設定が変わる（オーナーの条件、2026-12-27）",
     "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "days < 1 ? left : left / days",
+    "replace": "left / days",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 残りの %、リセットまでの時間、1 日に使える量（残り ÷ 日数。1 日を切ったら残りの全部）",
+    "promise": "PRM-1081",
+    "why": "リセットまで 1 日を切ると、残りより多く使えると出る",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "left = 100 - v.seven",
+    "replace": "left = v.seven",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 残りの %、リセットまでの時間、1 日に使える量（残り ÷ 日数。1 日を切ったら残りの全部）",
+    "promise": "PRM-1081",
+    "why": "使った % を残りと出す",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (inc <= 0) continue;",
+    "replace": "",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 今日の % は、今日の前に額が増えた最後の行からの差。止まっている会話が描き直した古い % と、前の枠の行は使わない",
+    "promise": "PRM-1081",
+    "why": "止まっている会話が描き直した古い % から、今日の % を数える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "&& r.resets === v.resets",
+    "replace": "",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 今日の % は、今日の前に額が増えた最後の行からの差。止まっている会話が描き直した古い % と、前の枠の行は使わない",
+    "promise": "PRM-1081",
+    "why": "前の枠の % から、今日の % を数える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "Math.max(v.from.t, dayStart - BASE_AGE)",
+    "replace": "v.from.t",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 今日の % は、今日の前に額が増えた最後の行からの差。止まっている会話が描き直した古い % と、前の枠の行は使わない",
+    "promise": "PRM-1081",
+    "why": "この機械が何日か休んだ後、その間の分まで今日と出る",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "v.from.t >= dayStart ? v.from.seven : before",
+    "replace": "before",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 今日の % は、今日の前に額が増えた最後の行からの差。止まっている会話が描き直した古い % と、前の枠の行は使わない",
+    "promise": "PRM-1081",
+    "why": "今日リセットした枠で、リセットの前の % から数える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "inc = r.cost - p;",
+    "replace": "inc = r.cost < p ? r.cost : r.cost - p;",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 割合は、会話の額の増えた分 ÷ 全部の会話の増えた分。額が減った行は基点を置き直すだけで、枠の前の分と先の時刻の行は数えない",
+    "promise": "PRM-1082",
+    "why": "再開した会話が前の低い額を出すと、使っていない額が割合に入る（2026-12-06 の記録で約 $173）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (r.t > now) continue;",
+    "replace": "",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 割合は、会話の額の増えた分 ÷ 全部の会話の増えた分。額が減った行は基点を置き直すだけで、枠の前の分と先の時刻の行は数えない",
+    "promise": "PRM-1082",
+    "why": "先の時刻の行を数える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (r.t >= weekStart) week",
+    "replace": "week",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 割合は、会話の額の増えた分 ÷ 全部の会話の増えた分。額が減った行は基点を置き直すだけで、枠の前の分と先の時刻の行は数えない",
+    "promise": "PRM-1082",
+    "why": "前の枠の額が今週の割合に入る",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (r.t >= dayStart) today",
+    "replace": "if (r.t >= weekStart) today",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 割合は、会話の額の増えた分 ÷ 全部の会話の増えた分。額が減った行は基点を置き直すだけで、枠の前の分と先の時刻の行は数えない",
+    "promise": "PRM-1082",
+    "why": "昨日までの額が今日の割合に入る",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "r.sessions.filter((s) => s.todayShare >= 0.01)",
+    "replace": "r.sessions.filter((s) => s.todayShare > 0)",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 1 行に名を出すのは今日の 1% 以上を使った会話だけで、残りは「ほか」に足す。名はいちばん新しい物、無ければ番号の頭 8 字。何も書かない",
+    "promise": "PRM-1082",
+    "why": "1% に満たない会話まで 1 行に並ぶ",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (rest > 0) parts.push(",
+    "replace": "if (false) parts.push(",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: 1 行に名を出すのは今日の 1% 以上を使った会話だけで、残りは「ほか」に足す。名はいちばん新しい物、無ければ番号の頭 8 字。何も書かない",
+    "promise": "PRM-1082",
+    "why": "小さい会話の分が、黙って消える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "s.todayShare >= 0.01 || s.weekShare >= 0.01",
+    "replace": "s.todayShare >= 0.01",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: --table は今日か今週の 1% 以上の会話を 1 行ずつと「ほか」、--json は全部の会話。知らない旗は 2、使用率が無いか枠が終わっていれば 1",
+    "promise": "PRM-1082",
+    "why": "今日休んでいる会話が、今週いちばん使っていても表に出ない",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "const small = r.sessions.filter((s) => !big(s));",
+    "replace": "const small: Spent[] = [];",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: --table は今日か今週の 1% 以上の会話を 1 行ずつと「ほか」、--json は全部の会話。知らない旗は 2、使用率が無いか枠が終わっていれば 1",
+    "promise": "PRM-1082",
+    "why": "表から小さい会話の分が消える",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/usage_report.mts",
+    "find": "if (!v || v.resets * 1000 <= now)",
+    "replace": "if (!v)",
+    "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: --table は今日か今週の 1% 以上の会話を 1 行ずつと「ほか」、--json は全部の会話。知らない旗は 2、使用率が無いか枠が終わっていれば 1",
+    "promise": "PRM-1081",
+    "why": "終わった枠の % を、いまの物として出す",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/usage-line.ts",
+    "find": "[\\p{C}\\s]+",
+    "replace": "[\\s]+",
+    "expect_red": "TS の試験 test_usage_line.ts: 台帳の行: 会話の名（session_name）を 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
+    "promise": "PRM-1083",
+    "why": "会話の名の制御文字が、名を出す画面を壊す",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/usage-line.ts",
+    "find": ".slice(0, 40)",
+    "replace": "",
+    "expect_red": "TS の試験 test_usage_line.ts: 台帳の行: 会話の名（session_name）を 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
+    "promise": "PRM-1083",
+    "why": "長い題が 1 行を埋める",
+    "by": "skill"
   }
 ]

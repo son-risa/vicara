@@ -62,9 +62,10 @@
       "**110 → 109（2026-12-25、下げた）**: 使われていない門 `track-guard` を消し（PRM-109 を引退）、その試験 `plugins/vicara/tests/test_gate_track.ts` の 33 本も一緒に消した（オーナーの決め）。試す相手ごと無くなったので、検査は減っている",
       "**109 → 108（2026-12-25、下げた）**: 12-16 から止めが 0 だった門 `abspath-guard` を消し（PRM-88・PRM-89・PRM-1000 を引退）、その試験 `plugins/vicara/tests/test_gate_abspath.ts` も一緒に消した（オーナーの決め）。見ていた 2 つは配布の検査 `check_skill.mts` が見る（PRM-1022・PRM-1023）",
       "**108 → 109（2026-12-27）**: 失敗の週の一覧で `plugins/vicara/tests/test_failure_weekly.ts` を足した。床は上げる一方",
-      "**109 → 110（2026-12-27）**: 合わない `*` の設定の門で `plugins/vicara/tests/test_gate_shell-env.ts` を足した。床は上げる一方"
+      "**109 → 110（2026-12-27）**: 合わない `*` の設定の門で `plugins/vicara/tests/test_gate_shell-env.ts` を足した。床は上げる一方",
+      "**110 → 111（2026-12-27）**: 週の使用量の報告で `plugins/vicara/tests/test_usage_report.ts` を足した。床は上げる一方"
     ],
-    "tests": 110,
+    "tests": 111,
     "skill_rc": 0
   },
   "ci_local": {

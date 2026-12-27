@@ -347,6 +347,12 @@ export const MESSAGES = {
   "usage.label_five": { en: " · 5h {{five}}", ja: " · 5時間 {{five}}" },
   "usage.unknown": { en: "usage ―", ja: "使用率 ―" },
   "usage.hourly_over": { en: " · last hour ${{usd}} (over ${{limit}})", ja: " · この1時間 ${{usd}}（目安 ${{limit}} 超え）" },
+  //   The week's usage read back: usage_report.mts ／ 週の使用量を読む道具: usage_report.mts
+  "usage.report_line": { en: "Week {{seven}}% ({{left}}% left, resets in {{days}}d {{hours}}h) · up to {{per_day}}% a day · today {{today}} | today's shares: {{shares}}",
+    ja: "週 {{seven}}%（残り {{left}}%、リセットまで {{days}} 日 {{hours}} 時間）・1 日 {{per_day}}% まで・今日 {{today}}｜今日の割合: {{shares}}" },
+  "usage.report_head": { en: "| Conversation | Today | Today, USD | Week | Week, USD |", ja: "| 会話 | 今日の割合 | 今日の額 | 今週の割合 | 今週の額 |" },
+  "usage.report_other": { en: "other", ja: "ほか" },
+  "usage.report_none": { en: "No usage of this window yet (usage/latest.json).", ja: "この枠の使用率がまだ無い（usage/latest.json）。" },
   //   Plain-writing tools: plain-cards.ts, plain-replay.ts ／ わかりやすさの道具: plain-cards.ts・plain-replay.ts
   "plain.cards_summary": { en: "{{cards}} cards, {{errors}} errors", ja: "{{cards}} 枚、誤り {{errors}} 件" },
   "plain.replay_summary": { en: "Records {{files}} (within {{days}} days) / replies {{replies}} (with a draft frame {{withDraft}}, with a hit {{withAny}}) / user messages {{prompts}} (read as asking for a text {{asks}})",
