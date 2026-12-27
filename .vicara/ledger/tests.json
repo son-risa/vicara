@@ -9138,5 +9138,17 @@
  "TST-2323": {
   "name": "TS の試験 test_usage_line.ts: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
   "runner": "contract"
+ },
+ "TST-2324": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える",
+  "runner": "contract"
+ },
+ "TST-2325": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、4 回以上在る新しい形だけを足す案に出し、少ない物は別に並べ、名簿を変えない",
+  "runner": "contract"
+ },
+ "TST-2326": {
+  "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない",
+  "runner": "contract"
  }
 }

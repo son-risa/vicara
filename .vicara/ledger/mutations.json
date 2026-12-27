@@ -24124,5 +24124,101 @@
   "why": "長い題が 1 行を埋める",
   "by": "skill",
   "promise": "PRM-1083"
+ },
+ {
+  "key": "1f88c330aa422fca",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "groups.filter((g) => g.times >= 2).map((g) => ({ ...g,",
+  "replace": "groups.map((g) => ({ ...g,",
+  "expect_red": [
+   "TST-2324"
+  ],
+  "why": "1 回きりの束まで読ませ、読みの費用が増える",
+  "by": "skill",
+  "promise": "PRM-1084"
+ },
+ {
+  "key": "5ff9a1d32c0e84d7",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "g.items[Math.floor(i * g.items.length / PER)]) }))",
+  "replace": "g.items[i]) }))",
+  "expect_red": [
+   "TST-2324"
+  ],
+  "why": "束の頭の 10 件だけを読み、週の後ろの失敗を見落とす",
+  "by": "skill",
+  "promise": "PRM-1084"
+ },
+ {
+  "key": "2393a8ab0ee2ebfd",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "xs.push(x); by.delete(n);",
+  "replace": "xs.push(x);",
+  "expect_red": [
+   "TST-2324"
+  ],
+  "why": "同じ例を 2 つの形に数え、回が増える",
+  "by": "skill",
+  "promise": "PRM-1084"
+ },
+ {
+  "key": "7bed6852bce42d82",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "(kind === \"FIT\" && !k.families.has(name) && !k.candidates.has(name)) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2324"
+  ],
+  "why": "在りもしない記号に当たったことになり、失敗が案から消える",
+  "by": "skill",
+  "promise": "PRM-1084"
+ },
+ {
+  "key": "3a0ca21e805b6b36",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "add = s.fresh.filter((x) => x.times >= ADD)",
+  "replace": "add = s.fresh",
+  "expect_red": [
+   "TST-2325"
+  ],
+  "why": "1〜3 回の形まで足す案に出て、名簿が膨らむ",
+  "by": "skill",
+  "promise": "PRM-1084"
+ },
+ {
+  "key": "36286146378e68e9",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "s.unread.length > all * 0.1",
+  "replace": "s.unread.length > all",
+  "expect_red": [
+   "TST-2326"
+  ],
+  "why": "答えの欠けた一覧を、全部読んだように出す",
+  "by": "skill",
+  "promise": "PRM-1085"
+ },
+ {
+  "key": "552249836bd96d4b",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "typeof g.times !== \"number\" || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2326"
+  ],
+  "why": "形の違う file を、束が 0 の一覧と読む",
+  "by": "skill",
+  "promise": "PRM-1085"
+ },
+ {
+  "key": "c3de3c2d25497677",
+  "file": "plugins/vicara/scripts/failure_weekly.mts",
+  "find": "x !== \"--second\" && x !== \"--model\"",
+  "replace": "x === \"--second\" && x === \"--model\"",
+  "expect_red": [
+   "TST-2326"
+  ],
+  "why": "効かない旗を付けたまま走り、別の週を読んだつもりになる",
+  "by": "skill",
+  "promise": "PRM-1085"
  }
 ]
