@@ -6,9 +6,9 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 855。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 856。約束にまだ結んでいない的が 0 あります。
 
-部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。
+部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
 スキルと体（査読役など）の要件は [plugins/vicara/docs/requirements.md](../../plugins/vicara/docs/requirements.md)、D-nn の項目は [設計書](../design/00_index.md) に在ります。
 
@@ -349,7 +349,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-29
 - 的が壊す file: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
-- 約束 8・試験 14・的 26
+- 約束 9・試験 15・的 27
 
   - PRM-481: 要件の覧 docs/requirements/overview.md と overview\_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる
   - PRM-483: どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤
@@ -359,6 +359,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-892: 試験を約束に結ぶ一覧（台帳の test\_binds.json、人が書く）は、走った試験だけを、有効な約束か「約束を言わない」理由のどれか 1 つに結ぶ
   - PRM-893: 試験を約束に結ぶ一覧の 1 行は、台帳のほかの名がまだ届いていない試験 1 本だけを指す
   - PRM-1035: PRM-490 の検査は、.github/workflows の yml と、スキルと係の本文（plugins/vicara と、取り込んだ maynae の skills の SKILL.md・agents の md）も見る
+  - PRM-1080: 有効な約束の文が変わったのに、的でその約束と結ばれた file が 1 つも変わっていない PR は、GitHub の CI が、版を決めた req-tools の \`drift.ts --pr\` で赤にする（\`.vicara/follo…
 
 ### 文書と道具のつじつま (docs)
 

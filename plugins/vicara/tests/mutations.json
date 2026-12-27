@@ -16286,5 +16286,14 @@
   "promise": "PRM-1076",
   "why": "空の置き場で、週の形の一覧が黙って出る",
   "by": "skill"
+ },
+ {
+  "file": ".vicara/follow.json",
+  "find": "\"textNeedsCode\": true",
+  "replace": "\"textNeedsCode\": false",
+  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする",
+  "promise": "PRM-1080",
+  "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る（2026-12-27）",
+  "by": "skill"
  }
 ]

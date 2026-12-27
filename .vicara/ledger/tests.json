@@ -9070,5 +9070,9 @@
  "TST-2306": {
   "name": "TS の試験 test_failure_weekly.ts: failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き場は git の木の中に置かず、門の記録が読めなければ一覧を出さない",
   "runner": "contract"
+ },
+ "TST-2307": {
+  "name": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする",
+  "runner": "contract"
  }
 }

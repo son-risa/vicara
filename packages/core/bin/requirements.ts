@@ -66,14 +66,14 @@ export function overview(parts: Parts, l: Ledger, lang: "en" | "ja"): string {
     "What vicara must do, part by part. The requirement of each part is written by a person in [parts.json](parts.json); the promises, tests, targets and files come from [the ledger](../../.vicara/ledger/). Do not edit this page: run `node packages/core/bin/requirements.ts overview --write`.", "",
     "A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.", "",
     `${Object.keys(parts.parts).length} parts, ${cards.length} active promises. ${loose} targets are not tied to a promise yet.`, "",
-    "To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`.", "",
+    "To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.", "",
     "The requirements of the skills and of the bodies (reviewers) are in [plugins/vicara/docs/requirements.md](../../plugins/vicara/docs/requirements.md). The items D-nn are in [the design document](../design/00_index.md).", "",
   ] : [
     "# vicara の要件", "", "[English](overview.md)", "",
     "vicara がしなければならないことを、部品ごとに並べます。部品ごとの要件は [parts.json](parts.json) に人が書き、約束・試験・的・file の欄は [台帳](../../.vicara/ledger/) から埋めます。この頁は直に直さず、`node packages/core/bin/requirements.ts overview --write` で作り直してください。", "",
     "**約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。", "",
     `部品 ${Object.keys(parts.parts).length}・有効な約束 ${cards.length}。約束にまだ結んでいない的が ${loose} あります。`, "",
-    "部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。", "",
+    "部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。", "",
     "スキルと体（査読役など）の要件は [plugins/vicara/docs/requirements.md](../../plugins/vicara/docs/requirements.md)、D-nn の項目は [設計書](../design/00_index.md) に在ります。", "",
   ];
   for (const [g, title] of Object.entries(parts.groups)) {

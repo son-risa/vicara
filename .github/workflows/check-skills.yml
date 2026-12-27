@@ -188,7 +188,7 @@ jobs:
           node packages/core/node_modules/typescript/bin/tsc -p packages/core
 
       # **部品のコードを変えた PR は、その部品の約束も変える。**（2026-12-24、オーナーの決め: 変え忘れを機械で止める）
-      #   見るのは req-tools の `drift.ts --pr`（版は sha で決める）、どの file を見るかは `.vicara/follow.json`。動きが変わらない直しは、commit 文に `No-Change: <file>: <理由>` を書く。約束が変われば要件の覧も変わり、覧が古ければ試験が赤になる
+      #   見るのは req-tools の `drift.ts --pr`（版は sha で決める）、どの file を見るかは `.vicara/follow.json`。動きが変わらない直しは、commit 文に `No-Change: <file>: <理由>` を書く。逆に、約束の文が変わったのに的で結ばれた file が変わらなければ、約束の番号を挙げて赤にする（`textNeedsCode`。動きが同じなら `No-Change: PRM-n code: <理由>`）。約束が変われば要件の覧も変わり、覧が古ければ試験が赤になる
       - name: 要件がコードに付いてきているか
         if: github.event_name == 'pull_request' && matrix.part == 'rest'
         run: |
@@ -197,7 +197,7 @@ jobs:
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
           node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
         env:
-          REQ_TOOLS: a0dd295001016968e2f245f43c1fde1ee1f7e5d5
+          REQ_TOOLS: 9aaedb2b12ffeed4fc3c3fea99aa3cb7d22f8817
 
       # **maynae の原本との見比べは、手元 CI の段だけ。**（2026-12-02 に maynae の公開に合わせてここにも足し、2026-12-06 に
       #   maynae が非公開に戻ったので外した。合言葉なしでは取り出せない。読むだけの token を置くなら戻せる）
