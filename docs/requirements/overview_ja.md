@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 859。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 862。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -1343,8 +1343,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 使用枠をどれだけ使ったかを画面に出し、いちばん新しい値とペースも残す。1 つの会話の使い方が速いときは目立たせる。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`
-- 約束 15・試験 25・的 65
+- 的が壊す file: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
+- 約束 18・試験 31・的 82
 
   - PRM-201: status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す
   - PRM-212: status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total\_cost\_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE\_…
@@ -1361,6 +1361,9 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1054: 使用量の段と割り当て（plan.json）を書けるのは、起点から 18・72・120 時間か使用率 80%・90% の区切りを新しく過ぎたときだけ
   - PRM-1055: 使用量の段で変えたことの行（changed）は決めた 4 つの語と仕事の名前、変える物が無い行（none）は 10 字以上の理由が無ければ書けない
   - PRM-1056: 使用量の数え（usage\_plan.mts count）は、いまの plan を見せた会話・変えた会話・変える物の無い会話の数と、答えの無い会話の名を出す
+  - PRM-1081: 週の使用量の報告（usage\_report.mts）は、残りの %・リセットまでの時間・1 日に使える量（残り ÷ リセットまでの日数。1 日を切ったら残りの全部）・今日の % を出す
+  - PRM-1082: 週の使用量の報告は、会話の割合を、その会話の額の増えた分 ÷ この機械の会話の増えた分で出す
+  - PRM-1083: 使用率の台帳の行に、会話の名を 1 行・40 字までで残す
 
 ## 文がわかりやすいかを点検する
 

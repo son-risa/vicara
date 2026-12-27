@@ -9114,5 +9114,29 @@
  "TST-2317": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
   "runner": "contract"
+ },
+ "TST-2318": {
+  "name": "TS の試験 test_usage_report.ts: 使用量の報告: 残りの %、リセットまでの時間、1 日に使える量（残り ÷ 日数。1 日を切ったら残りの全部）",
+  "runner": "contract"
+ },
+ "TST-2319": {
+  "name": "TS の試験 test_usage_report.ts: 使用量の報告: 今日の % は、今日の前に額が増えた最後の行からの差。止まっている会話が描き直した古い % と、前の枠の行は使わない",
+  "runner": "contract"
+ },
+ "TST-2320": {
+  "name": "TS の試験 test_usage_report.ts: 使用量の報告: 割合は、会話の額の増えた分 ÷ 全部の会話の増えた分。額が減った行は基点を置き直すだけで、枠の前の分と先の時刻の行は数えない",
+  "runner": "contract"
+ },
+ "TST-2321": {
+  "name": "TS の試験 test_usage_report.ts: 使用量の報告: 1 行に名を出すのは今日の 1% 以上を使った会話だけで、残りは「ほか」に足す。名はいちばん新しい物、無ければ番号の頭 8 字。何も書かない",
+  "runner": "contract"
+ },
+ "TST-2322": {
+  "name": "TS の試験 test_usage_report.ts: 使用量の報告: --table は今日か今週の 1% 以上の会話を 1 行ずつと「ほか」、--json は全部の会話。知らない旗は 2、使用率が無いか枠が終わっていれば 1",
+  "runner": "contract"
+ },
+ "TST-2323": {
+  "name": "TS の試験 test_usage_line.ts: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
+  "runner": "contract"
  }
 }

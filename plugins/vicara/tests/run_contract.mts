@@ -84,6 +84,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_topology_data.ts"], "umb": "**繋ぎの正本の器の TS 版の試験（TypeScript）が通る**（同じ data で Python 版と同じ印字と .md を出すこと）", "each": "test_topology_data.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_boxes.ts"], "umb": "**箱の名簿と、もれの確かめの試験（TypeScript）が通る**", "each": "test_boxes.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_usage_plan.ts"], "umb": "**使用量の段の試験（TypeScript）が通る**（段の線・戻す線・割り当て・変えたことの行）", "each": "test_usage_plan.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_usage_report.ts"], "umb": "**使用量の報告の試験（TypeScript）が通る**（週の残り・1 日に使える量・会話ごとの割合。読むだけ）", "each": "test_usage_report.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_topology_families.ts"], "umb": "**族・手筋・軸2 の試験（TypeScript）が通る**（繋ぎの正本が両側から食い違わず、一軍の欄が埋まっていること）", "each": "test_topology_families.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_topology_candidates.ts"], "umb": "**候補・未決・文書の番号の試験（TypeScript）が通る**（登録した確かめ方がいまも同じ値を返し、候補の昇格が両側で食い違わないこと）", "each": "test_topology_candidates.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_ci_local.ts"], "umb": "**手元 CI の走らせ役の試験（TypeScript）が通る**（印・配布物の版・重なりの番人・段の一時の置き場が、走らせ役の振る舞いのまま保たれること）", "each": "test_ci_local.ts", "timeout": 300},

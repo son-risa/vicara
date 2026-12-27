@@ -43,6 +43,12 @@ export function label(u: Usage, l: Lang = lang()): string {
   return msg("usage.label", { seven: pctText(u.seven) }, l) + (u.five ? msg("usage.label_five", { five: pctText(u.five) }, l) : "");
 }
 
+/** The conversation's name on one line of at most 40 characters, or null. Control characters would break the screen that shows it /
+ *  会話の名を 1 行・40 字までに。無ければ null。制御文字は、名を出す画面を壊す */
+function nameOf(v: unknown): string | null {
+  return typeof v === "string" ? [...v.replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, 40).join("") || null : null;
+}
+
 /** The ledger row, or null when neither window is present (nothing to learn from) / 台帳の 1 行。どちらの枠も無ければ null（学ぶものが無い） */
 export function row(input: unknown, u: Usage, now: Date, host: string): Record<string, unknown> | null {
   const none = !u.five && !u.seven;
@@ -55,7 +61,7 @@ export function row(input: unknown, u: Usage, now: Date, host: string): Record<s
     model: typeof model === "string" ? model : null,
     five: u.five?.pct ?? null, five_resets: u.five?.resets ?? null,
     seven: u.seven?.pct ?? null, seven_resets: u.seven?.resets ?? null,
-    session_cost_usd: cost,
+    session_cost_usd: cost, name: nameOf(o.session_name),
   };
 }
 
