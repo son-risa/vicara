@@ -17294,5 +17294,68 @@
     "promise": "PRM-1085",
     "why": "効かない旗を付けたまま走り、別の週を読んだつもりになる",
     "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "/^ +- name: *(.+?) *$/gm",
+    "replace": "/^ +- name: *(.+?)$/gm",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "段の名の後ろの空きまで名に入り、在る行が「無い」と出る",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "...steps.filter((s) => !named.includes(s))",
+    "replace": "...steps.filter(() => false)",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "CI の段を足して行を書き忘れても緑のまま",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "...live.filter(([, r]) => !steps.includes(r.where))",
+    "replace": "...live.filter(() => false)",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "無くなった CI の段の行が残っても緑のまま",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "named.filter((w, i) => named.indexOf(w) !== i)",
+    "replace": "named.filter(() => false)",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "同じ段の行が 2 つ在っても気づかない",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "aims.some((m) => m.promise === r.promise\n      && m.file.endsWith(r.where.split(\"#\")[0]))",
+    "replace": "aims.some((m) => m.promise === r.promise)",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "ほかの file の的しか無い約束を、CI の段の的と書いても緑のまま",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": "live = Object.entries(rows).filter(([, r]) => r.state !== \"引退\");",
+    "replace": "live = Object.entries(rows);",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "引退と書いた行を在る行と数え、段のもれが出ない",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/boxes.mts",
+    "find": " + ciBad.length ? 1 : 0",
+    "replace": " ? 1 : 0",
+    "expect_red": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
+    "promise": "PRM-1086",
+    "why": "CI の一覧のもれを出しても終了値が 0 で、赤にならない",
+    "by": "skill"
   }
 ]

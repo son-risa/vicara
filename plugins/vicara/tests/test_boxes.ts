@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as TD from "../scripts/topology_data.mts";
-import { compare, count, found, keyOf, misstated, withoutTarget, type Box } from "../scripts/boxes.mts";
+import { ciSteps, ciWrong, compare, count, found, keyOf, misstated, withoutTarget, type Box, type CiRule } from "../scripts/boxes.mts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const ROWS = TD.load("box") as unknown as Record<string, Box>;
@@ -157,4 +157,42 @@ test("箱の名簿: 入口の check は、合えば終了値 0、もれ・消え
   const [rc, out] = run(rows, "count");
   assert.equal(rc, 0); assert.match(out, /^門 3 行 \/ rows — まだ: 的 target 3/m);
   assert.equal(run(rows, "chek")[0], 2);
+});
+
+const CI = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(ROOT, "plugins/vicara/data/ci_rules.json"), "utf-8")))
+  .filter(([k]) => !k.startsWith("_"))) as Record<string, CiRule>;
+test("CI の決まりの一覧: workflow の名前の付いた段のどれにも、行がちょうど 1 つ在り、書いた的は台帳に在る", () => {
+  assert.ok(ciSteps(ROOT).length > 0, "段が 1 つも拾えていない");
+  assert.deepEqual(ciWrong(ROOT, CI), []);
+});
+
+test("CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる", () => {
+  const root = repo("ci"), P = "plugins/vicara", W = ".github/workflows/a.yml", AIMS = `${P}/tests/mutations.json`;
+  put(root, W, "jobs:\n  t:\n    steps:\n      - uses: x\n        with:\n          name: not-a-step\n      - name: One\n        run: a\n      - name: Two \n        run: b\n");
+  put(root, AIMS, JSON.stringify([{ file: W, promise: "PRM-1" }, { file: "hooks/a.mts", promise: "PRM-2" }]));
+  const row = (step: string, more = {}): CiRule => ({ where: `${W}#${step}`, red: "x", target: "まだ", promise: "まだ", runs: "−", line: "−", state: "有効", ...more });
+  const ok = { C1: row("One", { target: AIMS, promise: "PRM-1" }), C2: row("Two") };
+  assert.deepEqual(ciSteps(root), [`${W}#One`, `${W}#Two`]);
+  assert.deepEqual(ciWrong(root, ok), []);
+  const bad: [Record<string, CiRule>, string][] = [
+    [{ C1: ok.C1 }, `no CI row / CI の一覧に行が無い: ${W}#Two`],
+    [{ ...ok, C2: row("Two", { state: "引退" }) }, `no CI row / CI の一覧に行が無い: ${W}#Two`],
+    [{ ...ok, C3: row("Gone") }, `no such CI step / CI の段がもう無い: C3 ${W}#Gone`],
+    [{ ...ok, C3: row("Two") }, `two CI rows / CI の行が 2 つ在る: ${W}#Two`],
+    [{ ...ok, C2: row("Two", { target: AIMS, promise: "PRM-2" }) }, "no CI target there / 書いた的が台帳に無い: C2 PRM-2"],
+    [{ ...ok, C2: row("Two", { target: AIMS, promise: "PRM-9" }) }, "no CI target there / 書いた的が台帳に無い: C2 PRM-9"],
+  ];
+  for (const [rows, want] of bad) assert.deepEqual(ciWrong(root, rows), [want]);
+  mkdirSync(join(root, P, "scripts"), { recursive: true });
+  cpSync(join(ROOT, P, "scripts/boxes.mts"), join(root, P, "scripts/boxes.mts"));
+  for (const f of ["families.json", "patterns.json"]) put(root, `${P}/data/${f}`, "{}");
+  put(root, `${P}/data/boxes.json`, JSON.stringify(rowsFor(root)));
+  const run = (rows: Record<string, CiRule>): [number | null, string] => {
+    put(root, `${P}/data/ci_rules.json`, JSON.stringify({ _why: [], ...rows }));
+    const r = spawnSync(process.execPath, [join(root, P, "scripts/boxes.mts"), "check"], { encoding: "utf-8", env: { ...process.env, MAYNAE_STATE_DIR: join(TMP, "state") } });
+    return [r.status, r.stdout + r.stderr];
+  };
+  assert.equal(run(ok)[0], 0, run(ok)[1]);
+  const [rc, out] = run(bad[0][0]);
+  assert.equal(rc, 1, out); assert.match(out, /CI の一覧に行が無い/);
 });

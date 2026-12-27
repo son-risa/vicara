@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-57 parts, 864 active promises. 0 targets are not tied to a promise yet.
+57 parts, 865 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -166,8 +166,8 @@ Numbers, names and paths written in documents and lists match what is really the
 
 - Design: D-22
 - Files the targets break: `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 45 promises, 101 tests, 99 targets
-- Promises: PRM-810, PRM-811, PRM-812, PRM-813, PRM-814, PRM-815, PRM-816, PRM-817, PRM-818, PRM-819, PRM-820, PRM-821, PRM-822, PRM-823, PRM-835, PRM-885, PRM-894, PRM-895, PRM-896, PRM-897, PRM-898, PRM-899, PRM-900, PRM-901, PRM-902, PRM-903, PRM-904, PRM-905, PRM-906, PRM-935, PRM-953, PRM-954, PRM-955, PRM-959, PRM-960, PRM-961, PRM-962, PRM-963, PRM-964, PRM-965, PRM-980, PRM-1046, PRM-1047, PRM-1048, PRM-1049
+- 46 promises, 102 tests, 106 targets
+- Promises: PRM-810, PRM-811, PRM-812, PRM-813, PRM-814, PRM-815, PRM-816, PRM-817, PRM-818, PRM-819, PRM-820, PRM-821, PRM-822, PRM-823, PRM-835, PRM-885, PRM-894, PRM-895, PRM-896, PRM-897, PRM-898, PRM-899, PRM-900, PRM-901, PRM-902, PRM-903, PRM-904, PRM-905, PRM-906, PRM-935, PRM-953, PRM-954, PRM-955, PRM-959, PRM-960, PRM-961, PRM-962, PRM-963, PRM-964, PRM-965, PRM-980, PRM-1046, PRM-1047, PRM-1048, PRM-1049, PRM-1086
 
 ## Run the checks before a change goes out
 

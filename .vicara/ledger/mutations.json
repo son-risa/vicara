@@ -24220,5 +24220,89 @@
   "why": "効かない旗を付けたまま走り、別の週を読んだつもりになる",
   "by": "skill",
   "promise": "PRM-1085"
+ },
+ {
+  "key": "2dc20ac7f8e6dc90",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "/^ +- name: *(.+?) *$/gm",
+  "replace": "/^ +- name: *(.+?)$/gm",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "段の名の後ろの空きまで名に入り、在る行が「無い」と出る",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "0e4a09849a27fdd8",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "...steps.filter((s) => !named.includes(s))",
+  "replace": "...steps.filter(() => false)",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "CI の段を足して行を書き忘れても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "cd964809e5c5cffb",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "...live.filter(([, r]) => !steps.includes(r.where))",
+  "replace": "...live.filter(() => false)",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "無くなった CI の段の行が残っても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "ec7cc117ec5992b9",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "named.filter((w, i) => named.indexOf(w) !== i)",
+  "replace": "named.filter(() => false)",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "同じ段の行が 2 つ在っても気づかない",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "cc4f24a3a7e1baec",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "aims.some((m) => m.promise === r.promise\n      && m.file.endsWith(r.where.split(\"#\")[0]))",
+  "replace": "aims.some((m) => m.promise === r.promise)",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "ほかの file の的しか無い約束を、CI の段の的と書いても緑のまま",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "2d2fca304b2e373f",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": "live = Object.entries(rows).filter(([, r]) => r.state !== \"引退\");",
+  "replace": "live = Object.entries(rows);",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "引退と書いた行を在る行と数え、段のもれが出ない",
+  "by": "skill",
+  "promise": "PRM-1086"
+ },
+ {
+  "key": "bd9cf1dc8bb69b5d",
+  "file": "plugins/vicara/scripts/boxes.mts",
+  "find": " + ciBad.length ? 1 : 0",
+  "replace": " ? 1 : 0",
+  "expect_red": [
+   "TST-2327"
+  ],
+  "why": "CI の一覧のもれを出しても終了値が 0 で、赤にならない",
+  "by": "skill",
+  "promise": "PRM-1086"
  }
 ]

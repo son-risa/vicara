@@ -137,7 +137,7 @@ tests/run_fixtures.sh    事例を**宣言した条件でだけ**走らせる
 docs/                理論と運用の文書（族・手筋・強制点・構成。索引は `docs/README.md`、`docs/11_topology.md` が地図）
 platform/・schema/・templates/  道具が読む、実行系ごとの性質・出力の約束・雛形
 data/                台帳の正本（族・手筋・強制点・機構・構成・候補・確かめ方・つまみ・箱 ほか）
-scripts/             手元の CI（`ci_local.mts`）・空いている時の点検（`mutation_idle.mts`）・変異の持ち越し（`mutation_defer.mts`）・箱の名簿のもれの確かめ（`boxes.mts`）ほか
+scripts/             手元の CI（`ci_local.mts`）・空いている時の点検（`mutation_idle.mts`）・変異の持ち越し（`mutation_defer.mts`）・箱の名簿と CI の決まりの一覧のもれの確かめ（`boxes.mts`）ほか
 evals/               試験が使う台帳の読み手（`ledger_names.mts`・`ledger_read.mts`・`rules.json`）。
                      評価の道具と事前登録は 2026-11-09 に son-risa/maynae-evals（非公開）へ移した
 docs/                書き方の決まり・事例の地図・計画・要件

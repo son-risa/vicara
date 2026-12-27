@@ -1,0 +1,27 @@
+{
+ "_why": [
+  "**CI の決まり —— PR と本線を、GitHub の上で機械が見る段。**（2026-12-27、オーナーの頼み）",
+  "",
+  "**箱（`boxes.json`）には入れない。** 箱は走っている間に AI の動きを変える仕掛けで、CI は出来た物を後から見る。",
+  "1 行が、`.github/workflows/` の名前の付いた段 1 つ。段を足す・外す・名を変える PR は、ここの行も直す。忘れると `boxes.mts check` と `test_boxes.ts` が赤になる。",
+  "`red` は何が在ると赤になるか。`target` は、その段を壊すと試験が赤になる的の台帳で、`promise` はその的が結ばれた約束。無ければ「まだ」。**中で走る試験や道具の的は、ここでは数えない。**",
+  "`runs` と `line` は「−」。どの段も 1 回の走りで決まる。",
+  "入れない物: 名前の無い段（checkout・setup など）、合流に必須かどうか（GitHub の設定に在る）、maynae の CI（maynae の repo に在る）。",
+  ""
+ ],
+ "C1": {"where": ".github/workflows/check-skills.yml#同じ中身を PR が緑で通したか（本線への push だけ）", "red": "赤にしない。同じ中身を緑で通した PR の走行が在るときだけ、本線の重い段を飛ばす", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-790", "runs": "−", "line": "−", "state": "有効"},
+ "C2": {"where": ".github/workflows/check-skills.yml#型の検査（TypeScript）", "red": "`packages/core` の型が合わないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C3": {"where": ".github/workflows/check-skills.yml#要件がコードに付いてきているか", "red": "PR で、コードだけ・約束の文だけが変わったとき（`.vicara/follow.json`）", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-490", "runs": "−", "line": "−", "state": "有効"},
+ "C4": {"where": ".github/workflows/check-skills.yml#配布可能性の検査", "red": "skill に配れない物（実行 file・メールや電話や鍵らしき字・手元の道・合わない参照）が在るとき。人や会社の名は見ない", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C5": {"where": ".github/workflows/check-skills.yml#呼び出しの引数", "red": "workflow が呼ぶ `scripts/*.py` が無いか、渡す引数を受け付けないとき（いま当たる呼び出しは 0 件で、何も見ていない）", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C6": {"where": ".github/workflows/check-skills.yml#規約と検査器の対応", "red": "規約に書いた決まりに検査が無いとき、検査している決まりが規約に無いとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C7": {"where": ".github/workflows/check-skills.yml#宣言した実行系すべてで通るか", "red": "対応すると書いた実行系のどれかで、分析が通らないとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1013", "runs": "−", "line": "−", "state": "有効"},
+ "C8": {"where": ".github/workflows/check-skills.yml#残してある試験", "red": "試験・変異・約束の結びのどれかが落ちたとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-463", "runs": "−", "line": "−", "state": "有効"},
+ "C9": {"where": ".github/workflows/check-skills.yml#生成物が混ざっていないか", "red": "`__pycache__` が在るとき（ほかの生成物は見ない）", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C10": {"where": ".github/workflows/check-skills.yml#3 つの仕事が全部通ったか", "red": "分けた 3 つの仕事のどれかが緑でないとき（合流に必須の `check`）", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-401", "runs": "−", "line": "−", "state": "有効"},
+ "C11": {"where": ".github/workflows/check-skills.yml#試した中身の印を用意する（PR だけ）", "red": "赤にしない。全部通った PR の中身の印を残し、本線の走行が読む", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C12": {"where": ".github/workflows/mutation.yml#Break the code and expect red", "red": "手で押す通しで、分けた 1 つの走行が結果を出せずに終わったとき（終了値 2 以上か、結果の file が無い）。赤にならない的は、次の段が見る", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C13": {"where": ".github/workflows/mutation.yml#Put the shards together", "red": "壊しても赤にならない的か判じられない的が在るとき、分けて走らせた結果がそろわないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C14": {"where": ".github/workflows/pages.yml#Install Zensical (pinned with hashes)", "red": "頁を組み立てる道具の中身が、控えたハッシュと合わないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C15": {"where": ".github/workflows/pages.yml#Build", "red": "説明の頁を組み立てられないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"}
+}
