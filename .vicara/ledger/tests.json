@@ -9136,7 +9136,7 @@
   "runner": "contract"
  },
  "TST-2323": {
-  "name": "TS の試験 test_usage_line.ts: 台帳の行: 会話の名（session_name）を 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
+  "name": "TS の試験 test_usage_line.ts: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
   "runner": "contract"
  }
 }

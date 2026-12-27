@@ -52,7 +52,7 @@ test("台帳の行: 枠の % とリセットの時刻・会話・モデル・会
   assert.equal(row({}, usageOf({ rate_limits: { five_hour: { used_percentage: 7 } } }), now, "h")?.five, 7);
 });
 
-test("台帳の行: 会話の名（session_name）を 1 行・40 字までで残す。無いか形が違えば null で、行は残す", () => {
+test("会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す", () => {
   const name = (session_name: unknown) => row({ ...sample, session_name }, usageOf(sample), new Date("2026-12-27T01:02:03Z"), "h")?.name;
   assert.equal(name("vicara"), "vicara");
   assert.equal(name(" a\u001b[31m\n b\t"), "a [31m b");
