@@ -1361,7 +1361,8 @@ export function showCounts(dest: string | null = null): number {
 //     **前置きが在れば、それを呼び出し側の木から解く。**無ければ従来どおり `scripts_dir`。
 //     （**包みの境界の工事で、この器自身が `plugins/vicara/scripts/` へ移る**。
 //      移った後も同じ形で効く —— **前置きで解くので、器の置き場に依らない**）
-//   **数えるのは `.py` の呼び出しのまま。**（P4、2026-11-14）`.mts` の呼び出しを数えるようにするのは別の変更
+//   **`node <道>.mts`・`.ts` の呼び出しも数える。**（2026-12-28）数えるのが `.py` だけのままだったので、道具を TypeScript に移した後は
+//     当たる呼び出しが 0 件で、何も見ていないのに緑だった。**1 件も見ていなければ `INVOKE_NONE` で赤にする**
 const INVOKE_RE = re(`((?:[${WC}.\\-]+/)*)scripts/([a-z_]+)\\.py((?:${S}+[^\\n|;&]+)?)`);
 const LONG_OPT = /(--[a-z][a-z0-9-]*)/gu;
 
@@ -1372,10 +1373,23 @@ export function acceptedOptions(scriptPath: string): Set<string> | null {
   return new Set(findall(LONG_OPT, r.stdout ?? ""));
 }
 
-/** callersDir 配下のファイルが呼んでいるスクリプトの引数を検査する */
-export function checkInvocations(callersDir: string, scriptsDir: string): [Finding[], number] {
+//   `node` の呼び出し 1 つ: 道（引用符は外す）と、その後ろの引数。node 自身の旗（`--test` など）は道の前に在るので入らない
+const NODE_CALL = /(?:^|[\s;&|(])node(?:\s+-\S+)*\s+(["']?)([^\s"'|;&]+\.(?:mts|ts|mjs))\1([^\n|;&]*)/gu;
+const PASSED_OPT = /(?:^|[\s"'])(--[a-z][a-z0-9-]*)/gu;
+
+/** TypeScript の道具が知っている長い引数: コードに引用符つきで書かれた `--名`（註の行は除く）。
+ *  **道具は起こさない** —— `--help` を持たない道具は、起こすと本物の仕事を始める。
+ *  ほかの命令へ渡す旗も同じ形で書かれるので、受け付けると読みすぎることは在る */
+export function writtenOptions(src: string): Set<string> {
+  const code = src.split("\n").filter((l) => !/^\s*(?:\/\/|\/?\*)/u.test(l)).join("\n");
+  return new Set([...code.matchAll(/["'`](--[a-z][a-z0-9-]*)(?=["'`=])/gu)].map((m) => m[1]));
+}
+
+/** callersDir 配下のファイルが呼んでいるスクリプトの引数を検査する。返すのは 指摘・見た呼び出しの数・道が木の外で見ていない数 */
+export function checkInvocations(callersDir: string, scriptsDir: string): [Finding[], number, number] {
   const fs: Finding[] = [];
-  let checked = 0;
+  let checked = 0, outside = 0;
+  const top = dirname(dirname(resolve(callersDir)));
   for (const [cur, , files] of pyWalk(callersDir)) {
     for (const fn of files) {
       const path = pyJoin(cur, fn);
@@ -1409,9 +1423,33 @@ export function checkInvocations(callersDir: string, scriptsDir: string): [Findi
             + "起動しないまま合格になる**"));
         }
       }
+      //   註の行を除き、`\` で折った行をつないでから読む
+      const cmds = txt.split("\n").filter((l) => !/^\s*#/u.test(l)).join("\n").replace(/\\\n\s*/gu, " ");
+      //   checkout が `path: <名>` に置いた写しの道は、その名を外して自分の木で読む
+      const copies = [...cmds.matchAll(/^\s*path:\s*([\w.-]+)\s*$/gmu)].map((m) => `${m[1]}/`);
+      for (const m of cmds.matchAll(NODE_CALL)) {
+        const [called, argstr] = [m[2], m[3]];
+        if (/^[$/~]/u.test(called)) { outside += 1; continue; }
+        const copy = copies.find((c) => called.startsWith(c));
+        const sp = [called, ...(copy ? [called.slice(copy.length)] : [])].map((p) => pyJoin(top, p)).find(isFile);
+        if (!sp) {
+          fs.push(new Finding("FAIL", "INVOKE_MISSING", path, `${called} を呼んでいるが実在しない`));
+          continue;
+        }
+        checked += 1;
+        const ok = writtenOptions(readText(sp, false));
+        const bad = sorted([...new Set([...argstr.matchAll(PASSED_OPT)].map((x) => x[1]))].filter((x) => !ok.has(x)));
+        if (bad.length) {
+          fs.push(new Finding("FAIL", "INVOKE_BAD_FLAG", path, `${called} のコードに ${bad.join(", ")} が無い`));
+        }
+      }
     }
   }
-  return [fs, checked];
+  if (!checked && !fs.length) {
+    fs.push(new Finding("FAIL", "INVOKE_NONE", callersDir,
+      "見た呼び出しが 0 件。**何も確かめていないので、合格にしない**"));
+  }
+  return [fs, checked, outside];
 }
 
 // ---- 規約と検査器の対応 -------------------------------------------------
@@ -1571,7 +1609,7 @@ options:
   --record DIR          検査の記録を残す先。**既定値は無い** (収集器と同じく、置き場は呼び出し側が決める)
   --counts              記録した検査から、finding code ごとの発火/分母を出す
   --check-invocations DIR
-                        そのディレクトリ配下が呼んでいる scripts/*.py の引数を検査する (CI のワークフローなど)
+                        そのディレクトリ配下が呼んでいる道具（node の .mts・.ts・.mjs と scripts/*.py）の長い引数を検査する (CI のワークフローなど)
   --self-check          規約 (docs/00) と検査器の finding code の対応を検査する
   --deny-file DENY_FILE
                         禁止語リスト (1行1語、# でコメント)
@@ -1728,10 +1766,11 @@ export async function main(argv: string[]): Promise<number> {
   }
   if (a.counts) return showCounts(a.record);
   if (a.check_invocations) {
-    const [fs, n] = checkInvocations(a.check_invocations, HERE);
+    const [fs, n, outside] = checkInvocations(a.check_invocations, HERE);
     for (const f of fs) out(String(f));
     out(`  呼び出し ${n} 件を検査` +
-      (fs.length ? "" : " — 引数はすべて受け付けられる"));
+      (fs.length ? "" : " — 長い引数はどれも道具が知っている") +
+      (outside ? `（道が木の外の ${outside} 件は見ていない）` : ""));
     // **終了コードを捨てない。** Python では main() の戻り値が捨てられていた。
     //   CI の終了コードを直している最中に、同じ型を踏んだ (2026-08-14)
     return fs.length ? 1 : 0;

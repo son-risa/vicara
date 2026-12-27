@@ -463,6 +463,44 @@ test("check_skill: **`--self-check` は道が無くても通る**（0本の門�
   assert.equal(r.status, 0, `rc=${r.status} ${r.stderr.slice(-200)}`);
 });
 
+// The arguments CI passes / CI が渡す引数
+const FLOWS = ".github/workflows";
+test("呼び出しの引数: CI の段に書いた命令そのままで緑になり、見た数は workflow が node で呼ぶこの repo の道具の数と同じ", () => {
+  const dir = join(REPO, FLOWS), texts = readdirSync(dir).map((f) => readFileSync(join(dir, f), "utf-8"));
+  const step = texts.join("\n").split("- name: 呼び出しの引数\n")[1]?.split("- name:")[0] ?? "";
+  const args = step.match(/check_skill\.mts\s*\\\n\s*(.+)/u)?.[1].trim().split(/\s+/u) ?? [];
+  const r = nd([CHECK_SKILL, ...args], { cwd: REPO }), rc = r.status, text = r.stdout + r.stderr;
+  const want = texts.join("\n").split("\n").filter((l) => !/^\s*#/u.test(l) && /\bnode (?:vicara\/)?(?:plugins|packages)\/\S+\.m?ts\b/u.test(l)).length;
+  assert.ok(want > 0, "数える相手が無い");
+  assert.deepEqual([rc, Number(text.match(/呼び出し (\d+) 件を検査/u)?.[1])], [0, want], text);
+});
+
+test("呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑", () => {
+  const root = tmp("vicara-invoke-");
+  mkdirSync(join(root, FLOWS), { recursive: true });
+  mkdirSync(join(root, "tools"));
+  writeFileSync(join(root, "tools/x.mts"), 'const a = "--repo", b = "--ok=";\n// "--old" was renamed\n');
+  const see = (yml: string): string => {
+    writeFileSync(join(root, FLOWS, "a.yml"), yml);
+    const r = nd([CHECK_SKILL, "--check-invocations", join(root, FLOWS)]), text = r.stdout + r.stderr;
+    return `${r.status} ${(text.match(/INVOKE_[A-Z_]+/gu) ?? []).join(",")} ${text.match(/呼び出し (\d+) 件/u)?.[1]}`;
+  };
+  const cases: [string, string][] = [
+    ["run: node tools/x.mts --repo . --ok=1", "0  1"],
+    ['run: a && node --test "tools/x.mts" --repo . | tee --append log', "0  1"],
+    ["run: node tools/x.mts --gone", "1 INVOKE_BAD_FLAG 1"],
+    ["run: node tools/x.mts --old", "1 INVOKE_BAD_FLAG 1"],
+    ["run: |\n  node tools/x.mts --repo . \\\n    --gone", "1 INVOKE_BAD_FLAG 1"],
+    ["run: node tools/none.mts", "1 INVOKE_MISSING 0"],
+    ["with:\n  path: copy\nrun: node copy/tools/x.mts --repo .", "0  1"],
+    ["with:\n  path: copy\nrun: node copy/tools/x.mts --gone", "1 INVOKE_BAD_FLAG 1"],
+    ["run: echo hi", "1 INVOKE_NONE 0"],
+    ["# node tools/x.mts --repo .", "1 INVOKE_NONE 0"],
+    ['run: node "$RUNNER_TEMP/y.ts" --gone', "1 INVOKE_NONE 0"],
+  ];
+  for (const [yml, want] of cases) assert.equal(see(yml), want, yml);
+});
+
 // ---- **The distribution check also reads the folders that are not skills** (2026-12-24: the documents and tools left skills/, and
 //   check_skill --all looks only below a SKILL.md). Only what must not be distributed: home paths, personal data, binaries /
 //   **配布の検査は、スキルでない置き場も見る**（12-24 に文書と道具が skills/ を出た。--all は SKILL.md の下だけを見る）。見るのは配ってはいけない物だけ

@@ -9154,5 +9154,13 @@
  "TST-2327": {
   "name": "TS の試験 test_boxes.ts: CI の決まりの一覧: 行の無い段・段の無い行・2 つ目の行・台帳に無い的が 1 つずつ出て、入口の check が終了値 1 になる",
   "runner": "contract"
+ },
+ "TST-2328": {
+  "name": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: CI の段に書いた命令そのままで緑になり、見た数は workflow が node で呼ぶこの repo の道具の数と同じ",
+  "runner": "contract"
+ },
+ "TST-2329": {
+  "name": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
+  "runner": "contract"
  }
 }
