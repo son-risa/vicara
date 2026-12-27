@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 856 active promises. 0 targets are not tied to a promise yet.
+57 parts, 859 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -354,6 +354,15 @@ At the start of a conversation, tell the session in charge what the idle checks 
 - Files the targets break: `plugins/vicara/hooks/idle-note.mts`
 - 4 promises, 5 tests, 4 targets
 - Promises: PRM-413, PRM-414, PRM-415, PRM-416
+
+### Shell setting for unmatched globs (shell-env)
+
+In Claude's own shell only, pass a * that matches no file as it is, so the rest of the command still runs. Leave the user's shell files alone, and let one file turn it off at once.
+
+- Design: D-06, D-22
+- Files the targets break: `plugins/vicara/hooks/shell-env.mts`
+- 3 promises, 7 tests, 10 targets
+- Promises: PRM-1070, PRM-1071, PRM-1072
 
 ### News that usage will run short (usage-note)
 

@@ -412,6 +412,17 @@
     "ja": "会話の始めに、受け持ちのセッションへ点検の結果を知らせる。一度も回っていないときも、そう知らせる。"
    }
   },
+  "shell-env": {
+   "group": "gates",
+   "title": {
+    "en": "Shell setting for unmatched globs",
+    "ja": "合わない * の設定"
+   },
+   "req": {
+    "en": "In Claude's own shell only, pass a * that matches no file as it is, so the rest of the command still runs. Leave the user's shell files alone, and let one file turn it off at once.",
+    "ja": "Claude の Bash だけで、合う file の無い * を字のまま渡し、命令の残りが動くようにする。利用者のシェルの設定には触らず、file 1 つですぐ切れるようにする。"
+   }
+  },
   "usage-note": {
    "group": "gates",
    "title": {

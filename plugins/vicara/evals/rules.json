@@ -141,6 +141,11 @@
    "idle_never_ran",
    "idle_unread"
   ],
+  "shell-env/合わない * を字のまま渡す設定を Claude の Bash に効かせる": [
+   "shell_env_set",
+   "shell_env_no_file",
+   "shell_env_failed"
+  ],
   "usage-note/7 日枠が足りなくなる見込みを会話に知らせる": [
    "usage_pace",
    "usage_pace_phone",
@@ -1511,6 +1516,21 @@
     "decision": "note",
     "条": "idle-note/点検の知らせを会話の始めに出す",
     "旧名": "idle_unread"
+   },
+   "shell-env/shell_env_set": {
+    "decision": "note",
+    "条": "shell-env/合わない * を字のまま渡す設定を Claude の Bash に効かせる",
+    "旧名": "shell_env_set"
+   },
+   "shell-env/shell_env_no_file": {
+    "decision": "note",
+    "条": "shell-env/合わない * を字のまま渡す設定を Claude の Bash に効かせる",
+    "旧名": "shell_env_no_file"
+   },
+   "shell-env/shell_env_failed": {
+    "decision": "note",
+    "条": "shell-env/合わない * を字のまま渡す設定を Claude の Bash に効かせる",
+    "旧名": "shell_env_failed"
    },
    "usage-note/usage_pace": {
     "decision": "note",

@@ -22888,5 +22888,125 @@
   "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る（2026-12-27）",
   "by": "skill",
   "promise": "PRM-1080"
+ },
+ {
+  "key": "6d85ad7573a73342",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "; then setopt no_nomatch; fi`",
+  "replace": "; then :; fi`",
+  "expect_red": [
+   "TST-2308"
+  ],
+  "why": "行は在るのに、設定が効かない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1070"
+ },
+ {
+  "key": "139578004bf58db1",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "if (!had.split(\"\\n\").includes(line)) ",
+  "replace": "",
+  "expect_red": [
+   "TST-2309"
+  ],
+  "why": "行事のたびに行が増える（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1070"
+ },
+ {
+  "key": "f188784e3a131f85",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "(had && !had.endsWith(\"\\n\") ? \"\\n\" : \"\") + ",
+  "replace": "",
+  "expect_red": [
+   "TST-2309"
+  ],
+  "why": "前の行の尾に付いて、両方が壊れる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1070"
+ },
+ {
+  "key": "897f6f81961f9365",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "if (d.hook_event_name !== \"SessionStart\") return;",
+  "replace": "",
+  "expect_red": [
+   "TST-2310"
+  ],
+  "why": "関わりの無い行事で file を書く（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1070"
+ },
+ {
+  "key": "6ab0bf25f5f0a19d",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "[ -n \"\\${ZSH_VERSION:-}\" ]",
+  "replace": "true",
+  "expect_red": [
+   "TST-2311"
+  ],
+  "why": "bash では setopt が無く、命令のたびに誤りが出る（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1071"
+ },
+ {
+  "key": "9fb1687f9d26a11b",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": " && [ ! -e ${quote(off)} ]",
+  "replace": "",
+  "expect_red": [
+   "TST-2312"
+  ],
+  "why": "悪くなっても、開き直すまで切れない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1071"
+ },
+ {
+  "key": "11ae79afded89ef3",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "s.replaceAll(\"'\", \"'\\\\''\")",
+  "replace": "s",
+  "expect_red": [
+   "TST-2308"
+  ],
+  "why": "置き場の名に引用符が在ると、行が読めない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1071"
+ },
+ {
+  "key": "fc21f2ab1e1999e6",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "if (!file) return",
+  "replace": "if (!file) throw",
+  "expect_red": [
+   "TST-2313"
+  ],
+  "why": "file を渡さない版で、門が落ちる（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1072"
+ },
+ {
+  "key": "33995ed513c350ad",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "catch { return record(d, \"note\", \"shell_env_failed\", { source: d.source }); }",
+  "replace": "catch { return; }",
+  "expect_red": [
+   "TST-2313"
+  ],
+  "why": "書けなかったことが、どこにも残らない（2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1072"
+ },
+ {
+  "key": "109d25a57b52498a",
+  "file": "plugins/vicara/hooks/shell-env.mts",
+  "find": "  record(d, \"note\", \"shell_env_set\", { source: d.source });",
+  "replace": "  appendFileSync(join(process.env.HOME ?? \".\", \".zshrc\"), line);\n  record(d, \"note\", \"shell_env_set\", { source: d.source });",
+  "expect_red": [
+   "TST-2314"
+  ],
+  "why": "利用者の端末の設定が変わる（オーナーの条件、2026-12-27）",
+  "by": "skill",
+  "promise": "PRM-1072"
  }
 ]
