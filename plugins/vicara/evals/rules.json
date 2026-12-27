@@ -317,6 +317,7 @@
    "deny_discard_uncommitted",
    "discard_nothing",
    "discard_unknown",
+   "discard_elsewhere",
    "pass_allow_discard"
   ],
   "fixit-guard/失敗を認めたら、機構を1つは触る": [
@@ -980,6 +981,11 @@
     "decision": "pass",
     "条": "discard-guard/未コミットの作業を git で消さない",
     "旧名": "pass_allow_discard"
+   },
+   "discard-guard/elsewhere": {
+    "decision": "note",
+    "条": "discard-guard/未コミットの作業を git で消さない",
+    "旧名": "discard_elsewhere"
    },
    "discard-guard/not_applicable": {
     "decision": "skip",
