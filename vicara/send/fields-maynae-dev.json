@@ -612,6 +612,9 @@
   "pid": {
    "kind": "C"
   },
+  "place": {
+   "kind": "D"
+  },
   "plans": {
    "kind": "D"
   },
@@ -715,6 +718,7 @@
     "deferred_undecidable",
     "done_reply",
     "draft",
+    "elsewhere",
     "english",
     "english_description",
     "english_midturn",

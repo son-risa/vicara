@@ -35,12 +35,6 @@
  ],
  "unreached": [
   {
-   "file": "discard-guard.mts",
-   "decision": "pass",
-   "rule": "unknown",
-   "why": "捨てる対象を判じきれない場面。試験は判じられる入力しか渡していない"
-  },
-  {
    "file": "dispatch.mts",
    "decision": "crash",
    "rule": "spawn_failed",
