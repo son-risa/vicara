@@ -68,9 +68,9 @@
 
 ### K7 — 変更の追随の検査の強さ
 
-- **turns** … code だけ変えて約束や頁を変えていない PR を、挙げるだけにするか、赤にするか
+- **turns** … code だけ変えて約束や頁を変えていない PR と、約束の文だけ変えて code を変えていない PR を、挙げるだけにするか、赤にするか
 - **value** … 赤にする（fail）
-- **where** … `.vicara/follow.json` の `mode`（list／fail）
+- **where** … `.vicara/follow.json` の `mode`（list／fail）と `textNeedsCode`（true／false）
 - **since** … 2026-12-24
 
 ### K8 — オーナーに聞く使用量の線

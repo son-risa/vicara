@@ -74,6 +74,10 @@ test("要件の追従: 設定 .vicara/follow.json は赤で止める形で、門
   for (const f of ["README.md", "packages/core/test/x.ts", "plugins/vicara/tests/a.ts", "plugins/vicara/vendor/maynae/hooks/a.mts"]) assert.doesNotMatch(f, code);
 });
 
+test("要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする", () => {
+  assert.equal((real(".vicara/follow.json") as { textNeedsCode?: unknown }).textNeedsCode, true);
+});
+
 //   Few of a skill's words can be broken so that a test turns red; the scenes in behavior/ name the promises instead /
 //   本文の言葉は、壊しても試験が赤くなる物がほとんど無く、的では結べない。約束の番号は behavior/ の場面が持つ
 test("要件の追従: スキルと係の本文は、vicara 自身の物も取り込んだ maynae の物も、behavior の同じ名の file に番号の書いてある約束で見る。その file はどの本文にも在り、有効な約束を持つ", () => {
