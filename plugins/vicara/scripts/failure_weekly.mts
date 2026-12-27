@@ -19,14 +19,22 @@
 //
 //   Usage / 使い方:
 //     node failure_weekly.mts [--week YYYY-MM-DD] [--parts <weekly_parts の json>] [--projects <dir>] [--model sonnet] [--max 4000] [--json <out>] [--dry 1]
+//     node failure_weekly.mts --daily <folder> [--until YYYY-MM-DD] [--guard <guard.jsonl>] [--places <dir:dir>] [--projects …] [--model …] [--max …] [--json …] [--dry 1]
 //       --dry 1  picks up and counts only, calls no model / 拾って数えるだけ。モデルは呼ばない
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+//       --daily  every day instead of every week: the 7 days up to 0:00 of --until (today). Answers are kept in <folder>/answers.json, so only the lines
+//                that are new are asked for; a line that had no place is asked again when the families or the candidates change. The day's numbers go to
+//                <folder>/history.jsonl, and the list says whether they have settled enough to go back to once a week /
+//                週 1 の代わりに毎日。--until（今日）の 0 時までの 7 日。答えは <folder>/answers.json に残し、新しい行だけを聞く。
+//                当たる所の無かった行は、型か候補の顔ぶれが変わったら聞き直す。その日の数は <folder>/history.jsonl に足し、
+//                週 1 に戻してよいほど落ち着いたかを一覧に書く
+import { createHash } from "node:crypto";
+import { type Dirent, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { claudeArgs, runner } from "./behavior_mutation.mts";
 import { textLines } from "./check_wiring.mts";
-import { dayOf, monday, weigh } from "./weekly_parts.mts";
+import { countWeek, dayOf, monday, weigh } from "./weekly_parts.mts";
 
 const DAY = 86400_000, HERE = dirname(fileURLToPath(import.meta.url)), DATA = join(HERE, "..", "data");
 const BATCH = 160, SIDE = 3, LONG = 330;
@@ -245,8 +253,8 @@ export const askClaude = (model: string, cwd: string): Ask => async (prompt) => 
 
 /** Names every line, a few batches side by side; what came back without an answer is asked once more /
  *  全部の行に名を付ける。何組かを並べて聞き、答えの無かった行はもう 1 度だけ聞く */
-export async function nameAll(items: Item[], k: Known, ask: Ask): Promise<{ got: Map<number, Named>; weight: number; errs: string[] }> {
-  const got = new Map<number, Named>(), errs: string[] = [];
+export async function nameAll(items: Item[], k: Known, ask: Ask, had: Map<number, Named> = new Map()): Promise<{ got: Map<number, Named>; weight: number; errs: string[] }> {
+  const got = new Map(had), errs: string[] = [];
   let weight = 0;
   for (let round = 0; round < 2; round++) {
     const rest = items.filter((x) => !got.has(x.n)), sets: Item[][] = [];
@@ -265,17 +273,26 @@ export async function nameAll(items: Item[], k: Known, ask: Ask): Promise<{ got:
 
 export type Report = { week: string; summaries: number; without: number; lines: number; cut: number; going: boolean; picked: number; read: number; unread: number; not: number; unk: number; failures: number;
   inFamily: number; inCandidate: number; fresh: number; codes: { code: string; name: string; n: number; times: number; boxes: string[]; places: string[] }[]; groups: Group[]; left: number; mute: string[];
-  gates: { gate: string; stops: number; changed: number }[]; weight: number };
+  gates: { gate: string; stops: number; changed: number }[]; weight: number; daily?: Daily };
+/** The numbers of one day: lines asked for, commands stopped by an unmatched glob, stops by all gates, files named with a literal glob, and what keeps the list daily /
+ *  その日の数: 聞いた行・合わない glob で止まった命令・全部の門の止め・字のままの glob を名に持つ file・週 1 に戻せない理由（空なら戻してよい） */
+export type Daily = { asked: number; unmatched: number; stops: number; literal: string[]; wait: string[] };
+export type Past = { until: string; open: number; top: string[] };
 const cell = (s: string): string => s.replaceAll("|", "／");
 export function text(r: Report, k: Known): string {
   const pc = (n: number) => r.failures ? `${Math.round(n / r.failures * 100)}%` : "−", twice = r.groups.filter((g) => g.times >= 2);
   const place = (ids: string[] | null) => ids === null ? "答えが無い" : ids.length ? ids.map((x) => cell(`${x} ${k.places.get(x) ?? ""}`)).join("、") : "無し";
   //   The number the goal is judged by comes first / 目的の済みを判じる数を、いちばん先に出す
-  const L = [`# 失敗の週の一覧 ${r.week} の週${r.going ? "（途中。この週はまだ終わっていない）" : ""}`, "", `**2 回以上起きたのに、型にも候補にも無い物: ${twice.length} 件**（目的は 0 件。1 回きりの物は数えない${r.read < r.picked ? `。${r.picked} 件のうち読んだ ${r.read} 件の中の数` : ""}）`, "",
-    `要約 ${r.summaries} 通（うち失敗の節が無い ${r.without} 通）の ${r.lines} 行から、同じ行をまとめて ${r.picked} 件（うち ${r.cut} 件は長く、${LONG} 字より後ろを読ませていない）。読ませたのは ${r.read} 件、答えが無かったのは ${r.unread} 件。`,
+  const v = r.daily, lead = `**2 回以上起きたのに、型にも候補にも無い物: ${twice.length} 件**（目的は 0 件。1 回きりの物は数えない${r.read < r.picked ? `。${r.picked} 件のうち読んだ ${r.read} 件の中の数` : ""}）`;
+  const L = v ? [`# 失敗の一覧 ${r.week} から 7 日`, "", `1. ${lead}`,
+    `2. **合わない * で止まった命令: ${v.unmatched} 回**（N-123）`, `3. **門が止めた回数: ${v.stops} 回**（N-124）`, "",
+    `字のままの * か ? を名に持つ file: ${v.literal.length} 個${v.literal.length > 2 ? "。**2 個を超えたので idp に知らせる**" : ""}${v.literal.length ? `（${v.literal.slice(0, 5).map(cell).join("、")}${v.literal.length > 5 ? " ほか" : ""}）` : ""}`,
+    v.wait.length ? `まだ毎日回す: ${v.wait.join("。")}` : "**週 1 に戻してよい。idp に知らせる**", `新しく聞いた行は ${v.asked} 件。ほかは前の答えを使った。`, "",
+  ] : [`# 失敗の週の一覧 ${r.week} の週${r.going ? "（途中。この週はまだ終わっていない）" : ""}`, "", lead, ""];
+  L.push(`要約 ${r.summaries} 通（うち失敗の節が無い ${r.without} 通）の ${r.lines} 行から、同じ行をまとめて ${r.picked} 件（うち ${r.cut} 件は長く、${LONG} 字より後ろを読ませていない）。読ませたのは ${r.read} 件、答えが無かったのは ${r.unread} 件。`,
     `失敗でない物 ${r.not} 件と、決められない物 ${r.unk} 件を除くと、失敗は ${r.failures} 件。名は軽いモデルが付けた（1 件ずつは確かめていない）。`, "",
     "| 当たった所 | 件数 | 割合 |", "|---|---|---|", `| 型 | ${r.inFamily} | ${pc(r.inFamily)} |`, `| 候補 | ${r.inCandidate} | ${pc(r.inCandidate)} |`, `| どちらにも無い | ${r.fresh} | ${pc(r.fresh)} |`, "",
-    "## 2 回以上起きたのに、型にも候補にも無い物", "", "「回」は同じ日・同じ作業 folder を 1 回に畳んだ数。見る所はモデルの案。", ""];
+    "## 2 回以上起きたのに、型にも候補にも無い物", "", "「回」は同じ日・同じ作業 folder を 1 回に畳んだ数。見る所はモデルの案。", "");
   if (twice.length) L.push("| 束 | 回 | 件 | 見る箱・つまみ | 例 |", "|---|---|---|---|---|", ...twice.map((g) => `| ${cell(g.name)} | ${g.times} | ${g.items.length} | ${place(g.places)} | ${cell(g.items[0].text.slice(0, 100))} |`), "");
   if (r.left) L.push(`まとめる答えが落とした名 ${r.left} 個は、1 つずつの束にした。`, "");
   const many = r.codes.filter((c) => c.times >= 2);
@@ -295,8 +312,73 @@ export function gatesOf(path: string, week: string): Report["gates"] {
   return Object.entries(j.gates).map(([gate, g]) => ({ gate, stops: g.stops ?? 0, changed: j.after?.[gate]?.changed ?? 0 })).filter((g) => g.stops > 0).sort((a, b) => b.stops - a.stops);
 }
 
+type Kept = Record<string, Named & { roster?: string }>;
+const keyOf = (x: Item): string => createHash("sha256").update(`${x.day}\0${x.where}\0${x.text}`).digest("hex").slice(0, 24);
+const rosterOf = (k: Known): string => createHash("sha256").update([...k.families.keys(), "|", ...k.candidates.keys()].join(" ")).digest("hex").slice(0, 12);
+/** The kept answers that still hold: the code is still on the roster, and a line without a place was asked with today's roster /
+ *  まだ使える前の答え。記号が名簿に在る物と、当たる所の無かった行なら今と同じ名簿で聞いた物 */
+export function stillGood(items: Item[], kept: Kept, k: Known): Map<number, Named> {
+  const out = new Map<number, Named>(), roster = rosterOf(k);
+  for (const x of items) {
+    const v = kept[keyOf(x)];
+    if (v && (k.families.has(v.code) || k.candidates.has(v.code) || v.code === "NOT" || v.roster === roster)) out.set(x.n, { code: v.code, name: v.name });
+  }
+  return out;
+}
+/** Bash calls in the 7 days that zsh refused for a glob that matched nothing, in every conversation and every subagent's /
+ *  その 7 日に、合わない glob で zsh が止めた Bash の呼び出し。係の会話も数える */
+export function unmatched(projects: string, from: number, to: number): number {
+  const seen = new Set<string>();
+  for (const f of readdirSync(projects, { recursive: true, encoding: "utf8" })) {
+    const path = join(projects, f);
+    if (!f.endsWith(".jsonl") || statSync(path).mtimeMs < from) continue;
+    for (const line of textLines(path)) {
+      if (!line.includes("no matches found: ") || !line.includes('"tool_result"')) continue;
+      let r; try { r = JSON.parse(line); } catch { continue; }
+      const t = Date.parse(r.timestamp ?? ""), c = r.message?.content;
+      if (!(t >= from && t < to) || !Array.isArray(c)) continue;
+      for (const b of c) {
+        const s = typeof b.content === "string" ? b.content : (b.content ?? []).map((x: { text?: string }) => x.text ?? "").join("\n");
+        //   The shell's own words at the start of a line, not a text that quotes them / 行の頭に在る、シェルの言葉そのもの。引用した文は数えない
+        if (b.type === "tool_result" && /^(?:\(eval\)|zsh)(?::\d+)?: no matches found: /mu.test(s)) seen.add(b.tool_use_id);
+      }
+    }
+  }
+  return seen.size;
+}
+/** Files made in the 7 days whose name holds a literal * or ? / その 7 日に作られた、名に * か ? がそのまま入った file */
+export function literalNames(places: string[], from: number, to: number): string[] {
+  const out: string[] = [];
+  const walk = (d: string): void => {
+    let es: Dirent[];
+    try { es = readdirSync(d, { withFileTypes: true }); } catch (e) { if (["ENOENT", "EACCES", "EPERM"].includes((e as { code?: string }).code ?? "")) return; throw e; }
+    for (const e of es) {
+      if (e.name === "node_modules" || e.name === ".git") continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/[*?]/u.test(e.name)) { try { const t = statSync(p).birthtimeMs; if (t >= from && t < to) out.push(p); } catch { /* gone / もう無い */ } }
+    }
+  };
+  for (const d of places) walk(d);
+  return out;
+}
+const STEADY = 3, SWING = 0.2, WEEKLY_FROM = "2027-01-03";
+/** What keeps the list daily: too early, fewer than 3 days in a row, a change in the 5 most frequent types, or a number that moved more than 20% /
+ *  週 1 に戻せない理由。日が早い・続いた日が 3 日に足りない・上位 5 つの型が変わった・型も候補も無い物の数が 20% を超えて動いた */
+export function notSteady(past: Past[]): string[] {
+  const last = past.slice(-STEADY), now = last.at(-1), out: string[] = [];
+  if (!now || now.until < WEEKLY_FROM) out.push(`${WEEKLY_FROM} より前`);
+  if (last.length < STEADY || last.some((x, i) => i > 0 && Date.parse(x.until) - Date.parse(last[i - 1].until) !== DAY)) return [...out, `続けて ${STEADY} 日分の数が無い`];
+  const set = (x: Past) => [...x.top].sort().join(" ");
+  if (last.some((x) => set(x) !== set(last[0]))) out.push("上位 5 つの型の顔ぶれが変わった");
+  if (last.some((x, i) => i > 0 && Math.abs(x.open - last[i - 1].open) > last[i - 1].open * SWING)) out.push("型も候補も無い物の数が 20% を超えて動いた");
+  return out;
+}
+/** Written beside and renamed, so that a stop half-way leaves the old one / 隣に書いてから名を替える。途中で止まっても前の物が残る */
+const put = (path: string, s: string): void => { writeFileSync(`${path}.new`, s); renameSync(`${path}.new`, path); };
+
 export async function main(argv: string[], ask?: Ask): Promise<number> {
-  const flags = new Set(["--week", "--parts", "--projects", "--model", "--max", "--json", "--dry"]), a = new Map<string, string>();
+  const flags = new Set(["--week", "--parts", "--projects", "--model", "--max", "--json", "--dry", "--daily", "--until", "--guard", "--places"]), a = new Map<string, string>();
   for (let i = 0; i < argv.length; i += 2) {
     if (!flags.has(argv[i]) || argv[i + 1] === undefined) { console.error(`failure_weekly: ${argv[i]} が読めない（使い方は file の頭）`); return 2; }
     a.set(argv[i], argv[i + 1]);
@@ -304,23 +386,47 @@ export async function main(argv: string[], ask?: Ask): Promise<number> {
   const day = a.get("--week"), at = day === undefined ? monday(Date.now()) - 7 * DAY : Date.parse(`${day}T00:00:00+09:00`), max = Number(a.get("--max") ?? 4000);
   if (Number.isNaN(at) || !Number.isInteger(max) || max < 1) { console.error("failure_weekly: --week は YYYY-MM-DD、--max は 1 以上の整数"); return 2; }
   if ((a.get("--dry") ?? "1") !== "1") { console.error("failure_weekly: --dry に渡せるのは 1 だけ"); return 2; }
-  const json = a.get("--json");
+  const json = a.get("--json"), daily = a.get("--daily"), until = a.get("--until") ?? dayOf(Date.now()), end = Date.parse(`${until}T00:00:00+09:00`);
+  if (daily === undefined ? ["--until", "--guard", "--places"].some((x) => a.has(x)) : a.has("--week") || a.has("--parts") || Number.isNaN(end) || !daily) {
+    console.error("failure_weekly: --until・--guard・--places は --daily と、--week・--parts は --daily なしで使う。--until は YYYY-MM-DD"); return 2; }
   //   The file holds the lines as they were written, so it must not land in a repository / 原文の行が入るので、git の木の中には書かない
-  for (let d = json && dirname(resolve(json)); d; d = dirname(d) === d ? "" : dirname(d)) if (existsSync(join(d, ".git"))) { console.error(`failure_weekly: --json の置き場が git の木の中（${d}）。外に置く`); return 2; }
-  const projects = a.get("--projects") ?? join(homedir(), ".claude", "projects"), from = monday(at), week = dayOf(from), parts = a.get("--parts");
-  let c: ReturnType<typeof collect>, k: Known, gates: Report["gates"] = [];
-  try { c = collect(projects, from, from + 7 * DAY); k = known(); if (parts) gates = gatesOf(parts, week); }
+  for (const [flag, at] of [["--json", json && dirname(resolve(json))], ["--daily", daily && resolve(daily)]])
+    for (let d = at; d; d = dirname(d) === d ? "" : dirname(d)) if (existsSync(join(d, ".git"))) { console.error(`failure_weekly: ${flag} の置き場が git の木の中（${d}）。外に置く`); return 2; }
+  const projects = a.get("--projects") ?? join(homedir(), ".claude", "projects"), from = daily === undefined ? monday(at) : end - 7 * DAY, week = dayOf(from), parts = a.get("--parts");
+  const answers = daily && join(daily, "answers.json"), history = daily && join(daily, "history.jsonl");
+  let c: ReturnType<typeof collect>, k: Known, gates: Report["gates"] = [], kept: Kept = {}, past: Past[] = [];
+  try {
+    c = collect(projects, from, from + 7 * DAY); k = known(); if (parts) gates = gatesOf(parts, week);
+    if (answers && existsSync(answers)) kept = JSON.parse(readFileSync(answers, "utf-8")) as Kept;
+    if (history && existsSync(history)) past = readFileSync(history, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Past);
+    //   An earlier day would drop the later days and their answers / 前の日を回すと、後の日の数と答えが消える
+    if (past.some((x) => x.until > until)) throw new Error(`${daily} に ${until} より後の日の数が在る。前の日は別の置き場で回す`);
+  }
   catch (e) { console.error(`failure_weekly: 読めない（0 件とは数えない）: ${e instanceof Error ? e.message : e}`); return 2; }
   if (!c.items.length) { console.error(`failure_weekly: ${week} の週に、要約が ${c.summaries} 通、失敗の行が 0。0 件の一覧は出さない`); return 2; }
   //   Many summaries without the section mean the heading is written in a way this does not read / 節の無い要約が多いのは、読めない見出しの書き方が在るしるし
   if (c.without > c.summaries * 0.2) { console.error(`failure_weekly: 要約 ${c.summaries} 通のうち ${c.without} 通に失敗の節が見つからない（2 割より多いので一覧を出さない）`); return 2; }
   //   Over the cap, lines are taken at even steps through the week, and the list says how many were read / 上限を超えたら週の全体から等間隔に取り、読んだ数を一覧に書く
   const items = c.items.length <= max ? c.items : Array.from({ length: max }, (_, i) => c.items[Math.floor(i * c.items.length / max)]);
-  if (a.get("--dry") === "1") { console.log(`${week} の週: 要約 ${c.summaries} 通（節なし ${c.without}）、${c.lines} 行、まとめて ${c.items.length} 件。読ませるのは ${items.length} 件、${Math.ceil(items.length / BATCH)} 組`); return 0; }
+  const had = stillGood(items, kept, k), asked = items.length - had.size;
+  if (a.get("--dry") === "1") { console.log(`${week} ${daily === undefined ? "の週" : "から 7 日"}: 要約 ${c.summaries} 通（節なし ${c.without}）、${c.lines} 行、まとめて ${c.items.length} 件。読ませるのは ${asked} 件、${Math.ceil(asked / BATCH)} 組`); return 0; }
+  let v: Daily | undefined;
+  if (daily) try {
+    const guard = a.get("--guard") ?? join(process.env.XDG_STATE_HOME ?? join(homedir(), ".local", "state"), "peer-review", "guard.jsonl");
+    const w = countWeek(guard, projects, from, 1), stops = [...w.gates.values()].reduce((s, g) => s + g.stops, 0);
+    if (!w.rows) throw new Error(`${guard} に、この 7 日の行が 1 つも無い`);
+    const places = a.get("--places")?.split(":") ?? [join(homedir(), "projects"), join(homedir(), "handoff"), `/private/tmp/claude-${process.getuid?.() ?? ""}`];
+    if (!places.some((x) => existsSync(x))) throw new Error(`--places の場所が 1 つも無い（${places.join(":")}）`);
+    v = { asked, unmatched: unmatched(projects, from, end), stops, wait: [],
+      literal: literalNames(places, from, Date.now()) };
+    mkdirSync(daily, { recursive: true });
+  } catch (e) { console.error(`failure_weekly: 数えられない（0 件とは数えない）: ${e instanceof Error ? e.message : e}`); return 2; }
   const cwd = mkdtempSync(join(tmpdir(), "failure-weekly-")), go = ask ?? askClaude(a.get("--model") ?? "sonnet", cwd);
   try {
-    const { got, weight: w1, errs } = await nameAll(items, k, go), unread = items.length - got.size;
-    if (unread > items.length * 0.05) { console.error(`failure_weekly: ${items.length} 件のうち ${unread} 件に答えが無い（5% より多いので一覧を出さない）${errs.length ? `: ${errs[0]}` : ""}`); return 1; }
+    const { got, weight: w1, errs } = await nameAll(items, k, go, had), unread = items.length - got.size;
+    //   Kept before the checks below, so a day that fails is not asked for all over again / 下の検査で止まった日に、同じ行をまた聞かないように先に残す
+    if (answers) put(answers, JSON.stringify(Object.fromEntries(items.filter((x) => got.has(x.n)).map((x) => [keyOf(x), had.has(x.n) ? kept[keyOf(x)] : { ...got.get(x.n), roster: rosterOf(k) }])), null, 1) + "\n");
+    if (unread > items.length * 0.05 || (daily && unread > Math.max(3, asked * 0.05))) { console.error(`failure_weekly: ${items.length} 件のうち ${unread} 件に答えが無い（5% より多いので一覧を出さない）${errs.length ? `: ${errs[0]}` : ""}`); return 1; }
     const unk = [...got.values()].filter((v) => v.code === "UNK").length;
     if (unk > items.length * 0.2) { console.error(`failure_weekly: ${items.length} 件のうち ${unk} 件が「決められない」（2 割より多いので一覧を出さない）`); return 1; }
     const none = [...got.values()].filter((v) => v.code === "NOT").length;
@@ -354,6 +460,12 @@ export async function main(argv: string[], ask?: Ask): Promise<number> {
     const n = (f: (v: Named) => boolean) => of(f).length, not = n((v) => v.code === "NOT");
     const r: Report = { week, summaries: c.summaries, without: c.without, lines: c.lines, cut: c.cut, going: from + 7 * DAY > Date.now(), picked: c.items.length, read: items.length, unread, not, unk, failures: got.size - not - unk,
       inFamily: n((v) => k.families.has(v.code)), inCandidate: n((v) => k.candidates.has(v.code)), fresh: n((v) => v.code === "NEW"), codes, ...g, mute, gates, weight: w1 + w2 };
+    if (v && history) {
+      const open = r.groups.filter((x) => x.times >= 2).length, row = { until, open, top: codes.slice(0, 5).map((x) => x.code), unmatched: v.unmatched, stops: v.stops, literal: v.literal.length, asked, weight: r.weight };
+      const rows = [...past.filter((x) => x.until < until), row];
+      v.wait = notSteady(rows); r.daily = v;
+      put(history, rows.map((x) => JSON.stringify(x) + "\n").join(""));
+    }
     if (json) writeFileSync(json, JSON.stringify({ ...r, named: items.map((x) => ({ ...x, ...got.get(x.n) })) }, null, 1) + "\n");
     console.log(text(r, k));
     return 0;
