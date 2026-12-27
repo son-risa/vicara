@@ -17222,5 +17222,77 @@
     "promise": "PRM-1083",
     "why": "長い題が 1 行を埋める",
     "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "groups.filter((g) => g.times >= 2).map((g) => ({ ...g,",
+    "replace": "groups.map((g) => ({ ...g,",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える",
+    "promise": "PRM-1084",
+    "why": "1 回きりの束まで読ませ、読みの費用が増える",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "g.items[Math.floor(i * g.items.length / PER)]) }))",
+    "replace": "g.items[i]) }))",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える",
+    "promise": "PRM-1084",
+    "why": "束の頭の 10 件だけを読み、週の後ろの失敗を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "xs.push(x); by.delete(n);",
+    "replace": "xs.push(x);",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える",
+    "promise": "PRM-1084",
+    "why": "同じ例を 2 つの形に数え、回が増える",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "(kind === \"FIT\" && !k.families.has(name) && !k.candidates.has(name)) || ",
+    "replace": "",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える",
+    "promise": "PRM-1084",
+    "why": "在りもしない記号に当たったことになり、失敗が案から消える",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "add = s.fresh.filter((x) => x.times >= ADD)",
+    "replace": "add = s.fresh",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、4 回以上在る新しい形だけを足す案に出し、少ない物は別に並べ、名簿を変えない",
+    "promise": "PRM-1084",
+    "why": "1〜3 回の形まで足す案に出て、名簿が膨らむ",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "s.unread.length > all * 0.1",
+    "replace": "s.unread.length > all",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない",
+    "promise": "PRM-1085",
+    "why": "答えの欠けた一覧を、全部読んだように出す",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "typeof g.times !== \"number\" || ",
+    "replace": "",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない",
+    "promise": "PRM-1085",
+    "why": "形の違う file を、束が 0 の一覧と読む",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/failure_weekly.mts",
+    "find": "x !== \"--second\" && x !== \"--model\"",
+    "replace": "x === \"--second\" && x === \"--model\"",
+    "expect_red": "TS の試験 test_failure_weekly.ts: failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない",
+    "promise": "PRM-1085",
+    "why": "効かない旗を付けたまま走り、別の週を読んだつもりになる",
+    "by": "skill"
   }
 ]

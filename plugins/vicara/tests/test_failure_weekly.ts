@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Ask, askNames, collect, gatesOf, known, literalNames, main, nameAll, notSteady, readGroups, readNames, readPlaces, section, split, stillGood, unmatched } from "../scripts/failure_weekly.mts";
+import { type Ask, askNames, collect, gatesOf, known, literalNames, main, nameAll, notSteady, readGroups, readNames, readPlaces, readSecond, sample, section, split, stillGood, unmatched } from "../scripts/failure_weekly.mts";
 import { dayOf, monday } from "../scripts/weekly_parts.mts";
 
 const FROM = Date.parse("2026-12-14T00:00:00+09:00"), H = 3600_000, WEEK = 7 * 24 * H;
@@ -231,4 +231,41 @@ test("failure_weekly: 毎日の旗と週の旗は混ぜない。答えの置き�
     assert.deepEqual([r.rc, r.out], [rc, ""], r.err); assert.match(r.err, err);
   }
   assert.ok(!existsSync(join(keep, "history.jsonl")));
+});
+
+/** A written list with groups of the given lines / 渡した行の束を持つ、書いてある一覧 */
+const written = (...groups: { name: string; items: ReturnType<typeof item>[]; times: number }[]): string => {
+  const p = join(mkdtempSync(join(tmpdir(), "failure-")), "list.json");
+  writeFileSync(p, JSON.stringify({ week: "2026-12-14", groups }));
+  return p;
+};
+test("failure_weekly: 2 人目の読みは、2 回以上の束から 10 例までを等間隔に取り、聞いた番号と在る記号だけを 1 度だけ受け取り、回を道具が数える", () => {
+  const g = sample([{ name: "甲", times: 2, places: null, items: Array.from({ length: 30 }, (_, i) => item(i + 1, i < 15 ? "2026-12-14" : "2026-12-15")) }, { name: "乙", times: 1, places: null, items: [item(99)] }]);
+  assert.deepEqual(g.map((x) => [x.name, x.items.map((y) => y.n)]), [["甲", [1, 4, 7, 10, 13, 16, 19, 22, 25, 28]]]);
+  const r = readSecond("FIT\tT-1\t1,4\nFIT\tX-9\t7\nFIT\tN-2\t7\nNEW\t新しい形\t4,10,16,99\nNEW\t\t13\nNEW\tN-1\t25\nNOT\t-\t19\nNEW\t新しい形\t22", g, K);
+  assert.deepEqual([r.fits.map((x) => [x.code, x.items.map((y) => y.n), x.times]), r.fresh.map((x) => [x.name, x.items.map((y) => y.n), x.times]), r.not.map((x) => x.n), r.unread.map((x) => x.n)],
+    [[["T-1", [1, 4], 1]], [["新しい形", [10, 16, 22], 2]], [19], [7, 13, 25, 28]]);
+});
+
+test("failure_weekly: 2 人目の読みは、4 回以上在る新しい形だけを足す案に出し、少ない物は別に並べ、名簿を変えない", async () => {
+  const xs = [14, 15, 16, 17].map((d, i) => item(i + 1, `2026-12-${d}`)), roster = new URL("../data/candidates.json", import.meta.url), before = readFileSync(roster, "utf-8");
+  const r = await run(["--second", written({ name: "甲", items: [...xs, item(5), item(6, "2026-12-15"), item(7, "2026-12-16"), item(8)], times: 4 })], async () => reply("NEW\t足す形\t1,2,3,4\nNEW\t足さない形\t5,6,7\nNOT\t-\t8"));
+  assert.equal(r.rc, 0, r.err);
+  const [add, wait] = r.out.split("## まだ足さない形: 1 個");
+  assert.match(add, /\*\*候補に足す案: 1 個\*\*/u); assert.match(add, /\| 足す形 \| 4 \| 4 \|/u); assert.ok(!add.includes("足さない形"));
+  assert.match(add, /^失敗でないと答えた例の番号: 8$/mu); assert.ok(!r.out.includes("答えが無かった例の番号"));
+  assert.match(wait, /\| 足さない形 \| 3 \| 3 \|/u);
+  assert.equal(readFileSync(roster, "utf-8"), before);
+});
+
+test("failure_weekly: 2 人目の読みは、一覧が読めない・答えが 1 割より多く足りない・ほかの旗と混ざるとき、出さずに 0 以外で終わる。束が 0 なら聞かない", async () => {
+  const ten = Array.from({ length: 10 }, (_, i) => item(i + 1, i ? "2026-12-15" : "2026-12-14")), list = written({ name: "甲", items: ten, times: 2 }), bad = written(); writeFileSync(bad, "{}");
+  const noTimes = written(); writeFileSync(noTimes, JSON.stringify({ week: "2026-12-14", groups: [{ name: "甲", items: ten }] }));
+  const say = (n: number): Ask => async () => reply(`NEW\t形\t${ten.slice(0, n).map((x) => x.n).join(",")}`), never: Ask = async () => { throw new Error("聞いた"); };
+  for (const [argv, ask, rc, err] of [[["--second", list], say(9), 0, /^$/u], [["--second", list], say(8), 1, /10 例のうち 2 例に無い/u], [["--second", list], async () => ({ text: "", weight: 0, err: "上限" }), 1, /上限/u],
+    [["--second", bad], never, 2, /一覧の形でない/u], [["--second", noTimes], never, 2, /束に times/u], [["--second", `${list}x`], never, 2, /読めない/u], [["--second", list, "--week", "2026-12-14"], never, 2, /--model だけ/u],
+    [["--second", written({ name: "乙", items: [item(1)], times: 1 })], never, 0, /^$/u]] as [string[], Ask, number, RegExp][]) {
+    const r = await run(argv, ask);
+    assert.equal(r.rc, rc, r.err); assert.match(r.err, err); assert.equal(r.out === "", rc !== 0);
+  }
 });
