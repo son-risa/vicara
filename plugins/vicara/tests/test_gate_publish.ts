@@ -81,6 +81,7 @@ const blocked = (s: string) => s.includes('"deny"') || s.includes('"block"');
 //   One node judges a whole table: one node per command took minutes, and dozens of targets run these tables. `main` is called as the hook
 //   calls it; a crash is told apart from a stop / 表 1 つを node 1 つで判じる。1 命令ごとに node を立てると何分もかかり、何十本もの的がこの表を
 //   走らせる。呼ぶのは門が呼ぶのと同じ main。落ちた回は、止めた回と分ける
+//   The limit is for a whole table (213 commands: about 22 s here), so a slow machine does not turn it red / 制限時間は表 1 つの分（213 命令で約 22 秒）
 const JUDGE = `import { readFileSync } from "node:fs";
 const { gate, cwd, commands } = JSON.parse(readFileSync(0, "utf-8")), g = await import(gate), write = process.stdout.write.bind(process.stdout), out = [];
 let said = ""; process.stdout.write = (b) => { said += b; return true; };
@@ -90,7 +91,7 @@ function runAll(d: string, man: string, commands: string[], extra: Record<string
   const st = join(wk, `st${++seq}`);
   mkdirSync(join(st, "home"), { recursive: true });
   const r = spawnSync("node", ["--input-type=module", "-e", JUDGE], { input: JSON.stringify({ gate: pathToFileURL(GATE).href, cwd: d, commands }),
-    encoding: "utf-8", timeout: 60_000, maxBuffer: 1 << 26, env: { ...process.env, HOME: join(st, "home"), XDG_STATE_HOME: st, MAYNAE_STATE_DIR: join(st, "s"),
+    encoding: "utf-8", timeout: 300_000, maxBuffer: 1 << 26, env: { ...process.env, HOME: join(st, "home"), XDG_STATE_HOME: st, MAYNAE_STATE_DIR: join(st, "s"),
       MAYNAE_GATE_DIR: join(st, "gate"), MAYNAE_GUARD_LOG: join(st, "g.jsonl"), CLAUDE_PLUGIN_ROOT: PLUGIN, VICARA_OSS_MANIFEST: man, MAYNAE_LANG: "ja",
       VICARA_PUBLISH_CONFIG: conf(), MAYNAE_DENY_WORDS: mList(), ...extra } });
   const out = JSON.parse(r.stdout || "[]") as string[];
