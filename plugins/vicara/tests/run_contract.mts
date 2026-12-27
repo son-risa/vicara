@@ -91,6 +91,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_mutation_idle.ts"], "umb": "**空いている時の点検の試験（TypeScript）が通る**（点検の器が的の選び方・止め方・組の片づけを保つこと）", "each": "test_mutation_idle.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_mutation_auto.ts"], "umb": "**決まった壊し方の的の試験（TypeScript）が通る**（自動の的の作り方・当て方・戻し方と、点検が当てる条件を保つこと）", "each": "test_mutation_auto.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_weekly_parts.ts"], "umb": "**部品の週の表の試験（TypeScript）が通る**（門・作法・体の費用と、止めた後の動きを数え、引退の候補を癖を直す門に限ること）", "each": "test_weekly_parts.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_failure_weekly.ts"], "umb": "**失敗の週の一覧の試験（TypeScript）が通る**（その週の失敗を 1 回ずつ拾い、2 回以上起きた型の無い物を先に出し、答えが足りないときに一覧を出さないこと）", "each": "test_failure_weekly.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_behavior_mutation.ts"], "umb": "**作法と体の変異試験の器の試験（TypeScript）が通る**（いまの本文といまのモデルの版で回した分だけを数え、約束の結びごとに、その行を抜いた効き目を言うこと）", "each": "test_behavior_mutation.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_behavior_scenes_manners.ts"], "umb": "**作法の場面の判定の試験（TypeScript）が通る**（約束どおりの答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_manners.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_behavior_scenes_bodies.ts"], "umb": "**体と査読の手引きの場面の判定の試験（TypeScript）が通る**（約束どおりの答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_bodies.ts", "timeout": 60},
