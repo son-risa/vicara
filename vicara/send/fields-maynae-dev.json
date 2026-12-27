@@ -1004,7 +1004,8 @@
     "would_stop",
     "write_failed",
     "writes_outside",
-    "wrote"
+    "wrote",
+    "zsh_pipestatus"
    ]
   },
   "rules": {

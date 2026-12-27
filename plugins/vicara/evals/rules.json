@@ -249,6 +249,7 @@
   ],
   "rc-guard/パイプの後ろで $? を読まない": [
    "deny_rc_after_pipe",
+   "deny_zsh_pipestatus",
    "rc_escaped",
    "rc_ok"
   ],
@@ -1921,6 +1922,11 @@
     "decision": "deny",
     "条": "rc-guard/パイプの後ろで $? を読まない",
     "旧名": "deny_rc_after_pipe"
+   },
+   "rc-guard/zsh_pipestatus": {
+    "decision": "deny",
+    "条": "rc-guard/パイプの後ろで $? を読まない",
+    "旧名": "deny_zsh_pipestatus"
    },
    "rc-guard/escaped": {
     "decision": "pass",
