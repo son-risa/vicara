@@ -11684,7 +11684,7 @@
   "find": "steps === null ? !onlyReads && /",
   "replace": "steps === null ? /",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh 8 種類（pr list・view・checks、run view・list・watch、repo view・list）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "読めない命令で読むだけの形を外さないと、引用の閉じ忘れで読めない gh pr view が止まる",
   "by": "skill"
  },
@@ -11693,7 +11693,7 @@
   "find": "const rawGh = onlyReads ? 0 : (said",
   "replace": "const rawGh = (said",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh 8 種類（pr list・view・checks、run view・list・watch、repo view・list）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "読むだけの gh を数えると、輪・$( )・2 つ目の cd の中の gh pr view が止まる（2026-12-23）",
   "by": "skill"
  },
@@ -11702,7 +11702,7 @@
   "find": "return !/(?<![\\w-])gh(?![\\w-])/u.test(left);",
   "replace": "return cmd.search(GH_READ) >= 0;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・書く api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "読むだけの gh が 1 つ在れば通す形にすると、並べて書いた gh pr create が輪の中で素通りする",
   "by": "skill"
  },
@@ -11711,16 +11711,16 @@
   "find": "if (GH_ESCAPED.test(cmd)) return false;",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・書く api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "逃がし字（\\n・\\t）のすぐ後の gh を見ないと、読むだけの gh の次の行に書いた送りが通る（#18 の査読）",
   "by": "skill"
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "(?:list|view|checks)|run",
-  "replace": "(?:list|view|checks|comment)|run",
+  "find": "(?:list|view|checks|diff|checkout)|run",
+  "replace": "(?:list|view|checks|diff|checkout|comment)|run",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言えない gh（create・merge・edit・comment・書く api・変数の副命令）が 1 つでも在れば、読むだけの gh が並んでいても前と同じに数えて止める",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "一覧に文を送る副命令が混ざると、$( ) の中の gh pr comment が確かめずに通る",
   "by": "skill"
  },
@@ -11807,10 +11807,10 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "const said = dataBlanked(cmd);",
+  "find": "const said = dataBlanked(cmd, typeof cwd === \"string\" ? cwd : null);",
   "replace": "const said = cmd;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と、file に書く本文（区切りを引用した heredoc。ほかの段が全部読むだけなら、後ろに段が在ってもよい）の中の gh・push・cd の字は数えず、公開の clone でも通す",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "データの字まで数えると、gh や push の字を探す・書き留めるだけの命令が止まる（2026-12-24）",
   "by": "skill"
  },
@@ -11819,16 +11819,16 @@
   "find": "lines.slice(n + 1).some((l) => l.trim()) || ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "書いた後の段を見ないと、書いて走らせる台本の gh が隠れる（2026-12-24）",
   "by": "skill"
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "w[0].split(/[\\s>]+/u).some((x) => RUN_PLACE.test(x))",
+  "find": "w[0].split(/[\\s>;&]+/u).some((x) => RUN_PLACE.test(x))",
   "replace": "false",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "git の hooks へ書く本文は、後の commit が走らせる（2026-12-24）",
   "by": "skill"
  },
@@ -11837,7 +11837,7 @@
   "find": "steps === null || !steps.every(ok)",
   "replace": "steps === null",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "読むだけでない段が在っても空けると、探した字を殻へ流す形が隠れる（2026-12-24）",
   "by": "skill"
  },
@@ -11846,7 +11846,7 @@
   "find": "return /^[a-z]$/u.test(rest[0] ?? \"\") && rest[1] === \"in\";",
   "replace": "return true;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "輪の変数が PATH だと、道具の探し先が替わる（2026-12-24）",
   "by": "skill"
  },
@@ -11855,7 +11855,7 @@
   "find": "return rest.every((w) => /^(?:-[a-np-zA-Z\\d,.]+|\\d+)$/u.test(w));",
   "replace": "return true;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "sort -o と uniq の 2 つ目の名は書き先になる（2026-12-24）",
   "by": "skill"
  },
@@ -11864,7 +11864,7 @@
   "find": " && !(head === \"rg\" && rest.some((w) => /^--(?:pre|hostname)/u.test(w)))",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "rg --pre は渡した語を走らせる（2026-12-24）",
   "by": "skill"
  },
@@ -11873,7 +11873,7 @@
   "find": "if (!to) return null;",
   "replace": "if (!to) continue;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "探した字を file に書く形は、後で走らせる台本になりうる（2026-12-24）",
   "by": "skill"
  },
@@ -15506,10 +15506,10 @@
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "|repo\\s+(?:view|list))(?=",
-  "replace": ")(?=",
+  "find": "|repo\\s+(?:view|list|clone)|",
+  "replace": "|",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh 8 種類（pr list・view・checks、run view・list・watch、repo view・list）だけの命令は、公開の clone の輪・$( )・2 つ目の cd・読めない形でも通す",
-  "promise": "PRM-1062",
+  "promise": "PRM-1077",
   "why": "repo の様子を輪の中で見るだけの命令が止まる（2026-12-27）",
   "by": "skill"
  },
@@ -15518,7 +15518,7 @@
   "find": "if (!ADDS_WORDS.test(cmd)) left = ",
   "replace": "left = ",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "eval が後ろに -X DELETE を足す形を、読むだけと言ってしまう（2026-12-27）",
   "by": "skill"
  },
@@ -15527,7 +15527,7 @@
   "find": "|(?:^|[;&|({\\n]|(?<![\\w-])(?:do|then|else))[ \\t]*\\.[ \\t]+[^\\s;&|]/u;",
   "replace": "/u;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "読み込んだ file が輪の変数を決め直すと、道の後ろに語が足される（2026-12-27）",
   "by": "skill"
  },
@@ -15536,7 +15536,7 @@
   "find": "every((v) => loopWord(cmd, v[1]))",
   "replace": "every(() => true)",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "裸の変数は殻が 2 語以上に割りうるので、方法や欄が隠れる（2026-12-27）",
   "by": "skill"
  },
@@ -15545,7 +15545,7 @@
   "find": "!SETS_NAMES.test(cmd) && ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "read や set -A で決め直した変数を、素の語と読んでしまう（2026-12-27）",
   "by": "skill"
  },
@@ -15554,7 +15554,7 @@
   "find": "sets.length > 0 && ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "この命令が決めていない変数を、素の語と読んでしまう（2026-12-27）",
   "by": "skill"
  },
@@ -15563,7 +15563,7 @@
   "find": "sets.every((m) => ",
   "replace": "sets.some((m) => ",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "輪の後ろで決め直した変数を、素の語と読んでしまう（2026-12-27）",
   "by": "skill"
  },
@@ -15572,7 +15572,7 @@
   "find": "|[;|)\\\\n\\`])`, \"gu\")",
   "replace": "|[;|)\\\\n\\` -])`, \"gu\")",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "道の後ろの -f や -X を見ないと、書く gh api が輪の中で通る（2026-12-27）",
   "by": "skill"
  },
@@ -15581,7 +15581,7 @@
   "find": "/^[\"']/u.test(where) || ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api（repos/ の道 1 つと、答えの形だけを決める旗）は、公開の clone の輪・$( )・2 つ目の cd の中でも数えずに通す",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "二重引用の中の変数は 1 語のままなので、止めると読むだけの命令が止まる（2026-12-27）",
   "by": "skill"
  },
@@ -15590,7 +15590,7 @@
   "find": "const notes = noteSpans(cmd);",
   "replace": "const notes = null as [number, number][] | null;",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）と、file に書く本文（区切りを引用した heredoc。ほかの段が全部読むだけなら、後ろに段が在ってもよい）の中の gh・push・cd の字は数えず、公開の clone でも通す",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "控えを書いた後に読むだけの段が続く命令が、本文の字で止まる（2026-12-27）",
   "by": "skill"
  },
@@ -15599,7 +15599,7 @@
   "find": " || (m && !place(m[2]))",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "決めていない変数の道は、git の hooks を指しうる（2026-12-27）",
   "by": "skill"
  },
@@ -15608,7 +15608,7 @@
   "find": "RUN_PLACE.test(v[2]) || ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "変数に git の hooks の道を入れると、そこへ書く本文が隠れる（2026-12-27）",
   "by": "skill"
  },
@@ -15617,7 +15617,7 @@
   "find": "set.has(v[1])) return false",
   "replace": "false) return false",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "決め直した変数では、どこへ書くかを 1 行ずつ読めない（2026-12-27）",
   "by": "skill"
  },
@@ -15626,7 +15626,7 @@
   "find": "bare.slice(1).every((w) => w === \"-p\" || place(w))",
   "replace": "true",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "git の hooks へ移ってから書く本文は、後の commit が走らせる（2026-12-27）",
   "by": "skill"
  },
@@ -15635,7 +15635,7 @@
   "find": "seg[0] === \"date\"",
   "replace": "true",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "書いた file を同じ命令で走らせる台本の gh が隠れる（2026-12-27）",
   "by": "skill"
  },
@@ -15653,7 +15653,7 @@
   "find": "|[\\w\\]]\\+?=\\(",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "配列に入れた gh api は、後ろで欄や方法を足せる（2026-12-27）",
   "by": "skill"
  },
@@ -15662,7 +15662,7 @@
   "find": "(?:[12]|&)?>>?(?:&[12]|",
   "replace": "[12]?>>?(?:&[12]|",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api（repos/ の道 1 つと、答えの形だけを決める旗）は、公開の clone の輪・$( )・2 つ目の cd の中でも数えずに通す",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "両方の出力を捨てる読むだけの命令が止まる（2026-12-27）",
   "by": "skill"
  },
@@ -15671,7 +15671,7 @@
   "find": "seg.slice(seg.findIndex((w) => !LEAD_WORD.has(w)))",
   "replace": "seg",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": "輪の中で git の hooks へ移ってから書く本文は、後の送りが走らせる（2026-12-27）",
   "by": "skill"
  },
@@ -15680,7 +15680,7 @@
   "find": "$|&(?!>)",
   "replace": "$|&",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "&> の & を呼び出しの終わりと読むと、その後ろの欄が隠れる（2026-12-27）",
   "by": "skill"
  },
@@ -15689,7 +15689,7 @@
   "find": "!/(?<!\\w)IFS(?!\\w)/u.test(cmd) && ",
   "replace": "",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "IFS を替えると、素の語の変数も 2 語以上に割れる（2026-12-27）",
   "by": "skill"
  },
@@ -15698,16 +15698,16 @@
   "find": "\\\\$\\\\w+(?!\\\\w)|",
   "replace": "\\\\$\\\\w+|",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけと言い切れない gh api（方法・欄・入力・見出し・repos/ でない道・語に割れうる変数・語を足す道具・命令の頭でない所）は、公開の clone の輪の中では前と同じに数えて止める",
-  "promise": "PRM-1063",
+  "promise": "PRM-1078",
   "why": "変数の多い道で判定が 60 秒より長くなり、門が間に合わない（2026-12-27）",
   "by": "skill"
  },
  {
   "file": "hooks/publish-guard.mts",
-  "find": "|\\.?hooks|\\.?githooks|",
-  "replace": "|hooks|githooks|",
+  "find": "|\\.?hooks|\\.?git-?hooks|",
+  "replace": "|hooks|git-?hooks|",
   "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
-  "promise": "PRM-1064",
+  "promise": "PRM-1079",
   "why": ".githooks へ書く本文は、後の送りが走らせる（2026-12-27）",
   "by": "skill"
  },
@@ -16288,14 +16288,698 @@
   "by": "skill"
  },
  {
-  "file": ".vicara/follow.json",
-  "find": "\"textNeedsCode\": true",
-  "replace": "\"textNeedsCode\": false",
-  "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする",
-  "promise": "PRM-1080",
-  "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る（2026-12-27）",
+  "file": "hooks/publish-guard.mts",
+  "find": "\\s+(?:view|list|watch|download)",
+  "replace": "\\s+(?:view|list|watch)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh の足した種類（pr diff・checkout、run download、repo clone、issue・release・workflow の list・view、release download、auth status）だけの命令は、公開の clone の輪の中でも通す",
+  "promise": "PRM-1077",
+  "why": "PR の差分や走行の結果を輪で読むだけの命令が止まる（2026-12-27）",
   "by": "skill"
  },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "issue\\s+(?:list|view)|release\\s+(?:list|view|download)|workflow\\s+(?:list|view)|auth\\s+status)",
+  "replace": "issue\\s+view)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh の足した種類（pr diff・checkout、run download、repo clone、issue・release・workflow の list・view、release download、auth status）だけの命令は、公開の clone の輪の中でも通す",
+  "promise": "PRM-1077",
+  "why": "issue や release を輪で読むだけの命令が止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(?:repos|search)/(?:",
+  "replace": "repos/(?:",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "検索の答えを輪で読むだけの命令が止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(?:-H|--header)[",
+  "replace": "(?:--header)[",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "答えの形を選ぶだけの見出しで止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "|'Accept: ?[\\\\w./+-]+')",
+  "replace": "|'[^']+')",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "方法を替える見出しの付いた呼び出しが、読むだけとして通る（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "once(m.index) || ",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "1 回だけ決めた repo の名を道に使うと止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const once = (at: number): boolean => sets.length === 1",
+  "replace": "const once = (at: number): boolean => true || sets.length === 1",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "2 語に割れる値を入れた変数の道が、読むだけとして通る（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(?![ \\t]+(?:-n[ \\t]+)?[\\w./~$-]+\\.sh(?![\\w.-]))",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "promise": "PRM-1078",
+  "why": "台本の file を走らせる段が在るだけで、読むだけの gh api が止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "free?.length ? blankOut(cmd, free) : notesBlanked(cmd)",
+  "replace": "notesBlanked(cmd)",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+  "promise": "PRM-1079",
+  "why": "file を直すだけの台本の中の字で止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "s.replace(NOT_SEND, \"    \")",
+  "replace": "s",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+  "promise": "PRM-1079",
+  "why": "git stash push と push の付く file 名で止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "const noSend = said !== cmd && !",
+  "replace": "const noSend = false && !",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+  "promise": "PRM-1079",
+  "why": "送りの字が残っていないのに、読めない命令として止まる（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": " || PY_NG.test(t)",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "python の台本の os.system が起こす送りを見落とす（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": " || JS_NG.test(t)",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "node の台本の execSync が起こす送りを見落とす（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (!q.includes(\"(\")) return null;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "中身が変数の台本を、起こせないと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "(!got.data && !cannotRun(cmd.slice(...bodies[doc])))",
+  "replace": "false",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "書いて走らせる台本の送りを見落とす（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "later && !spans.every",
+  "replace": "false && !spans.every",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "データの file を後の段が走らせる形を見落とす（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (RUNS_TEXT.test(s)) return null;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "殻へ渡した字を、起こせないと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (!INERT_HEADS.has(h)) return null;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "中身の分からない道具へ渡した字を、起こせないと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "if (!INERT_GIT.has(g[n] ?? \"\")) return null;",
+  "replace": "",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "命令を走らせる git の副命令へ渡した字を、起こせないと読む（2026-12-27）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/publish-guard.mts",
+  "find": "!RUN_PLACE.test(x) && !RUN_PLACE.test(y)",
+  "replace": "true",
+  "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+  "promise": "PRM-1079",
+  "why": "git や殻が走らせる場所へ書く本文を、起こせないと読む（2026-12-27）",
+  "by": "skill"
+ },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "  if (STARTS.test(t)) return false;\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "点の後の名・値として渡す eval で起こす python を、命令を起こせない字と読む",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "raw.normalize(\"NFKC\").replace(/\\\\\\r?\\n/gu, \" \")",
+    "replace": "raw",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "似た字と、\\ でつないだ行に隠れた os.system を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (f && !PY_OK.has(f[1] ?? f[2])) return false;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "同じ行の 2 つ目の from で取り込む、知らない部品を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "!m[2].split(\",\").every((w) => PY_OK.has(w.trim().split(/\\s+as\\s+/u)[0]))",
+    "replace": "false",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "同じ行の 2 つ目の import で取り込む、知らない部品を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (x === \"timeout\") {",
+    "replace": "if (x === \"timeout-\") {",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "timeout の後ろの命令を確かめない",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(w[k] ?? \"\").startsWith(\"-\") && !/^-[vV]$/u.test(w[k]); ) k++;",
+    "replace": "false; ) k++;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "command -p と time -p の後ろの命令を確かめない",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|\\w*(?:EDITOR|VISUAL|PAGER|BROWSER)",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "EDITOR に入れた殻を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "    if (handsOver(h, w.slice(k + 1))) return null;\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "file を走らせる旗（node --run・git -c）を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "        if (flat.replace(/\\$\\([^()]*\\)/gu, \"\").includes(\"$(\")) return null;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "入れ子の置換の外側の命令を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": ".split(/[;|\\n]|(?<![<>])&(?!>)/u)",
+    "replace": ".split(/\\n/u)",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "二重引用の置換の、2 つ目の段を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (later && said.length && (",
+    "replace": "if (false && (",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "printf が開く改行の後ろの os.system を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (!runsKnown(",
+    "replace": "if (false && !runsKnown(",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "書いた字を、前から在る台本へ渡す命令を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (bare && /[$`\\\\]/u.test(l)) return null;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "区切りの引用が無い本文の、殻が開く字を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": ".replace(/[\\\\'\"]/gu, \"\")",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "\\ で割った送りの綴りを見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "aliases)\\.[\\w-]+)(?:\\/|$)/iu",
+    "replace": "aliases)\\.[\\w-]+)(?:\\/|$)/u",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "大文字で書いたフックの置き場を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "return bodies === 1 && !a.some(",
+    "replace": "return true || !a.some(",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "標準入力から読ませる台本 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "return a[n + 1] === \"JQ\";",
+    "replace": "return true;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "判じずに渡した -c の本文 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "new Set([\"do\", \"then\", \"else\", \"elif\",",
+    "replace": "new Set([\"do\", \"then\", \"else\",",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "elif の後の台本 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "const SWAPS = new Set([\"cp\",",
+    "replace": "const SWAPS = new Set([",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "写して上書きした台本 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "const SWAPS_GIT = new Set([\"checkout\",",
+    "replace": "const SWAPS_GIT = new Set([",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "git が戻した台本 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "\\.git(?:\\/|[\"'`])|",
+    "replace": "\\.git\\/|",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "部品でつないだ git のフックの置き場 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(?=[\\s;&|)<>]|$)/u.exec(l.slice(i))",
+    "replace": "/u.exec(l.slice(i))",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "区切りの後ろに字が続く heredoc の、本文の後の送り を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "names.set(x, \"$?\");   // read sets",
+    "replace": "0;   // read sets",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "read が決めた名の台本 を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": ".vicara/follow.json",
+    "find": "\"textNeedsCode\": true",
+    "replace": "\"textNeedsCode\": false",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の追従: 設定 .vicara/follow.json は、約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする",
+    "promise": "PRM-1080",
+    "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る（2026-12-27）",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(f) => mine(f)",
+    "replace": "(f) => false",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+    "promise": "PRM-1079",
+    "why": "この命令が丸ごと書いた台本を走らせるだけで止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(OWN_TOOL.test(openName(f, names) ?? \"\") || ",
+    "replace": "(",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+    "promise": "PRM-1079",
+    "why": "repo の台帳の道具を走らせるだけで止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (!whole.has(nameOf(f) ?? \"\")) return false;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "先に在った台本を走らせる形を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (edits) return false;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "書いた台本を sed -i や PR の取り出しで替える形を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "return alone(f);",
+    "replace": "return true;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "書いた台本をほかの段が書き替える形を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|| (!added && !edits",
+    "replace": "|| (!edits",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "試験に書き足した送りを見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "sure && name !== null",
+    "replace": "name !== null",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "走らないことが在る書き込みを信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "`${cds}:${p}`",
+    "replace": "`0:${p}`",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "移った先の同じ名の台本を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|| known(y));",
+    "replace": "|| true);",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "node --test に渡した台本を見落とし、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "step.slice(-20))) step += \" \";",
+    "replace": "step.slice(-20))) step += \"\";",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "空白なしの > の書き先を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "&& x !== \"/dev/null\") to.push(x);",
+    "replace": "&& x !== \"/dev/null\" && w.length) to.push(x);",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "段の頭の書き先を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (WRITES.test(s)) return null;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "--output で替えた試験を信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "plain(x) && !GLOB.test(x) &&",
+    "replace": "plain(x) &&",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "型の名で替えた台本を信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(GLOB.test(args.at(-1) ?? \"\")",
+    "replace": "(false",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "型で当てた git の hooks への写しを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (x.includes(\"\\\\\")) return false;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "逃がした字の名で替えた台本を信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "w.some((x) => x.toLowerCase().includes(base(f)))",
+    "replace": "w.some((x) => x.includes(base(f)))",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "大文字の名で替えた台本を信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|$)/gu, \" \").includes(\">\")) return null;",
+    "replace": "|$)/gu, \" \").includes(\">>>\")) return null;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "引用の中の置換の書き先を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": ">{1,2}(?:[ \\t]*\\/dev\\/null|&\\d)(?=",
+    "replace": ">{1,2}(?:[ \\t]*\\/dev\\/zero|&\\d)(?=",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+    "promise": "PRM-1079",
+    "why": "引用の中の置換で /dev/null へ捨てる、ふだんの命令を止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "/\\\\[\"']/u.test(m[1])",
+    "replace": "/\\\\[\"']/u.test(\"\")",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "字でしかない引用符の間に隠した書き先を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "(?:--ou\\S*|-fprint",
+    "replace": "(?:--output\\S*|-fprint",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "略した --output で替えた試験を信じ、公開の repo への送りを通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|| rest.some((x) => /^(?:-[a-zA-Z]*t|--t)/u.test(x))",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "cp -t で型の場所へ写す形を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (m[1].includes(\"#\")) return null;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "註の引用符が隠した書き先を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "sed -n (?:'[\\\\d,$; p]+'|",
+    "replace": "sed -n (?:'[\\\\d,$; pw./a-z-]+'|",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "番号のほかの字を含む sed の台本を読まずに通し、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "const PLAIN_ARG = `[^\\\\s;&|()<>'\"\\\\\\\\-]",
+    "replace": "const PLAIN_ARG = `[^\\\\s;&|()<>'\"\\\\\\\\]",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "台本の後ろの、もう 1 つの旗を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "|\"[^-\"\\\\\\\\\\`(]",
+    "replace": "|'[^']*'|\"[^-\"\\\\\\\\\\`(]",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "台本の後ろの引用した旗を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "\"head\".padEnd(m.length)",
+    "replace": "m",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+    "promise": "PRM-1079",
+    "why": "番号で行を出すだけの sed を止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "\"export\", \"unset\", ",
+    "replace": "\"export\", \"unset\", \"sed\", \"awk\", ",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "決まった形でない sed と awk を読まずに通し、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "[^\\/\\\\\\n]*\\/g?$/u;",
+    "replace": "[^\\/\\\\\\n]*\\/.*$/u;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "置き換えの旗の w を見落とし、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "step.replace(ONE_SWAP, \"tee\")",
+    "replace": "step.replace(ONE_SWAP, \"head\")",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "sed -i が書く先を調べず、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (c === \"'\" && whole && (q ? SWAP",
+    "replace": "if (false && whole && (q ? SWAP",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+    "promise": "PRM-1079",
+    "why": "素の置き換えの sed -i を止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "swapped ||= t !== step;",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "sed -i を file を替えうる段に数えず、替わった台本を走らせる形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "if (t.includes(\"$\")) whole.clear();",
+    "replace": "if (t.includes(\"$\")) ;",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "変数の在る名への書きを見落とし、替わった台本を走らせる形を通す",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "[<>&-]|\\d+(?:[<>]|$)",
+    "replace": "[<>&-]|\\d+",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）",
+    "promise": "PRM-1079",
+    "why": "数字で始まる道を調べず、git の hooks へ書く形を通す",
+    "by": "skill"
+  },
   {
     "file": "hooks/shell-env.mts",
     "find": "; then setopt no_nomatch; fi`",

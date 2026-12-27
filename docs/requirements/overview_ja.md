@@ -843,7 +843,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22, D-33
 - 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 約束 61・試験 83・的 285
+- 約束 61・試験 89・的 361
 
   - PRM-409: publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のア…
   - PRM-410: publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める
@@ -902,10 +902,10 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
   - PRM-882: 公開の見張りは、設定・命令・中身を同じ先端から取る
   - PRM-883: 公開の見張りは、手元 CI の走行中か予約の間はその回を飛ばし、過程の一致だけで飛ばし続けたら記録して進む
   - PRM-1005: 公開の設定の読み手は、git の環境変数が別の repo を指していても、頼まれた木の設定を読む
-  - PRM-1062: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks、gh run view・list・watch、gh repo view・list を素の字で書いた形と、PRM…
-  - PRM-1063: publish-guard は、読むだけと言い切れる gh api を、読むだけの gh（PRM-1062）に数える
-  - PRM-1064: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
   - PRM-1065: publish-guard は、公開の repo への gh の語を一覧に当てるとき（PRM-432）、送り先を指す repo の旗（-R・--repo）の値を外す
+  - PRM-1077: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks・diff・checkout、gh run view・list・watch・download、gh repo v…
+  - PRM-1078: publish-guard は、読むだけと言い切れる gh api を、読むだけの gh（PRM-1077）に数える
+  - PRM-1079: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
 
 ### maynae に入れない物 (oss-boundary)
 

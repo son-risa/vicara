@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
@@ -78,6 +78,27 @@ function run(d: string, man: string, command: string, extra: Record<string, stri
   return { out: r.stdout ?? "", rows, status: r.status };
 }
 const blocked = (s: string) => s.includes('"deny"') || s.includes('"block"');
+//   One node judges a whole table: one node per command took minutes, and dozens of targets run these tables. `main` is called as the hook
+//   calls it; a crash is told apart from a stop / 表 1 つを node 1 つで判じる。1 命令ごとに node を立てると何分もかかり、何十本もの的がこの表を
+//   走らせる。呼ぶのは門が呼ぶのと同じ main。落ちた回は、止めた回と分ける
+//   The limit is for a whole table (213 commands: about 22 s here), so a slow machine does not turn it red / 制限時間は表 1 つの分（213 命令で約 22 秒）
+const JUDGE = `import { readFileSync } from "node:fs";
+const { gate, cwd, commands } = JSON.parse(readFileSync(0, "utf-8")), g = await import(gate), write = process.stdout.write.bind(process.stdout), out = [];
+let said = ""; process.stdout.write = (b) => { said += b; return true; };
+for (const command of commands) { said = ""; try { g.main({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd, tool_input: { command } }); out.push(said); } catch (e) { out.push("crash: " + e); } }
+write(JSON.stringify(out));`;
+function runAll(d: string, man: string, commands: string[], extra: Record<string, string> = {}): string[] {
+  const st = join(wk, `st${++seq}`);
+  mkdirSync(join(st, "home"), { recursive: true });
+  const r = spawnSync("node", ["--input-type=module", "-e", JUDGE], { input: JSON.stringify({ gate: pathToFileURL(GATE).href, cwd: d, commands }),
+    encoding: "utf-8", timeout: 300_000, maxBuffer: 1 << 26, env: { ...process.env, HOME: join(st, "home"), XDG_STATE_HOME: st, MAYNAE_STATE_DIR: join(st, "s"),
+      MAYNAE_GATE_DIR: join(st, "gate"), MAYNAE_GUARD_LOG: join(st, "g.jsonl"), CLAUDE_PLUGIN_ROOT: PLUGIN, VICARA_OSS_MANIFEST: man, MAYNAE_LANG: "ja",
+      VICARA_PUBLISH_CONFIG: conf(), MAYNAE_DENY_WORDS: mList(), ...extra } });
+  const out = JSON.parse(r.stdout || "[]") as string[];
+  assert.equal(out.length, commands.length, r.stderr);
+  assert.deepEqual(out.filter((o) => o.startsWith("crash: ")), [], "落ちた");
+  return out;
+}
 const PUB = "https://github.com/son-risa/maynae.git";
 //   A repo that is not public (the public vicara is checked too since 2026-12-16) / 公開でない repo（公開の vicara は 2026-12-16 から見る）
 const OTHER = "https://github.com/son-risa/req-tools.git";
@@ -1526,7 +1547,8 @@ test("publish-guard: 読むだけと言い切れない gh api（方法・欄・�
     ["eval で継ぐ", 'for n in 1; do eval "$(\ngh api repos/o/r\n) -X DELETE"; done'],
     ["読むだけの隣の create", loop("gh api repos/o/r; gh pr create --title t --body b")],
   ];
-  const bad = cases.filter(([, c]) => !blocked(run(d, man, c, vEnv()).out)).map(([l]) => l);
+  const outs = runAll(d, man, cases.map(([, c]) => c), vEnv());
+  const bad = cases.filter((_, i) => !blocked(outs[i])).map(([l]) => l);
   assert.deepEqual(bad, [], "通した");
 });
 
@@ -1547,12 +1569,71 @@ test("publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）
     ["1 字の変数の道", "S=/tmp/scratch; mkdir -p $S/n && cat > $S/n/a.md <<'E'\n$(gh api repos/x/y -f body=z)\nE\ngit log --oneline -1"],
     ["書いた後に読むだけの gh と検索", "cat > a.md <<'E'\ngh pr edit 3\nE\ngh pr checks 3 | head -2\ngrep -c 'gh pr edit' a.md"],
     ["数える検索", "grep -oE 'gh pr merge [^\"]{0,80}' README.md 2>/dev/null | sort | uniq -c | tail -5"],
+    //   A shell script written and only looked at: only the notes' own reading passes it / 殻の台本を書いて、見るだけ。控えの読みだけが通す（2026-12-27）
+    ["書いた後に読むだけの段（殻の台本）", "cat > t.sh <<'E'\ngh pr create --title t\nE\nls -l t.sh"],
   ];
-  const bad = cases.filter(([, c]) => blocked(run(d, man, c, vEnv()).out)).map(([l]) => l);
+  const outs = runAll(d, man, cases.map(([, c]) => c), vEnv());
+  const bad = cases.filter((_, i) => blocked(outs[i])).map(([l]) => l);
   assert.deepEqual(bad, [], "止めすぎ");
   //   The length and the newlines stay / 長さと改行は変わらない
   assert.equal(dataBlanked("cat > a <<'EOF'\ngh x\n\ngh\nEOF"), "cat > a <<'EOF'\n    \n\n  \nEOF");
   assert.equal(dataBlanked("grep 'gh y' a"), "grep '    ' a");
+});
+
+test("publish-guard: 読むだけの gh の足した種類（pr diff・checkout、run download、repo clone、issue・release・workflow の list・view、release download、auth status）だけの命令は、公開の clone の輪の中でも通す", () => {
+  const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
+  const kinds = ["pr diff 3", "pr checkout 3", "run download 5", "repo clone o/r", "issue list", "issue view 3", "release list", "release view v1", "release download v1", "workflow list", "workflow view x", "auth status"];
+  assert.deepEqual(passes(kinds.map((k) => [k, run(d, man, `for r in a b; do gh ${k}; done`, vEnv())])), []);
+});
+
+test("publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す", () => {
+  const { d, man } = repo(PUBV, "# x\nclean\n", "clean");
+  const go = (c: string) => run(d, man, c, vEnv());
+  assert.deepEqual([...passes([
+    ["Accept だけ", go("for f in a b; do gh api repos/o/r/contents/$f -H 'Accept: application/vnd.github.raw' > $f.json; done")],
+    ["search", go('for n in 1 2; do gh api "search/issues?q=repo:o/r+$n" --jq .total_count; done')],
+    ["1 回だけ決めた変数", go("R=o/r; gh api repos/$R/pulls; for n in 1 2; do gh api repos/$R/issues/$n; done")],
+    ["sh で file を走らせる隣", go("for n in 1 2; do gh api repos/o/r/issues/$n; sh x.sh; done")],
+  ]), ...stops([
+    ["2 回決めた変数", go("R=o/r; R=$X; for n in 1 2; do gh api repos/$R/issues/$n; done")],
+    ["別の見出しも在る", go("for n in 1 2; do gh api repos/o/r -H 'Accept: a/b' -H 'X-HTTP-Method-Override: DELETE'; done")],
+    ["sh -c の隣", go("for n in 1 2; do gh api repos/o/r/issues/$n; sh -c x.sh; done")],
+  ])], []);
+});
+
+test("publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す", () => {
+  const { d, man } = repo("https://github.com/son-risa/vicara.git", "# x\nclean\n", "clean");
+  const cases: [string, string][] = [
+    ["file を直す python", "python3 -I - <<'E'\nimport json, re\np = 'a.md'\ns = open(p).read().replace('gh pr create', 'git push origin x')\nopen(p, 'w').write(s)\nE\ngit diff --stat"],
+    ["書いて走らせる台本", "S=/tmp/s; cat > $S/x.py <<'E'\nimport json\nprint('gh pr merge 3')\nE\npython3 -I $S/x.py && git status --short"],
+    ["試験を書いて走らせる", "cat > t.test.ts <<'E'\nimport { test } from \"node:test\";\ntest(\"x\", () => { const m = /a/u.exec(\"git push\"); });\nE\nnode --test t.test.ts > o.txt 2>&1; rc=$?; echo rc=$rc"],
+    ["commit の文", "git add -A && git commit -q -F - <<'E'\nread `gh pr create` and `git push`\nE\ngit log --oneline -1"],
+    ["node -e の配列", "node -e 'const fs = require(\"fs\"); console.log(fs.readFileSync(\"a\", \"utf8\").includes(\"git push\"))'"],
+    ["python3 -c", "python3 -c 'print(\"gh pr create\")' | head -1"],
+    ["輪の中の検索と file への書き出し", "for f in a b; do grep -n 'gh pr create' $f > $f.txt; done; wc -l a.txt"],
+    ["二重引用の検索の型", "command grep -nE \"gh api|git push\" a.ts | cut -c1-80"],
+    ["repo の台帳の道具", "cat > a.md <<'E'\nuse gh pr create\nE\nnode packages/core/bin/ratchet-target.ts --check"],
+    ["引用なしの区切りで、開く字の無い本文", "cat > a.md <<EOF\nuse gh pr create\nEOF\ngit status --short; python3 -c 'print(1)'"],
+    ["枝を作ってから書く", "git switch -q -c x; cat > a.md <<'E'\nuse gh pr create\nE\ngit -c user.name=a commit -qm m a.md"],
+    ["名の似た設定の見本", "cat > .env.example <<'E'\nuse gh pr create\nE\ngit diff --stat"],
+    ["git stash push", "git stash push -q -m x -- a.ts; git status --short"],
+    ["git help push", "git help push | col -b"],
+    ["push の付く file 名", "for f in a b; do git show $f:hooks/push-guard.mts > /tmp/push.diff; done"],
+    ["前から在る台本を丸ごと書き替える", "cat > runs.py <<'E'\nprint('gh pr create')\nE\npython3 runs.py"],
+    ["移ってから書いて走らせる台本", "cd sub && cat > a.py <<'E'\nprint('gh pr create')\nE\npython3 a.py > o.txt 2>&1; tail -3 o.txt"],
+    ["repo の試験を全部", "cat > a.md <<'E'\nuse gh pr create\nE\nnode --test tests/*.ts"],
+    ["elif の後の検索", "if grep -q 'gh pr create' a; then ls; elif grep -q 'gh api' b; then ls; fi"],
+    ["空白なしの > で控えを写す", "cat > a.md <<'E'\nuse gh pr create\nE\ncat a.md>b.md 2>/dev/null; wc -l b.md 2>&1"],
+    ["引用の中の置換で /dev/null へ捨てる", "cat > a.md <<'E'\nuse gh pr create\nE\necho \"n=$(wc -l < a.md 2>/dev/null) $(ls b 2>&1)\" > o.txt"],
+    ["番号で行を出す sed", "cat > a.md <<'E'\nuse gh pr create\nE\nsed -n '2,5p' a.md > b.md 2>/dev/null; sed -n 3p \"$f\"; cat a.md | sed -n '1p;$p'; echo \"$(sed -n 1,2p a.md)\""],
+    ["素の置き換えの sed -i", "cat > a.md <<'E'\nuse gh pr create\nE\nsed -i '' 's/new w/we/g' a.md b.json; wc -l a.md"],
+  ];
+  mkdirSync(join(d, "sub"));
+  writeFileSync(join(d, "runs.py"), "import subprocess\n");
+  writeFileSync(join(d, "plain.mts"), "import { readFileSync } from \"node:fs\";\nconsole.log(readFileSync(\"a.md\", \"utf8\").length);\n");
+  const outs = runAll(d, man, cases.map(([, c]) => c), vEnv());
+  const bad = cases.filter((_, i) => blocked(outs[i])).map(([l]) => l);
+  assert.deepEqual(bad, [], "止めすぎ");
 });
 
 test("publish-guard: データと言い切れない字は前と同じに数えて止める（殻や python へ流す heredoc・書いて走らせる台本・区切りを引用しない heredoc・空の heredoc・置換・検索でない引用・git の hooks へ書く形）", () => {
@@ -1587,9 +1668,30 @@ test("publish-guard: データと言い切れない字は前と同じに数え�
     ["区切りの語と同じ名の道具", doc("cat > Makefile", "", "'make'").replace(/EOF$/u, "make\nmake")],
     ["書いた本文を PR に出す", "cat > b.md <<'EOF'\nuse gh pr create\nEOF\nfor i in 1; do gh pr create --title t --body-file b.md; done"],
     ["書いて commit のフックへ", doc("cat > t.sh", "\ngit add t.sh && git commit -m x")],
-    ["書いた後に node", doc("cat > t.mts", "\nnode t.mts")],
-    ["書いた後に試験", doc("cat >> t.ts", "\nwc -l t.ts; node --test t.ts")],
-    ["変数の道に書いて走らせる", "S=/tmp/s; " + doc("cat > $S/x.py", "\npython3 $S/x.py")],
+    ["書いた後に node（命令を起こせる台本）", "cat > t.mts <<'E'\nimport { execSync } from \"node:child_process\";\nfor (const i of [1]) execSync(\"gh pr create --title t\");\nE\nnode t.mts"],
+    ["書いた後に試験（別の file を読む台本）", "cat >> t.ts <<'E'\nimport { run } from \"./run.ts\";\nrun(\"gh pr create --title t\");\nE\nwc -l t.ts; node --test t.ts"],
+    ["変数の道に書いて走らせる", "S=/tmp/s; cat > $S/x.py <<'E'\nimport subprocess\nsubprocess.run(\"gh pr create --title t\", shell=True)\nE\npython3 $S/x.py"],
+    ["os.system の台本", "python3 -I - <<'E'\nimport os\nos.system(\"gh pr create --title t\")\nE"],
+    ["別名で取り込む台本", "cat > a.py <<'E'\nfrom os import system as s\ns(\"gh pr create --title t\")\nE\npython3 a.py"],
+    ["filter の無い git-hooks", doc("cat > git-hooks/pre-push", "\nls")],
+    ["殻の別名の file", doc("cat > ~/.bash_aliases", "\nls")],
+    ["殻の設定の続きの file", doc("cat > ~/.zshrc.local", "\nls")],
+    ["; で .githooks へ移って書く", doc("cd .githooks; cat > pre-push")],
+    ["echo で書いた台本を走らせる", "echo 'import os; os.system(\"gh pr create --title t\")' > x.py; python3 x.py"],
+    ["echo を python へ流す", "echo 'import os; os.system(\"gh pr create --title t\")' | python3 -"],
+    ["データの名の台本を走らせる", "cat > a.txt <<'E'\nimport os\nos.system(\"gh pr create --title t\")\nE\npython3 a.txt"],
+    ["データを台本へ写して走らせる", "cat > a.txt <<'E'\nimport os\nos.system(\"gh pr create --title t\")\nE\ncp a.txt b.py; python3 b.py"],
+    ["取り込み済みの execSync を使う続き", "cat >> t.ts <<'E'\nexecSync(\"gh pr create --title t\");\nE\nnode --test t.ts"],
+    ["awk の system", "cat > a.txt <<'E'\ngh pr create --title t\nE\nawk '{system($0)}' a.txt"],
+    ["awk から殻へ", "cat > a.txt <<'E'\ngh pr create --title t\nE\nawk '{print | \"sh\"}' a.txt"],
+    ["変数だけの台本", "cat > a.txt <<'E'\ngh pr create --title t\nE\npython3 -c \"$X\""],
+    ["1 行に 2 つの本文", "cat > a.py <<'A' > b.md <<'B'\ngh pr create\nA\ngh pr create\nB"],
+    ["包んだ殻で走らせる", "cat > a.txt <<'E'\ngh pr create --title t\nE\ntimeout 5 sh a.txt"],
+    ["git の hooks の場所のデータ", "cat > .githooks/run.txt <<'E'\ngh pr create --title t\nE\ngit add -A"],
+    ["起こせる台本を残す", "cat > x.py <<'E'\nimport os\nos.system(\"gh pr create --title t\")\nE\ngit add x.py"],
+    ["一覧に無い道具", "cat > a.md <<'E'\ngh pr create --title t\nE\n./run a.md"],
+    ["一覧に無い git", "cat > a.md <<'E'\ngh pr create --title t\nE\ngit bisect run x"],
+    ["GIT の変数を決める", "cat > a.md <<'E'\ngh pr create --title t\nE\nGIT_EDITOR=x git commit"],
     ["決めていない変数の道", doc("cat > $S/pre-commit", "\necho ok")],
     ["後で決める変数の道", doc("cat > $S/pre-commit", "\nS=/tmp/s")],
     ["変数がフックの置き場", "S=.git/hooks; " + doc("cat > $S/pre-commit", "\necho ok")],
@@ -1606,6 +1708,40 @@ test("publish-guard: データと言い切れない字は前と同じに数え�
     ["書いた後の本物", doc("cat > a.md", "\nfor i in 1; do gh pr create --title t --body b; done")],
     ["書いた後の送り", "cat > a.md <<'E'\ngit push\nE\nfor r in public; do git push $r b; done"],
     ["閉じない本文", "echo ok; cat > a.md <<'E'\nfor i in 1; do gh pr create; done"],
+    ["os の別名", "python3 -I - <<'E'\nimport os as o\no.system('gh pr create --title t')\nE"],
+    ["os を入れた変数", "python3 -I - <<'E'\nimport os\nrun = os\nrun.system('gh pr create --title t')\nE"],
+    ["括弧で囲んだ os", "python3 -I - <<'E'\nimport os\n(os).system('gh pr create --title t')\nE"],
+    ["行をつないだ os.system", "python3 -I - <<'E'\nimport os\nos.\\\nsystem('gh pr create --title t')\nE"],
+    ["似た字の system", "python3 -I - <<'E'\nimport os\nos.ｓystem('gh pr create --title t')\nE"],
+    ["値として渡す eval", "python3 -I - <<'E'\nlist(map(eval, [\"gh pr create --title t\"]))\nE"],
+    ["system という名へ受ける形", "python3 -I - <<'E'\nimport os\nmatch os:\n    case object(system=f): f('gh pr create --title t')\nE"],
+    ["同じ行の 2 つ目の import", "python3 -I - <<'E'\nimport sys; import runner\nrunner.run('gh pr create --title t')\nE"],
+    ["同じ行の 2 つ目の from", "python3 -I - <<'E'\nimport sys; from runner import run\nrun('gh pr create --title t')\nE"],
+    ["try の行の import", "python3 -I - <<'E'\ntry: import runner\nexcept Exception: pass\nrunner.run('gh pr create --title t')\nE"],
+    ["点で始まる from", "python3 -I - <<'E'\nfrom .runner import run\nrun('gh pr create --title t')\nE"],
+    ["printf が開く改行", "printf 'y = 1\\nimport runner\\nrunner.run(\"gh pr create --title t\")\\n' > x.py && python3 x.py"],
+    ["printf の 16 進の字", "printf 'y = 1\\nimport os\\nos.\\x73ystem(\"gh pr create --title t\")' > x.py && python3 x.py"],
+    ["timeout の後の file", "cat > r.txt <<'E'\ngh pr create --title t\nE\nchmod +x r.txt && timeout -k 5 60 ./r.txt"],
+    ["command -p の後の file", "cat > r.txt <<'E'\ngh pr create --title t\nE\ncommand -p ./r.txt"],
+    ["time -p の後の file", "cat > r.txt <<'E'\ngh pr create --title t\nE\ntime -p ./r.txt"],
+    ["timeout の後の変数", "echo 'gh pr create --title t' | while read -r l; do timeout 60 $l; done"],
+    ["引用した道の file", "cat > a.txt <<'E'\ngh pr create --title t\nE\n'/tmp/a b.txt'"],
+    ["入れ子の置換", "cat > x.txt <<'E'\ngh pr create --title t\nE\necho \"$(sh x.txt $(true))\""],
+    ["置換の 2 つ目の段", "cat > x.txt <<'E'\ngh pr create --title t\nE\necho \"$(true; ./x.txt)\""],
+    ["awk -f", "cat > x.txt <<'E'\nBEGIN { system(\"gh pr create --title t\") }\nE\nawk -f x.txt"],
+    ["awk の変数の台本", "cat > x.txt <<'E'\nBEGIN { system(\"gh pr create --title t\") }\nE\nP=$(cat x.txt); awk \"$P\""],
+    ["node --run", "cat > package.json <<'E'\n{\"scripts\": {\"p\": \"gh pr create --title t\"}}\nE\nnode --run p"],
+    ["python3 -m", "cat > x.txt <<'E'\ngh pr create --title t\nE\npython3 -m runner x.txt"],
+    ["git -c の設定", "cat > x.txt <<'E'\ngh pr create --title t\nE\ngit -c core.fsmonitor='sh x.txt' status"],
+    ["git の旗の道具", "cat > x.txt <<'E'\ngh pr create --title t\nE\ngit fetch --upload-pack='sh x.txt' origin"],
+    ["EDITOR を決める", "cat > x.txt <<'E'\ngh pr create --title t\nE\nEDITOR='sh x.txt' git commit --amend"],
+    ["前から在る台本へ渡す", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode runs.mts cmds.txt"],
+    ["見つからない台本へ渡す", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode none.mts cmds.txt"],
+    ["< で読ませる台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode < runs.mts"],
+    ["移った先が読めない台本へ渡す", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\ncd $OLD; node plain.mts cmds.txt"],
+    ["引用なしの区切りの本文の変数", "cat > x.md <<EOF\ngh pr create $X\nEOF"],
+    ["大文字のフックの置き場", "cat > a.txt <<'E'\ngh pr create --title t\nE\ncp a.txt .GIT/HOOKS/pre-commit"],
+    ["綴りを割った送り", "git stash push; for n in 1; do git pu\\sh origin main; done"],
     ["本文を管へ", doc("cat > a.md", "\ncat a.md | sh")],
     ["書いた後に file へ", doc("cat > a.md", "\necho x > b.sh")],
     ["書いた後に置換", doc("cat > a.sh", "\necho $(./a.sh)")],
@@ -1618,7 +1754,118 @@ test("publish-guard: データと言い切れない字は前と同じに数え�
     ["git の旗で設定を替える", "git --config-env=core.pager=X grep 'gh pr create'"],
     ["git grep の結果を開く道具", "git grep -O'gh pr create' x; git grep --open-files-in-pager=sh 'gh pr create'"],
     ["PATH を替える", "PATH=.:$PATH; " + doc("cat > ls", "\nls")],
+    //   Forms the second review of this change found (2026-12-27) / この変更の 2 回目の査読が見つけた形（2026-12-27）
+    ["前から在る台本に書き足して走らせる", "cat >> runs.py <<'E'\nrun('gh pr create --title t')\nE\npython3 runs.py"],
+    ["前から在る試験に書き足して走らせる", "cat >> tests/test_x.ts <<'E'\nrun('gh pr create --title t');\nE\nnode --test tests/test_x.ts"],
+    ["tee -a で書き足して走らせる", "tee -a plain.mts <<'E'\nrun('gh pr create --title t')\nE\nnode plain.mts"],
+    ["- の後の < で読ませる台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\npython3 - < runs.py"],
+    ["管で読ませる台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\ncat runs.py | python3"],
+    ["置換で渡す台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\npython3 -c \"$(cat runs.py)\""],
+    ["まとめた旗の台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\npython3 -uc 'import subprocess; subprocess.run(open(\"cmds.txt\").read(), shell=True)'"],
+    ["引用をつないだ台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\npython3 -c 'import subprocess; subprocess.run(open('\"'\"'cmds.txt'\"'\"').read(), shell=True)'"],
+    ["elif の後の台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nif false; then ls; elif node runs.mts; then ls; fi"],
+    ["試験として走らせる台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode --test runs.mts"],
+    ["写して上書きした台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\ncp runs.mts plain.mts; node plain.mts"],
+    ["git が戻した台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\ngit checkout old -- plain.mts; node plain.mts"],
+    ["書いた後で写して上書きした台本", "cat > a.mts <<'E'\nconsole.log('gh pr create --title t');\nE\ncp runs.mts a.mts; node a.mts"],
+    ["字を替えて作った台本", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nsed -e 's/a/b/' runs.mts > n.mts; node n.mts"],
+    ["read が決める台本の名", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nX=plain.mts; read X < p.txt; node $X"],
+    ["部品でつないだフックの置き場", "python3 - <<'E'\nimport os\np = os.path.join('.git', 'hooks', 'post-commit')\nopen(p, 'w').write('''#!/bin/sh\ngh pr create --title t\n''')\nos.chmod(p, 0o755)\nE\ngit commit -qm x"],
+    ["区切りの後ろに続く字", "cat > a.md <<E.x\nz\nE.x\nfor i in 1; do gh pr create --title t; done\nE\n"],
+    ["awk の字の中の ; の後の |", "echo 'gh pr create --title t' | awk '{ c=\"sh\"; print \"cd .;\" $0 | c }'"],
+    ["絶対の道で試験に書き足し、移って走らせる", "cat >> /p/tests/test_x.ts <<'E'\nrun('gh pr create --title t');\nE\ncd /p && node --test tests/test_x.ts"],
+    ["元の枝を付けて枝を作ってから走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ngit switch -c fix origin/main && python3 a.py"],
+    ["PR の枝を取ってから走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ngh pr checkout 5 && python3 a.py"],
+    ["書いた台本を sed -i で替えて走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nsed -i '' 's/^X = print/X = os.popen/' a.py && python3 a.py"],
+    ["書いた台本を awk が書き替えて走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nawk '{print > \"a.py\"}' runs.py; python3 a.py"],
+    ["頭に代入の付いた cp", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nLC_ALL=C cp runs.py a.py; python3 a.py"],
+    ["書いた台本を cat で書き替えて走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncat runs.py > ./a.py; python3 a.py"],
+    ["無いときだけ書く台本", "[ -f runs.py ] || cat > runs.py <<'E'\nprint('gh pr create --title t')\nE\npython3 runs.py"],
+    ["在るときだけ書く台本", "[ -f x ] && cat > runs.py <<'E'\nprint('gh pr create --title t')\nE\npython3 runs.py"],
+    ["if の中で書く台本", "if [ -f x ]; then\ncat > runs.py <<'E'\nprint('gh pr create --title t')\nE\nfi\npython3 runs.py"],
+    ["/dev/stdin を台本に渡す", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\ncat runs.py | python3 /dev/stdin"],
+    ["輪の 2 周目に替わる台本", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nfor n in 1 2; do python3 a.py; cat runs.py > a.py; done"],
+    ["輪の 2 周目に別の場所で走る台本", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nfor n in 1 2; do python3 a.py; cd sub; done"],
+    ["移ってから走らせる同じ名の台本", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncd sub; python3 a.py"],
+    ["別の値に決め直した道の台本", "S=/tmp/a; cat > $S/a.py <<'E'\nprint('gh pr create --title t')\nE\nS=/tmp/b; python3 $S/a.py"],
+    ["台本を取り込む試験の旗", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode --test --test-reporter=./runs.mts tests/test_x.ts"],
+    ["出力先の後に書いた試験", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode --test tests/test_x.ts 2>&1 runs.mts"],
+    ["-e の後の旗", "cat > cmds.txt <<'E'\ngh pr create --title t\nE\nnode -e 'console.log(1)' -r ./runs.mts"],
+    ["前から在る、命令を起こさない台本", "cat > a.md <<'E'\nuse gh pr create\nE\nnode plain.mts a.md"],
+    ["移った先の台本", "cat > a.md <<'E'\nuse gh pr create\nE\ncd sub; node ../plain.mts"],
+    ["前から在る、命令を起こさない台本に書き足す", "cat >> plain.py <<'E'\nprint('gh pr create')\nE\npython3 plain.py"],
+    ["値として渡す vars", "python3 - <<'E'\nimport os\nv = vars\nv(os)['sys' + 'tem']('gh pr create --title t')\nE"],
+    ["表に入れた exec", "python3 - <<'E'\n{1: exec}[1](\"gh pr create --title t\")\nE"],
+    //   Forms the fourth review found: a place to write that was not read / 4 回目の査読が見つけた、書き先を見落とす形（2026-12-27）
+    ["空白なしの > でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\ncat n.md>.husky/pre-commit; git commit -m x"],
+    ["空白なしの &> でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\ncat n.md&>.husky/pre-commit; git commit -m x"],
+    ["段の頭の > でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\n> .husky/pre-commit cat n.md; git commit -m x"],
+    [">& でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\ncat n.md >& .husky/pre-commit; git commit -m x"],
+    ["1<> でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\ncat n.md 1<>.husky/pre-commit; git commit -m x"],
+    ["sed の w でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 'w .husky/pre-commit' n.md; git commit -m x"],
+    ["sed の s の旗の w でフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 's/a/a/w .husky/pre-commit' n.md; git commit -m x"],
+    ["型で当てたフックの置き場へ写す", "cat > n.md <<'E'\ngh pr create --title t\nE\ncp n.md .husk?/pre-commit; git commit -m x"],
+    ["空白なしの > で書いた台本を替える", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncat runs.py>a.py; python3 a.py"],
+    ["型で当てた名で書いた台本を替える", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncat runs.py > ?.py; python3 a.py"],
+    ["逃がした字の名で書いた台本を替える", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncat runs.py > ./a\\.py; python3 a.py"],
+    ["大文字の名で書いた台本を替える", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncat runs.py > A.py; python3 a.py"],
+    ["git の --output で試験を替える", "cat > n.md <<'E'\ngh pr create --title t\nE\ngit show HEAD:runs.mts --output=tests/test_x.ts; node tests/test_x.ts"],
+    //   Forms the fifth review found: inside `"$( )"`, sed and awk / 5 回目の査読が見つけた形: 引用の中の置換と、sed・awk の書き先（2026-12-27）
+    ["引用の中の置換からフックの置き場へ", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(cat n.md>.husky/pre-commit)\"; git commit -m x"],
+    ["引用の中の置換の 1<>", "cat > n.md <<'E'\ngh pr create --title t\nE\necho \"done $(cat n.md 1<>.husky/pre-commit)\"; git commit -m x"],
+    ["引用の中の置換の sed の w", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(sed -n 'w .husky/pre-commit' n.md)\"; git commit -m x"],
+    ["引用の中の置換の awk の書き先", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(awk '{print > f}' f=.husky/pre-commit n.md)\"; git commit -m x"],
+    ["引用の中の置換で、字でしかない引用符に隠した書き先", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(echo \\\" > .husky/pre-commit \\\")\"; git commit -m x"],
+    ["引用の中の置換で書いた台本を替える", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nx=\"$(cat runs.py>a.py)\"; python3 a.py"],
+    ["timeout の後の sed の w", "cat > n.md <<'E'\ngh pr create --title t\nE\ntimeout 5 sed -n 'w .husky/pre-commit' n.md; git commit -m x"],
+    ["引用しない sed の w", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 1,9w.husky/pre-commit n.md; git commit -m x"],
+    ["[/] の後の sed の w", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 's/[/]/x/w .husky/pre-commit' n.md; git commit -m x"],
+    ["名を変数で渡す awk の書き先", "cat > n.md <<'E'\ngh pr create --title t\nE\nawk -v f=.husky/pre-commit '{print > f}' n.md; git commit -m x"],
+    ["略した --output", "cat > n.md <<'E'\ngh pr create --title t\nE\ngit show HEAD:runs.mts --outp=tests/test_x.ts; node tests/test_x.ts"],
+    ["cp -t の型", "cat > n.md <<'E'\ngh pr create --title t\nE\ncp -t .husk? n.md; git commit -m x"],
+    //   Forms the sixth review found: the scripts of sed and awk are read only in set forms now / 6 回目の査読が見つけた形: sed と awk の台本は、決まった形だけを読む（2026-12-27）
+    ["awk の型の中の引用符の後の書き先", "cat > n.md <<'E'\ngh pr create --title t\nE\nawk '/\"/{print > \".husky/pre-commit\"}' n.md; git commit -m x"],
+    ["sed の台本を変数で渡す", "cat > n.md <<'E'\ngh pr create --title t\nE\nS='w .husky/pre-commit'; sed -n \"$S\" n.md; git commit -m x"],
+    ["引用しない変数の awk の台本", "cat > n.md <<'E'\ngh pr create --title t\nE\nP='{print > \".husky/pre-commit\"}'; awk $P n.md; git commit -m x"],
+    ["引用しない変数の sed の台本", "cat > n.md <<'E'\ngh pr create --title t\nE\nS=w.husky/pre-commit; sed -n $S n.md; git commit -m x"],
+    ["引用でつないだ awk の台本", "cat > n.md <<'E'\ngh pr create --title t\nE\nawk '{print '\">\"' f}' f=.husky/pre-commit n.md; git commit -m x"],
+    ["sed の区切りが型の中に在る", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 's|[^|]*|&|w .husky/pre-commit' n.md; git commit -m x"],
+    ["引用の中の置換の註に在る引用符", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(ls # don't\ncat n.md > .husky/pre-commit # don't\n)\"; git commit -m x"],
+    ["値を受ける sed の旗", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n -l 5 w.husky/pre-commit n.md; git commit -m x"],
+    ["引用の中の置換で、変数の sed の台本", "cat > n.md <<'E'\ngh pr create --title t\nE\nS='w .husky/pre-commit'; x=\"$(sed -n \"$S\" n.md)\"; git commit -m x"],
+    ["tar で広げる", "cat > n.md <<'E'\ngh pr create --title t\nE\ntar xf a.tgz -C .husky; git commit -m x"],
+    //   Forms the seventh review found: sed and awk are not read now, but for two set forms / 7 回目の査読が見つけた形: sed と awk は、決まった 2 つの形のほかは読まない（2026-12-27）
+    ["引用の中の置換で awk の後の sed", "cat > n.md <<'E'\ngh pr create --title t\nE\nx=\"$(awk '{print $1}' n.md | sed -n 'w .husky/pre-commit')\"; git commit -m x"],
+    ["台本の前に書き先の在る awk", "cat > n.md <<'E'\ngh pr create --title t\nE\nawk 2> /dev/null '{print > \".husky/pre-commit\"}' n.md; git commit -m x"],
+    ["素の字に引用がくっつく sed", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n p';w .husky/pre-commit' n.md; git commit -m x"],
+    ["台本が置換の sed", "cat > n.md <<'E'\ngh pr create --title t\nE\necho 'w .husky/pre-commit' > s.txt; sed -n \"$(cat s.txt)\" n.md; git commit -m x"],
+    ["番号の後の、もう 1 つの台本", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 'p' -e 'w .husky/pre-commit' n.md; git commit -m x"],
+    ["番号の後の、引用した旗", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 1p '-ew .husky/pre-commit' n.md; git commit -m x"],
+    ["番号の後の、引用しない旗", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 1p -ew.husky/pre-commit n.md; git commit -m x"],
+    ["番号の sed が置き場へ書く", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -n 1,9p n.md > .husky/pre-commit; git commit -m x"],
+    ["素の置き換えで置き場を直す", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -i '' 's/a/b/' .husky/pre-commit; git commit -m x"],
+    ["置き換えの旗の w", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -i '' 's/a/b/w .husky/pre-commit' n.md; git commit -m x"],
+    ["書いた台本を、番号の sed で写して走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nsed -n 1p a.py > b.py; python3 b.py"],
+    ["本文から行を抜いて台本を書く", "sed -n 2p > a.py <<'E'\nx = '''\nprint('gh pr create --title t')\n'''\nE\npython3 a.py"],
+    //   Forms the eighth review found / 8 回目の査読が見つけた形（2026-12-27）
+    ["引用の中の sed -i に在る置換", "echo \"steps\nsed -i '' 's/OLD/$(gh pr create --title t)/' n.md\ndone\""],
+    ["引用の中の sed -i に在る逆引用符", "echo \"(sed -i '' 's/OLD/`gh pr create --title t`/' n.md)\""],
+    ["書いた台本を輪の sed -i で直して走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nfor f in a; do sed -i '' 's/print/import os;os.system/' $f.py; done; python3 a.py"],
+    ["書いた台本を輪の変数の名で上書きして走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nfor f in a; do cat b.txt > $f.py; done; python3 a.py"],
+    ["数字で始まる道の置き場", "cat > n.md <<'E'\ngh pr create --title t\nE\ncp n.md 1/.husky/pre-commit; git commit -m x"],
+    //   One guard alone stops each of these / 次の 7 つは、1 つの守りだけが止める（2026-12-27）
+    ["書いた台本を folder ごと写して上書きしてから走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ncp -R old/. .; python3 a.py"],
+    ["find -exec で殻へ渡す", "cat > n.md <<'E'\ngh pr create --title t\nE\nfind . -name n.md -exec sh {} +"],
+    ["二重引用の置換の、2 つ目の段", "cat > n.md <<'E'\ngh pr create --title t\nE\necho \"$(date | ./send.sh)\""],
+    ["printf が開く改行で、取り込まれる部品を書く", "cat > a.py <<'E'\nimport json\nprint(json)\nE\nprintf 'y = 1\\nimport runner\\nrunner.run(\"gh pr create --title t\")' > json.py; python3 a.py"],
+    ["書いた台本を別の枝へ移ってから走らせる", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\ngit checkout other; python3 a.py"],
+    ["書いた台本を指す名を read が決め直す", "cat > a.py <<'E'\nprint('gh pr create --title t')\nE\nX=a.py; read X < p.txt; python3 $X"],
+    ["sed -i の後で試験を走らせる", "cat > n.md <<'E'\ngh pr create --title t\nE\nsed -i '' 's/a/b/' x.txt; node --test tests/*.ts"],
   ];
-  const bad = cases.filter(([, c]) => !blocked(run(d, man, c).out)).map(([l]) => l);
+  writeFileSync(join(d, "plain.mts"), "console.log(1);\n");
+  writeFileSync(join(d, "runs.py"), "import subprocess\ndef run(c): subprocess.run(c, shell=True)\n");
+  writeFileSync(join(d, "runs.mts"), "import { execSync } from \"node:child_process\";\nexecSync(process.argv[2]);\n");
+  const outs = runAll(d, man, cases.map(([, c]) => c));
+  const bad = cases.filter((_, i) => !blocked(outs[i])).map(([l]) => l);
   assert.deepEqual(bad, [], "通した");
 });

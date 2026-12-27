@@ -296,31 +296,34 @@ const GH_RAW = /(?<![\w.-])gh(?![\w.-])\s+(?:[A-Za-z]|-R|--repo(?![\w-]))/gu;
 //   cd) loses nothing, so they are not counted. One gh word outside the list → counted as before /
 //   読むだけで文を送らない gh。命令の gh の語が全部これなら、段で読めなくても（輪・$( )・2 つ目の cd）見落とす物が無いので数えない。
 //   一覧の外の gh の語が 1 つでも在れば、前と同じに数える
-const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*(?:[\w./-]+|"[\w./${}-]+")\s+)?(?:pr\s+(?:list|view|checks)|run\s+(?:view|list|watch)|repo\s+(?:view|list))(?=[\s;&|)"'`]|$)/gu;
+const GH_READ = /(?<![\w.-])gh\s+(?:(?:-R|--repo)[=\s]\s*(?:[\w./-]+|"[\w./${}-]+")\s+)?(?:pr\s+(?:list|view|checks|diff|checkout)|run\s+(?:view|list|watch|download)|repo\s+(?:view|list|clone)|issue\s+(?:list|view)|release\s+(?:list|view|download)|workflow\s+(?:list|view)|auth\s+status)(?=[\s;&|)"'`]|$)/gu;
 //   gh right after an escape (`\ngh`, `\tgh`): printf, echo -e or $'…' makes it a word of its own, so it is not "only reads" (review, 2026-12-23) /
 //   逃がし字のすぐ後の gh（`\ngh`・`\tgh`）。printf・echo -e・$'…' が 1 つの語に開くので、読むだけとは言わない（査読、2026-12-23）
 const GH_ESCAPED = /\\\w+gh(?![\w-])/u;
 //   `gh api` that only reads, written whole (2026-12-27, the owner's choice): gh where a command starts, one path under repos/, and flags
-//   that only shape the answer; then the call ends. Any other word (a method, a field, an input, a header) leaves it counted. A variable
-//   in the path is read inside double quotes, or bare when it is a loop's plain word: a shell may split a bare one into more words /
+//   that only shape the answer; then the call ends. Any other word (a method, a field, an input, a header other than Accept) leaves it counted. A variable
+//   in the path is read inside double quotes, or bare when it is a loop's plain word or a name set once to a plain word: a shell may split a bare one into more words /
 //   読むだけの `gh api` を丸ごと書いた形（2026-12-27、オーナーの決め）。命令の頭の gh・repos/ の道 1 つ・答えの形だけを決める旗で、そこで呼び出しが
-//   終わる。ほかの語（方法・欄・入力・見出し）が在れば数える。道の変数は、二重引用の中か、輪の素の語のときの裸だけを読む（殻は裸の変数を 2 語以上に割りうる）
+//   終わる。ほかの語（方法・欄・入力・Accept でない見出し）が在れば数える。道の変数は、二重引用の中か、輪の素の語か 1 回だけ素の語に決めた名のときの裸だけを読む（殻は裸の変数を 2 語以上に割りうる）
 //   `(?!\w)`: a name is read one way only, or many variables make the match very slow / 名の読み方を 1 通りにする。無いと変数が多い道で急に遅くなる
 const API_VAR = "\\$\\w+(?!\\w)|\\$\\{\\w+\\}", API_HOLE = "\\{(?:owner|repo|branch)\\}";
-const API_WHERE = `(?:"/?repos/(?:[\\w./?=&%:@+,~-]|${API_HOLE}|${API_VAR})+"|'/?repos/[^'\\n]+'|/?repos/(?:[\\w./?=%:@+,~-]|${API_HOLE}|${API_VAR})+)`;
-const API_FLAG = `(?:--paginate|--slurp|--silent|(?:--jq|-q)[ \\t=]+(?:'[^']*'|"(?:[^"\\\\\`$]|\\\\[^\\n])*"|\\.[\\w.]*))`;
+const API_WHERE = `(?:"/?(?:repos|search)/(?:[\\w./?=&%:@+,~-]|${API_HOLE}|${API_VAR})+"|'/?repos/[^'\\n]+'|/?repos/(?:[\\w./?=%:@+,~-]|${API_HOLE}|${API_VAR})+)`;
+const API_FLAG = `(?:(?:-H|--header)[ \\t=]+(?:"Accept: ?[\\w./+-]+"|'Accept: ?[\\w./+-]+')|--paginate|--slurp|--silent|(?:--jq|-q)[ \\t=]+(?:'[^']*'|"(?:[^"\\\\\`$]|\\\\[^\\n])*"|\\.[\\w.]*))`;
 const API_TO = "(?:[ \\t]*(?:[12]|&)?>>?(?:&[12]|[ \\t]*(?:[\\w./~$-]+(?![\\w./~$-])|\"[\\w./~$-]+\")))*";
 const GH_API_READ = new RegExp(`(?<=(?:^|[;&|(\\n\`]|(?<![\\w-])(?:do|then|else))[ \\t]*)gh[ \\t]+api(?:[ \\t]+${API_FLAG})*[ \\t]+(${API_WHERE})(?:[ \\t]+${API_FLAG})*${API_TO}[ \\t]*(?=$|&(?!>)|[;|)\\n\`])`, "gu");
 //   Tools that may add words to a call, or run text, and a call kept in an array (`a=(gh api …)`), anywhere in the command: then no `gh api` is read as only reading /
 //   呼び出しに語を足すか、文を走らせうる道具と、配列に入れた呼び出し（`a=(gh api …)`）。命令のどこかに在れば、`gh api` を読むだけとは言わない
-const ADDS_WORDS = /(?<![\w.-])(?:xargs|parallel|eval|source|alias|(?:ba|z|da|k)?sh)(?![\w.-])|[\w\]]\+?=\(|(?<![\w-])-exec|(?:^|[;&|({\n]|(?<![\w-])(?:do|then|else))[ \t]*\.[ \t]+[^\s;&|]/u;
+const ADDS_WORDS = /(?<![\w.-])(?:xargs|parallel|eval|source|alias|(?:ba|z|da|k)?sh(?![ \t]+(?:-n[ \t]+)?[\w./~$-]+\.sh(?![\w.-])))(?![\w.-])|[\w\]]\+?=\(|(?<![\w-])-exec|(?:^|[;&|({\n]|(?<![\w-])(?:do|then|else))[ \t]*\.[ \t]+[^\s;&|]/u;
 //   Builtins that set a name without `name=` / `名=` と書かずに名を決める組み込み
 const SETS_NAMES = /(?<![\w.-])(?:read|typeset|declare|local|getopts|mapfile|readarray|select|vared|set[ \t]+-A|printf[ \t]+-v)(?=[ \t\n;"']|$)/u;
-/** Is this name set only as the variable of a `for … in` over plain words / その名は、素の語を回す for の変数としてだけ決まるか */
+/** Is this name set only as the variable of a `for … in` over plain words, or once, at the head of a step, to one plain word /
+ *  その名は、素の語を回す for の変数としてだけ決まるか、段の頭で 1 回だけ素の語 1 つに決まるか */
 function loopWord(cmd: string, name: string): boolean {
   const sets = [...cmd.matchAll(new RegExp(`(?<![\\w$])${name}(?=(?:\\[[^\\]\\n]*\\])?[+:]*=|[ \\t]+in[ \\t])`, "gu"))];
-  return !SETS_NAMES.test(cmd) && !/(?<!\w)IFS(?!\w)/u.test(cmd) && sets.length > 0 && sets.every((m) => /(?:^|[\s;&|(])for[ \t]+$/u.test(cmd.slice(0, m.index))
-    && /^\w+[ \t]+in(?:[ \t]+[\w./:@+][\w./:@+-]*)+[ \t]*(?:;|\n)/u.test(cmd.slice(m.index)));
+  const once = (at: number): boolean => sets.length === 1 && /(?:^|[;&|\n])[ \t]*$/u.test(cmd.slice(0, at))
+    && new RegExp(`^${name}=[\\w./:@][\\w./:@+-]*[ \\t]*(?:;|\\n|&&)`, "u").test(cmd.slice(at));
+  return !SETS_NAMES.test(cmd) && !/(?<!\w)IFS(?!\w)/u.test(cmd) && sets.length > 0 && sets.every((m) => once(m.index) || (/(?:^|[\s;&|(])for[ \t]+$/u.test(cmd.slice(0, m.index))
+    && /^\w+[ \t]+in(?:[ \t]+[\w./:@+][\w./:@+-]*)+[ \t]*(?:;|\n)/u.test(cmd.slice(m.index))));
 }
 export function ghOnlyReads(cmd: string): boolean {
   if (GH_ESCAPED.test(cmd)) return false;
@@ -821,7 +824,7 @@ const NAME = "(?!-)[\\w./~@+-]+";
 const WRITE_ONLY = new RegExp(`^\\s*(?:(?:cd|mkdir(?:[ \\t]+-p)?)(?:[ \\t]+${NAME})+[ \\t]*(?:&&|;|\\n)\\s*)*`
   + `(?:cat[ \\t]*>>?[ \\t]*(${NAME})|tee(?:[ \\t]+-a)?[ \\t]+(${NAME}))[ \\t]*<<[ \\t]*(['"])(\\w+)\\3[ \\t]*\\n`, "u");
 //   A place git or a shell runs files from / git や殻が file を走らせる場所
-const RUN_PLACE = /(?:^|\/)(?:\.git|\.husky|\.?hooks|\.?githooks|\.config|\.[a-z_]*(?:rc|profile|env|config|login|logout))(?:\/|$)/u;
+const RUN_PLACE = /(?:^|\/)(?:\.git|\.husky|\.?hooks|\.?git-?hooks|\.config|\.[a-z_]*(?:rc|profile|env|config|login|logout|aliases)|\.(?:zsh|bash|z)_?(?:rc|env|profile|login|logout|aliases)\.[\w-]+)(?:\/|$)/iu;
 
 /** The searched words of a command whose steps are all `ok`; null when it holds anything this cannot read / 段が全部 `ok` の命令の、検索の語の所。
  *  ここで読めない物が在れば null */
@@ -889,15 +892,24 @@ function noteSpans(cmd: string): [number, number][] | null {
 }
 
 /** The command as the counts below read it (2026-12-24, the owner's choice): the spelling of a send or of gh is counted anywhere in the
- *  text, so a search for the words, or a note holding them, was stopped. Three forms are blanked to spaces, each read whole, and any other
+ *  text, so a search for the words, or a note holding them, was stopped. Four forms are blanked to spaces, each read whole, and any other
  *  command comes back as written: (1) a command that writes one text file and ends there: the body; (2) a command whose every step only
  *  reads: a word of a search (grep, rg, git grep, jq) that is one single-quoted string; (3) a command that writes
- *  notes and otherwise only reads (noteSpans). Places and newlines do not move /
+ *  notes and otherwise only reads (noteSpans); (4) text that cannot start a command (inertSpans). A `push` that git does not send with is
+ *  blanked too (NOT_SEND). Places and newlines do not move /
  *  下の数えが読む命令（2026-12-24、オーナーの決め）。送りと gh の綴りは字の全体から数えるので、その語を探す命令や、その語を含む控えの本文で止まった。
- *  空白にする形は 3 つで、どれも命令の全体を読んで決める。ほかの命令は書いたまま返す。(1) file を 1 つ書いて、そこで終わる命令の本文。
+ *  空白にする形は 4 つで、どれも命令の全体を読んで決める。ほかの命令は書いたまま返す。(1) file を 1 つ書いて、そこで終わる命令の本文。
  *  (2) 段が全部読むだけの命令の、検索（grep・rg・git grep・jq）の丸ごと 1 つの一重引用の語。(3) 控えを書き、ほかの段は読むだけの
- *  命令（noteSpans）。位置と改行は動かない */
-export function dataBlanked(cmd: string): string {
+ *  命令（noteSpans）。(4) 命令を起こせない字（inertSpans）。送りでない `push`（NOT_SEND）も空ける。位置と改行は動かない */
+export function dataBlanked(cmd: string, cwd: string | null = null): string {
+  const free = inertSpans(cmd, cwd);
+  return notASend(free?.length ? blankOut(cmd, free) : notesBlanked(cmd));
+}
+//   A `push` that git does not send with: git stash push, git help push, and a file name after a slash (hooks/push-guard.mts) /
+//   送りでない `push`: git stash push・git help push と、斜線の後の file 名（hooks/push-guard.mts）
+const NOT_SEND = /(?<=(?<![\w.-])git[ \t]+(?:-C[ \t]+[\w./~$-]+[ \t]+)?(?:stash|help)[ \t]+)push(?![\w.-])|(?<=\w[/:])push(?=[\w.-]*\.(?:mts|ts|diff|txt|md|json|out|log)(?![\w.-]))/gu;
+const notASend = (s: string): string => s.replace(NOT_SEND, "    ");
+function notesBlanked(cmd: string): string {
   const spans: [number, number][] = [];
   const notes = noteSpans(cmd);
   const w = WRITE_ONLY.exec(cmd);
@@ -905,13 +917,340 @@ export function dataBlanked(cmd: string): string {
   else if (w) {
     //   The first line that is the marker closes the body; after it, nothing / 区切りの語だけの最初の行が本文を閉じる。その後ろには何も無い
     const a = w[0].length, lines = cmd.slice(a).split("\n"), n = lines.indexOf(w[4]);
-    if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || w[0].split(/[\s>]+/u).some((x) => RUN_PLACE.test(x))) return cmd;
+    if (n < 0 || lines.slice(n + 1).some((l) => l.trim()) || w[0].split(/[\s>;&]+/u).some((x) => RUN_PLACE.test(x))) return cmd;
     spans.push([a, a + lines.slice(0, n).join("\n").length]);
   } else {
     const quiet = cmd.includes("'") ? searchSpans(cmd, readStep) : null;
     if (quiet === null) return cmd;
     spans.push(...quiet);
   }
+  return blankOut(cmd, spans);
+}
+
+// ---- Text that cannot start a command (2026-12-27, the owner's choice) / 命令を起こせない字（2026-12-27、オーナーの決め） ----
+//   Every step begins with a word of this list, or the command comes back as written and is counted as before /
+//   段の頭が全部この一覧に在る命令だけを読む。1 つでも外れれば書いたまま返し、前と同じに数える
+const INERT_HEADS = new Set([...READS, "mkdir", "cp", "mv", "rm", "ln", "tee", "date", "node", "python3", "python", "export", "unset", "sort", "uniq", "diff", "cmp",
+  "timeout", "uptime", "pgrep", "ps", "wait", "sleep", "test", "[", "[[", "for", "while", "in", "do", "done", "if", "then", "else", "elif", "fi", "gh", "git", "comm", "stat", "find", "shasum", "paste", "nl", "mktemp", "set", "kill", "false", "exit", "touch", "chmod", "command", "time", "nohup", "break", "continue", "read", "cksum", "du", "df"]);
+const INERT_GIT = new Set([...LOOK_GIT, "add", "commit", "fetch", "checkout", "switch", "clone", "worktree", "ls-tree", "ls-remote", "merge-base", "rev-list", "cat-file", "remote", "branch", "merge", "push", "show-ref", "blame", "archive", "restore", "apply", "init", "stash", "help"]);
+//   A shell, or a tool that runs the text it is given / 殻と、渡された字を走らせる道具
+const RUNS_TEXT = /(?<![\w.-])(?:xargs|parallel|eval|source|alias|trap|ssh|sudo|doas|env|exec|perl|ruby|osascript|make|npx|npm|watch|script|tmux|(?:ba|z|da|k)?sh)(?![\w.-])|(?<![\w-])-(?:exec|execdir|ok|okdir)(?![\w-])|(?:^|[;&|({\n])[ \t]*\.[ \t]/u;
+//   Modules that start no command, and the spellings that do / 命令を起こさない部品と、起こす書き方
+const PY_OK = new Set(["json", "re", "sys", "collections", "datetime", "hashlib", "glob", "math", "itertools", "textwrap", "statistics", "csv", "string", "time", "random", "pathlib", "os", "os.path", "io", "difflib", "unicodedata", "base64", "functools", "html", "argparse", "copy", "bisect", "tempfile"]);
+const JS_OK = new Set(["fs", "path", "os", "url", "crypto", "util", "assert", "assert/strict", "readline", "perf_hooks", "test", "buffer", "fs/promises"]);
+const PY_NG = /\bsubprocess\b|\bos\s*\.\s*(?:system|popen|exec\w*|spawn\w*|posix_spawn\w*|fork\w*|startfile)\b|\bfrom\s+os\s+import\b|(?<![\w.])(?:eval|exec|compile|getattr|globals|locals|vars|__import__)\s*\(|\b__(?:builtins|import|dict|getattribute|globals|subclasses)__\b|\bimportlib\b|\bctypes\b|\bpty\b|\brunpy\b|\bsys\s*\.\s*modules\b/u;
+//   The same names after any dot, the built-in names passed on as a value, and the names with two underscores but the plain ones /
+//   どの点の後でも同じ名、値として渡す組み込みの名、下線 2 つの名（ふつうの物を除く）
+const STARTS = /\.(?:\s|#[^\n]*\n)*(?:system|popen\w*|posix_spawn\w*|exec[lv]\w*|spawn\w*|fork\w*|startfile|modules|eval|dlopen)\b|\b(?:system|popen|startfile)\s*=(?!=)|\b(?:builtins|bltns|breakpoint|create_subprocess\w*)\b|[(=,[:]\s*(?:eval|exec|compile|getattr|require|vars|globals|locals)\s*(?:[,)\]}\n;]|$)|\b__(?!(?:name|main|file|init|doc|future|all|len|str|repr)__)\w+__\b|\b(?:globalThis|process)\s*\[|\[\s*['"`]constructor|\b(?:from|import)\s*\/[*/]/u;
+const JS_NG = /child_process|(?<![\w.])(?:exec|execFile|spawn|fork)(?:Sync)?\s*\(|\bcreateRequire\b|getBuiltinModule|\bprocess\s*\.\s*binding\b|worker_threads|(?<![\w.])eval\s*\(|(?<![\w.])Function\s*\(|\bnode:(?:vm|cluster|repl|module|inspector)\b|\.\s*constructor\s*[.([]|\bimport\s*\((?!\s*['"]node:(?:fs|path|os|url|util|crypto)['"]\s*\))|\brequire\s*\((?!\s*['"](?:node:)?(?:fs|path|os|url|crypto|util|assert)['"]\s*\))/u;
+//   The name of a place git or a shell runs files from / git や殻が file を走らせる場所の名
+const RUN_NAME = /\.git(?:\/|["'`])|\.husky|hooks\/(?:pre|post)-|hooksPath|\.(?:zsh|bash)(?:rc|env|_?profile|_aliases)\b|\.profile\b|\.gitconfig/u;
+/** Is this text, run by python or node, sure to start no command? It imports only the modules above and holds none of the spellings that do /
+ *  python か node が走らせても、命令を起こせないと言い切れる字か。上の部品だけを取り込み、起こす書き方が 1 つも無い */
+export function cannotRun(raw: string): boolean {
+  //   Python reads look-alike letters as plain ones, and joins a line that ends with a backslash / python は似た字を素の字に読み、\ で終わる行をつなぐ
+  const t = raw.normalize("NFKC").replace(/\\\r?\n/gu, " ");
+  if (RUN_NAME.test(t) || PY_NG.test(t) || JS_NG.test(t)) return false;
+  if (STARTS.test(t)) return false;
+  //   Every import of python, also after `;` and `:`. One this cannot read is not on the list / python の import を全部読む（`;` と `:` の後も）
+  for (const m of t.matchAll(/(?:^|[;:])[ \t\f]*(import|from)\b[ \t]*([^\n;#]*)/gmu)) {
+    if (m[1] === "from") {
+      const f = /^([\w.]+?)[ \t]*(?<![\w])import\b|^([\w.]+)[ \t]+import\b/u.exec(m[2]);
+      if (f && !PY_OK.has(f[1] ?? f[2])) return false;
+    } else if (!/^["'{*(]|\bfrom\s*["']/u.test(m[2]) && !m[2].split(",").every((w) => PY_OK.has(w.trim().split(/\s+as\s+/u)[0]))) return false;
+  }
+  for (const m of t.matchAll(/\b(?:from|import)\s*(['"])([^'"\n]+)\1/gu)) if (!JS_OK.has(m[2].replace(/^node:/u, ""))) return false;
+  return true;
+}
+const LEADS = new Set(["do", "then", "else", "elif", "command", "time", "nohup", "if", "while", "!", "{"]);
+/** The first word after `do`, `command -p`, `timeout -k 5 60` and the like / `do`・`command -p`・`timeout -k 5 60` などの後ろの最初の語の番号 */
+function skipLeads(w: string[], from: number): number {
+  let k = from;
+  for (;;) {
+    const x = w[k] ?? "";
+    if (x === "timeout") {
+      for (k++; (w[k] ?? "").startsWith("-"); k++) if (/^(?:-[ks]|--signal|--kill-after)$/u.test(w[k])) k++;
+      k++;
+    } else if (x === "command" || x === "time" || x === "nohup") {
+      for (k++; (w[k] ?? "").startsWith("-") && !/^-[vV]$/u.test(w[k]); ) k++;
+    } else if (LEADS.has(x)) k++;
+    else return k;
+  }
+}
+const SAYS = new Set(["grep", "egrep", "fgrep", "rg", "jq", "echo", "printf", "pgrep"]);
+const DATA_FILE = /\.(?:md|txt|json|jsonl|ndjson|nd|ndj|tsv|csv|log|out|err|html|diff|patch)$/u;
+const CODE_FILE = /\.(?:py|ts|mts|mjs|js|cjs|tgz)$/u;
+const GLOB = /[*?[{]/u;
+const KNOWN_NAMES = new Set(["HOME", "PWD", "TMPDIR"]);
+const wordsOf = (s: string): string[] => s.trim().split(/\s+/u).filter(Boolean);
+const OUT = />{1,2}(?:&(?:\d+|-)(?=[\s;&|()<>]|$)|(?![>&|!(])[ \t]*)/uy;
+//   Flags and commands that take a place to write as a plain word / 書き先を、ふつうの語で受ける旗と命令
+const WRITES = /(?:^|\s)(?:--ou\S*|-fprint\S*|-fls)(?=[\s=]|$)|(?:^|\s)archive\s(?:.*\s)?-[a-zA-Z]*o/u;
+//   sed and awk are not read, but for two forms, each a whole step's head: lines by number, which is what `head` does, and one plain
+//   `sed -i '' 's/…/…/'`, which writes the files it names as `tee` does. Reading their scripts missed a spelling in four reviews in a row /
+//   sed と awk は読まない。例外は 2 つの形だけ: 番号で行を出す形（`head` と同じ）と、素の `sed -i '' 's/…/…/'`（名指した file へ書く。
+//   `tee` と同じ）。台本を読み解く作りは、査読 4 回続けて綴りを 1 つ見落とした（2026-12-27）
+//   After the script: names and places to write, up to the end of the step. No other flag (GNU sed reads `-e` there too), no `<<` /
+//   台本の後ろ: 段の終わりまで、名と書き先だけ。ほかの旗（GNU の sed はそこの `-e` も読む）と `<<` は無い
+const PLAIN_ARG = `[^\\s;&|()<>'"\\\\-][^\\s;&|()<>'"\\\\]*`;
+const PLAIN_REST = `(?=(?:[ \\t]+(?:${PLAIN_ARG}|"[^-"\\\\\`(][^"\\\\\`(]*"|\\d?>{1,2}(?:&\\d|[ \\t]*${PLAIN_ARG})))*[ \\t]*(?:[;&|)\\n]|$))`;
+const LINES_OF = new RegExp(`(?<=^|[\\s;&|(])sed -n (?:'[\\d,$; p]+'|"[\\d,; p]+"|[\\d,]+p)${PLAIN_REST}`, "gu");
+/** The same length, so every place in the text stays where it was. It holds nothing the shell opens, so it may stand inside a quote too /
+ *  長さは同じ。字の位置は動かない。殻が開く字を含まないので、引用の中に在っても隠す物が無い */
+const plainTools = (t: string): string => t.replace(LINES_OF, (m) => "head".padEnd(m.length));
+//   The swap is seen on a step whose quotes are read already: E is the empty word, S the script / 置き換えは、引用を読み終えた段で見る。E は空の語、S は台本
+const SWAP_TEXT = /^s\/[^\/\\[\n]+\/[^\/\\\n]*\/g?$/u;
+const ONE_SWAP = new RegExp(`(?<=^\\s*(?:\\w+\\s+)?)sed -i E S${PLAIN_REST}`, "u");
+/** One step: how many heredoc bodies it takes, and whether they only go to files that hold data. Null when it writes or moves to a place
+ *  that git or a shell runs files from, to a place this cannot read, or to a file that is neither data nor a script of python or node /
+ *  1 段が受ける heredoc の数と、その本文がデータの file にだけ行くか。git や殻が走らせる場所・読めない場所・データでも python や node の台本でもない
+ *  file へ書くか移る段は null */
+function stepPlaces(s: string, names: Map<string, string>): { bodies: number; data: boolean; to: string[] } | null {
+  const w: string[] = [], to: string[] = [];
+  let bodies = 0;
+  for (let n = 0, all = wordsOf(s); n < all.length; n++) {   // where it writes, wherever that stands in the step / 書き先は、段のどこに在っても読む
+    if (/^<<-?\w*/u.test(all[n]) && !all[n].startsWith("<<<")) { bodies++; continue; }
+    const m = /^(?:\d+|&)?>{1,2}(.*)$/u.exec(all[n]);
+    const x = m ? m[1] || all[++n] || "" : "";
+    if (!m) w.push(all[n]); else if (!/^&(?:\d+|-)$/u.test(x) && x !== "/dev/null") to.push(x);
+  }
+  if (WRITES.test(s)) return null;
+  const plain = (x: string): boolean => {
+    let y = x;
+    if (x.includes("\\")) return false;
+    for (let n = 0; n < 5 && y.includes("$"); n++) y = y.replace(/\$\{?(\w+)\}?/gu, (all, v: string) => KNOWN_NAMES.has(v) ? "/h" : names.get(v) ?? all);
+    return !y.includes("$") && !/[VQ]$/u.test(y) && !RUN_PLACE.test(x) && !RUN_PLACE.test(y);
+  };
+  if (w.includes("rg") && w.some((x) => /^--(?:pre|hostname)/u.test(x))) return null;
+  let k = skipLeads(w, 0);
+  if (w[k] === "export") k++;
+  for (; /^\w+=/u.test(w[k] ?? ""); k++) {
+    const e = w[k].indexOf("="), n = w[k].slice(0, e), v = w[k].slice(e + 1);
+    if (/^path$/iu.test(n)) { if (!v.split(":").every((x) => /^\/|^\$[A-Z{]/u.test(x))) return null; continue; }
+    if (/^(?:IFS|BASH_ENV|ENV|ZDOTDIR|SHELL|LESS\w*|NODE_\w+|PYTHON\w+|GIT_\w+|GH_\w+|LD_\w+|DYLD_\w+|\w*(?:EDITOR|VISUAL|PAGER|BROWSER))$/u.test(n)
+      && !/^(?:GIT_(?:AUTHOR|COMMITTER)_\w+|PYTHON(?:DONTWRITEBYTECODE|IOENCODING|UNBUFFERED|UTF8))$/u.test(n)) return null;
+    names.set(n, names.has(n) && names.get(n) !== v ? "$?" : v);   // set twice: unknown / 2 度決めた名は分からない
+  }
+  k = skipLeads(w, k);
+  if (w[k] === "read") for (const x of w.slice(k + 1)) if (/^\w+$/u.test(x)) names.set(x, "$?");   // read sets it: unknown / read が決める名は分からない
+  if (w[k] === "for") {
+    if (/^path$/iu.test(w[k + 1] ?? "")) return null;
+    if (!w.slice(k + 3).some((x) => RUN_PLACE.test(x) || /[$VQ]/u.test(x))) names.set(w[k + 1], "w");
+    return to.length ? null : { bodies: 0, data: true, to };
+  }
+  const head = w[k] ?? "", rest = w.slice(k + 1);
+  if (["cd", "pushd", "mkdir", "cp", "mv", "ln", "touch", "tee", "chmod"].includes(head)) {
+    const args = rest.filter((x) => !/^(?:[<>&-]|\d+(?:[<>]|$))/u.test(x) || x === "-");
+    if (!args.every(plain) || (/^(?:cd|pushd|cp|mv|ln)$/u.test(head) && (GLOB.test(args.at(-1) ?? "") || rest.some((x) => /^(?:-[a-zA-Z]*t|--t)/u.test(x))))) return null;
+    if (head === "tee") to.push(...args);
+  }
+  if (!to.every((x) => plain(x) && !GLOB.test(x) && (DATA_FILE.test(x) || CODE_FILE.test(x)))) return null;
+  if ((head === "sort" || head === "uniq") && !readStep([head, ...rest.filter((x) => !/[<>&]/u.test(x))])) return null;
+  const runner = /^python3?$|^node$/u.test(head);
+  if (bodies && !(((head === "cat" || head === "tee") && to.length) || runner || (head === "git" && rest.includes("commit")))) return null;
+  return { bodies, data: head === "git" || (!runner && to.length > 0 && to.every((x) => DATA_FILE.test(x))), to };
+}
+//   Flags that do not make node, python or git run something else / node・python・git に、ほかの物を走らせない旗
+const NODE_FLAG = /^(?:-|-[epcv]|--(?:eval|print|check|version|test(?:-(?:only|name-pattern=\S+|skip-pattern=\S+|concurrency=\d+|timeout=\d+|reporter=\w+|reporter-destination=\w+))?|input-type=\S+|no-warnings|trace-\w+|stack-size=\d+|max-old-space-size=\d+|experimental-(?:strip-types|transform-types|test-[\w-]+)(?:=\S+)?))$/u;
+const PY_FLAG = /^-[IuBEsSOqVc]*$/u;
+const GIT_SET = /^(?:user\.\w+|safe\.directory|core\.quotepath|color\.\w+|advice\.\w+|commit\.gpgsign|log\.\w+)=/iu;
+const GIT_RUNS = /^(?:--(?:upload-pack|receive-pack|exec|ext-diff|textconv|open-files-in-pager|template|config)\b|-O|\w+::)/u;
+/** Does this step hand control to something this cannot read: a flag that runs a file, a setting of git /
+ *  この段は、読めない物に走りを渡すか: file を走らせる旗・git の設定 */
+function handsOver(h: string, args: string[]): boolean {
+  if (h === "node" || h === "python" || h === "python3") {
+    for (let n = 0; n < args.length && /^-./u.test(args[n]); n++) {
+      if (h !== "node" && args[n] === "-m") return !/^(?:json\.tool|py_compile)$/u.test(args[n + 1] ?? "");
+      if (!(h === "node" ? NODE_FLAG : PY_FLAG).test(args[n])) return true;
+      //   node goes on to read flags after the text of -e / node は -e の本文の後の旗も読む
+      if (h === "node" && /^(?:-[ep]|--(?:eval|print))$/u.test(args[n])) { n++; continue; }
+      if (h !== "node" && /^-[A-Za-z]*c$/u.test(args[n])) return false;
+    }
+    return false;
+  }
+  if (h === "git") return args.some((x, n) => (args[n - 1] === "-c" && !args.slice(0, n - 1).some((y) => INERT_GIT.has(y)) && !GIT_SET.test(x)) || GIT_RUNS.test(x));
+  return false;
+}
+//   Tools of the repositories that take no command from a file: tests, and the ones that rebuild ledgers and copies /
+//   file から命令を受け取らない repo の道具: 台帳と写しを作り直す物
+const OWN_TOOL = /(?:^|\/)(?:packages\/core\/bin\/(?:ratchet-target|bindings|requirements|ledger-fit|review-record)\.ts|adapters\/[\w-]+\/build\.mjs|vicara\/oss\/check_oss\.mts|tests?\/test_[\w$]+\.ts|drift\.ts)$/u;
+//   Steps after which a file may hold something else than what was read / この後では、file の中身が読んだ物と違いうる段
+const SWAPS = new Set(["cp", "mv", "ln", "tar"]);
+const SWAPS_GIT = new Set(["checkout", "switch", "merge", "restore", "apply", "stash", "archive"]);
+/** Is what python or node runs here something this has judged: a body on this step, the text after -c or -e, or a script `known` vouches for? /
+ *  python か node がここで走らせる物は、判じた物か: この段の本文・-c や -e の後の字・`known` が請け合う台本 */
+function runsKnown(h: string, a: string[], bodies: number, known: (f: string) => boolean): boolean {
+  let tests = false;
+  for (let n = 0; n < a.length; n++) {
+    const x = a[n];
+    if (h === "node" ? /^(?:-c|-v|--check|--version)$/u.test(x) : x === "-V") return true;
+    if (h !== "node" && x === "-m") return true;   // handsOver has read the module / 部品の名は handsOver が見ている
+    if (h === "node" ? /^(?:-e|-p|--eval|--print)$/u.test(x) : /^-[A-Za-z]*c$/u.test(x)) return a[n + 1] === "JQ";
+    if (x.startsWith("--test")) { tests = true; continue; }
+    if (/^-./u.test(x)) continue;
+    if (x === "-" || /^(?:\d|&)?[<>]/u.test(x)) return bodies === 1 && !a.some((y) => /^\d*<(?!<)|^<<</u.test(y));
+    if (!tests) return known(x);
+    //   Every word but where the output goes / 出力の行き先を除く全部の語
+    return a.slice(n).every((y, m, all) => /^(?:\d|&)?>/u.test(y) || /^(?:\d|&)?>{1,2}$/u.test(all[m - 1] ?? "") || known(y));
+  }
+  return false;
+}
+function openName(f: string, names: Map<string, string>): string | null {
+  let p = f.replace(/^~(?=\/|$)/u, "$HOME");
+  for (let n = 0; n < 5 && p.includes("$"); n++) p = p.replace(/\$\{?(\w+)\}?/gu, (all, v: string) => names.get(v) ?? (v === "HOME" || v === "TMPDIR" ? process.env[v] ?? all : all));
+  return /\$|[VQ](?:\/|$)/u.test(p) ? null : p;
+}
+/** The places of text that cannot start a command, in a command whose every step this can read; null for any other command. Two kinds:
+ *  the body of a quoted heredoc that goes to a data file, a commit message or a script that cannot start a command, and a whole quoted word
+ *  given to a search, to echo, or to `python3 -c` and `node -e`. When a step runs python or node, or copies a file, every such text must
+ *  also be one that cannot start a command, because a later step may run what an earlier one wrote /
+ *  段が全部読める命令の、命令を起こせない字の所。ほかの命令は null。2 種類: 区切りを引用した heredoc の本文（データの file・commit の文・命令を起こせない
+ *  台本へ行く物）と、検索・echo・`python3 -c`・`node -e` へ渡す丸ごとの引用。python か node を走らせる段か、file を写す段が在れば、前の段が書いた
+ *  物を後の段が走らせうるので、どの字も命令を起こせない物に限る */
+export function inertSpans(cmd: string, cwd: string | null = null): [number, number][] | null {
+  //   1. The bodies / 本文を抜く
+  const bodies: [number, number][] = [], ends: [number, number][] = [];
+  let at = 0, from = -1, shut = "", open = "", bare = false;   // open: a quote that crosses lines / 行をまたぐ引用
+  for (const l of cmd.split("\n")) {
+    if (shut) {
+      if (bare && /[$`\\]/u.test(l)) return null;   // the shell opens these in a body whose marker is not quoted / 区切りの引用が無い本文では、殻がこれを開く
+      if (l === shut) { bodies.push([from, at]); ends.push([at, at + l.length]); shut = ""; }
+      at += l.length + 1; continue;
+    }
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i];
+      if (open) { if (c === "\\" && open === '"') i++; else if (c === open) open = ""; continue; }
+      if (c === "\\") { i++; continue; }
+      if (c === "'" || c === '"') { open = c; continue; }
+      if (c === "#" && (i === 0 || /\s/u.test(l[i - 1]))) break;
+      if (c === "<" && l[i + 1] === "<" && l[i + 2] !== "<" && l[i - 1] !== "<") {
+        const m = /^<<[ \t]*(['"]?)(\w+)\1(?=[\s;&|)<>]|$)/u.exec(l.slice(i));
+        if (!m) return null;   // not quoted, or `<<-`. Two on one line do not match the bodies below / 引用が無い・`<<-`。1 行に 2 つなら、下の本文の数と合わない
+        shut = m[2]; bare = !m[1]; i += m[0].length - 1;
+      }
+    }
+    at += l.length + 1; from = at;
+  }
+  if (shut || open) return null;
+  //   2. The steps, with each quote read as one word / 引用を 1 語と読んで、段に分ける
+  const text = plainTools(blankOut(cmd, [...bodies, ...ends])), quoted: [number, number][] = [], steps: string[] = [], said: string[] = [], after = new Map<number, string>();   // after: the `||` or `&&` before a step / 段の前の `||` か `&&`
+  let step = "", i = 0;
+  let glue = "", swapped = false;   // swapped: a sed -i / sed -i が在る
+  const end = (): void => { if (step.trim()) { if (glue) after.set(steps.length, glue); glue = ""; } const t = step.replace(ONE_SWAP, "tee"); swapped ||= t !== step; steps.push(t); step = ""; };
+  while (i < text.length) {
+    const c = text[i];
+    if (c === "\\") { step += text.slice(i, i + 2).replace("\n", " "); i += 2; continue; }
+    if (c === "#" && (i === 0 || /[\s;&|(]/u.test(text[i - 1]))) { const n = text.indexOf("\n", i); i = n < 0 ? text.length : n; continue; }
+    if (c === "`") return null;
+    if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) j += c === '"' && text[j] === "\\" ? 2 : 1;
+      if (j >= text.length) return null;
+      const q = text.slice(i + 1, j), whole = /\s/u.test(text[i - 1] ?? " ") && /^(?:$|[\s;&|)])/u.test(text.slice(j + 1, j + 2));
+      const w = wordsOf(step).filter((x) => !LEADS.has(x) && !/^\w+=\S*$/u.test(x)), head = w[0] ?? "", last = w.at(-1) ?? "";
+      if (c === "'" && whole && (q ? SWAP_TEXT.test(q) && /(?:^|\s)sed -i E $/u.test(step) : /(?:^|\s)sed -i $/u.test(step))) { step += q ? "S" : "E"; i = j + 1; continue; }
+      if (c === '"' && /\$\{\(/u.test(q)) return null;   // zsh opens the value again / zsh が値をもう一度開く
+      if (c === '"' && /\$\(|`/u.test(q)) {
+        //   A substitution inside double quotes holds steps of its own / 二重引用の中の置換は、中の段も読む
+        if (/`/u.test(q) || (q.match(/\(/gu) ?? []).length !== (q.match(/\)/gu) ?? []).length) return null;
+        const flat = q.replace(/\\"/gu, '"');
+        if (flat.replace(/\$\([^()]*\)/gu, "").includes("$(")) return null;   // one inside another / 入れ子
+        if ([...q.matchAll(/\$\(([^()]*)\)/gu)].some((m) => /\\["']/u.test(m[1]))) return null;   // a quote that is only a letter there / そこでは字でしかない引用符
+        for (const m of flat.matchAll(/\$\(([^()]*)\)/gu)) {
+          //   No place to write in it but /dev/null / 中の書き先は /dev/null だけ
+          if (m[1].replace(/'[^']*'|"[^"]*"/gu, "Q").replace(/(?:\d|&)?>{1,2}(?:[ \t]*\/dev\/null|&\d)(?=[\s;&|]|$)/gu, " ").includes(">")) return null;
+          if (m[1].includes("#")) return null;   // a comment may hold a quote / 註は引用符を持ちうる
+          steps.push(...m[1].replace(/'[^']*'|"[^"]*"/gu, "Q").split(/[;|\n]|(?<![<>])&(?!>)/u));
+        }
+      } else if (whole && ((head === "node" && /^(?:-e|-p|--eval|--print)$/u.test(last)) || (/^python3?$/u.test(head) && last === "-c"))) {
+        if (!q.includes("(")) return null;   // no call in it: a variable, or text this cannot judge / 呼び出しが無い: 変数か、判じられない字
+        quoted.push([i + 1, j]); step += "JQ"; i = j + 1; continue;   // JQ: a program this judges / 判じる台本の印
+      } else if (whole && (SAYS.has(head) || (head === "git" && w.includes("grep"))
+        || (head === "node" && /review-record\.ts$/u.test(w[1] ?? "") && /^--(?:inputs|note)$/u.test(last)))) {
+        quoted.push([i + 1, j]);
+        if (/^(?:echo|printf)$/u.test(head)) said.push(q);
+      }
+      step += /^[\w./~@+$\{\}:=,-]+$/u.test(q) && !/^\$\W/u.test(q) ? q : "Q"; i = j + 1; continue;
+    }
+    if (c === "$" && text[i + 1] === "(" && text[i + 2] !== "(") { step += "V"; end(); i += 2; continue; }
+    if (c === "<" && text[i + 1] === ">") return null;   // opened to write as well / 書きにも開く
+    if (c === ">") {
+      //   `>`, `>>` and `>&1` only. `>|`, `>!`, `>&name` and `>(` are not read. A word before it ends there: `a>b` / 読むのは `>`・`>>`・`>&1` だけ。前の語はそこで切れる
+      OUT.lastIndex = i; const m = OUT.exec(text); if (!m) return null;
+      if (!/(?:^|\s)\d*$/u.test(step.slice(-20))) step += " ";
+      step += m[0]; i += m[0].length; continue;
+    }
+    if (";&|\n()".includes(c) && !(c === "&" && /[<>]/u.test(text[i - 1] ?? ""))) { end(); if (/^(?:\|\||&&)/u.test(text.slice(i, i + 2))) glue = text.slice(i, i + 2); i++; continue; }
+    step += c; i++;
+  }
+  end();
+  //   3. Every step is on the list, and its places are plain / どの段も一覧に在り、場所が素
+  const names = new Map<string, string>();
+  //   Scripts this command wrote whole from a body it judges, by the words of their path and the number of `cd` before it /
+  //   判じる本文から、この命令が丸ごと書いた台本。書いたままの道と、それまでの cd の数で覚える
+  const whole = new Set<string>();
+  const every = steps.map(wordsOf), base = (x: string): string => x.split("/").at(-1)!.toLowerCase();   // one file on a Mac / Mac では同じ file
+  //   Something here may change a file in place / file をその場で替えうる段が在る
+  const edits = swapped || every.some((w) => w.some((x, n) => SWAPS.has(x) || (x === "git" && w.slice(n + 1).some((y) => SWAPS_GIT.has(y))) || (x === "gh" && /^(?:pr|run|release|repo)$/u.test(w[n + 1] ?? "") && /^(?:checkout|download|clone)$/u.test(w[n + 2] ?? ""))));
+  let cds = 0, depth = 0, added = false;   // added: a script written in any other way / ほかの書き方で書いた台本が在る
+  const moves = every.filter((w) => /^(?:cd|pushd|popd)$/u.test(w[skipLeads(w, 0)] ?? "")).length;
+  //   Null: the path is not known, or a loop may come back to it in another folder / 道が分からないか、輪が別の場所で戻って来うる
+  const nameOf = (f: string): string | null => { const p = openName(f, names); return p === null || (!p.startsWith("/") && depth > 0 && moves > 0) ? null : p.startsWith("/") ? p : `${cds}:${p}`; };
+  //   Written or named in another step: it may hold something else by the time it runs / ほかの段にも名が出る: 走る時には中身が違いうる
+  const alone = (f: string): boolean => every.filter((w) => w.some((x) => x.toLowerCase().includes(base(f)))).every((w) => {
+    const h = w[skipLeads(w, 0)] ?? "";
+    if (h === "cat" && w.some((x) => x.startsWith("<<"))) return true;
+    return !w.some((x, n) => /^(?:\d+|&)?>/u.test(x) && (x + (w[n + 1] ?? "")).toLowerCase().includes(base(f))) && (w.some((x) => /^(?:python3?|node)$/u.test(x)) || READS.has(h));
+  });
+  //   A script this command wrote and nothing has changed since / この命令が書き、その後は替わっていない台本
+  const mine = (f: string): boolean => {
+    if (!whole.has(nameOf(f) ?? "")) return false;
+    if (edits) return false;
+    return alone(f);
+  };
+  let doc = 0, later = false;   // later: a step that may run what an earlier one wrote / 前の段が書いた物を走らせうる段
+  let at2 = -1;
+  for (const s of steps) {
+    at2++;
+    if (RUNS_TEXT.test(s)) return null;
+    const got = stepPlaces(s, names); if (got === null) return null;
+    for (let n = 0; n < got.bodies; n++, doc++) if (!bodies[doc] || (!got.data && !cannotRun(cmd.slice(...bodies[doc])))) return null;
+    const w = wordsOf(s); let k = skipLeads(w, 0);
+    for (const x of w.slice(0, k + 1)) if (/^(?:if|for|while)$/u.test(x)) depth++; else if (/^(?:fi|done)$/u.test(x)) depth--;
+    //   Sure to run: not after `||`, and after `&&` only behind a move or a name / 必ず走る: `||` の後でなく、`&&` の後なら移る段か名を決める段の後ろだけ
+    const g = after.get(at2), b4 = every.slice(0, at2).filter((x) => x.length).at(-1) ?? [];
+    const sure = depth === 0 && (!g || (g === "&&" && b4.every((x, n) => n > 0 ? true : /^(?:cd|mkdir|export|\w+=\S*)$/u.test(x)) && !after.has(every.indexOf(b4))));
+    for (const t of got.to) {
+      const rest = w.slice(k + 1).filter((x) => !/^<<-?\w+$/u.test(x)).join(" ");
+      const name = nameOf(t);
+      //   `cat > f <<'E'` alone, not inside `if` or a loop and not after `||`: the file is the body / `cat > f <<'E'` だけで、if や輪の中でも `||` の後でもない: file は本文そのもの
+      if (got.bodies === 1 && w[k] === "cat" && /^> ?\S+$/u.test(rest) && sure && name !== null && !whole.has(name)) whole.add(name);
+      else if (CODE_FILE.test(t)) { added = true; if (t.includes("$")) whole.clear(); else if (name !== null) whole.delete(name); }   // a name with a variable may be any of them / 変数の在る名は、どれでもありうる
+    }
+    while (k < w.length && (/^\w+=\S*$/u.test(w[k]) || /^\d*>/u.test(w[k]))) k = skipLeads(w, k + (/^\d*>{1,2}$/u.test(w[k]) ? 2 : 1));
+    if (k >= w.length) continue;
+    const h = w[k];
+    if (/^(?:\{|\}|\d+|-[\w-]+|!)$/u.test(h)) continue;
+    if (!INERT_HEADS.has(h)) return null;
+    if (h === "cd" || h === "pushd" || h === "popd") cds++;
+    if (handsOver(h, w.slice(k + 1))) return null;
+    if (w.some((x) => /^(?:python3?|node|cp|mv|ln|apply)$/u.test(x))) later = true;
+    if (/^(?:python3?|node)$/u.test(h)) {
+      if (!runsKnown(h, w.slice(k + 1), got.bodies, (f) => mine(f)
+        || (!added && !edits && (OWN_TOOL.test(openName(f, names) ?? "") || /(?:^|\/)tests?\/(?:test_)?\*\.ts$/u.test(f))))) return null;
+    }
+    if (h === "git") {
+      const g = w.slice(k + 1); let n = 0; while (g[n] === "-C" || g[n] === "-c" || g[n] === "--no-pager") n += g[n] === "--no-pager" ? 1 : 2;
+      if (!INERT_GIT.has(g[n] ?? "")) return null;
+    }
+  }
+  const spans = [...bodies, ...quoted];
+  //   printf and echo open \\n and the like, and printf joins its words / printf と echo は \\n などを開き、printf は語をつなぐ
+  if (later && said.length && (said.some((q) => /\\(?:[0-7xuUc])/u.test(q)) || ![...said, said.join("")].every((q) => cannotRun(q.replace(/\\[nrtvfab]/gu, "\n"))))) return null;
+  if (doc !== bodies.length || (later && !spans.every(([a, b]) => cannotRun(cmd.slice(a, b))))) return null;
+  return spans;
+}
+function blankOut(cmd: string, spans: [number, number][]): string {
   let out = cmd;
   for (const [a, b] of spans) out = out.slice(0, a) + out.slice(a, b).replace(/[^\n]/g, " ") + out.slice(b);   // code units / 符号単位
   return out;
@@ -985,10 +1324,11 @@ export function main(d: Payload): void {
   //   git dir word. One unread send stops the whole command, whatever the readable ones go to /
   //   送りは閉じる向きに読む（査読 89872653 H1）: 命令に書いた送りは全部、読める段で、remote・-C・git dir の語が素でなければならない。読めない送りが
   //   1 つでも在れば、読めた送りの行き先も問わず、命令ごと止める
-  const said = dataBlanked(cmd);   // the counts read this, everything else the command as written / 数えはこれを読む。ほかは書いたままの命令
+  const said = dataBlanked(cmd, typeof cwd === "string" ? cwd : null);   // the counts read this, everything else the command as written / 数えはこれを読む。ほかは書いたままの命令
   const rawSends = (said.match(SEND_RAW) ?? []).length;
   const plainWords = pushes.every((p) => (p.remote === null || PLAIN.test(p.remote)) && (p.dir === null || PLAIN.test(p.dir)) && (p.gitDir === null || pushTop(p) !== null) && !p.workTree);
-  const countsUnread = steps === null
+  const noSend = said !== cmd && !/(?<![\w-])(?:push|send-pack)(?![\w-])/u.test(said.replace(/[\\'"]/gu, ""));   // no spelling of a send is left / 送りの綴りが 1 つも残らない
+  const countsUnread = noSend ? aliasSend : steps === null
     ? !!targets?.length || PUSH_LOOSE.test(said) || rawSends > 0
     : rawSends > pushes.length || (!!targets?.length && !pushes.length) || aliasSend;
   //   Where a command with a send runs is read from one leading cd only: a second cd, pushd, popd or a cd in a subshell or a wrapper

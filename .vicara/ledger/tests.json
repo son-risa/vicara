@@ -9102,5 +9102,17 @@
  "TST-2314": {
   "name": "TS の試験 test_gate_shell-env.ts: shell-env: 利用者のシェルの設定の file には書かない",
   "runner": "contract"
+ },
+ "TST-2315": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh の足した種類（pr diff・checkout、run download、repo clone、issue・release・workflow の list・view、release download、auth status）だけの命令は、公開の clone の輪の中でも通す",
+  "runner": "contract"
+ },
+ "TST-2316": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 読むだけの gh api は、見出しが Accept だけの形・search/ の道・1 回だけ素の語に決めた変数の道でも、公開の clone の輪の中で数えずに通す",
+  "runner": "contract"
+ },
+ "TST-2317": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 命令を起こせないと言い切れる本文と台本（素の部品だけを使う python・node、commit の文、検索と echo の引用）の中の gh・push の字は数えず、公開の clone でも通す",
+  "runner": "contract"
  }
 }
