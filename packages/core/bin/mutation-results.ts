@@ -66,7 +66,8 @@ if (command === "pick") {
   const head = headOfTree(repo) ?? stop(msg("results.dirty", { repo }));
   const shards: Shard[] = args.map((name) => {
     const v = readJson(name);
-    return { name, head: typeof v.head === "string" ? v.head : null, results: v.results as Record<string, string> };
+    const seconds = Object.fromEntries(Object.entries(v.seconds ?? {}).filter(([, n]) => typeof n === "number" && Number.isFinite(n)));
+    return { name, head: typeof v.head === "string" ? v.head : null, results: v.results as Record<string, string>, seconds };
   });
   const m = mergeShards(rows, shards, head, { date, tool, os, run });
   if (!m.summary) stop([msg("results.not_one_run"), ...m.problems.map((p) => "  " + msg(`results.${p.code}`, { n: p.n, at: p.at }))].join("\n"));

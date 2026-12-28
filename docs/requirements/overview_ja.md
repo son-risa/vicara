@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 871。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 875。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -48,8 +48,8 @@ vicara がしなければならないことを、部品ごとに並べます。�
 的に要る試験だけを短く走らせ、それで決まらなければ丸ごとで当て直す。途中で止めても、子の過程・写し・印を残さない。答えの決まった錨を先に確かめる。
 
 - 設計: D-05, D-17, D-22, D-30, D-31
-- 的が壊す file: `.github/workflows/mutation-auto.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 42・試験 80・的 185
+- 的が壊す file: `.github/workflows/mutation-auto.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 46・試験 86・的 199
 
   - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
   - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
@@ -93,6 +93,10 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-985: 時間切れの試験は、止まれの合図を無視する子も孫も残さず、上限で終わる
   - PRM-1091: 決まった壊し方で作った的の全部を、GitHub の mutation-auto.yml が週 1 回と手で押したときに分けて当て、結果を 1 つに合わせる
   - PRM-1092: mutation-due.ts は、repo の変異試験の的を今日どれだけ走らせるかを決める
+  - PRM-1093: run-mutation.ts は、的ごとにかかった秒（写しと build と試験を含む）を結果の file に残す
+  - PRM-1094: run-mutation.ts は、追跡中の symlink が在る repo でも、木に変更が無ければ結果の file に版（head）を書く
+  - PRM-1095: mutation-due.ts に --changed-only を付けると、枝が --since の版から分かれた後に変わった的だけを出す
+  - PRM-1096: run-mutation.ts は、前の版の台帳の鍵を、いまの台帳と同じ読み手で読む
 
 ### 壊すための写し (workspace)
 

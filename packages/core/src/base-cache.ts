@@ -12,11 +12,25 @@ import { spawnSync } from "node:child_process";
 export type Base = { results: Record<string, string>; done: boolean; why: string; unknownFails?: string[]; out?: string };
 
 /** The version to key on: HEAD, or null when the working tree has changes (then nothing is reused or saved)
- *  鍵にする版: HEAD。作業木に汚れがあれば null（使い回しも書き込みもしない） */
-export function headOfTree(repo: string): string | null {
-  const head = spawnSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf-8" });
-  const st = spawnSync("git", ["-C", repo, "status", "--porcelain"], { encoding: "utf-8" });
-  if (head.status !== 0 || st.status !== 0 || st.stdout.trim()) return null;
+ *  鍵にする版: HEAD。作業木に汚れがあれば null（使い回しも書き込みもしない）
+ *  With `from` (the repository a run's copy was made from), a tracked symlink that is a plain file or folder in the copy is not a change: the
+ *  copy holds what the link points to (copyRepo). It has to be unchanged in `from` / `from`（走行の写しの元の repo）を渡すと、追跡中の symlink が
+ *  写しでふつうの file か folder になっているのは変更と数えない（写しは先の中身を持つ。copyRepo）。元でその symlink に変更が無いときだけ */
+export function headOfTree(repo: string, from?: string): string | null {
+  const git = (at: string, ...a: string[]) => spawnSync("git", ["-C", at, ...a], { encoding: "utf-8", maxBuffer: 1 << 28 });
+  const head = git(repo, "rev-parse", "HEAD"), st = git(repo, "status", "--porcelain", "--no-renames", "-z");
+  if (head.status !== 0 || st.status !== 0) return null;
+  const changed = st.stdout.split("\0").filter(Boolean);
+  if (changed.length) {
+    if (!from) return null;
+    const ls = git(repo, "ls-files", "-s", "-z");
+    const links = new Set(ls.stdout.split("\0").filter((l) => l.startsWith("120000 ")).map((l) => l.slice(l.indexOf("\t") + 1)));
+    //   A link to a folder shows as deleted (" D link") plus a new folder ("?? link/") / folder への symlink は、消えた 1 行と新しい folder の 1 行に見える
+    const names = changed.map((l) => ({ how: l.slice(0, 2), name: l.slice(3).replace(/\/$/u, "") }));
+    if (!names.every((x) => [" T", " D", "??"].includes(x.how) && links.has(x.name))) return null;
+    const there = git(from, "status", "--porcelain", "-z", "--", ...new Set(names.map((x) => `:(literal)${x.name}`)));
+    if (there.status !== 0 || there.stdout) return null;
+  }
   return head.stdout.trim() || null;
 }
 

@@ -78,6 +78,8 @@ node packages/core/bin/mutation-results.ts check
 
 # Decide whether the targets need a run today: all, the changed ones, or none
 node packages/core/bin/mutation-due.ts --out <keys> [--repo <path>] [--since <commit>] [--results <file>]
+# For a pull request: only the targets that changed since it left <commit>
+node packages/core/bin/mutation-due.ts --out <keys> --changed-only --since <commit> [--repo <path>]
 ```
 
 `run-mutation.ts` options:
@@ -89,7 +91,7 @@ node packages/core/bin/mutation-due.ts --out <keys> [--repo <path>] [--since <co
 - `--list`: print the chosen targets (one JSON line each) and stop without applying.
 - Before applying anything, the anchors in `data/anchors.json` are checked with the run's own `--early`: known-answer targets for every verdict (red, not_red, unlanded, died, unjudged, not_exact) and a must-red / never-red pair for every output form (jsonl, ratchet-contract, tap, marks). If the harness gets one wrong, nothing is applied and no record is written (exit code 3). `--no-anchors` skips them, for tests only.
 - `-j <n>` (or `MAYNAE_MUT_JOBS`): apply n targets at once. Each result line is printed as its target finishes; the run record is in index order. Stopping the entry point stops every runner group and removes every copy. Default 1.
-- For the idle check: `--only-keys <file>` (targets whose key is listed, one per line; unknown keys are reported), `--result-json <file>` (key → result), `--base-cache <file>` (measure the baseline, implying `--baseline`, and reuse it while HEAD is the same and the tree is clean; a baseline that is not all pass is never saved).
+- For the idle check: `--only-keys <file>` (targets whose key is listed, one per line; unknown keys are reported), `--result-json <file>` (key → result, and key → seconds, copy and build included), `--base-cache <file>` (measure the baseline, implying `--baseline`, and reuse it while HEAD is the same and the tree is clean; a baseline that is not all pass is never saved).
 - `-k` matches the file (a path from the repo root, so a leading word such as `plugins` matches nearly everything), the targeted check name, or a targeted check id exactly.
 
 ## Results
@@ -107,9 +109,11 @@ One JSON line per mutation, and a run record in `<state>/runs/generic/` (`<state
 
 Exit code 2 means bad input (unknown index, unreadable ledger).
 
-`mutation-results.ts merge` writes only when the shards are one full run of the ledger at HEAD (same commit, every target exactly once); otherwise it says why and writes nothing (exit code 2). Exit code 1 means it wrote the summary and some target survived, could not be judged, or turned red though declared equivalent. Keep the key files, the results and this tool outside the target repository; a file added inside is an uncommitted change, and `merge` then refuses the results. The summary holds the counts, the commit and, for each target, a key made from its content and `red`, `survived`, `equivalent` (declared not to change the output) or `not_judged:<result>`. It holds no code and no test name. A target whose content changed has a new key, so `check` counts it as having no result. Whether a target is `equivalent` is read from today's ledger.
+`mutation-results.ts merge` writes only when the shards are one full run of the ledger at HEAD (same commit, every target exactly once); otherwise it says why and writes nothing (exit code 2). Exit code 1 means it wrote the summary and some target survived, could not be judged, or turned red though declared equivalent. Keep the key files, the results and this tool outside the target repository; a file added inside is an uncommitted change, and `merge` then refuses the results. The summary holds the counts, the commit and, for each target, a key made from its content and `red`, `survived`, `equivalent` (declared not to change the output) or `not_judged:<result>`. It holds no code and no test name. A target whose content changed has a new key, so `check` counts it as having no result. Whether a target is `equivalent` is read from today's ledger. `seconds` holds how long each target took, under the same keys; add up the chosen targets and divide by the number running at once to estimate a run.
 
 `mutation-due.ts` is for a daily job. It runs every target when 10% or more changed since the last full run, when 7 days have passed and at least one changed, or when there is no full run to compare with. Otherwise it runs only the targets that changed since `--since`, the version the last successful check judged; without it, since the last full run. A target changed when its file changed, when the file of a test it names changed, or when it is new. If a test's file is not found, a change to any test file counts. It writes the keys to `--out` and, under GitHub Actions, `mode` (`full`, `partial` or `none`) and `count` to `GITHUB_OUTPUT`. Exit code 2 means it could not decide and wrote nothing. The clone needs its history (`fetch-depth: 0`): when the commit of the last full run is missing, every target runs.
+
+With `--changed-only`, for a pull request, it gives only the targets that changed since the branch left `--since`, however many, and does not look at the last full run. A change only to the test rows (`tests.json`) or the runners (`runners.json`) does not count as a changed target. If this clone does not have that commit, the exit code is 2.
 
 ## Language
 

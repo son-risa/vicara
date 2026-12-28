@@ -20337,5 +20337,73 @@
    "subject": "週 1 の通しの走行だけでは、試験を弱めた変更や新しい的が、最大 7 日のあいだ確かめられない"
   },
   "check": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ"
+ },
+ "PRM-1093": {
+  "text": "run-mutation.ts は、的ごとにかかった秒（写しと build と試験を含む）を結果の file に残す。mutation-results.ts merge は、その秒を結果と同じ鍵で要約に残し、秒の無い古い結果もまとめる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "GitHub の走行のログは走っている間は読めず、初めての全件の走行が何分で終わるかを言えない"
+  },
+  "check": "TS の試験 test_mutation_results.ts: 要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く"
+ },
+ "PRM-1094": {
+  "text": "run-mutation.ts は、追跡中の symlink が在る repo でも、木に変更が無ければ結果の file に版（head）を書く。symlink の先の中身を持つ写しの file や folder は変更と数えず、元の repo でその symlink が変わっているか、ほかに変更が在れば head を null にする",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "追跡中の symlink が 5 つ在る repo では、分割した結果の head がいつも null になり、まとめる道具が 2 で終わった"
+  },
+  "check": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない"
+ },
+ "PRM-1095": {
+  "text": "mutation-due.ts に --changed-only を付けると、枝が --since の版から分かれた後に変わった的だけを出す。何本でも全部には広げず、通しの走行の結果が在るかを見ない。その版が clone に無ければ、鍵を書かず 2 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "通しの走行の結果がまだ無い repo では、版を渡しても全部の的が選ばれ、PR ごとの変異試験に使えなかった"
+  },
+  "check": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2"
+ },
+ "PRM-1096": {
+  "text": "run-mutation.ts は、前の版の台帳の鍵を、いまの台帳と同じ読み手で読む。amate の形の台帳では id を鍵と読み、中身の違う的は、鍵が同じでも新しい的と数える",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "鍵の名が id の台帳では、前の版の鍵が 1 つも読めず、--changed がいつも全部の的を選んだ"
+  },
+  "check": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的"
  }
 }

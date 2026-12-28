@@ -55,6 +55,15 @@ test("要約: 結果の語は 赤・生き残り・動きが変わらない宣�
   assert.equal(e.attention.length, 1);
 });
 
+test("要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く", () => {
+  const a = { name: "a", head: "H", results: { k1: "red", k2: "red", k3: "red" } }, b = { name: "b", head: "H", results: { k4: "red", k5: "red" } };
+  const at = Object.fromEntries(rows.map((r) => [r.key, keptKey(r)]));
+  const m = mergeShards(rows, [{ ...a, seconds: { k1: 1.5, k2: 0, k3: 90.2, gone: 7 } }, b], "H", about).summary!;
+  assert.deepEqual(m.seconds, { [at.k1]: 1.5, [at.k2]: 0, [at.k3]: 90.2 });
+  assert.deepEqual(Object.keys(m.seconds!), Object.keys(m.seconds!).sort());
+  assert.equal("seconds" in mergeShards(rows, [a, b], "H", about).summary!, false);
+});
+
 test("照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える", () => {
   const at = Object.fromEntries(rows.map((r) => [r.key, keptKey(r)]));
   const kept = { [at.k1]: "red", [at.k2]: "survived", [at.k3]: "not_judged:died", [at.k4]: "something", old: "red", old2: "red" };
@@ -94,9 +103,9 @@ test("入口: 分けて、まとめて、照らす。1 回の通しでなけれ�
     assert.equal(go("pick", "--shard", "2/2", "--out", keys).rc, 0);
     assert.equal(readFileSync(keys, "utf8"), "key2\n");
     assert.equal(go("pick", "--shard", "3/2", "--out", keys).rc, 2);
-    const shard = (n: string, results: unknown, h: string | null = head) => {
+    const shard = (n: string, results: unknown, h: string | null = head, seconds?: unknown) => {
       const p = join(top, n);
-      writeFileSync(p, JSON.stringify({ head: h, results }));
+      writeFileSync(p, JSON.stringify({ head: h, results, seconds }));
       return p;
     };
     const merge = (...f: string[]) => go("merge", "--out", out, "--tool", "t1", "--run", "u", "--date", "2026-12-26", "--os", "linux", ...f);
@@ -118,6 +127,8 @@ test("入口: 分けて、まとめて、照らす。1 回の通しでなけれ�
     assert.equal(alive.rc, 1);
     assert.match(alive.out, /1 key2 survived a\.ts/u);
     assert.equal(JSON.parse(readFileSync(out, "utf8")).results[keptKey(muts[1])], "survived");
+    assert.equal(merge(shard("a2.json", { key1: "red", key3: "red" }, head, { key1: 2.5, key3: "long" }), b).rc, 0);
+    assert.deepEqual(JSON.parse(readFileSync(out, "utf8")).seconds, { [keptKey(muts[0])]: 2.5 }, "only numbers / 数だけ");
     //   Not written: never the code that means written / 書けないときは「書いた」の終了値にしない
     assert.equal(go("merge", "--out", join(top, "none", "x.json"), "--tool", "t1", "--run", "u", a, b).rc, 2);
     //   Read from the ledger's folder by default; a target whose content changed has a new key / 既定では台帳の folder から読む。中身の変わった的は鍵が新しい

@@ -7,7 +7,7 @@
  *  `key` は台帳の鍵（`run-mutation.ts --only-keys` が受ける）、`kept` は中身から作った鍵（結果の file が使う） */
 export interface DueTarget { key: string; kept: string; files: string[]; anyTest: boolean }
 export interface Since { files: Set<string>; known: Set<string> }
-export interface Due { mode: "full" | "partial" | "none"; why: "no_full" | "share" | "days" | "changed" | "nothing"; keys: string[]; changed: number; total: number; days: number }
+export interface Due { mode: "full" | "partial" | "none"; why: "no_full" | "share" | "days" | "changed" | "since" | "nothing"; keys: string[]; changed: number; total: number; days: number }
 
 /** All targets run when this many percent changed, or after this many days with at least one change
  *  全部を走らせるのは、この % 以上が変わったとき、または、1 本でも変わっていてこの日数がたったとき */
@@ -54,6 +54,19 @@ export function testFiles(row: { name?: string; file?: string }, files: string[]
   return [];
 }
 
+/** The targets that changed: see `decide` / 変わった的。数え方は `decide` に書いた */
+const changedTargets = (targets: DueTarget[], s: Since): DueTarget[] => {
+  const anyTest = [...s.files].some(isTestFile);
+  return targets.filter((t) => !s.known.has(t.kept) || t.files.some((f) => s.files.has(f)) || (t.anyTest && anyTest));
+};
+
+/** For a pull request: only what changed since its base, however many, with no full run to compare with
+ *  PR のため: 元の版から変わった的だけ。何本でも全部には広げず、通しの走行とも比べない */
+export function decideSince(targets: DueTarget[], since: Since): Due {
+  const keys = changedTargets(targets, since).map((t) => t.key);
+  return { mode: keys.length ? "partial" : "none", why: "since", keys, changed: keys.length, total: targets.length, days: 0 };
+}
+
 /**
  * The rule. `full` is what changed since the last full run (null: no full run to compare with), `last` since the version judged last.
  * 決まり。`full` は最後の通しの走行からの変わり（null は比べる通しが無い）、`last` は前に判じた版からの変わり。
@@ -63,10 +76,7 @@ export function testFiles(row: { name?: string; file?: string }, files: string[]
  * 見つからなかった的は、試験の file が 1 つでも変わったら変わったと数える。
  */
 export function decide(targets: DueTarget[], full: Since | null, last: Since, days: number): Due {
-  const touched = (s: Since): DueTarget[] => {
-    const anyTest = [...s.files].some(isTestFile);
-    return targets.filter((t) => !s.known.has(t.kept) || t.files.some((f) => s.files.has(f)) || (t.anyTest && anyTest));
-  };
+  const touched = (s: Since): DueTarget[] => changedTargets(targets, s);
   const total = targets.length, changed = full ? touched(full).length : total;
   const due = (mode: Due["mode"], why: Due["why"], ts: DueTarget[]): Due => ({ mode, why, keys: ts.map((t) => t.key), changed, total, days });
   if (total === 0) return due("none", "nothing", []);

@@ -1568,6 +1568,16 @@
   ],
   "PRM-1088": [
    "TS の試験 test_promise_gate.ts: 枝が足した約束: 入口（bin）も本物の git で確かめて通す。Bash の書き換えと門の file は、枝だけの物でも今どおり止める"
+  ],
+  "PRM-63": [
+   "TS の試験 test_idle.ts: --base-cache: 1 回目は土台を測って書き、同じ版の 2 回目は測らずに使い回す",
+   "TS の試験 test_idle.ts: 土台の使い回し: 版が違う・汚れている・走らせ役が足りない・赤い土台は使わない／書かない"
+  ],
+  "PRM-48": [
+   "TS の試験 test_idle.ts: 走行の記録: 選び方・錨の欄を書く。0 本の回も status nothing・anchors not_needed で残す（切り替えの PR）"
+  ],
+  "PRM-226": [
+   "TS の試験 test_idle.ts: --result-json: 狙い以外で赤くなった検査（巻き添え）の id を鍵ごとに書く（巻き添えの無い鍵は書かない。点検の全員で採点が読む）"
   ]
  },
  "apart": {

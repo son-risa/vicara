@@ -14,9 +14,11 @@
 //             依存なしの TypeScript の芯は Python を読めない）。宣言があれば汎用の層の代わりに使う。
 //             落ちたり、台帳に無い鍵を出したりしたら、全件を当てる（推測で絞らない）
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
+import { keptKey, type Row as KeptRow } from "./mutation-results.ts";
+import { loadLedger } from "./runner.ts";
 
 type Row = { file: string; key?: string; expect_red: string[] };
 
@@ -28,12 +30,34 @@ export function touchedFiles(repo: string, ref: string): string[] | null {
   return r.stdout.split("\n").filter((x) => x.trim());
 }
 
-/** Keys of the ledger at `ref`, or null when it cannot be read
- *  `ref` の版の台帳の鍵。読めなければ null */
-export function keysAt(repo: string, ref: string, ledgerDir: string): Set<string> | null {
-  const r = spawnSync("git", ["-C", repo, "show", `${ref}:${ledgerDir}/mutations.json`], { encoding: "utf-8", maxBuffer: 1 << 28 });
-  if (r.status !== 0) return null;
-  try { return new Set((JSON.parse(r.stdout) as { key?: string }[]).map((x) => x.key).filter((x): x is string => !!x)); } catch { return null; }
+/** The targets the ledger held at `ref`, read by the same reader as today's (`loadLedger`): amate's rows are translated (their key is
+ *  called `id`), and a row without a key gets one from its content. Null when that version has no readable ledger there
+ *  `ref` の版の台帳の的。いまの台帳と同じ読み手（`loadLedger`）で読む: amate の行は訳され（鍵の名は `id`）、鍵の無い行は中身から鍵が
+ *  付く。その版のそこに読める台帳が無ければ null */
+export function rowsAt(repo: string, ref: string, ledgerDir: string): KeptRow[] | null {
+  const tmp = mkdtempSync(join(tmpdir(), "ratchet-ledger-at-"));
+  try {
+    const dir = relative(repo, resolve(repo, ledgerDir)).split(sep).join("/");
+    const m = spawnSync("git", ["-C", repo, "show", `${ref}:./${dir}/mutations.json`], { encoding: "utf-8", maxBuffer: 1 << 28 });
+    if (m.status !== 0) return null;
+    writeFileSync(join(tmp, "mutations.json"), m.stdout);
+    for (const f of ["target.json", "runners.json", "tests.json"]) {   // an older version may lack one / 古い版には無いことがある
+      const r = spawnSync("git", ["-C", repo, "show", `${ref}:./${dir}/${f}`], { encoding: "utf-8", maxBuffer: 1 << 28 });
+      if (r.status === 0) writeFileSync(join(tmp, f), r.stdout);
+    }
+    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];
+  } catch { return null; } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
+/** Keys of the ledger at `ref`, or null when it cannot be read. A key kept by hand can stay while its target is rewritten: with `now`
+ *  (today's rows), a key whose content differs is left out, so the rewritten target counts as new
+ *  `ref` の版の台帳の鍵。読めなければ null。手で付けた鍵は、的を書き換えても同じままのことがある: `now`（いまの行）を渡すと、中身の違う
+ *  鍵は外すので、書き換えた的は新しい的と数える */
+export function keysAt(repo: string, ref: string, ledgerDir: string, now: { key?: string }[] = []): Set<string> | null {
+  const old = rowsAt(repo, ref, ledgerDir);
+  if (!old) return null;
+  const is = new Map(now.map((m) => [m.key, keptKey(m as KeptRow)]));
+  return new Set(old.filter((m) => !is.has(m.key as string) || is.get(m.key as string) === keptKey(m)).map((m) => m.key as string));
 }
 
 /** The generic layer: indices of targets on touched files or new since the old ledger (null old ledger: all new)

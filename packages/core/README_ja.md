@@ -78,6 +78,8 @@ node packages/core/bin/mutation-results.ts check
 
 # 的を今日走らせるかを決める: 全部・変わった的だけ・走らせない
 node packages/core/bin/mutation-due.ts --out <鍵の file> [--repo <path>] [--since <commit>] [--results <file>]
+# PR のため: <commit> から分かれた後に変わった的だけ
+node packages/core/bin/mutation-due.ts --out <鍵の file> --changed-only --since <commit> [--repo <path>]
 ```
 
 `run-mutation.ts` の選び方:
@@ -89,7 +91,7 @@ node packages/core/bin/mutation-due.ts --out <鍵の file> [--repo <path>] [--si
 - `--list`: 選んだ的を出して（1 本 1 行の JSON）、当てずに止まる。
 - 何かを当てる前に、`data/anchors.json` の錨を、その回の `--early` で確かめる。判定の種類ごと（red・not_red・unlanded・died・unjudged・not_exact）の答えの決まった的と、出力の形ごと（jsonl・ratchet-contract・tap・marks）の必ず赤／必ず赤くないの組。器が 1 本でも間違えれば、1 本も当てず記録も書かない（終了値 3）。`--no-anchors` で飛ばす（試験のためだけ）。
 - `-j <n>`（か `MAYNAE_MUT_JOBS`）: n 本を同時に当てる。結果の行は的が終わった順に出し、走行の記録は番号の順。入口を止めると、どの走らせ役の組も止め、どの写しも消す。既定は 1。
-- 空いている時の点検のため: `--only-keys <file>`（鍵を 1 行 1 つ書いた的だけ。台帳に無い鍵は言う）、`--result-json <file>`（鍵 → 結果）、`--base-cache <file>`（土台を測り — `--baseline` を含む — HEAD が同じで木に汚れが無い間は使い回す。全部 pass でない土台は書かない）。
+- 空いている時の点検のため: `--only-keys <file>`（鍵を 1 行 1 つ書いた的だけ。台帳に無い鍵は言う）、`--result-json <file>`（鍵 → 結果と、鍵 → 秒。写しと build を含む）、`--base-cache <file>`（土台を測り — `--baseline` を含む — HEAD が同じで木に汚れが無い間は使い回す。全部 pass でない土台は書かない）。
 - `-k` は file（repo の根からの道なので、`plugins` のような頭の語はほぼ全部に当たる）、狙いの検査の名前、狙いの検査の id（ちょうど同じとき）に当てる。
 
 ## 結果
@@ -107,9 +109,11 @@ node packages/core/bin/mutation-due.ts --out <鍵の file> [--repo <path>] [--si
 
 終了値 2 は入力の誤り（範囲外の番号・読めない台帳）です。
 
-`mutation-results.ts merge` は、分割した結果が HEAD の台帳の 1 回の通しのとき（同じ commit で、どの的にも結果がちょうど 1 つ）だけ書きます。違えば理由を言い、何も書きません（終了値 2）。終了値 1 は、要約を書いたうえで、生き残りか、判定できない的か、動きが変わらないと宣言したのに赤い的が在ることを表します。鍵の file・結果・この道具は、対象の repo の外に置きます。中に置くと「commit していない変更」になり、`merge` がその結果を断ります。要約に書くのは、数と commit と、的ごとの鍵（中身から作る）と `red`・`survived`・`equivalent`（動きが変わらないと宣言した的）・`not_judged:<結果の語>` です。コードと試験の名は書きません。中身の変わった的は鍵が変わるので、`check` は「記録なし」に数えます。`equivalent` かどうかは、いまの台帳の宣言で決めます。
+`mutation-results.ts merge` は、分割した結果が HEAD の台帳の 1 回の通しのとき（同じ commit で、どの的にも結果がちょうど 1 つ）だけ書きます。違えば理由を言い、何も書きません（終了値 2）。終了値 1 は、要約を書いたうえで、生き残りか、判定できない的か、動きが変わらないと宣言したのに赤い的が在ることを表します。鍵の file・結果・この道具は、対象の repo の外に置きます。中に置くと「commit していない変更」になり、`merge` がその結果を断ります。要約に書くのは、数と commit と、的ごとの鍵（中身から作る）と `red`・`survived`・`equivalent`（動きが変わらないと宣言した的）・`not_judged:<結果の語>` です。コードと試験の名は書きません。中身の変わった的は鍵が変わるので、`check` は「記録なし」に数えます。`equivalent` かどうかは、いまの台帳の宣言で決めます。`seconds` には、同じ鍵で的ごとの秒を残します。選んだ的の秒を足して、同時に走る数で割ると、走行の所要を見積もれます。
 
 `mutation-due.ts` は、毎日の job のための道具です。全部の的を走らせるのは、最後の通しの走行から 10% 以上が変わったとき、7 日以上たって 1 本でも変わっているとき、比べる通しの走行が無いときです。それ以外は、`--since`（最後にうまくいった判定が見た版。渡さなければ最後の通しの走行）から変わった的だけを走らせます。変わったと数えるのは、的の file が変わったとき、的が名指す試験の file が変わったとき、的が新しいときです。試験の file が見つからなければ、試験の file がどれか 1 つ変わっただけで数えます。鍵を `--out` に書き、GitHub Actions では `mode`（`full`・`partial`・`none`）と `count` を `GITHUB_OUTPUT` に足します。終了値 2 は、決められず、何も書かなかったことを表します。clone には履歴が要ります（`fetch-depth: 0`）。最後の通しの commit が無ければ、全部の的を走らせます。
+
+PR のときは `--changed-only` を付けます。枝が `--since` から分かれた後に変わった的だけを、何本でもそのまま出し、最後の通しの走行は見ません。的が名指す試験の行（`tests.json`）や走らせ方（`runners.json`）だけの変更は、的の変更に数えません。その commit がこの clone に無ければ、終了値 2 です。
 
 ## 言語
 

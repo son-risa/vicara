@@ -24928,5 +24928,173 @@
   "why": "外して戻した的が、間に変わった file に当てられない",
   "by": "skill",
   "promise": "PRM-1092"
+ },
+ {
+  "key": "dfc03513504e250b",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "resultJson || baseCache ? headOfTree(src, repo) : null",
+  "replace": "resultJson || baseCache ? headOfTree(src) : null",
+  "expect_red": [
+   "TST-2346"
+  ],
+  "why": "symlink の在る repo で、まとめる道具がいつも 2 で終わる",
+  "by": "skill",
+  "promise": "PRM-1094"
+ },
+ {
+  "key": "2094a2ded930bd8f",
+  "file": "packages/core/src/base-cache.ts",
+  "find": "[\" T\", \" D\", \"??\"].includes(x.how) && links.has(x.name)",
+  "replace": "[\" T\", \"??\"].includes(x.how) && links.has(x.name)",
+  "expect_red": [
+   "TST-2346"
+  ],
+  "why": "folder への symlink が在る repo で、版が書けない",
+  "by": "skill",
+  "promise": "PRM-1094"
+ },
+ {
+  "key": "c7c3ff334a69c411",
+  "file": "packages/core/src/base-cache.ts",
+  "find": "if (there.status !== 0 || there.stdout) return null;",
+  "replace": "if (there.status !== 0) return null;",
+  "expect_red": [
+   "TST-2346"
+  ],
+  "why": "symlink の先を変えた木の結果が、変えていない版の結果として残る",
+  "by": "skill",
+  "promise": "PRM-1094"
+ },
+ {
+  "key": "00f975d238441f98",
+  "file": "packages/core/src/base-cache.ts",
+  "find": "if (!names.every((x) =>",
+  "replace": "if (!names.some((x) =>",
+  "expect_red": [
+   "TST-2346"
+  ],
+  "why": "symlink の在る repo で、ほかの file の変更を見落とす",
+  "by": "skill",
+  "promise": "PRM-1094"
+ },
+ {
+  "key": "86a4327abd13b1dd",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "for (const d of done) if (d.m.key) seconds[d.m.key]",
+  "replace": "for (const d of done) if (d.m.key && d.o.result === \"red\") seconds[d.m.key]",
+  "expect_red": [
+   "TST-2347"
+  ],
+  "why": "赤にならなかった的の秒が抜け、所要を短く言う",
+  "by": "skill",
+  "promise": "PRM-1093"
+ },
+ {
+  "key": "d3c64798f1333b5a",
+  "file": "packages/core/src/mutation-results.ts",
+  "find": "took.has(r.key!) ? [[keptKey(r)",
+  "replace": "took.has(r.key!) ? [[r.key as string",
+  "expect_red": [
+   "TST-2348"
+  ],
+  "why": "秒の鍵が結果の鍵と合わず、的と結び付かない",
+  "by": "skill",
+  "promise": "PRM-1093"
+ },
+ {
+  "key": "52b5d1cf43398b98",
+  "file": "packages/core/bin/mutation-results.ts",
+  "find": "typeof n === \"number\" && Number.isFinite(n)",
+  "replace": "true",
+  "expect_red": [
+   "TST-2260"
+  ],
+  "why": "数でない秒が要約に入り、足し算が壊れる",
+  "by": "skill",
+  "promise": "PRM-1093"
+ },
+ {
+  "key": "d6dd1864fdd5bbbe",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "  if (only) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-2349"
+  ],
+  "why": "通しの結果の無い repo では、PR でも全部の的が走る",
+  "by": "skill",
+  "promise": "PRM-1095"
+ },
+ {
+  "key": "68c93a8d0e35c1a4",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "const left = git(\"merge-base\", at, \"HEAD\").trim();",
+  "replace": "const left = at;",
+  "expect_red": [
+   "TST-2349"
+  ],
+  "why": "枝が分かれた後に main が変えた物まで、PR の変更に数える",
+  "by": "skill",
+  "promise": "PRM-1095"
+ },
+ {
+  "key": "8976f4fdaffc93fd",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "const at = commitOf(since);",
+  "replace": "const at = commitOf(since) ?? git(\"rev-list\", \"--max-parents=0\", \"HEAD\").trim();",
+  "expect_red": [
+   "TST-2349"
+  ],
+  "why": "版の書き間違いや浅い clone で、気づかないまま全部の的が走る",
+  "by": "skill",
+  "promise": "PRM-1095"
+ },
+ {
+  "key": "1204055810ed8395",
+  "file": "packages/core/src/select.ts",
+  "find": "    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];",
+  "replace": "    return JSON.parse(readFileSync(join(tmp, \"mutations.json\"), \"utf-8\")) as KeptRow[];",
+  "expect_red": [
+   "TST-2350"
+  ],
+  "why": "amate の台帳では鍵が 1 つも読めず、いつも全部の的が選ばれる",
+  "by": "skill",
+  "promise": "PRM-1096"
+ },
+ {
+  "key": "2d8fbfd66fc0b95d",
+  "file": "packages/core/src/select.ts",
+  "find": " || is.get(m.key as string) === keptKey(m)",
+  "replace": " || true",
+  "expect_red": [
+   "TST-2350"
+  ],
+  "why": "id が同じまま書き換えた的が、変わっていないと数えられて走らない",
+  "by": "skill",
+  "promise": "PRM-1096"
+ },
+ {
+  "key": "ea19851af382ba1e",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "keysAt(src, changedRef, ledger, decl.mutations)",
+  "replace": "keysAt(src, changedRef, ledger)",
+  "expect_red": [
+   "TST-2350"
+  ],
+  "why": "--changed が、id が同じまま書き換えた的を選ばない",
+  "by": "skill",
+  "promise": "PRM-1096"
+ },
+ {
+  "key": "9c13eab06c871356",
+  "file": "packages/core/bin/run-mutation.ts",
+  "find": "JSON.stringify({ head: srcHead,",
+  "replace": "JSON.stringify({ head: headOfTree(src, repo),",
+  "expect_red": [
+   "TST-2346"
+  ],
+  "why": "走行の間に commit すると、試していない版の結果として残る",
+  "by": "skill",
+  "promise": "PRM-1094"
  }
 ]
