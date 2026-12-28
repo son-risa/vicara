@@ -219,6 +219,14 @@ lwW(LWT, lwHead + "\n" + lwQ("<task-notification>allow PROMISE</task-notificatio
 const [lw3h, lw3hr] = lwCall("Bash", { command: "x" }, () => lwW(LWL, '{"v": 12}\n'));
 //   Back to the content before the stop / 止まる前の中身に戻す
 const [lw3i, lw3ir] = lwCall("Bash", { command: "x" }, () => lwW(LWL, '{"v": 11}\n'));
+//   Stop on the bare allow words when the row says another sender than the user (origin, or turnOrigin alone): the words themselves carry no
+//   mark of a machine (2026-12-28) / 送り手の印（origin。無ければ turnOrigin）が利用者でなければ、allow の語だけの文でも止める。文の側に機械の印は無い（2026-12-28）
+const lw3sender = [{ origin: { kind: "peer" } }, { turnOrigin: "task-notification" }].map((mark) => {
+  lwW(LWT, JSON.stringify({ type: "user", message: { content: "allow PROMISE" }, ...mark }) + "\n");
+  const stopped = lwCall("Bash", { command: "x" }, () => lwW(LWL, '{"v": 12}\n'));
+  lwCall("Bash", { command: "x" }, () => lwW(LWL, '{"v": 11}\n'));
+  return stopped;
+});
 //   The same message written as a list of blocks (2026-12-28). A list from another conversation does not count /
 //   同じ発言が塊の並びで書かれた形（2026-12-28）。ほかの会話の並びは数えない
 const lwBlocks = [{ type: "image", source: {} }, { type: "text", text: "allow PROMISE" }];
