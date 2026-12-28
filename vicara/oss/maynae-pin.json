@@ -32,7 +32,7 @@
   }
  ],
  "vendor": {
-  "commit": "501cdc0871db7e7fe07c1d640c8a533820ed652f",
+  "commit": "805e0ac060145af02a1d15f57899e914454e0d8a",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -48,7 +48,7 @@
    "hooks/branch-guard.mts": "518362730abc8497322d6ac222447e8320fa6930c34cdc46473ff57c077646f7",
    "hooks/compact-note.mts": "01ad51882fd9755404f5d37fd7b41eb9e43156ad92e287831791086af7707818",
    "hooks/cut-note.mts": "4c7a9463fcab03caeb6b35c5d9368d7e8d69506ab55c4644ee4a29c583d2de21",
-   "hooks/discard-guard.mts": "223ae640634c2d8aef57e643340e86315c6c73e6bd1e9aae1a4f9d586641b26c",
+   "hooks/discard-guard.mts": "a930f150c0f83f5f15564a221d6323c66ae74d07b68444458a2de60cc5a871ff",
    "hooks/dispatch.mts": "14ddd8d03f58c351cdfac023692184f83186b25d4e34ad3d9083525f17dd5063",
    "hooks/hearsay-guard.mts": "ff0729d097ad7122c28f5a15ad034ecdfe2fc8300e0d90a22386d179bec5a229",
    "hooks/heavy-guard.mts": "dccbc459c6c1dab792a5f4f62899688bdaf9ab48f906b94ad140cb073d0eb73c",
@@ -104,7 +104,7 @@
    "hooks/branch-guard.mts": 22,
    "hooks/compact-note.mts": 11,
    "hooks/cut-note.mts": 19,
-   "hooks/discard-guard.mts": 48,
+   "hooks/discard-guard.mts": 57,
    "hooks/dispatch.mts": 3,
    "hooks/hearsay-guard.mts": 93,
    "hooks/heavy-guard.mts": 26,
