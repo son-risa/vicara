@@ -23,5 +23,7 @@
  "C12": {"where": ".github/workflows/mutation.yml#Break the code and expect red", "red": "手で押す通しで、分けた 1 つの走行が結果を出せずに終わったとき（終了値 2 以上か、結果の file が無い）。赤にならない的は、次の段が見る", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
  "C13": {"where": ".github/workflows/mutation.yml#Put the shards together", "red": "壊しても赤にならない的か判じられない的が在るとき、分けて走らせた結果がそろわないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
  "C14": {"where": ".github/workflows/pages.yml#Install Zensical (pinned with hashes)", "red": "頁を組み立てる道具の中身が、控えたハッシュと合わないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
- "C15": {"where": ".github/workflows/pages.yml#Build", "red": "説明の頁を組み立てられないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"}
+ "C15": {"where": ".github/workflows/pages.yml#Build", "red": "説明の頁を組み立てられないとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
+ "C16": {"where": ".github/workflows/mutation-auto.yml#Break one line and run the gate's own tests", "red": "週 1 の走行で、分けた分のどれかが結果を出せずに終わったとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1091", "runs": "−", "line": "−", "state": "有効"},
+ "C17": {"where": ".github/workflows/mutation-auto.yml#List the targets that stayed green", "red": "決まった壊し方の的に、結果の無い物・2 つ在る物・判定できない物が在るとき。赤くならない的と、壊すと試験が終わらなくなった的は一覧に出すだけで、赤にしない", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1091", "runs": "−", "line": "−", "state": "有効"}
 }

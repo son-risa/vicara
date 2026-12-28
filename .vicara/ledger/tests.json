@@ -9182,5 +9182,25 @@
  "TST-2334": {
   "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 約束の門が「この枝が足した物だけ」（branch_only）で通した Edit は、道具の後も Stop でも止めない**",
   "runner": "contract"
+ },
+ "TST-2335": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **分けた分を合わせると、どの的もちょうど 1 度ずつ当たる**",
+  "runner": "contract"
+ },
+ "TST-2336": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **赤くならない的は一覧に出すだけで、結果の無い的・2 つ在る的・判定できない的が在れば 1 で終わる**",
+  "runner": "contract"
+ },
+ "TST-2337": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **本物の命令が、きれいな木で全部の的を当てて合わせ、書きかけの在る木では 2 で終わる**",
+  "runner": "contract"
+ },
+ "TST-2338": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **GitHub の CI が週 1 回と手で押したときに、全部の的を当てて合わせる**",
+  "runner": "contract"
+ },
+ "TST-2339": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊すと試験が終わらなくなる的は、試験の組ごと止め、一覧に出すだけで赤にしない**",
+  "runner": "contract"
  }
 }

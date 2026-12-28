@@ -2,7 +2,8 @@
 //   **決まった壊し方で作る変異の的**（2026-11-18、Exit Zero 4）: mutation_auto.mts と、空いている時の点検へのつなぎ
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AutoTarget } from "../scripts/mutation_auto.mts";
@@ -105,6 +106,87 @@ test("自動の的: **当てたことの無い的が先、次に古い順。も�
   const led = A.recordAuto({ targets: { gone: { at: 1 } } }, [t("a")], [t("a")], { a: "not_red" }, "h", 9);
   assert.deepEqual(Object.keys(led.targets as object), ["a"]);
   assert.ok(A.statusLines([t("a")], led).some((l) => l.includes("f:1 ret_flip")), "赤くならなかった的を一覧に出す");
+});
+
+test("自動の的の週 1 の走行: **分けた分を合わせると、どの的もちょうど 1 度ずつ当たる**（順に配り、1 つの試験の的を固めない）", () => {
+  const t = (key: string) => ({ key, file: "f", line: 1, kind: "ret_flip" as const, find: "x", replace: "y", test: "t" });
+  const all = ["a", "b", "c", "d", "e"].map(t);
+  assert.deepEqual([1, 2].map((i) => A.shardOf(all, `${i}/2`).map((x) => x.key)), [["a", "c", "e"], ["b", "d"]]);
+  for (const bad of ["0/2", "3/2", "x"]) assert.throws(() => A.shardOf(all, bad), /I\/N/u);
+});
+
+test("自動の的の週 1 の走行: **赤くならない的は一覧に出すだけで、結果の無い的・2 つ在る的・判定できない的が在れば 1 で終わる**", () => {
+  const t = (key: string) => ({ key, file: `f-${key}`, line: 1, kind: "ret_flip" as const, find: "x", replace: "y", test: "t" });
+  const all = [t("a"), t("b")];
+  const ok = A.report(all, [{ a: "red" }, { b: "not_red" }]);
+  assert.equal(ok.rc, 0);
+  assert.ok(ok.lines.some((l) => l.includes("f-b:1")) && !ok.lines.some((l) => l.includes("f-a:1")), ok.lines.join("\n"));
+  assert.deepEqual([
+    A.report(all, [{ a: "red" }]), A.report(all, [{ a: "red", b: "red" }, { b: "red" }]), A.report(all, [{ a: "red", b: "unjudged" }]), A.report([], []),
+  ].map((r) => r.rc), [1, 1, 1, 1]);
+});
+
+test("自動の的の週 1 の走行: **本物の命令が、きれいな木で全部の的を当てて合わせ、書きかけの在る木では 2 で終わる**", () => {
+  const d = tree(GOOD), out = mkdtempSync(join(tmpdir(), "auto-out-"));
+  const git = (...a: string[]) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: d }).status, 0);
+  git("init", "-q"); git("add", "-A"); git("commit", "-qm", "0");
+  const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_STATE_DIR: join(ROOT, "state") }; delete env.NODE_TEST_CONTEXT;
+  const run = (...a: string[]) => spawnSync(process.execPath, [join(import.meta.dirname, "../scripts/mutation_auto.mts"), ...a], { encoding: "utf-8", env });
+  const files = [1, 2].map((i) => join(out, `${i}.json`));
+  for (const [i, f] of files.entries()) { const r = run("--run", "--repo", d, "--shard", `${i + 1}/2`, "--out", f); assert.equal(r.status, 0, r.stderr); }
+  const rep = run("--report", "--repo", d, ...files);
+  assert.equal(rep.status, 0, rep.stdout + rep.stderr);
+  assert.match(rep.stdout, /赤くならなかった的/u);
+  assert.equal(run("--report", "--repo", d, files[0]).status, 1);
+  writeFileSync(join(d, "x.txt"), "x");
+  assert.equal(run("--run", "--repo", d, "--shard", "1/1", "--out", join(out, "3.json")).status, 2);
+  assert.ok(!existsSync(join(out, "3.json")));
+});
+
+test("自動の的の週 1 の走行: **壊すと試験が終わらなくなる的は、試験の組ごと止め、一覧に出すだけで赤にしない**（壊す前から終わらなければ判定できない）", async () => {
+  //   The test file writes its own number and never ends when the gate is broken / 門が壊れると、自分の番号を書いて終わらない試験の file
+  const out = mkdtempSync(join(tmpdir(), "auto-slow-")), pid = join(out, "pid"), res = join(out, "1.json");
+  const d = tree(GOOD.replace('test("t"', `import { writeFileSync } from "node:fs";\nif (!big(11)) { writeFileSync(${JSON.stringify(pid)}, String(process.pid)); for (;;) { /* never ends */ } }\ntest("t"`));
+  const git = (...a: string[]) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: d }).status, 0);
+  git("init", "-q"); git("add", "-A"); git("commit", "-qm", "0");
+  const all = A.generate(d);
+  assert.equal(all[0].kind, "if_false");
+  assert.equal(A.cli(["--run", "--repo", d, "--shard", `1/${all.length}`, "--out", res], 6), 0);
+  const got = JSON.parse(readFileSync(res, "utf-8"));
+  assert.deepEqual(got, { [all[0].key]: "timeout" });
+  //   The kill lands a moment later; a child left behind would run for good / 止まるのは一瞬あと。残された子なら、ずっと動き続ける
+  const alive = (): boolean => { try { process.kill(Number(readFileSync(pid, "utf-8")), 0); return true; } catch { return false; } };
+  for (let i = 0; i < 100 && alive(); i++) await new Promise((r) => setTimeout(r, 50));
+  const left = alive();
+  if (left) process.kill(Number(readFileSync(pid, "utf-8")), "SIGKILL");
+  assert.equal(left, false, "止めた試験の子が残っている");
+  const rep = A.report([all[0]], [got]);
+  assert.equal(rep.rc, 0);
+  assert.ok(rep.lines.some((l) => l.includes(`:${all[0].line} if_false`)), rep.lines.join("\n"));
+  assert.deepEqual(A.runAuto(d, [all[0]], 6, () => "timeout"), { [all[0].key]: "unjudged" });
+});
+
+test("自動の的の週 1 の走行: **GitHub の CI が週 1 回と手で押したときに、全部の的を当てて合わせる**（分け方の数が合い、どれか 1 つでも落ちたら赤）", () => {
+  const yml = readFileSync(join(import.meta.dirname, "../../../.github/workflows/mutation-auto.yml"), "utf-8");
+  assert.match(yml, /\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* [0-6]'[^\n]*\n  workflow_dispatch:\n/u);
+  //   The step's own lines are run with a stand-in for node and git, once per shard / 段の行を、node と git の代わりを置いて分けた数だけ走らせる
+  const step = /- name: Break one line and run the gate's own tests\n[\s\S]*?run: \|\n((?: {10}.*\n)+)/u.exec(yml)?.[1].replace(/^ {10}/gmu, "") ?? "";
+  const shards = (/\n        shard: \[([\d, ]+)\]\n/u.exec(yml)?.[1] ?? "").split(", ");
+  const go = (SHARD: string, fail = "none") => {
+    const d = mkdtempSync(join(tmpdir(), "auto-step-"));
+    mkdirSync(join(d, "bin"));
+    writeFileSync(join(d, "bin/git"), "#!/bin/sh\n", { mode: 0o755 });
+    writeFileSync(join(d, "bin/node"), `#!/bin/sh\necho "$@"\ncase "$*" in *"${fail}"*) exit 1;; esac\n`, { mode: 0o755 });
+    return spawnSync("bash", ["-e", "-c", step], { cwd: d, encoding: "utf-8", env: { ...process.env, SHARD, PATH: `${join(d, "bin")}:${process.env.PATH}` } });
+  };
+  const parts = shards.flatMap((s) => { const r = go(s); assert.equal(r.status, 0, r.stderr); return [...r.stdout.matchAll(/--shard (\d+\/\d+) /gu)].map((m) => m[1]); });
+  const n = parts.length;
+  assert.deepEqual(parts.sort(), Array.from({ length: n }, (_, i) => `${i + 1}/${n}`).sort());
+  assert.equal(go("1", "--shard 1/").status, 1);
+  //   A merge job that is skipped, or allowed to fail, would leave the run green / まとめが飛ばされるか、落ちてよいことになると、走行は緑になる
+  assert.match(yml, /\n  merge:\n    needs: shard\n    if: \$\{\{ !cancelled\(\) \}\}\n/u);
+  assert.doesNotMatch(yml, /continue-on-error/u);
+  assert.match(yml, /\n          node vicara\/plugins\/vicara\/scripts\/mutation_auto\.mts --report --repo "\$PWD\/vicara" parts\/auto-\*\.json > report\.txt 2>&1 \|\| rc=\$\?\n[^\n]+\n          exit "\$rc"\n/u);
 });
 
 //   ---- the idle check / 空いている時の点検 ----
