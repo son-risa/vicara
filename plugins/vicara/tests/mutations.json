@@ -18284,5 +18284,23 @@
     "promise": "PRM-1109",
     "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
     "by": "skill"
+  },
+  {
+    "file": "vicara/oss/publish-config.mts",
+    "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
+    "replace": "[A-Za-z0-9-]+@users",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+    "promise": "PRM-1112",
+    "why": "毎晩の結果の commit の作者が noreply でないと数えられ、main を合わせた枝を送れない",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/publish-guard.mts",
+    "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
+    "replace": "[A-Za-z0-9\\[\\]-]+@users",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+    "promise": "PRM-1112",
+    "why": "括弧がどこに在っても通り、GitHub の App の形でない名まで noreply と数える",
+    "by": "skill"
   }
 ]

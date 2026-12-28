@@ -9310,5 +9310,9 @@
  "TST-2366": {
   "name": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
   "runner": "contract"
+ },
+ "TST-2367": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+  "runner": "contract"
  }
 }
