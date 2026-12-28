@@ -65,7 +65,13 @@ Narrowing         --fast only runs targets related to the diff against main. Whe
                   harness changes, it runs a sample of the targets that read it and defers the rest
 Idle-time checks  scripts/mutation_idle.mts (launchd, every 10 minutes). When the machine is idle (power,
                   human input, conversation logs, load, other runs), it re-runs all targets oldest first,
-                  settles deferred targets, and sends a letter for targets that no longer turn red
+                  settles deferred targets, and sends a letter for targets that no longer turn red. With
+                  --no-targets it breaks nothing and only checks that letters were read and the morning
+                  collection still runs, and measures the gates again for a new model
+Ledger targets    .github/workflows/mutation.yml (every day, and when started by hand). The daily run breaks
+                  the targets changed since the last green daily run. When 10% or more changed since the last
+                  full run, or 7 days passed and one changed, it breaks them all and opens a pull request
+                  with the results. Its checks start when someone presses "Approve workflows to run"
 Shadow judge      The TypeScript judge re-derives each result from the run record and counts
                   disagreements with the Python harness: node packages/core/bin/judge-records.ts
 Contract test count

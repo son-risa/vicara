@@ -20473,5 +20473,73 @@
    "subject": "maynae のプラグインを並べて入れると、maynae: の名の同じ体が増えるが、門は vicara: の名の体しか守らない"
   },
   "check": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も、入口から呼ばれた門が同じに守る"
+ },
+ "PRM-1101": {
+  "text": "GitHub の mutation.yml は 1 日 1 回、台帳の的のうち今日当てる分を mutation-due.ts で決める。前に判じた版は、最後に緑で終わった毎日の回の版。手で押したときは全部を当てる。決められなければ、当てずに赤で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fce348b",
+   "date": "2026-12-28",
+   "subject": "的の全件をいつ当てるかを人が決めて手で押していて、押さない間に腐った的が見えなかった"
+  },
+  "check": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: 1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤"
+ },
+ "PRM-1102": {
+  "text": "mutation.yml は、選んだ的を 8 つに分けてちょうど 1 度ずつ当てる。結果を出せずに終わった分が在れば赤。変わった的だけの回は、赤くならない的が在ればその場で赤にし、全部の回は、分けた分が落ちてもまとめの仕事を走らせる。また全部を当てる日になったのに、台帳に残した全部の結果が 9 日より古ければ赤にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fce348b",
+   "date": "2026-12-28",
+   "subject": "変わった的だけの回にはまとめの仕事が無く、赤くならない的が在っても緑で終わりうる"
+  },
+  "check": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: 選んだ的を 8 つに分けてちょうど 1 度ずつ当て、赤くならない的が在れば赤になる（残した通しが 9 日より古いのに、また通しが要るときも赤）"
+ },
+ "PRM-1103": {
+  "text": "mutation.yml は、全部の的を当てた回の結果を、新しい枝の PR にする。PR には、赤くならない的が在ったかと、検査は書ける人が許すと走ることを書く。前に自分が出した結果の PR が開いていれば閉じる。書けるのはこの仕事だけで、本線には書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fce348b",
+   "date": "2026-12-28",
+   "subject": "全件の結果を台帳に入れる PR を人が手で作っていて、思い出すまで結果が入らなかった"
+  },
+  "check": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: 通しの結果を PR にして、検査の始め方を書く。書けるのはその仕事だけで、本線には書かない"
+ },
+ "PRM-1104": {
+  "text": "空いている時の点検に --no-targets を渡すと、知らせの便が読まれたか・ほかの走行の印で止まっていないか・毎朝の記録集めが止まっていないかの確かめと、モデルの測り直しだけをして、的は 1 本も当てずに終わる。--force か --deferred と一緒なら誤りにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "idle",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fce348b",
+   "date": "2026-12-28",
+   "subject": "的を当てる仕事を GitHub へ移した後も、点検の登録を消すと、同じ点検がしているほかの確かめまで止まる"
+  },
+  "check": "TS の試験 test_mutation_auto.ts: 空いている時の点検: --no-targets なら、便と記録集めの確かめとモデルの測り直しはして、的は 1 本も当てない（的は GitHub が当てる。渡さなければ今までどおり当てる）"
  }
 }

@@ -18086,5 +18086,167 @@
     "promise": "PRM-1100",
     "why": "maynae: の名の査読の体を起こしても、査読として数えられない",
     "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "  schedule:\n    - cron: '37 15 * * *'",
+    "replace": "  #schedule:\n    #- cron: '37 15 * * *'",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+    "promise": "PRM-1101",
+    "why": "毎日の予定が消えると、手で押すまで当たらない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": " ${since:+--since \"$since\"}",
+    "replace": "",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+    "promise": "PRM-1101",
+    "why": "前の緑の回が判じた的を、毎日当て直す",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": " --status success --limit 1",
+    "replace": " --limit 1",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+    "promise": "PRM-1101",
+    "why": "赤で終わった回も判じたと数え、赤くならない的が次の日から見えなくなる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -o pipefail\n",
+    "replace": "          GH_TOKEN: ${{ github.token }}\n        run: |\n",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+    "promise": "PRM-1101",
+    "why": "決められずに終わっても、鍵の無いまま緑で終わる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if [ \"$EVENT\" = schedule ]; then",
+    "replace": "if true; then",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+    "promise": "PRM-1101",
+    "why": "手で押しても、全部でなく変わった的しか当たらない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "'(NR - s) % 8 == 0'",
+    "replace": "'NR == s'",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+    "promise": "PRM-1102",
+    "why": "8 本より後の的が、どの分にも入らない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if [ \"$rc\" -eq 1 ] && [ \"$MODE\" = partial ]; then",
+    "replace": "if false; then",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+    "promise": "PRM-1102",
+    "why": "変わった的だけの回で、赤くならない的が在っても緑になる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if [ \"$rc\" -gt 1 ] || [ ! -f",
+    "replace": "if [ ! -f",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+    "promise": "PRM-1102",
+    "why": "走らせ役が途中で止まった分が、緑になる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if: ${{ !cancelled() && needs.decide.outputs.mode == 'full'",
+    "replace": "if: ${{ needs.decide.outputs.mode == 'full'",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+    "promise": "PRM-1102",
+    "why": "分けた分が 1 つでも落ちると、まとめが飛ばされる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "\"$age\" -gt 9",
+    "replace": "\"$age\" -gt 99",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+    "promise": "PRM-1102",
+    "why": "結果の PR が待たされたままでも、だれにも見えない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": " Its checks wait for someone who can write here to press Approve workflows to run.",
+    "replace": "",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "検査が許しを待っていることが PR に書かれず、待ったまま忘れられる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "/\\1#$last まで/\" TODO.md",
+    "replace": "/\\1#0 まで/\" TODO.md",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "本線の番号が合わず、結果の PR がいつも赤になる",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "git push -q origin \"$branch\"",
+    "replace": "git push -q origin \"$branch\" \"$branch:main\"",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "人も検査も通らずに、本線へ書く",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if: ${{ !cancelled() && needs.merge.result != 'skipped' }}",
+    "replace": "if: ${{ needs.merge.result != 'skipped' }}",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "赤くならない的が在った回の結果が、PR にならない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "if [ \"$MERGED\" = success ]; then verdict",
+    "replace": "if true; then verdict",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "赤くならない的が在っても、PR に全部赤と書く",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/mutation_idle.mts",
+    "find": "    if (a.no_targets) return 0;\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets なら",
+    "promise": "PRM-1104",
+    "why": "的を当てないと頼んでも、この機械で当て続ける",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/scripts/mutation_idle.mts",
+    "find": "if (a.no_targets && (a.force || a.deferred)) fail(",
+    "replace": "if (false) fail(",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets なら",
+    "promise": "PRM-1104",
+    "why": "当てろと当てるなを一緒に渡しても、黙って何もしない",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/mutation.yml",
+    "find": "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+    "replace": "$GITHUB_RUN_ID\"",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+    "promise": "PRM-1103",
+    "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
+    "by": "skill"
   }
 ]
