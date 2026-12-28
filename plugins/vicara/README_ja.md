@@ -156,6 +156,9 @@ TypeScript の部品は、リポジトリの根の `packages/core/` に在る（
 空いている時の点検  `scripts/mutation_idle.mts`（launchd で 10 分ごと）。電源・人の入力・会話の記録・
                  負荷・ほかの走行を見て、空いていればすべての的を古い順に当て直し、
                  持ち越しを片づけ、赤くならない的を便で知らせる
+決まった壊し方の的  `.github/workflows/mutation-auto.yml`（週 1 回と手で押したとき）。専用の試験の file を持つ門ごとに
+                 1 行の壊し方を作り、全部を GitHub で当てる。赤くならない的と、壊すと試験が終わらなくなった的は
+                 走行の頁の一覧に出る
 影の判定（段4）    走行の記録の欄から TS の判定の部品が結果をやり直し、器との食い違いを数える
                  `node packages/core/bin/judge-records.ts`
 ```

@@ -1,0 +1,79 @@
+name: Mutation tests (targets made by fixed patterns)
+# Makes one-line breakages of every gate that has its own test file (plugins/vicara/scripts/mutation_auto.mts) and runs that test file on
+# each. A target that stays green is a place no test looks at: it is listed on the page of the run and stops
+# nothing, and so is one whose tests no longer end within the limit. The run is red when a
+# target has no result or could not be judged. Nothing is written to the repository, and no record is needed: every run hits all of them.
+on:
+  schedule:
+    - cron: '17 20 * * 0' # Monday 05:17 in Japan / 月曜 05:17（日本時間）
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mutation-auto
+  cancel-in-progress: false
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: vicara
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Break one line and run the gate's own tests
+        env:
+          SHARD: ${{ matrix.shard }}
+          MAYNAE_LANG: ja
+        run: |
+          mkdir out
+          # Three parts at a time, each in a clone of its own: a target changes a file while its tests run
+          pids=()
+          for i in 0 1 2; do
+            git clone -q vicara "tree-$i"
+            part=$(( (SHARD - 1) * 3 + i + 1 ))
+            node vicara/plugins/vicara/scripts/mutation_auto.mts --run --repo "$PWD/tree-$i" --shard "$part/24" --out "$PWD/out/auto-$part.json" &
+            pids+=($!)
+          done
+          rc=0
+          for p in "${pids[@]}"; do wait "$p" || rc=1; done
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: auto-${{ matrix.shard }}
+          path: out/auto-*.json
+          if-no-files-found: ignore
+  merge:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: auto-*
+          path: parts
+          merge-multiple: true
+      - name: List the targets that stayed green
+        run: |
+          rc=0
+          node vicara/plugins/vicara/scripts/mutation_auto.mts --report --repo "$PWD/vicara" parts/auto-*.json > report.txt 2>&1 || rc=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < report.txt
+          exit "$rc"

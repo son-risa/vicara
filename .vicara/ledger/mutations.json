@@ -24568,5 +24568,137 @@
   "why": "門が通した Edit を、次の道具の後で見張りの門が止める",
   "by": "skill",
   "promise": "PRM-1090"
+ },
+ {
+  "key": "fb48c9fc1b46ceaf",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "i % Number(m[2]) === Number(m[1]) - 1",
+  "replace": "i % Number(m[2]) === 0",
+  "expect_red": [
+   "TST-2335"
+  ],
+  "why": "どの分も同じ的を当て、残りの的が当たらない",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "91cc9269d1be8efd",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "rc: all.length && !un.length ? 0 : 1",
+  "replace": "rc: 0",
+  "expect_red": [
+   "TST-2336"
+  ],
+  "why": "結果の無い的・判定できない的が在っても緑になる",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "cd37cb3ef60cfccb",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "return got.length === 1 ? got[0] : got.length ? \"twice\" : \"missing\";",
+  "replace": "return got[0] ?? \"missing\";",
+  "expect_red": [
+   "TST-2336"
+  ],
+  "why": "同じ的の結果が 2 つ在っても気づかない",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "9d19f3d929a10c70",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "if (st.status !== 0 || st.stdout.trim()) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2337"
+  ],
+  "why": "書きかけの在る木で file を書き換える",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "2f96b0a58f84eda9",
+  "file": ".github/workflows/mutation-auto.yml",
+  "find": "  schedule:\n    - cron: '17 20 * * 0'",
+  "replace": "  #schedule:\n    #- cron: '17 20 * * 0'",
+  "expect_red": [
+   "TST-2338"
+  ],
+  "why": "週 1 の予定が消えると、手で押すまで当たらない",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "2295cfd88cba4359",
+  "file": ".github/workflows/mutation-auto.yml",
+  "find": "part=$(( (SHARD - 1) * 3 + i + 1 ))",
+  "replace": "part=$(( (SHARD - 1) * 3 + 1 ))",
+  "expect_red": [
+   "TST-2338"
+  ],
+  "why": "3 つに 1 つの分しか当たらない",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "39e814d9f193e923",
+  "file": ".github/workflows/mutation-auto.yml",
+  "find": "do wait \"$p\" || rc=1; done",
+  "replace": "do wait \"$p\" || true; done",
+  "expect_red": [
+   "TST-2338"
+  ],
+  "why": "途中で落ちた分が在っても、その仕事が緑になる",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "c3af479eb5fae0a3",
+  "file": ".github/workflows/mutation-auto.yml",
+  "find": "parts/auto-*.json > report.txt 2>&1 || rc=$?",
+  "replace": "parts/auto-*.json > report.txt 2>&1 || true",
+  "expect_red": [
+   "TST-2338"
+  ],
+  "why": "結果がそろわなくても、まとめが緑になる",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "c236061174c078d1",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "=== \"ETIMEDOUT\") return \"timeout\";",
+  "replace": "=== \"ETIMEDOUT\") return \"died\";",
+  "expect_red": [
+   "TST-2339"
+  ],
+  "why": "終わらなくなる的が判定できない的に数えられ、走行が毎週赤になる",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "58146762444c8d77",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "if (apart && r.pid > 0) try { process.kill(-r.pid, \"SIGKILL\"); }",
+  "replace": "try { void 0; }",
+  "expect_red": [
+   "TST-2339"
+  ],
+  "why": "止めた試験の子が残り、次の的の間も機械を使う",
+  "by": "skill",
+  "promise": "PRM-1091"
+ },
+ {
+  "key": "946e32b5ec586ac1",
+  "file": ".github/workflows/mutation-auto.yml",
+  "find": "    needs: shard\n    if: ${{ !cancelled() }}",
+  "replace": "    needs: shard\n    if: false",
+  "expect_red": [
+   "TST-2338"
+  ],
+  "why": "まとめが飛ばされ、結果がそろわなくても走行が緑になる",
+  "by": "skill",
+  "promise": "PRM-1091"
  }
 ]
