@@ -301,7 +301,8 @@
    "ledger_add",
    "deny_ledger_shrink",
    "deny_ledger_unknown",
-   "promise_upstream_removed"
+   "promise_upstream_removed",
+   "promise_branch_only"
   ],
   "analogy-guard/人が妥当と判じていないたとえを書き込ませない": [
    "deny_analogy_held",
@@ -647,6 +648,11 @@
     "decision": "pass",
     "条": "promise-guard/約束を人の一言なしに弱めさせない",
     "旧名": "promise_upstream_removed"
+   },
+   "promise-guard/branch_only": {
+    "decision": "pass",
+    "条": "promise-guard/約束を人の一言なしに弱めさせない",
+    "旧名": "promise_branch_only"
    },
    "promise-guard/promise_add": {
     "decision": "pass",

@@ -71,7 +71,7 @@ const TIMEOUT_MS = 15_000;
 
 export const DECISIONS = ["crash", "deny", "idle", "note", "pass", "skip"] as const;
 export const RULES = ["allow_promise", "gate_edit", "not_promise", "promise_add", "promise_deferred", "promise_unknown", "promise_weaken",
-  "ledger_add", "ledger_shrink", "ledger_unknown", "upstream_removed", "undeclared", "decision_undeclared", "hook_crashed"] as const;
+  "ledger_add", "ledger_shrink", "ledger_unknown", "upstream_removed", "branch_only", "undeclared", "decision_undeclared", "hook_crashed"] as const;
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test (undeclared names) / 契約試験が宣言に無い名前を払い出すため
 
 /** The core's entry: the target repo's side (CLAUDE_PROJECT_DIR) first, then three folders up from here (run as a repo tree) /
@@ -165,6 +165,9 @@ async function main(d: Record<string, unknown>): Promise<void> {
   //   **台帳に書く判定は字面で書く**（契約試験が、表の地点と実装の record の呼び出しを突き合わせる）
   if (v.decision === "pass" && rule === "promise_add") { record(d, "pass", "promise_add", extra); return; }
   if (v.decision === "pass" && rule === "ledger_add") { record(d, "pass", "ledger_add", extra); return; }
+  //   Only what this branch added changed: main has none of it (checked with git, 2026-12-28) /
+  //   変えたのはこの枝が足した物だけ。main には無い（git で確かめた、2026-12-28）
+  if (v.decision === "pass" && rule === "branch_only") { record(d, "pass", "branch_only", extra); return; }
   //   A pass by the standing allow is told apart by `standing` (its last day) and told to the user (Fable's review, 2026-11-22) /
   //   期限つきの許しで通したときは `standing`（最後の日）で見分け、利用者に知らせる（Fable の査読、2026-11-22）
   if (v.decision === "pass" && rule === "allow_promise" && typeof v.standing === "string") {

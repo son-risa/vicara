@@ -115,11 +115,11 @@ function lwCall(tool: string, ti: Row, act: () => unknown, o: { cwd?: string; si
 
 /** One row of the gate (promise-guard) passing a rewrite of the ledger (the same form the real gate writes before the tool) /
  *  門（promise-guard）が台帳への書き換えを通した記録を 1 行置く（実際の門が道具の前に書く行と同じ形） */
-function lwGateRow(tool: string, sid = "T-lw"): void {
+function lwGateRow(tool: string, sid = "T-lw", rule = "promise_add"): void {
   const p = process.env.MAYNAE_GUARD_LOG!;
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, JSON.stringify({ at: stamp(), event: "PreToolUse", session: sid, hook: "promise-guard", decision: "pass",
-    rule: "promise_add", tool, file: ".ratchet-ledger/promises.json" }) + "\n", { flag: "a" });
+    rule, tool, file: ".ratchet-ledger/promises.json" }) + "\n", { flag: "a" });
 }
 
 const blocked = (out: string) => out.includes('"block"');
@@ -2285,4 +2285,14 @@ test("**書き出しの clone は見張る repo の一覧から落ちる**: root
   const own = realpathSync(fileURLToPath(new URL("../../../", import.meta.url)));
   assert.ok(rootsOf({ cwd: own }, [], new Set()).includes(own));
   assert.ok(!rootsOf({ cwd: own }, [own], new Set([own])).includes(own));
+});
+
+test("**ledger-watch: 約束の門が「この枝が足した物だけ」（branch_only）で通した Edit は、道具の後も Stop でも止めない**", () => {
+  //   The control is the same Edit with a row of a rule that is not a pass of the ledger / 対照は、台帳を通した印でない名の行を置いた同じ Edit
+  for (const [rule, stops] of [["branch_only", false], ["not_promise", true]] as const) {
+    const sid = `T-lw-branch-${rule}`, cp = lwTurnCopy(`branch-${rule}`, sid), led = join(cp, ".ratchet-ledger", "promises.json");
+    const [p, pr] = lwCall("Edit", { file_path: led }, () => { lwGateRow("Edit", sid, rule); lwW(led, "{\"PRM-9\": {}}\n"); }, { cwd: cp, sid });
+    const out = lwRun("Stop", { sid, cwd: cp });
+    assert.equal(blocked(p) || blocked(out), stops, `${rule}: p=${cut(p, 200)} ${JSON.stringify(pr)} stop=${cut(out, 200)}`);
+  }
 });
