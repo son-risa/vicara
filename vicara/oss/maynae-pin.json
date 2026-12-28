@@ -17,6 +17,18 @@
   [
    "**9本の機構がまとめて消える**",
    "**登録した門がまとめて止まる**"
+  ],
+  [
+   "  const all = loadWiring();\n  const part = await import(\"./lib/rest.mts\").catch(() => null);\n  const kept = part ? await part.rest(all, { event: EVENT, session: D.session_id, env: process.env, data: dirname(ENV_DEFAULTS), started: Date.now() - process.uptime() * 1000 }).catch(() => null) : null;\n  if (kept?.note) record(\"note\", \"maynae_rest\", kept.note);\n  const scripts = kept?.scripts ?? all;\n",
+   "  const scripts = loadWiring();\n"
+  ],
+  [
+   "LOG + \".version-vicara\"",
+   "LOG + \".version\""
+  ],
+  [
+   "  \"maynae_rest\",\n",
+   ""
   ]
  ],
  "files": [
@@ -32,7 +44,7 @@
   }
  ],
  "vendor": {
-  "commit": "805e0ac060145af02a1d15f57899e914454e0d8a",
+  "commit": "6f3ee9c8c097567680ec5893f39db9cdc1744722",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -44,19 +56,19 @@
   "dir": "plugins/vicara/vendor/maynae",
   "files": {
    "hooks/bell-guard.mts": "f5b03fe7978354ecf86bfdb74334fec24026f1dc36b359a66d98a17a1711579a",
-   "hooks/body-guard.mts": "58a381141cc75620e8ba082de8bdd387952a76f8e2c6dc9bb1e6b4091433a3ec",
+   "hooks/body-guard.mts": "2fa3b734484ee4c94cd3607888027d31e45bc99d07d7abef04cebd18190dd92c",
    "hooks/branch-guard.mts": "518362730abc8497322d6ac222447e8320fa6930c34cdc46473ff57c077646f7",
    "hooks/compact-note.mts": "01ad51882fd9755404f5d37fd7b41eb9e43156ad92e287831791086af7707818",
    "hooks/cut-note.mts": "4c7a9463fcab03caeb6b35c5d9368d7e8d69506ab55c4644ee4a29c583d2de21",
    "hooks/discard-guard.mts": "a930f150c0f83f5f15564a221d6323c66ae74d07b68444458a2de60cc5a871ff",
-   "hooks/dispatch.mts": "14ddd8d03f58c351cdfac023692184f83186b25d4e34ad3d9083525f17dd5063",
+   "hooks/dispatch.mts": "c095e40fc1d85245d871d838713978c1b1bf3aa41477ba91956b44f5330fe406",
    "hooks/hearsay-guard.mts": "ff0729d097ad7122c28f5a15ad034ecdfe2fc8300e0d90a22386d179bec5a229",
    "hooks/heavy-guard.mts": "dccbc459c6c1dab792a5f4f62899688bdaf9ab48f906b94ad140cb073d0eb73c",
    "hooks/hooks.json": "63cb19d56a99a68863b624a82ce883a9bab45f4d86e257c000378caed4618f5e",
    "hooks/intent-guard.mts": "1438fe9532e407c7d76af9f584f18d076c479d2754e1b2b7b74de15c3f7ccd87",
    "hooks/lang-guard.mts": "b234bd664755410bbf4c03b1bd1e3ecf9da1b2690d02c965a37783b263f1d2ed",
    "hooks/lib/evaluate.mts": "d1ed61e5cc3fc32b9394d0bd801f1cf18172921c75bd2d3f0f503fbef793c13c",
-   "hooks/lib/gate.mts": "2cb57686aa0e3b4323cfa048e386788bc24858d0a7831a445bbe00f6322f4f69",
+   "hooks/lib/gate.mts": "e6e18b4b37b3c23ec46aa55f9738c4e91b8366a93eddfbb036b79cb651798069",
    "hooks/lib/npm-age-gate.mts": "7d8aa6332dffa38c7bc801d6ebe44ba3f98c01e0264a5f5d0e079fb5ada10013",
    "hooks/lib/plans.mts": "627a8a5eae2895bbc2708f15740ba7d22b5c7d0e065d9d6ae95260832d1b900f",
    "hooks/lib/repo-words.mts": "5c3404000b602d16bd6339d8f66f4c6c372031c0f301b60fe715e462c461916b",
@@ -66,8 +78,8 @@
    "hooks/lib/watch-core.mts": "f9a33454b9cad78f3c0c26babfdabfc526ca7b5695265ac0e262c40bb3de705d",
    "hooks/list-guard.mts": "f16e0dccb72bd27654d0b3be8943ad8db0c7d362b641b6a5f64f5f35192bd341",
    "hooks/npm-age-guard.mts": "44ea7a2505579ffad5c77376bbb4319d9293d3c85f8399717546fa93c938bee2",
-   "hooks/payload-guard.mts": "ec245b7e829df051884f30daf264074cec54863d564b0f361c0e234d1d04cde6",
-   "hooks/peer-guard.mts": "90886fdeefb75b96a5310b5dddcfe4abc9bec11c3c8fe439c487fab5f90b50c8",
+   "hooks/payload-guard.mts": "6f040638ce5734f709427dc48145b7a280a0967b311958b8bd492fc44c94633f",
+   "hooks/peer-guard.mts": "47707da2881fcceacf116b2c87147a32468e69b071fe9d6c8bbfa70cdb8c1932",
    "hooks/plain-note.mts": "758c2de013da724e8f717a625264d557b32ccfe53688299a1558e16d9ea87ea8",
    "hooks/pr-guard.mts": "eb874ae23112d1e2cee74f0ace62f2e343c3b41a709b2c2c9d5c4038c4b6f21e",
    "hooks/progress-guard.mts": "364e91332997351abf0803ce2b92c0ece41048d2c43dfe3f1a1b05ea8f7c037d",
@@ -82,7 +94,7 @@
    "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
    "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
    "hooks/transcript-guard.mts": "e0edde1f8a476911bc12d333e1939daa6df0e6b388f07f8e16084587c0e4c185",
-   "data/gate_messages.json": "e481bbe8443bb93d17015b1d3b6a854905882139b07fc1ce54887c24cb9bfdcd",
+   "data/gate_messages.json": "b924936ac7568cd29e3f6e78c4c9cd4d1a040815613fcfc52417eeb47e00d09c",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
    "agents/clusterer.md": "fb9a8f0ef2a50b7a9fee46299b5233cb6ad4d5e81b5e415fcac569ffcd94fdc0",
@@ -100,18 +112,18 @@
    "bin/plain-lint.mjs": 13,
    "data/gate_messages.json": 15,
    "hooks/bell-guard.mts": 21,
-   "hooks/body-guard.mts": 9,
+   "hooks/body-guard.mts": 10,
    "hooks/branch-guard.mts": 22,
    "hooks/compact-note.mts": 11,
    "hooks/cut-note.mts": 19,
    "hooks/discard-guard.mts": 57,
-   "hooks/dispatch.mts": 3,
+   "hooks/dispatch.mts": 22,
    "hooks/hearsay-guard.mts": 93,
    "hooks/heavy-guard.mts": 26,
    "hooks/intent-guard.mts": 3,
    "hooks/lang-guard.mts": 27,
    "hooks/lib/evaluate.mts": 6,
-   "hooks/lib/gate.mts": 38,
+   "hooks/lib/gate.mts": 41,
    "hooks/lib/npm-age-gate.mts": 25,
    "hooks/lib/plans.mts": 2,
    "hooks/lib/repo-words.mts": 1,
@@ -121,8 +133,8 @@
    "hooks/lib/watch-core.mts": 2,
    "hooks/list-guard.mts": 4,
    "hooks/npm-age-guard.mts": 2,
-   "hooks/payload-guard.mts": 6,
-   "hooks/peer-guard.mts": 77,
+   "hooks/payload-guard.mts": 7,
+   "hooks/peer-guard.mts": 79,
    "hooks/plain-note.mts": 6,
    "hooks/pr-guard.mts": 85,
    "hooks/progress-guard.mts": 71,
@@ -276,11 +288,14 @@
     "skip/not_destructive"
    ],
    "hooks/dispatch.mts": [
+    "crash/crashed",
     "deny/block",
+    "note/defaults_file_bad",
     "note/env_defaults_bad",
     "note/gate_version",
     "note/observe_gate_pass",
-    "note/translated"
+    "note/translated",
+    "skip/base_missing_pass"
    ],
    "hooks/hearsay-guard.mts": [
     "deny/partial_test_claim",

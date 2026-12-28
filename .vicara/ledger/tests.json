@@ -9246,5 +9246,33 @@
  "TST-2350": {
   "name": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
   "runner": "contract"
+ },
+ "TST-2351": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の新しい印が在る会話でだけ、共通の門を maynae に任せる",
+  "runner": "contract"
+ },
+ "TST-2352": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+  "runner": "contract"
+ },
+ "TST-2353": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: maynae が止まったら、その行事から共通の門がまた走る",
+  "runner": "contract"
+ },
+ "TST-2354": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 同じ行事の印が少し遅れて来ても、待って任せる",
+  "runner": "contract"
+ },
+ "TST-2355": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: maynae へ渡す設定の file は、vicara が共通の門に渡す設定と同じ物を指す",
+  "runner": "contract"
+ },
+ "TST-2356": {
+  "name": "TS の試験 test_oss_check.ts: maynae_pin: the maynae plugin offered next to vicara is the version taken in",
+  "runner": "contract"
+ },
+ "TST-2357": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も",
+  "runner": "contract"
  }
 }

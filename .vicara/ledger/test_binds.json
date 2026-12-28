@@ -1578,6 +1578,9 @@
   ],
   "PRM-226": [
    "TS の試験 test_idle.ts: --result-json: 狙い以外で赤くなった検査（巻き添え）の id を鍵ごとに書く（巻き添えの無い鍵は書かない。点検の全員で採点が読む）"
+  ],
+  "PRM-1099": [
+   "TS の試験 test_gate_dispatch.ts: dispatch: vicara が任せる共通の門は、取り込んだ maynae の登録に、同じ行事・同じ道具で全部在る"
   ]
  },
  "apart": {

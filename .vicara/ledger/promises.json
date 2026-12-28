@@ -20405,5 +20405,73 @@
    "subject": "鍵の名が id の台帳では、前の版の鍵が 1 つも読めず、--changed がいつも全部の的を選んだ"
   },
   "check": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的"
+ },
+ "PRM-1097": {
+  "text": "maynae のプラグインも動いている会話では、vicara の入口は maynae から取り込んだ門を走らせず、vicara だけの門を走らせる。動いているかは、maynae の入口がその会話に書いた新しい印で見る。印が遅れて来るときは、1.5 秒まで待つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "maynae と vicara をプラグインとして分けると、共通の門が 2 回ずつ走る"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の新しい印が在る会話でだけ、共通の門を maynae に任せる。vicara だけの門はいつも走る"
+ },
+ "PRM-1098": {
+  "text": "vicara の入口は、maynae に任せてよいと言い切れないときは、共通の門を自分で走らせる。印が無いか古いとき、maynae の版が取り込んだ版より古いとき、env-defaults.json の設定が maynae に同じ鍵・同じ意味で届いていないとき（鍵が足りない・多い・値が違う）、決める部品 lib/rest.mts を読めないとき。古い印は消し、次の行事からは待たない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "maynae が動いていない会話で vicara が門を休むと、共通の門が全部、気づかれずに開く"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない・決める部品が無いときは、共通の門を vicara が走らせる"
+ },
+ "PRM-1099": {
+  "text": "vicara と並べて入れる maynae は、vicara が取り込んだ版と同じ commit で、共通の門の登録と、env-defaults.json の設定も同じ物を持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "oss-boundary",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "vicara だけの門のうち 5 本が maynae の部品を読むので、版がずれると読み込みで落ちうる"
+  },
+  "check": "TS の試験 test_oss_check.ts: maynae_pin: the maynae plugin offered next to vicara is the version taken in / 並べて使う maynae のプラグインは、取り込んだ版と同じ"
+ },
+ "PRM-1100": {
+  "text": "maynae のプラグインと並べて使うとき、`vicara:` の名の体も `maynae:` の名の同じ体も、門が同じに守る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "maynae のプラグインを並べて入れると、maynae: の名の同じ体が増えるが、門は vicara: の名の体しか守らない"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も、入口から呼ばれた門が同じに守る"
  }
 }

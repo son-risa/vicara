@@ -14,6 +14,20 @@
       },
       "category": "workflow",
       "source": "./plugins/vicara"
+    },
+    {
+      "name": "maynae",
+      "description": "vicara が取り込んだ版の maynae（共通の門・作法・体）。vicara と並べて使う。",
+      "author": {
+        "name": "son-risa"
+      },
+      "category": "workflow",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/son-risa/maynae.git",
+        "path": "dist/claude-code",
+        "sha": "6f3ee9c8c097567680ec5893f39db9cdc1744722"
+      }
     }
   ]
 }
