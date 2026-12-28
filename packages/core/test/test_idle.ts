@@ -2,12 +2,13 @@
 // 空いている時の点検の選択肢（Python の器を退かせる計画の P1 の 3 本目）: --only-keys・--result-json・--base-cache
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync, existsSync, symlinkSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync, existsSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { headOfTree, loadBaseCache, saveBaseCache, type Base } from "../src/base-cache.ts";
 import { msg } from "../src/messages.ts";
+import { copyRepo } from "../src/runner.ts";
 
 const BIN = join(import.meta.dirname, "..", "bin", "run-mutation.ts");
 const green: Base = { results: { "TST-1": "pass" }, done: true, why: "" };
@@ -81,7 +82,7 @@ test("--result-json: 狙い以外で赤くなった検査（巻き添え）の i
 });
 
 test("--result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない", () => {
-  const { repo, count } = target();
+  const { repo, count } = target(), copies: string[] = [];
   const dir = mkdtempSync(join(tmpdir(), "idle-io-"));
   try {
     const git = (...a: string[]) => { const r = spawnSync("git", ["-C", repo, ...a], { encoding: "utf-8" }); assert.equal(r.status, 0, r.stderr); };
@@ -107,8 +108,9 @@ test("--result-json の head: 追跡中の symlink が在る repo でも版を�
     assert.equal(head(), null, "symlink でない file が変わっている");
     git("checkout", "--", "docs/a.md");
     //   Changed in the copy only: the results are not those of this version / 写しだけが変わっている: この版の結果ではない
-    const copy = join(dir, "copy");
-    cpSync(repo, copy, { recursive: true, dereference: true });
+    //   The same copy a run makes: a bare cpSync leaves the links as links on node 24 / 走行と同じ写し方で。素の cpSync は node 24 では symlink のまま写す
+    const { tmp, root: copy } = copyRepo(repo);
+    copies.push(tmp);
     assert.equal(headOfTree(copy, repo), now);
     writeFileSync(join(copy, "docs", "a.md"), "changed\n");
     assert.equal(headOfTree(copy, repo), null, "写しの中のふつうの file が変わっている");
@@ -124,7 +126,7 @@ test("--result-json の head: 追跡中の symlink が在る repo でも版を�
     assert.equal(head(), null, "走行の間に commit しても、試していない版は書かない");
     const after = headOfTree(repo);
     assert.ok(before && after && before !== after, "走行の間の commit が本当に起きた");
-  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(count, { force: true }); }
+  } finally { for (const c of copies) rmSync(c, { recursive: true, force: true }); rmSync(repo, { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(count, { force: true }); }
 });
 
 test("--base-cache: 1 回目は土台を測って書き、同じ版の 2 回目は測らずに使い回す", () => {
