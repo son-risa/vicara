@@ -130,7 +130,7 @@ If the ledger or a gate file changes by a route that skipped the gates, notice i
 
 - Design: D-05, D-06, D-22, D-33
 - Files the targets break: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
-- 43 promises, 78 tests, 119 targets
+- 43 promises, 79 tests, 120 targets
 - Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452, PRM-828, PRM-829, PRM-830, PRM-831, PRM-997, PRM-1090, PRM-1111
 
 ### Guarding the anchors (anchor-guard)
@@ -298,7 +298,7 @@ A candidate is not promoted without the record of someone who judged it.
 
 - Design: D-06, D-22
 - Files the targets break: `plugins/vicara/hooks/promo-guard.mts`
-- 2 promises, 5 tests, 5 targets
+- 2 promises, 6 tests, 6 targets
 - Promises: PRM-114, PRM-950
 
 ### Words shown by the gates (hearsay-guard)
@@ -444,7 +444,7 @@ Before a push or a GitHub command reaches a public repository, check the content
 
 - Design: D-22, D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 62 promises, 90 tests, 363 targets
+- 62 promises, 92 tests, 369 targets
 - Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-468, PRM-469, PRM-479, PRM-484, PRM-832, PRM-833, PRM-871, PRM-872, PRM-873, PRM-874, PRM-875, PRM-876, PRM-877, PRM-878, PRM-879, PRM-880, PRM-881, PRM-882, PRM-883, PRM-1005, PRM-1065, PRM-1077, PRM-1078, PRM-1079, PRM-1112
 
 ### What does not go into maynae (oss-boundary)

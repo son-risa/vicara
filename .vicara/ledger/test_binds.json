@@ -292,6 +292,9 @@
   "PRM-421": [
    "TS の試験 test_gate_publish.ts: publish-guard: 部品 — 公開の名の正規表現は呼ぶたびに新しく、名の続きには当てない"
   ],
+  "PRM-434": [
+   "TS の試験 test_gate_publish.ts: publish-guard: 後ろに語の無い env の段が在っても、落ちずに読む"
+  ],
   "PRM-450": [
    "TS の試験 test_oss_check.ts: targetOf: a floor name or a name of the gate's config takes the gate's row (the last root), the sending tree may only add exclude paths; other names take the first row; a word list inside a root, a broken config or another word list is bad_config (review 1b63ae07 F1, F5) / 行の探し方"
   ],

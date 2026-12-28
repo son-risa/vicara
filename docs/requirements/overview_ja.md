@@ -295,7 +295,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-05, D-06, D-22, D-33
 - 的が壊す file: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
-- 約束 43・試験 78・的 119
+- 約束 43・試験 79・的 120
 
   - PRM-175: 守る台帳と門の file（約束・錨・人が選ぶ門の芯が守る 16 本）が、門を通らずに道具の前後で変わったら（名前を割った命令・HEAD を動かさない git checkout など）、ledger-watch は道具の後で止めて前の中身に…
   - PRM-176: ledger-watch は、門を通った Edit・そのターンの利用者自身の allow の語・HEAD を動かした git の操作で守る台帳が変わっても止めない
@@ -654,7 +654,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-06, D-22
 - 的が壊す file: `plugins/vicara/hooks/promo-guard.mts`
-- 約束 2・試験 5・的 5
+- 約束 2・試験 6・的 6
 
   - PRM-114: 昇格は判定者の記録を要する
   - PRM-950: 昇格の門は、判じられない回と管轄の外の回を止めず、理由ごとの名で台帳に残す
@@ -866,7 +866,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22, D-33
 - 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 約束 62・試験 90・的 363
+- 約束 62・試験 92・的 369
 
   - PRM-409: publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のア…
   - PRM-410: publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める

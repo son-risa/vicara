@@ -12,7 +12,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { cannotRun, commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
 import { NOREPLY as CONFIG_NOREPLY } from "../../../vicara/oss/publish-config.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
@@ -753,6 +753,20 @@ test("publish-guard: 送りを含む命令の場所は頭の cd 1 つだけか�
     ["読める送りの後のサブシェル", go(`git push origin b; (cd ${pub.d} && git push origin b)`)]]), []);
 });
 
+test("publish-guard: 命令の頭の cd で移った先の clone を見る（公開の clone へ移れば止め、非公開の clone へ移れば通す）", () => {
+  const p = repo(PRIV, "# x\nclean\n", "clean");
+  const pub = repo(PUBV, `# x\nsee ${SHOP}\n`, "clean");
+  assert.deepEqual(stops([["公開へ移る", run(p.d, pub.man, `cd ${pub.d} && git push origin b`, vEnv())],
+    ["公開へ移る gh", run(p.d, pub.man, `cd ${pub.d} && gh issue create --title "${SHOP}" --body b`, vEnv())]]), []);
+  assert.deepEqual(passes([["非公開へ移る", run(pub.d, p.man, `cd ${p.d} && git push origin b`, vEnv())],
+    ["非公開へ移る gh", run(pub.d, p.man, `cd ${p.d} && gh issue create --title "${SHOP}" --body b`, vEnv())]]), []);
+});
+
+test("publish-guard: 後ろに語の無い env の段が在っても、落ちずに読む", () => {
+  const { d, man } = repo(PRIV, "# x\nclean\n", "clean");
+  assert.deepEqual(runAll(d, man, ["env\ngit push origin b", "env | grep X; git push origin b"], vEnv()).filter(blocked), []);
+});
+
 test("publish-guard: 非公開の repo への送り 15 形は通す（閉じる向きに読んでも、ふだんの送りは止めない）", () => {
   const { d, man } = repo(PRIV, `# x\nsee ${SHOP}\n`, "clean");
   const go = (c: string) => run(d, man, c, vEnv());
@@ -975,7 +989,10 @@ test("publish-guard: pre-push フック — 公開の vicara へ本当に送る�
   //   A clean public clone sent with --git-dir from another cwd arrives: git hands it to the hook as GIT_DIR, and the hook line passes GIT_DIR
   //   on through env -i (third review T2) / 清い公開の clone を別の cwd から --git-dir で送ると届く: git はそれを GIT_DIR としてフックへ渡し、
   //   フックの行は GIT_DIR を env -i の先へ渡す（3 巡目の査読 T2）
-  const cg = repo(PUBV, "# x\nclean\n", "clean");
+  //   Its text differs from p's: made within the same second, two equal repos get the same commit id, and a hook that reads p by mistake
+  //   would find the commit there (2026-12-29, one run on GitHub) / 中身を p と変える。同じ秒に作った同じ中身の repo は commit の番号まで同じになり、
+  //   誤って p を読むフックでも commit が見つかってしまう（2026-12-29、GitHub の走行で 1 回）
+  const cg = repo(PUBV, "# x\nclean, sent from elsewhere\n", "clean");
   const dg = dest("vicara");
   git(cg.d, ["remote", "set-url", "origin", dg]);
   const rg = send(p.d, ["--git-dir", join(cg.d, ".git"), ...SEND]);
@@ -1592,6 +1609,21 @@ test("publish-guard: 検索の型（grep・rg・git grep・jq の一重引用）
   //   The length and the newlines stay / 長さと改行は変わらない
   assert.equal(dataBlanked("cat > a <<'EOF'\ngh x\n\ngh\nEOF"), "cat > a <<'EOF'\n    \n\n  \nEOF");
   assert.equal(dataBlanked("grep 'gh y' a"), "grep '    ' a");
+});
+
+test("publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない", () => {
+  const send = "git push origin main";
+  const data: [string, string][] = [
+    ["前の段の一重引用", `echo a'b c'd\ntee a.sh <<'EOF'\n${send}\nEOF`],
+    ["前の段の二重引用の中の '", `echo "it's"\ntee a.weird <<'EOF'\n${send}\nEOF`],
+    ["前の段が渡す管", `mkdir -p d | tee a.txt <<'EOF'\nimport subprocess\n${send}\nEOF`],
+    ["頭の注釈", `# note\necho '${send}'`],
+    ["from の import", `python3 - <<'EOF'\nfrom json import loads\nprint("${send}")\nEOF`],
+  ];
+  assert.deepEqual(data.filter(([, c]) => dataBlanked(c).includes(send)).map(([l]) => l), [], "外さなかった");
+  const runs = `echo '${send}' > a.txt # x\nbash a.txt`;
+  assert.equal(dataBlanked(runs), runs, "注釈の後ろの行が走らせる字を外した");
+  assert.deepEqual([cannotRun("from json import loads\nprint(loads('1'))"), cannotRun("from requests import get\nget('x')")], [true, false]);
 });
 
 test("publish-guard: 読むだけの gh の足した種類（pr diff・checkout、run download、repo clone、issue・release・workflow の list・view、release download、auth status）だけの命令は、公開の clone の輪の中でも通す", () => {
