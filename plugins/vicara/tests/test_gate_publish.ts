@@ -975,7 +975,10 @@ test("publish-guard: pre-push フック — 公開の vicara へ本当に送る�
   //   A clean public clone sent with --git-dir from another cwd arrives: git hands it to the hook as GIT_DIR, and the hook line passes GIT_DIR
   //   on through env -i (third review T2) / 清い公開の clone を別の cwd から --git-dir で送ると届く: git はそれを GIT_DIR としてフックへ渡し、
   //   フックの行は GIT_DIR を env -i の先へ渡す（3 巡目の査読 T2）
-  const cg = repo(PUBV, "# x\nclean\n", "clean");
+  //   Its text differs from p's: made within the same second, two equal repos get the same commit id, and a hook that reads p by mistake
+  //   would find the commit there (2026-12-29, one run on GitHub) / 中身を p と変える。同じ秒に作った同じ中身の repo は commit の番号まで同じになり、
+  //   誤って p を読むフックでも commit が見つかってしまう（2026-12-29、GitHub の走行で 1 回）
+  const cg = repo(PUBV, "# x\nclean, sent from elsewhere\n", "clean");
   const dg = dest("vicara");
   git(cg.d, ["remote", "set-url", "origin", dg]);
   const rg = send(p.d, ["--git-dir", join(cg.d, ".git"), ...SEND]);
