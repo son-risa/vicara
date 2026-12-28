@@ -20636,5 +20636,20 @@
    "subject": "組への SIGKILL は、自分の組へ移った孫に届かず、時間切れの後もプロセスが残った"
   },
   "check": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める"
+ },
+ "PRM-1112": {
+  "text": "publish-guard と送りのフックは、出ていく commit の作者と committer のアドレスが、GitHub の App の noreply の形（名が [bot] で終わり、宛先が users.noreply.github.com）なら通す。[bot] が名の途中に在る形と、宛先が違う形は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "178c703",
+   "date": "2026-12-29",
+   "subject": "毎晩の結果の PR を取り込んだ後、main を合わせた枝の送りが、github-actions[bot] の noreply の作者で止まった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む"
  }
 }

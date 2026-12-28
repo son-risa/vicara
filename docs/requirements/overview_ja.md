@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 886。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 887。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -864,7 +864,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22, D-33
 - 的が壊す file: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 約束 61・試験 89・的 361
+- 約束 62・試験 90・的 363
 
   - PRM-409: publish-guard は、origin が公開の maynae の repo への git push の前に、作業木の公開の点検（名簿・写し・出さない語）と、出ていく commit の文の出さない語・作者と committer のア…
   - PRM-410: publish-guard は、公開の maynae への gh pr create（下書きも）の前に、PR の題・本文（--title・--body）と本文の file（--body-file）の出さない語も確かめ、1 つでもあれば止める
@@ -927,6 +927,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
   - PRM-1077: publish-guard は、命令の中の gh の語が全部、読むだけの呼び出し（gh pr list・view・checks・diff・checkout、gh run view・list・watch・download、gh repo v…
   - PRM-1078: publish-guard は、読むだけと言い切れる gh api を、読むだけの gh（PRM-1077）に数える
   - PRM-1079: publish-guard は、段で読めない gh・送り・cd の数え（PRM-432・PRM-437・PRM-438）に、データの字を入れない
+  - PRM-1112: publish-guard と送りのフックは、出ていく commit の作者と committer のアドレスが、GitHub の App の noreply の形（名が \[bot\] で終わり、宛先が users.noreply.gith…
 
 ### maynae に入れない物 (oss-boundary)
 

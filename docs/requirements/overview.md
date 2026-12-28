@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-57 parts, 886 active promises. 0 targets are not tied to a promise yet.
+57 parts, 887 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -444,8 +444,8 @@ Before a push or a GitHub command reaches a public repository, check the content
 
 - Design: D-22, D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`
-- 61 promises, 89 tests, 361 targets
-- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-468, PRM-469, PRM-479, PRM-484, PRM-832, PRM-833, PRM-871, PRM-872, PRM-873, PRM-874, PRM-875, PRM-876, PRM-877, PRM-878, PRM-879, PRM-880, PRM-881, PRM-882, PRM-883, PRM-1005, PRM-1065, PRM-1077, PRM-1078, PRM-1079
+- 62 promises, 90 tests, 363 targets
+- Promises: PRM-409, PRM-410, PRM-411, PRM-412, PRM-421, PRM-422, PRM-423, PRM-424, PRM-425, PRM-426, PRM-427, PRM-428, PRM-429, PRM-430, PRM-431, PRM-432, PRM-433, PRM-434, PRM-435, PRM-436, PRM-437, PRM-438, PRM-439, PRM-440, PRM-441, PRM-442, PRM-443, PRM-444, PRM-445, PRM-446, PRM-447, PRM-450, PRM-451, PRM-455, PRM-456, PRM-460, PRM-461, PRM-468, PRM-469, PRM-479, PRM-484, PRM-832, PRM-833, PRM-871, PRM-872, PRM-873, PRM-874, PRM-875, PRM-876, PRM-877, PRM-878, PRM-879, PRM-880, PRM-881, PRM-882, PRM-883, PRM-1005, PRM-1065, PRM-1077, PRM-1078, PRM-1079, PRM-1112
 
 ### What does not go into maynae (oss-boundary)
 
