@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, loadLedger, runOne, runnerEnv } from "../src/runner.ts";
+import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, dropCopy, loadLedger, runOne, runnerEnv } from "../src/runner.ts";
 import { mutKey } from "../src/ledger.ts";
 import { problems } from "../src/target.ts";
 import { fromAmate } from "../src/amate-runners.ts";
@@ -1075,6 +1075,21 @@ test("写す段だけ: 写す途中で落ちたら、作りかけの写しを残
     rmSync(priv, { recursive: true, force: true });
     rmSync(repo, { recursive: true, force: true });
   }
+});
+
+//   2026-12-28: a target of amate ended as a harness error, because removing its copy met ENOTEMPTY while a left process was still writing
+//   2026-12-28: amate の的 1 本が器の誤りになった。残ったプロセスが書いている間に写しを消し、ENOTEMPTY で投げた
+test("写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す", () => {
+  const asked: unknown[] = [], said: string[] = [], write = process.stderr.write;
+  process.stderr.write = ((t: string) => { said.push(String(t)); return true; }) as typeof write;
+  try {
+    assert.equal(dropCopy("/x/mut-1", ((d: string, o: object) => { asked.push([d, o]); }) as typeof rmSync), true);
+    assert.deepEqual([asked, said], [[["/x/mut-1", { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 }]], []]);
+    assert.equal(dropCopy("/x/mut-2", (() => { throw new Error("ENOTEMPTY: directory not empty"); }) as typeof rmSync), false);
+  } finally { process.stderr.write = write; }
+  assert.ok(said.length === 1 && said[0].includes("/x/mut-2") && said[0].includes("ENOTEMPTY"), JSON.stringify(said));
+  const d = mkdtempSync(join(tmpdir(), "drop-")); mkdirSync(join(d, "a/b"), { recursive: true }); writeFileSync(join(d, "a/b/f"), "x");
+  assert.deepEqual([dropCopy(d), existsSync(d)], [true, false]);
 });
 
 test("当てる段だけ: 写しの外を指す symlink には、変異を当てない", async () => {

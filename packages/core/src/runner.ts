@@ -108,6 +108,17 @@ function stopHit(jsonl: string, stopOn: string[]): boolean {
   return false;
 }
 
+/** Remove a copy; false when it stayed. A process a test left behind can still be writing there, so removal finds a dir it has just emptied
+ *  not empty (ENOTEMPTY). It tries again for about 6 seconds (at about 1, 3 and 6 seconds; it gives up at about 10), and a copy that still stays never replaces the verdict of the target.
+ *  写しを消す。残ったときは false。試験が残したプロセスがまだ書いていると、空にした dir が空でないと言われる（ENOTEMPTY）。約 6 秒まで
+ *  やり直し（約 1・3・6 秒の時点。だめなら約 10 秒であきらめる。間を 1 秒より短くすると、待たずにやり直す）、それでも残った写しで、的の判定を消さない */
+export function dropCopy(dir: string, rm: typeof rmSync = rmSync): boolean {
+  try { rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 }); return true; } catch (e) {
+    process.stderr.write(`${msg("run.copy_left", { dir, why: (e as Error).message.slice(0, 200) })}\n`);
+    return false;
+  }
+}
+
 /** Copy the target repo into a temp dir (see the lessons above).
  *  対象の repo を一時の置き場へ写す */
 export function copyRepo(repo: string, linkDirs: string[] = []): { tmp: string; root: string } {
@@ -117,7 +128,7 @@ export function copyRepo(repo: string, linkDirs: string[] = []): { tmp: string; 
   } catch (e) {
     //   If copying fails partway, do not leave a half-made copy (ratchetreview's review: the caller's try … finally starts only after this returns)
     //   写す途中で落ちたら、作りかけの写しを残さない（ratchetreview の査読: 呼ぶ側の try … finally は返った後から始まる）
-    rmSync(tmp, { recursive: true, force: true });
+    dropCopy(tmp);
     throw e;
   }
 }
@@ -451,7 +462,7 @@ export async function baseline(repo: string, rid: string, decl: { runners: Recor
     const keep = decl.runners[rid].slice?.base_out && out.done && !out.bad.length;
     return { results: out.results, done: out.done && !out.bad.length, why: run.why, ...(run.unknownFails ? { unknownFails: run.unknownFails } : {}), ...(keep ? { out: run.out ?? "" } : {}) };
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    dropCopy(tmp);
     current.tmp = undefined;
   }
 }
@@ -566,7 +577,7 @@ async function sliceTry(repo: string, rid: string, target: string, decl: Decl, h
       }
     }
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    dropCopy(tmp);
     current.more?.delete(tmp);
   }
   return ok ? null : why ?? "";
@@ -697,7 +708,7 @@ export async function runOne(repo: string, m: Mutation, decl: Decl, opt: { early
     const run = await runRunner(root, tmp, r, decl.tests, rid, opt.early && !m.exact ? m.expect_red : undefined);
     return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    dropCopy(tmp);
     current.tmp = undefined;
     current.more?.delete(tmp);
   }

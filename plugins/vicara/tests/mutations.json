@@ -2214,7 +2214,7 @@
  },
  {
   "file": "packages/core/src/runner.ts",
-  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    rmSync(tmp, { recursive: true, force: true });\n    current.tmp = undefined;",
+  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    dropCopy(tmp);\n    current.tmp = undefined;",
   "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
   "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
   "promise": "PRM-58",
@@ -11303,28 +11303,28 @@
  },
  {
   "file": ".github/workflows/check-skills.yml",
-  "find": "            ${{ (github.event_name == 'pull_request'\n                 || github.event_name == 'schedule'\n",
-  "replace": "            ${{ (false\n                 || github.event_name == 'schedule'\n",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
-  "promise": "PRM-463",
+  "find": "            ${{ (github.event_name == 'pull_request'\n                 || (github.event_name == 'workflow_dispatch'\n",
+  "replace": "            ${{ (false\n                 || (github.event_name == 'workflow_dispatch'\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、`mutations: true` の手動で全件を当てる。毎日の全件は mutation.yml が受け持ち、ここに定期は無い。手元の CI の段も残す。2026-12-28）",
+  "promise": "PRM-1106",
   "why": "★ 当てる回に PR が無いと、GitHub の CI は PR の変異を 1 本も当てず、手元の CI をやめた後は差分の的を誰も当てない（2026-12-20）",
   "by": "skill"
  },
  {
   "file": ".github/workflows/check-skills.yml",
-  "find": "  schedule:\n    - cron: '13 18 * * 0'\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
-  "promise": "PRM-463",
-  "why": "★ 週 1 回の定期が無いと、PR の回が標本だけ当てて残した的（共有の土台・変異の器を触った PR）を GitHub では誰も当てない（2026-12-20）",
+  "find": "  workflow_dispatch:\n    inputs:\n      mutations:\n",
+  "replace": "  schedule:\n    - cron: '13 18 * * 0'\n  workflow_dispatch:\n    inputs:\n      mutations:\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、`mutations: true` の手動で全件を当てる。毎日の全件は mutation.yml が受け持ち、ここに定期は無い。手元の CI の段も残す。2026-12-28）",
+  "promise": "PRM-1106",
+  "why": "★ ここに定期を戻すと、毎晩の mutation.yml が当てる的をもう一度当てる（1 回約 86 分。2026-12-28）",
   "by": "skill"
  },
  {
   "file": ".github/workflows/check-skills.yml",
   "find": "          MAYNAE_MUT_DEFER: '0'\n",
   "replace": "",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、週 1 回の定期と `mutations: true` の手動で全件を当てる。本線への push では当てない。手元の CI の段も残す。2026-12-20）",
-  "promise": "PRM-463",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、`mutations: true` の手動で全件を当てる。毎日の全件は mutation.yml が受け持ち、ここに定期は無い。手元の CI の段も残す。2026-12-28）",
+  "promise": "PRM-1106",
   "why": "★ 持ち越しを積む既定のままだと、GitHub の走行は使い捨ての置き場に積み、積んだつもりで誰も当てない（2026-12-20）",
   "by": "skill"
  },
@@ -11332,26 +11332,26 @@
   "file": ".github/workflows/check-skills.yml",
   "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"push\" ] && [ \"$RUN_MUTATIONS\" = \"1\" ]; then\n",
   "replace": "          if false; then\n",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
-  "promise": "PRM-463",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-28）",
+  "promise": "PRM-1106",
   "why": "★ 本線への push で当てたら赤にする確かめが無いと、式が真に倒れたとき、PR の回が当てた中身をもう一度全件で当てる（2026-12-20）",
   "by": "skill"
  },
  {
   "file": ".github/workflows/check-skills.yml",
-  "find": "          if { [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] || [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ]; } \\\n",
-  "replace": "          if false \\\n",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
-  "promise": "PRM-463",
-  "why": "★ PR と定期で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ \"$RUN_MUTATIONS\" != \"1\" ]; then\n",
+  "replace": "          if false; then\n",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-28）",
+  "promise": "PRM-1106",
+  "why": "★ PR で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
   "by": "skill"
  },
  {
   "file": ".github/workflows/check-skills.yml",
   "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ -z \"$MAYNAE_MUT_SINCE\" ]; then\n",
   "replace": "          if false; then\n",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR と週 1 回の定期で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-20）",
-  "promise": "PRM-463",
+  "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-28）",
+  "promise": "PRM-1106",
   "why": "★ PR の絞りが空なら赤にする確かめが無いと、絞りの式が外れたとき、PR のたびに全件を当てる（2026-12-20）",
   "by": "skill"
  },
@@ -14285,7 +14285,7 @@
   "find": "          MAYNAE_MUT_SINCE: >-\n",
   "replace": "          MAYNAE_MUT_SINCE_OFF: >-\n",
   "expect_red": "TS の試験 test_mutation_harness.ts: **CI が変異の範囲（`MAYNAE_MUT_SINCE`）を渡している**",
-  "promise": "PRM-463",
+  "promise": "PRM-1106",
   "why": "絞りを渡す行の名が違うと、PR の回が差分に絞れません。",
   "by": "skill"
  },
@@ -14294,7 +14294,7 @@
   "find": "          RUN_MUTATIONS: >-\n",
   "replace": "          RUN_MUTATIONS_OFF: >-\n",
   "expect_red": "TS の試験 test_mutation_harness.ts: **CI が「変異を当てるか」を渡している**（`RUN_MUTATIONS`）",
-  "promise": "PRM-463",
+  "promise": "PRM-1106",
   "why": "当てるかを渡す行の名が違うと、当てる回でも変異を当てません。",
   "by": "skill"
  },
@@ -18247,6 +18247,24 @@
     "expect_red": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
     "promise": "PRM-1103",
     "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/runner.ts",
+    "find": ", maxRetries: 3, retryDelay: 1000",
+    "replace": "",
+    "expect_red": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+    "promise": "PRM-1107",
+    "why": "残ったプロセスがまだ書いていると、1 回で消せずに写しが残る",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/runner.ts",
+    "find": "    process.stderr.write(`${msg(\"run.copy_left\", { dir, why: (e as Error).message.slice(0, 200) })}\\n`);\n    return false;",
+    "replace": "    throw e;",
+    "expect_red": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+    "promise": "PRM-1107",
+    "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
     "by": "skill"
   }
 ]

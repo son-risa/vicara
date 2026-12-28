@@ -2945,9 +2945,9 @@
   "promise": "PRM-58"
  },
  {
-  "key": "9de1ca1bf7643a2a",
+  "key": "6f0dbd8b731d3c69",
   "file": "packages/core/src/runner.ts",
-  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    rmSync(tmp, { recursive: true, force: true });\n    current.tmp = undefined;",
+  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    dropCopy(tmp);\n    current.tmp = undefined;",
   "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
   "expect_red": [
    "TST-368"
@@ -16229,76 +16229,76 @@
   "promise": "PRM-833"
  },
  {
-  "key": "2718effa7365e2ca",
+  "key": "5ef20fab7650b5f0",
   "file": ".github/workflows/check-skills.yml",
-  "find": "            ${{ (github.event_name == 'pull_request'\n                 || github.event_name == 'schedule'\n",
-  "replace": "            ${{ (false\n                 || github.event_name == 'schedule'\n",
+  "find": "            ${{ (github.event_name == 'pull_request'\n                 || (github.event_name == 'workflow_dispatch'\n",
+  "replace": "            ${{ (false\n                 || (github.event_name == 'workflow_dispatch'\n",
   "expect_red": [
-   "TST-1929"
+   "TST-2362"
   ],
   "why": "★ 当てる回に PR が無いと、GitHub の CI は PR の変異を 1 本も当てず、手元の CI をやめた後は差分の的を誰も当てない（2026-12-20）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
-  "key": "262c102b0e140e7a",
+  "key": "da242b1deb0e0811",
   "file": ".github/workflows/check-skills.yml",
-  "find": "  schedule:\n    - cron: '13 18 * * 0'\n",
-  "replace": "",
+  "find": "  workflow_dispatch:\n    inputs:\n      mutations:\n",
+  "replace": "  schedule:\n    - cron: '13 18 * * 0'\n  workflow_dispatch:\n    inputs:\n      mutations:\n",
   "expect_red": [
-   "TST-1929"
+   "TST-2362"
   ],
-  "why": "★ 週 1 回の定期が無いと、PR の回が標本だけ当てて残した的（共有の土台・変異の器を触った PR）を GitHub では誰も当てない（2026-12-20）",
+  "why": "★ ここに定期を戻すと、毎晩の mutation.yml が当てる的をもう一度当てる（1 回約 86 分。2026-12-28）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
-  "key": "005f5a1ec298853a",
+  "key": "284be6ae1e6ec14d",
   "file": ".github/workflows/check-skills.yml",
   "find": "          MAYNAE_MUT_DEFER: '0'\n",
   "replace": "",
   "expect_red": [
-   "TST-1929"
+   "TST-2362"
   ],
   "why": "★ 持ち越しを積む既定のままだと、GitHub の走行は使い捨ての置き場に積み、積んだつもりで誰も当てない（2026-12-20）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
-  "key": "53be4fb9f9f06f33",
+  "key": "c3bc71814a52b4ba",
   "file": ".github/workflows/check-skills.yml",
   "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"push\" ] && [ \"$RUN_MUTATIONS\" = \"1\" ]; then\n",
   "replace": "          if false; then\n",
   "expect_red": [
-   "TST-1930"
+   "TST-2363"
   ],
   "why": "★ 本線への push で当てたら赤にする確かめが無いと、式が真に倒れたとき、PR の回が当てた中身をもう一度全件で当てる（2026-12-20）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
-  "key": "e4046121fdf92a5a",
+  "key": "a7c6a5839b502a01",
   "file": ".github/workflows/check-skills.yml",
-  "find": "          if { [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] || [ \"$GITHUB_EVENT_NAME\" = \"schedule\" ]; } \\\n",
-  "replace": "          if false \\\n",
+  "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ \"$RUN_MUTATIONS\" != \"1\" ]; then\n",
+  "replace": "          if false; then\n",
   "expect_red": [
-   "TST-1930"
+   "TST-2363"
   ],
-  "why": "★ PR と定期で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
+  "why": "★ PR で当てなければ赤にする確かめが無いと、式が偽に倒れたとき、PR の変異が黙って 0 本になる（2026-12-20）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
-  "key": "be1915e497baceb0",
+  "key": "396ef15111bdc2f9",
   "file": ".github/workflows/check-skills.yml",
   "find": "          if [ \"$GITHUB_EVENT_NAME\" = \"pull_request\" ] && [ -z \"$MAYNAE_MUT_SINCE\" ]; then\n",
   "replace": "          if false; then\n",
   "expect_red": [
-   "TST-1930"
+   "TST-2363"
   ],
   "why": "★ PR の絞りが空なら赤にする確かめが無いと、絞りの式が外れたとき、PR のたびに全件を当てる（2026-12-20）",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
   "key": "faa771cf59711f57",
@@ -20211,7 +20211,7 @@
   ],
   "why": "絞りを渡す行の名が違うと、PR の回が差分に絞れません。",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
   "key": "41ba94b0f88a3cb7",
@@ -20223,7 +20223,7 @@
   ],
   "why": "当てるかを渡す行の名が違うと、当てる回でも変異を当てません。",
   "by": "skill",
-  "promise": "PRM-463"
+  "promise": "PRM-1106"
  },
  {
   "key": "b13558969a496a39",
@@ -25492,5 +25492,29 @@
   "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
   "by": "skill",
   "promise": "PRM-1103"
+ },
+ {
+  "key": "34e8cfaae728b18e",
+  "file": "packages/core/src/runner.ts",
+  "find": ", maxRetries: 3, retryDelay: 1000",
+  "replace": "",
+  "expect_red": [
+   "TST-2364"
+  ],
+  "why": "残ったプロセスがまだ書いていると、1 回で消せずに写しが残る",
+  "by": "skill",
+  "promise": "PRM-1107"
+ },
+ {
+  "key": "028ada10db9b54be",
+  "file": "packages/core/src/runner.ts",
+  "find": "    process.stderr.write(`${msg(\"run.copy_left\", { dir, why: (e as Error).message.slice(0, 200) })}\\n`);\n    return false;",
+  "replace": "    throw e;",
+  "expect_red": [
+   "TST-2364"
+  ],
+  "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
+  "by": "skill",
+  "promise": "PRM-1107"
  }
 ]

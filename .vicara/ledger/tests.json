@@ -9290,5 +9290,17 @@
  "TST-2361": {
   "name": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets なら",
   "runner": "contract"
+ },
+ "TST-2362": {
+  "name": "TS の試験 test_mutation_harness.ts: **変異を当てる場所が在る**（GitHub の CI が PR ごとに差分の的を、`mutations: true` の手動で全件を当てる。毎日の全件は mutation.yml が受け持ち、ここに定期は無い。手元の CI の段も残す。2026-12-28）",
+  "runner": "contract"
+ },
+ "TST-2363": {
+  "name": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 変異を当てる回を両側から確かめる**（本線への push で当てたら赤・PR で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-28）",
+  "runner": "contract"
+ },
+ "TST-2364": {
+  "name": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+  "runner": "contract"
  }
 }

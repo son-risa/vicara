@@ -159,6 +159,7 @@ export const MESSAGES = {
   "reason.baseline_incomplete": { en: "baseline: does not run to completion as is{{why}}", ja: "baseline: 元のままで走り切らない{{why}}" },
   "reason.baseline_not_pass": { en: "baseline: checks that are not pass as is: {{checks}}", ja: "baseline: 元のままで pass でない検査 {{checks}}" },
   "reason.not_in_output": { en: "not in the output", ja: "出力に無い" },
+  "run.copy_left": { en: "the copy {{dir}} could not be removed; remove it by hand: {{why}}", ja: "写し {{dir}} を消せませんでした。手で消してください: {{why}}" },
   "reason.harness_error": { en: "harness error (the target threw before a verdict): {{why}}", ja: "器の誤り（判定の前に的が投げた）: {{why}}" },
   //   What a machine needs (requires.ts) ／ 機械に要るもの（requires.ts）
   "requires.unknown_name": { en: "no way to check the requires name {{name}}", ja: "requires の名前 {{name}} の確かめ方を持っていない" },
