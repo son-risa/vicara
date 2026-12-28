@@ -7,8 +7,8 @@
  "MAYNAE_BRAND": "ratchet",
  "MAYNAE_PLAIN_CORE": "../../../packages/core/src/plain-check.ts",
  "MAYNAE_HANDOFF_TOOL": "../scripts/handoff.mts",
- "MAYNAE_AGENT_NS": "vicara",
- "MAYNAE_REVIEW_UNNAMED_AGENTS": "peer-review:peer,peer,ratchet:peer,vicara:peer",
+ "MAYNAE_AGENT_NS": "vicara,maynae",
+ "MAYNAE_REVIEW_UNNAMED_AGENTS": "peer-review:peer,peer,ratchet:peer,vicara:peer,maynae:peer",
  "MAYNAE_ROUNDS_CORE_PROJECT": "packages/core/bin/review-rounds.ts",
  "MAYNAE_ROUNDS_CORE": "../../../packages/core/bin/review-rounds.ts"
 }

@@ -9270,5 +9270,9 @@
  "TST-2356": {
   "name": "TS の試験 test_oss_check.ts: maynae_pin: the maynae plugin offered next to vicara is the version taken in",
   "runner": "contract"
+ },
+ "TST-2357": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も",
+  "runner": "contract"
  }
 }

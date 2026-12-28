@@ -23,7 +23,7 @@ claude plugin install maynae@vicara
 
 maynae に vicara の設定を渡すため、`~/.claude/settings.json` の `env` の `MAYNAE_DEFAULTS_FILE` に、会話が読んでいる vicara のプラグインの folder の中の `data/maynae-defaults.json` の絶対の道を書いてから、会話を開き直します。書かなければ、共通の門は今までどおり vicara が走らせます（そのときは、同じ門が 2 回ずつ走ります）。別の写しの中の file を指したときも同じです。folder の道に版の番号が入る置き方では、更新のたびに書き直します。やめるときは maynae のプラグインを切るだけです。
 
-両方を入れるときの限界が 2 つあります。体は `vicara:…` の名の方を使ってください。`maynae:…` の名の同じ体は、門が守りません。また、同じ会話を別の窓で開くときは、先に古い窓を閉じてください。maynae の動いていない窓でも、もう片方の窓の印を見て、vicara が共通の門を休むことがあります。
+体は `vicara:…` の名でも、`maynae:…` の名の同じ体でも、門が守ります。両方を入れるときの限界が 2 つあります。maynae に無い体 `vicara:drafter` は、maynae が費用を読めないので、起こす前に門番の許しが要ります。また、同じ会話を別の窓で開くときは、先に古い窓を閉じてください。maynae の動いていない窓でも、もう片方の窓の印を見て、vicara が共通の門を休むことがあります。
 
 公開する file に出さない語を見張る検査は、語の一覧を `~/.config/vicara/deny-words.txt` から読みます（1 行に 1 語。別の file は `VICARA_DENY_WORDS` で名指す）。一覧が無いときは、その検査を飛ばし、飛ばしたと言います。
 

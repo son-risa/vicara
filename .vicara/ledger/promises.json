@@ -20456,5 +20456,22 @@
    "subject": "vicara だけの門のうち 5 本が maynae の部品を読むので、版がずれると読み込みで落ちうる"
   },
   "check": "TS の試験 test_oss_check.ts: maynae_pin: the maynae plugin offered next to vicara is the version taken in / 並べて使う maynae のプラグインは、取り込んだ版と同じ"
+ },
+ "PRM-1100": {
+  "text": "maynae のプラグインと並べて使うとき、`vicara:` の名の体も `maynae:` の名の同じ体も、門が同じに守る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "993c7bb",
+   "date": "2026-12-28",
+   "subject": "maynae のプラグインを並べて入れると、maynae: の名の同じ体が増えるが、門は vicara: の名の体しか守らない"
+  },
+  "check": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も、入口から呼ばれた門が同じに守る"
  }
 }

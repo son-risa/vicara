@@ -23,7 +23,7 @@ claude plugin install maynae@vicara
 
 To hand vicara's settings to maynae, write the absolute path of `data/maynae-defaults.json`, in the vicara plugin folder your conversations run from, as `MAYNAE_DEFAULTS_FILE` in the `env` of `~/.claude/settings.json`, then reopen the conversation. Without it, vicara keeps running the shared gates as before (and each of them runs twice). The same happens when the path names another copy of vicara. If the plugin folder has a version in its path, rewrite the setting after every update. To go back, turn the maynae plugin off.
 
-Two limits when both plugins are on. Use the agents named `vicara:…`: the gates do not guard the same agents under `maynae:…`. And close a conversation before you open it again in another window: in a window where maynae is not running, the mark left by the other one can make vicara leave the shared gates out.
+The gates guard the agents named `vicara:…` and the same agents under `maynae:…`. Two limits when both plugins are on. `vicara:drafter`, which maynae does not have, needs the gatekeeper's go-ahead before it starts, because maynae cannot read its cost. And close a conversation before you open it again in another window: in a window where maynae is not running, the mark left by the other one can make vicara leave the shared gates out.
 
 The check that keeps words out of published files reads its list from `~/.config/vicara/deny-words.txt` (one word per line; or name another file with `VICARA_DENY_WORDS`). Without the list, that check is skipped and says so.
 

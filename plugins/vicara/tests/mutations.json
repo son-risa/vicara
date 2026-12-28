@@ -18068,5 +18068,23 @@
     "promise": "PRM-1098",
     "why": "渡す設定に止めない印の鍵を 1 つ足すだけで、共通の門がどちらでも止まらなくなる",
     "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/data/env-defaults.json",
+    "find": "\"MAYNAE_AGENT_NS\": \"vicara,maynae\"",
+    "replace": "\"MAYNAE_AGENT_NS\": \"vicara\"",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も",
+    "promise": "PRM-1100",
+    "why": "maynae: の名の目隠しの読み手が道具を使え、査読の体が門番を通らずに起きる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/data/env-defaults.json",
+    "find": ",maynae:peer\"",
+    "replace": "\"",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も",
+    "promise": "PRM-1100",
+    "why": "maynae: の名の査読の体を起こしても、査読として数えられない",
+    "by": "skill"
   }
 ]

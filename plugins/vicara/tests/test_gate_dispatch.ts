@@ -681,6 +681,18 @@ test("dispatch: maynae へ渡す設定の file は、vicara が共通の門に�
   for (const k of ["MAYNAE_PLAIN_CORE", "MAYNAE_HANDOFF_TOOL", "MAYNAE_ROUNDS_CORE", "MAYNAE_WORDS_FILE"]) assert.ok(existsSync(resolve(PLUGIN, "data", theirs[k])), k);
 });
 
+//   With both plugins on, the same bodies exist under two names; the entry hands the gates vicara's real settings, so both must be bound /
+//   両方の plugin を入れると、同じ体が 2 つの名で在る。入口が門に渡す本物の設定で、どちらの名の体も縛られるかを見る
+test("dispatch: vicara: の名の体も maynae: の名の体も、入口から呼ばれた門が同じに守る", () => {
+  const st = tmp("dp-ns-");
+  const stopped = (who: string): boolean => run(DISP, { session_id: "T-ns", cwd: st, hook_event_name: "PreToolUse", agent_id: "a1", agent_type: who, tool_name: "Read",
+    tool_input: { file_path: "/tmp/a.txt" } }, { MAYNAE_GUARD_LOG: join(st, "g.jsonl") }).stdout.includes('"deny"');
+  assert.deepEqual(["vicara:blind-reader", "maynae:blind-reader", "other:blind-reader"].map(stopped), [true, true, false]);
+  const set = JSON.parse(readFileSync(join(PLUGIN, "data", "env-defaults.json"), "utf8")) as Record<string, string>;
+  const peers = set.MAYNAE_REVIEW_UNNAMED_AGENTS.split(",");
+  assert.deepEqual(set.MAYNAE_AGENT_NS.split(",").filter((n) => !peers.includes(`${n}:peer`)), [], "査読の体の名の一覧にも、同じ名を書く");
+});
+
 test("dispatch: vicara が任せる共通の門は、取り込んだ maynae の登録に、同じ行事・同じ道具で全部在る", () => {
   type Reg = Record<string, { script: string; matcher?: string; on_failure?: boolean }[]>;
   const read = (p: string) => JSON.parse(readFileSync(join(PLUGIN, p), "utf8"));
