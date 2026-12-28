@@ -25540,5 +25540,101 @@
   "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
   "by": "skill",
   "promise": "PRM-1109"
+ },
+ {
+  "key": "d81ef1d2d160c523",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (isDict(origin) || Object.hasOwn(d, \"turnOrigin\")) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2367"
+  ],
+  "why": "送り手の印を見なくなり、ほかの会話や自動の知らせが書いた allow の語を、利用者の許しと読む",
+  "by": "skill",
+  "promise": "PRM-176"
+ },
+ {
+  "key": "b67d07f23aff4ec8",
+  "file": "plugins/vicara/hooks/promo-guard.mts",
+  "find": "  if (cdm) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-2368"
+  ],
+  "why": "cd の先でなく門の起きた folder を見て、昇格を含む着地を判じずに通す",
+  "by": "skill",
+  "promise": "PRM-114"
+ },
+ {
+  "key": "85bd6eb2d3ac5731",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "  if (cdm) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-2369"
+  ],
+  "why": "cd の先でなく門の起きた folder の clone を見て、公開の clone からの送りを通す",
+  "by": "skill",
+  "promise": "PRM-437"
+ },
+ {
+  "key": "78e1c52f14130865",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (j < 0) return null;",
+  "replace": "if (j >= 0) return null;",
+  "expect_red": [
+   "TST-2370"
+  ],
+  "why": "前の段に一重引用が在るだけで、控えの本文の字を数えて止めすぎる",
+  "by": "skill",
+  "promise": "PRM-1079"
+ },
+ {
+  "key": "5d06e433f4b9277d",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "    } else if (c === '\"') {\n      const q = /^",
+  "replace": "    } else if (false) {\n      const q = /^",
+  "expect_red": [
+   "TST-2370"
+  ],
+  "why": "二重引用の中の ' を引用の始まりと読み、控えの本文の字を数えて止めすぎる",
+  "by": "skill",
+  "promise": "PRM-1079"
+ },
+ {
+  "key": "26ed3ad301c15e0a",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "if (m[1] === \"from\") {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2370"
+  ],
+  "why": "from の形の import をどれも知らない部品と読み、命令を起こせない台本の字を数えて止めすぎる",
+  "by": "skill",
+  "promise": "PRM-1079"
+ },
+ {
+  "key": "538f477c6e806d4a",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "(!runner && to.length > 0 && ",
+  "replace": "(!runner && to.length <= 0 && ",
+  "expect_red": [
+   "TST-2370"
+  ],
+  "why": "データの file にだけ行く本文をデータと読まず、数えて止めすぎる",
+  "by": "skill",
+  "promise": "PRM-1079"
+ },
+ {
+  "key": "1c5989539bd17c7a",
+  "file": "plugins/vicara/hooks/publish-guard.mts",
+  "find": "i = n < 0 ? text.length : n; continue;",
+  "replace": "i = n >= 0 ? text.length : n; continue;",
+  "expect_red": [
+   "TST-2370"
+  ],
+  "why": "注釈の後ろの行を読まなくなり、そこで走らせる字をデータとして見逃す",
+  "by": "skill",
+  "promise": "PRM-1079"
  }
 ]

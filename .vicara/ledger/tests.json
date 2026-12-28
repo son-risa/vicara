@@ -9310,5 +9310,21 @@
  "TST-2366": {
   "name": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
   "runner": "contract"
+ },
+ "TST-2367": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 送り手の印が利用者でない発言は、allow の語だけの文でも許しと読まずに止める（origin の印・turnOrigin だけの印）",
+  "runner": "contract"
+ },
+ "TST-2368": {
+  "name": "TS の試験 test_gate_promo.ts: promo-guard: 命令の頭の cd で移った先の repo を見て、昇格を含む着地を止める（門が起きた folder は repo の外）",
+  "runner": "contract"
+ },
+ "TST-2369": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 命令の頭の cd で移った先の clone を見る（公開の clone へ移れば止め、非公開の clone へ移れば通す）",
+  "runner": "contract"
+ },
+ "TST-2370": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
+  "runner": "contract"
  }
 }

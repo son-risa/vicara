@@ -71,7 +71,7 @@ const git = (cwd: string, args: string[], env?: NodeJS.ProcessEnv) =>
 const PROMO_PG = join(HOOKS, "promo-guard.mts");
 const promoSrc = read(PROMO_PG);
 function pgPromo(records: (boolean | null)[], promote = true, withOrigin = true, candRel = "plugins/vicara/data/candidates.json",
-  originRel: string | null = null): { out: string; rows: unknown[]; status: number | null; crashed: number } {
+  originRel: string | null = null, viaCd = false): { out: string; rows: unknown[]; status: number | null; crashed: number } {
   const d = tmp("ratchet-pgpromo-");
   let c = join(d, dirname(originRel ?? candRel));
   mkdirSync(c, { recursive: true });
@@ -101,7 +101,8 @@ function pgPromo(records: (boolean | null)[], promote = true, withOrigin = true,
   const rec: Row = withPartial({ sha: sp, by: "試験", at: "x" }, records[0]);
   if (records.length > 1) rec.notes = records.slice(1).map((x) => withPartial({ by: "試験", at: "x" }, x));
   writeFileSync(join(rvp, sp + ".json"), JSON.stringify(rec));
-  const r = hook(PROMO_PG, { hook_event_name: "PreToolUse", tool_name: "Bash", cwd: d, tool_input: { command: "gh pr merge 1" } },
+  const r = hook(PROMO_PG, { hook_event_name: "PreToolUse", tool_name: "Bash", cwd: viaCd ? st : d,
+    tool_input: { command: viaCd ? `cd ${d} && gh pr merge 1` : "gh pr merge 1" } },
     //   MAYNAE_CONFIG_NAMES as data/env-defaults.json gives it (repoConfig is maynae's since 2026-12-04) / data/env-defaults.json と同じ
     isolated(st, { MAYNAE_REVIEW_DIR: rvp, MAYNAE_GUARD_LOG: lgp, MAYNAE_CONFIG_NAMES: "ratchet.json" }));
   const rows = rowsOf(lgp);
@@ -112,6 +113,10 @@ function pgPromo(records: (boolean | null)[], promote = true, withOrigin = true,
 const promoOk = (p: ReturnType<typeof pgPromo>): boolean => p.status === 0 && p.crashed === 0;
 test("promo-guard: **昇格を含む着地に、判定者の記録が無ければ止める**（記録が partial:true だけ。台帳に `deny_pr_promotion_unreviewed`）", () => {
   const p = pgPromo([true]);
+  assert.ok(promoOk(p) && p.out.includes("deny") && p.rows.includes("deny_pr_promotion_unreviewed"), `${p.out.slice(0, 120)} / ${JSON.stringify(p.rows)}`);
+});
+test("promo-guard: 命令の頭の cd で移った先の repo を見て、昇格を含む着地を止める（門が起きた folder は repo の外）", () => {
+  const p = pgPromo([true], true, true, undefined, null, true);
   assert.ok(promoOk(p) && p.out.includes("deny") && p.rows.includes("deny_pr_promotion_unreviewed"), `${p.out.slice(0, 120)} / ${JSON.stringify(p.rows)}`);
 });
 test("promo-guard: **2人目が partial:false なら通る**（`notes` の判定者も数える。台帳に `pr_promotion_reviewed`）", () => {
