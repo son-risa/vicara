@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 883。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 884。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -49,7 +49,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 - 設計: D-05, D-17, D-22, D-30, D-31
 - 的が壊す file: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 49・試験 89・的 215
+- 約束 50・試験 90・的 217
 
   - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
   - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
@@ -100,6 +100,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-1102: mutation.yml は、選んだ的を 8 つに分けてちょうど 1 度ずつ当てる
   - PRM-1103: mutation.yml は、全部の的を当てた回の結果を、新しい枝の PR にする
   - PRM-1105: 決まった壊し方（deny の行を消す・if を false に・比べる向きを逆に・return true と false を入れ替える）で、専用の試験の file を持つ門ごとに 1 行の変異の的を作る
+  - PRM-1107: 変異の走らせ役は、写しを消せないと約 6 秒まで消し直す
 
 ### 壊すための写し (workspace)
 
@@ -448,7 +449,6 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-364: 手元 CI は、束ね役（契約試験）・.py の試験・TS の試験・変異の段のどれが落ちても、それを落ちた段に数え、rc 1 で終わる
   - PRM-398: 手元 CI は、印を共有の ci-local.json に書き、同じ中身を \<状態\>/ci-local/\<中身の鍵\>.json にも書く（push の門は鍵ごとの印を先に読むので、ほかの repo の手元 CI が共有の印を上書きしても押…
   - PRM-401: GitHub の CI は試験を 3 つの仕事に分けて同時に回し、どの試験の file もちょうど 1 つの仕事が拾う
-  - PRM-463: GitHub の CI は、本線への push では変異を当てず、PR と週 1 回の定期では当てる
   - PRM-464: 手元 CI の走らせ役は、段を ci\_local から読み、ci と ci\_local が両方あれば落ちる
   - PRM-671: 手元 CI の前の短い検査をまとめて走らせる道具は、赤が出ても残りを止めず、宣言の命令の段の赤も試験の赤も、終わりに全部並べて 1 で終わる
   - PRM-672: 手元 CI の前の短い検査をまとめて走らせる道具は、契約試験の束ねと、宣言の中の命令でない段（変異試験など）と、前の記録で上限の秒より長かった試験を走らせず、走らせていない物を 1 つも落とさず終わりに名指す
@@ -477,6 +477,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-970: 手元 CI は、機械の混み具合を測るとき、Mac の外では iostat を呼ばず待たない
   - PRM-1009: GitHub の CI は、試験の段を走らせて変異を当てない回に、変異を飛ばしたことを走行の記録に 1 行刷る
   - PRM-1013: GitHub の CI の検査の段（呼び出しの引数・規約と検査器・実行系すべて・生成物・差分の絞り）は、手元 CI の宣言にも在る
+  - PRM-1106: check-skills.yml は、本線への push では変異を当てず、PR の回では必ず当てる
 
 ### 測定をじゃましない番人 (run-guard)
 

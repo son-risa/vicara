@@ -9363,7 +9363,17 @@
  },
  "PRM-463": {
   "text": "GitHub の CI は、本線への push では変異を当てず、PR と週 1 回の定期では当てる。PR の回は差分の的に絞り、全件の回には絞りを付けない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "週 1 回の定期の全件は、PRM-1101 から毎日の mutation.yml が受け持つので、二重だった。定期をやめた形の PRM-1106 へ移す。オーナーの許し（2026-12-28）",
+   "date": "2026-12-28",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": ["PRM-1106"]
+  },
+  "no_target": "引退した。的は PRM-1106 に移した（2026-12-28）",
   "kind": "own",
   "source": "requirement",
   "module": "ci",
@@ -20566,5 +20576,35 @@
    "subject": "PRM-228 の後継。PRM-1091 から GitHub も週 1 回当てるので、「点検だけが」を「点検が」に直した"
   },
   "check": "TS の試験 test_mutation_auto.ts: 空いている時の点検: 決まった壊し方の的を 1 回の起動で 1 度だけ当て、台帳に書く（赤くならなくても止めない）"
+ },
+ "PRM-1106": {
+  "text": "check-skills.yml は、本線への push では変異を当てず、PR の回では必ず当てる。PR の回は差分の的に絞り、手で押す全件の回には絞りを付けない。定期の走行は持たず、毎日の分は mutation.yml が当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "be3b882",
+   "date": "2026-12-28",
+   "subject": "PRM-463 の後継。週 1 回の全件（約 86 分）と、毎日の mutation.yml が、同じ的を二重に当てていた"
+  },
+  "check": "TS の試験 test_mutation_harness.ts: GitHub の CI: 変異を当てる回を両側から確かめる（本線への push で当てたら赤・PR で当てなければ赤・PR の絞りが空なら赤・全件の回に絞りが在れば赤。2026-12-28）"
+ },
+ "PRM-1107": {
+  "text": "変異の走らせ役は、写しを消せないと約 6 秒まで消し直す。それでも消えなければ、写しの場所と理由を知らせて残し、的の判定は変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "be3b882",
+   "date": "2026-12-28",
+   "subject": "amate の的 1 本が、写しを消すときの ENOTEMPTY で、判定でなく器の誤りになった"
+  },
+  "check": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す"
  }
 }

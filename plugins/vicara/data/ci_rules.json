@@ -16,7 +16,7 @@
  "C5": {"where": ".github/workflows/check-skills.yml#呼び出しの引数", "red": "workflow が呼ぶこの repo の道具が無いか、渡す長い引数が道具のコードに無いとき、見た呼び出しが 1 件も無いとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1087", "runs": "−", "line": "−", "state": "有効"},
  "C6": {"where": ".github/workflows/check-skills.yml#規約と検査器の対応", "red": "規約に書いた決まりに検査が無いとき、検査している決まりが規約に無いとき", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
  "C7": {"where": ".github/workflows/check-skills.yml#宣言した実行系すべてで通るか", "red": "対応すると書いた実行系のどれかで、分析が通らないとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1013", "runs": "−", "line": "−", "state": "有効"},
- "C8": {"where": ".github/workflows/check-skills.yml#残してある試験", "red": "試験・変異・約束の結びのどれかが落ちたとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-463", "runs": "−", "line": "−", "state": "有効"},
+ "C8": {"where": ".github/workflows/check-skills.yml#残してある試験", "red": "試験・変異・約束の結びのどれかが落ちたとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1106", "runs": "−", "line": "−", "state": "有効"},
  "C9": {"where": ".github/workflows/check-skills.yml#生成物が混ざっていないか", "red": "`__pycache__` が在るとき（ほかの生成物は見ない）", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},
  "C10": {"where": ".github/workflows/check-skills.yml#3 つの仕事が全部通ったか", "red": "分けた 3 つの仕事のどれかが緑でないとき（合流に必須の `check`）", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-401", "runs": "−", "line": "−", "state": "有効"},
  "C11": {"where": ".github/workflows/check-skills.yml#試した中身の印を用意する（PR だけ）", "red": "赤にしない。全部通った PR の中身の印を残し、本線の走行が読む", "target": "まだ", "promise": "まだ", "runs": "−", "line": "−", "state": "有効"},

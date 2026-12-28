@@ -302,8 +302,8 @@
    "TS の試験 test_oss_check.ts: a binary file does not break the scan and still gets checked / binary でも壊れず、中も見る",
    "TS の試験 test_oss_check.ts: a word of the list in katakana fires / 一覧のカタカナの語も当たる"
   ],
-  "PRM-463": [
-   "TS の試験 test_mutation_harness.ts: PR のときだけ絞る（全件は週 1 回の定期と手動。main への push では当てない）",
+  "PRM-1106": [
+   "TS の試験 test_mutation_harness.ts: PR のときだけ絞る（全件は毎晩の mutation.yml と手動。main への push では当てない）",
    "TS の試験 test_mutation_harness.ts: 変異器が、その変数を読んでいる（配線の両端が合っている。2026-10-08 から TS の入口の --production が読む）"
   ],
   "PRM-480": [
