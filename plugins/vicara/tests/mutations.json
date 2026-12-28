@@ -17825,5 +17825,131 @@
     "promise": "PRM-1092",
     "why": "外して戻した的が、間に変わった file に当てられない",
     "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/run-mutation.ts",
+    "find": "resultJson || baseCache ? headOfTree(src, repo) : null",
+    "replace": "resultJson || baseCache ? headOfTree(src) : null",
+    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+    "promise": "PRM-1094",
+    "why": "symlink の在る repo で、まとめる道具がいつも 2 で終わる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/base-cache.ts",
+    "find": "[\" T\", \" D\", \"??\"].includes(x.how) && links.has(x.name)",
+    "replace": "[\" T\", \"??\"].includes(x.how) && links.has(x.name)",
+    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+    "promise": "PRM-1094",
+    "why": "folder への symlink が在る repo で、版が書けない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/base-cache.ts",
+    "find": "if (there.status !== 0 || there.stdout) return null;",
+    "replace": "if (there.status !== 0) return null;",
+    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+    "promise": "PRM-1094",
+    "why": "symlink の先を変えた木の結果が、変えていない版の結果として残る",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/base-cache.ts",
+    "find": "if (!names.every((x) =>",
+    "replace": "if (!names.some((x) =>",
+    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+    "promise": "PRM-1094",
+    "why": "symlink の在る repo で、ほかの file の変更を見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/run-mutation.ts",
+    "find": "for (const d of done) if (d.m.key) seconds[d.m.key]",
+    "replace": "for (const d of done) if (d.m.key && d.o.result === \"red\") seconds[d.m.key]",
+    "expect_red": "TS の試験 test_idle.ts: --only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う。--result-json: 鍵 → 結果を書く",
+    "promise": "PRM-1093",
+    "why": "赤にならなかった的の秒が抜け、所要を短く言う",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-results.ts",
+    "find": "took.has(r.key!) ? [[keptKey(r)",
+    "replace": "took.has(r.key!) ? [[r.key as string",
+    "expect_red": "TS の試験 test_mutation_results.ts: 要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く",
+    "promise": "PRM-1093",
+    "why": "秒の鍵が結果の鍵と合わず、的と結び付かない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-results.ts",
+    "find": "typeof n === \"number\" && Number.isFinite(n)",
+    "replace": "true",
+    "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+    "promise": "PRM-1093",
+    "why": "数でない秒が要約に入り、足し算が壊れる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "  if (only) {\n",
+    "replace": "  if (false) {\n",
+    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+    "promise": "PRM-1095",
+    "why": "通しの結果の無い repo では、PR でも全部の的が走る",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "const left = git(\"merge-base\", at, \"HEAD\").trim();",
+    "replace": "const left = at;",
+    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+    "promise": "PRM-1095",
+    "why": "枝が分かれた後に main が変えた物まで、PR の変更に数える",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "const at = commitOf(since);",
+    "replace": "const at = commitOf(since) ?? git(\"rev-list\", \"--max-parents=0\", \"HEAD\").trim();",
+    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+    "promise": "PRM-1095",
+    "why": "版の書き間違いや浅い clone で、気づかないまま全部の的が走る",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/select.ts",
+    "find": "    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];",
+    "replace": "    return JSON.parse(readFileSync(join(tmp, \"mutations.json\"), \"utf-8\")) as KeptRow[];",
+    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+    "promise": "PRM-1096",
+    "why": "amate の台帳では鍵が 1 つも読めず、いつも全部の的が選ばれる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/select.ts",
+    "find": " || is.get(m.key as string) === keptKey(m)",
+    "replace": " || true",
+    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+    "promise": "PRM-1096",
+    "why": "id が同じまま書き換えた的が、変わっていないと数えられて走らない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/run-mutation.ts",
+    "find": "keysAt(src, changedRef, ledger, decl.mutations)",
+    "replace": "keysAt(src, changedRef, ledger)",
+    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+    "promise": "PRM-1096",
+    "why": "--changed が、id が同じまま書き換えた的を選ばない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/run-mutation.ts",
+    "find": "JSON.stringify({ head: srcHead,",
+    "replace": "JSON.stringify({ head: headOfTree(src, repo),",
+    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+    "promise": "PRM-1094",
+    "why": "走行の間に commit すると、試していない版の結果として残る",
+    "by": "skill"
   }
 ]

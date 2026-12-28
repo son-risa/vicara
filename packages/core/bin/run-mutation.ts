@@ -170,6 +170,9 @@ for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () =
 process.on("exit", dropSnap);
 snap = copyRepo(repo, (decl.target?.link_dirs as string[] | undefined) ?? []);
 const src = snap.root;
+//   The version is decided now, right after the copy: a change in the repository that is committed or put back during the run would look clean at the end
+//   版は写しを取った直後のここで決める。走行の間に repo の変更が commit されるか戻されると、終わりには汚れが無いように見える
+const srcHead = resultJson || baseCache ? headOfTree(src, repo) : null;
 try { decl = loadLedger(src, ledger); } catch (e) {
   console.error(msg("run.ledger_unreadable", { ledger, error: (e as Error).message }));
   process.exit(2);
@@ -235,7 +238,7 @@ if (idx.length === 0) {
       const files = touchedFiles(src, changedRef);
       if (!files) console.error(msg("run.diff_unreadable", { ref: changedRef }));
       else {
-        const s = selectChanged(decl.mutations, files, keysAt(src, changedRef, ledger));
+        const s = selectChanged(decl.mutations, files, keysAt(src, changedRef, ledger, decl.mutations));
         keep = new Set(s.indices);
         console.error(msg("run.narrowed", { files: files.length, selected: s.indices.length, ref: changedRef, touched: s.onTouched, fresh: s.fresh }));
       }
@@ -295,7 +298,7 @@ process.on("exit", () => { abortCurrent(); unmark(); });
 //   (the signal handlers are added before the start-of-run copy, above) ／ （合図の受け手は、走り始めの写しより前、上で足す）
 //   Keys of the targets in the previous version's ledger (for "new targets never use the short script")
 //   前の版の台帳の的の鍵（「新しく足した的は短い台本を使わない」のため）
-const oldKeys = (useSlice ? keysAt(src, sliceRef, ledger) : null) ?? new Set<string>();   // unreadable: all new ／ 読めない: 全部新しい
+const oldKeys = (useSlice ? keysAt(src, sliceRef, ledger, decl.mutations) : null) ?? new Set<string>();   // unreadable: all new ／ 読めない: 全部新しい
 //   Anchors before anything is applied: if the harness gets a known answer wrong, none of this run's results can be trusted, so nothing is applied
 //   and no record is written (rc=3)
 //   何も当てる前に錨: 器が答えの決まった的を間違えるなら、この回の結果はどれも信用できないので、1 本も当てず記録も書かない（rc=3）
@@ -316,7 +319,7 @@ const done: Done[] = [];
 const bases = new Map<string, Awaited<ReturnType<typeof baseline>>>();
 if (useBaseline) {
   const rids = [...new Set(idx.map((i) => decl.tests[decl.mutations[i].expect_red[0]]?.runner).filter((x): x is string => !!x && x in decl.runners))];
-  const head = baseCache ? headOfTree(src) : null;
+  const head = srcHead;
   const cached = baseCache ? loadBaseCache(baseCache, head, rids) : null;
   if (cached) console.error(msg("run.base_cache_reused", { n: cached.size }));
   for (const rid of rids) {
@@ -377,8 +380,12 @@ if (resultJson) {
   //   collateral: 鍵 → 狙い以外で赤くなった検査の id（2026-11-16、点検の全員で採点が数える）。短い台本も早止めも使わない回だけ全部で、ほかは下限
   const collateral: Record<string, string[]> = {};
   for (const d of done) if (d.m.key && d.o.collateral.length) collateral[d.m.key] = d.o.collateral;
+  //   seconds: key → how long this target took, its copy and build included; one decimal (2026-12-28, to say beforehand how long a run will take)
+  //   seconds: 鍵 → この的にかかった秒。写しと build を含む。小数 1 桁（2026-12-28、走らせる前に所要を言うため）
+  const seconds: Record<string, number> = {};
+  for (const d of done) if (d.m.key) seconds[d.m.key] = Math.round(d.o.seconds * 10) / 10;
   const tmp = resultJson + ".tmp";
-  writeFileSync(tmp, JSON.stringify({ head: headOfTree(src), results: res, reasons, collateral }, null, 1) + "\n");
+  writeFileSync(tmp, JSON.stringify({ head: srcHead, results: res, reasons, collateral, seconds }, null, 1) + "\n");
   renameSync(tmp, resultJson);
 }
 writeRecord(done, anchorsState);

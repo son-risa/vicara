@@ -1,17 +1,20 @@
 // The last result of every mutation target, kept in the repository that owns the ledger (2026-12-26, asked by the owner).
 // A full run is split into shards on CI; these parts choose each shard's targets, put the shards' results together, and compare the kept
-// summary with today's ledger. Only keys and result words are kept: no code, no test name, no text of a target.
+// summary with today's ledger. Only keys, result words and seconds are kept: no code, no test name, no text of a target.
 // どの的を最後に当てて、どうだったかを、台帳の在る repo に残す（2026-12-26、オーナーの頼み）。通しの走行は CI で分割して走らせる。ここには、
-// 分割ごとの的の選び・分割した結果のまとめ・残した要約といまの台帳の照らし が在る。残すのは鍵と結果の語だけ（コードも試験の名も的の文も書かない）。
+// 分割ごとの的の選び・分割した結果のまとめ・残した要約といまの台帳の照らし が在る。残すのは鍵と結果の語と秒だけ（コードも試験の名も的の文も書かない）。
 import { failsRun, isEquivalent, mutKey } from "./ledger.ts";
 
 export interface Row { key?: string; equivalent?: unknown; [k: string]: unknown }
 /** One shard's `--result-json` / 分割 1 つの `--result-json` */
-export interface Shard { name: string; head: string | null; results: Record<string, string> }
+export interface Shard { name: string; head: string | null; results: Record<string, string>; seconds?: Record<string, number> }
 export interface Summary {
   last_full_run: { date: string; commit: string; tool: string; os: string; run: string;
     targets: number; red: number; survived: number; equivalent: number; not_judged: number };
   results: Record<string, string>;
+  /** Key → seconds the target took, its build included. Only what the shards said: shards of an older tool have none
+   *  鍵 → その的にかかった秒（build を含む）。分割した結果に在った物だけ（古い道具の結果には無い） */
+  seconds?: Record<string, number>;
 }
 
 /** The keys of shard i of n (from 1), dealt in turn so that every target is in exactly one shard. null: not a shard
@@ -70,11 +73,16 @@ export function mergeShards(rows: Row[], shards: Shard[], head: string, about: {
     if (failsRun(r, result)) attention.push({ index, key, word });
     return [keptKey(r), word];
   });
+  const took = new Map(shards.flatMap((s) => Object.entries(s.seconds ?? {})));
+  const seconds = rows.flatMap((r): [string, number][] => (took.has(r.key!) ? [[keptKey(r), took.get(r.key!)!]] : []));
   //   Sorted by key: moving a target in the ledger does not change this file / 鍵の順に並べる。台帳の中で的を動かしても、この file は変わらない
-  words.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const byKey = (a: [string, unknown], b: [string, unknown]): number => (a[0] < b[0] ? -1 : 1);
+  words.sort(byKey);
+  seconds.sort(byKey);
   return { problems, attention, summary: {
     last_full_run: { date: about.date, commit: head, tool: about.tool, os: about.os, run: about.run, targets: rows.length, ...n },
     results: Object.fromEntries(words),
+    ...(seconds.length ? { seconds: Object.fromEntries(seconds) } : {}),
   } };
 }
 

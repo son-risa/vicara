@@ -9,7 +9,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decide, isTestFile, testFiles, type DueTarget, type Since } from "../src/mutation-due.ts";
 import { keptKey } from "../src/mutation-results.ts";
+import { loadLedger } from "../src/runner.ts";
+import { keysAt } from "../src/select.ts";
 
+const RUN = fileURLToPath(new URL("../bin/run-mutation.ts", import.meta.url));
 const BIN = fileURLToPath(new URL("../bin/mutation-due.ts", import.meta.url));
 const some = (n: number): DueTarget[] => Array.from({ length: n }, (_, i) => ({ key: `k${i}`, kept: `c${i}`, files: [`src/f${i}.ts`, `test/f${i}.test.ts`], anyTest: false }));
 const since = (n: number, ...files: string[]): Since => ({ files: new Set(files), known: new Set(some(n).map((t) => t.kept)) });
@@ -148,4 +151,67 @@ test("走らせるかの入口: 変わった的の鍵を書き、前に判じた
       assert.deepEqual([r.rc, r.keys, r.said], [2, null, ""], bad.join(" "));
     }
   } finally { rmSync(top, { recursive: true, force: true }); }
+});
+
+//   A small repository in amate's layout: no target.json, the runners in a list, a target's key called `id`
+//   amate の形の小さな repo: target.json は無く、走らせ役は行の並び、的の鍵の名は `id`
+const amateRepo = () => {
+  const repo = mkdtempSync(join(tmpdir(), "due-amate-"));
+  const put = (f: string, v: unknown) => { mkdirSync(dirname(join(repo, f)), { recursive: true }); writeFileSync(join(repo, f), typeof v === "string" ? v : JSON.stringify(v)); };
+  const git = (...a: string[]) => {
+    const r = spawnSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const commit = () => { git("add", "."); git("commit", "-qm", "x"); return git("rev-parse", "HEAD"); };
+  const rows = Array.from({ length: 6 }, (_, i) => ({ id: `MUT-${i}`, file: `src/f${i}.ts`, find: `a${i}`, replace: "b", expect_red: [`TST-${i}`], why: "w", by: "t", aim: "x" }));
+  put(".vicara/ledger/runners.json", [{ name: "node", command: ["node", "--test"], done_line: "^# fail 0", timeout_s: 60 }]);
+  put(".vicara/ledger/tests.json", Object.fromEntries(rows.map((_, i) => [`TST-${i}`, { name: `f${i}.test.ts > works`, runner: "node" }])));
+  put(".vicara/ledger/mutations.json", rows);
+  for (let i = 0; i < 6; i++) { put(`src/f${i}.ts`, `a${i}`); put(`test/f${i}.test.ts`, "x"); }
+  git("init", "-q");
+  return { repo, put, git, commit, rows };
+};
+
+test("PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2", () => {
+  const { repo, put, git, commit } = amateRepo(), out = join(repo, "..", `${repo.split(/[\\/]/).pop()}.keys`);
+  const go = (...a: string[]) => {
+    rmSync(out, { force: true });
+    const r = spawnSync(process.execPath, [BIN, "--repo", repo, "--out", out, "--changed-only", ...a], { encoding: "utf8", env: { ...process.env, MAYNAE_LANG: "en", GITHUB_OUTPUT: "" } });
+    return { rc: r.status, text: r.stdout + r.stderr, keys: existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean) : null };
+  };
+  try {
+    const base = commit();
+    //   Half of the targets changed, and still no full run / 半分の的が変わっても、全部には広げない
+    git("checkout", "-qb", "pr");
+    put("src/f0.ts", "a0 changed"); put("src/f1.ts", "a1 changed"); put("test/f2.test.ts", "weaker");
+    const pr = commit();
+    const d = go("--since", base);
+    assert.deepEqual([d.rc, d.keys], [0, ["MUT-0", "MUT-1", "MUT-2"]], d.text);
+    assert.match(d.text, /^partial: run 3 of 6 targets/mu);
+    //   What main changed after the branch left it is not the pull request's / 枝が分かれた後に main が変えた物は、PR の物ではない
+    git("checkout", "-q", base); put("src/f5.ts", "a5 changed on main");
+    const main = commit();
+    git("checkout", "-q", "pr");
+    assert.deepEqual(go("--since", main).keys, ["MUT-0", "MUT-1", "MUT-2"]);
+    assert.deepEqual(go("--since", pr).keys, []);
+    const lost = go("--since", "0".repeat(40));
+    assert.deepEqual([lost.rc, lost.keys], [2, null], "not a full run, and no keys / 全部にもせず、鍵も書かない");
+    assert.match(lost.text, /does not have 0{40}/u);
+    for (const bad of [[], ["--since", base, "--results", out]]) assert.equal(go(...bad).rc, 2, bad.join(" "));
+  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(out, { force: true }); }
+});
+
+test("前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的", () => {
+  const { repo, put, commit, rows } = amateRepo();
+  try {
+    const base = commit();
+    put(".vicara/ledger/mutations.json", [...rows.slice(0, 5), { ...rows[5], replace: "c" }, { ...rows[0], id: "MUT-6", find: "a" }]);
+    commit();
+    const now = loadLedger(repo, ".vicara/ledger").mutations;
+    assert.deepEqual([...(keysAt(repo, base, ".vicara/ledger") ?? [])], rows.map((r) => r.id));
+    assert.deepEqual([...(keysAt(repo, base, ".vicara/ledger", now) ?? [])], rows.slice(0, 5).map((r) => r.id));
+    const r = spawnSync(process.execPath, [RUN, "--repo", repo, "--ledger", ".vicara/ledger", "--changed", base, "--list"], { encoding: "utf8" });
+    assert.deepEqual([r.status, r.stdout.split("\n").filter(Boolean).map((l) => JSON.parse(l).index)], [0, [5, 6]], r.stderr);
+  } finally { rmSync(repo, { recursive: true, force: true }); }
 });

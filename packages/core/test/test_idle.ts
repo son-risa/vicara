@@ -2,7 +2,7 @@
 // 空いている時の点検の選択肢（Python の器を退かせる計画の P1 の 3 本目）: --only-keys・--result-json・--base-cache
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync, existsSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync, existsSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -58,7 +58,11 @@ test("--only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う�
     assert.ok(r.stderr.includes(msg("run.only_keys_unknown", { n: 1 }, "en")), r.stderr);
     assert.ok(r.stderr.includes(msg("run.summary", { n: 2, failed: 1 }, "en")), r.stderr);
     //   The Python harness's shape {head, results} that the idle check reads, plus reasons ／ 点検が読む Python の器の形 {head, results} に reasons を足した形
-    assert.deepEqual(JSON.parse(readFileSync(join(dir, "res.json"), "utf-8")),
+    const { seconds, ...rest } = JSON.parse(readFileSync(join(dir, "res.json"), "utf-8"));
+    //   k-1 ran a test in a new process; both took some time, and no key is missing / k-1 は新しい過程で試験を走らせた。鍵は 1 つも欠けない
+    assert.deepEqual(Object.keys(seconds), ["k-1", "k-3"]);
+    assert.ok(seconds["k-1"] > 0 && seconds["k-1"] < 60 && seconds["k-3"] >= 0, JSON.stringify(seconds));
+    assert.deepEqual(rest,
       { head: headOfTree(repo), results: { "k-1": "red", "k-3": "unlanded" }, reasons: {}, collateral: {} });
     assert.equal(run(repo, "--only-keys", join(dir, "nowhere.txt")).status, 2);
   } finally { rmSync(repo, { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(count, { force: true }); }
@@ -73,6 +77,53 @@ test("--result-json: 狙い以外で赤くなった検査（巻き添え）の i
     assert.equal(r.status, 0, r.stderr);
     const got = JSON.parse(readFileSync(join(dir, "res.json"), "utf-8"));
     assert.deepEqual([got.results, got.collateral], [{ "k-1": "red", "k-4": "red" }, { "k-4": ["TST-2"] }]);
+  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(count, { force: true }); }
+});
+
+test("--result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない", () => {
+  const { repo, count } = target();
+  const dir = mkdtempSync(join(tmpdir(), "idle-io-"));
+  try {
+    const git = (...a: string[]) => { const r = spawnSync("git", ["-C", repo, ...a], { encoding: "utf-8" }); assert.equal(r.status, 0, r.stderr); };
+    mkdirSync(join(repo, "docs"));
+    writeFileSync(join(repo, "docs", "a.md"), "a\n");
+    symlinkSync("app.txt", join(repo, "file-link"));
+    symlinkSync("docs", join(repo, "dir-link"));
+    git("add", "-A"); git("commit", "-qm", "links");
+    writeFileSync(join(dir, "keys.txt"), "k-1\n");
+    const head = () => {
+      const r = run(repo, "--only-keys", join(dir, "keys.txt"), "--result-json", join(dir, "res.json"));
+      assert.equal(r.status, 0, r.stderr);
+      return JSON.parse(readFileSync(join(dir, "res.json"), "utf-8")).head;
+    };
+    const now = headOfTree(repo);
+    assert.ok(now);
+    assert.equal(head(), now, "symlink だけなら変更と数えない");
+    //   The link itself changed in the original / 元の symlink そのものが変わっている
+    rmSync(join(repo, "file-link")); symlinkSync("docs/a.md", join(repo, "file-link"));
+    assert.equal(head(), null, "元の symlink が変わっている");
+    git("checkout", "--", "file-link");
+    writeFileSync(join(repo, "docs", "a.md"), "changed\n");
+    assert.equal(head(), null, "symlink でない file が変わっている");
+    git("checkout", "--", "docs/a.md");
+    //   Changed in the copy only: the results are not those of this version / 写しだけが変わっている: この版の結果ではない
+    const copy = join(dir, "copy");
+    cpSync(repo, copy, { recursive: true, dereference: true });
+    assert.equal(headOfTree(copy, repo), now);
+    writeFileSync(join(copy, "docs", "a.md"), "changed\n");
+    assert.equal(headOfTree(copy, repo), null, "写しの中のふつうの file が変わっている");
+    writeFileSync(join(repo, "new.txt"), "x");
+    assert.equal(head(), null, "追跡していない file が在る");
+    rmSync(join(repo, "new.txt"));
+    //   A link changed before the run and committed during it: the run did not try either version / 走る前に変えた symlink を走行の間に commit した: どちらの版も試していない
+    const commit = ["-C", repo, "commit", "-qam", "during the run"];
+    writeFileSync(join(repo, "check.mjs"), `import { spawnSync } from "node:child_process";\nspawnSync("git", ${JSON.stringify(commit)});\n` + readFileSync(join(repo, "check.mjs"), "utf-8"));
+    git("commit", "-qam", "the runner commits");
+    const before = headOfTree(repo);
+    rmSync(join(repo, "file-link")); symlinkSync("docs/a.md", join(repo, "file-link"));
+    assert.equal(head(), null, "走行の間に commit しても、試していない版は書かない");
+    const after = headOfTree(repo);
+    assert.ok(before && after && before !== after, "走行の間の commit が本当に起きた");
   } finally { rmSync(repo, { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(count, { force: true }); }
 });
 

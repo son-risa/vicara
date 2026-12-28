@@ -42,7 +42,7 @@ export const TABLE: Row[] = [
   {"files": ["packages/core/test/test_run_mutation_snapshot.ts"], "umb": "**変異試験の入口: 走り始めに木の写しを 1 度だけ取り、走行中の木の書き換えも元の gc も走行に混ぜない**", "each": "test_run_mutation_snapshot.ts", "timeout": 300},
   {"files": ["packages/core/test/test_select.ts"], "umb": "**的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る**", "timeout": 300},
   {"files": ["packages/core/test/test_anchors.ts"], "umb": "**錨: 当てる前に答えの決まった的を確かめ、いつも同じ答えを言う器を捕まえる**", "timeout": 300},
-  {"files": ["packages/core/test/test_idle.ts"], "umb": "**空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）**", "timeout": 300},
+  {"files": ["packages/core/test/test_idle.ts"], "umb": "**空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）**", "each": "test_idle.ts", "timeout": 300},
   {"files": ["packages/core/test/test_requirements.ts"], "umb": "**要件: 覧の頁が台帳と同じ・PR の検査が CI で走る・約束の無い的が増えない**", "each": "test_requirements.ts"},
   {"files": ["packages/core/test/test_ledger_fit.ts"], "umb": "**約束に結ばない試験: 台帳のどの名も届かない試験を、走った一覧から数える**", "each": "test_ledger_fit.ts"},
   {"files": ["packages/core/test/test_report.ts"], "umb": "**約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す**", "each": "test_report.ts", "timeout": 300},

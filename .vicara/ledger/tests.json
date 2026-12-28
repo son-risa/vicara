@@ -9226,5 +9226,25 @@
  "TST-2345": {
   "name": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
   "runner": "contract"
+ },
+ "TST-2346": {
+  "name": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+  "runner": "contract"
+ },
+ "TST-2347": {
+  "name": "TS の試験 test_idle.ts: --only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う。--result-json: 鍵 → 結果を書く",
+  "runner": "contract"
+ },
+ "TST-2348": {
+  "name": "TS の試験 test_mutation_results.ts: 要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く",
+  "runner": "contract"
+ },
+ "TST-2349": {
+  "name": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+  "runner": "contract"
+ },
+ "TST-2350": {
+  "name": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+  "runner": "contract"
  }
 }
