@@ -6663,7 +6663,7 @@
   "find": "        if (ab.length) {",
   "replace": "        if (false) {",
   "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **決まった壊し方の的を 1 回の起動で 1 度だけ当て、台帳に書く**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "★ **点検が決まった壊し方の的を当てないと、自動の的が作られても誰も当てない。**（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6672,7 +6672,7 @@
   "find": "        autoDone = true;",
   "replace": "        autoDone = false;",
   "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **決まった壊し方の的を 1 回の起動で 1 度だけ当て、台帳に書く**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "1 回の起動で何度も当てると、錠を持ったまま束の間に長く居座る（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6681,7 +6681,7 @@
   "find": "      if (!a.force && !a.deferred && !autoDone",
   "replace": "      if (!a.deferred && !autoDone",
   "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--force・--deferred・持ち越しのある間・当てる前に空いていなくなったときは、決まった壊し方の的を当てない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "--force は 1 束だけの約束。自動の的まで当てると、手で呼んだ点検が長引く（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6690,7 +6690,7 @@
   "find": "        if (awhy.length) {",
   "replace": "        if (false) {",
   "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--force・--deferred・持ち越しのある間・当てる前に空いていなくなったときは、決まった壊し方の的を当てない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "★ **人が戻ってきても自動の的を当て続けると、作業の邪魔をする。**（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6699,7 +6699,7 @@
   "find": "    if (lines[t.line - 1] !== t.find) { res[t.key] = \"unjudged\"; continue; }",
   "replace": "",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **変える前から赤い試験の file と、行がずれた的は判定できない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "行がずれた的を当てると、別の行を壊して結果を誤って付ける（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6708,7 +6708,7 @@
   "find": "      writeFileSync(p, orig);",
   "replace": "      void 0;",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **当てると、試験が見ている行は赤、見ていない行は赤くならない。当てた後は file を元に戻す**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "★ **戻さないと、点検の木に壊した門が残り、次の的の判定が全部狂う。**（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6717,7 +6717,7 @@
   "find": "    if (t.startsWith(\"//\") || t.startsWith(\"*\") || count.get(l) !== 1) return;",
   "replace": "    if (count.get(l) !== 1) return;",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **4 つの壊し方を 1 行ずつ作り、註と 2 回以上出る行は外す**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "註を壊す的は必ず緑に残り、一覧が空振りで埋まる（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6726,7 +6726,7 @@
   "find": "    if (!base.get(t.test)) { res[t.key] = \"unjudged\"; continue; }",
   "replace": "",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **変える前から赤い試験の file と、行がずれた的は判定できない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "変える前から赤い試験で当てると、どの的も赤と読み、見ていない場所を隠す（2026-11-18、Exit Zero 4）",
   "by": "skill"
  },
@@ -6735,7 +6735,7 @@
   "find": "  delete env.NODE_TEST_CONTEXT;",
   "replace": "",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **当てると、試験が見ている行は赤、見ていない行は赤くならない。当てた後は file を元に戻す**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "入れ子の node --test は落ちても rc 0 を返し、どの的も赤くならないと読む（2026-11-11 に踏んだ形）",
   "by": "skill"
  },
@@ -6744,7 +6744,7 @@
   "find": " && !new Set(dueNow).size && C.AUTO_BATCH > 0) {",
   "replace": " && C.AUTO_BATCH > 0) {",
   "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **束の間に届いた持ち越しがあれば、決まった壊し方の的を当てない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "束の間に届いた持ち越しより自動の的を先に当てると、押しの門が待つ持ち越しが遅れる（2026-11-18、Exit Zero 4 の査読）",
   "by": "skill"
  },
@@ -6753,7 +6753,7 @@
   "find": "    if (!stillIdle()) break;",
   "replace": "",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **当てる前に毎回、空いているかを見て、空いていなければ残りを当てない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "★ **止まらない的を当て続けると、人が戻っても CPU を使い続ける。**（2026-11-18、Exit Zero 4 の査読）",
   "by": "skill"
  },
@@ -6762,7 +6762,7 @@
   "find": " && !l.includes(\"`\")) add(",
   "replace": ") add(",
   "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的: **文字列の型板（`…`）の行の比べは逆にしない**",
-  "promise": "PRM-228",
+  "promise": "PRM-1105",
   "why": "型板の中の shell の < や > を逆にすると、一覧が見かけだけの的で埋まる（2026-11-18、Exit Zero 4 の査読）",
   "by": "skill"
  },
