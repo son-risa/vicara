@@ -222,6 +222,16 @@ export function sameNameTests(vicara: string[], maynae: string[], ok: Record<str
   return [...both.filter((n) => !(n in ok)).map((n) => `${n} is a test file in both vicara and maynae`),
     ...Object.keys(ok).filter((n) => !both.includes(n)).sort().map((n) => `${n} is allowed in vendor.same_name but is no longer in both (take it out)`)];
 }
+/** The maynae plugin that runs next to vicara is the one taken in: its version for the entry (hooks/lib/rest.mts), and the commit
+ *  marketplace.json installs / vicara と並べて使う maynae のプラグインは、取り込んだ版と同じ。入口が読む版と、marketplace.json が入れる commit */
+export const PLUGIN_NOTE = "plugins/vicara/data/maynae-plugin.json", MARKET = ".claude-plugin/marketplace.json", MAYNAE_PLUGIN = "dist/claude-code/.claude-plugin/plugin.json";
+export function checkPlugin(v: Vendor, root: string = ROOT): string[] {
+  const read = (p: string): any => { try { return JSON.parse(readFileSync(join(root, p), "utf8")); } catch { return null; } };
+  const note = read(PLUGIN_NOTE), row = read(MARKET)?.plugins?.find((x: { name?: string }) => x.name === "maynae"), out: string[] = [];
+  if (note?.commit !== v.commit || !/^\d+\.\d+\.\d+$/u.test(note?.version ?? "")) out.push(`${PLUGIN_NOTE}: not the version taken in at ${v.commit.slice(0, 12)} (run --vendor again)`);
+  if (row?.source?.sha !== v.commit) out.push(`${MARKET}: the maynae plugin is not at ${v.commit.slice(0, 12)} (run --vendor again)`);
+  return out;
+}
 /** The recorded fingerprints against the maynae commit in a clone / 記した指紋と clone の maynae の版 */
 export function checkVendorClone(v: Vendor, clone: string, root: string = ROOT): string[] {
   ensureCommit(clone, v.commit);
@@ -241,6 +251,8 @@ export function checkVendorClone(v: Vendor, clone: string, root: string = ROOT):
   const rc = cloneReached(clone, v);
   if (!rc) out.push(`vendor: maynae's tests did not pass at ${v.commit.slice(0, 12)}: ${lastFailed.slice(0, 5).join(" | ")}`);
   else if (JSON.stringify(rc) !== JSON.stringify(v.reached ?? {})) out.push(`vendor.reached are not the branches maynae's own tests reach at ${v.commit.slice(0, 12)} (run --vendor again)`);
+  const pj = show(clone, v.commit, MAYNAE_PLUGIN), note = join(root, PLUGIN_NOTE);
+  if (existsSync(note) && JSON.parse(pj ?? "{}").version !== JSON.parse(readFileSync(note, "utf8")).version) out.push(`${PLUGIN_NOTE}: not maynae's version at ${v.commit.slice(0, 12)} (run --vendor again)`);
   out.push(...cloneBareGates(clone, v));
   const ls = (args: string[]): string[] => spawnSync("git", args, { encoding: "utf8" }).stdout?.split("\n").filter(Boolean) ?? [];
   for (const b of sameNameTests(ls(["-C", root, "ls-files"]), ls(["-C", clone, "ls-tree", "-r", "--name-only", v.commit, "--", MAYNAE_TESTS]), v.same_name))
@@ -330,6 +342,12 @@ export function main(argv: string[] = process.argv.slice(2)): number {
     const rc = cloneReached(clone, v);
     if (!rc) { console.error(`maynae's tests did not pass at ${v.commit}: ${lastFailed.slice(0, 5).join(" | ")}`); return 2; }
     v.reached = rc;
+    const pj = show(clone, v.commit, MAYNAE_PLUGIN);
+    if (!pj) { console.error(`${MAYNAE_PLUGIN}: not found at ${v.commit}`); return 2; }
+    writeFileSync(join(ROOT, PLUGIN_NOTE), JSON.stringify({ commit: v.commit, version: JSON.parse(pj).version }, null, 1) + "\n");
+    const mk = join(ROOT, MARKET), m = JSON.parse(readFileSync(mk, "utf8"));
+    m.plugins.find((x: { name?: string }) => x.name === "maynae").source.sha = v.commit;
+    writeFileSync(mk, JSON.stringify(m, null, 2) + "\n");
     writeFileSync(PIN, JSON.stringify(pin, null, 1) + "\n");
   }
   if (write) {
@@ -345,7 +363,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
     writeFileSync(PIN, JSON.stringify(pin, null, 1) + "\n");
   }
   const bad = [...checkCopies(pin), ...(clone ? checkClone(pin, clone) : []),
-    ...(pin.vendor ? [...checkVendor(pin.vendor), ...(clone ? checkVendorClone(pin.vendor, clone) : [])] : [])];
+    ...(pin.vendor ? [...checkVendor(pin.vendor), ...checkPlugin(pin.vendor), ...(clone ? checkVendorClone(pin.vendor, clone) : [])] : [])];
   for (const b of bad) console.log(`red: ${b}`);
   const vs = pin.vendor ? `; ${Object.keys(pin.vendor.files).length} taken-in files at ${pin.vendor.commit.slice(0, 12)}` : "";
   console.log(bad.length ? `${bad.length} problem(s)` : `ok: ${pin.files.length} files at maynae ${pin.commit.slice(0, 12)}${vs}${clone ? " (clone checked)" : ""}`);

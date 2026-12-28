@@ -17,6 +17,18 @@
   [
    "**9本の機構がまとめて消える**",
    "**登録した門がまとめて止まる**"
+  ],
+  [
+   "  const all = loadWiring();\n  const part = await import(\"./lib/rest.mts\").catch(() => null);\n  const kept = part ? await part.rest(all, { event: EVENT, session: D.session_id, env: process.env, data: dirname(ENV_DEFAULTS), started: Date.now() - process.uptime() * 1000 }).catch(() => null) : null;\n  if (kept?.note) record(\"note\", \"maynae_rest\", kept.note);\n  const scripts = kept?.scripts ?? all;\n",
+   "  const scripts = loadWiring();\n"
+  ],
+  [
+   "LOG + \".version-vicara\"",
+   "LOG + \".version\""
+  ],
+  [
+   "  \"maynae_rest\",\n",
+   ""
   ]
  ],
  "files": [
@@ -32,7 +44,7 @@
   }
  ],
  "vendor": {
-  "commit": "805e0ac060145af02a1d15f57899e914454e0d8a",
+  "commit": "a02c3986d96489c8e836d94488373896dea3bb4d",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -49,7 +61,7 @@
    "hooks/compact-note.mts": "01ad51882fd9755404f5d37fd7b41eb9e43156ad92e287831791086af7707818",
    "hooks/cut-note.mts": "4c7a9463fcab03caeb6b35c5d9368d7e8d69506ab55c4644ee4a29c583d2de21",
    "hooks/discard-guard.mts": "a930f150c0f83f5f15564a221d6323c66ae74d07b68444458a2de60cc5a871ff",
-   "hooks/dispatch.mts": "14ddd8d03f58c351cdfac023692184f83186b25d4e34ad3d9083525f17dd5063",
+   "hooks/dispatch.mts": "c095e40fc1d85245d871d838713978c1b1bf3aa41477ba91956b44f5330fe406",
    "hooks/hearsay-guard.mts": "ff0729d097ad7122c28f5a15ad034ecdfe2fc8300e0d90a22386d179bec5a229",
    "hooks/heavy-guard.mts": "dccbc459c6c1dab792a5f4f62899688bdaf9ab48f906b94ad140cb073d0eb73c",
    "hooks/hooks.json": "63cb19d56a99a68863b624a82ce883a9bab45f4d86e257c000378caed4618f5e",
@@ -82,7 +94,7 @@
    "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
    "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
    "hooks/transcript-guard.mts": "e0edde1f8a476911bc12d333e1939daa6df0e6b388f07f8e16084587c0e4c185",
-   "data/gate_messages.json": "e481bbe8443bb93d17015b1d3b6a854905882139b07fc1ce54887c24cb9bfdcd",
+   "data/gate_messages.json": "b924936ac7568cd29e3f6e78c4c9cd4d1a040815613fcfc52417eeb47e00d09c",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
    "agents/clusterer.md": "fb9a8f0ef2a50b7a9fee46299b5233cb6ad4d5e81b5e415fcac569ffcd94fdc0",
@@ -105,7 +117,7 @@
    "hooks/compact-note.mts": 11,
    "hooks/cut-note.mts": 19,
    "hooks/discard-guard.mts": 57,
-   "hooks/dispatch.mts": 3,
+   "hooks/dispatch.mts": 22,
    "hooks/hearsay-guard.mts": 93,
    "hooks/heavy-guard.mts": 26,
    "hooks/intent-guard.mts": 3,
@@ -276,11 +288,14 @@
     "skip/not_destructive"
    ],
    "hooks/dispatch.mts": [
+    "crash/crashed",
     "deny/block",
+    "note/defaults_file_bad",
     "note/env_defaults_bad",
     "note/gate_version",
     "note/observe_gate_pass",
-    "note/translated"
+    "note/translated",
+    "skip/base_missing_pass"
    ],
    "hooks/hearsay-guard.mts": [
     "deny/partial_test_claim",

@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 875。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 878。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -752,8 +752,8 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 門はどれも 1 つの受け口から走る。名指しした門は、期日まで止めずに数えるだけにでき、止めたはずの回は記録に残る。
 
 - 設計: D-22
-- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 26・試験 50・的 49
+- 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
+- 約束 28・試験 54・的 60
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ
@@ -781,6 +781,8 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
   - PRM-948: 受け口は、道具の前と後の門が出した素の文を additionalContext に包んで渡し、JSON とほかの行事の文は変えない
   - PRM-951: 門・受け口・共有の部品の、落ちたときに閉じる関数の名を、2 つ以上に割らない
   - PRM-956: 置き場の式を書くのは門の土台と受け口の 2 本だけで、ほかの門は土台から取る
+  - PRM-1097: maynae のプラグインも動いている会話では、vicara の入口は maynae から取り込んだ門を走らせず、vicara だけの門を走らせる
+  - PRM-1098: vicara の入口は、maynae に任せてよいと言い切れないときは、共通の門を自分で走らせる
 
 ### 注記を束ねる (compact-note)
 
@@ -923,8 +925,8 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 vicara だけの物の印が付いた file と、公開しない語を、公開の maynae に入れない。取り込んだ門と的は、取り込んだ版と一致させる。
 
 - 設計: D-33
-- 的が壊す file: `.vicara/publish.json`, `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/public.json`, `vicara/oss/publish-config.mts`
-- 約束 21・試験 32・的 67
+- 的が壊す file: `.vicara/publish.json`, `plugins/vicara/data/maynae-defaults.json`, `plugins/vicara/hooks/publish-guard.mts`, `plugins/vicara/scripts/check_skill.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/maynae-pin.json`, `vicara/oss/maynae_pin.mts`, `vicara/oss/public.json`, `vicara/oss/publish-config.mts`
+- 約束 22・試験 34・的 69
 
   - PRM-167: OSS に出さない物の印は、スキルなら SKILL.md の frontmatter の maynae-private: true の行、ほかの file なら先頭 5 行の中の註の maynae-private: true だけで読む（…
   - PRM-170: 契約試験が追跡下の file の一覧を取る入口（\_dn\_tracked）は git ls-files -z の NUL 区切りで取り、空白や日本語の道を割らず引用もさせない
@@ -947,6 +949,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1015: vicara の公開の設定は、公開の maynae と vicara の両方の行を持ち、出さない語の一覧は repo の外を指し、名簿と公開の一覧は在る file を指す
   - PRM-1022: スキルの folder と、plugins/vicara の docs・scripts・platform・schema・templates の文書に、キリル・ハングル・タイ・デーヴァナーガリーの字が 1 つでも在れば、配布の検査（chec…
   - PRM-1023: スキルの folder の中のどの文書でも、家の道（人の名の入った道）と、ほかのスキルの中を直に指す道が在れば、配布の検査（check\_skill.mts）が FAIL にする
+  - PRM-1099: vicara と並べて入れる maynae は、vicara が取り込んだ版と同じ commit で、共通の門の登録と、env-defaults.json の設定も同じ物を持つ
 
 ## 門の効き目を測り、要らない物を退かせる
 

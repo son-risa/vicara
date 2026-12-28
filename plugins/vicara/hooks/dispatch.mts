@@ -156,6 +156,7 @@ export const RULES = [
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
+  "maynae_rest",         // what the entry did about the maynae plugin in this conversation: state is resting, gone, old or settings (lib/rest.mts) / maynae のプラグインと並ぶ会話で、共通の門を任せたか
   "env_defaults_bad",    // data/env-defaults.json is there but is not a JSON object (the defaults are not used) / 既定の file が在るが JSON の object でない
 ] as const;   // the same form as the gates, so the contract test reads it / 門と同じ形（契約試験が読む）
 const RULE_SET = new Set<string>(RULES);
@@ -407,7 +408,7 @@ function noteVersion(): void {
   try {
     const v = gateVersion();
     if (!v) return;
-    const p = LOG + ".version";
+    const p = LOG + ".version-vicara";
     let prev: string | null = null;
     try { prev = readFileSync(p, "utf8").trim(); } catch { prev = null; }
     if (prev === v) return;
@@ -492,7 +493,13 @@ async function main(): Promise<void> {
   noteVersion();
   //   A broken defaults file is not silent: the settings it meant are missing from every gate / 壊れた既定の file は黙らない（意図した設定がどの門にも無い）
   if (ENV_DEFAULTS_BAD) record("note", "env_defaults_bad", { path: ENV_DEFAULTS, why: ENV_DEFAULTS_BAD });
-  const scripts = loadWiring();
+  const all = loadWiring();
+  //   The shared gates are left to the maynae plugin where it is seen running; without the part that decides, all of them run /
+  //   maynae のプラグインが動いているのを見た会話では、共通の門を任せる。決める部品が読めなければ、全部走らせる
+  const part = await import("./lib/rest.mts").catch(() => null);
+  const kept = part ? await part.rest(all, { event: EVENT, session: D.session_id, env: process.env, data: dirname(ENV_DEFAULTS), started: Date.now() - process.uptime() * 1000 }).catch(() => null) : null;
+  if (kept?.note) record("note", "maynae_rest", kept.note);
+  const scripts = kept?.scripts ?? all;
   if (!scripts.length) finish();
 
   //   **Without the shared part, close without calling the gates** (option A, 2026-08-31): every gate takes its way of closing on a crash from

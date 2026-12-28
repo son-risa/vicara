@@ -15,6 +15,16 @@ claude plugin marketplace add son-risa/vicara
 claude plugin install vicara@vicara
 ```
 
+The shared gates, manners and agents can also run from the maynae plugin. The maynae you get is the version vicara has taken in.
+
+```
+claude plugin install maynae@vicara
+```
+
+To hand vicara's settings to maynae, write the absolute path of `data/maynae-defaults.json`, in the vicara plugin folder your conversations run from, as `MAYNAE_DEFAULTS_FILE` in the `env` of `~/.claude/settings.json`, then reopen the conversation. Without it, vicara keeps running the shared gates as before (and each of them runs twice). The same happens when the path names another copy of vicara. If the plugin folder has a version in its path, rewrite the setting after every update. To go back, turn the maynae plugin off.
+
+Two limits when both plugins are on. Use the agents named `vicara:…`: the gates do not guard the same agents under `maynae:…`. And close a conversation before you open it again in another window: in a window where maynae is not running, the mark left by the other one can make vicara leave the shared gates out.
+
 The check that keeps words out of published files reads its list from `~/.config/vicara/deny-words.txt` (one word per line; or name another file with `VICARA_DENY_WORDS`). Without the list, that check is skipped and says so.
 
 ## Layout
@@ -45,7 +55,7 @@ This repository is a snapshot of a private development repository, published wit
 
 The gates in `plugins/vicara/hooks/`. The gates taken in from maynae are described in maynae's `docs/gates`. "Stops" means the tool call or the turn is sent back with the reason; "notes" or "counts" means it only tells or records, and never stops.
 
-- `dispatch` — the single entry point, not a gate: every hook event comes here, and `registry.json` decides which gates run, side by side, with a 10-second limit. When several gates stop, all their reasons are shown.
+- `dispatch` — the single entry point, not a gate: every hook event comes here, and `registry.json` decides which gates run, side by side, with a 10-second limit. When several gates stop, all their reasons are shown. In a conversation that also has the maynae plugin, the gates taken in from maynae are left to it. That happens only when maynae's entry has just written its mark for the conversation, its version is the one taken in or newer, and the settings (`MAYNAE_DEFAULTS_FILE`, above) reach it with the same meaning. If any of these is missing, vicara runs those gates itself.
 - `analogy-guard` — before Write/Edit, counts the analogies that a person has not judged sound (judging cards) before and after the edit. Stops when the count grows, and stops writes to the card ledger. Asleep when no card ledger is set.
 - `anchor-guard` — looks at writes to the anchor files (targets with a fixed answer that check the mutation harness). Stops them unless the user's own message in the turn allows it.
 - `defer-guard` — before a push to a tree with CI settings, looks at the deferred mutation tests merged into main. Stops when the oldest has waited too long without being judged.

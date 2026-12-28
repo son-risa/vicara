@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { check, format, initManifest, loadPublic, writeCopies, type Manifest, type Problem } from "../check_oss.mts";
 import { loosenings, parseConfig, targetOf, wordsPath } from "../publish-config.mts";
-import { checkClone, checkCopies, checkVendorClone, localClone, code as pinCode, sha as pinSha, bareGates, failedNames, registryGates, sameNameTests, vendorFiles, vendorReached, vendorTargets, vendorTests, type Pin } from "../maynae_pin.mts";
+import { checkClone, checkCopies, checkPlugin, checkVendorClone, localClone, code as pinCode, sha as pinSha, bareGates, failedNames, registryGates, sameNameTests, vendorFiles, vendorReached, vendorTargets, vendorTests, type Pin } from "../maynae_pin.mts";
 
 const TOOL = join(dirname(dirname(fileURLToPath(import.meta.url))), "check_oss.mts");
 const HOOKS = '{"hooks": {}}\n';
@@ -309,6 +309,21 @@ test("maynae_pin: a fingerprint that is not the pinned commit's, or a commit the
   assert.deepEqual(checkCopies({ ...pin, commit: "abc" }, d), ["commit is not a full sha: abc"]);
 });
 
+test("maynae_pin: the maynae plugin offered next to vicara is the version taken in / 並べて使う maynae のプラグインは、取り込んだ版と同じ", (t) => {
+  const d = mkdtempSync(join(tmpdir(), "pin-plugin-")), sha = "a".repeat(40);
+  t.after(() => rmSync(d, { recursive: true, force: true }));
+  for (const f of ["plugins/vicara/data", ".claude-plugin"]) mkdirSync(join(d, f), { recursive: true });
+  const put = (commit: string, version: string, market: string): string[] => {
+    writeFileSync(join(d, "plugins/vicara/data/maynae-plugin.json"), JSON.stringify({ commit, version }));
+    writeFileSync(join(d, ".claude-plugin/marketplace.json"), JSON.stringify({ plugins: [{ name: "vicara" }, { name: "maynae", source: { sha: market } }] }));
+    return checkPlugin({ commit: sha } as never, d);
+  };
+  assert.deepEqual(put(sha, "1.2.3", sha), []);
+  assert.match(put("b".repeat(40), "1.2.3", sha).join(), /^plugins\/vicara\/data\/maynae-plugin\.json: [^,]*$/u);
+  assert.equal(put(sha, "", sha).length, 1);
+  assert.match(put(sha, "1.2.3", "b".repeat(40)).join(), /^\.claude-plugin\/marketplace\.json: [^,]*$/u);
+});
+
 test("maynae_pin: the real pin holds every copy in this tree / 本物の表で、この木の写しは全部緑", () => {
   const here = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
   const pin = JSON.parse(readFileSync(join(here, "vicara/oss/maynae-pin.json"), "utf-8")) as Pin;
@@ -349,6 +364,8 @@ test("maynae_pin: maynae's targets are counted per taken-in file by the end of t
 
 test("maynae_pin: recorded target counts that are not maynae's at the vendor commit are red against the clone / 記した的の数が取り込んだ版の maynae の数と違えば、clone と比べて赤", (t) => {
   const { d } = pinSetup(t);
+  //   a root of its own: the real repository records another version of maynae / 比べる側の木は空にする。本物の木は maynae の別の版を記している
+  const bare = join(d, "none");
   put(d, "dist/claude-code/hooks/a-guard.mts", "x\n");
   //   2026-12-15: maynae's registry of 20 gates, each with a target bound to a live promise (the check moved from maynae) /
   //   maynae の名簿の門 20 本。どれも生きた約束に結んだ的を持つ（maynae から移した検査）
@@ -366,24 +383,24 @@ test("maynae_pin: recorded target counts that are not maynae's at the vendor com
   const commit = spawnSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
   const v = { commit, from: ["dist/claude-code/hooks"], dir: "x", files: { "hooks/a-guard.mts": pinSha("x\n") },
     tests: { "hooks/a-guard.mts": ["tests/test_gate_a.ts"] }, reached: { "hooks/a-guard.mts": ["deny/r1"] } };
-  assert.deepEqual(checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 } }, d), []);
-  const red = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 2 } }, d);
+  assert.deepEqual(checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 } }, d, bare), []);
+  const red = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 2 } }, d, bare);
   assert.equal(red.length, 1);
   assert.match(red[0], /vendor\.targets are not the counts/u);
-  assert.equal(checkVendorClone({ ...v, targets: undefined }, d).length, 1, "no counts recorded is red too / 数を記していなくても赤");
+  assert.equal(checkVendorClone({ ...v, targets: undefined }, d, bare).length, 1, "no counts recorded is red too / 数を記していなくても赤");
   //   2026-12-12: the tests list is checked the same way / 試験の一覧も同じく比べる
-  const redT = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, tests: {} }, d);
+  const redT = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, tests: {} }, d, bare);
   assert.equal(redT.length, 1);
   assert.match(redT[0], /vendor\.tests are not maynae's own gate tests/u);
   //   2026-12-12: and the branches maynae's own tests reach / maynae の試験が通す枝も同じく比べる
-  const redR = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, reached: {} }, d);
+  const redR = checkVendorClone({ ...v, targets: { "hooks/a-guard.mts": 1 }, reached: {} }, d, bare);
   assert.equal(redR.length, 1);
   assert.match(redR[0], /vendor\.reached are not the branches maynae's own tests reach/u);
   //   2026-12-15: a registry gate with no target bound to a live promise in maynae's ledger is red / 生きた約束に結んだ的の無い名簿の門は赤
   put(d, "adapters/claude-code/hooks/registry.json", JSON.stringify({ PreToolUse: [...gates, "new-guard.mts"].map((script) => ({ script })) }) + "\n");
   sh(d, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "a gate wired but not in the ledger");
   const c2 = spawnSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
-  const redG = checkVendorClone({ ...v, commit: c2, targets: { "hooks/a-guard.mts": 1 } }, d);
+  const redG = checkVendorClone({ ...v, commit: c2, targets: { "hooks/a-guard.mts": 1 } }, d, bare);
   assert.deepEqual(redG.map((x) => x.replace(/ at [0-9a-f]{12}.*$/u, "")), ["vendor: maynae's gate new-guard.mts has no target bound to a live promise"]);
 });
 

@@ -17951,5 +17951,122 @@
     "promise": "PRM-1094",
     "why": "走行の間に commit すると、試していない版の結果として残る",
     "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/dispatch.mts",
+    "find": "const scripts = kept?.scripts ?? all;",
+    "replace": "const scripts = all;",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の新しい印が在る会話でだけ、共通の門を maynae に任せる",
+    "promise": "PRM-1097",
+    "why": "maynae が動いている会話で、共通の門が 2 回ずつ走る",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/dispatch.mts",
+    "find": "await import(\"./lib/rest.mts\").catch(() => null);",
+    "replace": "await import(\"./lib/rest.mts\");",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "決める部品が欠けると、入口が落ちて全部の道具が止まる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "mtimeMs >= a.started - EARLY_MS",
+    "replace": "mtimeMs >= 0",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae が止まったら、その行事から共通の門がまた走る",
+    "promise": "PRM-1098",
+    "why": "maynae が止まった後の古い印を信じ、共通の門がどこでも走らない",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "rmSync(mark, { force: true });",
+    "replace": "void 0;",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae が止まったら、その行事から共通の門がまた走る",
+    "promise": "PRM-1098",
+    "why": "maynae が止まった後、行事のたびに 1.5 秒待つ",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "if (v || Date.now() >= until) break;",
+    "replace": "break;",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: 同じ行事の印が少し遅れて来ても、待って任せる",
+    "promise": "PRM-1097",
+    "why": "同じ行事の印が少し遅れただけで、共通の門が 2 回走る",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "if (!existsSync(mark) && a.event !== \"SessionStart\")",
+    "replace": "if (!existsSync(mark))",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: 同じ行事の印が少し遅れて来ても、待って任せる",
+    "promise": "PRM-1097",
+    "why": "会話の始めの知らせが、vicara と maynae から 2 回出る",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "if (!reach) return stay(\"settings\");",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "設定が届かない maynae に任せ、門が弱い設定で判じる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "if (!atLeast(v, need)) return",
+    "replace": "if (v === \"\") return",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "取り込んだ版より古い maynae に任せ、足した守りが消える",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": ": theirs[k] === mine[k]);",
+    "replace": ": true);",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "値を書き換えた設定の file で、共通の門を弱められる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "theirs = isAbsolute(named) ? json(named) : null",
+    "replace": "theirs = named ? json(named) : null",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "maynae が読まない相対の道を、届いたと数える",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/data/maynae-defaults.json",
+    "find": "\"../scripts/handoff.mts\"",
+    "replace": "\"scripts/handoff.mts\"",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae へ渡す設定の file は、vicara が共通の門に渡す設定と同じ物を指す",
+    "promise": "PRM-1099",
+    "why": "maynae へ渡す道が、在る物を指さない",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/oss/maynae_pin.mts",
+    "find": "if (row?.source?.sha !== v.commit)",
+    "replace": "if (!row)",
+    "expect_red": "TS の試験 test_oss_check.ts: maynae_pin: the maynae plugin offered next to vicara is the version taken in",
+    "promise": "PRM-1099",
+    "why": "並べて入る maynae が、取り込んだ版とずれる",
+    "by": "skill"
+  },
+  {
+    "file": "plugins/vicara/hooks/lib/rest.mts",
+    "find": "keys(theirs).length === keys(mine).length && ",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: maynae の版が取り込んだ版より古い・設定が届いていない",
+    "promise": "PRM-1098",
+    "why": "渡す設定に止めない印の鍵を 1 つ足すだけで、共通の門がどちらでも止まらなくなる",
+    "by": "skill"
   }
 ]

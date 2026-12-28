@@ -790,6 +790,7 @@
     "lock_busy",
     "low_disk",
     "main_thread",
+    "maynae_rest",
     "merged_branch",
     "midturn_held",
     "missing_flag",

@@ -37,9 +37,9 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -530,7 +530,7 @@ test("dispatch: **振り分け役: 門の版が前に見た版と違うときだ
   const go = () => spawnSync("node", [DISP], { input: JSON.stringify({ hook_event_name: "Stop", session_id: "T-gv" }), encoding: "utf-8", env, timeout: 90_000 });
   go(); go();
   const rows1 = rowsOf(log).filter((r) => r.rule === "gate_version");
-  writeFileSync(log + ".version", "older0000000");
+  writeFileSync(log + ".version-vicara", "older0000000");
   go();
   const rows2 = rowsOf(log).filter((r) => r.rule === "gate_version");
   const show = (rs: Row[]) => JSON.stringify(rs.map((r) => [r.version, r.prev]));
@@ -571,4 +571,128 @@ test("入口: PreToolUse・PostToolUse の素の文は additionalContext に包�
   assert.deepEqual(wrapPlain([j], "PreToolUse"), [j]);
   assert.deepEqual(wrapPlain(["x"], "UserPromptSubmit"), ["x"]);
   assert.deepEqual(wrapPlain(["x"], "Stop"), ["x"]);
+});
+
+// ---- **vicara next to the maynae plugin** (2026-12-28, hooks/lib/rest.mts): the shared gates are left to maynae only where its fresh mark is seen
+// ---- **maynae のプラグインと並べて使う**（2026-12-28）: 共通の門を任せるのは、maynae の新しい印を見た会話だけ
+const REST = join(HOOKS, "lib", "rest.mts");
+const { rest, atLeast, settingsReach } = await import(pathToFileURL(REST).href) as typeof import("../hooks/lib/rest.mts");
+/** A small plugin with one shared gate and one of vicara's own; each writes its name when it runs / 共通の門 1 本と vicara だけの門 1 本の小さな写し。走ると名を書く */
+const pair = (need = "1.9.0") => {
+  const root = tmp("dp-rest-"), h = join(root, "p", "hooks"), v = join(root, "p", "vendor", "maynae", "hooks"), data = join(root, "p", "data"), st = join(root, "st"), ran = join(root, "ran");
+  for (const d of [join(h, "lib"), join(v, "lib"), data, join(st, "entry"), join(root, "home")]) mkdirSync(d, { recursive: true });
+  cpSync(DISP, join(h, ENTRY));
+  for (const f of ["gate.mts", "rest.mts"]) cpSync(join(HOOKS, "lib", f), join(h, "lib", f));
+  cpSync(join(PLUGIN, "vendor", "maynae", "hooks", "lib", "gate.mts"), join(v, "lib", "gate.mts"));
+  for (const [f, n] of [[join(v, "s.mts"), "shared"], [join(h, "own.mts"), "own"]])
+    writeFileSync(f, `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(ran)}, "${n} ");\n`);
+  const rows = [{ script: "../vendor/maynae/hooks/s.mts" }, { script: "own.mts" }];
+  writeFileSync(join(h, "registry.json"), JSON.stringify({ PreToolUse: rows, Stop: rows, SessionStart: rows }));
+  writeFileSync(join(data, "env-defaults.json"), JSON.stringify({ _why: "w", MAYNAE_BRAND: "b", MAYNAE_AGENT_NS: "n" }));
+  writeFileSync(join(data, "maynae-plugin.json"), JSON.stringify({ commit: "c", version: need }));
+  const named = join(root, "named.json"), mark = join(st, "entry", "T-rest");
+  writeFileSync(named, JSON.stringify({ MAYNAE_BRAND: "b", MAYNAE_AGENT_NS: "n" }));
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(root, "home"), XDG_STATE_HOME: root, MAYNAE_STATE_DIR: st, MAYNAE_GUARD_LOG: join(root, "g.jsonl"), MAYNAE_DEFAULTS_FILE: named };
+  /** Run the entry once: the gates that ran, in name order, and the notes / 入口を 1 回。走った門（名の順）と、残した行 */
+  const go = (event = "PreToolUse", e: NodeJS.ProcessEnv = env, session = "T-rest") => {
+    for (const f of [ran, join(root, "g.jsonl")]) rmSync(f, { force: true });
+    const r = spawnSync("node", [join(h, ENTRY)], { input: JSON.stringify({ hook_event_name: event, tool_name: "Bash", tool_input: { command: "ls" }, session_id: session }), encoding: "utf-8", env: { ...e, XDG_STATE_HOME: root }, cwd: root, timeout: 90_000 });
+    assert.equal(r.status, 0, r.stderr);
+    return { ran: existsSync(ran) ? readFileSync(ran, "utf8").trim().split(" ").sort().join(" ") : "",
+      notes: rowsOf(join(root, "g.jsonl")).filter((x) => x.rule === "maynae_rest").map((x) => x.state) };
+  };
+  const put = (version: string, agoMs = 0) => { writeFileSync(mark, version + "\n"); const at = new Date(Date.now() - agoMs); utimesSync(mark, at, at); };
+  return { h, data, env, mark, named, go, put };
+};
+
+test("dispatch: maynae の新しい印が在る会話でだけ、共通の門を maynae に任せる。vicara だけの門はいつも走る", () => {
+  const p = pair();
+  assert.deepEqual(p.go(), { ran: "own shared", notes: [] }, "印が無い");
+  p.put("1.9.0");
+  assert.deepEqual(p.go(), { ran: "own", notes: [] }, "新しい印");
+  assert.equal(p.go("PreToolUse", p.env, "T-other").ran, "own shared", "ほかの会話の印では任せない");
+  p.put("1.9.0");
+  assert.deepEqual(p.go("Stop"), { ran: "own", notes: ["resting"] });
+});
+
+test("dispatch: maynae が止まったら、その行事から共通の門がまた走る。古い印は消え、次の行事からは待たない", () => {
+  const p = pair();
+  p.put("1.9.0", 3_600_000);
+  assert.deepEqual(p.go(), { ran: "own shared", notes: ["gone"] });
+  assert.ok(!existsSync(p.mark));
+  assert.deepEqual(p.go(), { ran: "own shared", notes: [] });
+});
+
+test("dispatch: maynae の版が取り込んだ版より古い・設定が届いていない・決める部品が無いときは、共通の門を vicara が走らせる", () => {
+  const p = pair();
+  p.put("1.8.9");
+  assert.deepEqual(p.go("Stop"), { ran: "own shared", notes: ["old"] });
+  p.put("1.10.0");
+  assert.equal(p.go().ran, "own", "1.10.0 は 1.9.0 より新しい");
+  const { MAYNAE_DEFAULTS_FILE: _, ...without } = p.env;
+  p.put("1.9.0");
+  assert.deepEqual(p.go("Stop", without), { ran: "own shared", notes: ["settings"] }, "名指しが無い");
+  p.put("1.9.0");
+  assert.equal(p.go("PreToolUse", { ...p.env, MAYNAE_DEFAULTS_FILE: "named.json" }).ran, "own shared", "maynae は相対の道を読まない");
+  writeFileSync(p.named, JSON.stringify({ MAYNAE_BRAND: "b" }));
+  p.put("1.9.0");
+  assert.equal(p.go().ran, "own shared", "鍵が 1 つ足りない");
+  writeFileSync(p.named, JSON.stringify({ MAYNAE_BRAND: "b", MAYNAE_AGENT_NS: "x" }));
+  p.put("1.9.0");
+  assert.equal(p.go().ran, "own shared", "値が違う");
+  writeFileSync(p.named, JSON.stringify({ MAYNAE_BRAND: "b", MAYNAE_AGENT_NS: "n", MAYNAE_OBSERVE: "2099-01-01" }));
+  p.put("1.9.0");
+  assert.equal(p.go().ran, "own shared", "鍵が 1 つ多い（maynae の門だけが止めなくなる）");
+  writeFileSync(p.named, JSON.stringify({ MAYNAE_BRAND: "b", MAYNAE_AGENT_NS: "n" }));
+  p.put("1.9.0");
+  assert.equal(p.go().ran, "own");
+  p.put("1.9.0");
+  rmSync(join(p.data, "maynae-plugin.json"));
+  assert.equal(p.go().ran, "own shared", "取り込んだ版が分からない");
+  unlinkSync(join(p.h, "lib", "rest.mts"));
+  p.put("1.9.0");
+  assert.equal(p.go().ran, "own shared", "決める部品が無い");
+});
+
+test("dispatch: 同じ行事の印が少し遅れて来ても、待って任せる。会話の始めに待つのは、maynae へ渡す設定が在るときだけ", async () => {
+  const p = pair(), scripts = ["../vendor/maynae/hooks/s.mts", "own.mts"];
+  const ask = (event: string, env = p.env, wait = 5000) => rest(scripts, { event, session: "T-rest", env, data: p.data, started: Date.now(), wait });
+  p.put("1.9.0", 3_600_000);
+  setTimeout(() => p.put("1.9.0"), 150);
+  assert.deepEqual((await ask("PreToolUse")).scripts, ["own.mts"]);
+  rmSync(p.mark);
+  setTimeout(() => p.put("1.9.0"), 150);
+  assert.deepEqual((await ask("SessionStart")).scripts, ["own.mts"]);
+  rmSync(p.mark);
+  const { MAYNAE_DEFAULTS_FILE: _, ...without } = p.env;
+  for (const [event, env] of [["SessionStart", without], ["PreToolUse", p.env]] as const) {
+    const t = Date.now();
+    assert.deepEqual((await ask(event, env, 60_000)).scripts, scripts);
+    assert.ok(Date.now() - t < 30_000, "待たない");
+  }
+  assert.ok(atLeast("0.39.0", "0.38.25") && atLeast("0.38.25", "0.38.25") && !atLeast("0.38.9", "0.38.25") && !atLeast("", "0.1.0") && !atLeast("1.0.0", ""));
+});
+
+test("dispatch: maynae へ渡す設定の file は、vicara が共通の門に渡す設定と同じ物を指す", () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(PLUGIN, "data", f), "utf8")) as Record<string, string>;
+  const mine = read("env-defaults.json"), theirs = read("maynae-defaults.json"), keys = (o: object) => Object.keys(o).filter((k) => k.startsWith("MAYNAE_")).sort();
+  assert.deepEqual(keys(theirs), keys(mine));
+  assert.ok(settingsReach({ MAYNAE_DEFAULTS_FILE: join(PLUGIN, "data", "maynae-defaults.json") }, join(PLUGIN, "data")));
+  for (const k of ["MAYNAE_PLAIN_CORE", "MAYNAE_HANDOFF_TOOL", "MAYNAE_ROUNDS_CORE", "MAYNAE_WORDS_FILE"]) assert.ok(existsSync(resolve(PLUGIN, "data", theirs[k])), k);
+});
+
+test("dispatch: vicara が任せる共通の門は、取り込んだ maynae の登録に、同じ行事・同じ道具で全部在る", () => {
+  type Reg = Record<string, { script: string; matcher?: string; on_failure?: boolean }[]>;
+  const read = (p: string) => JSON.parse(readFileSync(join(PLUGIN, p), "utf8"));
+  const mine = read("hooks/registry.json") as Reg, theirs = read("vendor/maynae/hooks/registry.json") as Reg;
+  const key = (r: Reg[string][number]) => JSON.stringify([r.script.split("/").at(-1), r.matcher ?? "*", !!r.on_failure]);
+  let n = 0;
+  for (const [event, rows] of Object.entries(mine)) for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r.script.startsWith("../vendor/maynae/hooks/")) continue;
+    n++;
+    assert.ok((theirs[event] ?? []).some((x) => key(x) === key(r)), `${event} ${key(r)}`);
+  }
+  assert.ok(n > 30, String(n));
+  const calls = (p: string) => Object.entries(read(p).hooks as Record<string, { matcher?: string }[]>).map(([e, g]) => [e, g.map((x) => x.matcher ?? "*")]).sort();
+  assert.deepEqual(calls("vendor/maynae/hooks/hooks.json"), calls("hooks/hooks.json"));
 });

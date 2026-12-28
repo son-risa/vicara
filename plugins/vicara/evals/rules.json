@@ -46,7 +46,8 @@
    "translated",
    "gate_version",
    "killed_stragglers",
-   "env_defaults_bad"
+   "env_defaults_bad",
+   "maynae_rest"
   ],
   "観測腕": [
    "observe_pass",
@@ -1103,6 +1104,11 @@
     "decision": "note",
     "条": "受け口",
     "旧名": "env_defaults_bad"
+   },
+   "dispatch/maynae_rest": {
+    "decision": "note",
+    "条": "受け口",
+    "旧名": "maynae_rest"
    },
    "dispatch/killed_stragglers": {
     "decision": "note",

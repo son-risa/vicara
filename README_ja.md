@@ -15,6 +15,16 @@ claude plugin marketplace add son-risa/vicara
 claude plugin install vicara@vicara
 ```
 
+共通の門・作法・体を、maynae のプラグインで動かすこともできます。入る maynae は、vicara が取り込んだ版と同じです。
+
+```
+claude plugin install maynae@vicara
+```
+
+maynae に vicara の設定を渡すため、`~/.claude/settings.json` の `env` の `MAYNAE_DEFAULTS_FILE` に、会話が読んでいる vicara のプラグインの folder の中の `data/maynae-defaults.json` の絶対の道を書いてから、会話を開き直します。書かなければ、共通の門は今までどおり vicara が走らせます（そのときは、同じ門が 2 回ずつ走ります）。別の写しの中の file を指したときも同じです。folder の道に版の番号が入る置き方では、更新のたびに書き直します。やめるときは maynae のプラグインを切るだけです。
+
+両方を入れるときの限界が 2 つあります。体は `vicara:…` の名の方を使ってください。`maynae:…` の名の同じ体は、門が守りません。また、同じ会話を別の窓で開くときは、先に古い窓を閉じてください。maynae の動いていない窓でも、もう片方の窓の印を見て、vicara が共通の門を休むことがあります。
+
 公開する file に出さない語を見張る検査は、語の一覧を `~/.config/vicara/deny-words.txt` から読みます（1 行に 1 語。別の file は `VICARA_DENY_WORDS` で名指す）。一覧が無いときは、その検査を飛ばし、飛ばしたと言います。
 
 ## 置き場
@@ -45,7 +55,7 @@ TODO.md                              いまの位置と、次にやること
 
 `plugins/vicara/hooks/` の門です。maynae から取り込んだ門の説明は maynae の `docs/gates` にあります。「止める」は、道具の呼び出しかターンを理由つきで差し戻すことです。「知らせるだけ」「数えるだけ」は、伝える・記録するだけで止めません。
 
-- `dispatch` —— 門ではなく受け口。どの行事もこの 1 本に来て、`registry.json` が呼ぶ門を決め、門を並べて 10 秒の持ち時間で走らせる。複数の門が止めたら理由を全部並べる。
+- `dispatch` —— 門ではなく受け口。どの行事もこの 1 本に来て、`registry.json` が呼ぶ門を決め、門を並べて 10 秒の持ち時間で走らせる。複数の門が止めたら理由を全部並べる。 maynae のプラグインも入れた会話では、maynae から取り込んだ門を走らせず、maynae に任せる。任せるのは、maynae の入口がその会話に書いた新しい印を見て、版が取り込んだ版と同じか新しく、設定（上の `MAYNAE_DEFAULTS_FILE`）が同じ意味で届いているときだけ。どれかが欠ければ自分で走らせる。
 - `analogy-guard` —— Write・Edit の前後で、人が妥当と判じていないたとえ（判定カード）の数を比べる。増えるなら止める。カードの台帳を書く呼び出しも止める。台帳の設定が無ければ寝ている。
 - `anchor-guard` —— 錨の file（変異試験の器を確かめる、答えの決まった的）を書く呼び出しを見る。そのターンの利用者自身の一言の許しが無ければ止める。
 - `defer-guard` —— CI の設定を持つ木への push の前に、main に入った変異試験の持ち越しを見る。最も古いものが判じられないまま長く待っていれば止める。

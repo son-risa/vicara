@@ -1,0 +1,14 @@
+{
+ "_why": "The settings of env-defaults.json for the maynae plugin, when it runs next to vicara: MAYNAE_DEFAULTS_FILE names this file. Relative paths start at this folder / env-defaults.json の設定を、vicara と並べて使う maynae のプラグインへ渡す file。MAYNAE_DEFAULTS_FILE がこの file を指す。相対の道はこの folder から",
+ "MAYNAE_CONFIG_NAMES": "ratchet.json",
+ "MAYNAE_WORDS_FILE": "gate-words.json",
+ "MAYNAE_REVIEW_DEFAULT": "1",
+ "MAYNAE_HEARSAY_SOURCES": "qm",
+ "MAYNAE_BRAND": "ratchet",
+ "MAYNAE_PLAIN_CORE": "../../../packages/core/src/plain-check.ts",
+ "MAYNAE_HANDOFF_TOOL": "../scripts/handoff.mts",
+ "MAYNAE_AGENT_NS": "vicara",
+ "MAYNAE_REVIEW_UNNAMED_AGENTS": "peer-review:peer,peer,ratchet:peer,vicara:peer",
+ "MAYNAE_ROUNDS_CORE_PROJECT": "packages/core/bin/review-rounds.ts",
+ "MAYNAE_ROUNDS_CORE": "../../../packages/core/bin/review-rounds.ts"
+}
