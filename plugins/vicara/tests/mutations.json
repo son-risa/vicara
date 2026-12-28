@@ -2214,7 +2214,7 @@
  },
  {
   "file": "packages/core/src/runner.ts",
-  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    dropCopy(tmp);\n    current.tmp = undefined;",
+  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    await dropCopy(tmp);\n    current.tmp = undefined;",
   "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
   "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
   "promise": "PRM-58",
@@ -18265,6 +18265,24 @@
     "expect_red": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
     "promise": "PRM-1107",
     "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/runner.ts",
+    "find": "  try { await rm(dir,",
+    "replace": "  try { rmSync(dir,",
+    "expect_red": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
+    "promise": "PRM-1108",
+    "why": "消す間に道具の全体が止まり、並べて当てているほかの的の終わりや時間切れに気づかない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/runner.ts",
+    "find": "  for (const p of under) { try { process.kill(p, \"SIGKILL\"); } catch { /* went with the group ／ 組と一緒に終わった */ } }\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
+    "promise": "PRM-1109",
+    "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
     "by": "skill"
   }
 ]

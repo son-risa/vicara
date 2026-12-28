@@ -22,6 +22,7 @@
 //   **Limit**: a grandchild for which the runner itself makes a new group (setsid etc.) escapes the group-wide SIGKILL. It does not happen unless the runner does so (a minor finding in the stage 3 review)
 //   **限界**: 走らせ役が自分で新しい組（setsid など）を作った孫は、組ごとの SIGKILL から抜ける。走らせ役がそうしない限り起きない（段3 の査読の小）
 import { appendFileSync, cpSync, existsSync, mkdirSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { rm as rmAsync } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
@@ -110,10 +111,14 @@ function stopHit(jsonl: string, stopOn: string[]): boolean {
 
 /** Remove a copy; false when it stayed. A process a test left behind can still be writing there, so removal finds a dir it has just emptied
  *  not empty (ENOTEMPTY). It tries again for about 6 seconds (at about 1, 3 and 6 seconds; it gives up at about 10), and a copy that still stays never replaces the verdict of the target.
+ *  Those are the waits only: while a process keeps writing, one try goes on for as long as it finds new files (about 60 seconds were seen).
+ *  It does not block, so with -j the other targets' output, exits and time limits are still handled meanwhile.
  *  写しを消す。残ったときは false。試験が残したプロセスがまだ書いていると、空にした dir が空でないと言われる（ENOTEMPTY）。約 6 秒まで
- *  やり直し（約 1・3・6 秒の時点。だめなら約 10 秒であきらめる。間を 1 秒より短くすると、待たずにやり直す）、それでも残った写しで、的の判定を消さない */
-export function dropCopy(dir: string, rm: typeof rmSync = rmSync): boolean {
-  try { rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 }); return true; } catch (e) {
+ *  やり直し（約 1・3・6 秒の時点。だめなら約 10 秒であきらめる。間を 1 秒より短くすると、待たずにやり直す）、それでも残った写しで、的の判定を消さない。
+ *  この秒は待ちの分だけ。書き続けるプロセスが在ると、1 回の試みが新しい file を見つける限り続く（約 60 秒を見た）。
+ *  消す間もほかを止めないので、-j でほかの的の出力・終わり・時間切れを受け取り続ける */
+export async function dropCopy(dir: string, rm: (dir: string, opts: object) => unknown = rmAsync): Promise<boolean> {
+  try { await rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 }); return true; } catch (e) {
     process.stderr.write(`${msg("run.copy_left", { dir, why: (e as Error).message.slice(0, 200) })}\n`);
     return false;
   }
@@ -128,7 +133,7 @@ export function copyRepo(repo: string, linkDirs: string[] = []): { tmp: string; 
   } catch (e) {
     //   If copying fails partway, do not leave a half-made copy (ratchetreview's review: the caller's try … finally starts only after this returns)
     //   写す途中で落ちたら、作りかけの写しを残さない（ratchetreview の査読: 呼ぶ側の try … finally は返った後から始まる）
-    dropCopy(tmp);
+    try { rmSync(tmp, { recursive: true, force: true }); } catch { /* the error of the copy itself is the one to report ／ 知らせるのは写す方の誤り */ }
     throw e;
   }
 }
@@ -296,6 +301,30 @@ export function runnerEnv(r: Runner, tmp: string, base: NodeJS.ProcessEnv = proc
   return env;
 }
 
+function stopGroup(pid: number | undefined): void { try { if (pid) process.kill(-pid, "SIGKILL"); } catch { /* the group is already gone ／ 組はもう無い */ } }
+
+/** The processes started under pid, however deep, read from the list of pid and parent pid ／ pid の下で起きた過程の全部（何段でも）。pid と親の pid の一覧から読む */
+export function descendants(pid: number, table: string): number[] {
+  const kids = new Map<number, number[]>();
+  for (const l of table.split("\n")) {
+    const [p, pp] = l.trim().split(/\s+/).map(Number);
+    if (p && pp) kids.set(pp, [...(kids.get(pp) ?? []), p]);
+  }
+  const out: number[] = [], seen = new Set([pid]);
+  for (const todo = [pid]; todo.length;) for (const k of kids.get(todo.pop()!) ?? []) if (!seen.has(k)) { seen.add(k); out.push(k); todo.push(k); }
+  return out;
+}
+
+/** Stop a child that is still running: its group, and the descendants that moved to a group of their own (a group SIGKILL does not reach those; 2026-12-28).
+ *  They are found only while their parents are alive, so what is left by a child that ended by itself is not found here. Without ps, only the group is stopped
+ *  まだ走っている子を止める: 子の組と、自分の組へ移った子孫（組への SIGKILL は届かない。2026-12-28）。
+ *  親が生きている間しかたどれないので、自分で終わった子が残した過程はここでは見つからない。ps が無ければ組だけを止める */
+function stopTree(pid: number | undefined): void {
+  const under = pid ? descendants(pid, spawnSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf-8", timeout: 5000 }).stdout ?? "") : [];
+  stopGroup(pid);
+  for (const p of under) { try { process.kill(p, "SIGKILL"); } catch { /* went with the group ／ 組と一緒に終わった */ } }
+}
+
 /** Run the runner inside the copy. The child is started in a new process group; on timeout the whole group gets SIGKILL, and when the child ends the group is cleaned up.
  *  Runs that timed out, could not start, or were killed get an empty JSONL (→ there is no "ran to completion" line, so died). The cause of death is kept in why
  *  写しの中で走らせ役を走らせる。子は新しい過程の組で起こし、時間切れでは組ごと SIGKILL、子が終わったら組を片づける。
@@ -329,7 +358,7 @@ export function runRunner(root: string, tmp: string, r: Runner, tests: Record<st
     //   段3 からの形で、段4 その3 の査読で ratchetreview が子に ✗ を割って書かせて実測した
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
-    const killGroup = () => { try { if (child.pid) process.kill(-child.pid, "SIGKILL"); } catch { /* the group is already gone ／ 組はもう無い */ } };
+    const killGroup = () => stopTree(child.pid);
     const timer = setTimeout(() => { timedOut = true; killGroup(); }, r.timeout_s * 1000);
     child.stdout.on("data", (b) => {
       out += b;
@@ -366,7 +395,7 @@ export function runRunner(root: string, tmp: string, r: Runner, tests: Record<st
     //   When the child ends, clean up the group (grandchildren) before closing the output. Even if grandchildren hold on to the output, do not keep waiting
     //   子が終わったら、組（孫）を片づけてから出力を締める。孫が出力をつかんでいても、待ち続けない
     child.on("exit", (status, signal) => {
-      killGroup();
+      stopGroup(child.pid);
       setTimeout(() => finish(status, timedOut ? "SIGKILL" : signal), 50);
     });
   });
@@ -389,7 +418,7 @@ function runSetup(cmd: string[], cwd: string, env: NodeJS.ProcessEnv, timeout_s:
     groupsChanged();
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
-    const killGroup = () => { try { if (child.pid) process.kill(-child.pid, "SIGKILL"); } catch { /* the group is already gone ／ 組はもう無い */ } };
+    const killGroup = () => stopTree(child.pid);
     const timer = setTimeout(() => { timedOut = true; killGroup(); }, timeout_s * 1000);
     child.stdout.on("data", (b) => { out += b; });
     child.stderr.on("data", (b) => { out += b; });
@@ -404,7 +433,7 @@ function runSetup(cmd: string[], cwd: string, env: NodeJS.ProcessEnv, timeout_s:
     };
     child.on("error", (e) => finish(msg("run.cannot_start", { error: e.message })));
     child.on("exit", (status, signal) => {
-      killGroup();
+      stopGroup(child.pid);
       const c = cmd.join(" ");
       setTimeout(() => finish(timedOut ? msg("run.setup_timed_out", { cmd: c, seconds: timeout_s })
         : status !== 0 || signal ? msg("run.setup_failed", { cmd: c, rc: String(status), signal: signal ? " " + signal : "", tail: out.slice(-200) }).trim() : null), 50);
@@ -462,7 +491,7 @@ export async function baseline(repo: string, rid: string, decl: { runners: Recor
     const keep = decl.runners[rid].slice?.base_out && out.done && !out.bad.length;
     return { results: out.results, done: out.done && !out.bad.length, why: run.why, ...(run.unknownFails ? { unknownFails: run.unknownFails } : {}), ...(keep ? { out: run.out ?? "" } : {}) };
   } finally {
-    dropCopy(tmp);
+    await dropCopy(tmp);
     current.tmp = undefined;
   }
 }
@@ -577,7 +606,7 @@ async function sliceTry(repo: string, rid: string, target: string, decl: Decl, h
       }
     }
   } finally {
-    dropCopy(tmp);
+    await dropCopy(tmp);
     current.more?.delete(tmp);
   }
   return ok ? null : why ?? "";
@@ -708,7 +737,7 @@ export async function runOne(repo: string, m: Mutation, decl: Decl, opt: { early
     const run = await runRunner(root, tmp, r, decl.tests, rid, opt.early && !m.exact ? m.expect_red : undefined);
     return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };
   } finally {
-    dropCopy(tmp);
+    await dropCopy(tmp);
     current.tmp = undefined;
     current.more?.delete(tmp);
   }

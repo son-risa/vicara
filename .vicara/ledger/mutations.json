@@ -2945,9 +2945,9 @@
   "promise": "PRM-58"
  },
  {
-  "key": "6f0dbd8b731d3c69",
+  "key": "9574e03e30d69285",
   "file": "packages/core/src/runner.ts",
-  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    dropCopy(tmp);\n    current.tmp = undefined;",
+  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    await dropCopy(tmp);\n    current.tmp = undefined;",
   "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
   "expect_red": [
    "TST-368"
@@ -25516,5 +25516,29 @@
   "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
   "by": "skill",
   "promise": "PRM-1107"
+ },
+ {
+  "key": "02d6f8bac7ba98a1",
+  "file": "packages/core/src/runner.ts",
+  "find": "  try { await rm(dir,",
+  "replace": "  try { rmSync(dir,",
+  "expect_red": [
+   "TST-2365"
+  ],
+  "why": "消す間に道具の全体が止まり、並べて当てているほかの的の終わりや時間切れに気づかない",
+  "by": "skill",
+  "promise": "PRM-1108"
+ },
+ {
+  "key": "6f6d0eaf0ddab9c4",
+  "file": "packages/core/src/runner.ts",
+  "find": "  for (const p of under) { try { process.kill(p, \"SIGKILL\"); } catch { /* went with the group ／ 組と一緒に終わった */ } }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2366"
+  ],
+  "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
+  "by": "skill",
+  "promise": "PRM-1109"
  }
 ]

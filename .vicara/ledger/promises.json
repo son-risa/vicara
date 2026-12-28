@@ -20606,5 +20606,35 @@
    "subject": "amate の的 1 本が、写しを消すときの ENOTEMPTY で、判定でなく器の誤りになった"
   },
   "check": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す"
+ },
+ "PRM-1108": {
+  "text": "変異の走らせ役は、写しを消す間もほかの的を止めない。並べて当てているほかの的の出力・終わり・時間切れを、受け取り続ける",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "21d1b19",
+   "date": "2026-12-28",
+   "subject": "写しを消す間は道具の全体が止まり、0.3 秒で終わる子の終わりに気づくのが 10 秒後になった"
+  },
+  "check": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）"
+ },
+ "PRM-1109": {
+  "text": "変異の走らせ役は、時間切れか早い打ち切りで試験を止めるとき、自分の組へ移った孫のプロセスも止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": ["D-30"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "21d1b19",
+   "date": "2026-12-28",
+   "subject": "組への SIGKILL は、自分の組へ移った孫に届かず、時間切れの後もプロセスが残った"
+  },
+  "check": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める"
  }
 }

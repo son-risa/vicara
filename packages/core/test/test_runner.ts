@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, dropCopy, loadLedger, runOne, runnerEnv } from "../src/runner.ts";
+import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, loadLedger, runOne, runRunner, runnerEnv } from "../src/runner.ts";
 import { mutKey } from "../src/ledger.ts";
 import { problems } from "../src/target.ts";
 import { fromAmate } from "../src/amate-runners.ts";
@@ -1079,17 +1079,40 @@ test("写す段だけ: 写す途中で落ちたら、作りかけの写しを残
 
 //   2026-12-28: a target of amate ended as a harness error, because removing its copy met ENOTEMPTY while a left process was still writing
 //   2026-12-28: amate の的 1 本が器の誤りになった。残ったプロセスが書いている間に写しを消し、ENOTEMPTY で投げた
-test("写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す", () => {
+test("写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す", async () => {
   const asked: unknown[] = [], said: string[] = [], write = process.stderr.write;
   process.stderr.write = ((t: string) => { said.push(String(t)); return true; }) as typeof write;
   try {
-    assert.equal(dropCopy("/x/mut-1", ((d: string, o: object) => { asked.push([d, o]); }) as typeof rmSync), true);
+    assert.equal(await dropCopy("/x/mut-1", (d, o) => { asked.push([d, o]); }), true);
     assert.deepEqual([asked, said], [[["/x/mut-1", { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 }]], []]);
-    assert.equal(dropCopy("/x/mut-2", (() => { throw new Error("ENOTEMPTY: directory not empty"); }) as typeof rmSync), false);
+    assert.equal(await dropCopy("/x/mut-2", () => { throw new Error("ENOTEMPTY: directory not empty"); }), false);
   } finally { process.stderr.write = write; }
   assert.ok(said.length === 1 && said[0].includes("/x/mut-2") && said[0].includes("ENOTEMPTY"), JSON.stringify(said));
   const d = mkdtempSync(join(tmpdir(), "drop-")); mkdirSync(join(d, "a/b"), { recursive: true }); writeFileSync(join(d, "a/b/f"), "x");
-  assert.deepEqual([dropCopy(d), existsSync(d)], [true, false]);
+  assert.deepEqual([await dropCopy(d), existsSync(d)], [true, false]);
+});
+
+//   2026-12-28: a grandchild that had moved to a group of its own outlived the time limit ／ 自分の組へ移った孫が、時間切れの後も残った
+test("時間切れで止めるとき、自分の組へ移った孫も止める", async () => {
+  const d = mkdtempSync(join(tmpdir(), "tree-")); mkdirSync(join(d, "tmp"));
+  const kid = "const c=require('node:child_process').spawn(process.execPath,['-e','setTimeout(()=>{},30000)'],{detached:true,stdio:'ignore'});"
+    + "require('node:fs').writeFileSync('kid',String(c.pid));setTimeout(()=>{},30000)";
+  const run = await runRunner(d, d, { cmd: [process.execPath, "-e", kid], output: "jsonl", timeout_s: 3 } as Parameters<typeof runRunner>[2], {}, "r");
+  const pid = Number(readFileSync(join(d, "kid"), "utf-8"));
+  const alive = () => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  for (let i = 0; i < 20 && alive(); i++) await new Promise((r) => setTimeout(r, 100));
+  const left = alive();
+  if (left) process.kill(pid, "SIGKILL");
+  rmSync(d, { recursive: true, force: true });
+  assert.deepEqual([run.timedOut, left], [true, false]);
+  assert.deepEqual(descendants(1000, "1000 1\n1001 1000\n1002 1001\n1003 1\n").sort(), [1001, 1002]);
+});
+
+test("写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）", async () => {
+  const d = mkdtempSync(join(tmpdir(), "drop-")); writeFileSync(join(d, "f"), "x");
+  const removing = dropCopy(d);
+  assert.equal(existsSync(d), true, "消し終わるまで戻らなかった");
+  assert.deepEqual([await removing, existsSync(d)], [true, false]);
 });
 
 test("当てる段だけ: 写しの外を指す symlink には、変異を当てない", async () => {
