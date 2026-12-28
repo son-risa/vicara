@@ -84,6 +84,8 @@ const HAND: Record<string, string[]> = {
     "plans",  // 2026-12-11: progress-note が差し込んだ計画の数（maynae 0.31.0）。送ると決めていないので送らない（狭める向き）
     "input",  // 2026-12-21: 判定の記録の拒否の行に付く命令の形（maynae 0.38.0 の deniedInput、maynae の send/fields.json も D）。判じていないので送らない
     "x_pr", "x_approved_at", "x_other_session",  // 2026-12-25: pr-guard の合流の許しの行の PR 番号・許しの言葉の時刻・別の会話か（maynae 0.38.11）。repo の動きを指せるので送らない
+    "close_why", "excluded", "gist", "held", "minutes", "notices", "opened", "rewrites", "same", "self_left", "span_at", "stall_form", "stall_type", "stalls", "woke",  // 2026-12-29: 止まりを測る span-policies・span-watch の欄（maynae）。判じていないので送らない
+    "state",  // 2026-12-29: dispatch の maynae_rest が書く、共通の門の残りの分の様子の語。判じていないので送らない
     "place",  // 2026-12-27: discard-guard の uncommitted・elsewhere が書く、git が読む folder の絶対の道（maynae 0.38.19）。手元の道なので送らない
     "x_n"],  // 2026-12-09: publish-guard が止めた回の問題の数。12-08 にはじめて止めて台帳に出た。送ると決めていないので送らない（狭める向き）
 };

@@ -100,6 +100,45 @@ test("自動の的: **変える前から赤い試験の file と、行がずれ�
   assert.deepEqual(A.runAuto(d, [moved], 60, () => "green"), { [moved.key]: "unjudged" });
 });
 
+test("自動の的の週 1 の走行: **赤くならなかった的だけを、門の名を書いたほかの試験でも当て直し、赤にした試験の名を残す**（専用の試験の赤とは分ける。壊す前に緑でない試験は飛ばす。点検は当て直さない）", () => {
+  const d = tree(GOOD), T = "plugins/vicara/tests";
+  writeFileSync(join(d, T, "test_a_red.ts"), "// a-guard.mts");
+  writeFileSync(join(d, T, "test_b_sees.ts"), "// a-guard.mts");
+  writeFileSync(join(d, T, "test_c_silent.ts"), "// another gate");
+  assert.deepEqual(A.otherTests(d, "a-guard.mts").map((p) => p.slice(T.length + 1)), ["test_a_red.ts", "test_b_sees.ts"]);
+  const gate = join(d, "plugins/vicara/hooks/a-guard.mts"), before = readFileSync(gate, "utf-8");
+  const ts = A.generate(d), own = ts[0].test, seen = ts.find((t) => t.kind === "if_false")!;
+  //   Its own test sees one breakage only; test_b_sees.ts sees one more; test_a_red.ts is red from the start /
+  //   専用の試験が見る壊しは 1 つだけ。test_b_sees.ts はもう 1 つを見る。test_a_red.ts は初めから赤い
+  const more = ts.find((t) => t !== seen)!;
+  const calls: string[] = [];
+  const run = (_t: string, f: string) => {
+    calls.push(f);
+    const now = readFileSync(gate, "utf-8").split("\n"), broke = (t: AutoTarget) => now[t.line - 1] === t.replace;
+    return f.endsWith("test_a_red.ts") || (f === own && broke(seen)) || (f.endsWith("test_b_sees.ts") && broke(more)) ? "red" as const : "green" as const;
+  };
+  const res = A.runAuto(d, ts, 60, run, () => true, true);
+  assert.deepEqual(ts.map((t) => res[t.key]), ts.map((t) => (t === seen ? "red" : t === more ? `red in ${T}/test_b_sees.ts` : "not_red")));
+  assert.equal(calls.filter((f) => f.endsWith("test_a_red.ts")).length, 1, "初めから赤い試験は 1 度見たら当てない");
+  assert.ok(!calls.some((f) => f.endsWith("test_c_silent.ts")) && readFileSync(gate, "utf-8") === before);
+  const r = A.report(ts, [res]);
+  assert.equal(r.rc, 0);
+  assert.ok(r.lines[0].includes("ほかの試験だけが赤 1・") && r.lines.some((l) => l.includes(`:${more.line} `) && l.includes("test_b_sees.ts")), r.lines.join("\n"));
+  calls.length = 0;
+  A.runAuto(d, ts, 60, run);
+  assert.deepEqual([...new Set(calls)], [own]);
+});
+
+test("自動の的の週 1 の走行: **本物の命令も、専用の試験が見ていない行を、門の名を書いたほかの試験で当て直す**", () => {
+  const d = tree(GOOD), res = join(mkdtempSync(join(tmpdir(), "auto-again-")), "1.json"), other = "plugins/vicara/tests/test_b.ts";
+  writeFileSync(join(d, other), 'import assert from "node:assert/strict";\nimport { unused } from "../hooks/a-guard.mts";\nassert.equal(unused, true);\n');
+  const git = (...a: string[]) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: d }).status, 0);
+  git("init", "-q"); git("add", "-A"); git("commit", "-qm", "0");
+  const all = A.generate(d), at = all.findIndex((t) => t.find.includes("unused"));
+  assert.equal(A.cli(["--run", "--repo", d, "--shard", `${at + 1}/${all.length}`, "--out", res], 60), 0);
+  assert.deepEqual(JSON.parse(readFileSync(res, "utf-8")), { [all[at].key]: `red in ${other}` });
+});
+
 test("自動の的: **当てたことの無い的が先、次に古い順。もう作られない的は台帳から消す**", () => {
   const t = (key: string) => ({ key, file: "f", line: 1, kind: "ret_flip" as const, find: "x", replace: "y", test: "t" });
   assert.deepEqual(A.pickAuto([t("c"), t("b"), t("a")], { targets: { a: { at: 5 }, b: { at: 1 } } }, 2).map((x) => x.key), ["c", "b"]);
@@ -355,6 +394,12 @@ test("空いている時の点検: **--force・--deferred・持ち越しのあ�
       defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set(due), settle: (_t: string, d: unknown) => [d, 0, 0] } });
     assert.ok(log.length === 0 && (!busy || n >= 1), `${argv.join(" ")} 持ち越し=${due.length} 忙しい=${busy} 作った後に見た回数=${n} 当てた=${JSON.stringify(log)}`);
   }
+});
+
+test("空いている時の点検: **--no-targets で何もすることが無い回も、記録に 1 行書く**（書かないと、毎朝の記録集めが「止まった」と知らせる）", async () => {
+  const lines: string[] = [];
+  await runMain(["--no-targets", "--max-batches", "1"], { mark_read: () => [], stall_check: () => false, collect_quiet: () => false, model_review: () => [], write: (x: string) => { lines.push(x); } });
+  assert.equal(lines.filter((l) => l.includes("確かめだけをして終わる")).length, 1, JSON.stringify(lines));
 });
 
 test("空いている時の点検: **--no-targets なら、便と記録集めの確かめとモデルの測り直しはして、的は 1 本も当てない**（的は GitHub が当てる。渡さなければ今までどおり当てる）", async () => {

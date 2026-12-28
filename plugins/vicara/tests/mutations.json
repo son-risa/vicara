@@ -18392,5 +18392,50 @@
     "promise": "PRM-1079",
     "why": "注釈の後ろの行を読まなくなり、そこで走らせる字をデータとして見逃す",
     "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "if (!again || r !== \"green\") continue;",
+    "replace": "if (r !== \"green\") continue;",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **赤くならなかった的だけを、門の名を書いたほかの試験でも当て直し、赤にした試験の名を残す**（専用の試験の赤とは分ける。壊す前に緑でない試験は飛ばす。点検は当て直さない）",
+    "promise": "PRM-1113",
+    "why": "空いている時の点検までほかの試験を何本も走らせ、使っている間に終わらない",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "isGreen(f) && hit(f) === \"red\"",
+    "replace": "hit(f) === \"red\"",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **赤くならなかった的だけを、門の名を書いたほかの試験でも当て直し、赤にした試験の名を残す**（専用の試験の赤とは分ける。壊す前に緑でない試験は飛ばす。点検は当て直さない）",
+    "promise": "PRM-1113",
+    "why": "壊す前から赤い試験を、壊した行を見つけた試験と数え、試験の無い場所を隠す",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "includes(of(t)) && !others.includes(t));",
+    "replace": "includes(of(t)));",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **赤くならなかった的だけを、門の名を書いたほかの試験でも当て直し、赤にした試験の名を残す**（専用の試験の赤とは分ける。壊す前に緑でない試験は飛ばす。点検は当て直さない）",
+    "promise": "PRM-1113",
+    "why": "ほかの試験が赤にした的を、結果の決まらない的と数え、走行を毎週赤にする",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "() => true, true);",
+    "replace": "() => true);",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **本物の命令も、専用の試験が見ていない行を、門の名を書いたほかの試験で当て直す**",
+    "promise": "PRM-1113",
+    "why": "週 1 の走行が当て直さず、ほかの試験が見ている行も、試験の無い場所として出る",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_idle.mts",
+    "find": "if (a.no_targets) say(",
+    "replace": "if (false) say(",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets で何もすることが無い回も、記録に 1 行書く**（書かないと、毎朝の記録集めが「止まった」と知らせる）",
+    "promise": "PRM-1114",
+    "why": "動いている点検の記録が増えず、毎朝の記録集めが「止まった」と誤って知らせる",
+    "by": "skill"
   }
 ]

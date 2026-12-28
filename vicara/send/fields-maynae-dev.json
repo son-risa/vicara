@@ -178,6 +178,9 @@
   "chinese": {
    "kind": "B"
   },
+  "close_why": {
+   "kind": "D"
+  },
   "cmd": {
    "kind": "D"
   },
@@ -355,6 +358,9 @@
     "UserPromptSubmit"
    ]
   },
+  "excluded": {
+   "kind": "D"
+  },
   "failed": {
    "kind": "D"
   },
@@ -382,6 +388,9 @@
   "free_gb": {
    "kind": "D"
   },
+  "gist": {
+   "kind": "D"
+  },
   "grew": {
    "kind": "D"
   },
@@ -398,6 +407,9 @@
    "kind": "D"
   },
   "hedge": {
+   "kind": "D"
+  },
+  "held": {
    "kind": "D"
   },
   "hit": {
@@ -544,6 +556,9 @@
   "min_gb": {
    "kind": "D"
   },
+  "minutes": {
+   "kind": "D"
+  },
   "missing": {
    "kind": "D"
   },
@@ -582,6 +597,9 @@
   "notes": {
    "kind": "B"
   },
+  "notices": {
+   "kind": "D"
+  },
   "nth": {
    "kind": "B"
   },
@@ -590,6 +608,9 @@
   },
   "open": {
    "kind": "B"
+  },
+  "opened": {
+   "kind": "D"
   },
   "out": {
    "kind": "D"
@@ -646,6 +667,9 @@
    "kind": "D"
   },
   "repo": {
+   "kind": "D"
+  },
+  "rewrites": {
    "kind": "D"
   },
   "rows": {
@@ -825,6 +849,8 @@
     "no_rows",
     "no_rules",
     "no_snapshot",
+    "no_span",
+    "no_stall",
     "no_target",
     "no_transcript",
     "no_turn",
@@ -851,6 +877,7 @@
     "not_merged",
     "not_npm_age",
     "not_ours",
+    "not_person",
     "not_promise",
     "not_public",
     "not_push",
@@ -955,6 +982,10 @@
     "shell_env_set",
     "short",
     "snapshot",
+    "span_again",
+    "span_confirmed",
+    "span_open",
+    "span_unconfirmed",
     "spawn_failed",
     "stale",
     "stop_reentry",
@@ -1027,6 +1058,9 @@
   },
   "runs": {
    "kind": "B"
+  },
+  "same": {
+   "kind": "D"
   },
   "saw": {
    "kind": "A",
@@ -1129,6 +1163,9 @@
   "segments": {
    "kind": "D"
   },
+  "self_left": {
+   "kind": "D"
+  },
   "session": {
    "kind": "C"
   },
@@ -1147,7 +1184,19 @@
     "clear"
    ]
   },
+  "span_at": {
+   "kind": "D"
+  },
   "stage": {
+   "kind": "D"
+  },
+  "stall_form": {
+   "kind": "D"
+  },
+  "stall_type": {
+   "kind": "D"
+  },
+  "stalls": {
    "kind": "D"
   },
   "stamp_at": {
@@ -1157,6 +1206,9 @@
    "kind": "C"
   },
   "standing": {
+   "kind": "D"
+  },
+  "state": {
    "kind": "D"
   },
   "status": {
@@ -1330,6 +1382,9 @@
    ]
   },
   "why": {
+   "kind": "D"
+  },
+  "woke": {
    "kind": "D"
   },
   "word": {

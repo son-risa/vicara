@@ -9334,5 +9334,17 @@
  "TST-2372": {
   "name": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
   "runner": "contract"
+ },
+ "TST-2373": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **赤くならなかった的だけを、門の名を書いたほかの試験でも当て直し、赤にした試験の名を残す**（専用の試験の赤とは分ける。壊す前に緑でない試験は飛ばす。点検は当て直さない）",
+  "runner": "contract"
+ },
+ "TST-2374": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **本物の命令も、専用の試験が見ていない行を、門の名を書いたほかの試験で当て直す**",
+  "runner": "contract"
+ },
+ "TST-2375": {
+  "name": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets で何もすることが無い回も、記録に 1 行書く**（書かないと、毎朝の記録集めが「止まった」と知らせる）",
+  "runner": "contract"
  }
 }

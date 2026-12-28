@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 889。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 891。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -49,7 +49,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 - 設計: D-05, D-17, D-22, D-30, D-31
 - 的が壊す file: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 53・試験 92・的 220
+- 約束 54・試験 94・的 224
 
   - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
   - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
@@ -104,6 +104,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-1108: 変異の走らせ役は、写しを消す間もほかの的を止めない
   - PRM-1109: 変異の走らせ役は、時間切れか早い打ち切りで試験を止めるとき、自分の組へ移った孫のプロセスも止める
   - PRM-1110: 錨の門は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊をそのターンの利用者の言葉として読む
+  - PRM-1113: 決まった壊し方の的の週 1 の走行は、専用の試験が赤にしなかった的だけを、門の file の名を書いたほかの試験の file でも当て直す
 
 ### 壊すための写し (workspace)
 
@@ -210,7 +211,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 17・試験 27・的 37
+- 約束 18・試験 28・的 38
 
   - PRM-851: 空いている時の点検は、変異試験の走行の印を門と同じ置き場で読み、生きた走行と点検どうしの錠が在る間は始めない
   - PRM-852: 空いている時の点検は、他の走行の印で 4 時間止まり続けたら、知らせ先ごとに便を 1 通だけ書く
@@ -229,6 +230,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-913: 空いている時の点検は、毎朝の記録集めが 30 時間止まったら、知らせ先ごとに 1 回知らせる
   - PRM-1010: 空いている時の点検は、走行の印の番号をほかの利用者の過程が使っていても、その過程が印より後に始まったなら走行に数えない
   - PRM-1104: 空いている時の点検に --no-targets を渡すと、知らせの便が読まれたか・ほかの走行の印で止まっていないか・毎朝の記録集めが止まっていないかの確かめと、モデルの測り直しだけをして、的は 1 本も当てずに終わる
+  - PRM-1114: 空いている時の点検は、--no-targets で走るとき、確かめのほかに何もすることが無い回も、記録に 1 行を書いて終わる
 
 ## 約束・的・結びを台帳で守る
 
