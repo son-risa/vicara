@@ -9312,6 +9312,10 @@
   "runner": "contract"
  },
  "TST-2367": {
+  "name": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+  "runner": "contract"
+ },
+ "TST-2368": {
   "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: ターンの途中に利用者が送った allow の語は、塊の並びで書かれていても通す。ほかの会話から来た並びでは止める**",
   "runner": "contract"
  }

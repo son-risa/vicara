@@ -155,9 +155,12 @@ export function targetHits(t: TargetRow, words: string[]): (b: Buffer) => [numbe
   return t.kind === "words" ? (b) => vicaraHits(b, words) : (b) => denyHits("", b, words);
 }
 
-//   A GitHub noreply address (`123+name@users.noreply.github.com`, `name@users.noreply.github.com`, `noreply@github.com`) /
-//   GitHub の noreply のアドレス
-export const NOREPLY = /^(?:\d+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@github\.com$/u;
+//   A GitHub noreply address (`123+name@users.noreply.github.com`, `name@users.noreply.github.com`, `noreply@github.com`). A GitHub App's
+//   name ends in `[bot]`: the nightly results are committed by `github-actions[bot]`, and a branch that takes main in sends that commit too
+//   (2026-12-29) /
+//   GitHub の noreply のアドレス。GitHub の App の名は `[bot]` で終わる。毎晩の結果は `github-actions[bot]` が commit し、main を取り込んだ枝は
+//   その commit も送る（2026-12-29）
+export const NOREPLY = /^(?:\d+\+)?[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com$|^noreply@github\.com$/u;
 
 /** Problems in the commits to go out: words in messages, non-noreply authors. A log that cannot be read is a problem, not "none": the
  *  whole history of a first send passes 1 MiB (fifth review V1: the default buffer and 5 s made the check say 0 and let it go) /

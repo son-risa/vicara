@@ -95,7 +95,7 @@ export const record = recorder(HOOK, DECISIONS, RULES);
 
 //   A GitHub noreply address; the check itself lives in publish-config (the export script and the watcher use it too) /
 //   GitHub の noreply のアドレス。点検そのものは publish-config に在る（書き出しの台本と見張りも使う）
-export const NOREPLY = /^(?:\d+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@github\.com$/u;
+export const NOREPLY = /^(?:\d+\+)?[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com$|^noreply@github\.com$/u;
 
 /** The values of --title/-t and --body/-b, and the --body-file/-F path, of a `gh pr create` / `gh pr create` の題・本文と本文の file */
 export function prWords(cmd: string): { inline: string[]; files: string[] } {

@@ -20666,5 +20666,20 @@
    "subject": "錨の門と同じ読み方の写しなので、塊の並びで記録された許しを同じく読み漏らしていた"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: ターンの途中に利用者が送った allow の語は、塊の並びで書かれていても通す。ほかの会話から来た並びでは止める"
+ },
+ "PRM-1112": {
+  "text": "publish-guard と送りのフックは、出ていく commit の作者と committer のアドレスが、GitHub の App の noreply の形（名が [bot] で終わり、宛先が users.noreply.github.com）なら通す。[bot] が名の途中に在る形と、宛先が違う形は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "publish-guard",
+  "spec": ["D-33"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "178c703",
+   "date": "2026-12-29",
+   "subject": "毎晩の結果の PR を取り込んだ後、main を合わせた枝の送りが、github-actions[bot] の noreply の作者で止まった"
+  },
+  "check": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む"
  }
 }
