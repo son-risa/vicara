@@ -9302,5 +9302,13 @@
  "TST-2364": {
   "name": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
   "runner": "contract"
+ },
+ "TST-2365": {
+  "name": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
+  "runner": "contract"
+ },
+ "TST-2366": {
+  "name": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
+  "runner": "contract"
  }
 }
