@@ -12,7 +12,8 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cannotRun, commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { commitProblems, commitTextBlanked, dataBlanked, FLOOR, NOREPLY, prWords, publicIn } from "../hooks/publish-guard.mts";
+import { NOREPLY as CONFIG_NOREPLY } from "../../../vicara/oss/publish-config.mts";
 import { denyHits, homeForms, SECRET_FORMS, vicaraHits } from "../../../vicara/oss/check_oss.mts";
 import { githubUrl, publicTips, sentCommits } from "../../../vicara/oss/pre-push.mts";
 
@@ -168,6 +169,19 @@ test("publish-guard: 部品 — noreply の形・PR の題と本文の読み方�
   const pb = commitProblems(big.d, ["b", "--not", "origin/main"], (b) => denyHits("", b, [COLL]));
   const pn = commitProblems(big.d, ["no-such-rev"], (b) => denyHits("", b, [COLL]));
   assert.ok(pb.some((p) => p.includes("一覧の 1 番目の語")) && pn.some((p) => p.includes("読めなかった")), JSON.stringify([pb.slice(0, 2), pn]));
+});
+
+test("publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む", () => {
+  const at = (host: string): string => "@" + host, GH = "users.noreply.github.com";
+  const ok = ["41898282+github-actions[bot]" + at(GH), "dependabot[bot]" + at(GH)];
+  const ng = ["x[bot]" + at("example.com"), "[bot]" + at(GH), "x[bot]y" + at(GH), "x[bot][bot]" + at(GH), "x[bot]" + at(`${GH}.example.com`), "x[bot]" + at("github.com")];
+  for (const re of [NOREPLY, CONFIG_NOREPLY]) assert.deepEqual([ok, ng].map((l) => l.map((a) => re.test(a))), [ok.map(() => true), ng.map(() => false)], String(re));
+  //   A real commit, read the way the hook and the gate read it / 本物の commit を、フックと門と同じ読み方で
+  const seen = [ok[0], ng[0]].map((a) => {
+    const { d } = repo(PUB, "# y\n", "Record the run", { ...OK, GIT_AUTHOR_EMAIL: a, GIT_COMMITTER_EMAIL: "noreply" + at("github.com") });
+    return commitProblems(d, ["b", "--not", "origin/main"], () => []).length;
+  });
+  assert.deepEqual(seen, [0, 1]);
 });
 
 test("publish-guard: 公開の点検が読めない場所から起こされたら、公開の maynae へ出すときだけ止める（ほかの repo は止めない）", () => {

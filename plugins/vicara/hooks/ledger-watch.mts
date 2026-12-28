@@ -1043,6 +1043,9 @@ function lastUserText(path: unknown): string {
     let d: unknown;
     try { d = JSON.parse(line); } catch { continue; }
     const att = isDict(d) ? get(d, "attachment") : null;
+    //   The prompt is either a string or a list of blocks; read the text blocks of a list, as the gate core does (2026-12-28) /
+    //   prompt は文字列のことも、塊の並びのこともある。並びなら文の塊を読む。門の芯と同じ（2026-12-28）
+    if (isDict(att) && Array.isArray(get(att, "prompt"))) att.prompt = blockText(att.prompt);
     if (isDict(att) && pyEq(get(d, "type"), "attachment") && falsy(get(d, "isSidechain"))
         && pyEq(get(att, "type"), "queued_command") && isDict(get(att, "origin"))
         && pyEq(get(get(att, "origin"), "kind"), "human") && typeof get(att, "prompt") === "string") {

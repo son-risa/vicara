@@ -44,7 +44,7 @@
   }
  ],
  "vendor": {
-  "commit": "6f3ee9c8c097567680ec5893f39db9cdc1744722",
+  "commit": "05cd6fbac08429d7ebfd9e3968b32baaf8cc7251",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -74,7 +74,7 @@
    "hooks/lib/repo-words.mts": "5c3404000b602d16bd6339d8f66f4c6c372031c0f301b60fe715e462c461916b",
    "hooks/lib/span-book.mts": "825bda067782ce56c25c33f1937ab6ccb97d7210f00f66afdd8da63cd7be14c6",
    "hooks/lib/span-transcript.mts": "001ff43732cced17bb1f48a2bd21be53a5d9e744c6918735e3c4e3f74e90db57",
-   "hooks/lib/turn.mts": "4d3bd78ab3106ec1ca61955ccc50341af9115fe7a28b528f902792e0a9f1eae6",
+   "hooks/lib/turn.mts": "fb7c37abaf6c24dd766390fa6a9dd2ace2f8c14dfaaecb128410b193d8c39ce5",
    "hooks/lib/watch-core.mts": "f9a33454b9cad78f3c0c26babfdabfc526ca7b5695265ac0e262c40bb3de705d",
    "hooks/list-guard.mts": "f16e0dccb72bd27654d0b3be8943ad8db0c7d362b641b6a5f64f5f35192bd341",
    "hooks/npm-age-guard.mts": "44ea7a2505579ffad5c77376bbb4319d9293d3c85f8399717546fa93c938bee2",
@@ -129,7 +129,7 @@
    "hooks/lib/repo-words.mts": 1,
    "hooks/lib/span-book.mts": 2,
    "hooks/lib/span-transcript.mts": 2,
-   "hooks/lib/turn.mts": 1,
+   "hooks/lib/turn.mts": 2,
    "hooks/lib/watch-core.mts": 2,
    "hooks/list-guard.mts": 4,
    "hooks/npm-age-guard.mts": 2,

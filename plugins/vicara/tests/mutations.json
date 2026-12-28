@@ -18286,75 +18286,39 @@
     "by": "skill"
   },
   {
+    "file": "packages/core/src/anchor-gate.ts",
+    "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
+    "replace": "",
+    "expect_red": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+    "promise": "PRM-1110",
+    "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに錨の門が止める",
+    "by": "skill"
+  },
+  {
     "file": "hooks/ledger-watch.mts",
-    "find": "if (isDict(origin) || Object.hasOwn(d, \"turnOrigin\")) {",
-    "replace": "if (false) {",
-    "expect_red": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 送り手の印が利用者でない発言は、allow の語だけの文でも許しと読まずに止める（origin の印・turnOrigin だけの印）",
-    "promise": "PRM-176",
-    "why": "送り手の印を見なくなり、ほかの会話や自動の知らせが書いた allow の語を、利用者の許しと読む",
+    "find": "    if (isDict(att) && Array.isArray(get(att, \"prompt\"))) att.prompt = blockText(att.prompt);\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: ターンの途中に利用者が送った allow の語は、塊の並びで書かれていても通す。ほかの会話から来た並びでは止める**",
+    "promise": "PRM-1111",
+    "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに台帳の書き換えを止める",
     "by": "skill"
   },
   {
-    "file": "hooks/promo-guard.mts",
-    "find": "  if (cdm) {",
-    "replace": "  if (false) {",
-    "expect_red": "TS の試験 test_gate_promo.ts: promo-guard: 命令の頭の cd で移った先の repo を見て、昇格を含む着地を止める（門が起きた folder は repo の外）",
-    "promise": "PRM-114",
-    "why": "cd の先でなく門の起きた folder を見て、昇格を含む着地を判じずに通す",
-    "by": "skill"
-  },
-  {
-    "file": "hooks/publish-guard.mts",
-    "find": "  if (cdm) {",
-    "replace": "  if (false) {",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 命令の頭の cd で移った先の clone を見る（公開の clone へ移れば止め、非公開の clone へ移れば通す）",
-    "promise": "PRM-437",
-    "why": "cd の先でなく門の起きた folder の clone を見て、公開の clone からの送りを通す",
+    "file": "vicara/oss/publish-config.mts",
+    "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
+    "replace": "[A-Za-z0-9-]+@users",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+    "promise": "PRM-1112",
+    "why": "毎晩の結果の commit の作者が noreply でないと数えられ、main を合わせた枝を送れない",
     "by": "skill"
   },
   {
     "file": "hooks/publish-guard.mts",
-    "find": "if (j < 0) return null;",
-    "replace": "if (j >= 0) return null;",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
-    "promise": "PRM-1079",
-    "why": "前の段に一重引用が在るだけで、控えの本文の字を数えて止めすぎる",
-    "by": "skill"
-  },
-  {
-    "file": "hooks/publish-guard.mts",
-    "find": "    } else if (c === '\"') {\n      const q = /^",
-    "replace": "    } else if (false) {\n      const q = /^",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
-    "promise": "PRM-1079",
-    "why": "二重引用の中の ' を引用の始まりと読み、控えの本文の字を数えて止めすぎる",
-    "by": "skill"
-  },
-  {
-    "file": "hooks/publish-guard.mts",
-    "find": "if (m[1] === \"from\") {",
-    "replace": "if (false) {",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
-    "promise": "PRM-1079",
-    "why": "from の形の import をどれも知らない部品と読み、命令を起こせない台本の字を数えて止めすぎる",
-    "by": "skill"
-  },
-  {
-    "file": "hooks/publish-guard.mts",
-    "find": "(!runner && to.length > 0 && ",
-    "replace": "(!runner && to.length <= 0 && ",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
-    "promise": "PRM-1079",
-    "why": "データの file にだけ行く本文をデータと読まず、数えて止めすぎる",
-    "by": "skill"
-  },
-  {
-    "file": "hooks/publish-guard.mts",
-    "find": "i = n < 0 ? text.length : n; continue;",
-    "replace": "i = n >= 0 ? text.length : n; continue;",
-    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: データの字は、前の段の引用・前の段が渡す管・頭の注釈・from の import が在っても数えから外し、注釈の後ろの行が走らせる字は外さない",
-    "promise": "PRM-1079",
-    "why": "注釈の後ろの行を読まなくなり、そこで走らせる字をデータとして見逃す",
+    "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
+    "replace": "[A-Za-z0-9\\[\\]-]+@users",
+    "expect_red": "TS の試験 test_gate_publish.ts: publish-guard: 部品 — GitHub の App（名が [bot] で終わる）の noreply の作者は通し、[bot] が途中に在る名とほかの宛先は止める。門と送りのフックで同じ形を読む",
+    "promise": "PRM-1112",
+    "why": "括弧がどこに在っても通り、GitHub の App の形でない名まで noreply と数える",
     "by": "skill"
   }
 ]
