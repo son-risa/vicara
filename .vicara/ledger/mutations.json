@@ -25540,5 +25540,29 @@
   "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
   "by": "skill",
   "promise": "PRM-1109"
+ },
+ {
+  "key": "dd63d02e68960f7d",
+  "file": "packages/core/src/anchor-gate.ts",
+  "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-628"
+  ],
+  "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに錨の門が止める",
+  "by": "skill",
+  "promise": "PRM-1110"
+ },
+ {
+  "key": "4417fb1fa29b946f",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "    if (isDict(att) && Array.isArray(get(att, \"prompt\"))) att.prompt = blockText(att.prompt);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2367"
+  ],
+  "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに台帳の書き換えを止める",
+  "by": "skill",
+  "promise": "PRM-1111"
  }
 ]

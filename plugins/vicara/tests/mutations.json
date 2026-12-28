@@ -18284,5 +18284,23 @@
     "promise": "PRM-1109",
     "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
     "by": "skill"
+  },
+  {
+    "file": "packages/core/src/anchor-gate.ts",
+    "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
+    "replace": "",
+    "expect_red": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+    "promise": "PRM-1110",
+    "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに錨の門が止める",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/ledger-watch.mts",
+    "find": "    if (isDict(att) && Array.isArray(get(att, \"prompt\"))) att.prompt = blockText(att.prompt);\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: ターンの途中に利用者が送った allow の語は、塊の並びで書かれていても通す。ほかの会話から来た並びでは止める**",
+    "promise": "PRM-1111",
+    "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに台帳の書き換えを止める",
+    "by": "skill"
   }
 ]

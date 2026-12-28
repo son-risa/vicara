@@ -20636,5 +20636,35 @@
    "subject": "組への SIGKILL は、自分の組へ移った孫に届かず、時間切れの後もプロセスが残った"
   },
   "check": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める"
+ },
+ "PRM-1110": {
+  "text": "錨の門は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊をそのターンの利用者の言葉として読む。自動の知らせとほかの会話から来た並びは数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": ["D-17"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "71a1488",
+   "date": "2026-12-28",
+   "subject": "作業の途中に届いた allow ANCHOR が塊の並びで記録され、錨の門が読まずに止めた"
+  },
+  "check": "錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ"
+ },
+ "PRM-1111": {
+  "text": "ledger-watch は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊から許しの語を読む。ほかの会話から来た並びは数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "ledger-watch",
+  "spec": ["D-22"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "71a1488",
+   "date": "2026-12-28",
+   "subject": "錨の門と同じ読み方の写しなので、塊の並びで記録された許しを同じく読み漏らしていた"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: ターンの途中に利用者が送った allow の語は、塊の並びで書かれていても通す。ほかの会話から来た並びでは止める"
  }
 }
