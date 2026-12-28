@@ -12305,9 +12305,9 @@
   "promise": "PRM-850"
  },
  {
-  "key": "f4aa5510e3a57932",
+  "key": "490e934f9c3b5268",
   "file": "packages/core/src/promise-gate.ts",
-  "find": "  if (isOther(file)) return judgeOther(tool, input, file, read, allowed, by);",
+  "find": "  if (isOther(file)) return judgeOther(tool, input, file, read, allowed, by, git);",
   "replace": "",
   "expect_red": [
    "TST-403"
@@ -24424,5 +24424,149 @@
   "why": "道具が受け付けない引数を渡していても緑のまま",
   "by": "skill",
   "promise": "PRM-1087"
+ },
+ {
+  "key": "9856b1a1f7ebc41a",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "[tip, ...left]",
+  "replace": "[tip]",
+  "expect_red": [
+   "TST-2330"
+  ],
+  "why": "分かれ目と比べないと、手元に在って main が消した約束や、古い手元の main に無い約束を、語なしで弱められる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "ae3baf41d80e6c47",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "const sides = [...new Set(",
+  "replace": "const sides = [...new Set(left)].map((c) => parseAny(git(top, [\"show\", `${c}:./${file}`]))); void [...new Set(",
+  "expect_red": [
+   "TST-2330"
+  ],
+  "why": "main の先端と比べないと、squash で取り込んだ後の約束を、同じ枝の続きから語なしで弱められる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "98acc939de431d0d",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "weak.every((id) => !Object.hasOwn(side, id))",
+  "replace": "weak.some((id) => !Object.hasOwn(side, id))",
+  "expect_red": [
+   "TST-2330"
+  ],
+  "why": "枝が足した約束と一緒なら、main の約束まで語なしで弱められる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "043a88c0382cd67d",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "!theirs.has(canon(e))",
+  "replace": "true",
+  "expect_red": [
+   "TST-2331"
+  ],
+  "why": "key の無い的は、main の物でも語なしで消せる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "809bb7d5073d665b",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "keys.has(String(e.key))",
+  "replace": "false",
+  "expect_red": [
+   "TST-2331"
+  ],
+  "why": "語で 1 度書き換えた main の的を、その後は語なしで何度でも書き換えられる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "a2170dd07dfa554f",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": " || former(e)",
+  "replace": "",
+  "expect_red": [
+   "TST-2331"
+  ],
+  "why": "作り直しで key が替わった main の的を、枝が足した物と取り違えて、語なしで消せる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "62830d76ffeadc59",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "(k in after && onlyBranch(before[k], after[k], side[k]))",
+  "replace": "true",
+  "expect_red": [
+   "TST-2331"
+  ],
+  "why": "main の試験の行を、語なしで消したり書き換えたりできる",
+  "by": "skill",
+  "promise": "PRM-1088"
+ },
+ {
+  "key": "0b04f58bbb51519b",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "![\"\", \"refs/remotes/origin/main\"].includes(first.trim())",
+  "replace": "false",
+  "expect_red": [
+   "TST-2332"
+  ],
+  "why": "遠くの既定の枝が main でない repo で、関わりの無い main と比べて通す",
+  "by": "skill",
+  "promise": "PRM-1089"
+ },
+ {
+  "key": "c7dccd4054d1bc62",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (left.length === 0) return null;",
+  "replace": "",
+  "expect_red": [
+   "TST-2332"
+  ],
+  "why": "分かれ目が分からないまま、先端だけと比べて通す",
+  "by": "skill",
+  "promise": "PRM-1089"
+ },
+ {
+  "key": "cc103bb07bdc7d1c",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "sides.includes(NOT_JSON) ? null : sides",
+  "replace": "sides.filter((s) => s !== NOT_JSON)",
+  "expect_red": [
+   "TST-2332"
+  ],
+  "why": "main の台帳が読めないとき、比べる物が無いので何でも通る",
+  "by": "skill",
+  "promise": "PRM-1089"
+ },
+ {
+  "key": "67d7fbed922bd645",
+  "file": "plugins/vicara/hooks/promise-guard.mts",
+  "find": "  if (v.decision === \"pass\" && rule === \"branch_only\") { record(d, \"pass\", \"branch_only\", extra); return; }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2333"
+  ],
+  "why": "通した訳が別の名で残り、見張りの門が通した印を見つけられずに止める",
+  "by": "skill",
+  "promise": "PRM-1090"
+ },
+ {
+  "key": "cb203f3b5a67c85f",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "\"upstream_removed\", \"branch_only\"]",
+  "replace": "\"upstream_removed\"]",
+  "expect_red": [
+   "TST-2334"
+  ],
+  "why": "門が通した Edit を、次の道具の後で見張りの門が止める",
+  "by": "skill",
+  "promise": "PRM-1090"
  }
 ]

@@ -9162,5 +9162,25 @@
  "TST-2329": {
   "name": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑",
   "runner": "contract"
+ },
+ "TST-2330": {
+  "name": "TS の試験 test_promise_gate.ts: 枝が足した約束: main の先端にも分かれ目にも無い約束は、語なしで書き直しも削除も通す。どちらかに在る約束を弱める書き込みは止める",
+  "runner": "contract"
+ },
+ "TST-2331": {
+  "name": "TS の試験 test_promise_gate.ts: 枝が足した台帳の行: 的・試験も main の先端と分かれ目のどちらにも無い物だけ、語なしで直しと削除を通す",
+  "runner": "contract"
+ },
+ "TST-2332": {
+  "name": "TS の試験 test_promise_gate.ts: 枝が足した約束: main の側が分からないときは、今どおり語を求める（git なし・origin/main なし・既定の枝が別・分かれ目なし・main に file なし・JSON でない）",
+  "runner": "contract"
+ },
+ "TST-2333": {
+  "name": "TS の試験 test_gate_promise.ts: promise-guard: **約束の門: 芯が「この枝が足した物だけ」と答えたら許しの語なしで通し、行に branch_only と約束の番号を残す**",
+  "runner": "contract"
+ },
+ "TST-2334": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 約束の門が「この枝が足した物だけ」（branch_only）で通した Edit は、道具の後も Stop でも止めない**",
+  "runner": "contract"
  }
 }

@@ -20252,5 +20252,56 @@
    "subject": "CI の段「呼び出しの引数」が Python の道具しか数えず、道具を TypeScript に移した後は 0 件のまま緑だった（CI の決まりの名簿を作るときに見つけた）"
   },
   "check": "TS の試験 test_docs_and_points.ts: 呼び出しの引数: 道具のコードに無い引数・無い道具・1 件も見ていないときは赤、受け付ける引数なら緑"
+ },
+ "PRM-1088": {
+  "text": "約束の門は、手元の origin/main の先端にも、枝の分かれ目にも無い約束と台帳の行（その枝が足した物）を直す・消す Edit・Write を、許しの語なしで通し、どちらかに在る物を弱める書き込みは今どおり止める。作り直しで key が替わった main の的は、壊す所の字か理由が同じか（別の file へ移した物も）、同じ file で約束と赤くなる試験の両方が同じなら、main の物とみなす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4838a5f",
+   "date": "2026-12-28",
+   "subject": "オーナーの決め（12-28、案 1）: まだ main に無い、その PR で足したばかりの約束と的は、許しの語なしで Edit で直せる"
+  },
+  "check": "TS の試験 test_promise_gate.ts: 枝が足した約束: main の先端にも分かれ目にも無い約束は、語なしで書き直しも削除も通す。どちらかに在る約束を弱める書き込みは止める"
+ },
+ "PRM-1089": {
+  "text": "main の側が分からないとき（git が答えない・origin/main が無い・遠くの既定の枝が main でない・分かれ目が無い・main にその file が無い・JSON でない）、約束の門は枝が足した物とみなさず、今どおり許しの語を求める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "promise-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4838a5f",
+   "date": "2026-12-28",
+   "subject": "オーナーの決め（12-28、案 1）: main に在る約束は今までどおり許しが要る。分からないときは在るほうに倒す"
+  },
+  "check": "TS の試験 test_promise_gate.ts: 枝が足した約束: main の側が分からないときは、今どおり語を求める（git なし・origin/main なし・既定の枝が別・分かれ目なし・main に file なし・JSON でない）"
+ },
+ "PRM-1090": {
+  "text": "約束の門が「枝が足した物だけ」と判じて通した Edit は、通した訳と約束の番号を記録に残し、台帳の見張りの門もその記録を見て、道具の後にも返事の終わりにも止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "4838a5f",
+   "date": "2026-12-28",
+   "subject": "オーナーの決め（12-28、案 1）: 門が通した書き換えを、後ろの見張りの門が止め直さないようにする"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 約束の門が「この枝が足した物だけ」（branch_only）で通した Edit は、道具の後も Stop でも止めない"
  }
 }

@@ -692,6 +692,7 @@
     "base_missing_pass",
     "blind",
     "block",
+    "branch_only",
     "card_readonly",
     "cargo_running",
     "cd_outside",

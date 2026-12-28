@@ -526,3 +526,153 @@ test("案 A: 入口（bin）は git を渡す。遠くが GitHub でない（こ
     assert.equal(JSON.parse(r.stdout).rule, "promise_weaken", "試験の遠くは github.com の作り物の URL で、本当には読めない");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+//   What this branch added (the owner's decision, 2026-12-28). A real git place: main holds PRM-1 and PRM-2 at the point the branch left it;
+//   later main's tip gains PRM-3 and drops PRM-2; the branch's work tree adds PRM-9. The same shape in the other ledger files /
+//   この枝が足した物（オーナーの決め、2026-12-28）。本物の git の置き場: 枝の分かれ目の main は PRM-1 と PRM-2 を持ち、その後の main の先端は PRM-3 を足して
+//   PRM-2 を消し、枝の作業木は PRM-9 を足す。残りの file も同じ形
+const T = (n: number, extra: Record<string, unknown> = {}) => ({ key: `k${n}`, file: "a.ts", find: `f${n}`, replace: "", ...extra });
+function branchRepo() {
+  const dir = mkdtempSync(join(tmpdir(), "ratchet-pg-branch-")), wt = join(dir, "wt"), L = join(wt, ".vicara", "ledger");
+  const g = (...a: string[]) => { const r = spawnSync("git", ["-C", wt, ...a], { encoding: "utf-8" }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  const put = (name: string, v: unknown) => writeFileSync(join(L, name), JSON.stringify(v, null, 1));
+  const all = (ids: number[]) => {
+    put("promises.json", { _schema: 2, ...Object.fromEntries(ids.map((n) => [`PRM-${n}`, card()])) });
+    put("mutations.json", ids.map((n) => T(n)));
+    put("tests.json", Object.fromEntries(ids.map((n) => [`TST-${n}`, { name: `t${n}` }])));
+  };
+  const commit = (m: string) => { g("add", "-A"); g("commit", "-q", "-m", m); return g("rev-parse", "HEAD"); };
+  mkdirSync(L, { recursive: true });
+  g("init", "-q", "-b", "main"); g("config", "user.email", "t@example.test"); g("config", "user.name", "t");
+  all([1, 2]); const left = commit("left");
+  all([1, 3]); const tip = commit("tip");
+  g("update-ref", "refs/remotes/origin/main", tip);
+  g("checkout", "-q", "-b", "work", left);
+  all([1, 2, 3, 9]); commit("branch");
+  const git: Git = (root, args, opt = {}) => {
+    const r = spawnSync("git", ["-C", root, ...args], { encoding: "utf-8" });
+    return r.status === 0 || (r.status !== null && (opt.ok ?? []).includes(r.status)) ? r.stdout : null;
+  };
+  /** The verdict for writing `name` as `v`, with nothing allowed ／ 許しの語なしで `name` を `v` に書くときの判定 */
+  const write = (name: string, v: unknown, use: Git | undefined = git) =>
+    judge("Write", { file_path: join(L, name), content: JSON.stringify(v, null, 1) }, [user("進めて")], readFs, use);
+  const now = (name: string) => JSON.parse(readFileSync(join(L, name), "utf-8"));
+  return { dir, wt, L, g, put, git, write, now, left, tip, commit };
+}
+const without = (o: Record<string, unknown>, ...ks: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
+
+test("枝が足した約束: main の先端にも分かれ目にも無い約束は、語なしで書き直しも削除も通す。どちらかに在る約束を弱める書き込みは止める", () => {
+  const r = branchRepo();
+  try {
+    const now = r.now("promises.json");
+    for (const [what, after] of [["書き直し", { ...now, "PRM-9": card({ text: "別の文" }) }], ["削除", without(now, "PRM-9")]] as const) {
+      const v = r.write("promises.json", after);
+      assert.deepEqual([v.decision, v.rule, v.promises], ["pass", "branch_only", ["PRM-9"]], what);
+    }
+    //   PRM-1 is in both, PRM-2 only where the branch left main, PRM-3 only at the tip / PRM-1 は両方、PRM-2 は分かれ目だけ、PRM-3 は先端だけに在る
+    for (const id of ["PRM-1", "PRM-2", "PRM-3"]) {
+      assert.equal(r.write("promises.json", { ...now, [id]: card({ text: "別の文" }) }).rule, "promise_weaken", `${id} の書き直し`);
+      assert.equal(r.write("promises.json", without(now, id, "PRM-9")).rule, "promise_weaken", `${id} と PRM-9 を一緒に消す`);
+    }
+    assert.equal(r.write("promises.json", { ...now, _schema: 1 }).rule, "promise_weaken", "_schema を下げる");
+    const e = judge("Edit", { file_path: join(r.L, "promises.json"), old_string: '"PRM-9": {\n  "text": "秘密', new_string: '"PRM-9": {\n  "text": "鍵' }, [user("進めて")], readFs, r.git);
+    assert.equal(e.rule, "branch_only", "Edit でも同じ");
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+test("枝が足した台帳の行: 的・試験も main の先端と分かれ目のどちらにも無い物だけ、語なしで直しと削除を通す", () => {
+  const r = branchRepo();
+  try {
+    const m = r.now("mutations.json") as Record<string, unknown>[], t = r.now("tests.json");
+    const swap = (k: string, extra: Record<string, unknown>) => m.map((x) => (x.key === k ? { ...x, ...extra } : x));
+    assert.equal(r.write("mutations.json", swap("k9", { find: "別" })).rule, "branch_only", "足した的の直し");
+    assert.equal(r.write("mutations.json", m.filter((x) => x.key !== "k9")).rule, "branch_only", "足した的の削除");
+    assert.equal(r.write("tests.json", { ...t, "TST-9": { name: "別" } }).rule, "branch_only", "足した試験の直し");
+    assert.equal(r.write("tests.json", without(t, "TST-9")).rule, "branch_only", "足した試験の削除");
+    for (const n of [1, 2, 3]) {
+      assert.equal(r.write("mutations.json", swap(`k${n}`, { find: "別" })).rule, "ledger_shrink", `的 k${n} の直し`);
+      assert.equal(r.write("mutations.json", m.filter((x) => x.key !== `k${n}` && x.key !== "k9")).rule, "ledger_shrink", `的 k${n} と k9 の削除`);
+      assert.equal(r.write("tests.json", { ...t, [`TST-${n}`]: { name: "別" } }).rule, "ledger_shrink", `試験 TST-${n} の直し`);
+      assert.equal(r.write("tests.json", without(t, `TST-${n}`)).rule, "ledger_shrink", `試験 TST-${n} の削除`);
+    }
+    //   Main's target rewritten once with the word is still main's: its key tells / 語で 1 度書き換えた main の的も main の物: key で分かる
+    r.put("mutations.json", swap("k1", { find: "許しで書き換えた" }));
+    assert.equal(r.write("mutations.json", swap("k1", { find: "もう 1 度" })).rule, "ledger_shrink", "key で見分ける");
+    //   The maker gives a rewritten target a new key: the words, the reason, or promise and test together tell it is main's / 作り直しで key が替わった main の的も、字・理由・約束と試験の組のどれかが同じなら main の物
+    const one = { file: "a.ts", find: "f", replace: "r", why: "w", promise: "PRM-1", expect_red: ["TST-1"] }, ours = { key: "n9", file: "a.ts", find: "o", replace: "o", why: "o", promise: "PRM-9", expect_red: ["TST-9"] };
+    const none = { find: "z", replace: "z", why: "z", promise: "PRM-8", expect_red: ["TST-8"] };
+    r.g("checkout", "-q", "-f", "main"); r.put("mutations.json", [{ key: "m1", ...one }]); r.g("update-ref", "refs/remotes/origin/main", r.commit("made"));
+    for (const fs of [["find"], ["why"], ["file", "promise", "expect_red"]]) {
+      const again = { key: "m2", ...one, ...none, file: "moved.ts", ...Object.fromEntries(Object.entries(one).filter(([k]) => fs.includes(k))) }, f = fs.join("・");
+      r.put("mutations.json", [again, ours]);
+      assert.equal(r.write("mutations.json", [ours]).rule, "ledger_shrink", `key が替わった main の的の削除（${f} が同じ）`);
+      assert.equal(r.write("mutations.json", [{ ...again, replace: "骨抜き" }, ours]).rule, "ledger_shrink", `key が替わった main の的の直し（${f} が同じ）`);
+      assert.equal(r.write("mutations.json", [again]).rule, "branch_only", "そばに在る、枝が足した的の削除");
+    }
+    r.put("mutations.json", [{ key: "m2", ...one, ...none, file: "b.ts", promise: one.promise, expect_red: one.expect_red }, ours]);
+    assert.equal(r.write("mutations.json", [ours]).rule, "branch_only", "別の file で約束と試験だけが同じ、足した的の削除");
+    for (const f of ["replace", "promise", "expect_red"] as const) {
+      r.put("mutations.json", [{ key: "m2", ...one, ...none, [f]: one[f] }, ours]);
+      assert.equal(r.write("mutations.json", [ours]).rule, "branch_only", `${f} だけが同じ、足した的の削除`);
+    }
+    r.put("mutations.json", [{ key: "m1", ...one }, { ...ours, find: one.find, why: one.why }]);
+    assert.equal(r.write("mutations.json", [{ key: "m1", ...one }]).rule, "branch_only", "main の的がそのまま在れば、同じ所へ足した的は消せる");
+    r.g("checkout", "-q", "-f", "work");
+    //   A target without a key is told by the whole element / key の無い的は、要素まるごとで見分ける
+    const bare = { file: "a.ts", find: "x" }, own = { file: "a.ts", find: "y" };
+    r.g("checkout", "-q", "-f", "main"); r.put("mutations.json", [bare]); r.g("update-ref", "refs/remotes/origin/main", r.commit("bare"));
+    r.put("mutations.json", [bare, own]);
+    assert.equal(r.write("mutations.json", [bare]).rule, "branch_only", "key の無い、足した的の削除");
+    assert.equal(r.write("mutations.json", [own]).rule, "ledger_shrink", "key の無い、main の的の削除");
+    r.g("checkout", "-q", "-f", "work");
+    //   A field the branch added to main's test goes; main's own field stays / main の試験に枝が足した欄は外せる。main の欄は変えられない
+    r.put("tests.json", { ...t, "TST-1": { name: "t1", note: "枝" } });
+    assert.equal(r.write("tests.json", t).rule, "branch_only", "枝が足した欄を外す");
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+test("枝が足した約束: main の側が分からないときは、今どおり語を求める（git なし・origin/main なし・既定の枝が別・分かれ目なし・main に file なし・JSON でない）", () => {
+  const r = branchRepo();
+  try {
+    const go = (use?: Git) => r.write("promises.json", without(r.now("promises.json"), "PRM-9"), use).rule;
+    const main = (sha: string) => r.g("update-ref", "refs/remotes/origin/main", sha);
+    assert.equal(go(r.git), "branch_only", "前提: そろっていれば通る");
+    assert.equal(judge("Write", { file_path: join(r.L, "promises.json"), content: led({ "PRM-1": card(), "PRM-2": card(), "PRM-3": card() }) }, [user("進めて")], readFs).rule, "promise_weaken", "git を渡さない");
+    assert.equal(go(() => null), "promise_weaken", "git が答えない");
+    for (const dead of ["symbolic-ref", "rev-parse", "merge-base", "show"]) assert.equal(go((root, a, o) => (a[0] === dead ? null : r.git(root, a, o))), "promise_weaken", `git ${dead} が答えない`);
+    r.g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/develop");
+    assert.equal(go(r.git), "promise_weaken", "遠くの既定の枝が main でない");
+    r.g("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    assert.equal(go(r.git), "branch_only", "既定の枝が main と書いてあれば通る");
+    r.g("update-ref", "-d", "refs/remotes/origin/main");
+    assert.equal(go(r.git), "promise_weaken", "origin/main が無い");
+    //   Commits made beside the branch, by plumbing, so the work tree stays / 作業木を動かさないよう、低い層の命令で横に commit を作る
+    const tree = r.g("rev-parse", `${r.tip}^{tree}`);
+    main(r.g("commit-tree", tree, "-m", "no parent"));
+    assert.equal(go(r.git), "promise_weaken", "分かれ目が無い（履歴がつながらない）");
+    main(r.g("commit-tree", r.g("hash-object", "-t", "tree", "-w", "/dev/null"), "-p", r.left, "-m", "empty"));
+    assert.equal(go(r.git), "promise_weaken", "main の先端に台帳が無い");
+    writeFileSync(join(r.dir, "broken"), "{");
+    const blob = r.g("hash-object", "-w", join(r.dir, "broken"));
+    r.g("read-tree", "--index-output", join(r.wt, ".git", "alt"), r.tip);
+    const alt = (...a: string[]) => { const x = spawnSync("git", ["-C", r.wt, ...a], { encoding: "utf-8", env: { ...process.env, GIT_INDEX_FILE: join(r.wt, ".git", "alt") } }); assert.equal(x.status, 0, x.stderr); return x.stdout.trim(); };
+    alt("update-index", "--cacheinfo", `100644,${blob},.vicara/ledger/promises.json`);
+    main(r.g("commit-tree", alt("write-tree"), "-p", r.left, "-m", "broken"));
+    assert.equal(go(r.git), "promise_weaken", "main の台帳が JSON でない");
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+test("枝が足した約束: 入口（bin）も本物の git で確かめて通す。Bash の書き換えと門の file は、枝だけの物でも今どおり止める", () => {
+  const r = branchRepo();
+  try {
+    const tp = join(r.dir, "t.jsonl"); writeFileSync(tp, user("進めて") + "\n");
+    const run = (id: string) => {
+      const x = spawnSync(process.execPath, [join(import.meta.dirname, "..", "bin", "promise-gate.ts")], { input: JSON.stringify({ tool_name: "Write",
+        tool_input: { file_path: join(r.L, "promises.json"), content: JSON.stringify(without(r.now("promises.json"), id), null, 1) }, transcript_path: tp }), encoding: "utf-8" });
+      assert.equal(x.status, 0, x.stderr); return JSON.parse(x.stdout).rule;
+    };
+    assert.equal(run("PRM-9"), "branch_only"); assert.equal(run("PRM-1"), "promise_weaken");
+    assert.equal(judge("Bash", { command: `echo {} > ${join(r.L, "promises.json")}` }, [user("進めて")], readFs, r.git).rule, "promise_unknown");
+    assert.equal(judge("Write", { file_path: join(r.wt, "packages/core/src/promise-gate.ts"), content: "" }, [user("進めて")], readFs, r.git).rule, "gate_edit");
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});

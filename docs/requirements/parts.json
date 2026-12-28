@@ -155,8 +155,8 @@
     "ja": "約束の番人"
    },
    "req": {
-    "en": "A promise can be added freely, but not weakened, retired or removed without the owner's own word. A dated permission works until its last day and only when the owner typed it.",
-    "ja": "約束を足すのは自由だが、弱める・引退させる・消すには、オーナー自身の一言が要る。期限つきの許しは、本人が打った物だけを、その日の終わりまで認める。"
+    "en": "A promise can be added freely, but not weakened, retired or removed without the owner's own word. What the branch has just added, not in main yet, can be edited without it. A dated permission works until its last day and only when the owner typed it.",
+    "ja": "約束を足すのは自由だが、弱める・引退させる・消すには、オーナー自身の一言が要る。その枝が足したばかりで、まだ main に無い物は、一言なしで直せる。期限つきの許しは、本人が打った物だけを、その日の終わりまで認める。"
    }
   },
   "ledger-watch": {

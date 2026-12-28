@@ -333,7 +333,7 @@ export function lost(before: unknown, after: unknown, at = "$"): string[] {
 }
 
 export type Rule = "not_promise" | "promise_add" | "allow_promise" | "promise_weaken" | "promise_unknown" | "gate_edit"
-  | "ledger_add" | "ledger_shrink" | "ledger_unknown" | "upstream_removed";
+  | "ledger_add" | "ledger_shrink" | "ledger_unknown" | "upstream_removed" | "branch_only";
 export interface Verdict { decision: "pass" | "deny" | "skip"; rule: Rule; file?: string; promises?: string[]; lost?: string[]; standing?: string; upstream?: string[] }
 
 /** Runs git in a folder: stdout, or null when git fails (an rc in `ok` also counts as success). `outside` runs it outside any repo with an
@@ -527,9 +527,66 @@ const parse = (t: string | null): Rec | null => { if (t === null) return null; t
 const NOT_JSON = Symbol("not JSON");
 const parseAny = (t: string | null): unknown => { if (t === null) return NOT_JSON; try { return JSON.parse(t); } catch { return NOT_JSON; } };
 
+//   **What this branch added is not yet a promise of main's** (the owner's decision, 2026-12-28): a promise or a ledger row that is in neither
+//   the tip of origin/main nor the place the branch left it can be rewritten or removed without the word. Both are compared: after a squash
+//   merge the branch point lacks what was merged, and a local origin/main left unfetched lacks what others merged. When git does not answer,
+//   there is no origin/main, the remote's default branch is another one, the file is not there, or it is not JSON, the word is asked as before.
+//   Limits: with both of them old (nothing fetched) a promise already merged is not seen, and refs made by hand are believed; the follow check on
+//   GitHub and the review by someone else remain. On the Bash path (ledger-watch) the core's root is the state folder, so git fails and the
+//   call is judged as before /
+//   **この枝が足した物は、まだ main の約束ではない**（オーナーの決め、2026-12-28）: origin/main の先端にも、枝の分かれ目にも無い約束と台帳の行は、
+//   語なしで書き直しても消してもよい。両方と比べる: squash で取り込んだ後の分かれ目には取り込んだ分が無く、fetch していない手元の origin/main には
+//   ほかの人が取り込んだ分が無い。git が答えない・origin/main が無い・遠くの既定の枝が別・その file が無い・JSON でないときは、今どおり語を求める。
+//   限界: 両方とも古い（fetch していない）と、取り込み済みの約束が見えない。手で作った参照は信じる。GitHub の追従の検査と本人以外の査読が残る。
+//   Bash の道（ledger-watch）では芯の root が状態の folder なので git が落ち、今どおりに判じる
+/** The file at the tip of origin/main and at each place the branch left it, parsed; null when any of them cannot be known ／
+ *  origin/main の先端と、枝の分かれ目それぞれでの file の中身。1 つでも分からなければ null */
+export function mainSides(root: string, file: string, git: Git): unknown[] | null {
+  const top = root || ".";
+  const first = git(top, ["symbolic-ref", "-q", "refs/remotes/origin/HEAD"], { ok: [1] });
+  if (first === null || !["", "refs/remotes/origin/main"].includes(first.trim())) return null;
+  const tip = (git(top, ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}"]) ?? "").trim();
+  if (tip === "") return null;
+  const left = (git(top, ["merge-base", "--all", "HEAD", tip]) ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (left.length === 0) return null;
+  const sides = [...new Set([tip, ...left])].map((c) => parseAny(git(top, ["show", `${c}:./${file}`])));
+  return sides.includes(NOT_JSON) ? null : sides;
+}
+
+/** What tells a target whose key was made anew: the words it breaks, its reason, or its promise and test together in the same file (the key
+ *  also changes when the target moves to another file). One of `replace`, promise or
+ *  test alone is shared by many new targets (counted over 81 merges, 2026-12-28) ／ key が作り直された的を見分ける組: 壊す所の字、理由、または
+ *  同じ file で約束と赤くなる試験の両方（key は別の file へ移しても替わる）。`replace`・約束・試験は 1 つだけなら新しい的の多くも同じ（取り込み 81 回分で数えた、2026-12-28） */
+const TARGET_SIGNS = [["find"], ["why"], ["file", "promise", "expect_red"]] as const;
+
+/** Whether everything `after` loses of `before` is absent from `side` (main's copy): a key or an element of main's stays, and a value at a
+ *  place main also has does not change ／ `before` から `after` で無くなる物が、どれも `side`（main の側の中身）に無いか。main に在る鍵と要素は
+ *  残り、main にも在る場所の値は変わらない */
+export function onlyBranch(before: unknown, after: unknown, side: unknown): boolean {
+  if (canon(before) === canon(after)) return true;
+  if (Array.isArray(before) && Array.isArray(after) && Array.isArray(side)) {
+    const kept = new Set(after.map(canon)), theirs = new Set(side.map(canon));
+    //   A target is told by its `key`: main's target rewritten once with the word is still main's (one without a key cannot be told) /
+    //   的は `key` で見分ける: 語で 1 度書き換えた main の的も main の物（`key` の無い的は見分けられない）
+    const keys = new Set(side.flatMap((e) => (isRec(e) && typeof e.key === "string" ? [e.key] : [])));
+    //   The key is made from the target's words, so the maker gives main's target a new key when its words are fixed. A target of main's missing
+    //   here, with one of TARGET_SIGNS the same, is taken as this one's former self (2026-12-28 review) /
+    //   key は的の字から作るので、main の的の字を直して作り直すと key も替わる。main の的がここに無く、TARGET_SIGNS の組が 1 つでも同じなら、
+    //   その的の元の姿とみなす（2026-12-28 の査読）
+    const here = new Set(before.flatMap((e) => (isRec(e) ? [canon(e), String(e.key)] : [])));
+    const moved = side.filter((e): e is Rec => isRec(e) && !here.has(canon(e)) && !here.has(String(e.key)));
+    const former = (e: Rec) => moved.some((m) => TARGET_SIGNS.some((fs) => fs.every((f) => m[f] !== undefined && canon(m[f]) === canon(e[f]))));
+    return before.every((e) => kept.has(canon(e)) || (!theirs.has(canon(e)) && !(isRec(e) && (keys.has(String(e.key)) || former(e)))));
+  }
+  if (isRec(before) && isRec(after) && isRec(side)) {
+    return Object.keys(before).every((k) => !Object.hasOwn(side, k) || (k in after && onlyBranch(before[k], after[k], side[k])));
+  }
+  return false;
+}
+
 /** The verdict for one of the ledger's other files (see OTHER_FILES) ／ 台帳の残りの file への判定（OTHER_FILES を見よ） */
 function judgeOther(tool: string, input: Rec, file: string, read: (path: string) => string | null,
-  allowed: () => boolean, by: () => { standing?: string }): Verdict {
+  allowed: () => boolean, by: () => { standing?: string }, git?: Git): Verdict {
   const unknown = (): Verdict => (allowed() ? { decision: "pass", rule: "allow_promise", file, ...by() } : { decision: "deny", rule: "ledger_unknown", file });
   if (tool !== "Write" && tool !== "Edit") return unknown();
   const full = posix.normalize(String(input.file_path ?? "").replace(/\\/g, "/"));
@@ -545,6 +602,8 @@ function judgeOther(tool: string, input: Rec, file: string, read: (path: string)
   const gone = before === undefined ? [] : lost(before, after);
   if (gone.length === 0) return { decision: "pass", rule: "ledger_add", file };
   const shown = gone.length > 5 ? [...gone.slice(0, 5), `…+${gone.length - 5}`] : gone;
+  //   Only what this branch added goes (2026-12-28) / 無くなるのはこの枝が足した物だけ（2026-12-28）
+  if (git && beforeText !== null && mainSides(base, file, git)?.every((side) => onlyBranch(before, after, side))) return { decision: "pass", rule: "branch_only", file, lost: shown };
   if (allowed()) return { decision: "pass", rule: "allow_promise", file, lost: shown, ...by() };
   return { decision: "deny", rule: "ledger_shrink", file, lost: shown };
 }
@@ -565,7 +624,7 @@ export function judge(tool: string, input: Rec, transcript: string[], read: (pat
   if (tool === "Write" || tool === "Edit" || tool === "NotebookEdit") file = guardedPath(String(input.file_path ?? input.notebook_path ?? ""));
   else if (tool === "Bash") file = bashWrites(String(input.command ?? ""));
   if (!file) return { decision: "skip", rule: "not_promise" };
-  if (isOther(file)) return judgeOther(tool, input, file, read, allowed, by);
+  if (isOther(file)) return judgeOther(tool, input, file, read, allowed, by, git);
   if (!isLedger(file) || tool === "Bash" || tool === "NotebookEdit") {
     if (allowed()) return { decision: "pass", rule: "allow_promise", file, ...by() };
     return { decision: "deny", rule: isLedger(file) ? "promise_unknown" : "gate_edit", file };
@@ -592,6 +651,10 @@ export function judge(tool: string, input: Rec, transcript: string[], read: (pat
   }
   const weak = weakening(before, after);
   if (weak.length === 0) return { decision: "pass", rule: "promise_add", file };
+  //   Every weakened promise is one this branch added (2026-12-28) / 弱めた約束のどれもが、この枝が足した物（2026-12-28）
+  if (git && beforeText !== null && mainSides(root, file, git)?.every((side) => isRec(side) && weak.every((id) => !Object.hasOwn(side, id)))) {
+    return { decision: "pass", rule: "branch_only", file, promises: weak };
+  }
   //   Case A: every weakened promise is explained by an upstream commit that removed its tests (2026-12-15) /
   //   案 A: 弱めた約束のどれもが、試験を消した上流の commit で説明できる（2026-12-15）
   if (git && file.endsWith("promises.json")) {

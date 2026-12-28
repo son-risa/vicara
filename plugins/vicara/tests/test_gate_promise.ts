@@ -233,3 +233,16 @@ test("promise-guard: **約束の門: 台帳の残りの file（mutations など�
   assert.deepEqual(rows, [["pass", "ledger_add"], ["deny", "ledger_shrink"], ["deny", "ledger_unknown"], ["skip", "not_promise"]], JSON.stringify(rows));
   assert.deepEqual(rowsOf().slice(n0).find((r) => r.rule === "ledger_shrink")?.lost, ["$[0]"]);
 });
+
+//   What this branch added (2026-12-28), at the mouth / この枝が足した物（2026-12-28）の口
+test("promise-guard: **約束の門: 芯が「この枝が足した物だけ」と答えたら許しの語なしで通し、行に branch_only と約束の番号を残す**", () => {
+  const BR = join(D, "branch-core");
+  mkdirSync(join(BR, "packages", "core", "bin"), { recursive: true });
+  writeFileSync(join(BR, "packages", "core", "bin", "promise-gate.ts"),
+    'console.log(JSON.stringify({decision: "pass", rule: "branch_only", file: "x", promises: ["PRM-9"]}));\n');
+  const n0 = rowsOf().length;
+  const v = pg("Edit", WEAK, "続けてください", HOOKS, BR);
+  const row = rowsOf().slice(n0).pop() ?? {};
+  assert.ok(v === "allow" && row.decision === "pass" && row.rule === "branch_only" && JSON.stringify(row.promises) === JSON.stringify(["PRM-9"]),
+    `判定=${v} 行=${JSON.stringify(row)}`);
+});

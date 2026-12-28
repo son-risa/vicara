@@ -258,7 +258,7 @@ const CARD_ENVS = ["MAYNAE_CARDS", "MAYNAE_NOUSE"];
 //   門の組 → (門の名前, 許しの語, 門が通した記録の rule, 門の芯の入口)。芯の無い repo では門も判じないので見ない
 type Gate = readonly [string, string | null, readonly string[], string | null];
 export const GATES: Record<string, Gate> = {
-  promise: ["promise-guard", "allow PROMISE", ["promise_add", "allow_promise", "upstream_removed"], "packages/core/bin/promise-gate.ts"],
+  promise: ["promise-guard", "allow PROMISE", ["promise_add", "allow_promise", "upstream_removed", "branch_only"], "packages/core/bin/promise-gate.ts"],
   anchor: ["anchor-guard", "allow ANCHOR", ["allow_anchor"], "packages/core/bin/anchor-gate.ts"],
   analogy: ["analogy-guard", "allow CARD", ["allow_card"], "packages/core/bin/analogy-gate.ts"],
   cards: ["analogy-guard", null, [], null],
