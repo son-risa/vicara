@@ -189,6 +189,122 @@ test("自動の的の週 1 の走行: **GitHub の CI が週 1 回と手で押�
   assert.match(yml, /\n          node vicara\/plugins\/vicara\/scripts\/mutation_auto\.mts --report --repo "\$PWD\/vicara" parts\/auto-\*\.json > report\.txt 2>&1 \|\| rc=\$\?\n[^\n]+\n          exit "\$rc"\n/u);
 });
 
+//   ---- the daily run of the ledger's targets: mutation.yml / 台帳の的の毎日の走行 ----
+const DAILY = readFileSync(join(import.meta.dirname, "../../../.github/workflows/mutation.yml"), "utf-8");
+const jobOf = (name: string): string => new RegExp(`\\n  ${name}:\\n((?:(?:    .*|  #.*)?\\n)+)`, "u").exec(DAILY)?.[1] ?? "";
+//   A step's own lines are run, with stand-ins for the tools it calls, so what it does and not its wording is checked /
+//   段の行を、呼ぶ道具の代わりを置いて走らせる。字面でなく働きを見る
+const stepOf = (job: string, name: string): string =>
+  (new RegExp(`- name: ${name}\\n[\\s\\S]*?run: \\|\\n((?: {10}.*\\n)+)`, "u").exec(jobOf(job))?.[1] ?? "exit 99\n").replace(/^ {10}/gmu, "");
+const runStep = (body: string, d: string, tools: Record<string, string>, env: Record<string, string>) => {
+  mkdirSync(join(d, "../bin"), { recursive: true });
+  for (const [n, sh] of Object.entries(tools)) writeFileSync(join(d, "../bin", n), `#!/bin/bash\n${sh}\n`, { mode: 0o755 });
+  const files = { GITHUB_OUTPUT: join(d, "../output"), GITHUB_STEP_SUMMARY: join(d, "../summary") };
+  for (const f of Object.values(files)) writeFileSync(f, "");
+  const r = spawnSync("bash", ["-e", "-c", body], { cwd: d, encoding: "utf-8", env: { ...process.env, ...files, ...env, PATH: `${join(d, "../bin")}:${process.env.PATH}` } });
+  return { ...r, output: readFileSync(files.GITHUB_OUTPUT, "utf-8") };
+};
+const workDir = (): string => { const d = join(mkdtempSync(join(tmpdir(), "daily-step-")), "w"); mkdirSync(d); return d; };
+
+test("台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**", () => {
+  assert.match(DAILY, /\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* \*'[^\n]*\n  workflow_dispatch:\npermissions:\n  contents: read\n/u);
+  assert.match(jobOf("decide"), /\n          path: repo\n          fetch-depth: 0\n/u);
+  const go = (EVENT: string, gh: string, rc = 0) => {
+    const d = workDir();
+    const r = runStep(stepOf("decide", "Decide what to run"), d, {
+      gh, node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}`,
+    }, { EVENT, GITHUB_REPOSITORY: "o/r" });
+    const called = existsSync(join(d, "../called")) ? readFileSync(join(d, "../called"), "utf-8").trim().replaceAll(/\S+\/out\/keys\.txt/gu, "OUT") : "";
+    return { rc: r.status, called, output: r.output.replaceAll(" ", "") };
+  };
+  const due = "vicara/packages/core/bin/mutation-due.ts --repo repo";
+  assert.deepEqual(go("schedule", "echo abc123"), { rc: 0, called: `${due} --since abc123 --out OUT`, output: "" });
+  assert.deepEqual(go("schedule", ":"), { rc: 0, called: `${due} --out OUT`, output: "" });
+  assert.deepEqual(go("workflow_dispatch", "echo abc123"),
+    { rc: 0, called: "vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT", output: "mode=full\ncount=2\n" });
+  //   Without these the run would go on with no keys, and end green / これが無いと、鍵の無いまま進んで緑で終わる
+  assert.equal(go("schedule", "echo abc123", 2).rc, 2);
+  assert.equal(go("schedule", "exit 1").rc, 1);
+  //   Only a green daily run counts as judged / 判じたと数えるのは、緑の毎日の回だけ
+  assert.match(stepOf("decide", "Decide what to run"), / --workflow mutation\.yml --event schedule --status success --limit 1 /u);
+});
+
+test("台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て、赤くならない的が在れば赤になる**（残した通しが 9 日より古いのに、また通しが要るときも赤）", () => {
+  const shards = (/\n        shard: \[([\d, ]+)\]\n/u.exec(jobOf("shard"))?.[1] ?? "").split(", ");
+  const keys = Array.from({ length: 19 }, (_, i) => `key${i}`);
+  const go = (SHARD: string, picked: string[], MODE = "full", rc = 0, writes = true) => {
+    const d = workDir();
+    mkdirSync(join(d, "picked"));
+    writeFileSync(join(d, "picked/keys.txt"), picked.map((k) => `${k}\n`).join(""));
+    const r = runStep(stepOf("shard", "Break the code and expect red"), d, {
+      node: `while [ $# -gt 0 ]; do case "$1" in --only-keys) cat "$2" >> ../ran;; --result-json) ${writes ? 'echo "{}" > "$2"' : ":"};; esac; shift; done; exit ${rc}`,
+    }, { SHARD, MODE });
+    return { rc: r.status, ran: existsSync(join(d, "../ran")) ? readFileSync(join(d, "../ran"), "utf-8").trim().split("\n") : [] };
+  };
+  const all = shards.map((s) => go(s, keys));
+  assert.deepEqual(all.map((r) => r.rc), shards.map(() => 0));
+  assert.deepEqual(all.flatMap((r) => r.ran).sort(), [...keys].sort());
+  assert.deepEqual(go(shards.at(-1)!, ["only"], "partial"), { rc: 0, ran: [] });
+  //   1 = a target stayed green. After a full run the merge job says so / 1 は緑のままの的が在る。全部の回は、まとめの仕事が言う
+  assert.deepEqual([go("1", keys, "partial", 1).rc, go("1", keys, "full", 1).rc, go("1", keys, "full", 2).rc, go("1", keys, "full", 0, false).rc], [1, 0, 1, 1]);
+  assert.match(jobOf("shard"), /^    needs: decide\n    if: \$\{\{ needs\.decide\.outputs\.mode == 'full' \|\| needs\.decide\.outputs\.mode == 'partial' \}\}\n/u);
+  assert.match(jobOf("merge"), /^    needs: \[decide, shard\]\n    if: \$\{\{ !cancelled\(\) && needs\.decide\.outputs\.mode == 'full' && needs\.shard\.result != 'skipped' \}\}\n/u);
+  assert.doesNotMatch(DAILY, /continue-on-error|\|\| true/u);
+  //   `date -d` is not on every machine, so the clock is a stand-in / `date -d` の無い機械も在るので、時計は代わりを置く
+  const old = (days: number) => runStep(stepOf("stale", "Check the age of the kept full run"), workDir(),
+    { jq: "echo kept", date: `case "$*" in *-d*) echo 0;; *) echo ${days * 86_400};; esac` }, {}).status;
+  assert.deepEqual([old(9), old(10)], [0, 1]);
+  assert.match(jobOf("stale"), /^    needs: decide\n    if: \$\{\{ github\.event_name == 'schedule' && needs\.decide\.outputs\.mode == 'full' \}\}\n/u);
+});
+
+test("台帳の的の毎日の走行: **通しの結果を PR にして、検査の始め方を書く。書けるのはその仕事だけで、本線には書かない**", () => {
+  assert.deepEqual([...DAILY.matchAll(/^.*: write$/gmu)].map((m) => m[0].trim()), ["contents: write", "pull-requests: write"]);
+  assert.match(jobOf("propose"), /\n    permissions:\n      contents: write\n      pull-requests: write\n    steps:\n/u);
+  assert.match(jobOf("propose"), /^    needs: merge\n(?:    #.*\n)*    if: \$\{\{ !cancelled\(\) && needs\.merge\.result != 'skipped' \}\}\n/u);
+  const go = (result: string, MERGED: string) => {
+    const d = workDir();
+    const g = (...a: string[]): string => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: d, encoding: "utf-8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    spawnSync("git", ["init", "-q", "--bare", "-b", "main", join(d, "../origin.git")]);
+    g("init", "-q", "-b", "main"); g("remote", "add", "origin", join(d, "../origin.git"));
+    mkdirSync(join(d, ".vicara/ledger"), { recursive: true });
+    writeFileSync(join(d, ".vicara/ledger/mutation_results.json"), "old\n");
+    writeFileSync(join(d, "TODO.md"), "# T\n\n本線     #5 まで（前の題）\n\n- #5 まで\n");
+    g("add", "-A"); g("commit", "-qm", "A change that names maynae (#58) in passing (#7)");
+    g("commit", "-q", "--allow-empty", "-m", "A commit without a number");
+    g("push", "-q", "origin", "main");
+    const main = g("rev-parse", "main");
+    mkdirSync(join(d, "results")); writeFileSync(join(d, "results/mutation_results.json"), result);
+    writeFileSync(join(d, ".git/info/exclude"), "results\n");
+    const attempt = (n: string): string[] => {
+      const r = runStep(stepOf("propose", "Open the results pull request"), d,
+        { gh: 'echo "$*" >> ../gh; case "$1 $2" in "pr list") echo 3;; esac' }, { MERGED, GITHUB_RUN_ID: "42", GITHUB_RUN_ATTEMPT: n });
+      assert.equal(r.status, 0, r.stderr);
+      return existsSync(join(d, "../gh")) ? readFileSync(join(d, "../gh"), "utf-8").trim().split("\n") : [];
+    };
+    const gh = attempt("1");
+    //   Started again after the branch was pushed, the job still gets to the pull request / 枝を送った後にやり直しても、PR まで進む
+    g("switch", "-q", "main");
+    assert.equal(attempt("2").length, gh.length * 2);
+    assert.equal(g("ls-remote", "origin", "refs/heads/main").split("\t")[0], main);
+    return { g, gh };
+  };
+  const { g, gh } = go("new\n", "success");
+  const b = "mutation-results/run-42-1";
+  assert.match(g("ls-remote", "origin"), /refs\/heads\/mutation-results\/run-42-1$/mu);
+  assert.deepEqual(g("diff", "--name-only", "main", b).split("\n"), [".vicara/ledger/mutation_results.json", "TODO.md"]);
+  assert.equal(g("show", `${b}:.vicara/ledger/mutation_results.json`), "new");
+  //   The number a test compares with the last merged pull request; nothing else in the file moves / 最後に合流した PR と試験が比べる番号だけを直す
+  assert.equal(g("show", `${b}:TODO.md`), "# T\n\n本線     #7 まで（前の題）\n\n- #5 まで");
+  assert.deepEqual(gh.map((l) => l.split(" ").slice(0, 3).join(" ")), ["pr list --state", "pr close 3", "pr create --base"]);
+  assert.match(gh[2], new RegExp(`--base main --head ${b} .*Every target turned red\\. .*press Approve workflows to run\\.$`, "u"));
+  assert.match(go("new\n", "failure").gh[2], /A target survived or could not be judged: read the run before merging\. /u);
+  assert.deepEqual(go("old\n", "success").gh, []);
+});
+
 //   ---- the idle check / 空いている時の点検 ----
 async function runMain(argv: string[], over: Record<string, unknown>): Promise<string> {
   let out = "";
@@ -239,6 +355,21 @@ test("空いている時の点検: **--force・--deferred・持ち越しのあ�
       defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set(due), settle: (_t: string, d: unknown) => [d, 0, 0] } });
     assert.ok(log.length === 0 && (!busy || n >= 1), `${argv.join(" ")} 持ち越し=${due.length} 忙しい=${busy} 作った後に見た回数=${n} 当てた=${JSON.stringify(log)}`);
   }
+});
+
+test("空いている時の点検: **--no-targets なら、便と記録集めの確かめとモデルの測り直しはして、的は 1 本も当てない**（的は GitHub が当てる。渡さなければ今までどおり当てる）", async () => {
+  const go = async (argv: string[]): Promise<string[]> => {
+    const log: string[] = [], auto: string[][] = [];
+    const did = (n: string, v: unknown) => () => { log.push(n); return v; };
+    await runMain(argv, { mark_read: did("letters", []), stall_check: did("stall", false), collect_quiet: did("collect", false), model_review: did("models", []),
+      prepare_tree: did("tree", "h".repeat(40)), sliced_new_due: did("new", []), run_batch: did("batch", [{ k1: "red" }, {}]), others: did("others", []), auto: fakeAuto(auto) });
+    return [...log, ...(auto.length ? ["auto"] : [])];
+  };
+  const checks = ["letters", "stall", "collect", "models"];
+  assert.deepEqual(await go(["--no-targets", "--max-batches", "1"]), checks);
+  assert.deepEqual(await go(["--max-batches", "1"]), [...checks, "tree", "new", "others", "batch", "auto"]);
+  //   Together they ask for the opposite / 一緒に渡すと、逆のことを頼んでいる
+  for (const f of ["--force", "--deferred"]) assert.throws(() => mi.parse_args(["--no-targets", f]), f);
 });
 
 test("自動の的: **当てる前に毎回、空いているかを見て、空いていなければ残りを当てない**（止まらない的で CPU を使い続けない）", () => {

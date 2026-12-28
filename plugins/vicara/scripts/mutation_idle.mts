@@ -32,6 +32,7 @@
 //     node plugins/vicara/scripts/mutation_idle.mts --status     only shows whether idle and the next targets / 見るだけ
 //     node plugins/vicara/scripts/mutation_idle.mts              runs when idle (does nothing otherwise) / 空いていれば走る
 //     node plugins/vicara/scripts/mutation_idle.mts --force      runs one batch without looking at idleness / 1 束だけ走る
+//     node plugins/vicara/scripts/mutation_idle.mts --no-targets the other checks only, no target is broken (GitHub does) / 的は当てない
 //
 //   **Other repos (maynae) go one group at a time** (2026-12-15): vicara and each other repo take batches in turn; an other repo's
 //   batches walk its targets group by group in the order of `GROUPS` (守りの門 → 合流 → 確かめ → 伝え方 → 体 → 知らせ → 土台), and a
@@ -1090,17 +1091,18 @@ export function take_lock(): Lock | null {
   return null;
 }
 
-type Args = { status: boolean; force: boolean; max_batches: number; deferred: boolean };
-const USAGE = "usage: mutation_idle.mts [-h] [--status] [--force] [--max-batches MAX_BATCHES] [--deferred]";
+type Args = { status: boolean; force: boolean; max_batches: number; deferred: boolean; no_targets: boolean };
+const USAGE = "usage: mutation_idle.mts [-h] [--status] [--force] [--max-batches MAX_BATCHES] [--deferred] [--no-targets]";
 const HELP = `${USAGE}\n\noptions:\n  -h, --help            show this help message and exit\n  --status              空いているか・次に当てる的を見るだけ\n`
   + "  --force               空いているかを見ずに 1 束だけ走る\n  --max-batches MAX_BATCHES\n                        束の数の上限（0 は空いている限り）\n"
-  + "  --deferred            main に入った持ち越しの的だけを、当て終えるまで当てる（`--force` と組で使う）\n";
+  + "  --deferred            main に入った持ち越しの的だけを、当て終えるまで当てる（`--force` と組で使う）\n"
+  + "  --no-targets          的は 1 本も当てない（当てるのは GitHub）。便と記録集めの確かめと、モデルの測り直しだけをする\n";
 class ArgExit extends Error { code: number; constructor(code: number) { super(String(code)); this.code = code; } }
 
-/** argparse with the four options (prefixes allowed, as argparse does) / argparse と同じ 4 つの選択肢（頭だけの指定も読む） */
+/** argparse with the five options (prefixes allowed, as argparse does) / argparse と同じ 5 つの選択肢（頭だけの指定も読む） */
 export function parse_args(argv: string[]): Args {
-  const a: Args = { status: false, force: false, max_batches: 0, deferred: false };
-  const names = ["--status", "--force", "--max-batches", "--deferred", "--help"];
+  const a: Args = { status: false, force: false, max_batches: 0, deferred: false, no_targets: false };
+  const names = ["--status", "--force", "--max-batches", "--deferred", "--no-targets", "--help"];
   const fail = (m: string): never => { M.err(`${USAGE}\nmutation_idle.mts: error: ${m}\n`); throw new ArgExit(2); };
   const bad: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -1127,9 +1129,11 @@ export function parse_args(argv: string[]): Args {
     if (val !== null) fail(`argument ${opt}: ignored explicit argument '${val}'`);
     if (opt === "--status") a.status = true;
     else if (opt === "--force") a.force = true;
+    else if (opt === "--no-targets") a.no_targets = true;
     else a.deferred = true;
   }
   if (bad.length) fail(`unrecognized arguments: ${bad.join(" ")}`);
+  if (a.no_targets && (a.force || a.deferred)) fail("argument --no-targets: not allowed with argument --force or --deferred");
   return a;
 }
 
@@ -1216,6 +1220,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       try { M.model_review(); } catch (e) { say(`モデルの測り直しが失敗した: ${String(e).slice(0, 300)}`); }
     }
     M.sweep();
+    //   **GitHub breaks the targets now** (mutation.yml, 2026-12-28): a machine that leaves them to GitHub stops here, and the checks
+    //   above still run / **的を壊すのは GitHub の仕事になった**（mutation.yml、2026-12-28）。任せる機械はここで終わる。上の確かめは走る
+    if (a.no_targets) return 0;
     const hd = M.prepare_tree();
     const keys = await M.all_keys(C.TREE);
     //   **New targets the short script turned red are hit once more first** (2026-10-15); a different answer writes a letter.

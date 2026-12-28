@@ -25276,5 +25276,221 @@
   "why": "maynae: の名の査読の体を起こしても、査読として数えられない",
   "by": "skill",
   "promise": "PRM-1100"
+ },
+ {
+  "key": "09247e2cf5583c14",
+  "file": ".github/workflows/mutation.yml",
+  "find": "  schedule:\n    - cron: '37 15 * * *'",
+  "replace": "  #schedule:\n    #- cron: '37 15 * * *'",
+  "expect_red": [
+   "TST-2358"
+  ],
+  "why": "毎日の予定が消えると、手で押すまで当たらない",
+  "by": "skill",
+  "promise": "PRM-1101"
+ },
+ {
+  "key": "35511f0f708fb575",
+  "file": ".github/workflows/mutation.yml",
+  "find": " ${since:+--since \"$since\"}",
+  "replace": "",
+  "expect_red": [
+   "TST-2358"
+  ],
+  "why": "前の緑の回が判じた的を、毎日当て直す",
+  "by": "skill",
+  "promise": "PRM-1101"
+ },
+ {
+  "key": "ade2eb6246f2a487",
+  "file": ".github/workflows/mutation.yml",
+  "find": " --status success --limit 1",
+  "replace": " --limit 1",
+  "expect_red": [
+   "TST-2358"
+  ],
+  "why": "赤で終わった回も判じたと数え、赤くならない的が次の日から見えなくなる",
+  "by": "skill",
+  "promise": "PRM-1101"
+ },
+ {
+  "key": "0183516ed54c8628",
+  "file": ".github/workflows/mutation.yml",
+  "find": "          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -o pipefail\n",
+  "replace": "          GH_TOKEN: ${{ github.token }}\n        run: |\n",
+  "expect_red": [
+   "TST-2358"
+  ],
+  "why": "決められずに終わっても、鍵の無いまま緑で終わる",
+  "by": "skill",
+  "promise": "PRM-1101"
+ },
+ {
+  "key": "26fec75053f68819",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$EVENT\" = schedule ]; then",
+  "replace": "if true; then",
+  "expect_red": [
+   "TST-2358"
+  ],
+  "why": "手で押しても、全部でなく変わった的しか当たらない",
+  "by": "skill",
+  "promise": "PRM-1101"
+ },
+ {
+  "key": "21e99d43b83e272f",
+  "file": ".github/workflows/mutation.yml",
+  "find": "'(NR - s) % 8 == 0'",
+  "replace": "'NR == s'",
+  "expect_red": [
+   "TST-2359"
+  ],
+  "why": "8 本より後の的が、どの分にも入らない",
+  "by": "skill",
+  "promise": "PRM-1102"
+ },
+ {
+  "key": "c8de18a265b5458f",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$rc\" -eq 1 ] && [ \"$MODE\" = partial ]; then",
+  "replace": "if false; then",
+  "expect_red": [
+   "TST-2359"
+  ],
+  "why": "変わった的だけの回で、赤くならない的が在っても緑になる",
+  "by": "skill",
+  "promise": "PRM-1102"
+ },
+ {
+  "key": "7102177c13a4f515",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$rc\" -gt 1 ] || [ ! -f",
+  "replace": "if [ ! -f",
+  "expect_red": [
+   "TST-2359"
+  ],
+  "why": "走らせ役が途中で止まった分が、緑になる",
+  "by": "skill",
+  "promise": "PRM-1102"
+ },
+ {
+  "key": "061ca7166ed1c40d",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if: ${{ !cancelled() && needs.decide.outputs.mode == 'full'",
+  "replace": "if: ${{ needs.decide.outputs.mode == 'full'",
+  "expect_red": [
+   "TST-2359"
+  ],
+  "why": "分けた分が 1 つでも落ちると、まとめが飛ばされる",
+  "by": "skill",
+  "promise": "PRM-1102"
+ },
+ {
+  "key": "a1a33585b87c7420",
+  "file": ".github/workflows/mutation.yml",
+  "find": "\"$age\" -gt 9",
+  "replace": "\"$age\" -gt 99",
+  "expect_red": [
+   "TST-2359"
+  ],
+  "why": "結果の PR が待たされたままでも、だれにも見えない",
+  "by": "skill",
+  "promise": "PRM-1102"
+ },
+ {
+  "key": "d1f0c6985f835ea0",
+  "file": ".github/workflows/mutation.yml",
+  "find": " Its checks wait for someone who can write here to press Approve workflows to run.",
+  "replace": "",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "検査が許しを待っていることが PR に書かれず、待ったまま忘れられる",
+  "by": "skill",
+  "promise": "PRM-1103"
+ },
+ {
+  "key": "d421afe64b0e70b8",
+  "file": ".github/workflows/mutation.yml",
+  "find": "/\\1#$last まで/\" TODO.md",
+  "replace": "/\\1#0 まで/\" TODO.md",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "本線の番号が合わず、結果の PR がいつも赤になる",
+  "by": "skill",
+  "promise": "PRM-1103"
+ },
+ {
+  "key": "de99ada73f62b731",
+  "file": ".github/workflows/mutation.yml",
+  "find": "git push -q origin \"$branch\"",
+  "replace": "git push -q origin \"$branch\" \"$branch:main\"",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "人も検査も通らずに、本線へ書く",
+  "by": "skill",
+  "promise": "PRM-1103"
+ },
+ {
+  "key": "180477c3f0a57c86",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if: ${{ !cancelled() && needs.merge.result != 'skipped' }}",
+  "replace": "if: ${{ needs.merge.result != 'skipped' }}",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "赤くならない的が在った回の結果が、PR にならない",
+  "by": "skill",
+  "promise": "PRM-1103"
+ },
+ {
+  "key": "71a90d485320eeee",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$MERGED\" = success ]; then verdict",
+  "replace": "if true; then verdict",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "赤くならない的が在っても、PR に全部赤と書く",
+  "by": "skill",
+  "promise": "PRM-1103"
+ },
+ {
+  "key": "f066f7d107ce30fe",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "    if (a.no_targets) return 0;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2361"
+  ],
+  "why": "的を当てないと頼んでも、この機械で当て続ける",
+  "by": "skill",
+  "promise": "PRM-1104"
+ },
+ {
+  "key": "a0c7dd7ba90048fd",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "if (a.no_targets && (a.force || a.deferred)) fail(",
+  "replace": "if (false) fail(",
+  "expect_red": [
+   "TST-2361"
+  ],
+  "why": "当てろと当てるなを一緒に渡しても、黙って何もしない",
+  "by": "skill",
+  "promise": "PRM-1104"
+ },
+ {
+  "key": "9fc55ae00d737c20",
+  "file": ".github/workflows/mutation.yml",
+  "find": "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+  "replace": "$GITHUB_RUN_ID\"",
+  "expect_red": [
+   "TST-2360"
+  ],
+  "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
+  "by": "skill",
+  "promise": "PRM-1103"
  }
 ]

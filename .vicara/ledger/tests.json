@@ -9274,5 +9274,21 @@
  "TST-2357": {
   "name": "TS の試験 test_gate_dispatch.ts: dispatch: vicara: の名の体も maynae: の名の体も",
   "runner": "contract"
+ },
+ "TST-2358": {
+  "name": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変わった的だけを選び",
+  "runner": "contract"
+ },
+ "TST-2359": {
+  "name": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **選んだ的を 8 つに分けてちょうど 1 度ずつ当て",
+  "runner": "contract"
+ },
+ "TST-2360": {
+  "name": "TS の試験 test_mutation_auto.ts: 台帳の的の毎日の走行: **通しの結果を PR にして",
+  "runner": "contract"
+ },
+ "TST-2361": {
+  "name": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets なら",
+  "runner": "contract"
  }
 }
