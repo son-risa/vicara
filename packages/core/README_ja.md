@@ -75,6 +75,9 @@ node packages/core/bin/judge-records.ts   # Python の器の記録を TS の部�
 node packages/core/bin/mutation-results.ts pick --shard <i>/<n> --out <鍵の file>     # 続けて run-mutation.ts --only-keys <鍵の file> --result-json <分割.json>
 node packages/core/bin/mutation-results.ts merge --out <file> --tool <commit> --run <url> <分割.json> …
 node packages/core/bin/mutation-results.ts check
+
+# 的を今日走らせるかを決める: 全部・変わった的だけ・走らせない
+node packages/core/bin/mutation-due.ts --out <鍵の file> [--repo <path>] [--since <commit>] [--results <file>]
 ```
 
 `run-mutation.ts` の選び方:
@@ -105,6 +108,8 @@ node packages/core/bin/mutation-results.ts check
 終了値 2 は入力の誤り（範囲外の番号・読めない台帳）です。
 
 `mutation-results.ts merge` は、分割した結果が HEAD の台帳の 1 回の通しのとき（同じ commit で、どの的にも結果がちょうど 1 つ）だけ書きます。違えば理由を言い、何も書きません（終了値 2）。終了値 1 は、要約を書いたうえで、生き残りか、判定できない的か、動きが変わらないと宣言したのに赤い的が在ることを表します。鍵の file・結果・この道具は、対象の repo の外に置きます。中に置くと「commit していない変更」になり、`merge` がその結果を断ります。要約に書くのは、数と commit と、的ごとの鍵（中身から作る）と `red`・`survived`・`equivalent`（動きが変わらないと宣言した的）・`not_judged:<結果の語>` です。コードと試験の名は書きません。中身の変わった的は鍵が変わるので、`check` は「記録なし」に数えます。`equivalent` かどうかは、いまの台帳の宣言で決めます。
+
+`mutation-due.ts` は、毎日の job のための道具です。全部の的を走らせるのは、最後の通しの走行から 10% 以上が変わったとき、7 日以上たって 1 本でも変わっているとき、比べる通しの走行が無いときです。それ以外は、`--since`（最後にうまくいった判定が見た版。渡さなければ最後の通しの走行）から変わった的だけを走らせます。変わったと数えるのは、的の file が変わったとき、的が名指す試験の file が変わったとき、的が新しいときです。試験の file が見つからなければ、試験の file がどれか 1 つ変わっただけで数えます。鍵を `--out` に書き、GitHub Actions では `mode`（`full`・`partial`・`none`）と `count` を `GITHUB_OUTPUT` に足します。終了値 2 は、決められず、何も書かなかったことを表します。clone には履歴が要ります（`fetch-depth: 0`）。最後の通しの commit が無ければ、全部の的を走らせます。
 
 ## 言語
 

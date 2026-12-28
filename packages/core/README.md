@@ -75,6 +75,9 @@ node packages/core/bin/judge-records.ts   # re-judge the Python harness's record
 node packages/core/bin/mutation-results.ts pick --shard <i>/<n> --out <keys>     # then: run-mutation.ts --only-keys <keys> --result-json <shard.json>
 node packages/core/bin/mutation-results.ts merge --out <file> --tool <commit> --run <url> <shard.json> …
 node packages/core/bin/mutation-results.ts check
+
+# Decide whether the targets need a run today: all, the changed ones, or none
+node packages/core/bin/mutation-due.ts --out <keys> [--repo <path>] [--since <commit>] [--results <file>]
 ```
 
 `run-mutation.ts` options:
@@ -105,6 +108,8 @@ One JSON line per mutation, and a run record in `<state>/runs/generic/` (`<state
 Exit code 2 means bad input (unknown index, unreadable ledger).
 
 `mutation-results.ts merge` writes only when the shards are one full run of the ledger at HEAD (same commit, every target exactly once); otherwise it says why and writes nothing (exit code 2). Exit code 1 means it wrote the summary and some target survived, could not be judged, or turned red though declared equivalent. Keep the key files, the results and this tool outside the target repository; a file added inside is an uncommitted change, and `merge` then refuses the results. The summary holds the counts, the commit and, for each target, a key made from its content and `red`, `survived`, `equivalent` (declared not to change the output) or `not_judged:<result>`. It holds no code and no test name. A target whose content changed has a new key, so `check` counts it as having no result. Whether a target is `equivalent` is read from today's ledger.
+
+`mutation-due.ts` is for a daily job. It runs every target when 10% or more changed since the last full run, when 7 days have passed and at least one changed, or when there is no full run to compare with. Otherwise it runs only the targets that changed since `--since`, the version the last successful check judged; without it, since the last full run. A target changed when its file changed, when the file of a test it names changed, or when it is new. If a test's file is not found, a change to any test file counts. It writes the keys to `--out` and, under GitHub Actions, `mode` (`full`, `partial` or `none`) and `count` to `GITHUB_OUTPUT`. Exit code 2 means it could not decide and wrote nothing. The clone needs its history (`fetch-depth: 0`): when the commit of the last full run is missing, every target runs.
 
 ## Language
 

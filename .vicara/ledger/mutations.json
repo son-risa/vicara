@@ -24700,5 +24700,233 @@
   "why": "まとめが飛ばされ、結果がそろわなくても走行が緑になる",
   "by": "skill",
   "promise": "PRM-1091"
+ },
+ {
+  "key": "d7e45ddc7d5842b4",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "if (!full) return due(\"full\", \"no_full\", targets);",
+  "replace": "if (!full) return due(\"none\", \"nothing\", []);",
+  "expect_red": [
+   "TST-2340"
+  ],
+  "why": "一度も通しを走らせていない repo で、何も走らない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "0326e081588d4225",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "changed * 100 >= total * LIMITS.percent",
+  "replace": "changed * 100 > total * LIMITS.percent",
+  "expect_red": [
+   "TST-2340"
+  ],
+  "why": "ちょうど 10% が変わったときに全部を走らせない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "2934afdf46fa0a7c",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "t.files.some((f) => s.files.has(f))",
+  "replace": "s.files.has(t.files[0])",
+  "expect_red": [
+   "TST-2340"
+  ],
+  "why": "試験だけを弱めた変更を、変わったと数えない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "3c66e6393caffe99",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "days >= LIMITS.days",
+  "replace": "days > LIMITS.days",
+  "expect_red": [
+   "TST-2341"
+  ],
+  "why": "7 日の決まりが 1 日遅れる",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "feb46ced95fbb4eb",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": " && changed > 0) return",
+  "replace": ") return",
+  "expect_red": [
+   "TST-2341"
+  ],
+  "why": "何も変わっていないのに、7 日たつと全部を走らせる",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "2a865f0e544b2325",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "!s.known.has(t.kept) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2342"
+  ],
+  "why": "新しい的が、次の通しまで 1 度も走らない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "8fcb2ccecd561296",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "(t.anyTest && anyTest)",
+  "replace": "false",
+  "expect_red": [
+   "TST-2343"
+  ],
+  "why": "試験の file が分からない的が、試験を弱めても走らない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "2d7794fa4febee02",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "if (row.file) return [row.file];",
+  "replace": "",
+  "expect_red": [
+   "TST-2344"
+  ],
+  "why": "台帳が書いた file を使わず、名から探してしまう",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "6860b874caef7f48",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "const pieces = [whole, ...whole.split",
+  "replace": "const pieces = [whole, ...[\"\"].slice(1), ...whole.slice(0, 0).split",
+  "expect_red": [
+   "TST-2344"
+  ],
+  "why": "走るときに組み立てる名の試験が見つからない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "1904e2a1f682bbd0",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "known: held.length",
+  "replace": "known: held.length < 0",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "前の判定で走らせた新しい的を、毎日走らせ続ける",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "94b3edb346bb3cf4",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "last = { files: changedSince(before),",
+  "replace": "last = { files: full.files,",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "前の判定で走らせた的を、毎日走らせ続ける",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "79dae8b39561e8fe",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "key: r.key as string, kept: keptKey(r)",
+  "replace": "key: keptKey(r), kept: keptKey(r)",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "台帳の鍵が手書きの repo で、走らせ役が鍵を見つけられない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "ceec8f5b76f24ebe",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "const plain = (s: string): string => s.replace(/\\\\(.)/gs, \"$1\");",
+  "replace": "const plain = (s: string): string => s;",
+  "expect_red": [
+   "TST-2344"
+  ],
+  "why": "引用符の入った名の試験が、元の file の中で見つからない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "59f6ca9529da4dff",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "const stop = (text: string): never => { console.error(text); process.exit(2); };",
+  "replace": "const stop = (text: string): never => { console.error(text); process.exit(0); };",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "決められなかったのに、決めたという終了値を返す",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "e569123d4a658a83",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "return at.some(holds) ? at : [...at, ...files.filter(holds)];",
+  "replace": "return at;",
+  "expect_red": [
+   "TST-2344"
+  ],
+  "why": "macro が展開する共有の試験の本体を弱めても、的が走らない",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "f127fb98e580fb88",
+  "file": "packages/core/src/mutation-due.ts",
+  "find": "files.filter((f) => isTestFile(f) && words",
+  "replace": "files.filter((f) => words",
+  "expect_red": [
+   "TST-2344"
+  ],
+  "why": "試験の名に出てくるだけの file を、試験の在る file と取り違える",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "ff80854527704136",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "\"--name-only\", \"--relative\",",
+  "replace": "\"--name-only\",",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "repo の根より下の folder に置いた製品で、file の変更を全部見落とす",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "88e0d351df7af604",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": "{ rmSync(out, { force: true }); throw e; }",
+  "replace": "{ throw e; }",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "決められなかったのに、鍵の file が残る",
+  "by": "skill",
+  "promise": "PRM-1092"
+ },
+ {
+  "key": "955d9adbdd06632f",
+  "file": "packages/core/bin/mutation-due.ts",
+  "find": " ? new Set(held) :",
+  "replace": " ? new Set([...held, ...full.known]) :",
+  "expect_red": [
+   "TST-2345"
+  ],
+  "why": "外して戻した的が、間に変わった file に当てられない",
+  "by": "skill",
+  "promise": "PRM-1092"
  }
 ]

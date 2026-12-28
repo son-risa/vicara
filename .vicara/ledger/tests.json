@@ -9202,5 +9202,29 @@
  "TST-2339": {
   "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊すと試験が終わらなくなる的は、試験の組ごと止め、一覧に出すだけで赤にしない**",
   "runner": "contract"
+ },
+ "TST-2340": {
+  "name": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+  "runner": "contract"
+ },
+ "TST-2341": {
+  "name": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
+  "runner": "contract"
+ },
+ "TST-2342": {
+  "name": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 新しい的は、少なければその的だけを走らせ、10% の数にも入れる。前の判定で走らせた的は 2 度走らせない",
+  "runner": "contract"
+ },
+ "TST-2343": {
+  "name": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 試験の file が見つからない的は、試験の file が 1 つでも変わったら変わったと数える",
+  "runner": "contract"
+ },
+ "TST-2344": {
+  "name": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+  "runner": "contract"
+ },
+ "TST-2345": {
+  "name": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+  "runner": "contract"
  }
 }

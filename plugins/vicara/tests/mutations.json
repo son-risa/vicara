@@ -17654,5 +17654,176 @@
     "promise": "PRM-1091",
     "why": "まとめが飛ばされ、結果がそろわなくても走行が緑になる",
     "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "if (!full) return due(\"full\", \"no_full\", targets);",
+    "replace": "if (!full) return due(\"none\", \"nothing\", []);",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+    "promise": "PRM-1092",
+    "why": "一度も通しを走らせていない repo で、何も走らない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "changed * 100 >= total * LIMITS.percent",
+    "replace": "changed * 100 > total * LIMITS.percent",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+    "promise": "PRM-1092",
+    "why": "ちょうど 10% が変わったときに全部を走らせない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "t.files.some((f) => s.files.has(f))",
+    "replace": "s.files.has(t.files[0])",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+    "promise": "PRM-1092",
+    "why": "試験だけを弱めた変更を、変わったと数えない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "days >= LIMITS.days",
+    "replace": "days > LIMITS.days",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
+    "promise": "PRM-1092",
+    "why": "7 日の決まりが 1 日遅れる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": " && changed > 0) return",
+    "replace": ") return",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
+    "promise": "PRM-1092",
+    "why": "何も変わっていないのに、7 日たつと全部を走らせる",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "!s.known.has(t.kept) || ",
+    "replace": "",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 新しい的は、少なければその的だけを走らせ、10% の数にも入れる。前の判定で走らせた的は 2 度走らせない",
+    "promise": "PRM-1092",
+    "why": "新しい的が、次の通しまで 1 度も走らない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "(t.anyTest && anyTest)",
+    "replace": "false",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 試験の file が見つからない的は、試験の file が 1 つでも変わったら変わったと数える",
+    "promise": "PRM-1092",
+    "why": "試験の file が分からない的が、試験を弱めても走らない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "if (row.file) return [row.file];",
+    "replace": "",
+    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+    "promise": "PRM-1092",
+    "why": "台帳が書いた file を使わず、名から探してしまう",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "const pieces = [whole, ...whole.split",
+    "replace": "const pieces = [whole, ...[\"\"].slice(1), ...whole.slice(0, 0).split",
+    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+    "promise": "PRM-1092",
+    "why": "走るときに組み立てる名の試験が見つからない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "known: held.length",
+    "replace": "known: held.length < 0",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "前の判定で走らせた新しい的を、毎日走らせ続ける",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "last = { files: changedSince(before),",
+    "replace": "last = { files: full.files,",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "前の判定で走らせた的を、毎日走らせ続ける",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "key: r.key as string, kept: keptKey(r)",
+    "replace": "key: keptKey(r), kept: keptKey(r)",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "台帳の鍵が手書きの repo で、走らせ役が鍵を見つけられない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "const plain = (s: string): string => s.replace(/\\\\(.)/gs, \"$1\");",
+    "replace": "const plain = (s: string): string => s;",
+    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+    "promise": "PRM-1092",
+    "why": "引用符の入った名の試験が、元の file の中で見つからない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "const stop = (text: string): never => { console.error(text); process.exit(2); };",
+    "replace": "const stop = (text: string): never => { console.error(text); process.exit(0); };",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "決められなかったのに、決めたという終了値を返す",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "return at.some(holds) ? at : [...at, ...files.filter(holds)];",
+    "replace": "return at;",
+    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+    "promise": "PRM-1092",
+    "why": "macro が展開する共有の試験の本体を弱めても、的が走らない",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/src/mutation-due.ts",
+    "find": "files.filter((f) => isTestFile(f) && words",
+    "replace": "files.filter((f) => words",
+    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+    "promise": "PRM-1092",
+    "why": "試験の名に出てくるだけの file を、試験の在る file と取り違える",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "\"--name-only\", \"--relative\",",
+    "replace": "\"--name-only\",",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "repo の根より下の folder に置いた製品で、file の変更を全部見落とす",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": "{ rmSync(out, { force: true }); throw e; }",
+    "replace": "{ throw e; }",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "決められなかったのに、鍵の file が残る",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/mutation-due.ts",
+    "find": " ? new Set(held) :",
+    "replace": " ? new Set([...held, ...full.known]) :",
+    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+    "promise": "PRM-1092",
+    "why": "外して戻した的が、間に変わった file に当てられない",
+    "by": "skill"
   }
 ]
