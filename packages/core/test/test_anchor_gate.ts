@@ -131,3 +131,17 @@ test("門そのものの file も守る／名前と書く形が別の区切り�
   assert.equal(judge("Write", w, [head("知らせ", "task-notification"), ...mid, queued(ALLOW_WORD)]).decision, "pass",
     "自動の知らせで始まったターンでも、利用者が途中に送った許しは効く");
 });
+
+test("ターンの途中に利用者が送った発言が塊の並びで書かれても、文の塊を読む。自動の知らせとほかの会話の並びは数えない", () => {
+  const w = { file_path: "/r/packages/core/data/anchors.json" };
+  const row = (o: Record<string, unknown>) => JSON.stringify(o);
+  const head = row({ type: "user", origin: { kind: "human" }, message: { role: "user", content: "進めてください" } });
+  const queued = (prompt: unknown, kind = "human") => row({ type: "attachment", attachment: { type: "queued_command", prompt, commandMode: "prompt", origin: { kind } } });
+  const said = (text: string) => [{ type: "image", source: {} }, { type: "text", text }];
+  assert.equal(judge("Write", w, [head, queued(said(ALLOW_WORD))]).decision, "pass", "並びの中の許しは効く");
+  assert.equal(judge("Write", w, [head, queued(said("進めてください"))]).decision, "deny", "許しの語が無ければ止める");
+  assert.equal(judge("Write", w, [head, queued([{ type: "image", alt: ALLOW_WORD }])]).decision, "deny", "文でない塊は読まない");
+  assert.equal(judge("Write", w, [head, queued([null, { type: "text" }, { type: "text", text: 1 }])]).decision, "deny", "形の違う塊では落ちない");
+  for (const kind of ["task-notification", "peer"])
+    assert.equal(judge("Write", w, [head, queued(said(ALLOW_WORD), kind)]).decision, "deny", `${kind} の並びは数えない`);
+});
