@@ -160,9 +160,8 @@ test("入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 
   const ids = rowsOf().map((r) => r.id), from = new Set(rd.flatMap((d) => d.from));
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...from].filter((i) => !ids.includes(i)), []);
-  //   links.ts counts such a way in twice: as a row and as a route / links.ts は、行と経路で 2 回数える
-  const max = (real(DATA + "links.json") as { holesMax: number }).holesMax;
-  assert.equal(ids.filter((i) => !from.has(i)).length * 2, max, "減ったなら links.json の holesMax を下げる。増えたなら部品に結ぶ");
+  const { unlinked } = real(DATA + "rows.json") as { unlinked: number };
+  assert.equal(ids.filter((i) => !from.has(i)).length, unlinked, "減ったなら rows.json の unlinked と links.json の holesMax を下げる。増えたなら部品に結ぶ");
 });
 
 test("入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る", () => {

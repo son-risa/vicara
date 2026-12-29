@@ -4,6 +4,12 @@
 
 vicara の働きを動かす入口の一覧。命令（`cli`）・台本（`sh`）・workflow の job（`job`）・門（`hook`）・作法（`skill`）・体（`agent`）を並べる。入口ごとに何をするかは [data/rows.json](data/rows.json) に在る。ほかのコードが読むだけの file は、同じ file の `outside` に理由を付けて置く。一覧の元は [inventory.sh](inventory.sh) が命令で出す。試験を走らせるだけの道具（`tests/`）は載せない。maynae から取り込んだ門は、maynae の表に在る。
 
+## 検査が見ない範囲
+
+- **どの約束がどの行を守るか。** 要件詳細は部品ごとに 1 件なので、約束は部品には付くが、行までは言えない。いちばん粗いのは `behavior`（約束 310 件）と `publish-guard`（62 件）で、「この入口を守る約束はどれか」にはここでは答えられない。部品の中の抜けも、穴に数えない。この 2 つは、後の PR で分ける。
+- **まだ作っていない 5 覧**: 設定・外部システム・データモデル・手順・非機能要件。`data/nonfunctional.json` の空の一覧は「まだ数えていない」の意味で、「無い」ではない。
+- **行番号。** req-tools の `places.ts` をここの CI ではまだ走らせていないので、`data/rows.json` の行番号はコードに遅れることがある。目印の字が file にちょうど 1 回在ることは、試験が見る。
+
 | 入口 |
 |---|
 | `cli packages/core/bin/analogy-gate.ts` |

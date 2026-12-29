@@ -20743,7 +20743,7 @@
   "check": "TS の試験 test_requirements.ts: 入口の表: 目録の入口はどれも、行か理由つきの outside にちょうど 1 回在り、頁の一覧は行と同じ"
  },
  "PRM-1117": {
-  "text": "要件詳細（`docs/requirements/data/details.json`）は、parts.json の部品ごとにちょうど 1 件在り、在る入口の行だけを指す。どの部品の要件も指さない入口は、`links.json` の `holesMax` に書いた数と同じで、増えたら赤になる",
+  "text": "要件詳細（`docs/requirements/data/details.json`）は、parts.json の部品ごとにちょうど 1 件在り、在る入口の行だけを指す。どの部品の要件も指さない入口は、`rows.json` の `unlinked` に書いた数と同じで、増えたら赤になる",
   "state": "active",
   "kind": "own",
   "source": "requirement",
