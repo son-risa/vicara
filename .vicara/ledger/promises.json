@@ -21041,5 +21041,22 @@
    "subject": "名が揃わない file を照らすと、正しい台帳を食い違いと名指してしまう"
   },
   "check": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う"
+ },
+ "PRM-1135": {
+  "text": "手元 CI の前の短い検査をまとめて走らせる道具は、req-tools を使う CI の段（追従と要件の表）を、CI の workflow に書いた命令と版で走らせ、1 つが赤でも次の段を走らせて、赤に数える。1 つでも読めない書き方の段が在れば、走らせていない物として名指す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "67291bd",
+   "date": "2026-12-29",
+   "subject": "追従の漏れと、要件の表の行番号の古さが、push の後まで見えなかった（N-136）"
+  },
+  "check": "TS の試験 test_precheck.ts: precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す"
  }
 }

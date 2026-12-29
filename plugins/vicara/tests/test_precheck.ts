@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { TABLE } from "./run_contract.mts";
 
 const TOOL = join(dirname(dirname(fileURLToPath(import.meta.url))), "scripts", "precheck.mts");
+const REPO = join(dirname(TOOL), "..", "..", "..");
 const red = (word: string): string => `console.log("not ok 1 - ${word}"); process.exitCode = 1;\n`;
 
 /** A small repo with a declaration, a stage and tests; runs the tool there / 宣言・段・試験の在る小さい木で道具を走らせる */
@@ -33,6 +34,32 @@ test("precheck: 赤が 1 本出ても止まらず、段の赤も試験の赤も�
   assert.equal(r.rc, 1, r.out);
   for (const w of ["stage-red", "a-red", "c-red"]) assert.ok(r.out.includes(w), `${w} が無い: ${r.out}`);
   assert.ok(r.out.includes("4 本中 1 本が緑、赤 3 本"), r.out);
+});
+
+test("precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す", () => {
+  const yml = (first: string): string => ["jobs:", "  test:", "    steps:", "      - name: other", "        run: |", "          echo OTHER", "",
+    "      - name: one", "        if: x", first, '          echo "V=$REQ_TOOLS B=$GITHUB_BASE_REF" > "$RUNNER_TEMP/req-tools"', "          echo one-red", "          false", "          echo AFTER",
+    "        env:", "          REQ_TOOLS: abc123", "", "      # a note / 註", "      - name: two", "        run: |", '          cat "$RUNNER_TEMP/req-tools"', "          echo two-ran", ""].join("\n");
+  const at = ".github/workflows/check-skills.yml";
+  const r = go({ "stage.js": "", [at]: yml("        run: |") }, STAGES, {});
+  assert.equal(r.rc, 1, r.out);
+  assert.ok(r.out.includes("CI の段 2 つ、REQ_TOOLS=abc123）（rc=1）"), r.out);
+  //   The second step ran after the red one, and read what the first left / 赤の後も 2 つ目が走り、1 つ目が残した物を読んだ
+  for (const w of ["one-red", "V=abc123 B=main", "two-ran"]) assert.ok(r.out.includes(w), `${w} が無い: ${r.out}`);
+  for (const w of ["OTHER", "AFTER"]) assert.ok(!r.out.includes(w), `${w} が在る: ${r.out}`);
+  //   No workflow, and steps in a form not read: no commands, a version that is not plain, one more step whose variable has no value, a second version /
+  //   workflow が無い木と、読めない書き方の段: 命令が無い・版が素の字でない・値の無い変数を使う 3 つ目の段・段ごとに違う版
+  const w = yml("        run: |"), third = (x: string): string => `${w}      - name: three\n        run: |\n          node $RUNNER_TEMP/req-tools/${x}\n`;
+  for (const bad of [null, yml("        run: >"), w.replace("abc123", "abc123 # v1"), w.replace("abc123", "${{ env.V }}"), third("$NOPE"), `${third("x.ts")}        env:\n          REQ_TOOLS: def456\n`]) {
+    const n = go({ "stage.js": "", ...(bad === null ? {} : { [at]: bad }) }, STAGES, {});
+    assert.equal(n.rc, 0, n.out);
+    assert.ok(/走らせていない物: [^\n]*req-tools を使う CI の段。workflow から読めなかった/u.test(n.out), n.out);
+  }
+  //   A step without quotes around the path is one of them too / 道に引用符の無い段も、その 1 つ
+  assert.ok(go({ "stage.js": "", [at]: third("x.ts") }, STAGES, {}, ["--list"]).out.includes("CI の段 3 つ、"));
+  //   The workflow of this repo is read: both steps, with a full version / この repo の workflow から、2 つの段と版が読める
+  const real = spawnSync("node", [TOOL, "--list"], { env: { ...process.env, MAYNAE_CI_ROOT: REPO, NODE_TEST_CONTEXT: undefined }, encoding: "utf-8" });
+  assert.match(real.stdout, /要件の表と追従（req-tools を使う CI の段 2 つ、REQ_TOOLS=[0-9a-f]{8}）/u, real.stderr);
 });
 
 test("precheck: 日本語の名の段が 2 つ赤でも、赤の全文は別々の file に残す", () => {
@@ -82,7 +109,6 @@ test("precheck: 並べたときだけの赤は、単独で走らせ直し、赤�
   assert.equal(r3.rc, 1, r3.out);
 });
 
-const REPO = join(dirname(TOOL), "..", "..", "..");
 const say = (...names: string[]): string => names.map((n) => `console.log("✔ ${n} (1ms)");`).join("\n") + "\n";
 /** The files of a tree whose table and ledger are small, read with the real functions / 表と台帳だけが小さい木の file。読む関数は本物 */
 function ledger(rows: unknown[], targets: string[], promises: unknown, binds: unknown): Record<string, string> {

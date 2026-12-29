@@ -14,6 +14,12 @@
 //   宣言（ratchet.json）の命令の段と、test_* の file を全部、ci_local と同じ起こし方で。**走らせない物**: 契約試験の束ね（同じ file を束ねた物）・
 //   命令でない段（変異試験など）・前の記録で --max-sec より長かった file。走らせなかった物は終わりに名指すので、ここの緑を CI の緑と読まない。印は書かない。
 //
+//   The steps of the CI that use req-tools run too (from 2026-12-29), with the commands and the version the workflow names: they fetch
+//   req-tools, so they need the network. Commit first: the ledger step looks at commits, and the table step at the files as they are now, so a
+//   table fixed but not committed is green here and red in the CI.
+//   req-tools を使う CI の段も走らせる（2026-12-29 から）。命令と版は workflow の物。req-tools を取りに行くので網が要る。先に commit する: 追従の段は commit を見て、表の段はいまの file を
+//   見るので、直して commit していない表は、ここで緑、CI で赤になる。
+//
 // ## Names against the ledger, counted only / 名と台帳の照らし（数えるだけ）
 //   The names the tests just printed are held against the targets, the promises and test_binds.json, by the functions of the contract run and
 //   ledger-fit. Those two speak about 20 minutes into the CI; here the names are already at hand. **It never turns the exit code red** while
@@ -33,6 +39,31 @@ import { DECL, ROOT, dumpFull, knobs, run, stampPath, testCwdAndArg, tests } fro
 export interface Job { name: string; cmd: string[]; cwd: string | null; ok: number[] }
 export interface Done { job: Job; name: string; good: boolean; rc: number; secs: number; out: string }
 
+const TABLES = "要件の表と追従（req-tools を使う CI の段";
+/** The steps of the CI that use req-tools (does the ledger follow the code, are the requirement tables whole), as one job. The commands and
+ *  the version are read from the workflow, so there is no second copy to keep in line. Each step runs under `bash -e` as on GitHub, and a red
+ *  one does not stop the next. null = there is no such step, or one of them is written in a form not read here /
+ *  req-tools を使う CI の段（台帳がコードに付いてきているか・要件の表が保たれているか）を 1 つにまとめる。命令と版は workflow から読むので、
+ *  合わせ続ける写しは無い。段ごとに GitHub と同じ `bash -e` で走らせ、赤でも次の段を止めない。null = そういう段が無いか、1 つでもここで読めない書き方が在る */
+export function tableJob(root: string): Job | null {
+  const f = join(root, ".github", "workflows", "check-skills.yml");
+  if (!existsSync(f)) return null;
+  const steps = readFileSync(f, "utf-8").split(/^(?= {6}- )/mu).map((s) => s.replace(/^ *#.*\n/gmu, "")).filter((s) => s.includes("req-tools"));
+  const runs = steps.map((s) => (/^ {8}run: \|\n((?: {10}.*\n| *\n)+)/mu.exec(s)?.[1] ?? "").replace(/^ {10}/gmu, "").trim());
+  const envs = steps.map((s) => [...(/^ {8}env:\n((?: {10}.*\n)+)/mu.exec(s)?.[1] ?? "").matchAll(/^ {10}(\w+): ([\w./-]+)$/gmu)].map((m) => `${m[1]}=${m[2]}`));
+  //   A step written in a form not read here is not passed over in silence: no commands, a value the commands use but the step does not give
+  //   in plain letters, a key that changes how it runs / 読めない書き方の段を、黙って飛ばさない: 命令が無い・命令の使う値が、その段に素の字で無い・走り方を変える鍵
+  const given = (i: number, v: string): boolean => ["RUNNER_TEMP", "GITHUB_BASE_REF"].includes(v) || envs[i].some((e) => e.startsWith(`${v}=`));
+  const plain = (s: string, i: number): boolean => runs[i] !== "" && !runs[i].includes("${{") && !/^ {8}(?:shell|working-directory):/mu.test(s)
+    && [...runs[i].matchAll(/\$\{?([A-Z]\w*)/gu)].every((m) => given(i, m[1]));
+  if (!steps.length || !steps.every(plain)) return null;
+  const env = [...new Set(envs.flat())];
+  //   One name with two values: one job cannot give each step its own / 同じ名に 2 つの値。1 つの仕事では、段ごとに渡し分けられない
+  if (new Set(env.map((e) => e.split("=")[0])).size !== env.length) return null;
+  const all = 'export RUNNER_TEMP="$TMPDIR"; rc=0; for s; do bash -e -c "$s" || rc=1; done; exit $rc';
+  return { name: `${TABLES} ${runs.length} つ、${env.map((e) => e.slice(0, 18)).join("・")}）`, cmd: ["env", "GITHUB_BASE_REF=main", ...env, "bash", "-c", all, "ci-steps", ...runs], cwd: root, ok: [0] };
+}
+
 /** The jobs to run and the names of everything left out / 走らせる物と、外した物の名の全部 */
 export function plan(root: string, stages: { name: string; cmd?: string[]; kind?: string | null; contract?: unknown; ok?: unknown }[],
   secs: Record<string, number>, maxSec: number): { jobs: Job[]; skipped: string[] } {
@@ -43,6 +74,8 @@ export function plan(root: string, stages: { name: string; cmd?: string[]; kind?
     if (s.kind || !s.cmd) { skipped.push(`段「${s.name}」`); continue; }
     jobs.push({ name: s.name, cmd: s.cmd.map((x, i) => (i === 1 ? join(root, x) : x)), cwd: root, ok: (s.ok as number[] | undefined) ?? [0] });
   }
+  const tables = tableJob(root);
+  if (tables) jobs.push(tables); else skipped.push(`${TABLES}。workflow から読めなかった）`);
   const [py, js] = tests(root);
   for (const t of [...js, ...py]) {
     const rel = relative(root, t);
