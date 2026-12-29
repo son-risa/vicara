@@ -1,0 +1,490 @@
+{
+ "_note": "要件詳細。部品 1 つに 1 件で、要件の文は docs/requirements/parts.json の同じ名の部品に在る（ここへ写さない）。約束は module で部品に付く。from に入口の行を書くのは、要件の文がその入口のすることを言っているか、その部品の約束の的がその入口の file（取り込んだ門は受け口の dispatch）を壊すか、約束がその作法・体を名指すとき。例外は 2 つ: 台帳の形の部品 ledger と candidates は、台帳の試験を走らせる job check-skills.yml#test に手で結んだ",
+ "RD": [
+  {
+   "id": "RD-1",
+   "part": "judge",
+   "from": [
+    "A-023",
+    "A-082"
+   ]
+  },
+  {
+   "id": "RD-2",
+   "part": "schedule",
+   "from": [
+    "A-023"
+   ]
+  },
+  {
+   "id": "RD-3",
+   "part": "runner",
+   "from": [
+    "A-011",
+    "A-012",
+    "A-023",
+    "A-053",
+    "A-054",
+    "A-078",
+    "A-079",
+    "A-080",
+    "A-081",
+    "A-082",
+    "A-083",
+    "A-084",
+    "A-086"
+   ]
+  },
+  {
+   "id": "RD-4",
+   "part": "workspace",
+   "from": [
+    "A-023"
+   ]
+  },
+  {
+   "id": "RD-5",
+   "part": "select",
+   "from": [
+    "A-023",
+    "A-076"
+   ]
+  },
+  {
+   "id": "RD-6",
+   "part": "lock",
+   "from": [
+    "A-023"
+   ]
+  },
+  {
+   "id": "RD-7",
+   "part": "report",
+   "from": [
+    "A-009",
+    "A-012",
+    "A-019",
+    "A-023",
+    "A-083"
+   ]
+  },
+  {
+   "id": "RD-8",
+   "part": "target",
+   "from": [
+    "A-004",
+    "A-018",
+    "A-023"
+   ]
+  },
+  {
+   "id": "RD-9",
+   "part": "key",
+   "from": [
+    "A-005",
+    "A-018",
+    "A-041"
+   ]
+  },
+  {
+   "id": "RD-10",
+   "part": "ledger",
+   "from": [
+    "A-076"
+   ]
+  },
+  {
+   "id": "RD-11",
+   "part": "promise-guard",
+   "from": [
+    "A-016",
+    "A-085",
+    "A-091",
+    "A-095"
+   ]
+  },
+  {
+   "id": "RD-12",
+   "part": "ledger-watch",
+   "from": [
+    "A-091",
+    "A-095"
+   ]
+  },
+  {
+   "id": "RD-13",
+   "part": "anchor-guard",
+   "from": [
+    "A-002",
+    "A-086"
+   ]
+  },
+  {
+   "id": "RD-14",
+   "part": "system-drift",
+   "from": [
+    "A-024"
+   ]
+  },
+  {
+   "id": "RD-15",
+   "part": "requirements",
+   "from": [
+    "A-010",
+    "A-020",
+    "A-076"
+   ]
+  },
+  {
+   "id": "RD-16",
+   "part": "ci",
+   "from": [
+    "A-038",
+    "A-041",
+    "A-056",
+    "A-076",
+    "A-077"
+   ]
+  },
+  {
+   "id": "RD-17",
+   "part": "run-guard",
+   "from": [
+    "A-098"
+   ]
+  },
+  {
+   "id": "RD-18",
+   "part": "defer-guard",
+   "from": [
+    "A-087"
+   ]
+  },
+  {
+   "id": "RD-19",
+   "part": "review",
+   "from": [
+    "A-021",
+    "A-022",
+    "A-061"
+   ]
+  },
+  {
+   "id": "RD-20",
+   "part": "peer-guard",
+   "from": [
+    "A-008",
+    "A-022",
+    "A-054",
+    "A-088",
+    "A-090",
+    "A-101"
+   ]
+  },
+  {
+   "id": "RD-21",
+   "part": "review-recorder",
+   "from": [
+    "A-087"
+   ]
+  },
+  {
+   "id": "RD-22",
+   "part": "pr-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-23",
+   "part": "drafts",
+   "from": [
+    "A-007"
+   ]
+  },
+  {
+   "id": "RD-24",
+   "part": "candidates",
+   "from": [
+    "A-076"
+   ]
+  },
+  {
+   "id": "RD-25",
+   "part": "grid",
+   "from": [
+    "A-017"
+   ]
+  },
+  {
+   "id": "RD-26",
+   "part": "lang-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-27",
+   "part": "fixit-guard",
+   "from": [
+    "A-089"
+   ]
+  },
+  {
+   "id": "RD-28",
+   "part": "promo-guard",
+   "from": [
+    "A-096"
+   ]
+  },
+  {
+   "id": "RD-29",
+   "part": "hearsay-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-30",
+   "part": "npm-age-gate",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-31",
+   "part": "policy-guard",
+   "from": [
+    "A-093"
+   ]
+  },
+  {
+   "id": "RD-32",
+   "part": "progress-judge",
+   "from": [
+    "A-092",
+    "A-094"
+   ]
+  },
+  {
+   "id": "RD-33",
+   "part": "plain-note",
+   "from": [
+    "A-014"
+   ]
+  },
+  {
+   "id": "RD-34",
+   "part": "idle-note",
+   "from": [
+    "A-090"
+   ]
+  },
+  {
+   "id": "RD-35",
+   "part": "shell-env",
+   "from": [
+    "A-099"
+   ]
+  },
+  {
+   "id": "RD-36",
+   "part": "usage-note",
+   "from": [
+    "A-100"
+   ]
+  },
+  {
+   "id": "RD-37",
+   "part": "dispatch",
+   "from": [
+    "A-040",
+    "A-041",
+    "A-087",
+    "A-088",
+    "A-098"
+   ]
+  },
+  {
+   "id": "RD-38",
+   "part": "compact-note",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-39",
+   "part": "token-advice",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-40",
+   "part": "publish-guard",
+   "from": [
+    "A-066",
+    "A-067",
+    "A-069",
+    "A-070",
+    "A-075",
+    "A-097"
+   ]
+  },
+  {
+   "id": "RD-41",
+   "part": "oss-boundary",
+   "from": [
+    "A-039",
+    "A-066",
+    "A-068",
+    "A-097"
+   ]
+  },
+  {
+   "id": "RD-42",
+   "part": "gate-rate",
+   "from": [
+    "A-045",
+    "A-052",
+    "A-054"
+   ]
+  },
+  {
+   "id": "RD-43",
+   "part": "gate-replay",
+   "from": [
+    "A-046",
+    "A-047",
+    "A-052"
+   ]
+  },
+  {
+   "id": "RD-44",
+   "part": "behavior",
+   "from": [
+    "A-032",
+    "A-054",
+    "A-101",
+    "A-102",
+    "A-103",
+    "A-104",
+    "A-105",
+    "A-106",
+    "A-107",
+    "A-108",
+    "A-109",
+    "A-110"
+   ]
+  },
+  {
+   "id": "RD-45",
+   "part": "weekly-parts",
+   "from": [
+    "A-043",
+    "A-065"
+   ]
+  },
+  {
+   "id": "RD-46",
+   "part": "scorecard",
+   "from": [
+    "A-026",
+    "A-027",
+    "A-058"
+   ]
+  },
+  {
+   "id": "RD-47",
+   "part": "usage",
+   "from": [
+    "A-025",
+    "A-050",
+    "A-063",
+    "A-064"
+   ]
+  },
+  {
+   "id": "RD-48",
+   "part": "plain",
+   "from": [
+    "A-014"
+   ]
+  },
+  {
+   "id": "RD-49",
+   "part": "cards",
+   "from": [
+    "A-013"
+   ]
+  },
+  {
+   "id": "RD-50",
+   "part": "analogy-gate",
+   "from": [
+    "A-001",
+    "A-085"
+   ]
+  },
+  {
+   "id": "RD-51",
+   "part": "push-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-52",
+   "part": "bell-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-53",
+   "part": "rc-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-54",
+   "part": "branch-guard",
+   "from": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "RD-55",
+   "part": "docs",
+   "from": [
+    "A-018",
+    "A-030",
+    "A-031",
+    "A-033",
+    "A-035",
+    "A-039",
+    "A-044",
+    "A-059",
+    "A-060",
+    "A-076",
+    "A-090"
+   ]
+  },
+  {
+   "id": "RD-56",
+   "part": "handoff",
+   "from": [
+    "A-048",
+    "A-049"
+   ]
+  },
+  {
+   "id": "RD-57",
+   "part": "idle",
+   "from": [
+    "A-054"
+   ]
+  }
+ ]
+}

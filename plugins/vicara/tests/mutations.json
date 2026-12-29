@@ -12157,6 +12157,33 @@
   "by": "skill"
  },
  {
+  "file": "docs/requirements/data/rows.json",
+  "find": "\"name\": \"cli packages/core/bin/usage-line.ts\"",
+  "replace": "\"name\": \"cli packages/core/bin/usage-lines.ts\"",
+  "expect_red": "TS の試験 test_requirements.ts: 入口の表: 目録の入口はどれも、行か理由つきの outside にちょうど 1 回在り、頁の一覧は行と同じ",
+  "promise": "PRM-1116",
+  "why": "表から落ちた命令に、誰も気づかない（2026-12-29）",
+  "by": "skill"
+ },
+ {
+  "file": "docs/requirements/data/details.json",
+  "find": "\"part\": \"idle\",",
+  "replace": "\"part\": \"idle-gone\",",
+  "expect_red": "TS の試験 test_requirements.ts: 入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 件で、from は在る行だけを指し、部品の無い入口は決めた数から増えない",
+  "promise": "PRM-1117",
+  "why": "部品の要件が、どの入口の物かを失う（2026-12-29）",
+  "by": "skill"
+ },
+ {
+  "file": "docs/requirements/data/rows.json",
+  "find": "\"find\": \"process.stdout.write(text + ",
+  "replace": "\"find\": \"process.stdout.write(no_such_text + ",
+  "expect_red": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る",
+  "promise": "PRM-1118",
+  "why": "目印の字がコードから消えても、表は古い行を指したままになる（2026-12-29）",
+  "by": "skill"
+ },
+ {
   "file": ".vicara/follow.json",
   "find": "\"mode\": \"fail\"",
   "replace": "\"mode\": \"list\"",

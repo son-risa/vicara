@@ -1,7 +1,8 @@
-// The overview equals the ledger, and CI runs req-tools' check that code does not change without its promise /
-// 要件の覧は台帳と同じ。コードだけが変わる PR を名指す req-tools の検査を、CI が走らせる
+// The overview equals the ledger, the list of ways in leaves none out, and CI runs req-tools' check that code does not change without its promise /
+// 要件の覧は台帳と同じ。入口の表に落ちが無い。コードだけが変わる PR を名指す req-tools の検査を、CI が走らせる
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -121,4 +122,54 @@ test("的の約束: 約束に結んでいない的は、決めた数から増え
 test("約束の check に太字の印を書かない（束ね役は、走った試験の名から印を外して照らす）", () => {
   const p = real(".vicara/ledger/promises.json") as Record<string, { state?: string; check?: string }>;
   assert.deepEqual(Object.entries(p).filter(([k, v]) => !k.startsWith("_") && v.state === "active" && v.check?.includes("**")).map(([k]) => k), []);
+});
+
+//   The ways in (docs/requirements/data) / 入口の表
+type Mark = { file: string; find: string };
+type Way = { name: string; at_mark: Mark[] };
+const DATA = "docs/requirements/data/";
+const rowsOf = () => (real(DATA + "rows.json") as { ROWS: { id: string; children: Way[] }[] }).ROWS;
+const outsideOf = () => (real(DATA + "rows.json") as { outside: { entry: string; why: string; at_mark: Mark[] }[] }).outside;
+
+test("入口の表: 目録の入口はどれも、行か理由つきの outside にちょうど 1 回在り、頁の一覧は行と同じ", () => {
+  const r = spawnSync("bash", [join(ROOT, "docs/requirements/inventory.sh")], { encoding: "utf-8" });
+  assert.equal(r.status, 0, r.stderr);
+  let head = "";
+  const listed = r.stdout.split("\n").flatMap((l) => {
+    if (l.startsWith("## ")) head = l;
+    if (!l.startsWith("- ")) return [];
+    const file = l.slice(2).split(" ")[0]!;
+    if (head.includes("workflow")) return l.split("/ job: ")[1]!.trim().split(" ").map((j) => `job ${file.split("/").at(-1)}#${j}`);
+    if (head.includes("作法と体")) return [file.includes("/skills/") ? `skill ${file.split("/").at(-2)}` : `agent ${file.split("/").at(-1)!.replace(".md", "")}`];
+    return [`${head.includes("（門）") ? "hook" : head.includes("台本") ? "sh" : "cli"} ${file}`];
+  });
+  for (const k of ["cli", "sh", "job", "hook", "skill", "agent"]) assert.ok(listed.some((e) => e.startsWith(k + " ")), k);
+  const rows = rowsOf().flatMap((x) => x.children.map((c) => c.name));
+  assert.deepEqual([...rows, ...outsideOf().map((o) => o.entry)].sort(), listed.sort());
+  assert.deepEqual(outsideOf().filter((o) => !o.why.trim()).map((o) => o.entry), []);
+  for (const page of ["routes.md", "routes_ja.md"]) {
+    const text = readFileSync(join(ROOT, "docs/requirements", page), "utf-8");
+    assert.deepEqual([...text.matchAll(/^\| `([^`]+)` \|$/gmu)].map((m) => m[1]), rows, page);
+  }
+});
+
+test("入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 件で、from は在る行だけを指し、部品の無い入口は決めた数から増えない", () => {
+  const rd = (real(DATA + "details.json") as { RD: { id: string; part: string; from: string[] }[] }).RD;
+  assert.deepEqual(rd.map((d) => d.part).sort(), Object.keys((real("docs/requirements/parts.json") as Parts).parts).sort());
+  assert.equal(new Set(rd.map((d) => d.id)).size, rd.length);
+  const ids = rowsOf().map((r) => r.id), from = new Set(rd.flatMap((d) => d.from));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual([...from].filter((i) => !ids.includes(i)), []);
+  const { unlinked } = real(DATA + "rows.json") as { unlinked: number };
+  assert.equal(ids.filter((i) => !from.has(i)).length, unlinked, "減ったなら rows.json の unlinked と links.json の holesMax を下げる。増えたなら部品に結ぶ");
+});
+
+test("入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る", () => {
+  const bad: string[] = [];
+  const ways = [...rowsOf().flatMap((r) => r.children), ...outsideOf().map((o) => ({ name: o.entry, at_mark: o.at_mark }))];
+  for (const w of ways) {
+    if (!w.at_mark.length) bad.push(w.name);
+    for (const m of w.at_mark) if (!m.find || readFileSync(join(ROOT, m.file), "utf-8").split(m.find).length !== 2) bad.push(`${w.name}: ${m.find}`);
+  }
+  assert.deepEqual(bad, []);
 });
