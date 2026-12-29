@@ -454,7 +454,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-09, D-22, D-30
 - 的が壊す file: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 約束 42・試験 66・的 111
+- 約束 42・試験 66・的 112
 
   - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
   - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
@@ -778,7 +778,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/env-defaults.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 30・試験 57・的 64
+- 約束 30・試験 58・的 65
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ

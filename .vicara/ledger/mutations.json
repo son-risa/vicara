@@ -26608,5 +26608,29 @@
   "why": "結果に残した名を、一覧に出さない（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1136"
+ },
+ {
+  "key": "13e0be07b56d81be",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "process.kill(k, \"SIGKILL\")",
+  "replace": "process.kill(k, 0)",
+  "expect_red": [
+   "TST-2409"
+  ],
+  "why": "合図を無視する子が 1 つ在るだけで、受け口がその子の終わりまで待つ（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1115"
+ },
+ {
+  "key": "6ca8043a2d8ef4a3",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "  if (new Set(env.map((e) => e.split(\"=\")[0])).size !== env.length) return null;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "段ごとに違う版を書くと、最後の版で全部の段を走らせる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
  }
 ]
