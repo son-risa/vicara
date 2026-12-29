@@ -146,8 +146,10 @@ Why: of 19 findings of the week to 2026-12-24 about a fix that opened a new defe
 
 ### 9. Stale documents and numbers (17)
 - **Look for**: agent counts, budget line counts, promise texts, comments and README tables that have not caught up with the code change; conflict markers left by a rebase.
+- **Look for, in text people see**: a promise's text or the code's behavior changed, but the words a screen or a tool shows (error messages, `--help`, guidance) still state the old behavior.
 - **Real case**: the agents were made 6, but `plugin.json` and the README still said "5 agents".
 - **Check**: pull every changed name and number with `git grep -n`. Look for conflict markers with `git grep -n '^<<<<<<<\|^>>>>>>>'`.
+- **Check, in text people see**: for each promise whose text changed in the diff (or each behavior that changed), pull the user-visible words in that area with `git grep -n`, outside the diff too, and read whether they match the new behavior. No machine check sees this: nothing ties the words to the promise.
 
 ### 10. Mistaken basis (7)
 - **Look for**: whether a matching value is a coincidence, whether the denominator mixes two kinds, whether the source shows through.
