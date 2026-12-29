@@ -107,6 +107,7 @@
   "docs/requirements/data/details.json": "own",
   "docs/requirements/data/dmodel.json": "own",
   "docs/requirements/data/external.json": "own",
+  "docs/requirements/data/links.json": "own",
   "docs/requirements/data/mechanisms.json": "own",
   "docs/requirements/data/premises.json": "own",
   "docs/requirements/data/rules.json": "own",
