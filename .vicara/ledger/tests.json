@@ -9462,5 +9462,13 @@
  "TST-2404": {
   "name": "TS の試験 test_requirements.ts: 入口の表: 組に分けた要件詳細では、部品の約束がどれも 1 つの組に入り、的が壊す入口はその組に在り、空の組が無く、組の入口を合わせると要件詳細の入口と同じ",
   "runner": "contract"
+ },
+ "TST-2405": {
+  "name": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+  "runner": "contract"
+ },
+ "TST-2406": {
+  "name": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う",
+  "runner": "contract"
  }
 }
