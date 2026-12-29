@@ -18883,7 +18883,7 @@
     "file": "packages/core/bin/bindings.ts",
     "find": "if (!bound.has(t)) errors.push(",
     "replace": "if (false) errors.push(",
-    "expect_red": "約束と試験の結びの試験（TypeScript）が通る: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする",
+    "expect_red": "**約束と試験の結びの試験（TypeScript）が通る**: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする",
     "promise": "PRM-1131",
     "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
     "by": "skill"
