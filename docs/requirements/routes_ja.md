@@ -12,6 +12,7 @@ vicara の働きを動かす入口の一覧。命令（`cli`）・台本（`sh`�
 - **画面の覧は無い。** vicara に画面が無いからである。外部の物×処理は `data/external.json` に、外部システムと一緒に置いた。
 - **非機能要件**は、コードと workflow にもう在る値だけを書いた。外の基準との照らし合わせは、まだしていない。
 - **目印が正しい行に在るか。** PR のたびに CI が、穴が `data/links.json` の `holesMax` を超えたとき・在処が無いとき・行番号が目印の今の行と違うときに赤にする。行番号で赤になったら、req-tools の `places.ts` を `--check` なしで 1 回走らせる。目印の字が file に 1 回だけ在っても、その行が、表の言うことをしているとは限らない。それは読まないと分からない。手順の表と、非機能要件の `verify` の在処は、この検査の外に在る。
+- **やめる予定の道具 6 個。** 約束は無く、理由だけが [data/no_detail.json](data/no_detail.json) に在る。消すまでの間、これらの道具の動きを見る試験は無い。`check_js_syntax.mts` だけは、CI の 1 段としてまだ走っている。
 
 | 入口 |
 |---|
@@ -125,3 +126,4 @@ vicara の働きを動かす入口の一覧。命令（`cli`）・台本（`sh`�
 | `skill git-manners` |
 | `skill policy-manners` |
 | `skill review-checklist` |
+| `job pages.yml#deploy` |

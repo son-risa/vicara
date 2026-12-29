@@ -124,6 +124,8 @@ export const TABLE: Row[] = [
   {"files": ["vicara/oss/tests/test_oss_check.ts"], "umb": "**公開の maynae の点検: 名簿・写し・出さない語に加え、公開を決めていない名前の門・agent・skill を赤にする**", "each": "test_oss_check.ts", "timeout": 120},
   {"files": ["vicara/oss/tests/test_export.ts"], "umb": "**公開の写しの書き出しと見張り: 写しに一覧の語と外す道を入れず、門と同じ点検を commit の前と push の前に当て、当たれば止める**", "each": "test_export.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_npm_age_vicara.ts"], "umb": "**npm の 7 日待ちの門（TypeScript、口も TS）: 待ちを外す・短くする形を止め、利用者の allow NPM だけで通し、振り分け役が .mts の門を node で起こす**", "each": "test_gate_npm_age_vicara.ts", "timeout": 300},
+  {"files": ["packages/core/test/test_bindings.ts"], "umb": "**約束と試験の結びの試験（TypeScript）が通る**: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする", "timeout": 120},
+  {"files": ["plugins/vicara/tests/test_ways_in.ts"], "umb": "**人か予定の仕事が起こす道具の試験（TypeScript）が通る**（記録の送り側・記録の読み手・スキルの雛形・走らせる前の確かめ・実行系の検査・頁の公開）", "each": "test_ways_in.ts", "timeout": 300},
   {"files": ["packages/core/test/test_anchor_gate.ts"], "umb": "**錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "timeout": 300},
   {"files": ["packages/core/test/test_promise_gate.ts"], "umb": "**約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "each": "test_promise_gate.ts", "timeout": 300},
   {"files": ["packages/core/test/test_standing_scan.ts"], "umb": "**期限つきの許しの読み残し: 記録の末尾より前の許しの行を、位置だけの控えと毎回の読み直しで拾う**", "each": "test_standing_scan.ts", "timeout": 300},

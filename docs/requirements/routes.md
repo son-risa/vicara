@@ -12,6 +12,7 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 - **There is no list of screens**, because vicara has none. What is done with each external system is kept beside the systems, in `data/external.json`.
 - **Non-functional requirements** hold only values that are already in the code or the workflows. They have not been compared with an outside standard.
 - **Whether a mark is on the right line.** On every pull request, CI turns red when there are more holes than `holesMax` in `data/links.json`, when a place does not exist, or when a line number is not the one its mark is on. If line numbers are what turned it red, run req-tools' `places.ts` once without `--check`. A mark that is in its file exactly once can still be on a line that does not do what the row says; only reading finds that. The steps table and the `verify` places of the non-functional requirements are not part of this check.
+- **The six tools planned for removal.** They have no promise, only a reason in [data/no_detail.json](data/no_detail.json). Until they are removed, no test looks at what they do. Only `check_js_syntax.mts` still runs, as one step of CI.
 
 | Way in |
 |---|
@@ -125,3 +126,4 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 | `skill git-manners` |
 | `skill policy-manners` |
 | `skill review-checklist` |
+| `job pages.yml#deploy` |

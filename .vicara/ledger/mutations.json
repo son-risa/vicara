@@ -26046,10 +26046,10 @@
   "promise": "PRM-1119"
  },
  {
-  "key": "0da39d1881475bbe",
+  "key": "eb4154e71c29eb23",
   "file": "docs/requirements/data/links.json",
-  "find": "\"holesMax\": 55",
-  "replace": "\"holesMax\": 56",
+  "find": "\"holesMax\": 0",
+  "replace": "\"holesMax\": 1",
   "expect_red": [
    "TST-2392"
   ],
@@ -26116,5 +26116,233 @@
   "why": "CI の中で行番号を書き直すだけになり、ずれた表が緑で通る（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1121"
+ },
+ {
+  "key": "0f1ac38ddc900636",
+  "file": "vicara/send/accept.mts",
+  "find": "if (kind === \"D\") return \"kind_D\";",
+  "replace": "if (kind === \"D\") return null;",
+  "expect_red": [
+   "TST-2394"
+  ],
+  "why": "送らないと決めた欄の値が、そのまま受け取った記録に残る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1122"
+ },
+ {
+  "key": "d8454602b834e8fb",
+  "file": "vicara/send/accept.mts",
+  "find": "typeof value === \"string\" && HEX16.test(value) ? null : \"not_pseudonym\"",
+  "replace": "typeof value === \"string\" ? null : \"not_pseudonym\"",
+  "expect_red": [
+   "TST-2394"
+  ],
+  "why": "仮名でない会話の番号や道が、仮名の欄を通って残る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1122"
+ },
+ {
+  "key": "2f2000c53a5eed00",
+  "file": "vicara/send/build_fields.mts",
+  "find": "[...s.rule].filter((v) => LOWER.test(v))",
+  "replace": "[...s.rule]",
+  "expect_red": [
+   "TST-2395"
+  ],
+  "why": "記録に出た道や人の付けた名が、許す語として名簿に入る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1123"
+ },
+ {
+  "key": "c548c82e4138c7ae",
+  "file": "vicara/send/build_fields.mts",
+  "find": "if (!dec.RULES.size) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2395"
+  ],
+  "why": "門の宣言が読めないときに、規則の抜けた名簿を黙って出す（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1123"
+ },
+ {
+  "key": "26c21d08c77d8dac",
+  "file": "vicara/send/collect.mts",
+  "find": "if (existsSync(accepted) && !a.force) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2396"
+  ],
+  "why": "受け取った日の記録を、毎朝集め直して書き換える（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1124"
+ },
+ {
+  "key": "fb82a5d65b01917c",
+  "file": "vicara/send/collect.mts",
+  "find": "problems.push(`${box} ${day}: 隠す段で落ちた",
+  "replace": "[\"\"].push(`${box} ${day}: 隠す段で落ちた",
+  "expect_red": [
+   "TST-2396"
+  ],
+  "why": "隠す段が落ちた朝に便が出ず、誰も気づかない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1124"
+ },
+ {
+  "key": "68859dc5c056603c",
+  "file": "vicara/send/model_log.mts",
+  "find": "if (f === last && dd === lastDay) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2397"
+  ],
+  "why": "返事のたびに同じモデルの行を書き、替わった所が分からなくなる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1125"
+ },
+ {
+  "key": "4585fbb1c91c0816",
+  "file": "vicara/send/model_log.mts",
+  "find": "if (dd === day) out.push(",
+  "replace": "if (dd) out.push(",
+  "expect_red": [
+   "TST-2397"
+  ],
+  "why": "ほかの日の行が混ざり、同じ行が何日分も届く（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1125"
+ },
+ {
+  "key": "3c0707a5435f9c3b",
+  "file": "plugins/vicara/scripts/cc_logs.mts",
+  "find": "a.redact ? loads(redact(rec)) : rec",
+  "replace": "rec",
+  "expect_red": [
+   "TST-2398"
+  ],
+  "why": "取り出した記録に、メールアドレスがそのまま出る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1126"
+ },
+ {
+  "key": "30ff711211342ba7",
+  "file": "plugins/vicara/scripts/cc_logs.mts",
+  "find": "(bad ? `（読めなかった ${bad} 件）` : \"\")",
+  "replace": "\"\"",
+  "expect_red": [
+   "TST-2398"
+  ],
+  "why": "読めなかった行を言わず、全部読めたように見える（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1126"
+ },
+ {
+  "key": "57b68a4addf9efc1",
+  "file": "plugins/vicara/scripts/new_skill.mts",
+  "find": "if (existsSync(a.dest)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2399"
+  ],
+  "why": "もう在るスキルの本文を、雛形で上書きする（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1127"
+ },
+ {
+  "key": "19a4450e9122a68e",
+  "file": "plugins/vicara/scripts/new_skill.mts",
+  "find": "if (!SAFE_NAME.test(a.name)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2399"
+  ],
+  "why": "ほかの実行系で使えない名のスキルができる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1127"
+ },
+ {
+  "key": "b11a1752eb351b9e",
+  "file": "plugins/vicara/scripts/preflight.mts",
+  "find": "return refs.filter((r) => !existsSync(join(root, r)));",
+  "replace": "return [];",
+  "expect_red": [
+   "TST-2400"
+  ],
+  "why": "置かれていない file が在っても、確かめが合格と言う（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1128"
+ },
+ {
+  "key": "6b722d56c207db0e",
+  "file": "plugins/vicara/scripts/preflight.mts",
+  "find": "} else if (REQUIRED.has(name)) {",
+  "replace": "} else if (false) {",
+  "expect_red": [
+   "TST-2400"
+  ],
+  "why": "記録の置き場が空でも通り、何も書かれないまま走る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1128"
+ },
+ {
+  "key": "5ce26dd4655fdb02",
+  "file": "plugins/vicara/scripts/check_platforms.mts",
+  "find": "if (lack.length) return [name, \"FAIL\",",
+  "replace": "if (false) return [name, \"FAIL\",",
+  "expect_red": [
+   "TST-2401"
+  ],
+  "why": "できるはずの判定が出なくなっても、合格のまま気づけない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1129"
+ },
+ {
+  "key": "cd2720113ef5f189",
+  "file": "plugins/vicara/scripts/check_platforms.mts",
+  "find": "if (extra.length) return [name, \"FAIL\",",
+  "replace": "if (false) return [name, \"FAIL\",",
+  "expect_red": [
+   "TST-2401"
+  ],
+  "why": "宣言が古いまま残り、できる判定を数えない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1129"
+ },
+ {
+  "key": "4c5a307251416014",
+  "file": ".github/workflows/pages.yml",
+  "find": "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'",
+  "replace": "if: github.event_name != 'pull_request'",
+  "expect_red": [
+   "TST-2402"
+  ],
+  "why": "main でない枝から手で起こしても、頁が公開される（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1130"
+ },
+ {
+  "key": "29ebd4baad0d4cff",
+  "file": ".github/workflows/pages.yml",
+  "find": "    permissions:\n      contents: read\n",
+  "replace": "    permissions:\n      contents: read\n      pages: write\n",
+  "expect_red": [
+   "TST-2402"
+  ],
+  "why": "PR の中身を組み立てる仕事が、公開の権限を持つ（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1130"
+ },
+ {
+  "key": "aaefcdf87b54ee54",
+  "file": "packages/core/bin/bindings.ts",
+  "find": "if (!bound.has(t)) errors.push(",
+  "replace": "if (false) errors.push(",
+  "expect_red": [
+   "TST-2403"
+  ],
+  "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1131"
  }
 ]
