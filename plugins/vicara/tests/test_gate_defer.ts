@@ -117,6 +117,17 @@ test("defer-guard: **持ち越しが新しければ、持ち越しでは止め�
   const [rules] = pgDefer(1);
   assert.deepEqual(rules, ["deferred_fresh"], `台帳=${JSON.stringify(rules)}`);
 });
+//   Two rows merged into main, the older one first: the oldest decides (2026-12-29, a line no test turned red for) /
+//   main に入った行が 2 つ在り、古い方が先: いちばん古い行で判じる（2026-12-29、壊しても赤にならなかった行）
+test("defer-guard: 新しい持ち越しが混ざっていても、いちばん古い行が 14 日を超えていれば止める", () => {
+  const [d, mainC] = pgdRepo();
+  const idle = join(d, ".idle");
+  mkdirSync(idle);
+  const row = (branch: string, days: number) => ({ branch, commit: mainC, keys: ["k"], at: Date.now() / 1000 - days * 86400, why: "t" });
+  writeFileSync(join(idle, "deferred.json"), JSON.stringify({ rows: [row("old", 20), row("new", 1)] }));
+  const [rules] = deferCall(idle, "git push origin x", d);
+  assert.deepEqual(rules, ["deferred_stale"]);
+});
 /** `pgDefer` with a committed `.ratchet-ledger/deferred-allow.json` holding `rows` / 台帳の行を commit した木で `pgDefer` */
 function pgDeferRows(rows: unknown[], cmd: string, folder = ".ratchet-ledger"): [unknown[], string] {
   const [d] = pgdRepo();
@@ -219,6 +230,33 @@ test("defer-guard: **点検の器・持ち越しの台帳・この門だけを�
   const more = pgSelf(true);
   assert.ok(JSON.stringify(only) === JSON.stringify(["defer_self_fix"]) && JSON.stringify(more) === JSON.stringify(["deferred_stale"]),
     `点検の器だけ=${JSON.stringify(only)} ／ 他の file も=${JSON.stringify(more)}`);
+});
+//   One command that pushes from two repos. A pass goes on to the next repo; a stop ends there, so the reply is one JSON (2026-12-29) /
+//   1 つの命令で 2 つの repo から押す。通した後は次の repo も判じ、止めた後はそこで終える（答えの JSON は 1 つ）（2026-12-29）
+test("defer-guard: 1 つの命令で 2 つの repo から押すとき、1 つ目を許しで通しても 2 つ目を判じ、1 つ目を止めたらそこで終える", () => {
+  const u = dayAhead(3);
+  const two = (first: "row" | "none", cmd: (a: string, b: string) => string): [unknown[], number] => {
+    //   Different contents, or the two commits made in one second would share an id / 中身を変える。同じ秒に作ると commit の番号が同じになる
+    const [a, b] = [pgdRepo()[0], pgdRepo(`${CI_CFG}\n`)[0]];
+    if (first === "row") {
+      mkdirSync(join(a, ".vicara", "ledger"), { recursive: true });
+      writeFileSync(join(a, ".vicara", "ledger", "deferred-allow.json"), JSON.stringify({ rows: [{ reason: "点検の器が停止", owner: "owner", until: u }] }));
+      git("-C", a, "add", "-A");
+      git("-C", a, "commit", "-q", "-m", "ledger");
+      git("-C", a, "update-ref", "refs/remotes/origin/main", "HEAD");
+    }
+    const idle = join(wk, `two${pgdN++}`);
+    mkdirSync(idle);
+    writeFileSync(join(idle, "deferred.json"), JSON.stringify({ rows: [a, b].map((r) => ({ branch: "b",
+      commit: git("-C", r, "rev-parse", "HEAD").stdout.trim(), keys: ["k"], at: Date.now() / 1000 - 20 * 86400, why: "t" })) }));
+    const [rules, out] = deferCall(idle, cmd(a, b), a);
+    return [rules, out.split("permissionDecisionReason").length - 1];
+  };
+  const push = (a: string, b: string) => `git -C ${a} push origin x && git -C ${b} push origin x`;
+  const allow = (a: string, b: string) => `${push(a, b)}  # allow DEFERRED 理由=点検の器が停止 担当=owner 期限=${u}`;
+  assert.deepEqual(two("row", allow), [["allow_deferred", "allow_deferred_invalid"], 1], "1 つ目は台帳の行と合い、2 つ目は台帳に無い");
+  assert.deepEqual(two("none", allow), [["allow_deferred_invalid"], 1], "許しが台帳に無い 1 つ目で終える");
+  assert.deepEqual(two("none", push), [["deferred_stale"], 1], "古い 1 つ目で終える");
 });
 
 //   A push into a tree whose settings have no "ci" is not this gate's: one skip row (the denominator), nothing printed /

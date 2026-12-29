@@ -25744,5 +25744,257 @@
   "why": "動いている点検の記録が増えず、毎朝の記録集めが「止まった」と誤って知らせる",
   "by": "skill",
   "promise": "PRM-1114"
+ },
+ {
+  "key": "087f5f01f4427e9f",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "if (x < m) m = x;",
+  "replace": "if (x >= m) m = x;",
+  "expect_red": [
+   "TST-2376"
+  ],
+  "why": "新しい持ち越しが 1 行混ざるだけで、14 日を超えた持ち越しが在っても押せてしまう",
+  "by": "skill",
+  "promise": "PRM-81"
+ },
+ {
+  "key": "d97ab94387187213",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "until: DEFER_UNTIL.exec(bare)?.[1] });\n      return false;",
+  "replace": "until: DEFER_UNTIL.exec(bare)?.[1] });\n      return true;",
+  "expect_red": [
+   "TST-2377"
+  ],
+  "why": "1 つ目の repo が許しで通ると、2 つ目の repo の古い持ち越しを見ずに押せてしまう",
+  "by": "skill",
+  "promise": "PRM-946"
+ },
+ {
+  "key": "07c40fab9d4b21fe",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "      ledger: DEFER_LEDGER, days: String(DEFER_MAX_DAYS) }));\n    return true;",
+  "replace": "      ledger: DEFER_LEDGER, days: String(DEFER_MAX_DAYS) }));\n    return false;",
+  "expect_red": [
+   "TST-2377"
+  ],
+  "why": "許しの不備で止めた後も次の repo を判じ、答えの JSON を 2 つ出して、止めが届かなくなりうる",
+  "by": "skill",
+  "promise": "PRM-946"
+ },
+ {
+  "key": "f06f08b0cf181c00",
+  "file": "plugins/vicara/hooks/defer-guard.mts",
+  "find": "text(\"defer-guard.n_keys\", { n: keys }) }) }));\n  return true;",
+  "replace": "text(\"defer-guard.n_keys\", { n: keys }) }) }));\n  return false;",
+  "expect_red": [
+   "TST-2377"
+  ],
+  "why": "古い持ち越しで止めた後も次の repo を判じ、答えの JSON を 2 つ出して、止めが届かなくなりうる",
+  "by": "skill",
+  "promise": "PRM-81"
+ },
+ {
+  "key": "7be8f0bec5618de1",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "s = off >= 0 ?",
+  "replace": "s = off < 0 ?",
+  "expect_red": [
+   "TST-2378"
+  ],
+  "why": "台帳の行の時刻の時差が逆の符号になり、日本では 18 時間ずれて読まれる",
+  "by": "skill",
+  "promise": "PRM-934"
+ },
+ {
+  "key": "dc76eecfc52076f2",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "i < 10 && kids.some(alive)",
+  "replace": "i >= 10 && kids.some(alive)",
+  "expect_red": [
+   "TST-2379"
+  ],
+  "why": "時間切れの門の子を待たずに強く止め、git の index.lock が残って後の git が止まる",
+  "by": "skill",
+  "promise": "PRM-1115"
+ },
+ {
+  "key": "47c54d6d8f3b0be3",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (isDict(v) && isDict(a) && isDict(b)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2380"
+  ],
+  "why": "本線と枝の両方が _modules に足した台帳を、rebase の後に誤って止める",
+  "by": "skill",
+  "promise": "PRM-189"
+ },
+ {
+  "key": "b2fed8a268a8f431",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (Array.isArray(v) && Array.isArray(a) && Array.isArray(b)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2380"
+  ],
+  "why": "本線と枝の両方が _why に行を足した台帳を、rebase の後に誤って止める",
+  "by": "skill",
+  "promise": "PRM-189"
+ },
+ {
+  "key": "d8b05e7c04a666d7",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (k.startsWith(\"_\")) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2380"
+  ],
+  "why": "「_」で始まる欄をカードと同じに比べ、両側が足しただけの台帳を rebase の後に誤って止める",
+  "by": "skill",
+  "promise": "PRM-189"
+ },
+ {
+  "key": "ec0ee133527b635c",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (m[7] !== \"Z\") {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2381"
+  ],
+  "why": "時差を読まず、UTC より西の機械では、門を通った編集を古い記録と読んで止める",
+  "by": "skill",
+  "promise": "PRM-176"
+ },
+ {
+  "key": "25cd2df679ea510c",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (z[3] === \":\") {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2381"
+  ],
+  "why": "+09:00 の形の時刻を読めず、門を通った編集の記録を無い物として止める",
+  "by": "skill",
+  "promise": "PRM-176"
+ },
+ {
+  "key": "b086a0e4bb34dce8",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (z.length > 5) {",
+  "replace": "if (z.length <= 5) {",
+  "expect_red": [
+   "TST-2381"
+  ],
+  "why": "+09:00 の形の時刻を読めず、門を通った編集の記録を無い物として止める",
+  "by": "skill",
+  "promise": "PRM-176"
+ },
+ {
+  "key": "cb2839c07bdee32a",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (z[0] === \"-\") {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2381"
+  ],
+  "why": "UTC より西の機械の時刻を逆にずらし、門を通った編集を古い記録と読んで止める",
+  "by": "skill",
+  "promise": "PRM-176"
+ },
+ {
+  "key": "da152fe5f7e16924",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (i < 0) i = p.length;",
+  "replace": "if (i >= 0) i = p.length;",
+  "expect_red": [
+   "TST-2382"
+  ],
+  "why": "命令に ~ と書いた repo を見張らず、そこの台帳が門を通らずに変わっても止まらない",
+  "by": "skill",
+  "promise": "PRM-175"
+ },
+ {
+  "key": "5832ca294ba3e3a2",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (i === 1) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2382"
+  ],
+  "why": "命令に ~/ で書いた repo を見張らず、そこの台帳が門を通らずに変わっても止まらない",
+  "by": "skill",
+  "promise": "PRM-175"
+ },
+ {
+  "key": "65ea8cdec4005556",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (name === \"..\") {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2382"
+  ],
+  "why": "「..」を含む link から入った repo を別の repo と数え、前に見た中身と比べられない",
+  "by": "skill",
+  "promise": "PRM-175"
+ },
+ {
+  "key": "3138803074ae68b3",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if (globs.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2383"
+  ],
+  "why": "log が中身を出さない commit のシステムの台帳を信じる中身に数えず、前から在る枝への checkout を誤って止める",
+  "by": "skill",
+  "promise": "PRM-247"
+ },
+ {
+  "key": "648a43ec43fc351d",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "statSync(steal).mtimeMs > 2000",
+  "replace": "statSync(steal).mtimeMs <= 2000",
+  "expect_red": [
+   "TST-2384"
+  ],
+  "why": "引き取りの途中に横取りし、2 つの門が同時に鍵を持って控えを失う",
+  "by": "skill",
+  "promise": "PRM-830"
+ },
+ {
+  "key": "e9c658f257b4ffff",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "/ 1000 > SNAP_TTL) unlinkSync(fp);",
+  "replace": "/ 1000 <= SNAP_TTL) unlinkSync(fp);",
+  "expect_red": [
+   "TST-2385"
+  ],
+  "why": "まだ走りうる道具の控えを消し、その道具の間に変わった台帳を比べられない。古い控えは溜まり続ける",
+  "by": "skill",
+  "promise": "PRM-248"
+ },
+ {
+  "key": "801dc5b9fd5a19e1",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "sha(p) === null && goneRoot(p,",
+  "replace": "sha(p) === null && false && goneRoot(p,",
+  "expect_red": [
+   "TST-2386"
+  ],
+  "why": "作業木ごと消えて戻せない file を待ち続け、Stop のたびに止める",
+  "by": "skill",
+  "promise": "PRM-175"
+ },
+ {
+  "key": "63cd3ac787dbf2fb",
+  "file": "plugins/vicara/hooks/progress-judge.mts",
+  "find": "fallback: p >= 0.5",
+  "replace": "fallback: p < 0.5",
+  "expect_red": [
+   "TST-2387"
+  ],
+  "why": "Haiku が間に合わないとき答えが逆になり、進み具合の問いを見逃し、違う文を止める",
+  "by": "skill",
+  "promise": "PRM-419"
  }
 ]

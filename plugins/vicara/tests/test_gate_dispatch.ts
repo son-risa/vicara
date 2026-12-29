@@ -318,6 +318,39 @@ test("dispatch: **同期の子を待つ門が時間切れでも、受け口は 2
     `${r.secs.toFixed(1)} 秒、止めの文=${r.stdout.includes("NOPE-SYNC")}。遅い git が 1 本あるだけで、ほかの門の deny まで失う`);
 });
 
+//   The children of a gate that timed out get SIGTERM and a short wait before SIGKILL, so a git can drop its index.lock (2026-12-29) /
+//   時間切れの門の子には、まず SIGTERM を送り、少し待ってから SIGKILL する。git が index.lock を片づけられるように（2026-12-29）
+test("dispatch: 時間切れの門の子は、片づけてから終われる（すぐには強く止めない）", () => {
+  const h = join(tmp("dp-term-"), "hooks");
+  mkdirSync(join(h, "lib"), { recursive: true });
+  cpSync(DISP, join(h, ENTRY));
+  cpSync(join(HOOKS, "lib", "gate.mts"), join(h, "lib", "gate.mts"));
+  const done = join(h, "tidied");
+  const sh = `trap 'sleep 0.05; echo x > "${done}"; exit 0' TERM; while :; do sleep 0.05; done`;
+  writeFileSync(join(h, "slowtidy.mts"), `import { spawnSync } from "node:child_process";\nspawnSync("sh", ["-c", ${JSON.stringify(sh)}], { encoding: "utf8", timeout: 40_000, killSignal: "SIGKILL" });\n`);
+  writeFileSync(join(h, "registry.json"), JSON.stringify({ PreToolUse: [{ matcher: "*", script: "slowtidy.mts" }] }));
+  const r = run(join(h, ENTRY), { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "ls" }, session_id: "T-term" }, {},
+    { timeout: 35_000 });
+  const kill = r.rows.find((x) => x.rule === "killed_stragglers");
+  assert.ok(existsSync(done) && kill !== undefined, `片づけた=${existsSync(done)} 台帳=${JSON.stringify(kill)}`);
+});
+
+//   The time of a row carries the machine's own offset, with its sign (2026-12-29) / 台帳の行の時刻に、この機械の時差を符号ごと書く（2026-12-29）
+test("dispatch: 台帳の時刻の時差は、UTC より東なら +、西なら - で書く", () => {
+  const h = join(tmp("dp-tz-"), "hooks");
+  mkdirSync(join(h, "lib"), { recursive: true });
+  cpSync(DISP, join(h, ENTRY));
+  cpSync(join(HOOKS, "lib", "gate.mts"), join(h, "lib", "gate.mts"));
+  writeFileSync(join(h, "registry.json"), "[]");
+  const at = (TZ: string): string => {
+    const r = run(join(h, ENTRY), { hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-tz" }, { TZ });
+    return String(dispRows(r.rows)[0]?.at ?? "");
+  };
+  const got = [at("Asia/Tokyo"), at("America/Phoenix")];
+  assert.deepEqual(got.map((x) => x.slice(19)), ["+0900", "-0700"], JSON.stringify(got));
+  for (const x of got) assert.ok(Math.abs(Date.now() - Date.parse(x.replace(/(\d\d)(\d\d)$/u, "$1:$2"))) < 120_000, x);
+});
+
 // ---- **Stop re-entry does not stop** (stopping there, it could never end). **Strengthened**: the old check looked only at exit 0, which the
 //   entry always gives (and with no time limit a hang never turned red); now a time limit, and no block on stdout
 // ---- **Stop の再入では止めない。** 止めると終われなくなる。**強めた**: 元は終了値 0 だけを見ていた。受け口はいつも 0 で出るので赤になりえず、時間の上限も無く、

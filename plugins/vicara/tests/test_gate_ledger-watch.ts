@@ -2321,3 +2321,90 @@ test("**ledger-watch: 約束の門が「この枝が足した物だけ」（bran
     assert.equal(blocked(p) || blocked(out), stops, `${rule}: p=${cut(p, 200)} ${JSON.stringify(pr)} stop=${cut(out, 200)}`);
   }
 });
+
+//   ---- Lines the pattern-made targets broke with no test turning red (2026-12-29) / 型で作った的で壊しても、どの試験も赤くならなかった行 ----
+
+test("**ledger-watch: 台帳の「_」で始まる寄せ集めの欄は、両側の要素の寄せ集めなら通し、両側に在る要素を落とすか知らない要素を足したら通さない**", async () => {
+  const { unionOk } = await import("../hooks/ledger-watch.mts");
+  const mine = { _modules: { both: "b", m: "1" }, _why: ["both", "m"], "PRM-1": { a: 1 } };
+  const onto = { _modules: { both: "b", o: "2" }, _why: ["both", "o"], "PRM-1": { a: 1 } };
+  const ok = (over: Record<string, unknown>) => unionOk({ _modules: { both: "b", m: "1", o: "2" }, _why: ["both", "m", "o"], "PRM-1": { a: 1 }, ...over }, mine, onto);
+  assert.deepEqual({
+    union: ok({}),
+    objDropped: ok({ _modules: { m: "1", o: "2" } }), objForeign: ok({ _modules: { both: "b", x: "9" } }),
+    listDropped: ok({ _why: ["m", "o"] }), listForeign: ok({ _why: ["both", "x"] }),
+  }, { union: true, objDropped: false, objForeign: false, listDropped: false, listForeign: false });
+});
+
+test("**ledger-watch: 門の記録の時刻は、Z・+09:00・+0900・-05:00・秒つきの時差のどれで書いてあっても同じ時刻と読む**", () => {
+  /** This moment (less `ago` seconds) written with the offset `off` (seconds) shown as `tail` / いまの時刻を、時差 off 秒で tail と書く */
+  const at = (off: number, tail: string, ago = 0) => new Date(Date.now() + (off - ago) * 1000).toISOString().slice(0, 19) + tail;
+  const forms: [string, number, string, number, boolean][] = [["z", 0, "Z", 0, false], ["east", 32400, "+09:00", 0, false], ["plain", 32400, "+0900", 0, false],
+    ["west", -18000, "-05:00", 0, false], ["sec", 32430, "+09:00:30", 0, false], ["old", -18000, "-05:00", 3600, true]];
+  const got = forms.map(([name, off, tail, ago]) => {
+    const sid = `T-lw-at-${name}`, cp = lwTurnCopy(`at-${name}`, sid), led = join(cp, ".ratchet-ledger", "promises.json");
+    const [p] = lwCall("Edit", { file_path: led }, () => {
+      writeFileSync(process.env.MAYNAE_GUARD_LOG!, JSON.stringify({ at: at(off, tail, ago), event: "PreToolUse", session: sid, hook: "promise-guard",
+        decision: "pass", rule: "promise_add", tool: "Edit", file: ".ratchet-ledger/promises.json" }) + "\n", { flag: "a" });
+      lwW(led, "{\"PRM-9\": {}}\n");
+    }, { cwd: cp, sid });
+    return [name, blocked(p)];
+  });
+  assert.deepEqual(got, forms.map(([name, , , , stops]) => [name, stops]));
+});
+
+test("**ledger-watch: 命令に書いた「~」だけの道と「~/」の道は HOME の repo と読み、「..」を含む link は指す先の道で返す**", async () => {
+  const { rootsOf } = await import("../hooks/ledger-watch.mts");
+  const home = join(LWD, "home-repo"), keep = process.env.HOME;
+  lwW(join(home, "packages", "core", "bin", "promise-gate.ts"), "//\n");
+  lwGit(["init", "-q", "-b", "main"], home);
+  mkdirSync(join(LWD, "links"));
+  symlinkSync("../home-repo", join(LWD, "links", "h"));
+  process.env.HOME = home;
+  try {
+    const of = (cwd: string, command: string) => rootsOf({ cwd, tool_input: { command } }, [], new Set());
+    assert.deepEqual([of(LWD, "ls ~"), of(LWD, "ls ~/packages"), of(join(LWD, "links", "h"), "ls")], [[home], [home], [home]]);
+  } finally { process.env.HOME = keep; }
+});
+
+test("**ledger-watch: 根の commit を log が出さない repo（log.showRoot=false）でも、システムの台帳は枝の先の木から読み、その枝への checkout を止めない**", () => {
+  const cp = join(LWD, "showroot"), sid = "T-lw-showroot", led = join(cp, "systems", "a", "ledger", "promises.json");
+  const card = (s: string) => ({ detail: s, state: "active", kind: "own" });
+  lwW(led, JSON.stringify({ _schema: 2, "PRM-1": card("RD-1") }, null, 1) + "\n");
+  for (const a of [["init", "-q", "-b", "main"], ["config", "user.email", "x@y"], ["config", "user.name", "x"], ["config", "log.showRoot", "false"],
+    ["add", "-A"], ["commit", "-qm", "showroot one"], ["checkout", "-q", "-b", "more"]]) lwGit(a, cp);
+  lwW(led, JSON.stringify({ _schema: 2, "PRM-1": card("RD-1"), "PRM-2": card("RD-2") }, null, 1) + "\n");
+  lwGit(["commit", "-qam", "two"], cp);
+  lwSaid("続けて");
+  lwRun("UserPromptSubmit", { sid, cwd: cp });
+  const [p, pr] = lwCall("Bash", { command: "git checkout main" }, () => lwGit(["checkout", "-q", "main"], cp), { cwd: cp, sid });
+  assert.ok(!blocked(p) && !lwRead(led).includes("PRM-2"), `p=${cut(p, 200)} ${JSON.stringify(pr)}`);
+});
+
+test("**ledger-watch: 残った鍵をほかの門が引き取っている途中（2 秒以内の .steal）なら、横取りせずに待つ**", () => {
+  const sid = "T-lw-steal", lock = join(process.env.MAYNAE_STATE_DIR!, "ledger-watch", sid, "lock.d");
+  lwW(join(lock, "pid"), "1");
+  utimesSync(lock, nowS() - 60, nowS() - 60);
+  mkdirSync(lock + ".steal");
+  const t0 = Date.now();
+  lwRun("Stop", { sid });
+  const ms = Date.now() - t0;
+  assert.ok(ms >= 1_500 && !existsSync(lock) && !existsSync(lock + ".steal"), `ms=${ms} lock=${existsSync(lock)} steal=${existsSync(lock + ".steal")}`);
+});
+
+test("**ledger-watch: Stop は、1 時間より古い道具の前の控えだけを片づけ、新しい控えは残す**", () => {
+  const sid = "T-lw-ttl", d = join(process.env.MAYNAE_STATE_DIR!, "ledger-watch", sid);
+  for (const n of ["snap-old.json", "snap-new.json"]) lwW(join(d, n), "{}");
+  utimesSync(join(d, "snap-old.json"), nowS() - 7200, nowS() - 7200);
+  lwRun("Stop", { sid });
+  assert.deepEqual(readdirSync(d).filter((n) => n.startsWith("snap-")), ["snap-new.json"]);
+});
+
+test("**ledger-watch: 戻すのを待つ file が作業木ごと消えたら、次の Stop で待ちから外す**", () => {
+  const sid = "T-lw-goneroot", root = join(LWD, "gone-root"), p = join(root, ".ratchet-ledger", "promises.json");
+  lwW(stateOf(sid), JSON.stringify({ pending: { [p]: { before: "x", tool: "Bash", t: nowS(), grp: "promise" } }, seen: {}, roots: [root], heads: {} }));
+  lwSaid("続けて");
+  const out = lwRun("Stop", { sid });
+  assert.ok(!blocked(out) && Object.keys(pendingOf(stateOf(sid))).length === 0 && lwSidRules(sid).includes("worktree_gone"),
+    `${cut(out, 200)} ${JSON.stringify(lwSidRules(sid))}`);
+});

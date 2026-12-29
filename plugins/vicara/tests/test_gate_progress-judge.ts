@@ -175,3 +175,15 @@ test("**progress-judge: 公開する重みの語彙に、メールの @・道の
   const bad = vocab.filter((v) => /[@/]|[^.\s]\.[^.\s]|www|http/i.test(v));
   assert.deepEqual(bad, []);
 });
+
+test("**progress-judge: Haiku を待つ間の印の控えの答え（fallback）は、確率が 0.5 以上なら「聞いている」、未満なら「聞いていない」**", () => {
+  process.env.VICARA_PROGRESS_JUDGE_CLAUDE = YES;
+  const keep = J.io.startChild;
+  J.io.startChild = () => true;   // the child never answers, so the waiting mark stays / 子は答えないので、待つ印のまま残る
+  try {
+    //   0.578 and 0.346: texts no other test asks, so no cache / 0.578 と 0.346。ほかの試験が聞かない文なので控えに無い
+    prompt("あとどれくらいかかる？", "T-pj-w1");
+    prompt("残りの仕事はどれですか", "T-pj-w2");
+  } finally { J.io.startChild = keep; }
+  assert.deepEqual(["T-pj-w1", "T-pj-w2"].map((s) => [mark(s)?.pending, mark(s)?.fallback]), [[true, true], [true, false]]);
+});
