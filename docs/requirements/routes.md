@@ -9,6 +9,7 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 - **Which promise keeps which row.** There is one requirement detail per part, so a promise is tied to a part, not to a row. `behavior` (310 promises) and `publish-guard` (62) are the coarsest: for them, "which promise keeps this way in?" has no answer here. A gap inside a part is not counted as a hole either. These two are to be split in a later pull request.
 - **A row reached only through a way in.** A setting, an external system, a data file or a step counts as covered when a way in that uses it has a requirement. That does not mean a promise speaks of that setting or file itself. No detail points at such a row directly yet.
 - **What the settings test looks for.** It reads the names in the direct forms `process.env.NAME`, `env.NAME`, `env["NAME"]` and `env("NAME")`. A name read in another way, and the settings files, were gathered by reading the code, and nothing turns red when one is missing.
+- **There is no list of screens**, because vicara has none. What is done with each external system is kept beside the systems, in `data/external.json`.
 - **Non-functional requirements** hold only values that are already in the code or the workflows. They have not been compared with an outside standard.
 - **Line numbers.** CI does not run req-tools' `places.ts` here yet, so the line numbers in the `data` files can fall behind the code. A test does check that each mark is in its file exactly once.
 
