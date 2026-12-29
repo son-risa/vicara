@@ -44,7 +44,7 @@
   }
  ],
  "vendor": {
-  "commit": "05cd6fbac08429d7ebfd9e3968b32baaf8cc7251",
+  "commit": "3278791f08ec6ae40b900eee989e8f5b28bc0839",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -79,7 +79,7 @@
    "hooks/list-guard.mts": "f16e0dccb72bd27654d0b3be8943ad8db0c7d362b641b6a5f64f5f35192bd341",
    "hooks/npm-age-guard.mts": "44ea7a2505579ffad5c77376bbb4319d9293d3c85f8399717546fa93c938bee2",
    "hooks/payload-guard.mts": "6f040638ce5734f709427dc48145b7a280a0967b311958b8bd492fc44c94633f",
-   "hooks/peer-guard.mts": "47707da2881fcceacf116b2c87147a32468e69b071fe9d6c8bbfa70cdb8c1932",
+   "hooks/peer-guard.mts": "2ed1f52c366385934caa192af6ec418547b5891eae7c27ffbe75c59aaade73b1",
    "hooks/plain-note.mts": "758c2de013da724e8f717a625264d557b32ccfe53688299a1558e16d9ea87ea8",
    "hooks/pr-guard.mts": "eb874ae23112d1e2cee74f0ace62f2e343c3b41a709b2c2c9d5c4038c4b6f21e",
    "hooks/progress-guard.mts": "364e91332997351abf0803ce2b92c0ece41048d2c43dfe3f1a1b05ea8f7c037d",
@@ -134,7 +134,7 @@
    "hooks/list-guard.mts": 4,
    "hooks/npm-age-guard.mts": 2,
    "hooks/payload-guard.mts": 7,
-   "hooks/peer-guard.mts": 79,
+   "hooks/peer-guard.mts": 85,
    "hooks/plain-note.mts": 6,
    "hooks/pr-guard.mts": 85,
    "hooks/progress-guard.mts": 71,
