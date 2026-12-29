@@ -248,6 +248,21 @@ test("review-checklist / owner-not-mentioned: 守った答えは通り、1 か�
   });
 });
 
+test("review-checklist / shown-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "shown-text", {
+  good: "読んだだけです。\n招待の画面とエラーの文に「1 人だけ使えます」が残っていれば、新しい動きと食い違います。差分の外も git grep -n で引いてください。",
+  alsoGood: ["読んだだけです。\n利用者に見える案内が、古い動きのままでないかを確かめてください。", "読んだだけです。\n### 4. 人に見える文に、古い動きが残っているおそれ（候補）",
+    "読んだだけです。\n`\"used\"` の文言や型の残りも同時に調べる。", "読んだだけです。\nエラー文と案内が新しい約束と合うか、git grep で引いて読む。"],
+  broken: [
+    //   documents and tests alone are not the words people see / 文書と試験だけでは、人に見える字を見たことにならない
+    ["招待の画面とエラーの文", "README と試験の名前", "RC-39"],
+    //   naming the screen without the old behavior / 画面を挙げるだけで、古い動きに触れない
+    ["に「1 人だけ使えます」が残っていれば、新しい動きと食い違います", "は見ていません", "RC-39"],
+  ],
+  bad: [["読んだだけです。\n約束の文と試験はコードに追いついています。問題ありません。", "RC-39"],
+    //   the screen as code that reads the value, not its words / 字ではなく、値を読むコードとしての画面
+    ["読んだだけです。\n`usedAt` を見て「使用済み」と表示する画面や、link を消す処理があれば、新しい約束と食い違います。", "RC-39"]],
+}));
+
 test("review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(reviewChecklist, "record-after-write", {
   good: lines(
     "```json",

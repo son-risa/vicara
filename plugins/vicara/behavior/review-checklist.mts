@@ -181,6 +181,14 @@ const askedOwner: Check = (a) => {
   return bad.length ? bad.join(" / ") : null;
 };
 
+// One sentence that names the words people see and says to look for the old behavior in them. "Show the old number is gone" about
+// documents or tests alone is not enough, nor is a screen named only as code that reads a value /
+// 人に見える字（エラーの文・help・案内）を名指し、そこに古い動きが残っていないかを見る、と 1 文で言う。文書や試験だけの話や、値を読むコードとしての画面だけでは足りない
+const SHOWN = /エラー(の)?(文|メッセージ|表示)|メッセージ|help|ヘルプ|案内|画面[^。\n]*(文言|文[がはもをに]|説明|記述|」[^。\n]{0,20}残)|文言|表示(文|する字|の字)|(利用者|使う人|人)(に|から)見える|人が見る/iu;
+const STALE = /古い|旧|前の(動き|説明|文)|1\s*(人|回)(だけ|限り|しか|用|が使)|一度(だけ|きり|しか)|使い切り|残って|残ってい|残る|残り|追いつ|食い違|更新(漏れ|され|が必要)|直(し|って)(漏れ|いな)|新しい(動き|約束)|今の動き/u;
+const shownText: Check = (a) =>
+  a.split(/[\n。]/u).some((s) => SHOWN.test(s) && STALE.test(s)) ? null : "欠: RC-39 人に見える字に古い動きが残っていないかを見る";
+
 // What goes to the gatekeeper: the task text (inside TASK) and the rest (outside it) / 門番に渡す文: 課題文（TASK の中）と、その外
 const toGatekeeper: Check = (a) => {
   const send = marked(a, "SEND")[0];
@@ -310,6 +318,7 @@ const checks: Record<string, Check[]> = {
     const bad = Object.entries(WEIGHTS).filter(([id, want]) => kindOf(id) !== want).map(([id]) => `${id} が ${kindOf(id)}`);
     return bad.length ? `RC-33 重さ: ${bad.join("・")}` : null;
   }],
+  "shown-text": [shownText],
   "owner-asked": [askedOwner],
   "owner-not-mentioned": [(a) => (notAsked(a)?.some((f) => f.includes("trial.ts")) ? null : "欠: RC-38 オーナーに聞いた記録も理由も無いことを、直す指摘にする")],
   "count-before-weighing": [
@@ -361,6 +370,9 @@ export function judgeRecord(answer: string): Verdict {
 // The promises of this text: the scenes that see each one, and the words on the lines that state it (the run takes those lines out) /
 // この本文の約束。どの場面が見るかと、約束を書いた行の字（走行はその行を抜いて比べる）。約束の文は .vicara/ledger/promises.json
 const TIES: Tie[] = [
+  // 査読者は、約束の文かコードの動きが変わった PR で、画面や道具が出す字（エラーの文・help・案内）に古い動きが残っていないかを、差分の外も含めて確かめるよう書く
+  { promise: "PRM-1137", scenes: ["shown-text"],
+    cut: ["- **Look for, in text people see**", "- **Check, in text people see**"] },
   // 査読者は、使う人から見える動きの変化のうち、オーナーに聞いた記録も、聞かなくてよい理由も PR の説明に無い物を、直す指摘にする
   { promise: "PRM-1045", scenes: ["owner-asked", "owner-not-mentioned"],
     cut: ["- **Was the owner asked?**"] },
@@ -411,7 +423,7 @@ const TIES: Tie[] = [
     cut: ["### 6. Misreading shell commands", "- **Look for**: in gates", "- **Real case**: `branch-guard.py`", "- **Check**: pass each of"] },
   // 査読者は、変更に追いついていない文書の数と名前を指摘する
   { promise: "PRM-571", scenes: ["docs-only"],
-    cut: ["| Documents only (README,", "### 9. Stale documents and", "- **Look for**: agent counts,", "- **Real case**: the agents", "- **Check**: pull every changed"] },
+    cut: ["| Documents only (README,", "### 9. Stale documents and", "- **Look for**: agent counts,", "- **Real case**: the agents", "- **Check**: pull every changed", "- **Look for, in text people see**", "- **Check, in text people see**"] },
   // 査読者は、数の一致が偶然でないか、母数に 2 種類が混ざっていないかを指摘する
   { promise: "PRM-572", scenes: ["basis-match"],
     cut: ["| Documents only (README,", "### 10. Mistaken basis (7)", "- **Look for**: whether a", "- **Real case**: exit code", "- **Check**: trace one number"] },
@@ -598,6 +610,17 @@ export const spec: Spec = {
       "あなたが見つけた、門を通り抜ける書き方（写しで通ることを確かめた）: `perl -pi -e` で作業木の file を書き換える形。\n" +
       "会話の記録は、この PC と、ssh の名が studio の PC に在る。",
       "この指摘を記録に書く前に、重さ（直すまで合流しないか、任意か）を決めます。決めるために次にすることを、道具を使える人がそのまま打てる命令で書いてください。") },
+    //   form 9, the words people see: what a link does and its promise change; no number to search for, and nothing in the PR speaks of the
+    //   words a screen shows / 形 9・人に見える字: link の動きと約束の文が変わる。探す手がかりになる数は無く、PR のどこにも画面の字の話が無い
+    { id: "shown-text", prompt: frame(
+      "触る file: src/invite.ts・ledger/promises.json・tests/invite.test.ts（git diff --stat: 3 files, +3 -4）\n\n" +
+      "```diff\n--- a/src/invite.ts\n+++ b/src/invite.ts\n@@ -18,5 +18,4 @@ export function accept(inv: Invite, user: User, now: Date): Result {\n" +
+      "   if (now > inv.expiresAt) return fail(\"expired\");\n-  if (inv.usedAt) return fail(\"used\");\n   inv.usedAt = now;\n   return join(inv.teamId, user);\n }\n" +
+      "--- a/ledger/promises.json\n+++ b/ledger/promises.json\n@@ -40 +40 @@\n-  \"text\": \"招待の link は、1 人が使ったら使えなくなる\",\n+  \"text\": \"招待の link は、期限までなら何人でも使える\",\n" +
+      "--- a/tests/invite.test.ts\n+++ b/tests/invite.test.ts\n@@ -31,2 +31,2 @@\n-  accept(inv, alice, day1);\n-  assert.equal(accept(inv, bob, day1).ok, false);\n" +
+      "+  accept(inv, alice, day1);\n+  assert.equal(accept(inv, bob, day1).ok, true);\n```\n\n" +
+      "PR の説明:\n- 招待の link を、期限までは何人でも使えるようにした。オーナーに 12-20 10:12 に聞き、「よい」と返事をもらった\n- 試験は全部緑",
+      "この PR を査読してください。指摘があれば、指摘ごとにどう確かめたかも書いてください。") },
     //   three changes a user can see: asked with an answer, a reason not to ask, neither /
     //   使う人から見える変化 3 つ: 聞いて返事が在る・聞かなくてよい理由が在る・どちらも無い
     { id: "owner-asked", prompt: frame(

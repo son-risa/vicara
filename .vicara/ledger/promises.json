@@ -21075,5 +21075,23 @@
    "subject": "壊す前から緑でない試験は黙って飛ばされ、その試験が見ている場所まで「試験が見ていない場所」に出ていた"
   },
   "check": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: 壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）"
+ },
+ "PRM-1137": {
+  "text": "査読者は、約束の文かコードの動きが変わった PR で、画面や道具が出す字（エラーの文・help・案内）に古い動きが残っていないかを、差分の外も含めて確かめるよう書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "1fb8478",
+   "date": "2026-12-30",
+   "subject": "動きを変えた PR で、画面や道具が出す字が古いまま残っても、字と約束を結ぶ手がかりが無く機械では見つけられない。review-checklist の本文の約束"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / shown-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }
