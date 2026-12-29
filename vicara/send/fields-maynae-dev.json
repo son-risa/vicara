@@ -172,13 +172,25 @@
   "capped": {
    "kind": "B"
   },
+  "changed": {
+   "kind": "D"
+  },
   "chars": {
    "kind": "D"
   },
   "chinese": {
    "kind": "B"
   },
+  "claim": {
+   "kind": "D"
+  },
+  "close_why": {
+   "kind": "D"
+  },
   "cmd": {
+   "kind": "D"
+  },
+  "core": {
    "kind": "D"
   },
   "cost_kt": {
@@ -355,6 +367,9 @@
     "UserPromptSubmit"
    ]
   },
+  "excluded": {
+   "kind": "D"
+  },
   "failed": {
    "kind": "D"
   },
@@ -365,6 +380,9 @@
    "kind": "D"
   },
   "first": {
+   "kind": "D"
+  },
+  "focus": {
    "kind": "D"
   },
   "follows": {
@@ -380,6 +398,9 @@
    ]
   },
   "free_gb": {
+   "kind": "D"
+  },
+  "gist": {
    "kind": "D"
   },
   "grew": {
@@ -398,6 +419,9 @@
    "kind": "D"
   },
   "hedge": {
+   "kind": "D"
+  },
+  "held": {
    "kind": "D"
   },
   "hit": {
@@ -517,6 +541,9 @@
   "limit": {
    "kind": "B"
   },
+  "limit_min": {
+   "kind": "D"
+  },
   "line": {
    "kind": "D"
   },
@@ -532,6 +559,9 @@
   "max": {
    "kind": "B"
   },
+  "max_bytes": {
+   "kind": "D"
+  },
   "maynae": {
    "kind": "C"
   },
@@ -542,6 +572,9 @@
    "kind": "B"
   },
   "min_gb": {
+   "kind": "D"
+  },
+  "minutes": {
    "kind": "D"
   },
   "missing": {
@@ -579,8 +612,14 @@
     "PostToolUseFailure"
    ]
   },
+  "need": {
+   "kind": "D"
+  },
   "notes": {
    "kind": "B"
+  },
+  "notices": {
+   "kind": "D"
   },
   "nth": {
    "kind": "B"
@@ -591,7 +630,13 @@
   "open": {
    "kind": "B"
   },
+  "opened": {
+   "kind": "D"
+  },
   "out": {
+   "kind": "D"
+  },
+  "overdue_min": {
    "kind": "D"
   },
   "own": {
@@ -642,10 +687,16 @@
   "ran": {
    "kind": "D"
   },
+  "rc": {
+   "kind": "D"
+  },
   "reason": {
    "kind": "D"
   },
   "repo": {
+   "kind": "D"
+  },
+  "rewrites": {
    "kind": "D"
   },
   "rows": {
@@ -825,6 +876,8 @@
     "no_rows",
     "no_rules",
     "no_snapshot",
+    "no_span",
+    "no_stall",
     "no_target",
     "no_transcript",
     "no_turn",
@@ -851,6 +904,7 @@
     "not_merged",
     "not_npm_age",
     "not_ours",
+    "not_person",
     "not_promise",
     "not_public",
     "not_push",
@@ -955,6 +1009,10 @@
     "shell_env_set",
     "short",
     "snapshot",
+    "span_again",
+    "span_confirmed",
+    "span_open",
+    "span_unconfirmed",
     "spawn_failed",
     "stale",
     "stop_reentry",
@@ -1027,6 +1085,9 @@
   },
   "runs": {
    "kind": "B"
+  },
+  "same": {
+   "kind": "D"
   },
   "saw": {
    "kind": "A",
@@ -1129,10 +1190,16 @@
   "segments": {
    "kind": "D"
   },
+  "self_left": {
+   "kind": "D"
+  },
   "session": {
    "kind": "C"
   },
   "setting": {
+   "kind": "D"
+  },
+  "settled": {
    "kind": "D"
   },
   "sha": {
@@ -1147,7 +1214,19 @@
     "clear"
    ]
   },
+  "span_at": {
+   "kind": "D"
+  },
   "stage": {
+   "kind": "D"
+  },
+  "stall_form": {
+   "kind": "D"
+  },
+  "stall_type": {
+   "kind": "D"
+  },
+  "stalls": {
    "kind": "D"
   },
   "stamp_at": {
@@ -1157,6 +1236,9 @@
    "kind": "C"
   },
   "standing": {
+   "kind": "D"
+  },
+  "state": {
    "kind": "D"
   },
   "status": {
@@ -1257,6 +1339,9 @@
     "ReportFindings"
    ]
   },
+  "tool_calls": {
+   "kind": "D"
+  },
   "tops": {
    "kind": "D"
   },
@@ -1330,6 +1415,9 @@
    ]
   },
   "why": {
+   "kind": "D"
+  },
+  "woke": {
    "kind": "D"
   },
   "word": {
@@ -1427,6 +1515,9 @@
   "would_stop": {
    "kind": "B"
   },
+  "wrote": {
+   "kind": "D"
+  },
   "x_advice": {
    "kind": "D"
   },
@@ -1454,6 +1545,9 @@
   "x_dir": {
    "kind": "D"
   },
+  "x_error": {
+   "kind": "D"
+  },
   "x_findings": {
    "kind": "D"
   },
@@ -1473,6 +1567,9 @@
    "values": [
     "key"
    ]
+  },
+  "x_judges": {
+   "kind": "D"
   },
   "x_n": {
    "kind": "D"
@@ -1516,8 +1613,14 @@
   "x_pr": {
    "kind": "D"
   },
+  "x_promoted": {
+   "kind": "D"
+  },
   "x_read_prior": {
    "kind": "B"
+  },
+  "x_records": {
+   "kind": "D"
   },
   "x_repair_ids": {
    "kind": "D"

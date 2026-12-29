@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-57 parts, 889 active promises. 0 targets are not tied to a promise yet.
+57 parts, 891 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -38,8 +38,8 @@ Run only the tests a target needs, and fall back to the whole suite when the sho
 
 - Design: D-05, D-17, D-22, D-30, D-31
 - Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 53 promises, 92 tests, 220 targets
-- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1092, PRM-1093, PRM-1094, PRM-1095, PRM-1096, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110
+- 54 promises, 94 tests, 224 targets
+- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1092, PRM-1093, PRM-1094, PRM-1095, PRM-1096, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113
 
 ### The working copy (workspace)
 
@@ -92,8 +92,8 @@ Break tests run by themselves only while nobody uses the computer, oldest first,
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/mutation_idle.mts`
-- 17 promises, 27 tests, 37 targets
-- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913, PRM-1010, PRM-1104
+- 18 promises, 28 tests, 38 targets
+- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913, PRM-1010, PRM-1104, PRM-1114
 
 ## Keep promises, targets and their ties
 

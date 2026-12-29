@@ -25684,5 +25684,65 @@
   "why": "注釈の後ろの行を読まなくなり、そこで走らせる字をデータとして見逃す",
   "by": "skill",
   "promise": "PRM-1079"
+ },
+ {
+  "key": "2f42940ce354db56",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "if (!again || r !== \"green\") continue;",
+  "replace": "if (r !== \"green\") continue;",
+  "expect_red": [
+   "TST-2373"
+  ],
+  "why": "空いている時の点検までほかの試験を何本も走らせ、使っている間に終わらない",
+  "by": "skill",
+  "promise": "PRM-1113"
+ },
+ {
+  "key": "3b53c07c9bc926a6",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "isGreen(f) && hit(f) === \"red\"",
+  "replace": "hit(f) === \"red\"",
+  "expect_red": [
+   "TST-2373"
+  ],
+  "why": "壊す前から赤い試験を、壊した行を見つけた試験と数え、試験の無い場所を隠す",
+  "by": "skill",
+  "promise": "PRM-1113"
+ },
+ {
+  "key": "f1bd45437cf547af",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "includes(of(t)) && !others.includes(t));",
+  "replace": "includes(of(t)));",
+  "expect_red": [
+   "TST-2373"
+  ],
+  "why": "ほかの試験が赤にした的を、結果の決まらない的と数え、走行を毎週赤にする",
+  "by": "skill",
+  "promise": "PRM-1113"
+ },
+ {
+  "key": "293d5d7252e81017",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "() => true, true);",
+  "replace": "() => true);",
+  "expect_red": [
+   "TST-2374"
+  ],
+  "why": "週 1 の走行が当て直さず、ほかの試験が見ている行も、試験の無い場所として出る",
+  "by": "skill",
+  "promise": "PRM-1113"
+ },
+ {
+  "key": "8715f6c7a34dba03",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "if (a.no_targets) say(",
+  "replace": "if (false) say(",
+  "expect_red": [
+   "TST-2375"
+  ],
+  "why": "動いている点検の記録が増えず、毎朝の記録集めが「止まった」と誤って知らせる",
+  "by": "skill",
+  "promise": "PRM-1114"
  }
 ]

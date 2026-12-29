@@ -1222,6 +1222,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     M.sweep();
     //   **GitHub breaks the targets now** (mutation.yml, 2026-12-28): a machine that leaves them to GitHub stops here, and the checks
     //   above still run / **的を壊すのは GitHub の仕事になった**（mutation.yml、2026-12-28）。任せる機械はここで終わる。上の確かめは走る
+    //   One line even with nothing to do: the morning collect reads a quiet log as a stopped check (2026-12-29) /
+    //   することが無くても 1 行書く。書かないと、毎朝の記録集めが「止まった」と読む（2026-12-29）
+    if (a.no_targets) say("確かめだけをして終わる（的は GitHub が当てる）");
     if (a.no_targets) return 0;
     const hd = M.prepare_tree();
     const keys = await M.all_keys(C.TREE);

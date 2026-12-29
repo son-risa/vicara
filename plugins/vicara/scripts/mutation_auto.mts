@@ -2,11 +2,12 @@
 //   **Mutation targets made by fixed breakage patterns** (2026-11-18, Exit Zero 4). The hand-written targets (tests/mutations.json)
 //   stay; these sit beside them and are never written to a file in the repo. The idle check (mutation_idle.mts) hits a few per start,
 //   oldest first, and GitHub hits all of them once a week (mutation-auto.yml). A target that stays green is listed as "a place no test looks at" and stops nothing.
+//   The weekly run first tries such a target on the other test files that name the gate, and lists the ones only they turn red apart.
 //   Four patterns, one line each: drop a `deny(...)` line / `if (…) {` → `if (false) {` / negate a comparison / swap
 //   `return true;` and `return false;`. Each target runs its gate's own test file whole (test_gate_<name>.ts, found as test_wiring.ts finds it).
 //   **決まった壊し方で作る変異の的**（2026-11-18、Exit Zero 4）。手書きの的（tests/mutations.json）は残し、その横に足す。repo の file には書かず、
 //   空いている時の点検（mutation_idle.mts）が 1 回の起動で数本ずつ古い順に当て、GitHub が週 1 回すべてを当てる（mutation-auto.yml）。緑のまま残った的は「試験が見ていない場所」として
-//   一覧に出すだけで、何も止めない。壊し方は 4 つ（どれも 1 行）: `deny(...)` の行を消す／`if (…) {` を `if (false) {` に／比べる向きを逆に／
+//   一覧に出すだけで、何も止めない。週 1 の走行は、その前に門の名を書いたほかの試験でも当て直し、そこだけで赤になった的を分けて出す。壊し方は 4 つ（どれも 1 行）: `deny(...)` の行を消す／`if (…) {` を `if (false) {` に／比べる向きを逆に／
 //   `return true;` と `return false;` を入れ替える。的ごとに、その門の専用の試験の file を丸ごと走らせる
 //
 //   node plugins/vicara/scripts/mutation_auto.mts --list      kinds and counts per gate / 門ごとの的の数
@@ -18,13 +19,15 @@
 //        結果の無い的・判定できない的が在れば 1、赤くならなかった的と、壊すと試験が終わらなくなった的は一覧に出すだけ
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { basename, join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
 export type Kind = "deny_drop" | "if_false" | "cmp_flip" | "ret_flip";
 export interface AutoTarget { key: string; file: string; line: number; kind: Kind; find: string; replace: string; test: string }
-export type Result = "red" | "not_red" | "timeout" | "unjudged";
+//   `red in <file>`: the gate's own test stayed green, and another test file that names the gate turned red /
+//   `red in <file>`: 門の専用の試験は緑のままで、門の名を書いたほかの試験の file が赤になった
+export type Result = "red" | "not_red" | "timeout" | "unjudged" | `red in ${string}`;
 type Ran = "green" | "red" | "timeout" | "died";
 type Dict = Record<string, unknown>;
 
@@ -41,6 +44,15 @@ export function ownTest(tree: string, gate: string): string | null {
     }
   }
   return null;
+}
+
+/** The other test files that name the gate's file, in order of name. One of them may read the gate only as text, so what it says is kept
+ *  apart from the gate's own test / 門の file の名を書いた、ほかの試験の file（名の順）。門を字として読むだけの試験も入るので、専用の試験の答えとは分けて持つ */
+export function otherTests(tree: string, gate: string): string[] {
+  const own = ownTest(tree, gate);
+  return TEST_DIRS.filter((d) => existsSync(join(tree, d)))
+    .flatMap((d) => readdirSync(join(tree, d)).filter((f) => /^test_.*\.ts$/u.test(f)).sort().map((f) => `${d}/${f}`))
+    .filter((p) => p !== own && readFileSync(join(tree, p), "utf-8").includes(gate));
 }
 
 /** The one-line mutations of one source text (comments skipped; a line must occur once in the file) /
@@ -114,29 +126,42 @@ export function runTest(tree: string, test: string, timeoutSec: number, apart = 
   return r.status === 0 ? "green" : "red";
 }
 
-/** Hit `ts` in `tree` one by one, putting each file back after. A test file red before the change makes its targets unjudged /
- *  木で 1 本ずつ当て、毎回 file を戻す。変える前から赤い試験の file の的は判定できない */
+/** Hit `ts` in `tree` one by one, putting each file back after. A test file red before the change makes its targets unjudged.
+ *  With `again` (the weekly run), a target that stayed green is hit once more with the other test files that name its gate; a file that is
+ *  not green before the change is passed over /
+ *  木で 1 本ずつ当て、毎回 file を戻す。変える前から赤い試験の file の的は判定できない。`again`（週 1 の走行）なら、赤くならなかった的だけを、門の名を書いた
+ *  ほかの試験の file でも当て直す。変える前に緑でない file は飛ばす */
 export function runAuto(tree: string, ts: AutoTarget[], timeoutSec = 120,
   run: (tree: string, test: string, sec: number) => Ran = runTest,
-  stillIdle: () => boolean = () => true): Record<string, Result> {
+  stillIdle: () => boolean = () => true, again = false): Record<string, Result> {
   const base = new Map<string, boolean>();
+  const isGreen = (test: string): boolean => {
+    if (!base.has(test)) base.set(test, run(tree, test, timeoutSec) === "green");
+    return base.get(test)!;
+  };
   const res: Record<string, Result> = {};
   for (const t of ts) {
     if (!stillIdle()) break;   // the rest stay unhit (not recorded) / 残りは当てずに記録もしない
-    if (!base.has(t.test)) base.set(t.test, run(tree, t.test, timeoutSec) === "green");
+    isGreen(t.test);
     if (!base.get(t.test)) { res[t.key] = "unjudged"; continue; }
     const p = join(tree, t.file);
     const orig = readFileSync(p, "utf-8");
     const lines = orig.split("\n");
     if (lines[t.line - 1] !== t.find) { res[t.key] = "unjudged"; continue; }
     lines[t.line - 1] = t.replace;
-    try {
-      writeFileSync(p, lines.join("\n"));
-      const r = run(tree, t.test, timeoutSec);
-      res[t.key] = r === "green" ? "not_red" : r === "died" ? "unjudged" : r;
-    } finally {
-      writeFileSync(p, orig);
-    }
+    const hit = (test: string): Ran => {
+      try {
+        writeFileSync(p, lines.join("\n"));
+        return run(tree, test, timeoutSec);
+      } finally {
+        writeFileSync(p, orig);
+      }
+    };
+    const r = hit(t.test);
+    res[t.key] = r === "green" ? "not_red" : r === "died" ? "unjudged" : r;
+    if (!again || r !== "green") continue;
+    const other = otherTests(tree, basename(t.file)).find((f) => isGreen(f) && hit(f) === "red");
+    if (other) res[t.key] = `red in ${other}`;
   }
   return res;
 }
@@ -188,11 +213,13 @@ export function report(all: AutoTarget[], parts: Record<string, Result>[]): { li
     return got.length === 1 ? got[0] : got.length ? "twice" : "missing";
   };
   const by = (r: string): AutoTarget[] => all.filter((t) => of(t) === r);
-  const red = by("red"), green = by("not_red"), slow = by("timeout"), un = all.filter((t) => !["red", "not_red", "timeout"].includes(of(t)));
+  const red = by("red"), green = by("not_red"), slow = by("timeout"), others = all.filter((t) => of(t).startsWith("red in "));
+  const un = all.filter((t) => !["red", "not_red", "timeout"].includes(of(t)) && !others.includes(t));
   const show = (t: AutoTarget): string => `  - ${t.file}:${t.line} ${t.kind}: ${t.find.trim()}`;
   return { rc: all.length && !un.length ? 0 : 1, lines: [
-    `決まった壊し方の的 ${all.length} 本: 赤 ${red.length}・赤くならなかった ${green.length}・試験が終わらなくなった ${slow.length}・結果が決まらない ${un.length}`,
+    `決まった壊し方の的 ${all.length} 本: 赤 ${red.length}・ほかの試験だけが赤 ${others.length}・赤くならなかった ${green.length}・試験が終わらなくなった ${slow.length}・結果が決まらない ${un.length}`,
     ...(green.length ? ["赤くならなかった的（試験が見ていない場所。止めない）:", ...green.map(show)] : []),
+    ...(others.length ? ["専用の試験は緑のままで、ほかの試験が赤になった的（止めない。門を字として読むだけの試験かもしれない）:", ...others.map((t) => `${show(t)}（${of(t).slice(7)}）`)] : []),
     ...(slow.length ? ["壊すと試験が時間内に終わらなくなった的（止めない）:", ...slow.map(show)] : []),
     ...(un.length ? ["結果が決まらない的（判定できない・結果が無い・2 つ在る）:", ...un.map((t) => `${show(t)}（${of(t)}）`)] : []),
   ] };
@@ -213,7 +240,7 @@ export function cli(argv: string[], timeoutSec = 900): number {
   const st = spawnSync("git", ["-C", repo, "status", "--porcelain"], { encoding: "utf-8" });
   if (st.status !== 0 || st.stdout.trim()) { process.stderr.write("the tree is not a clean checkout / きれいな木ではない\n"); return 2; }
   const mine = shardOf(all, opt("--shard")), out = opt("--out");
-  const res = runAuto(repo, mine, timeoutSec, (d, t, sec) => runTest(d, t, sec, true));
+  const res = runAuto(repo, mine, timeoutSec, (d, t, sec) => runTest(d, t, sec, true), () => true, true);
   writeFileSync(out, JSON.stringify(res, null, 1) + "\n");
   process.stdout.write(`的 ${all.length} 本のうち、この分 ${mine.length} 本\n`);
   return 0;
