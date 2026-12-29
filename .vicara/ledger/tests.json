@@ -9414,5 +9414,9 @@
  "TST-2392": {
   "name": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ",
   "runner": "contract"
+ },
+ "TST-2393": {
+  "name": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
+  "runner": "contract"
  }
 }

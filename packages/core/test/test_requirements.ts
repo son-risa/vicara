@@ -110,6 +110,16 @@ test("要件の追従: GitHub の CI が PR のたびに、版を決めた req-t
   assert.match(step, /\n\s+REQ_TOOLS: [0-9a-f]{40}$/u);
 });
 
+test("要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）", () => {
+  const yml = readFileSync(join(ROOT, ".github/workflows/check-skills.yml"), "utf-8");
+  const step = (yml.split("- name: 要件の表が保たれているか\n")[1] ?? "").replace(/^ *#.*\n?/gmu, "").split(/\n {6}- /u)[0]!;
+  //   The condition and three lines under `run: |`, nothing else: no `|| true` / 条件と、`run: |` の下の 3 行だけ。`|| true` も無い
+  assert.deepEqual(step.trim().split(/\n\s*/u), ["if: github.event_name == 'pull_request' && matrix.part == 'rest'", "run: |",
+    ...["links.ts\" --holes", "links.ts\" --places", "places.ts\" --check"]
+      .map((c) => `node "$RUNNER_TEMP/req-tools/${c} --config docs/requirements/data/links.json --root .`)]);
+  assert.ok(yml.indexOf("- name: 要件がコードに付いてきているか\n") < yml.indexOf("- name: 要件の表が保たれているか\n"));
+});
+
 //   Lower it when targets get a promise; never raise it / 的を約束に結んだら下げる。上げない
 const LOOSE_TARGETS = 0;
 test("的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）", () => {

@@ -18680,5 +18680,41 @@
     "promise": "PRM-1120",
     "why": "目印の字がコードから消えても、データの表は古い行を指したままになる（2026-12-29）",
     "by": "skill"
+  },
+  {
+    "file": ".github/workflows/check-skills.yml",
+    "find": "- name: 要件の表が保たれているか\n        if: github.event_name",
+    "replace": "- name: 要件の表が保たれているか\n        if: false && github.event_name",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
+    "promise": "PRM-1121",
+    "why": "検査が在っても CI で走らなければ、表が崩れても気づけない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/check-skills.yml",
+    "find": "links.ts\" --holes --config",
+    "replace": "links.ts\" --config",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
+    "promise": "PRM-1121",
+    "why": "req-tools の数え方では、この段が穴の数を見なくなる（いまは PRM-1120 の試験も数えている。2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/check-skills.yml",
+    "find": "links.ts\" --places --config",
+    "replace": "links.ts\" --config",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
+    "promise": "PRM-1121",
+    "why": "目印の無い在処が無い file や無い行を指しても、この段では気づけない（目印の在る在処は places.ts も見る。2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/check-skills.yml",
+    "find": "places.ts\" --check --config",
+    "replace": "places.ts\" --config",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
+    "promise": "PRM-1121",
+    "why": "CI の中で行番号を書き直すだけになり、ずれた表が緑で通る（2026-12-29）",
+    "by": "skill"
   }
 ]
