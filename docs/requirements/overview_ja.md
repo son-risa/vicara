@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 59・有効な約束 908。約束にまだ結んでいない的が 0 あります。
+部品 59・有効な約束 909。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -370,7 +370,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-29
 - 的が壊す file: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `docs/requirements/data/details.json`, `docs/requirements/data/dmodel.json`, `docs/requirements/data/links.json`, `docs/requirements/data/rows.json`, `docs/requirements/data/settings.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
-- 約束 15・試験 21・的 37
+- 約束 16・試験 22・的 40
 
   - PRM-481: 要件の覧 docs/requirements/overview.md と overview\_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる
   - PRM-483: どの約束にも結んでいない的の数は、試験に書いた数と同じでなければ赤
@@ -387,6 +387,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-1119: コードが直に読む環境変数（\`process.env.名\`・\`env.名\`・\`env\["名"\]\`・\`env("名")\` の形。試験と取り込んだ maynae のコードは見ない）は、設定の表（\`docs/requirements/data/s…
   - PRM-1120: 設定・外部システム・データ・手順の表の行は、番号が重ならず、在る入口だけを指し、在処の目印の字は名指す file にちょうど 1 回在る
   - PRM-1121: PR のたびに、GitHub の CI が、版を決めた req-tools で \`docs/requirements/data\` の表を見る
+  - PRM-1132: 約束の多い部品 \`behavior\` と \`publish-guard\` の要件詳細は、\`split\` で組に分かれる
 
 ### 文書と道具のつじつま (docs)
 

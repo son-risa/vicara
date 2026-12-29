@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-59 parts, 908 active promises. 0 targets are not tied to a promise yet.
+59 parts, 909 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -157,8 +157,8 @@ Every part with an active promise has a requirement in plain words, and this ove
 
 - Design: D-29
 - Files the targets break: `.github/workflows/check-skills.yml`, `.vicara/follow.json`, `.vicara/ledger/mutations.json`, `.vicara/ledger/promises.json`, `docs/requirements/data/details.json`, `docs/requirements/data/dmodel.json`, `docs/requirements/data/links.json`, `docs/requirements/data/rows.json`, `docs/requirements/data/settings.json`, `packages/core/bin/ledger-fit.ts`, `packages/core/bin/requirements.ts`
-- 15 promises, 21 tests, 37 targets
-- Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888, PRM-892, PRM-893, PRM-1035, PRM-1080, PRM-1116, PRM-1117, PRM-1118, PRM-1119, PRM-1120, PRM-1121
+- 16 promises, 22 tests, 40 targets
+- Promises: PRM-481, PRM-483, PRM-490, PRM-887, PRM-888, PRM-892, PRM-893, PRM-1035, PRM-1080, PRM-1116, PRM-1117, PRM-1118, PRM-1119, PRM-1120, PRM-1121, PRM-1132
 
 ### Documents that agree with the tools (docs)
 

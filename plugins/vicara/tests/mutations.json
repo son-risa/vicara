@@ -18887,5 +18887,32 @@
     "promise": "PRM-1131",
     "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
     "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/details.json",
+    "find": "test_behavior_scenes_bodies.ts: drafter / \"",
+    "replace": "test_behavior_scenes_bodies.ts: drafter-gone / \"",
+    "expect_red": "TS の試験 test_requirements.ts: 入口の表: 組に分けた要件詳細では、部品の約束がどれも 1 つの組に入り、的が壊す入口はその組に在り、空の組が無く、組の入口を合わせると要件詳細の入口と同じ",
+    "promise": "PRM-1132",
+    "why": "約束がどの組にも入らず、どの入口を守るかを言えない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/details.json",
+    "find": "\"A-109\"\n",
+    "replace": "\"A-108\"\n",
+    "expect_red": "TS の試験 test_requirements.ts: 入口の表: 組に分けた要件詳細では、部品の約束がどれも 1 つの組に入り、的が壊す入口はその組に在り、空の組が無く、組の入口を合わせると要件詳細の入口と同じ",
+    "promise": "PRM-1132",
+    "why": "組の入口が、要件詳細の入口と食い違う（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/details.json",
+    "find": "\n      \"A-075\",\n",
+    "replace": "\n",
+    "expect_red": "TS の試験 test_requirements.ts: 入口の表: 組に分けた要件詳細では、部品の約束がどれも 1 つの組に入り、的が壊す入口はその組に在り、空の組が無く、組の入口を合わせると要件詳細の入口と同じ",
+    "promise": "PRM-1132",
+    "why": "送りのフックの入れ方を守る約束が、その入口を持たない組に入る（2026-12-29）",
+    "by": "skill"
   }
 ]

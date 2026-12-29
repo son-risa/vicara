@@ -26344,5 +26344,41 @@
   "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1131"
+ },
+ {
+  "key": "728d81481caa6d57",
+  "file": "docs/requirements/data/details.json",
+  "find": "test_behavior_scenes_bodies.ts: drafter / \"",
+  "replace": "test_behavior_scenes_bodies.ts: drafter-gone / \"",
+  "expect_red": [
+   "TST-2404"
+  ],
+  "why": "約束がどの組にも入らず、どの入口を守るかを言えない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1132"
+ },
+ {
+  "key": "17ab16d10adfbead",
+  "file": "docs/requirements/data/details.json",
+  "find": "\"A-109\"\n",
+  "replace": "\"A-108\"\n",
+  "expect_red": [
+   "TST-2404"
+  ],
+  "why": "組の入口が、要件詳細の入口と食い違う（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1132"
+ },
+ {
+  "key": "bc598f186804f485",
+  "file": "docs/requirements/data/details.json",
+  "find": "\n      \"A-075\",\n",
+  "replace": "\n",
+  "expect_red": [
+   "TST-2404"
+  ],
+  "why": "送りのフックの入れ方を守る約束が、その入口を持たない組に入る（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1132"
  }
 ]
