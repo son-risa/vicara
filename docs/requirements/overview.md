@@ -177,7 +177,7 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 42 promises, 66 tests, 111 targets
+- 42 promises, 66 tests, 112 targets
 - Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134, PRM-1135
 
 ### Not disturbing a measurement (run-guard)
@@ -379,7 +379,7 @@ All gates run through one entrance. A named gate can be put on observation until
 
 - Design: D-22
 - Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/env-defaults.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 30 promises, 57 tests, 64 targets
+- 30 promises, 58 tests, 65 targets
 - Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956, PRM-1097, PRM-1098, PRM-1100, PRM-1115
 
 ### Combining notes (compact-note)

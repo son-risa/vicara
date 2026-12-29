@@ -19085,5 +19085,23 @@
     "promise": "PRM-1136",
     "why": "結果に残した名を、一覧に出さない（2026-12-29）",
     "by": "skill"
+  },
+  {
+    "file": "hooks/dispatch.mts",
+    "find": "process.kill(k, \"SIGKILL\")",
+    "replace": "process.kill(k, 0)",
+    "expect_red": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れの門の子が合図を無視しても、少し待った後に強く止め、受け口は 20 秒未満で返る",
+    "promise": "PRM-1115",
+    "why": "合図を無視する子が 1 つ在るだけで、受け口がその子の終わりまで待つ（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "  if (new Set(env.map((e) => e.split(\"=\")[0])).size !== env.length) return null;\n",
+    "replace": "",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す",
+    "promise": "PRM-1135",
+    "why": "段ごとに違う版を書くと、最後の版で全部の段を走らせる（2026-12-29）",
+    "by": "skill"
   }
 ]

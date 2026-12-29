@@ -335,6 +335,24 @@ test("dispatch: 時間切れの門の子は、片づけてから終われる（�
   assert.ok(existsSync(done) && kill !== undefined, `片づけた=${existsSync(done)} 台帳=${JSON.stringify(kill)}`);
 });
 
+//   A child that ignores SIGTERM is killed after that short wait, or the entry would wait until the child ends (2026-12-29) /
+//   SIGTERM を無視する子は、少し待った後に SIGKILL する。しないと、受け口は子が終わるまで待つ（2026-12-29）
+test("dispatch: 時間切れの門の子が合図を無視しても、少し待った後に強く止め、受け口は 20 秒未満で返る", () => {
+  const h = join(tmp("dp-kill-"), "hooks");
+  mkdirSync(join(h, "lib"), { recursive: true });
+  cpSync(DISP, join(h, ENTRY));
+  cpSync(join(HOOKS, "lib", "gate.mts"), join(h, "lib", "gate.mts"));
+  const pid = join(h, "pid"), tidied = join(h, "went-on");
+  const sh = `trap '' TERM; echo $$ > "${pid}"; sleep 28; echo x > "${tidied}"`;
+  writeFileSync(join(h, "deaf.mts"), `import { spawnSync } from "node:child_process";\nspawnSync("sh", ["-c", ${JSON.stringify(sh)}], { encoding: "utf8" });\n`);
+  writeFileSync(join(h, "registry.json"), JSON.stringify({ PreToolUse: [{ matcher: "*", script: "deaf.mts" }] }));
+  const r = run(join(h, ENTRY), { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "ls" }, session_id: "T-deaf" }, {},
+    { timeout: 45_000 });
+  const kill = r.rows.find((x) => x.rule === "killed_stragglers");
+  assert.ok(r.secs < 20 && !existsSync(tidied) && Number(kill?.hard) >= 1, `${r.secs.toFixed(1)} 秒、子は最後まで走った=${existsSync(tidied)} 台帳=${JSON.stringify(kill)}`);
+  assert.throws(() => process.kill(Number(readFileSync(pid, "utf-8")), 0), "合図を無視した子が残っている");
+});
+
 //   The time of a row carries the machine's own offset, with its sign (2026-12-29) / 台帳の行の時刻に、この機械の時差を符号ごと書く（2026-12-29）
 test("dispatch: 台帳の時刻の時差は、UTC より東なら +、西なら - で書く", () => {
   const h = join(tmp("dp-tz-"), "hooks");
