@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 891。約束にまだ結んでいない的が 0 あります。
+部品 57・有効な約束 892。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -297,7 +297,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-05, D-06, D-22, D-33
 - 的が壊す file: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
-- 約束 43・試験 79・的 120
+- 約束 43・試験 86・的 134
 
   - PRM-175: 守る台帳と門の file（約束・錨・人が選ぶ門の芯が守る 16 本）が、門を通らずに道具の前後で変わったら（名前を割った命令・HEAD を動かさない git checkout など）、ledger-watch は道具の後で止めて前の中身に…
   - PRM-176: ledger-watch は、門を通った Edit・そのターンの利用者自身の allow の語・HEAD を動かした git の操作で守る台帳が変わっても止めない
@@ -503,7 +503,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-06, D-22
 - 的が壊す file: `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/scripts/mutation_defer.mts`
-- 約束 6・試験 15・的 23
+- 約束 6・試験 17・的 27
 
   - PRM-81: 持ち越した変異試験を古いままにして押さない
   - PRM-825: defer-guard は、合流していない枝の持ち越しでは押しを止めない
@@ -699,7 +699,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-22, D-33
 - 的が壊す file: `plugins/vicara/data/progress-judge/model.json`, `plugins/vicara/hooks/progress-judge.mts`
-- 約束 2・試験 8・的 9
+- 約束 2・試験 9・的 10
 
   - PRM-419: progress-judge は、利用者が打った文が進み具合を聞くか（進めている作業と同じ頼みか）を、確かな規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中だけ Haiku の 3 段で決め、progress-guard の差し…
   - PRM-1002: 公開する分類器の語彙に、メール・道・URL の断片を入れない
@@ -764,7 +764,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/env-defaults.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 29・試験 55・的 62
+- 約束 30・試験 57・的 64
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ
@@ -795,6 +795,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
   - PRM-1097: maynae のプラグインも動いている会話では、vicara の入口は maynae から取り込んだ門を走らせず、vicara だけの門を走らせる
   - PRM-1098: vicara の入口は、maynae に任せてよいと言い切れないときは、共通の門を自分で走らせる
   - PRM-1100: maynae のプラグインと並べて使うとき、\`vicara:\` の名の体も \`maynae:\` の名の同じ体も、門が同じに守る
+  - PRM-1115: 門の受け口は、時間切れになった門が残した子に、まず SIGTERM を送って片づける間を短く与え、その後もまだ居る子だけを強く止める
 
 ### 注記を束ねる (compact-note)
 

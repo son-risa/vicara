@@ -9346,5 +9346,53 @@
  "TST-2375": {
   "name": "TS の試験 test_mutation_auto.ts: 空いている時の点検: **--no-targets で何もすることが無い回も、記録に 1 行書く**（書かないと、毎朝の記録集めが「止まった」と知らせる）",
   "runner": "contract"
+ },
+ "TST-2376": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: 新しい持ち越しが混ざっていても、いちばん古い行が 14 日を超えていれば止める",
+  "runner": "contract"
+ },
+ "TST-2377": {
+  "name": "TS の試験 test_gate_defer.ts: defer-guard: 1 つの命令で 2 つの repo から押すとき、1 つ目を許しで通しても 2 つ目を判じ、1 つ目を止めたらそこで終える",
+  "runner": "contract"
+ },
+ "TST-2378": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 台帳の時刻の時差は、UTC より東なら +、西なら - で書く",
+  "runner": "contract"
+ },
+ "TST-2379": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れの門の子は、片づけてから終われる（すぐには強く止めない）",
+  "runner": "contract"
+ },
+ "TST-2380": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 台帳の「_」で始まる寄せ集めの欄は、両側の要素の寄せ集めなら通し、両側に在る要素を落とすか知らない要素を足したら通さない**",
+  "runner": "contract"
+ },
+ "TST-2381": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 門の記録の時刻は、Z・+09:00・+0900・-05:00・秒つきの時差のどれで書いてあっても同じ時刻と読む**",
+  "runner": "contract"
+ },
+ "TST-2382": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 命令に書いた「~」だけの道と「~/」の道は HOME の repo と読み、「..」を含む link は指す先の道で返す**",
+  "runner": "contract"
+ },
+ "TST-2383": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 根の commit を log が出さない repo（log.showRoot=false）でも、システムの台帳は枝の先の木から読み、その枝への checkout を止めない**",
+  "runner": "contract"
+ },
+ "TST-2384": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 残った鍵をほかの門が引き取っている途中（2 秒以内の .steal）なら、横取りせずに待つ**",
+  "runner": "contract"
+ },
+ "TST-2385": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: Stop は、1 時間より古い道具の前の控えだけを片づけ、新しい控えは残す**",
+  "runner": "contract"
+ },
+ "TST-2386": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 戻すのを待つ file が作業木ごと消えたら、次の Stop で待ちから外す**",
+  "runner": "contract"
+ },
+ "TST-2387": {
+  "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: Haiku を待つ間の印の控えの答え（fallback）は、確率が 0.5 以上なら「聞いている」、未満なら「聞いていない」**",
+  "runner": "contract"
  }
 }
