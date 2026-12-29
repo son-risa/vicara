@@ -20726,5 +20726,50 @@
    "subject": "子の git が index.lock を片づけられるように前から在る動き。待つ行を壊しても、どの試験も赤にならなかった"
   },
   "check": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れの門の子は、片づけてから終われる（すぐには強く止めない）"
+ },
+ "PRM-1116": {
+  "text": "vicara の入口（命令・台本・workflow の job・門・作法・体。`docs/requirements/inventory.sh` が命令で並べる）は、どれも `docs/requirements/data/rows.json` の行か、理由を書いた outside に、ちょうど 1 回在る。英日の入口の頁は、行と同じ一覧を同じ順で持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e54a714",
+   "date": "2026-12-29",
+   "subject": "要件は部品ごとに在ったが、どの入口の要件かを書いた表が無く、要件の無い入口の数を数えられなかった"
+  },
+  "check": "TS の試験 test_requirements.ts: 入口の表: 目録の入口はどれも、行か理由つきの outside にちょうど 1 回在り、頁の一覧は行と同じ"
+ },
+ "PRM-1117": {
+  "text": "要件詳細（`docs/requirements/data/details.json`）は、parts.json の部品ごとにちょうど 1 件在り、在る入口の行だけを指す。どの部品の要件も指さない入口は、`links.json` の `holesMax` に書いた数と同じで、増えたら赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e54a714",
+   "date": "2026-12-29",
+   "subject": "要件の無い入口を数え始めた。最初の数は入口 17 個で、減ったら上限も下げる"
+  },
+  "check": "TS の試験 test_requirements.ts: 入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 件で、from は在る行だけを指し、部品の無い入口は決めた数から増えない"
+ },
+ "PRM-1118": {
+  "text": "入口の表の行と outside は、どれも在処の目印（file と字）を持ち、その字は名指す file にちょうど 1 回在る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e54a714",
+   "date": "2026-12-29",
+   "subject": "行番号を手で書くと、コードが動いたとき黙ってずれる。maynae の表では、書いた在処の 25 件がずれていた"
+  },
+  "check": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る"
  }
 }

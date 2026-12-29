@@ -1,0 +1,53 @@
+{
+  "words": {
+    "promise": "要件詳細",
+    "nonfunctional": "非機能要件"
+  },
+  "data": {
+    "lists": [
+      "docs/requirements/data/rows.json"
+    ]
+  },
+  "promises": {
+    "file": "docs/requirements/data/details.json",
+    "key": "RD",
+    "from": "from",
+    "outside": []
+  },
+  "nonfunctional": {
+    "file": "docs/requirements/data/nonfunctional.json",
+    "key": "NF",
+    "manual": "manual"
+  },
+  "lists": [
+    {
+      "name": "物×処理",
+      "items": "ROWS[]",
+      "ops": [],
+      "places": [
+        "ROWS[].children[].at",
+        "outside[].at"
+      ]
+    }
+  ],
+  "routes": {
+    "file": "docs/requirements/routes.md",
+    "line": "^\\| `([^`]+)` \\|$",
+    "list": "物×処理",
+    "field": "children[].route",
+    "parts": [
+      "key"
+    ]
+  },
+  "places": {
+    "extensions": [
+      "ts",
+      "mts",
+      "sh",
+      "yml",
+      "md"
+    ],
+    "names": []
+  },
+  "holesMax": 34
+}

@@ -1,0 +1,2855 @@
+{
+ "_note": "入口の表（物×処理）。入口 1 つが 1 行。入口の元は docs/requirements/inventory.sh。at は at_mark の目印から req-tools の places.ts が書く（手で書かない）。maynae から取り込んだ門の行は maynae の表に在る",
+ "ROWS": [
+  {
+   "id": "A-001",
+   "obj": "たとえを増やす書き込み",
+   "verb": "止めるかを判定する",
+   "en": "Judge whether a tool call adds an unapproved analogy.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/analogy-gate.ts",
+     "route": {
+      "key": "cli packages/core/bin/analogy-gate.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/analogy-gate.ts",
+       "find": "console.log(JSON.stringify(judge(String(d.tool_name"
+      }
+     ],
+     "at": [
+      "packages/core/bin/analogy-gate.ts:38"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-002",
+   "obj": "錨の file の書き換え",
+   "verb": "止めるかを判定する",
+   "en": "Judge whether a tool call weakens an anchor file.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/anchor-gate.ts",
+     "route": {
+      "key": "cli packages/core/bin/anchor-gate.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/anchor-gate.ts",
+       "find": "console.log(JSON.stringify(judge(String(d.tool_name"
+      }
+     ],
+     "at": [
+      "packages/core/bin/anchor-gate.ts:29"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-003",
+   "obj": "約束と約束試験の結び",
+   "verb": "書き出し、食い違いを検査する",
+   "en": "Derive and check which promise tests state each promise.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/bindings.ts",
+     "route": {
+      "key": "cli packages/core/bin/bindings.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/bindings.ts",
+       "find": "writeFileSync(path, JSON.stringify(b, null, 2)"
+      }
+     ],
+     "at": [
+      "packages/core/bin/bindings.ts:86"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-004",
+   "obj": "新旧の器の走行の記録",
+   "verb": "的の鍵で並べて比べる",
+   "en": "Compare old and new runner records by target key.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/compare-runs.ts",
+     "route": {
+      "key": "cli packages/core/bin/compare-runs.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/compare-runs.ts",
+       "find": "console.log(JSON.stringify(compare(py, ts), null, 1));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/compare-runs.ts:120"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-005",
+   "obj": "作業木の中身の指紋",
+   "verb": "1 行で出力する",
+   "en": "Print the content fingerprint of a working tree.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/content-key.ts",
+     "route": {
+      "key": "cli packages/core/bin/content-key.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/content-key.ts",
+       "find": "process.stdout.write(key + \"\\n\");"
+      }
+     ],
+     "at": [
+      "packages/core/bin/content-key.ts:16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-006",
+   "obj": "的の file が読む土台の地図",
+   "verb": "作り、弱い土台を報告する",
+   "en": "Map base files the target files read and report weak ones.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/deps-map.ts",
+     "route": {
+      "key": "cli packages/core/bin/deps-map.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/deps-map.ts",
+       "find": "process.stdout.write(JSON.stringify(map) + \"\\n\");"
+      }
+     ],
+     "at": [
+      "packages/core/bin/deps-map.ts:33"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-007",
+   "obj": "読み手の約束の下書き",
+   "verb": "根拠を確かめて集計する",
+   "en": "Check quoted evidence in drafts and count them.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/draft-report.ts",
+     "route": {
+      "key": "cli packages/core/bin/draft-report.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/draft-report.ts",
+       "find": "console.log(JSON.stringify(out, null, 1));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/draft-report.ts:86"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-008",
+   "obj": "門番の課題文の過去の記録",
+   "verb": "探して足す塊を出力する",
+   "en": "Search past records for a gatekeeper prompt and print hits.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/gate-presearch.ts",
+     "route": {
+      "key": "cli packages/core/bin/gate-presearch.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/gate-presearch.ts",
+       "find": "process.stdout.write(JSON.stringify({ keys: ks, hits: found.hits.length"
+      }
+     ],
+     "at": [
+      "packages/core/bin/gate-presearch.ts:86"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-009",
+   "obj": "走行の記録の判定",
+   "verb": "やり直して食い違いを出力する",
+   "en": "Rejudge stored run records and print mismatches.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/judge-records.ts",
+     "route": {
+      "key": "cli packages/core/bin/judge-records.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/judge-records.ts",
+       "find": "process.stdout.write(JSON.stringify({ root, ...s,"
+      }
+     ],
+     "at": [
+      "packages/core/bin/judge-records.ts:26"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-010",
+   "obj": "台帳の名が届かない試験",
+   "verb": "数えて、数が違えば落とす",
+   "en": "Count tests no ledger name reaches and fail on mismatch.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/ledger-fit.ts",
+     "route": {
+      "key": "cli packages/core/bin/ledger-fit.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/ledger-fit.ts",
+       "find": "console.log(`tests that ran ${run.checks.size}, loose"
+      }
+     ],
+     "at": [
+      "packages/core/bin/ledger-fit.ts:94"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-011",
+   "obj": "今日走らせる変異の的",
+   "verb": "全部・一部・無しに決める",
+   "en": "Decide which mutation targets need a run today.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/mutation-due.ts",
+     "route": {
+      "key": "cli packages/core/bin/mutation-due.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/mutation-due.ts",
+       "find": "writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/mutation-due.ts:115"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-012",
+   "obj": "的ごとの最後の結果",
+   "verb": "分割して束ね、台帳の横に残す",
+   "en": "Pick shards and merge mutation results into the ledger folder.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/mutation-results.ts",
+     "route": {
+      "key": "cli packages/core/bin/mutation-results.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/mutation-results.ts",
+       "find": "console.log(msg(\"results.merged\","
+      }
+     ],
+     "at": [
+      "packages/core/bin/mutation-results.ts:77"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-013",
+   "obj": "たとえの判定カード",
+   "verb": "誤りを検査し集計する",
+   "en": "Check and tally analogy judgment cards.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/plain-cards.ts",
+     "route": {
+      "key": "cli packages/core/bin/plain-cards.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/plain-cards.ts",
+       "find": "console.log(JSON.stringify({ correct, engage }, null, 1));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/plain-cards.ts:56"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-014",
+   "obj": "返事や file の文",
+   "verb": "わかりにくい所を点検する",
+   "en": "Run the plain-writing check on a prompt, reply or file.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/plain-check.ts",
+     "route": {
+      "key": "cli packages/core/bin/plain-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/plain-check.ts",
+       "find": "console.log(JSON.stringify(out));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/plain-check.ts:23"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-015",
+   "obj": "過去の会話の返事",
+   "verb": "点検を当て直して数える",
+   "en": "Replay the plain-writing check over past conversations.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/plain-replay.ts",
+     "route": {
+      "key": "cli packages/core/bin/plain-replay.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/plain-replay.ts",
+       "find": "console.log(msg(\"plain.replay_summary\","
+      }
+     ],
+     "at": [
+      "packages/core/bin/plain-replay.ts:74"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-016",
+   "obj": "約束の台帳の書き換え",
+   "verb": "止めるかを判定する",
+   "en": "Judge whether a tool call weakens a promise.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/promise-gate.ts",
+     "route": {
+      "key": "cli packages/core/bin/promise-gate.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/promise-gate.ts",
+       "find": "console.log(JSON.stringify(judge(String(d.tool_name"
+      }
+     ],
+     "at": [
+      "packages/core/bin/promise-gate.ts:75"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-017",
+   "obj": "見るべき範囲の升",
+   "verb": "空いた升を表示する",
+   "en": "Show grid cells that are empty or unchecked.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/ratchet-grid.ts",
+     "route": {
+      "key": "cli packages/core/bin/ratchet-grid.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/ratchet-grid.ts",
+       "find": "console.log(msg(\"grid.count\","
+      }
+     ],
+     "at": [
+      "packages/core/bin/ratchet-grid.ts:61"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-018",
+   "obj": "ratchet 自身の的の宣言",
+   "verb": "汎用の形に生成・照合する",
+   "en": "Generate or check generic target declarations for this repo.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/ratchet-target.ts",
+     "route": {
+      "key": "cli packages/core/bin/ratchet-target.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/ratchet-target.ts",
+       "find": "writeFileSync(mp, dump(mutations));"
+      }
+     ],
+     "at": [
+      "packages/core/bin/ratchet-target.ts:116"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-019",
+   "obj": "約束と検査の記録",
+   "verb": "反応の有無と重なりを報告する",
+   "en": "Report which promises react to breakage and which tests overlap.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/report-promises.ts",
+     "route": {
+      "key": "cli packages/core/bin/report-promises.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/report-promises.ts",
+       "find": "console.log(msg(\"report.conflicts\","
+      }
+     ],
+     "at": [
+      "packages/core/bin/report-promises.ts:85"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-020",
+   "obj": "要件の覧の頁",
+   "verb": "台帳から作り照合する",
+   "en": "Build or check the requirements overview page from the ledger.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/requirements.ts",
+     "route": {
+      "key": "cli packages/core/bin/requirements.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/requirements.ts",
+       "find": "console.log(\"✓ requirements overview / 要件の覧\");"
+      }
+     ],
+     "at": [
+      "packages/core/bin/requirements.ts:116"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-021",
+   "obj": "査読の記録",
+   "verb": "1 命令で確かめて書く",
+   "en": "Write a checked review record and print the round advice.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/review-record.ts",
+     "route": {
+      "key": "cli packages/core/bin/review-record.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/review-record.ts",
+       "find": "renameSync(path + \".tmp\", path);"
+      }
+     ],
+     "at": [
+      "packages/core/bin/review-record.ts:85"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-022",
+   "obj": "査読の巡",
+   "verb": "数えて続けるかを助言する",
+   "en": "Count review rounds and advise whether to continue.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/review-rounds.ts",
+     "route": {
+      "key": "cli packages/core/bin/review-rounds.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/review-rounds.ts",
+       "find": "process.stdout.write(lines.join(\"\\n\") + \"\\n\");"
+      }
+     ],
+     "at": [
+      "packages/core/bin/review-rounds.ts:269"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-023",
+   "obj": "変異の的",
+   "verb": "当てて判定し記録する",
+   "en": "Apply mutation targets, judge the tests and record results.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/run-mutation.ts",
+     "route": {
+      "key": "cli packages/core/bin/run-mutation.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/run-mutation.ts",
+       "find": "console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ."
+      }
+     ],
+     "at": [
+      "packages/core/bin/run-mutation.ts:363"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-024",
+   "obj": "別システムの台帳",
+   "verb": "コードとのずれを名指す",
+   "en": "Report where another system's ledger drifts from its code.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/system-drift.ts",
+     "route": {
+      "key": "cli packages/core/bin/system-drift.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/system-drift.ts",
+       "find": "process.stdout.write(msg(\"system_drift.summary\","
+      }
+     ],
+     "at": [
+      "packages/core/bin/system-drift.ts:31"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-025",
+   "obj": "使用枠の使用率",
+   "verb": "1 行で表示し記録する",
+   "en": "Show usage quota on the status line and record it.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli packages/core/bin/usage-line.ts",
+     "route": {
+      "key": "cli packages/core/bin/usage-line.ts"
+     },
+     "at_mark": [
+      {
+       "file": "packages/core/bin/usage-line.ts",
+       "find": "process.stdout.write(text + \"\\n\");"
+      }
+     ],
+     "at": [
+      "packages/core/bin/usage-line.ts:86"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-026",
+   "obj": "門の台帳の地点の表",
+   "verb": "地点と横断の数と、例を 1 つ出す",
+   "en": "Print how many points and shared rules the gate table holds, with one example",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/evals/ledger_names.mts",
+     "route": {
+      "key": "cli plugins/vicara/evals/ledger_names.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/evals/ledger_names.mts",
+       "find": "横断 ${Object.keys(cr).length}`);"
+      }
+     ],
+     "at": [
+      "plugins/vicara/evals/ledger_names.mts:96"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-027",
+   "obj": "門の記録の読み取り",
+   "verb": "本数・行・壊れ・止めた行を数えて出す",
+   "en": "Count the ledgers, their rows, broken rows and stops",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/evals/ledger_read.mts",
+     "route": {
+      "key": "cli plugins/vicara/evals/ledger_read.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/evals/ledger_read.mts",
+       "find": "console.log(`  行 ${n(rows.length)}"
+      }
+     ],
+     "at": [
+      "plugins/vicara/evals/ledger_read.mts:155"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-028",
+   "obj": "門の決定名ごとの結果",
+   "verb": "止めるか通すかを実装から測って出す",
+   "en": "Measure from the code whether each decision name stops or passes",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/evals/outcome_of.mts",
+     "route": {
+      "key": "cli plugins/vicara/evals/outcome_of.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/evals/outcome_of.mts",
+       "find": "console.log(`  決定名 ${res.size}種`);"
+      }
+     ],
+     "at": [
+      "plugins/vicara/evals/outcome_of.mts:123"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-029",
+   "obj": "会話の記録のスキル使用",
+   "verb": "詳細を取り出して書き出す",
+   "en": "Extract skill usage details from Claude Code session logs.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/adapters/claude_code_sessions.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/adapters/claude_code_sessions.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/adapters/claude_code_sessions.mts",
+       "find": "writeFileSync(outPath, dumps(report, 2), \"utf-8\")"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/adapters/claude_code_sessions.mts:374"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-030",
+   "obj": "Claude Code の使用記録",
+   "verb": "usage_log の形に変換する",
+   "en": "Convert Claude Code skill usage into the usage_log form.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/adapters/claude_code.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/adapters/claude_code.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/adapters/claude_code.mts",
+       "find": "export function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/adapters/claude_code.mts:127"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-031",
+   "obj": "スキルの使用記録",
+   "verb": "週次で分析して要約する",
+   "en": "Analyze skill usage records weekly into a summary.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/analyze_weekly.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/analyze_weekly.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/analyze_weekly.mts",
+       "find": "writeFileSync(out, pyDumps(output, 2), \"utf-8\")"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/analyze_weekly.mts:750"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-032",
+   "obj": "作法と体の段落",
+   "verb": "抜いて場面を回し比べる",
+   "en": "Drop paragraphs of skills and agents and compare pass rates.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/behavior_mutation.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/behavior_mutation.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/behavior_mutation.mts",
+       "find": "for (const l of summary(spec, rows, paras)) console.log(l);"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/behavior_mutation.mts:772"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-033",
+   "obj": "箱の名簿",
+   "verb": "実際に在る箱と突き合わせる",
+   "en": "Check the roster of boxes against what really exists.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/boxes.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/boxes.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/boxes.mts",
+       "find": "boxes found, ${Object.keys(rows).length} rows"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/boxes.mts:174"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-034",
+   "obj": "Claude Code が残す記録",
+   "verb": "調べて取り出す",
+   "en": "Survey and extract the records Claude Code keeps.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/cc_logs.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/cc_logs.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/cc_logs.mts",
+       "find": "export function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/cc_logs.mts:931"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-035",
+   "obj": "増えたままの重複",
+   "verb": "測って見せる",
+   "en": "Measure and show growth that was never consolidated.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_consolidation.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_consolidation.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_consolidation.mts",
+       "find": "export function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_consolidation.mts:369"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-036",
+   "obj": "追跡している .js の構文",
+   "verb": "全部読めるか検査する",
+   "en": "Check that every tracked JavaScript file parses.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_js_syntax.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_js_syntax.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_js_syntax.mts",
+       "find": "console.log(`  追跡している \\`.js\\`"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_js_syntax.mts:79"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-037",
+   "obj": "宣言した実行系",
+   "verb": "分析が通るか検査する",
+   "en": "Check the analysis passes on every declared platform.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_platforms.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_platforms.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_platforms.mts",
+       "find": "console.log(\"\\n宣言した実行系すべてで通る\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_platforms.mts:233"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-038",
+   "obj": "main に無い合流済み PR",
+   "verb": "見つけて知らせる",
+   "en": "Find merged pull requests that never reached main.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_prs.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_prs.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_prs.mts",
+       "find": "console.log(\"  ✓ 取り残されたマージ済み PR は無い\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_prs.mts:100"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-039",
+   "obj": "スキルの配布可否",
+   "verb": "検査する",
+   "en": "Check whether a skill can be distributed.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_skill.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_skill.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_skill.mts",
+       "find": "export async function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_skill.mts:1749"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-040",
+   "obj": "宣言した門の台帳の行",
+   "verb": "書いているか確かめる",
+   "en": "Check that declared gates actually write ledger rows.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/check_wiring.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/check_wiring.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/check_wiring.mts",
+       "find": "export function main()"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/check_wiring.mts:225"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-041",
+   "obj": "CI の全部の段",
+   "verb": "手元で走らせ印を残す",
+   "en": "Run every CI stage locally and write a stamp.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/ci_local.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/ci_local.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/ci_local.mts",
+       "find": "writeFileSync(stampPath(), stampBody = pyJson({"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/ci_local.mts:1180"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-042",
+   "obj": "数字の出所",
+   "verb": "記録の中の初出と突き合わせる",
+   "en": "Map each number to where it first appeared.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/evidence_map.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/evidence_map.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/evidence_map.mts",
+       "find": "writeFileSync(out, text + \"\\n\")"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/evidence_map.mts:174"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-043",
+   "obj": "週の失敗",
+   "verb": "型と候補に当てて一覧にする",
+   "en": "List the week's failures by family and candidate.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/failure_weekly.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/failure_weekly.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/failure_weekly.mts",
+       "find": "console.log(text(r, k));"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/failure_weekly.mts:550"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-044",
+   "obj": "文書の行番号の参照",
+   "verb": "錨の引用句から引き直す",
+   "en": "Recompute document line references from quoted anchors.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/fix_anchors.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/fix_anchors.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/fix_anchors.mts",
+       "find": "参照: **${moved.length}件** / 見た ${seen}件"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/fix_anchors.mts:161"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-045",
+   "obj": "門ごとの止めた率",
+   "verb": "モデルと版で分けて数える",
+   "en": "Count gate stop rates by model and gate version.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/gate_rate.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/gate_rate.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/gate_rate.mts",
+       "find": "console.log(`門 | 種類 | ${ma} 止め/対象"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/gate_rate.mts:449"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-046",
+   "obj": "道具の前の門",
+   "verb": "過去の呼び出しで 2 版を比べる",
+   "en": "Replay past tool calls through two gate versions and compare.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/gate_replay_pre.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/gate_replay_pre.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+       "find": "process.stdout.write(md);"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/gate_replay_pre.mts:605"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-047",
+   "obj": "返事と便の門",
+   "verb": "過去の会話にいまの版を当てる",
+   "en": "Replay past transcripts through the current gates.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/gate_replay.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/gate_replay.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/gate_replay.mts",
+       "find": "process.stdout.write(`会話の記録 ${files} 本"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/gate_replay.mts:519"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-048",
+   "obj": "便の置き場の呼び出し器",
+   "verb": "本体の handoff を呼び出す",
+   "en": "Load the handoff tool from the letters folder.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/handoff_loader.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/handoff_loader.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/handoff_loader.mts",
+       "find": "export async function main()"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/handoff_loader.mts:129"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-049",
+   "obj": "会話どうしの便",
+   "verb": "作り、既読を追う",
+   "en": "Create handoff letters between conversations and track reads.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/handoff.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/handoff.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/handoff.mts",
+       "find": "export function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/handoff.mts:1137"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-050",
+   "obj": "取り出した使用記録",
+   "verb": "usage.jsonl に取り込む",
+   "en": "Import extracted usage records into usage.jsonl.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/import_usage.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/import_usage.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/import_usage.mts",
+       "find": "appendFileSync(log, added.map("
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/import_usage.mts:1184"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-051",
+   "obj": "スキルの使用",
+   "verb": "1 行追記する",
+   "en": "Append one line to the skill usage log.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/log_usage.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/log_usage.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/log_usage.mts",
+       "find": "appendFileSync(log, pyDumps(entry)"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/log_usage.mts:44"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-052",
+   "obj": "新しいモデルの門の測り直し",
+   "verb": "率と流し直しを書き出す",
+   "en": "Re-measure gates once a new model has been used.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/model_review.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/model_review.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/model_review.mts",
+       "find": "writeFileSync(join(dir, \"summary.md\"), ["
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/model_review.mts:185"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-053",
+   "obj": "決まった壊し方の的",
+   "verb": "作って当て、緑を一覧にする",
+   "en": "Generate pattern mutations, run them and list survivors.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/mutation_auto.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/mutation_auto.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/mutation_auto.mts",
+       "find": "process.stdout.write(`的 ${all.length} 本のうち、この分"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/mutation_auto.mts:245"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-054",
+   "obj": "古い変異の的",
+   "verb": "空いた時間に点検する",
+   "en": "Run mutation checks while the machine is idle.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/mutation_idle.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/mutation_idle.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/mutation_idle.mts",
+       "find": "export async function main(argv"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/mutation_idle.mts:1147"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-055",
+   "obj": "新しいスキル",
+   "verb": "雛形を作り検査する",
+   "en": "Create a new skill from a template and check it.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/new_skill.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/new_skill.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/new_skill.mts",
+       "find": "console.log(`作成: ${a.dest}`);"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/new_skill.mts:111"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-056",
+   "obj": "短い検査",
+   "verb": "並べて走らせ赤を全部出す",
+   "en": "Run short checks in parallel and list every failure.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/precheck.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/precheck.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/precheck.mts",
+       "find": "本中 ${done.length - red.length} 本が緑"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/precheck.mts:119"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-057",
+   "obj": "宣言した要求の環境変数",
+   "verb": "実行前に満たすか確かめる",
+   "en": "Check required environment variables before running.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/preflight.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/preflight.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/preflight.mts",
+       "find": "if (!quiet) console.log(\"✓ preflight 合格\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/preflight.mts:83"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-058",
+   "obj": "門が止めた回",
+   "verb": "見本を抜き正しさを集計する",
+   "en": "Sample gate stops and tabulate how many were right.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/scorecard.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/scorecard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/scorecard.mts",
+       "find": "process.stdout.write(markdown(lines, bar) + \"\\n\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/scorecard.mts:333"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-059",
+   "obj": "台帳の文書の日誌",
+   "verb": "別の文書に切り出す",
+   "en": "Move journal sections out of ledger documents.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/split_log.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/split_log.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/split_log.mts",
+       "find": "writeFileSync(src, rstrip(keep.join(\"\\n\"))"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/split_log.mts:105"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-060",
+   "obj": "繋ぎの正本",
+   "verb": "人が読む形に書き出す",
+   "en": "Generate readable documents from the topology data.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/topology_data.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/topology_data.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/topology_data.mts",
+       "find": "writeFileSync(p, render(k), \"utf-8\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/topology_data.mts:389"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-061",
+   "obj": "命令の書き方の回数",
+   "verb": "会話の記録から数える",
+   "en": "Count how often a command form was typed.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/typed_count.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/typed_count.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/typed_count.mts",
+       "find": "console.log(\"\\n| 形 | 打った | 会話 | 引用の中だけ |"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/typed_count.mts:137"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-062",
+   "obj": "CLAUDE.md の統計の節",
+   "verb": "要約から更新する",
+   "en": "Update the skill statistics section of CLAUDE.md.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/update_claude_md.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/update_claude_md.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/update_claude_md.mts",
+       "find": "writeFileSync(path, text, \"utf-8\")"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/update_claude_md.mts:174"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-063",
+   "obj": "週の使用量を抑える段",
+   "verb": "計画と変えたことを記録する",
+   "en": "Write the usage slowdown plan and record what changed.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/usage_plan.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/usage_plan.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/usage_plan.mts",
+       "find": "renameSync(tmp, join(dir, \"plan.json\"));"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/usage_plan.mts:116"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-064",
+   "obj": "週の使用量の残り",
+   "verb": "会話ごとの割合と共に出す",
+   "en": "Report remaining weekly usage and each conversation share.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/usage_report.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/usage_report.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/usage_report.mts",
+       "find": "argv[0] === \"--json\" ? JSON.stringify(r, null, 1)"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/usage_report.mts:117"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-065",
+   "obj": "部品の週の表",
+   "verb": "台帳と記録から作る",
+   "en": "Build the weekly table of gates, manners and bodies.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/weekly_parts.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/weekly_parts.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/weekly_parts.mts",
+       "find": "console.log(table(w, K));"
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/weekly_parts.mts:320"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-066",
+   "obj": "公開の maynae の中身",
+   "verb": "名簿と語で検査し写す",
+   "en": "Check the public maynae against the manifest and deny words.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/oss/check_oss.mts",
+     "route": {
+      "key": "cli vicara/oss/check_oss.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/check_oss.mts",
+       "find": "process.stdout.write(`${probs.length === 0 ? \"ok\" : \"red\"}"
+      }
+     ],
+     "at": [
+      "vicara/oss/check_oss.mts:357"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-067",
+   "obj": "公開の写し",
+   "verb": "作って確かめ commit する",
+   "en": "Build, check and commit the public copy.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/oss/export.mts",
+     "route": {
+      "key": "cli vicara/oss/export.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/export.mts",
+       "find": "writeFileSync(join(dir, SNAPSHOT_MARK), SNAPSHOT_TEXT);"
+      }
+     ],
+     "at": [
+      "vicara/oss/export.mts:199"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-068",
+   "obj": "maynae から写した門",
+   "verb": "指紋で版の一致を確かめる",
+   "en": "Check copied gate files match the pinned maynae version.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/oss/maynae_pin.mts",
+     "route": {
+      "key": "cli vicara/oss/maynae_pin.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/maynae_pin.mts",
+       "find": "console.log(bad.length ? `${bad.length} problem(s)`"
+      }
+     ],
+     "at": [
+      "vicara/oss/maynae_pin.mts:369"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-069",
+   "obj": "公開の repo への push",
+   "verb": "出ていく物を確かめ止める",
+   "en": "Check what a push sends to a public repo and stop it.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/oss/pre-push.mts",
+     "route": {
+      "key": "cli vicara/oss/pre-push.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/pre-push.mts",
+       "find": "if (isEntry(import.meta.url)) {"
+      }
+     ],
+     "at": [
+      "vicara/oss/pre-push.mts:273"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-070",
+   "obj": "公開の写しの更新",
+   "verb": "確かめてから push する",
+   "en": "Export, check and push the public copy when main moves.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/oss/publish-watch.mts",
+     "route": {
+      "key": "cli vicara/oss/publish-watch.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/publish-watch.mts",
+       "find": "for (const r of rows) process.stdout.write(`${r.status} ${r.repo}"
+      }
+     ],
+     "at": [
+      "vicara/oss/publish-watch.mts:236"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-071",
+   "obj": "受け取った記録の行",
+   "verb": "名簿に合う行だけ残す",
+   "en": "Keep only received log rows that fit the field list.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/send/accept.mts",
+     "route": {
+      "key": "cli vicara/send/accept.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/send/accept.mts",
+       "find": "renameSync(tmp, String(a.dst));"
+      }
+     ],
+     "at": [
+      "vicara/send/accept.mts:107"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-072",
+   "obj": "受け取る欄の名簿",
+   "verb": "門の宣言から作る",
+   "en": "Build the list of accepted log fields.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/send/build_fields.mts",
+     "route": {
+      "key": "cli vicara/send/build_fields.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/send/build_fields.mts",
+       "find": "process.stdout.write(dumps(doc as never, { ensureAscii: false, indent: 1 })"
+      }
+     ],
+     "at": [
+      "vicara/send/build_fields.mts:197"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-073",
+   "obj": "各機械の門の記録",
+   "verb": "隠して集め再確認する",
+   "en": "Collect masked gate logs from each machine and recheck.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/send/collect.mts",
+     "route": {
+      "key": "cli vicara/send/collect.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/send/collect.mts",
+       "find": "process.stdout.write(dumps({ machine: box, day, mask: loads("
+      }
+     ],
+     "at": [
+      "vicara/send/collect.mts:280"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-074",
+   "obj": "会話と子のモデル",
+   "verb": "1 日分を行に書き出す",
+   "en": "Write which model each conversation and subagent used.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli vicara/send/model_log.mts",
+     "route": {
+      "key": "cli vicara/send/model_log.mts"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/send/model_log.mts",
+       "find": "writeFileSync(out, rows.map((l) => l + \"\\n\").join(\"\"));"
+      }
+     ],
+     "at": [
+      "vicara/send/model_log.mts:115"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-075",
+   "obj": "clone の pre-push",
+   "verb": "フックを入れる",
+   "en": "Install the pre-push check into a clone.",
+   "children": [
+    {
+     "kind": "運用の道具（台本）",
+     "name": "sh vicara/oss/install-pre-push.sh",
+     "route": {
+      "key": "sh vicara/oss/install-pre-push.sh"
+     },
+     "at_mark": [
+      {
+       "file": "vicara/oss/install-pre-push.sh",
+       "find": "top=${1:?"
+      }
+     ],
+     "at": [
+      "vicara/oss/install-pre-push.sh:15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-076",
+   "obj": "PR と本線の中身",
+   "verb": "型・要件・試験・変異を走らせる",
+   "en": "Run types, requirement drift, tests and mutations in CI.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job check-skills.yml#test",
+     "route": {
+      "key": "job check-skills.yml#test"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/check-skills.yml",
+       "find": "node plugins/vicara/tests/run_contract.mts | tee"
+      }
+     ],
+     "at": [
+      ".github/workflows/check-skills.yml:343"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-077",
+   "obj": "分けた試験の結果",
+   "verb": "全部通ったか確かめる",
+   "en": "Fail CI unless every split test job passed.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job check-skills.yml#check",
+     "route": {
+      "key": "job check-skills.yml#check"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/check-skills.yml",
+       "find": "[ \"${{ needs.test.result }}\" = success ]"
+      }
+     ],
+     "at": [
+      ".github/workflows/check-skills.yml:399"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-078",
+   "obj": "型で作る変異の的",
+   "verb": "分割して当てる",
+   "en": "Run pattern-made mutation targets in shards.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation-auto.yml#shard",
+     "route": {
+      "key": "job mutation-auto.yml#shard"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation-auto.yml",
+       "find": "mutation_auto.mts --run --repo"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation-auto.yml:44"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-079",
+   "obj": "型の的の分割の結果",
+   "verb": "束ねて緑の的を報告する",
+   "en": "Merge shard results and report surviving targets.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation-auto.yml#merge",
+     "route": {
+      "key": "job mutation-auto.yml#merge"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation-auto.yml",
+       "find": "mutation_auto.mts --report --repo"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation-auto.yml:77"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-080",
+   "obj": "今日走らせる的",
+   "verb": "決めて鍵を書き出す",
+   "en": "Decide which targets run today and write their keys.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation.yml#decide",
+     "route": {
+      "key": "job mutation.yml#decide"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation.yml",
+       "find": "mutation-due.ts --repo repo ${since"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation.yml:58"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-081",
+   "obj": "残した全件の結果の古さ",
+   "verb": "古ければ落とす",
+   "en": "Fail when the kept full run is too old.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation.yml#stale",
+     "route": {
+      "key": "job mutation.yml#stale"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation.yml",
+       "find": "if [ \"$age\" -gt 9 ]; then"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation.yml:83"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-082",
+   "obj": "変異の的",
+   "verb": "分割して当て赤を求める",
+   "en": "Break code in shards and expect tests to go red.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation.yml#shard",
+     "route": {
+      "key": "job mutation.yml#shard"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation.yml",
+       "find": "run-mutation.ts --repo repo --only-keys"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation.yml:126"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-083",
+   "obj": "分割の結果",
+   "verb": "1 つの通しに束ねる",
+   "en": "Merge shard results into one full run record.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation.yml#merge",
+     "route": {
+      "key": "job mutation.yml#merge"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation.yml",
+       "find": "mutation-results.ts merge --repo repo"
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation.yml:167"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-084",
+   "obj": "走行の結果",
+   "verb": "台帳に写す PR を開く",
+   "en": "Open a pull request recording the mutation results.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job mutation.yml#propose",
+     "route": {
+      "key": "job mutation.yml#propose"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/mutation.yml",
+       "find": "gh pr create --base main --head \"$branch\""
+      }
+     ],
+     "at": [
+      ".github/workflows/mutation.yml:223"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-085",
+   "obj": "たとえの書き込み",
+   "verb": "合わない物を止める",
+   "en": "Stop writes that add unapproved analogies.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/analogy-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/analogy-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/analogy-guard.mts",
+       "find": "deny(text(\"analogy-guard.analogy_held\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/analogy-guard.mts:309"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-086",
+   "obj": "錨の file の書き換え",
+   "verb": "一言なしなら止める",
+   "en": "Stop anchor rewrites without the owner's word.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/anchor-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/anchor-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/anchor-guard.mts",
+       "find": "deny(text(\"anchor-guard.anchor_edit\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/anchor-guard.mts:130"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-087",
+   "obj": "古い持ち越しがある push",
+   "verb": "止める",
+   "en": "Stop pushes while deferred mutation targets are stale.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/defer-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/defer-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/defer-guard.mts",
+       "find": "deny(text(\"defer-guard.deferred_stale\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/defer-guard.mts:217"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-088",
+   "obj": "全部の会話の行事",
+   "verb": "名簿の門を呼び答えを束ねる",
+   "en": "Call the registered gates and merge their answers.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/dispatch.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/dispatch.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/dispatch.mts",
+       "find": "merged.systemMessage = msgs.join(\"\\n\");"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/dispatch.mts:458"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-089",
+   "obj": "失敗を認めた返事",
+   "verb": "機構を直さなければ止める",
+   "en": "Stop a turn that admits failure without fixing a mechanism.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/fixit-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/fixit-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/fixit-guard.mts",
+       "find": "reason: text(\"fixit-gua"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/fixit-guard.mts:204"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-090",
+   "obj": "未読の点検の便",
+   "verb": "会話の始めに知らせる",
+   "en": "Tell the alert session about unread idle-check letters.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/idle-note.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/idle-note.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/idle-note.mts",
+       "find": "function main(d: Payload): void {"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/idle-note.mts:98"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-091",
+   "obj": "守る台帳の書き換え",
+   "verb": "道具の後で気づき戻させる",
+   "en": "Detect unguarded ledger rewrites and have them restored.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/ledger-watch.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/ledger-watch.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/ledger-watch.mts",
+       "find": "process.stdout.write(pyDumps({ decision: \"block\", reason: text(\"ledger-watch.sto"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/ledger-watch.mts:2075"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-092",
+   "obj": "進み具合の問いの判定",
+   "verb": "裏で小さなモデルに聞く",
+   "en": "Ask a small model in the background about progress questions.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/lib/progress-judge-child.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/lib/progress-judge-child.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/lib/progress-judge-child.mts",
+       "find": "try { answer(JSON.parse(raw) as Job); }"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/lib/progress-judge-child.mts:10"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-093",
+   "obj": "ターンの終わり方",
+   "verb": "分けて数えて記録する",
+   "en": "Classify and record how each turn ends.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/policy-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/policy-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/policy-guard.mts",
+       "find": "function main(d: Payload): void {"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/policy-guard.mts:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-094",
+   "obj": "進み具合を聞く発言",
+   "verb": "3 段で見分ける",
+   "en": "Detect whether a prompt asks about progress.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/progress-judge.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/progress-judge.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/progress-judge.mts",
+       "find": "emit({ note: { event: \"UserPromptSubmit\", text: maybe ?"
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/progress-judge.mts:242"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-095",
+   "obj": "約束の台帳の弱め",
+   "verb": "一言なしなら止める",
+   "en": "Stop ledger edits that weaken promises without approval.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/promise-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/promise-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/promise-guard.mts",
+       "find": "deny(text(\"promise-guard.promise_weaken\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/promise-guard.mts:206"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-096",
+   "obj": "候補を昇格させる着地",
+   "verb": "判定者の記録が無ければ止める",
+   "en": "Stop promoting a candidate without a judge's review record.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/promo-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/promo-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/promo-guard.mts",
+       "find": "deny(text(\"promo-guard.promotion_unreviewed\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/promo-guard.mts:164"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-097",
+   "obj": "公開 repo への送り",
+   "verb": "中身を確かめ止める",
+   "en": "Check and stop pushes or PRs to public repos.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/publish-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/publish-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/publish-guard.mts",
+       "find": "deny(text(\"publish-guard.publish_problems\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/publish-guard.mts:1493"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-098",
+   "obj": "測定中の計器の操作",
+   "verb": "止める",
+   "en": "Stop moving the instrument while a measurement runs.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/run-guard.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/run-guard.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/run-guard.mts",
+       "find": "deny(text(\"run-guard.in_progress\""
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/run-guard.mts:387"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-099",
+   "obj": "Claude の Bash の設定",
+   "verb": "合わない * を字のまま渡す",
+   "en": "Make unmatched globs pass literally in Claude's shell.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/shell-env.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/shell-env.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/shell-env.mts",
+       "find": "appendFileSync(file, (had && !had.endsWith("
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/shell-env.mts:65"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-100",
+   "obj": "使用量が尽きる見込み",
+   "verb": "会話ごとに 1 回知らせる",
+   "en": "Warn once per conversation when usage will run out.",
+   "children": [
+    {
+     "kind": "会話の行事（門）",
+     "name": "hook plugins/vicara/hooks/usage-note.mts",
+     "route": {
+      "key": "hook plugins/vicara/hooks/usage-note.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/hooks/usage-note.mts",
+       "find": "if (notes.length) process.stdout.write("
+      }
+     ],
+     "at": [
+      "plugins/vicara/hooks/usage-note.mts:155"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-101",
+   "obj": "課題文からの正解の漏れ",
+   "verb": "当てられるかを確かめる",
+   "en": "Check whether the expected answer can be guessed from the task.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent blind-reader",
+     "route": {
+      "key": "agent blind-reader"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/blind-reader.md",
+       "find": "## Common leaks (found in 4 past checks)"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/blind-reader.md:80"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-102",
+   "obj": "出所を伏せた判断",
+   "verb": "同じ主張ごとに束ねる",
+   "en": "Group judgments that make the same claim.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent clusterer",
+     "route": {
+      "key": "agent clusterer"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/clusterer.md",
+       "find": "## The grouping criterion"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/clusterer.md:29"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-103",
+   "obj": "材料の中の約束の候補",
+   "verb": "下書きする",
+   "en": "Draft promise candidates from the given materials.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent drafter",
+     "route": {
+      "key": "agent drafter"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/drafter.md",
+       "find": "## What not to write"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/drafter.md:29"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-104",
+   "obj": "査読役を起こす可否",
+   "verb": "審査して返す",
+   "en": "Decide whether reviewers may be launched.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent gatekeeper",
+     "route": {
+      "key": "agent gatekeeper"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/gatekeeper.md",
+       "find": "## The criteria"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/gatekeeper.md:22"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-105",
+   "obj": "渡された材料の論点",
+   "verb": "評価して構造化して返す",
+   "en": "Review a point and return structured judgments.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent peer",
+     "route": {
+      "key": "agent peer"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/peer.md",
+       "find": "## \"Cannot decide\" is a legitimate judgment"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/peer.md:63"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-106",
+   "obj": "指定された事実",
+   "verb": "実際に確かめて返す",
+   "en": "Check the given facts and report only observations.",
+   "children": [
+    {
+     "kind": "体",
+     "name": "agent replicator",
+     "route": {
+      "key": "agent replicator"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/agents/replicator.md",
+       "find": "## Do not narrow the search scope yourself"
+      }
+     ],
+     "at": [
+      "plugins/vicara/agents/replicator.md:76"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-107",
+   "obj": "時間・件数の見積もり",
+   "verb": "式と今日の数から出させる",
+   "en": "Guide estimates from a formula and today's numbers.",
+   "children": [
+    {
+     "kind": "作法",
+     "name": "skill estimation-manners",
+     "route": {
+      "key": "skill estimation-manners"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/skills/estimation-manners/SKILL.md",
+       "find": "## 1. Decide before estimating"
+      }
+     ],
+     "at": [
+      "plugins/vicara/skills/estimation-manners/SKILL.md:21"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-108",
+   "obj": "git の操作",
+   "verb": "手順と NG を確かめさせる",
+   "en": "Guide git commit, merge, CI, push and cleanup steps.",
+   "children": [
+    {
+     "kind": "作法",
+     "name": "skill git-manners",
+     "route": {
+      "key": "skill git-manners"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/skills/git-manners/SKILL.md",
+       "find": "## 3. The form when landing"
+      }
+     ],
+     "at": [
+      "plugins/vicara/skills/git-manners/SKILL.md:59"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-109",
+   "obj": "選択肢の決め方",
+   "verb": "方針で選ばせる",
+   "en": "Choose among options by the owner's policies.",
+   "children": [
+    {
+     "kind": "作法",
+     "name": "skill policy-manners",
+     "route": {
+      "key": "skill policy-manners"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/skills/policy-manners/SKILL.md",
+       "find": "## 3. Before ending a turn"
+      }
+     ],
+     "at": [
+      "plugins/vicara/skills/policy-manners/SKILL.md:54"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-110",
+   "obj": "PR の査読",
+   "verb": "見落としやすい形を確かめさせる",
+   "en": "Guide PR review through the most missed forms.",
+   "children": [
+    {
+     "kind": "作法",
+     "name": "skill review-checklist",
+     "route": {
+      "key": "skill review-checklist"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/skills/review-checklist/SKILL.md",
+       "find": "## 2. Checklist (most frequent first)"
+      }
+     ],
+     "at": [
+      "plugins/vicara/skills/review-checklist/SKILL.md:105"
+     ]
+    }
+   ]
+  }
+ ],
+ "outside": [
+  {
+   "entry": "cli plugins/vicara/scripts/accepted_log.mts",
+   "why": "gate_rate と scorecard が読む部品。入口の処理は無い",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/accepted_log.mts",
+     "find": "export function* boxLines("
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/accepted_log.mts:47"
+   ]
+  },
+  {
+   "entry": "cli plugins/vicara/scripts/gate_files.mts",
+   "why": "ほかの道具と試験が読む部品。入口の処理は無い",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_files.mts",
+     "find": "export function gatePath("
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_files.mts:31"
+   ]
+  },
+  {
+   "entry": "cli plugins/vicara/scripts/mutation_defer.mts",
+   "why": "点検（mutation_idle）と model_review と試験が読む部品。入口の処理は無い",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_defer.mts",
+     "find": "export function add(branch: string"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_defer.mts:118"
+   ]
+  },
+  {
+   "entry": "cli vicara/oss/blob-check.mts",
+   "why": "export と publish-watch が読む部品。入口の処理は無い",
+   "at_mark": [
+    {
+     "file": "vicara/oss/blob-check.mts",
+     "find": "export function checkCommitted("
+    }
+   ],
+   "at": [
+    "vicara/oss/blob-check.mts:128"
+   ]
+  },
+  {
+   "entry": "cli vicara/oss/public-snapshot.mts",
+   "why": "試験と export が読む部品",
+   "at_mark": [
+    {
+     "file": "vicara/oss/public-snapshot.mts",
+     "find": "export function skipInSnapshot("
+    }
+   ],
+   "at": [
+    "vicara/oss/public-snapshot.mts:35"
+   ]
+  },
+  {
+   "entry": "cli vicara/oss/publish-config.mts",
+   "why": "門・export・見張りが読む部品",
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-config.mts",
+     "find": "export function checkTarget("
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-config.mts:195"
+   ]
+  },
+  {
+   "entry": "cli vicara/oss/publish-shape.mts",
+   "why": "publish-config などが読む純粋な部品",
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-shape.mts",
+     "find": "export function loosenings("
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-shape.mts:102"
+   ]
+  },
+  {
+   "entry": "cli vicara/send/pycompat.mts",
+   "why": "send の道具が読む部品",
+   "at_mark": [
+    {
+     "file": "vicara/send/pycompat.mts",
+     "find": "export function loads(text: string)"
+    }
+   ],
+   "at": [
+    "vicara/send/pycompat.mts:50"
+   ]
+  },
+  {
+   "entry": "sh site/build.sh",
+   "why": "製品の説明の頁を建てるだけで、働きを動かさない",
+   "at_mark": [
+    {
+     "file": "site/build.sh",
+     "find": "zensical build --strict -f mkdocs.ja.yml"
+    }
+   ],
+   "at": [
+    "site/build.sh:14"
+   ]
+  },
+  {
+   "entry": "job pages.yml#build",
+   "why": "製品の説明の頁で、働きを動かさない",
+   "at_mark": [
+    {
+     "file": ".github/workflows/pages.yml",
+     "find": "run: site/build.sh"
+    }
+   ],
+   "at": [
+    ".github/workflows/pages.yml:44"
+   ]
+  },
+  {
+   "entry": "job pages.yml#deploy",
+   "why": "製品の説明の頁で、働きを動かさない",
+   "at_mark": [
+    {
+     "file": ".github/workflows/pages.yml",
+     "find": "uses: actions/deploy-pages@"
+    }
+   ],
+   "at": [
+    ".github/workflows/pages.yml:62"
+   ]
+  },
+  {
+   "entry": "hook plugins/vicara/hooks/lib/_write_targets.mts",
+   "why": "run-guard と ci_local が読む部品",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/_write_targets.mts",
+     "find": "export function pyJoin(a: string, ...rest: string[]): string {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/_write_targets.mts:21"
+   ]
+  },
+  {
+   "entry": "hook plugins/vicara/hooks/lib/gate.mts",
+   "why": "どの門も読む部品で、単独では走らない",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/gate.mts",
+     "find": "export function deny(reason: string): void {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/gate.mts:398"
+   ]
+  },
+  {
+   "entry": "hook plugins/vicara/hooks/lib/rest.mts",
+   "why": "dispatch が読む部品",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/rest.mts",
+     "find": "export function settingsReach(env: NodeJS.ProcessEnv, data: string): boolean {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/rest.mts:48"
+   ]
+  },
+  {
+   "entry": "hook plugins/vicara/hooks/lib/standing-scan.mts",
+   "why": "ledger-watch が読む部品。約束の門は芯の src/standing-scan.ts を読む",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/standing-scan.mts",
+     "find": "renameSync(tmp, idxPath);"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/standing-scan.mts:136"
+   ]
+  },
+  {
+   "entry": "hook plugins/vicara/hooks/lib/usage-stops.mts",
+   "why": "usage_plan と usage-note が読む部品",
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/usage-stops.mts",
+     "find": "export const STOPS: Record<string"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/usage-stops.mts:12"
+   ]
+  }
+ ]
+}

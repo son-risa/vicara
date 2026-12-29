@@ -9394,5 +9394,17 @@
  "TST-2387": {
   "name": "TS の試験 test_gate_progress-judge.ts: **progress-judge: Haiku を待つ間の印の控えの答え（fallback）は、確率が 0.5 以上なら「聞いている」、未満なら「聞いていない」**",
   "runner": "contract"
+ },
+ "TST-2388": {
+  "name": "TS の試験 test_requirements.ts: 入口の表: 目録の入口はどれも、行か理由つきの outside にちょうど 1 回在り、頁の一覧は行と同じ",
+  "runner": "contract"
+ },
+ "TST-2389": {
+  "name": "TS の試験 test_requirements.ts: 入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 件で、from は在る行だけを指し、部品の無い入口は決めた数から増えない",
+  "runner": "contract"
+ },
+ "TST-2390": {
+  "name": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る",
+  "runner": "contract"
  }
 }
