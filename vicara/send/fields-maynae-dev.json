@@ -1181,6 +1181,9 @@
     "usage-note.py"
    ]
   },
+  "second": {
+   "kind": "D"
+  },
   "seeded": {
    "kind": "B"
   },
