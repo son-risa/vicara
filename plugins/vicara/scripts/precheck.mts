@@ -14,12 +14,20 @@
 //   宣言（ratchet.json）の命令の段と、test_* の file を全部、ci_local と同じ起こし方で。**走らせない物**: 契約試験の束ね（同じ file を束ねた物）・
 //   命令でない段（変異試験など）・前の記録で --max-sec より長かった file。走らせなかった物は終わりに名指すので、ここの緑を CI の緑と読まない。印は書かない。
 //
+// ## Names against the ledger, counted only / 名と台帳の照らし（数えるだけ）
+//   The names the tests just printed are held against the targets, the promises and test_binds.json, by the functions of the contract run and
+//   ledger-fit. Those two speak about 20 minutes into the CI; here the names are already at hand. **It never turns the exit code red** while
+//   its count is being watched (from 2026-12-29).
+//   いま走った試験が刷った名を、的・約束・test_binds.json と照らす。使う関数は束ね役と ledger-fit の物。その 2 つは CI の約 20 分後に言うが、
+//   名はここでもう手元に在る。数を見ている間（2026-12-29 から）は、**終了コードを赤にしない**。
+//
 // ## Use / 使い方
 //     node precheck.mts [--jobs N] [--max-sec N] [--list]
 //     exit 0 = all green / 1 = something is red / 2 = a bad argument
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { DECL, ROOT, dumpFull, knobs, run, stampPath, testCwdAndArg, tests } from "./ci_local.mts";
 
 export interface Job { name: string; cmd: string[]; cwd: string | null; ok: number[] }
@@ -72,6 +80,51 @@ export function redLines(out: string, n = 6): string[] {
   return (hit.length ? hit : all.slice(-n)).slice(0, n);
 }
 
+/** These tests are named by whether pgrep has -c: on a Mac the names differ from the ones the ledger holds, which are GitHub's /
+ *  pgrep に -c が在るかで名が変わる試験。Mac では、台帳に在る GitHub の名と違う */
+const BY_OS = /TS の試験 test_wiring\.ts: (?:在らない旗: |\*\*陽性対照: `pgrep -c`)/u;
+
+/** What the CI would say about names, from the output of the tests that just ran /
+ *  いま走った試験の出力から、CI が名について言うことを先に言う */
+export async function nameLines(root: string, done: { name: string; good: boolean; out: string }[]): Promise<string[]> {
+  const bundle = join(root, "plugins", "vicara", "tests", "run_contract.mts"), fit = join(root, "packages", "core", "bin", "ledger-fit.ts");
+  if (!existsSync(bundle) || !existsSync(fit)) return ["名と台帳の照らしはしていない: この木には束ね役（run_contract.mts）か ledger-fit.ts が無い"];
+  const c = await import(pathToFileURL(bundle).href) as typeof import("../tests/run_contract.mts");
+  const f = await import(pathToFileURL(fit).href) as typeof import("../../../packages/core/bin/ledger-fit.ts");
+  const json = (...p: string[]) => JSON.parse(readFileSync(join(root, ...p), "utf-8"));
+  const by = new Map(done.map((d) => [d.name, d]));
+  //   A red or skipped file did not print all its names: nothing is said about them / 赤い file と走らせなかった file は名が揃わないので、何も言わない
+  const unread = new Set<number>(), names: string[] = [];
+  c.TABLE.forEach((row, i) => {
+    const ds = row.files.map((x) => by.get(x));
+    if (ds.some((d) => !d?.good)) unread.add(i);
+    else for (const [, n] of ds.flatMap((d, k) => c.rowNames(row, d!.out, 0).slice(k ? 1 : 0))) names.push(n);
+  });
+  //   A promise's check may leave out its file, so with files unread it may belong to one of them. A target may not: a name no row can print is
+  //   wrong whatever was read (#105) / 約束の check は file を言わなくてよいので、読んでいない file の物かもしれない。的の名は違う: どの行も
+  //   刷れない名は、何を読んでいても誤り（#105）
+  const known = (needle: string, bare: boolean): boolean => { const at = c.rowsFor(needle, c.TABLE); return !at.some((i) => unread.has(i)) && (!bare || !unread.size || at.length > 0); };
+  //   The checks the contract run prints by itself have no test file; their names are read from its text / 束ね役が自分で刷る検査は試験の file が無い。名は本文から読む
+  const own = [...readFileSync(bundle, "utf-8").matchAll(/"機構",\s*(["`])(\*\*(?:\\.|(?!\1|\$\{).)*)/gu)].map((m) => m[2].replaceAll("\\", ""));
+  const all = [...names, ...own], plain = all.map((n) => n.replaceAll("**", ""));
+  const targets = [...new Set((json("plugins", "vicara", "tests", "mutations.json") as { expect_red: string }[]).map((m) => m.expect_red))];
+  const promises = json(".vicara", "ledger", "promises.json") as Record<string, { state?: string; check?: string }>;
+  const bad: string[] = [];
+  const hit = (label: string, needle: string, among: string[], bare: boolean): void => {
+    const n = among.filter((x) => x.includes(needle)).length;
+    if (n !== 1 && known(needle, bare)) bad.push(`${label}: ${n} 本に当たる（1 本でない）: ${needle}`);
+  };
+  for (const t of targets) hit("mutations.json の expect_red", t, all, false);
+  for (const [id, p] of Object.entries(promises)) if (!id.startsWith("_") && p.state === "active") hit(`promises.json の ${id}`, p.check ?? "", plain, true);
+  for (const n of c.dupNames(names)) bad.push(`同じ名の試験が 2 本以上: ${n}`);
+  const free = f.looseTests({ tests: json(".vicara", "ledger", "tests.json"), mutations: json(".vicara", "ledger", "mutations.json"), promises }, all);
+  const { held, errors } = f.readBinds(json(".vicara", "ledger", "test_binds.json"), promises, all, free);
+  for (const t of free) if (!held.has(t) && !BY_OS.test(t)) bad.push(`どの約束にも届かない試験（約束か test_binds.json に 1 行）: ${t}`);
+  if (!unread.size) for (const e of errors) if (!BY_OS.test(e)) bad.push(`test_binds.json: ${e}`);
+  return [`名と台帳の照らし（数えるだけで、赤に数えない）: 試験の名 ${names.length} 個・的の名 ${targets.length} 種、合わない物 ${bad.length} 件（OS で名が変わる試験は、約束への届きを見ていない）`
+    + (unread.size ? `（赤か走らせていない ${unread.size} 行の試験は照らしていない）` : ""), ...bad.map((b) => `    ${b}`)];
+}
+
 /** The seconds per file of the last local CI, or none / 前の手元 CI の file ごとの秒。無ければ空 */
 function lastSecs(): Record<string, number> {
   try { return (JSON.parse(readFileSync(stampPath(), "utf-8"))["秒"] ?? {}) as Record<string, number>; } catch { return {}; }
@@ -113,6 +166,8 @@ export async function main(argv: string[]): Promise<number> {
       if (!again.good) { Object.assign(d, again); continue; }
       d.good = true;
       beside.push(`${d.name}（1 回目の全文: ${dumpFull(`precheck-beside-${done.indexOf(d) + 1}-${d.name}`, d.out) ?? "残せなかった"}）`);
+      //   The red run may have stopped half way; the names are read from the run that ended / 赤の回は途中で落ちたかもしれない。名は走り切った回から読む
+      d.out = again.out;
     }
   } finally { rmSync(state, { recursive: true, force: true }); }
   const red = done.filter((d) => !d.good);
@@ -127,6 +182,9 @@ export async function main(argv: string[]): Promise<number> {
     const f = dumpFull(`precheck-${done.indexOf(d) + 1}-${d.name}`, d.out);
     if (f) console.log(`    全文: ${f}`);
   }
+  //   Counted only: whatever happens here, the exit code stays that of the runs / 数えるだけ。ここで何が起きても、終了コードは走った物で決まる
+  try { for (const l of await nameLines(ROOT, done)) console.log(l); }
+  catch (e) { console.log(`名と台帳の照らしはできなかった（赤に数えない）: ${e instanceof Error ? e.message : String(e)}`); }
   console.log(`\n走らせていない物: ${p.skipped.join("、")}`);
   return red.length ? 1 : 0;
 }

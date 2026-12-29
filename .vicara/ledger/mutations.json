@@ -26380,5 +26380,101 @@
   "why": "送りのフックの入れ方を守る約束が、その入口を持たない組に入る（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1132"
+ },
+ {
+  "key": "87870695ea96e152",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if (n !== 1 && known(needle, bare))",
+  "replace": "if (n > 1 && known(needle, bare))",
+  "expect_red": [
+   "TST-2405"
+  ],
+  "why": "どの試験にも当たらない的と約束を名指さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1133"
+ },
+ {
+  "key": "12f2d4150ea09cd1",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "for (const t of free) if (!held.has(t) && ",
+  "replace": "for (const t of [] as string[]) if (",
+  "expect_red": [
+   "TST-2405"
+  ],
+  "why": "どの約束にも届かない試験を名指さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1133"
+ },
+ {
+  "key": "5b8283b1836f6b7e",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if (!unread.size) for (const e of errors)",
+  "replace": "if (false) for (const e of errors)",
+  "expect_red": [
+   "TST-2405"
+  ],
+  "why": "結びの一覧の、走った試験に無い名を名指さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1133"
+ },
+ {
+  "key": "fa74a92285b30282",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "(?:在らない旗: |",
+  "replace": "(?:在らない印: |",
+  "expect_red": [
+   "TST-2405"
+  ],
+  "why": "Mac でだけ名の違う試験を、毎回、約束の無い試験と名指す（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1133"
+ },
+ {
+  "key": "65fe1448bdd1d37c",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "const all = [...names, ...own]",
+  "replace": "const all = [...names]",
+  "expect_red": [
+   "TST-2405"
+  ],
+  "why": "束ね役が自分で刷る検査を狙う正しい的を、食い違いと名指す（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1133"
+ },
+ {
+  "key": "6b1a28900cd035d5",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "if (ds.some((d) => !d?.good)) unread.add(i);",
+  "replace": "if (ds.some((d) => !d)) unread.add(i);",
+  "expect_red": [
+   "TST-2406"
+  ],
+  "why": "赤の試験の、揃わない名を台帳と照らす（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1134"
+ },
+ {
+  "key": "7f184e564e6e4b7b",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "(!bare || !unread.size || at.length > 0)",
+  "replace": "(!unread.size || at.length > 0)",
+  "expect_red": [
+   "TST-2406"
+  ],
+  "why": "赤の file が 1 本でも在ると、行き先の無い的の名を黙って通す。#105 の形（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1134"
+ },
+ {
+  "key": "6a6d29a5708f7a92",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "d.out = again.out;",
+  "replace": "",
+  "expect_red": [
+   "TST-2406"
+  ],
+  "why": "並べた回の途中までの名で照らし、正しい台帳を食い違いと名指す（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1134"
  }
 ]

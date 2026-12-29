@@ -18914,5 +18914,77 @@
     "promise": "PRM-1132",
     "why": "送りのフックの入れ方を守る約束が、その入口を持たない組に入る（2026-12-29）",
     "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "if (n !== 1 && known(needle, bare))",
+    "replace": "if (n > 1 && known(needle, bare))",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+    "promise": "PRM-1133",
+    "why": "どの試験にも当たらない的と約束を名指さない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "for (const t of free) if (!held.has(t) && ",
+    "replace": "for (const t of [] as string[]) if (",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+    "promise": "PRM-1133",
+    "why": "どの約束にも届かない試験を名指さない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "if (!unread.size) for (const e of errors)",
+    "replace": "if (false) for (const e of errors)",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+    "promise": "PRM-1133",
+    "why": "結びの一覧の、走った試験に無い名を名指さない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "(?:在らない旗: |",
+    "replace": "(?:在らない印: |",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+    "promise": "PRM-1133",
+    "why": "Mac でだけ名の違う試験を、毎回、約束の無い試験と名指す（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "const all = [...names, ...own]",
+    "replace": "const all = [...names]",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
+    "promise": "PRM-1133",
+    "why": "束ね役が自分で刷る検査を狙う正しい的を、食い違いと名指す（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "if (ds.some((d) => !d?.good)) unread.add(i);",
+    "replace": "if (ds.some((d) => !d)) unread.add(i);",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う",
+    "promise": "PRM-1134",
+    "why": "赤の試験の、揃わない名を台帳と照らす（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "(!bare || !unread.size || at.length > 0)",
+    "replace": "(!unread.size || at.length > 0)",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う",
+    "promise": "PRM-1134",
+    "why": "赤の file が 1 本でも在ると、行き先の無い的の名を黙って通す。#105 の形（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/precheck.mts",
+    "find": "d.out = again.out;",
+    "replace": "",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う",
+    "promise": "PRM-1134",
+    "why": "並べた回の途中までの名で照らし、正しい台帳を食い違いと名指す（2026-12-29）",
+    "by": "skill"
   }
 ]

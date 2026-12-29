@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TABLE } from "./run_contract.mts";
 
 const TOOL = join(dirname(dirname(fileURLToPath(import.meta.url))), "scripts", "precheck.mts");
 const red = (word: string): string => `console.log("not ok 1 - ${word}"); process.exitCode = 1;\n`;
@@ -15,7 +16,7 @@ function go(files: Record<string, string>, stages: unknown[], secs: Record<strin
   const d = mkdtempSync(join(tmpdir(), "precheck-test-"));
   try {
     mkdirSync(join(d, "tests")); mkdirSync(join(d, "st"));
-    for (const [n, body] of Object.entries(files)) writeFileSync(join(d, n), body);
+    for (const [n, body] of Object.entries(files)) { mkdirSync(dirname(join(d, n)), { recursive: true }); writeFileSync(join(d, n), body); }
     writeFileSync(join(d, "ratchet.json"), JSON.stringify({ ci_local: { stages } }));
     writeFileSync(join(d, "st", "ci-local.json"), JSON.stringify({ "秒": secs }));
     const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_CI_ROOT: d, MAYNAE_STATE_DIR: join(d, "st"), GIT_AUTHOR_NAME: "someone", GIT_COMMITTER_NAME: "someone", XDG_STATE_HOME: join(d, "st") };
@@ -79,4 +80,58 @@ test("precheck: 並べたときだけの赤は、単独で走らせ直し、赤�
   const clean = `const fs = require("node:fs"); const m = process.env.MAYNAE_STATE_DIR + "/seen"; if (!fs.existsSync(m)) { fs.writeFileSync(m, ""); console.log("not ok 1 - clean-red"); process.exitCode = 1; }\n`;
   const r3 = go({ "stage.js": "", "tests/test_clean.js": clean }, STAGES, {});
   assert.equal(r3.rc, 1, r3.out);
+});
+
+const REPO = join(dirname(TOOL), "..", "..", "..");
+const say = (...names: string[]): string => names.map((n) => `console.log("✔ ${n} (1ms)");`).join("\n") + "\n";
+/** The files of a tree whose table and ledger are small, read with the real functions / 表と台帳だけが小さい木の file。読む関数は本物 */
+function ledger(rows: unknown[], targets: string[], promises: unknown, binds: unknown): Record<string, string> {
+  const real = (f: string): string => JSON.stringify(join(REPO, f));
+  return {
+    "plugins/vicara/tests/run_contract.mts": `export { rowNames, rowsFor, dupNames } from ${real("plugins/vicara/tests/run_contract.mts")};\nexport const TABLE = ${JSON.stringify(rows)};\nconst check = (..._: unknown[]): void => {};\ncheck(true, "機構", "**束ね役が自分で刷る検査**（1 件）");\n`,
+    "packages/core/bin/ledger-fit.ts": `export { looseTests, readBinds } from ${real("packages/core/bin/ledger-fit.ts")};\n`,
+    "plugins/vicara/tests/mutations.json": JSON.stringify(targets.map((t) => ({ expect_red: t }))),
+    ".vicara/ledger/promises.json": JSON.stringify(promises), ".vicara/ledger/test_binds.json": JSON.stringify(binds),
+    ".vicara/ledger/tests.json": JSON.stringify(Object.fromEntries(targets.map((t, i) => [`TST-${i}`, { name: t }]))),
+    ".vicara/ledger/mutations.json": JSON.stringify(targets.map((_, i) => ({ expect_red: [`TST-${i}`] }))),
+  };
+}
+//   ledger-fit knows the headings of the real table, so A borrows one / ledger-fit は本物の表の見出しを知っているので、A はその 1 つを借りる
+const A = { files: ["tests/test_a.js"], umb: TABLE.find((r) => r.each)!.umb, each: "test_a.js" }, B = { files: ["tests/test_b.js"], umb: "**b の試験が通る**" },
+  W = { files: ["tests/test_w.js"], umb: TABLE.filter((r) => r.each)[1].umb, each: "test_wiring.ts" };
+
+test("precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま", () => {
+  const h = "TS の試験 test_a.js: ";
+  const files = { "stage.js": "", "tests/test_a.js": say("one", "two", "**bold**", "free", "tied"), "tests/test_b.js": "", "tests/test_w.js": say("在らない旗: x → 通す") };
+  const good = ledger([A, B, W], [h + "one", h + "**bold**", "**b の試験が通る**", "**束ね役が自分で刷る検査**"],
+    { _why: "x", "PRM-1": { state: "active", check: h + "two" }, "PRM-2": { state: "retired", check: "gone" }, "PRM-3": { state: "active", check: h + "bold" } },
+    { binds: { "PRM-1": [h + "tied"] }, apart: { why: [h + "free"] } });
+  const ok = go({ ...files, ...good }, STAGES, {});
+  assert.equal(ok.rc, 0, ok.out);
+  assert.match(ok.out, /的の名 4 種、合わない物 0 件（OS で名が変わる試験は、約束への届きを見ていない）\n/u);
+  const bad = go({ ...files, ...ledger([A, B], [h + "one", h + "bold", h + "t"],
+    { "PRM-1": { state: "active", check: h + "gone" } }, { binds: { "PRM-1": [h + "nobody"] }, apart: {} }) }, STAGES, {});
+  assert.equal(bad.rc, 0, bad.out);
+  for (const w of [`mutations.json の expect_red: 0 本に当たる（1 本でない）: ${h}bold`, `mutations.json の expect_red: 2 本に当たる（1 本でない）: ${h}t`,
+    `promises.json の PRM-1: 0 本に当たる（1 本でない）: ${h}gone`, `1 行）: ${h}free`, "test_binds.json: PRM-1: no such test ran"]) assert.ok(bad.out.includes(w), `${w} が無い: ${bad.out}`);
+  //   A ledger that cannot be read is said, and does not turn the runs red / 読めない台帳は、そう言うだけで赤にしない
+  const broken = go({ ...files, ...good, ".vicara/ledger/promises.json": "{" }, STAGES, {});
+  assert.equal(broken.rc, 0, broken.out);
+  assert.ok(broken.out.includes("照らしはできなかった"), broken.out);
+  const none = go({ "stage.js": "" }, STAGES, {});
+  assert.ok(none.rc === 0 && none.out.includes("照らしはしていない"), none.out);
+});
+
+test("precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う", () => {
+  const files = ledger([A, B], ["TS の試験 test_a.js: one", "**束ね役が自分で刷る検査**", "a の題の無い名"], { "PRM-1": { state: "active", check: "b の試験が通る" } }, { binds: { "PRM-1": ["x"] }, apart: {} });
+  const r = go({ ...files, "stage.js": "", "tests/test_a.js": red("a-red"), "tests/test_b.js": "" }, STAGES, { "tests/test_b.js": 301 });
+  assert.equal(r.rc, 1, r.out);
+  assert.match(r.out, /合わない物 1 件（[^）]+）（赤か走らせていない 2 行の試験は照らしていない）/u);
+  //   No row can print this name, read or not / どの行も刷れない名は、読んでいなくても名指す
+  assert.ok(r.out.includes("mutations.json の expect_red: 0 本に当たる（1 本でない）: a の題の無い名"), r.out);
+  //   Red side by side after one name, green alone with two: the names come from the run alone / 並べた回は名を 1 つ刷って赤、単独では 2 つ刷って緑。名は単独の回から
+  const once = `const fs = require("node:fs"); const m = __dirname + "/mark"; ${say("one")} if (!fs.existsSync(m)) { fs.writeFileSync(m, ""); process.exitCode = 1; } else { ${say("two")} }\n`;
+  const h = "TS の試験 test_a.js: ";
+  const r2 = go({ ...ledger([A], [h + "one", h + "two", "**束ね役が自分で刷る検査**"], {}, { binds: {}, apart: {} }), "stage.js": "", "tests/test_a.js": once }, STAGES, {});
+  assert.ok(r2.out.includes("並べたときだけ赤") && /合わない物 0 件/u.test(r2.out), r2.out);
 });
