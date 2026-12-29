@@ -9474,5 +9474,9 @@
  "TST-2407": {
   "name": "TS の試験 test_precheck.ts: precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す",
   "runner": "contract"
+ },
+ "TST-2408": {
+  "name": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）",
+  "runner": "contract"
  }
 }

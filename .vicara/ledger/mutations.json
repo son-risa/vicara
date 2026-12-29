@@ -26560,5 +26560,53 @@
   "why": "走らせなかった段を名指さず、緑だけを見せる（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1135"
+ },
+ {
+  "key": "18c856f90d731359",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "res[`before ${test}`] = r;",
+  "replace": "void r;",
+  "expect_red": [
+   "TST-2408"
+  ],
+  "why": "飛ばした試験の名を結果に残さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1136"
+ },
+ {
+  "key": "e35bd7e38deee759",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "if (again && r !== \"green\") ",
+  "replace": "if (r !== \"green\") ",
+  "expect_red": [
+   "TST-2408"
+  ],
+  "why": "空いている時の点検の結果にも、的でない鍵が混ざる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1136"
+ },
+ {
+  "key": "d7c833759789f515",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "how[p[k]]))].join(\"・\")",
+  "replace": "how[p[k]]))][0]",
+  "expect_red": [
+   "TST-2408"
+  ],
+  "why": "分ごとに終わり方が違う試験を、いつも同じ終わり方だと見せる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1136"
+ },
+ {
+  "key": "f1d235758fe56c75",
+  "file": "plugins/vicara/scripts/mutation_auto.mts",
+  "find": "...(skipped.length ? [",
+  "replace": "...(false ? [",
+  "expect_red": [
+   "TST-2408"
+  ],
+  "why": "結果に残した名を、一覧に出さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1136"
  }
 ]

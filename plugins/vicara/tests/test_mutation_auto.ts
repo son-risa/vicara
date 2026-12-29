@@ -129,6 +129,25 @@ test("自動の的の週 1 の走行: **赤くならなかった的だけを、�
   assert.deepEqual([...new Set(calls)], [own]);
 });
 
+test("自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）", () => {
+  const d = tree(GOOD), T = "plugins/vicara/tests";
+  for (const f of ["test_a_red.ts", "test_b_slow.ts", "test_c_ok.ts"]) writeFileSync(join(d, T, f), "// a-guard.mts");
+  const ts = A.generate(d), run = (_t: string, f: string) => (f.endsWith("test_a_red.ts") ? "red" as const : f.endsWith("test_b_slow.ts") ? "timeout" as const : "green" as const);
+  const res = A.runAuto(d, ts, 60, run, () => true, true);
+  assert.deepEqual(Object.entries(res).filter(([k]) => !ts.some((t) => t.key === k)), [[`before ${T}/test_a_red.ts`, "red"], [`before ${T}/test_b_slow.ts`, "timeout"]]);
+  //   Three parts: one file always red, one that ends in a different way in each / 3 つの分: 1 つはいつも赤、もう 1 つは終わり方が分ごとに違う
+  const half = (i: number) => Object.fromEntries(A.shardOf(ts, `${i}/2`).map((t) => [t.key, res[t.key]]));
+  const red = { [`before ${T}/test_a_red.ts`]: "red" as const }, slow = { [`before ${T}/test_b_slow.ts`]: "timeout" as const };
+  const r = A.report(ts, [{ ...half(1), ...red }, { ...half(2), ...red, [`before ${T}/test_b_slow.ts`]: "died" as const }, slow]);
+  assert.equal(r.rc, 0, r.lines.join("\n"));
+  assert.deepEqual(r.lines.slice(-3).map((l) => l.trim()), [r.lines.at(-3)!, `- ${T}/test_a_red.ts（赤）`, `- ${T}/test_b_slow.ts（途中で落ちた・時間切れ）`]);
+  assert.ok(r.lines.at(-3)!.includes("壊す前から緑でなく"), r.lines.join("\n"));
+  assert.ok(!A.report(ts, [{ ...half(1), ...half(2) }]).lines.some((l) => l.includes("壊す前から")));
+  //   A gate's own test that is not green is named by the weekly run only / 門の専用の試験が緑でないときも、名を出すのは週 1 の走行だけ
+  const none = (again: boolean) => Object.keys(A.runAuto(d, ts, 60, () => "red", () => true, again)).filter((k) => k.startsWith("before "));
+  assert.deepEqual([none(true), none(false)], [[`before ${ts[0].test}`], []]);
+});
+
 test("自動の的の週 1 の走行: **本物の命令も、専用の試験が見ていない行を、門の名を書いたほかの試験で当て直す**", () => {
   const d = tree(GOOD), res = join(mkdtempSync(join(tmpdir(), "auto-again-")), "1.json"), other = "plugins/vicara/tests/test_b.ts";
   writeFileSync(join(d, other), 'import assert from "node:assert/strict";\nimport { unused } from "../hooks/a-guard.mts";\nassert.equal(unused, true);\n');
