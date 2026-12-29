@@ -356,8 +356,8 @@
    "name": "env:MAYNAE_CI_OVERLAP",
    "default": "無し",
    "effect": {
-    "ja": "1 なら、手元 CI で変異の段を他の段と重ねて走らせる。",
-    "en": "With 1, local CI runs the mutation step alongside other steps."
+    "ja": "1 なら、ほかの変異の走行が動いていても手元 CI を止めずに走らせる。通したことは記録に残る。",
+    "en": "With 1, local CI runs even while another mutation run is alive. That it was let through is recorded."
    },
    "ops": [
     "A-041"
@@ -377,8 +377,8 @@
    "name": "env:MAYNAE_CI_OVERLAP_LOG",
    "default": "状態の置き場の ci-overlap.jsonl",
    "effect": {
-    "ja": "重ねて走らせた記録を書く file が変わる。",
-    "en": "Changes the file that records overlapped CI runs."
+    "ja": "ほかの変異の走行と重なるかの判定を書く file が変わる。",
+    "en": "Changes the file that records whether local CI overlapped another mutation run."
    },
    "ops": [
     "A-041"

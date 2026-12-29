@@ -86,8 +86,8 @@
  {
   "id": "T-03",
   "goal": {
-   "ja": "毎日、変異の的を当て直す",
-   "en": "Apply the mutation targets again every day"
+   "ja": "毎日、変異の的のうち当て直す物を決めて当てる",
+   "en": "Decide every day which mutation targets to apply again, and apply them"
   },
   "steps": [
    {
@@ -128,8 +128,8 @@
     "id": "T-03-4",
     "who": "GitHub",
     "does": {
-     "ja": "残した全件の結果が古ければ赤にする",
-     "en": "Turn red when the kept full run is too old"
+     "ja": "全部を当てる日に、残した全件の結果が古ければ赤にする",
+     "en": "On a day when all targets run, turn red if the kept full run is too old"
     },
     "ops": [
      "A-081"

@@ -1,5 +1,5 @@
 {
- "_note": "データの表。vicara が書く・読む file の種類ごとに 1 行。writers と readers は入口の番号。writers が空の行は、人かほかの道具が書く。一時の写しと、生成の頁は入れない",
+ "_note": "データの表。vicara が書く・読む file の種類ごとに 1 行。writers と readers は入口の番号。writers が空の行は、人かほかの道具が書く。readers は主な入口で、共通の部品を通して読む入口は載っていないことがある。一時の写しと、生成の頁は入れない",
  "DMR": [
   {
    "id": "D-001",
@@ -16,7 +16,9 @@
     "A-065",
     "A-043",
     "A-073",
-    "A-058"
+    "A-058",
+    "A-040",
+    "A-027"
    ],
    "at_mark": [
     {
@@ -299,7 +301,8 @@
     "A-025"
    ],
    "readers": [
-    "A-064"
+    "A-064",
+    "A-025"
    ],
    "at_mark": [
     {
@@ -495,7 +498,11 @@
    "writers": [],
    "readers": [
     "A-018",
-    "A-023"
+    "A-023",
+    "A-004",
+    "A-012",
+    "A-019",
+    "A-011"
    ],
    "at_mark": [
     {
@@ -577,7 +584,8 @@
     "en": "Latest result for each target"
    },
    "writers": [
-    "A-012"
+    "A-012",
+    "A-084"
    ],
    "readers": [
     "A-012",
@@ -695,11 +703,14 @@
     "en": "Marks showing a mutation run and its groups"
    },
    "writers": [
-    "A-023"
+    "A-023",
+    "A-041",
+    "A-032"
    ],
    "readers": [
     "A-041",
-    "A-054"
+    "A-054",
+    "A-032"
    ],
    "at_mark": [
     {
@@ -723,7 +734,8 @@
    ],
    "readers": [
     "A-083",
-    "A-054"
+    "A-054",
+    "A-012"
    ],
    "at_mark": [
     {
@@ -796,7 +808,8 @@
    "readers": [
     "A-022",
     "A-021",
-    "A-008"
+    "A-008",
+    "A-096"
    ],
    "at_mark": [
     {
@@ -893,11 +906,11 @@
    "at_mark": [
     {
      "file": "plugins/vicara/scripts/behavior_mutation.mts",
-     "find": "writeFileSync(`${path}.lock`, String(process.pid));"
+     "find": "appendFileSync(path, JSON.stringify(row) + \"\\n\");"
     }
    ],
    "at": [
-    "plugins/vicara/scripts/behavior_mutation.mts:462"
+    "plugins/vicara/scripts/behavior_mutation.mts:506"
    ]
   },
   {
@@ -946,10 +959,10 @@
   },
   {
    "id": "D-041",
-   "name": "手元 CI の重ねの記録 ci-overlap.jsonl",
+   "name": "手元 CI の重なりの判定の記録 ci-overlap.jsonl",
    "what": {
-    "ja": "段を重ねた走行の記録",
-    "en": "Log of overlapped CI runs"
+    "ja": "ほかの変異の走行と重なるかの判定。走行ごとに 1 行",
+    "en": "Whether each local CI run overlapped another mutation run, one row each"
    },
    "writers": [
     "A-041"
