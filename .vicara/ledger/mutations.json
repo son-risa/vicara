@@ -26032,5 +26032,41 @@
   "why": "Haiku が間に合わないとき答えが逆になり、進み具合の問いを見逃し、違う文を止める",
   "by": "skill",
   "promise": "PRM-419"
+ },
+ {
+  "key": "d39c4b127bbe27e3",
+  "file": "docs/requirements/data/settings.json",
+  "find": "\"name\": \"env:MAYNAE_IDLE_NIGHT\"",
+  "replace": "\"name\": \"env:MAYNAE_IDLE_NIHGT\"",
+  "expect_red": [
+   "TST-2391"
+  ],
+  "why": "表の名がコードの読む名と違っても、誰も気づかない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1119"
+ },
+ {
+  "key": "0da39d1881475bbe",
+  "file": "docs/requirements/data/links.json",
+  "find": "\"holesMax\": 55",
+  "replace": "\"holesMax\": 56",
+  "expect_red": [
+   "TST-2392"
+  ],
+  "why": "穴が 1 つ増えても通り、要件の無い行が黙って積もる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1120"
+ },
+ {
+  "key": "1bb17dd52755b90e",
+  "file": "docs/requirements/data/dmodel.json",
+  "find": "\"find\": \"writeFileSync(tmp, dumpJson(d));\"",
+  "replace": "\"find\": \"writeFileSync(tmp, noSuchJson(d));\"",
+  "expect_red": [
+   "TST-2392"
+  ],
+  "why": "目印の字がコードから消えても、データの表は古い行を指したままになる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1120"
  }
 ]

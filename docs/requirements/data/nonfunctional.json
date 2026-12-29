@@ -1,4 +1,121 @@
 {
- "_note": "非機能要件はまだ棚卸ししていない。空のままにして、0 件と読まない",
- "NF": []
+ "_note": "非機能要件。値はコードと workflow に在る物だけを書いた。外の基準（IPA など）の項目との照らし合わせは、まだしていない",
+ "NF": [
+  {
+   "id": "NF-1",
+   "kind": "level",
+   "ipa": [],
+   "en": "A gate is cut off after 10 seconds. Claude Code cuts off the whole entry after 30 seconds.",
+   "ja": "門 1 本は 10 秒で打ち切る。受け口の全体は、Claude Code の側で 30 秒で打ち切られる。",
+   "verify": [
+    {
+     "how": "test",
+     "ref": ".github/workflows/check-skills.yml#test"
+    }
+   ],
+   "links": [
+    "A-088"
+   ]
+  },
+  {
+   "id": "NF-2",
+   "kind": "level",
+   "ipa": [],
+   "en": "Which mutation targets to apply again is decided every day. All of them run when no full run is kept, when 10% or more changed, or after 7 days with at least one change. On other days only the changed ones run, and none when nothing changed. On a day when all run, a kept full run older than 9 days turns the check red.",
+   "ja": "当て直す変異の的は毎日決める。全部を当てるのは、残した全件の結果が無いとき、10% 以上が変わったとき、または 7 日たって変わりが在るとき。ほかの日は変わった的だけで、変わりが無ければ当てない。全部を当てる日に、残した全件の結果が 9 日より古ければ赤になる。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/mutation.yml#decide"
+    },
+    {
+     "how": "ci",
+     "ref": ".github/workflows/mutation.yml#stale"
+    }
+   ],
+   "links": [
+    "A-080",
+    "A-081"
+   ]
+  },
+  {
+   "id": "NF-3",
+   "kind": "level",
+   "ipa": [],
+   "en": "Pattern-made targets are applied once a week.",
+   "ja": "型から作った的は、毎週 1 回当てる。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/mutation-auto.yml#shard"
+    }
+   ],
+   "links": [
+    "A-078"
+   ]
+  },
+  {
+   "id": "NF-4",
+   "kind": "list",
+   "ipa": [],
+   "en": "Environments: Node.js 23.6 or later on macOS, and Node.js 24 on Ubuntu in CI (CI checks only the Ubuntu side). The .ts and .mts files run without a build.",
+   "ja": "動く環境: 手元は Node.js 23.6 以降の macOS、CI は Node.js 24 の Ubuntu（CI が確かめるのは Ubuntu の側だけ）。.ts と .mts を組み立てずに走らせる。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/check-skills.yml#test"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "NF-5",
+   "kind": "list",
+   "ipa": [],
+   "en": "Languages of the gates' messages: Japanese and English.",
+   "ja": "門の文の言語: 日本語と英語。",
+   "verify": [
+    {
+     "how": "test",
+     "ref": ".github/workflows/check-skills.yml#test"
+    }
+   ],
+   "links": [
+    "ST-042"
+   ]
+  },
+  {
+   "id": "NF-6",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "All promise tests run on every pull request. They also run on every change to main, except when a pull request of this repository already passed them on a tree with the same content.",
+   "ja": "約束試験は PR ごとに全部走る。本線への取り込みでも走り、飛ばすのは、同じ中身の木をこの repo の PR の走行が緑で通していたときだけ。",
+   "verify": [
+    {
+     "how": "test",
+     "ref": ".github/workflows/check-skills.yml#test"
+    }
+   ],
+   "links": [
+    "A-076"
+   ]
+  },
+  {
+   "id": "NF-7",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "The mutation targets that a change can affect are applied on every pull request. One target that stays green turns the check red.",
+   "ja": "変えた所に掛かる変異の的は、PR ごとに当てる。緑のままの的が 1 本でも在れば赤になる。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/check-skills.yml#test"
+    }
+   ],
+   "links": [
+    "A-076",
+    "A-023"
+   ]
+  }
+ ]
 }

@@ -9406,5 +9406,13 @@
  "TST-2390": {
   "name": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る",
   "runner": "contract"
+ },
+ "TST-2391": {
+  "name": "TS の試験 test_requirements.ts: 要件の表: コードが直に読む環境変数はどれも、設定の表か理由つきの outsideEnv にちょうど 1 回在り、読まれない名は無い",
+  "runner": "contract"
+ },
+ "TST-2392": {
+  "name": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ",
+  "runner": "contract"
  }
 }

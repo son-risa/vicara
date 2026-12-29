@@ -18653,5 +18653,32 @@
     "promise": "PRM-419",
     "why": "Haiku が間に合わないとき答えが逆になり、進み具合の問いを見逃し、違う文を止める",
     "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/settings.json",
+    "find": "\"name\": \"env:MAYNAE_IDLE_NIGHT\"",
+    "replace": "\"name\": \"env:MAYNAE_IDLE_NIHGT\"",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: コードが直に読む環境変数はどれも、設定の表か理由つきの outsideEnv にちょうど 1 回在り、読まれない名は無い",
+    "promise": "PRM-1119",
+    "why": "表の名がコードの読む名と違っても、誰も気づかない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/links.json",
+    "find": "\"holesMax\": 55",
+    "replace": "\"holesMax\": 56",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ",
+    "promise": "PRM-1120",
+    "why": "穴が 1 つ増えても通り、要件の無い行が黙って積もる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "docs/requirements/data/dmodel.json",
+    "find": "\"find\": \"writeFileSync(tmp, dumpJson(d));\"",
+    "replace": "\"find\": \"writeFileSync(tmp, noSuchJson(d));\"",
+    "expect_red": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ",
+    "promise": "PRM-1120",
+    "why": "目印の字がコードから消えても、データの表は古い行を指したままになる（2026-12-29）",
+    "by": "skill"
   }
 ]

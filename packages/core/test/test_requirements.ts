@@ -173,3 +173,43 @@ test("入口の表: 在処の目印の字は、名指す file にちょうど 1 
   }
   assert.deepEqual(bad, []);
 });
+
+//   The other lists / ほかの覧
+type Item = { id: string; name?: string; ops?: string[]; writers?: string[]; readers?: string[]; at_mark?: Mark[]; system?: string };
+const listsOf = (): { ST: Item[]; XS: Item[]; XO: Item[]; DMR: Item[]; steps: Item[]; outsideEnv: { name: string; why: string }[] } => {
+  const st = real(DATA + "settings.json"), ex = real(DATA + "external.json"), dm = real(DATA + "dmodel.json"), tj = real(DATA + "steps.json");
+  return { ST: st.ST, outsideEnv: st.outsideEnv, XS: ex.XS, XO: ex.XO, DMR: dm.DMR, steps: (tj as { steps: Item[] }[]).flatMap((t) => t.steps) };
+};
+
+test("要件の表: コードが直に読む環境変数はどれも、設定の表か理由つきの outsideEnv にちょうど 1 回在り、読まれない名は無い", () => {
+  const r = spawnSync("git", ["-C", ROOT, "ls-files", "*.ts", "*.mts"], { encoding: "utf-8" });
+  assert.equal(r.status, 0, r.stderr);
+  const files = r.stdout.trim().split("\n").filter((f) => !/vendor\/|(^|\/)tests?\//u.test(f));
+  assert.ok(files.length > 50, String(files.length));
+  const read = new Set(files.flatMap((f) => [...readFileSync(join(ROOT, f), "utf-8").matchAll(/\benv(?:\.|\["|\(")([A-Z][A-Z0-9_]+)\b/gu)].map((m) => m[1]!)));
+  const { ST, outsideEnv } = listsOf();
+  const listed = [...ST.filter((s) => s.name!.startsWith("env:")).map((s) => s.name!.slice(4)), ...outsideEnv.map((o) => o.name)];
+  assert.deepEqual(listed.sort(), [...read].sort());
+  assert.deepEqual(outsideEnv.filter((o) => !o.why.trim()), []);
+});
+
+test("要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ", () => {
+  const l = listsOf(), items = [...l.ST, ...l.XS, ...l.XO, ...l.DMR, ...l.steps], ids = items.map((i) => i.id), ways = rowsOf().map((r) => r.id);
+  const of = (i: Item) => [...(i.ops ?? []), ...(i.writers ?? []), ...(i.readers ?? [])];
+  assert.deepEqual(ids.filter((x, n) => ids.indexOf(x) !== n), []);
+  assert.deepEqual(items.flatMap((i) => of(i).filter((w) => !ways.includes(w)).map((w) => `${i.id}: ${w}`)), []);
+  assert.deepEqual(l.XO.filter((x) => !l.XS.some((s) => s.id === x.system)).map((x) => x.id), []);
+  const bad: string[] = [];
+  for (const i of [...l.ST, ...l.XO, ...l.DMR]) {
+    if (!i.at_mark?.length) bad.push(i.id);
+    for (const m of i.at_mark ?? []) if (!m.find || readFileSync(join(ROOT, m.file), "utf-8").split(m.find).length !== 2) bad.push(`${i.id}: ${m.find}`);
+  }
+  assert.deepEqual(bad, []);
+  const from = new Set((real(DATA + "details.json") as { RD: { from: string[] }[] }).RD.flatMap((d) => d.from));
+  const settled = (real(DATA + "no_detail.json") as { ND: { id: string; ja: string }[] }).ND;
+  assert.deepEqual(settled.filter((n) => !n.ja.trim() || !ids.includes(n.id)), []);
+  const holes = items.filter((i) => !of(i).some((w) => from.has(w)) && !from.has(i.id) && !settled.some((n) => n.id === i.id)).length;
+  //   links.ts counts a way in without a part twice: as a row and as a route / links.ts は、部品の無い入口を、行と経路で 2 回数える
+  const { unlinked } = real(DATA + "rows.json") as { unlinked: number };
+  assert.equal(holes + unlinked * 2, (real(DATA + "links.json") as { holesMax: number }).holesMax, "減ったなら holesMax を下げる。増えたなら要件に結ぶか、理由を no_detail.json に書く");
+});

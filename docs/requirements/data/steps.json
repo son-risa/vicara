@@ -1,0 +1,243 @@
+[
+ {
+  "id": "T-01",
+  "goal": {
+   "ja": "vicara を入れる",
+   "en": "Install vicara"
+  },
+  "steps": [
+   {
+    "id": "T-01-1",
+    "who": "利用者",
+    "does": {
+     "ja": "claude plugin marketplace add と claude plugin install を打ち、会話を開き直す",
+     "en": "Run claude plugin marketplace add and claude plugin install, then reopen the conversation"
+    },
+    "ops": []
+   },
+   {
+    "id": "T-01-2",
+    "who": "vicara",
+    "does": {
+     "ja": "会話の行事ごとに、受け口が門を走らせる",
+     "en": "At each event of a conversation, the entry runs the gates"
+    },
+    "ops": [
+     "A-088"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-02",
+  "goal": {
+   "ja": "直しを 1 本取り込む",
+   "en": "Land one change"
+  },
+  "steps": [
+   {
+    "id": "T-02-1",
+    "who": "直す人",
+    "does": {
+     "ja": "軽い検査を並べて走らせ、赤を全部見る",
+     "en": "Run the short checks side by side and see every red"
+    },
+    "ops": [
+     "A-056"
+    ]
+   },
+   {
+    "id": "T-02-2",
+    "who": "査読する人",
+    "does": {
+     "ja": "差分を読み、指摘を記録に残す",
+     "en": "Read the change and record the findings"
+    },
+    "ops": [
+     "A-110",
+     "A-021"
+    ]
+   },
+   {
+    "id": "T-02-3",
+    "who": "vicara",
+    "does": {
+     "ja": "公開の repo へ送る前に、出てはいけない語と秘密を確かめる",
+     "en": "Before a push to a public repository, look for words and secrets that must not go out"
+    },
+    "ops": [
+     "A-097"
+    ]
+   },
+   {
+    "id": "T-02-4",
+    "who": "GitHub",
+    "does": {
+     "ja": "型・要件・試験と、変えた所の的を走らせる",
+     "en": "Run the types, the requirements, the tests and the targets of what changed"
+    },
+    "ops": [
+     "A-076",
+     "A-077"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-03",
+  "goal": {
+   "ja": "毎日、変異の的のうち当て直す物を決めて当てる",
+   "en": "Decide every day which mutation targets to apply again, and apply them"
+  },
+  "steps": [
+   {
+    "id": "T-03-1",
+    "who": "GitHub",
+    "does": {
+     "ja": "今日走らせる的を決める",
+     "en": "Decide which targets to run today"
+    },
+    "ops": [
+     "A-080"
+    ]
+   },
+   {
+    "id": "T-03-2",
+    "who": "GitHub",
+    "does": {
+     "ja": "分けて当てる",
+     "en": "Apply them in shards"
+    },
+    "ops": [
+     "A-082"
+    ]
+   },
+   {
+    "id": "T-03-3",
+    "who": "GitHub",
+    "does": {
+     "ja": "結果を束ね、台帳に写す PR を開く",
+     "en": "Merge the results and open a pull request that copies them into the ledger"
+    },
+    "ops": [
+     "A-083",
+     "A-084"
+    ]
+   },
+   {
+    "id": "T-03-4",
+    "who": "GitHub",
+    "does": {
+     "ja": "全部を当てる日に、残した全件の結果が古ければ赤にする",
+     "en": "On a day when all targets run, turn red if the kept full run is too old"
+    },
+    "ops": [
+     "A-081"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-04",
+  "goal": {
+   "ja": "毎週、型から作った的で、試験の無い行を探す",
+   "en": "Look every week for lines without a test, with pattern-made targets"
+  },
+  "steps": [
+   {
+    "id": "T-04-1",
+    "who": "GitHub",
+    "does": {
+     "ja": "的を作って分けて当てる",
+     "en": "Make the targets and apply them in shards"
+    },
+    "ops": [
+     "A-078"
+    ]
+   },
+   {
+    "id": "T-04-2",
+    "who": "GitHub",
+    "does": {
+     "ja": "緑のままの的を一覧にする",
+     "en": "List the targets that stayed green"
+    },
+    "ops": [
+     "A-079"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-05",
+  "goal": {
+   "ja": "maynae の新しい版を取り込む",
+   "en": "Take in a new version of maynae"
+  },
+  "steps": [
+   {
+    "id": "T-05-1",
+    "who": "直す人",
+    "does": {
+     "ja": "版を決めて写し、指紋を確かめる",
+     "en": "Copy a chosen version and check its fingerprints"
+    },
+    "ops": [
+     "A-068"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-06",
+  "goal": {
+   "ja": "ほかの機械の門の記録を集める",
+   "en": "Collect the gate records of the other machines"
+  },
+  "steps": [
+   {
+    "id": "T-06-1",
+    "who": "決まった時刻の起こし",
+    "does": {
+     "ja": "相手の機械で隠してから持ち帰り、欄の名簿で確かめる",
+     "en": "Mask on the other machine, bring the rows back, and check them against the list of fields"
+    },
+    "ops": [
+     "A-073",
+     "A-071"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-07",
+  "goal": {
+   "ja": "空いている時に的を点検する",
+   "en": "Check targets while the computer is idle"
+  },
+  "steps": [
+   {
+    "id": "T-07-1",
+    "who": "決まった間隔の起こし",
+    "does": {
+     "ja": "空いていれば、古い的から束で当てる",
+     "en": "If the machine is idle, apply a batch of the oldest targets"
+    },
+    "ops": [
+     "A-054"
+    ]
+   },
+   {
+    "id": "T-07-2",
+    "who": "vicara",
+    "does": {
+     "ja": "見つけた物を、会話の始めに知らせる",
+     "en": "Tell the next conversation what was found"
+    },
+    "ops": [
+     "A-090"
+    ]
+   }
+  ]
+ }
+]

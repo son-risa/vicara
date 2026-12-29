@@ -1,0 +1,970 @@
+{
+ "_note": "外部システムの表。XS が相手、XO が相手の物×処理。ops は、その行に関わる入口の番号（rows.json）。命令の文を読んで判じるだけで、呼ばない物は入れない",
+ "XS": [
+  {
+   "id": "X-01",
+   "name": "git",
+   "ops": [
+    "A-021",
+    "A-022",
+    "A-023",
+    "A-038",
+    "A-046",
+    "A-054",
+    "A-066",
+    "A-067",
+    "A-068",
+    "A-070",
+    "A-076",
+    "A-078",
+    "A-084",
+    "A-087",
+    "A-091"
+   ]
+  },
+  {
+   "id": "X-02",
+   "name": "GitHub",
+   "ops": [
+    "A-022",
+    "A-038",
+    "A-084"
+   ]
+  },
+  {
+   "id": "X-03",
+   "name": "GitHub Actions",
+   "ops": [
+    "A-076",
+    "A-077",
+    "A-078",
+    "A-079",
+    "A-080",
+    "A-082",
+    "A-083",
+    "A-084"
+   ]
+  },
+  {
+   "id": "X-04",
+   "name": "GitHub Pages",
+   "ops": []
+  },
+  {
+   "id": "X-05",
+   "name": "req-tools",
+   "ops": [
+    "A-076"
+   ]
+  },
+  {
+   "id": "X-06",
+   "name": "maynae",
+   "ops": [
+    "A-054",
+    "A-068",
+    "A-073"
+   ]
+  },
+  {
+   "id": "X-07",
+   "name": "ほかの Mac（ssh）",
+   "ops": [
+    "A-052",
+    "A-061",
+    "A-073"
+   ]
+  },
+  {
+   "id": "X-08",
+   "name": "Claude Code",
+   "ops": [
+    "A-025",
+    "A-029",
+    "A-032",
+    "A-040",
+    "A-041",
+    "A-043",
+    "A-054",
+    "A-073",
+    "A-074",
+    "A-088",
+    "A-090",
+    "A-091",
+    "A-092",
+    "A-094",
+    "A-098",
+    "A-099"
+   ]
+  },
+  {
+   "id": "X-09",
+   "name": "OS（pmset）",
+   "ops": [
+    "A-054"
+   ]
+  },
+  {
+   "id": "X-10",
+   "name": "OS（ioreg）",
+   "ops": [
+    "A-054"
+   ]
+  },
+  {
+   "id": "X-11",
+   "name": "OS（sysctl）",
+   "ops": [
+    "A-041",
+    "A-054",
+    "A-073"
+   ]
+  },
+  {
+   "id": "X-12",
+   "name": "OS（caffeinate）",
+   "ops": [
+    "A-041"
+   ]
+  },
+  {
+   "id": "X-13",
+   "name": "OS（ps・pgrep）",
+   "ops": [
+    "A-023",
+    "A-054",
+    "A-070",
+    "A-088",
+    "A-098"
+   ]
+  },
+  {
+   "id": "X-14",
+   "name": "OS（nice）",
+   "ops": [
+    "A-053",
+    "A-054"
+   ]
+  },
+  {
+   "id": "X-15",
+   "name": "OS（tar）",
+   "ops": [
+    "A-067"
+   ]
+  },
+  {
+   "id": "X-16",
+   "name": "OS（sh）",
+   "ops": [
+    "A-091",
+    "A-094"
+   ]
+  },
+  {
+   "id": "X-17",
+   "name": "OS（curl・python3）",
+   "ops": [
+    "A-023"
+   ]
+  },
+  {
+   "id": "X-18",
+   "name": "OS（launchd）",
+   "ops": [
+    "A-032",
+    "A-054",
+    "A-070",
+    "A-073"
+   ]
+  }
+ ],
+ "XO": [
+  {
+   "id": "XO-001",
+   "system": "X-01",
+   "object": "repo の版・差分・file 一覧",
+   "verb": "取得",
+   "ops": [
+    "A-023",
+    "A-022",
+    "A-021",
+    "A-091",
+    "A-087",
+    "A-066"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/content-key.ts",
+     "find": "execFileSync(\"git\", [\"ls-files\", \"-z\"]"
+    }
+   ],
+   "at": [
+    "packages/core/src/content-key.ts:29"
+   ]
+  },
+  {
+   "id": "XO-002",
+   "system": "X-01",
+   "object": "commit・index",
+   "verb": "追加",
+   "ops": [
+    "A-067",
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/export.mts",
+     "find": "[\"commit\", \"-q\", \"--no-verify\", \"-m\", msg]"
+    }
+   ],
+   "at": [
+    "vicara/oss/export.mts:265"
+   ]
+  },
+  {
+   "id": "XO-003",
+   "system": "X-01",
+   "object": "index の file",
+   "verb": "消す",
+   "ops": [
+    "A-067"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/export.mts",
+     "find": "\"--cached\", \"--ignore-unmatch\""
+    }
+   ],
+   "at": [
+    "vicara/oss/export.mts:251"
+   ]
+  },
+  {
+   "id": "XO-004",
+   "system": "X-01",
+   "object": "remote への push",
+   "verb": "追加",
+   "ops": [
+    "A-070",
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "\"push\""
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:175"
+   ]
+  },
+  {
+   "id": "XO-005",
+   "system": "X-01",
+   "object": "clone・worktree",
+   "verb": "追加",
+   "ops": [
+    "A-070",
+    "A-054",
+    "A-046",
+    "A-068",
+    "A-078"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "\"worktree\", \"add\""
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:72"
+   ]
+  },
+  {
+   "id": "XO-006",
+   "system": "X-01",
+   "object": "remote の版（fetch）",
+   "verb": "取得",
+   "ops": [
+    "A-054",
+    "A-038",
+    "A-068",
+    "A-076"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/check_prs.mts",
+     "find": "\"fetch\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/check_prs.mts:71"
+   ]
+  },
+  {
+   "id": "XO-007",
+   "system": "X-01",
+   "object": "作業の木（checkout・reset）",
+   "verb": "変更",
+   "ops": [
+    "A-054",
+    "A-068",
+    "A-046"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "\"reset\", \"-q\", \"--hard\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:659"
+   ]
+  },
+  {
+   "id": "XO-008",
+   "system": "X-01",
+   "object": "作業の木の追跡外の file",
+   "verb": "消す",
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "\"clean\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:659"
+   ]
+  },
+  {
+   "id": "XO-009",
+   "system": "X-01",
+   "object": "試し用の repo",
+   "verb": "追加",
+   "ops": [
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/anchors.ts",
+     "find": "\"init\""
+    }
+   ],
+   "at": [
+    "packages/core/src/anchors.ts:70"
+   ]
+  },
+  {
+   "id": "XO-010",
+   "system": "X-02",
+   "object": "PR の一覧と中身",
+   "verb": "取得",
+   "ops": [
+    "A-022",
+    "A-038",
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-rounds.ts",
+     "find": "execFileSync(\"gh\", [\"pr\", \"view\", n"
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-rounds.ts:182"
+   ]
+  },
+  {
+   "id": "XO-011",
+   "system": "X-02",
+   "object": "PR",
+   "verb": "追加",
+   "ops": [
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/mutation.yml",
+     "find": "gh pr create"
+    }
+   ],
+   "at": [
+    ".github/workflows/mutation.yml:223"
+   ]
+  },
+  {
+   "id": "XO-012",
+   "system": "X-02",
+   "object": "PR と枝",
+   "verb": "消す",
+   "ops": [
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/mutation.yml",
+     "find": "gh pr close"
+    }
+   ],
+   "at": [
+    ".github/workflows/mutation.yml:221"
+   ]
+  },
+  {
+   "id": "XO-013",
+   "system": "X-03",
+   "object": "走行の一覧",
+   "verb": "取得",
+   "ops": [
+    "A-080"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/mutation.yml",
+     "find": "gh run list"
+    }
+   ],
+   "at": [
+    ".github/workflows/mutation.yml:57"
+   ]
+  },
+  {
+   "id": "XO-014",
+   "system": "X-03",
+   "object": "成果物と走行の記録（API）",
+   "verb": "取得",
+   "ops": [
+    "A-076"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/check-skills.yml",
+     "find": "run_id=$(gh api"
+    }
+   ],
+   "at": [
+    ".github/workflows/check-skills.yml:148"
+   ]
+  },
+  {
+   "id": "XO-015",
+   "system": "X-03",
+   "object": "成果物の置き場",
+   "verb": "追加",
+   "ops": [
+    "A-077",
+    "A-078",
+    "A-080",
+    "A-082",
+    "A-083"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/mutation-auto.yml",
+     "find": "actions/upload-artifact"
+    }
+   ],
+   "at": [
+    ".github/workflows/mutation-auto.yml:50"
+   ]
+  },
+  {
+   "id": "XO-016",
+   "system": "X-03",
+   "object": "成果物の受け取り",
+   "verb": "取得",
+   "ops": [
+    "A-079",
+    "A-082",
+    "A-083",
+    "A-084"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/mutation-auto.yml",
+     "find": "actions/download-artifact"
+    }
+   ],
+   "at": [
+    ".github/workflows/mutation-auto.yml:69"
+   ]
+  },
+  {
+   "id": "XO-017",
+   "system": "X-04",
+   "object": "頁の配信",
+   "verb": "変更",
+   "ops": [],
+   "at_mark": [
+    {
+     "file": ".github/workflows/pages.yml",
+     "find": "actions/deploy-pages"
+    }
+   ],
+   "at": [
+    ".github/workflows/pages.yml:62"
+   ]
+  },
+  {
+   "id": "XO-018",
+   "system": "X-05",
+   "object": "req-tools の repo",
+   "verb": "取得",
+   "ops": [
+    "A-076"
+   ],
+   "at_mark": [
+    {
+     "file": ".github/workflows/check-skills.yml",
+     "find": "drift.ts --pr"
+    }
+   ],
+   "at": [
+    ".github/workflows/check-skills.yml:188"
+   ]
+  },
+  {
+   "id": "XO-019",
+   "system": "X-06",
+   "object": "公開 repo の版",
+   "verb": "取得",
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "https://github.com/son-risa/maynae.git"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:244"
+   ]
+  },
+  {
+   "id": "XO-020",
+   "system": "X-06",
+   "object": "記録を隠す道具",
+   "verb": "起こす",
+   "ops": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "const MASK = join(OSS,"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:48"
+   ]
+  },
+  {
+   "id": "XO-021",
+   "system": "X-06",
+   "object": "試験",
+   "verb": "起こす",
+   "ops": [
+    "A-068"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/maynae_pin.mts",
+     "find": "delete env.MAYNAE_SLOT_HELD;"
+    }
+   ],
+   "at": [
+    "vicara/oss/maynae_pin.mts:184"
+   ]
+  },
+  {
+   "id": "XO-022",
+   "system": "X-07",
+   "object": "命令の実行",
+   "verb": "起こす",
+   "ops": [
+    "A-073",
+    "A-052",
+    "A-061"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/model_review.mts",
+     "find": "\"ssh\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/model_review.mts:178"
+   ]
+  },
+  {
+   "id": "XO-023",
+   "system": "X-07",
+   "object": "記録の file",
+   "verb": "取得",
+   "ops": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "r = run([\"scp\", \"-q\", from,"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:148"
+   ]
+  },
+  {
+   "id": "XO-024",
+   "system": "X-07",
+   "object": "一時の file と folder",
+   "verb": "追加",
+   "ops": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "mkdir -p ${REMOTE}/send"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:143"
+   ]
+  },
+  {
+   "id": "XO-025",
+   "system": "X-07",
+   "object": "一時の file",
+   "verb": "消す",
+   "ops": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "run([\"ssh\", host, `rm -f ${remoteOut}`]);"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:160"
+   ]
+  },
+  {
+   "id": "XO-026",
+   "system": "X-08",
+   "object": "claude の版",
+   "verb": "取得",
+   "ops": [
+    "A-032"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/behavior_mutation.mts",
+     "find": "--version"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/behavior_mutation.mts:308"
+   ]
+  },
+  {
+   "id": "XO-027",
+   "system": "X-08",
+   "object": "claude -p の子",
+   "verb": "起こす",
+   "ops": [
+    "A-032",
+    "A-094",
+    "A-092",
+    "A-043"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/behavior_mutation.mts",
+     "find": "spawn(\"claude\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/behavior_mutation.mts:315"
+   ]
+  },
+  {
+   "id": "XO-028",
+   "system": "X-08",
+   "object": "行事の入力（標準入力の JSON）",
+   "verb": "取得",
+   "ops": [
+    "A-088",
+    "A-099",
+    "A-025"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "RAW = readFileSync(0, \"utf8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:471"
+   ]
+  },
+  {
+   "id": "XO-029",
+   "system": "X-08",
+   "object": "会話の記録",
+   "verb": "取得",
+   "ops": [
+    "A-091",
+    "A-090",
+    "A-073",
+    "A-074",
+    "A-054",
+    "A-029"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/model_log.mts",
+     "find": "VICARA_PROJECTS"
+    }
+   ],
+   "at": [
+    "vicara/send/model_log.mts:104"
+   ]
+  },
+  {
+   "id": "XO-030",
+   "system": "X-08",
+   "object": "環境の file（CLAUDE_ENV_FILE）",
+   "verb": "追加",
+   "ops": [
+    "A-099"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/shell-env.mts",
+     "find": "const file = process.env.CLAUDE_ENV_FILE;"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/shell-env.mts:59"
+   ]
+  },
+  {
+   "id": "XO-031",
+   "system": "X-08",
+   "object": "利用者の設定とプラグインの登録",
+   "verb": "取得",
+   "ops": [
+    "A-040",
+    "A-041",
+    "A-098"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/run-guard.mts",
+     "find": "\".claude\", \"settings.json\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/run-guard.mts:151"
+   ]
+  },
+  {
+   "id": "XO-032",
+   "system": "X-09",
+   "object": "電源の状態",
+   "verb": "取得",
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "sh([\"pmset\", \"-g\", \"batt\"])"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:285"
+   ]
+  },
+  {
+   "id": "XO-033",
+   "system": "X-10",
+   "object": "人の操作の無い時間",
+   "verb": "取得",
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "sh([\"ioreg\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:291"
+   ]
+  },
+  {
+   "id": "XO-034",
+   "system": "X-11",
+   "object": "寝起きの時刻",
+   "verb": "取得",
+   "ops": [
+    "A-054",
+    "A-073",
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "spawnSync(\"sysctl\", [\"-n\", \"kern.sleeptime\"]"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:426"
+   ]
+  },
+  {
+   "id": "XO-035",
+   "system": "X-12",
+   "object": "眠りの抑止",
+   "verb": "起こす",
+   "ops": [
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "spawn(\"caffeinate\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:448"
+   ]
+  },
+  {
+   "id": "XO-036",
+   "system": "X-13",
+   "object": "走っている過程の一覧",
+   "verb": "取得",
+   "ops": [
+    "A-088",
+    "A-023",
+    "A-098",
+    "A-054",
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "pgrep"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:216"
+   ]
+  },
+  {
+   "id": "XO-037",
+   "system": "X-14",
+   "object": "優先度を下げた子",
+   "verb": "起こす",
+   "ops": [
+    "A-053",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_auto.mts",
+     "find": "\"nice\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_auto.mts:121"
+   ]
+  },
+  {
+   "id": "XO-038",
+   "system": "X-15",
+   "object": "版の中身の展開",
+   "verb": "起こす",
+   "ops": [
+    "A-067"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/export.mts",
+     "find": "\"tar\""
+    }
+   ],
+   "at": [
+    "vicara/oss/export.mts:149"
+   ]
+  },
+  {
+   "id": "XO-039",
+   "system": "X-16",
+   "object": "シェルの子",
+   "verb": "起こす",
+   "ops": [
+    "A-091",
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/progress-judge.mts",
+     "find": "spawnSync(\"/bin/sh\", [\"-c\", '\"$0\" \"$1\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/progress-judge.mts:229"
+   ]
+  },
+  {
+   "id": "XO-040",
+   "system": "X-17",
+   "object": "試験の前提の道具と仮の http 先",
+   "verb": "起こす",
+   "ops": [
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/requires.ts",
+     "find": "spawn(\"python3\", [\"-u\", \"-m\", \"http.server\""
+    }
+   ],
+   "at": [
+    "packages/core/src/requires.ts:24"
+   ]
+  },
+  {
+   "id": "XO-041",
+   "system": "X-18",
+   "object": "定期の起こし（受け）",
+   "verb": "起こす",
+   "ops": [
+    "A-054",
+    "A-073",
+    "A-032",
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "launchd (~/Library/LaunchAgents/com.ratchet.mutation-idle.plist)"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:5"
+   ]
+  }
+ ]
+}

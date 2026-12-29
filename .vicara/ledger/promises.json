@@ -20771,5 +20771,35 @@
    "subject": "行番号を手で書くと、コードが動いたとき黙ってずれる。maynae の表では、書いた在処の 25 件がずれていた"
   },
   "check": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る"
+ },
+ "PRM-1119": {
+  "text": "コードが直に読む環境変数（`process.env.名`・`env.名`・`env[\"名\"]`・`env(\"名\")` の形。試験と取り込んだ maynae のコードは見ない）は、設定の表（`docs/requirements/data/settings.json`）か、理由つきの outsideEnv にちょうど 1 回在る。もう読まれない名が表に残っていても赤になる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e54a714",
+   "date": "2026-12-29",
+   "subject": "環境変数を並べた表が無かった。下書きでは 38 個の名が、探す形が狭くて落ちていた"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の表: コードが直に読む環境変数はどれも、設定の表か理由つきの outsideEnv にちょうど 1 回在り、読まれない名は無い"
+ },
+ "PRM-1120": {
+  "text": "設定・外部システム・データ・手順の表の行は、番号が重ならず、在る入口だけを指し、在処の目印の字は名指す file にちょうど 1 回在る。要件に結ばれていない行と入口の合計は `links.json` の `holesMax` と同じで、増えたら赤になる。要件を付けないと決めた行には理由が在る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": ["D-29"],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e54a714",
+   "date": "2026-12-29",
+   "subject": "設定・外部システム・データ・手順は、要件との結びを数えられなかった。最初の数は 21 行"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ"
  }
 }

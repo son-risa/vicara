@@ -5,8 +5,12 @@
   },
   "data": {
     "lists": [
-      "docs/requirements/data/rows.json"
-    ]
+      "docs/requirements/data/rows.json",
+      "docs/requirements/data/settings.json",
+      "docs/requirements/data/external.json",
+      "docs/requirements/data/dmodel.json"
+    ],
+    "steps": "docs/requirements/data/steps.json"
   },
   "promises": {
     "file": "docs/requirements/data/details.json",
@@ -28,6 +32,65 @@
         "ROWS[].children[].at",
         "outside[].at"
       ]
+    },
+    {
+      "name": "設定項目",
+      "items": "ST[]",
+      "ops": [
+        {
+          "field": "ops"
+        }
+      ],
+      "places": [
+        "ST[].at"
+      ]
+    },
+    {
+      "name": "外部システム",
+      "items": "XS[]",
+      "ops": [
+        {
+          "field": "ops"
+        }
+      ],
+      "places": []
+    },
+    {
+      "name": "外部の物×処理",
+      "items": "XO[]",
+      "ops": [
+        {
+          "field": "ops"
+        }
+      ],
+      "places": [
+        "XO[].at"
+      ]
+    },
+    {
+      "name": "データモデル",
+      "items": "DMR[]",
+      "ops": [
+        {
+          "field": "writers"
+        },
+        {
+          "field": "readers"
+        }
+      ],
+      "places": [
+        "DMR[].at"
+      ]
+    },
+    {
+      "name": "手順",
+      "items": "TJ[].steps[]",
+      "ops": [
+        {
+          "field": "ops"
+        }
+      ],
+      "places": []
     }
   ],
   "routes": {
@@ -45,9 +108,15 @@
       "mts",
       "sh",
       "yml",
-      "md"
+      "md",
+      "json"
     ],
     "names": []
   },
-  "holesMax": 34
+  "holesMax": 55,
+  "settled": {
+    "file": "docs/requirements/data/no_detail.json",
+    "key": "ND",
+    "reason": "ja"
+  }
 }
