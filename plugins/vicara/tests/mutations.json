@@ -19049,5 +19049,41 @@
     "promise": "PRM-1135",
     "why": "走らせなかった段を名指さず、緑だけを見せる（2026-12-29）",
     "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "res[`before ${test}`] = r;",
+    "replace": "void r;",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）",
+    "promise": "PRM-1136",
+    "why": "飛ばした試験の名を結果に残さない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "if (again && r !== \"green\") ",
+    "replace": "if (r !== \"green\") ",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）",
+    "promise": "PRM-1136",
+    "why": "空いている時の点検の結果にも、的でない鍵が混ざる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "how[p[k]]))].join(\"・\")",
+    "replace": "how[p[k]]))][0]",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）",
+    "promise": "PRM-1136",
+    "why": "分ごとに終わり方が違う試験を、いつも同じ終わり方だと見せる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/mutation_auto.mts",
+    "find": "...(skipped.length ? [",
+    "replace": "...(false ? [",
+    "expect_red": "TS の試験 test_mutation_auto.ts: 自動の的の週 1 の走行: **壊す前から緑でなくて飛ばした試験の名を、終わり方と一緒に一覧に出す**（一覧に出すだけで、的の分けと終わりの値は変えない。同じ試験は 1 行にまとめる。点検は出さない）",
+    "promise": "PRM-1136",
+    "why": "結果に残した名を、一覧に出さない（2026-12-29）",
+    "by": "skill"
   }
 ]

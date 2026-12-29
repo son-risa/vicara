@@ -27,7 +27,9 @@ export type Kind = "deny_drop" | "if_false" | "cmp_flip" | "ret_flip";
 export interface AutoTarget { key: string; file: string; line: number; kind: Kind; find: string; replace: string; test: string }
 //   `red in <file>`: the gate's own test stayed green, and another test file that names the gate turned red /
 //   `red in <file>`: 門の専用の試験は緑のままで、門の名を書いたほかの試験の file が赤になった
-export type Result = "red" | "not_red" | "timeout" | "unjudged" | `red in ${string}`;
+//   The key `before <file>` names no target: a test file that was not green before any change, with how it ended (the weekly run only) /
+//   鍵 `before <file>` は的ではない。壊す前から緑でなかった試験の file と、その終わり方（週 1 の走行だけ）
+export type Result = "red" | "not_red" | "timeout" | "unjudged" | `red in ${string}` | Ran;
 type Ran = "green" | "red" | "timeout" | "died";
 type Dict = Record<string, unknown>;
 
@@ -128,18 +130,21 @@ export function runTest(tree: string, test: string, timeoutSec: number, apart = 
 
 /** Hit `ts` in `tree` one by one, putting each file back after. A test file red before the change makes its targets unjudged.
  *  With `again` (the weekly run), a target that stayed green is hit once more with the other test files that name its gate; a file that is
- *  not green before the change is passed over /
+ *  not green before the change is passed over, and named in the result /
  *  木で 1 本ずつ当て、毎回 file を戻す。変える前から赤い試験の file の的は判定できない。`again`（週 1 の走行）なら、赤くならなかった的だけを、門の名を書いた
- *  ほかの試験の file でも当て直す。変える前に緑でない file は飛ばす */
+ *  ほかの試験の file でも当て直す。変える前に緑でない file は飛ばし、その名を結果に残す */
 export function runAuto(tree: string, ts: AutoTarget[], timeoutSec = 120,
   run: (tree: string, test: string, sec: number) => Ran = runTest,
   stillIdle: () => boolean = () => true, again = false): Record<string, Result> {
-  const base = new Map<string, boolean>();
+  const base = new Map<string, boolean>(), res: Record<string, Result> = {};
   const isGreen = (test: string): boolean => {
-    if (!base.has(test)) base.set(test, run(tree, test, timeoutSec) === "green");
+    if (!base.has(test)) {
+      const r = run(tree, test, timeoutSec);
+      base.set(test, r === "green");
+      if (again && r !== "green") res[`before ${test}`] = r;
+    }
     return base.get(test)!;
   };
-  const res: Record<string, Result> = {};
   for (const t of ts) {
     if (!stillIdle()) break;   // the rest stay unhit (not recorded) / 残りは当てずに記録もしない
     isGreen(t.test);
@@ -215,6 +220,9 @@ export function report(all: AutoTarget[], parts: Record<string, Result>[]): { li
   const by = (r: string): AutoTarget[] => all.filter((t) => of(t) === r);
   const red = by("red"), green = by("not_red"), slow = by("timeout"), others = all.filter((t) => of(t).startsWith("red in "));
   const un = all.filter((t) => !["red", "not_red", "timeout"].includes(of(t)) && !others.includes(t));
+  const how: Dict = { red: "赤", timeout: "時間切れ", died: "途中で落ちた" };
+  const skipped = [...new Set(parts.flatMap((p) => Object.keys(p)))].filter((k) => k.startsWith("before ")).sort()
+    .map((k) => `  - ${k.slice(7)}（${[...new Set(parts.filter((p) => Object.hasOwn(p, k)).map((p) => how[p[k]]))].join("・")}）`);
   const show = (t: AutoTarget): string => `  - ${t.file}:${t.line} ${t.kind}: ${t.find.trim()}`;
   return { rc: all.length && !un.length ? 0 : 1, lines: [
     `決まった壊し方の的 ${all.length} 本: 赤 ${red.length}・ほかの試験だけが赤 ${others.length}・赤くならなかった ${green.length}・試験が終わらなくなった ${slow.length}・結果が決まらない ${un.length}`,
@@ -222,6 +230,7 @@ export function report(all: AutoTarget[], parts: Record<string, Result>[]): { li
     ...(others.length ? ["専用の試験は緑のままで、ほかの試験が赤になった的（止めない。門を字として読むだけの試験かもしれない）:", ...others.map((t) => `${show(t)}（${of(t).slice(7)}）`)] : []),
     ...(slow.length ? ["壊すと試験が時間内に終わらなくなった的（止めない）:", ...slow.map(show)] : []),
     ...(un.length ? ["結果が決まらない的（判定できない・結果が無い・2 つ在る）:", ...un.map((t) => `${show(t)}（${of(t)}）`)] : []),
+    ...(skipped.length ? ["壊す前から緑でなく、使えなかった試験（門の専用の試験なら、その的は「結果が決まらない的」に入る。ほかの試験なら、それが見ている場所も「赤くならなかった的」に入りうる）:", ...skipped] : []),
   ] };
 }
 
