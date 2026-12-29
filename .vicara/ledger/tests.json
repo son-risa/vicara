@@ -9470,5 +9470,9 @@
  "TST-2406": {
   "name": "TS の試験 test_precheck.ts: precheck: 赤の file と走らせなかった file の名は照らさず、照らしていない数を言う",
   "runner": "contract"
+ },
+ "TST-2407": {
+  "name": "TS の試験 test_precheck.ts: precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す",
+  "runner": "contract"
  }
 }

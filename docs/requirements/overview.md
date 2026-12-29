@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-59 parts, 911 active promises. 0 targets are not tied to a promise yet.
+59 parts, 912 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -177,8 +177,8 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 41 promises, 65 tests, 104 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134
+- 42 promises, 66 tests, 111 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134, PRM-1135
 
 ### Not disturbing a measurement (run-guard)
 

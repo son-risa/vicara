@@ -26476,5 +26476,89 @@
   "why": "並べた回の途中までの名で照らし、正しい台帳を食い違いと名指す（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1134"
+ },
+ {
+  "key": "d916345eedf10754",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "bash -e -c \"$s\" || rc=1; done",
+  "replace": "bash -e -c \"$s\" || exit 1; done",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "1 つ目の段が赤だと、2 つ目の赤を言わない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "c5f502ec4012190d",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "export RUNNER_TEMP=\"$TMPDIR\"; rc=0; for s; do",
+  "replace": "export RUNNER_TEMP=\"$TMPDIR\"; rc=0; for s in \"$1\"; do",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "1 つ目の段だけを走らせ、要件の表を見ない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "66633271707c6b70",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "\"GITHUB_BASE_REF=main\", ...env, \"bash\"",
+  "replace": "\"GITHUB_BASE_REF=main\", \"bash\"",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "workflow に書いた req-tools の版を渡さない（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "e187946a952d1eea",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "runs[i] !== \"\" && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "命令を読めない段を、黙って飛ばす（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "c6e70c743331ee98",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": ".every((m) => given(i, m[1]))",
+  "replace": ".every(() => true)",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "版を読めないと、空の版で走り、そのときの最新の req-tools で緑と言う（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "2def4db0f9737185",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": ".filter((s) => s.includes(\"req-tools\"))",
+  "replace": ".filter((s) => s.includes('\"$RUNNER_TEMP/req-tools'))",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "道の書き方が違う段を、黙って抜く（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
+ },
+ {
+  "key": "826b6e590767ac6b",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "else skipped.push(`${TABLES}。workflow から読めなかった）`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2407"
+  ],
+  "why": "走らせなかった段を名指さず、緑だけを見せる（2026-12-29）",
+  "by": "skill",
+  "promise": "PRM-1135"
  }
 ]
