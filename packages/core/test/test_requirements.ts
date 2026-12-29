@@ -217,9 +217,10 @@ test("要件の表: 設定・外部・データ・手順の行は番号が重な
   assert.deepEqual(bad, []);
   const from = new Set((real(DATA + "details.json") as { RD: { from: string[] }[] }).RD.flatMap((d) => d.from));
   const settled = (real(DATA + "no_detail.json") as { ND: { id: string; ja: string }[] }).ND;
-  assert.deepEqual(settled.filter((n) => !n.ja.trim() || !ids.includes(n.id)), []);
+  assert.deepEqual(settled.filter((n) => !n.ja.trim() || !(ids.includes(n.id) || (ways.includes(n.id) && !from.has(n.id)))), []);
   const holes = items.filter((i) => !of(i).some((w) => from.has(w)) && !from.has(i.id) && !settled.some((n) => n.id === i.id)).length;
-  //   links.ts counts a way in without a part twice: as a row and as a route / links.ts は、部品の無い入口を、行と経路で 2 回数える
-  const { unlinked } = real(DATA + "rows.json") as { unlinked: number };
-  assert.equal(holes + unlinked * 2, (real(DATA + "links.json") as { holesMax: number }).holesMax, "減ったなら holesMax を下げる。増えたなら要件に結ぶか、理由を no_detail.json に書く");
+  //   links.ts counts a way in without a part twice, as a row and as a route, unless a reason is written /
+  //   links.ts は、部品の無い入口を、行と経路で 2 回数える。理由を書いた入口は数えない
+  const open = ways.filter((w) => !from.has(w) && !settled.some((n) => n.id === w)).length;
+  assert.equal(holes + open * 2, (real(DATA + "links.json") as { holesMax: number }).holesMax, "減ったなら holesMax を下げる。増えたなら要件に結ぶか、理由を no_detail.json に書く");
 });

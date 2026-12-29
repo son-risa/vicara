@@ -11,6 +11,8 @@
   "台帳の形の決め（amate と合意、段3 で入れる）: expect_red は文字列でも配列でもよい（配列なら全部が赤）。狙い以外の赤は既定では巻き添えとして記録するだけ、的ごとに exact: true で「他の赤が出たら失敗」。"
  ],
  "_modules": {
+  "send": "隠した門の記録を集める道具（vicara/send。2026-12-29 から約束で持つ）",
+  "skill-tools": "スキルを作るときの道具（scripts の new_skill・preflight・cc_logs。2026-12-29 から約束で持つ）",
   "docs": "文書・族の表・登録簿・名簿のつじつまの検査（test_docs_and_points・test_topology_*。2026-12-25 から約束で持つ）",
   "handoff": "便の道具（scripts/handoff.mts。2026-12-25 から約束で持つ）",
   "idle": "空いている時の点検の器（scripts/mutation_idle.mts。2026-12-25 から約束で持つ）",
@@ -20818,5 +20820,175 @@
    "subject": "CI が穴の数と行番号を req-tools の数え方で見ていなかった。表の行番号がコードに遅れても、誰も気づかなかった"
   },
   "check": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）"
+ },
+ "PRM-1122": {
+  "text": "受け口 accept.mts は、名簿（fields）の種に合う行だけを残す。名簿に無い欄・送らない欄・種に合わない値が 1 つでも在る行は捨て、欄と理由ごとの数だけを出す。捨てた値は出力に書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "send",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "受け取る側の最後の確かめを、CI のどの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 受け口 accept.mts: 名簿の種に合う行だけを残し、合わない行は欄と理由の数だけを出す（値は出さない）"
+ },
+ "PRM-1123": {
+  "text": "名簿作り build_fields.mts は、決定（decision）と規則（rule）の欄の許す語を、門が宣言した名と、記録に出た小文字の識別子だけにする。記録の中の空白の在る文は、どの欄の許す語にもならない。規則の宣言が 1 つも読めないときは、名簿を出さずに rc 2 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "send",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "名簿は送ってよい語を決めるのに、CI のどの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 名簿作り build_fields.mts: 許す語は門の宣言と、記録の中の識別子の形の名だけで、自由な文は入らず、宣言が 1 つも無ければ作らない"
+ },
+ "PRM-1124": {
+  "text": "記録集め collect.mts は、隠す段が落ちた機械の記録を受け取らずに rc 1 で終わり、名簿の知らせ先（`alerts_to`）へ便を書く。もう受け取った日は、`--force` が無ければ集め直さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "send",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "朝の記録集めを、CI のどの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 記録集め collect.mts: 隠す道具が無ければ何も受け取らずに落ち、名簿の知らせ先に便を 1 通書く。受け取り済みの日は集め直さない"
+ },
+ "PRM-1125": {
+  "text": "モデルの記録 model_log.mts は、頼まれた日の最初の返事と、モデルの系統が替わった所だけを、会話と子の体ごとに 1 行ずつ書く。会話の文は書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "send",
+  "spec": [
+   "D-33"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "会話ごとのモデルを書く道具を、CI のどの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: モデルの記録 model_log.mts: その日の最初の返事と、モデルの系統が替わった所だけを、本筋と子の体に分けて書き、会話の文は出さない"
+ },
+ "PRM-1126": {
+  "text": "記録の読み手 cc_logs.mts は、取り出すとき（`extract`）、`--no-redact` が無ければメールアドレスを伏せる。欄を数えるとき（`fields`）は、読めなかった行の数を言い、記録の無い場所なら「記録が無い」と言って rc 1 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "skill-tools",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "会話の記録を取り出す道具を、どの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 記録の読み手 cc_logs.mts: 取り出すときは既定でメールアドレスを伏せ、数えるとき（fields）は読めない行の数と記録の無い場所を言う"
+ },
+ "PRM-1127": {
+  "text": "スキルの雛形 new_skill.mts は、使えない名と、もう在る場所では何も書かずに rc 1 で終わる。作ったら名と説明を差し替え、その場で check_skill を走らせてその結果を返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "skill-tools",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "雛形を作る道具を、どの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: スキルの雛形 new_skill.mts: 名を確かめて雛形を置き、その場で検査し、在る場所には書かない"
+ },
+ "PRM-1128": {
+  "text": "走らせる前の確かめ preflight.mts は、SKILL.md が挙げた file が無いか、必須の環境変数（runtime.json に書いた SKILL_OPS_DATA）が空なら rc 1 で終わる。任意の環境変数が空なだけなら通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "skill-tools",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "走らせる前の確かめを、どの試験も走らせていなかった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 走らせる前の確かめ preflight.mts: SKILL.md が挙げた file が無いか、必須の環境変数が空なら落ちる"
+ },
+ "PRM-1129": {
+  "text": "実行系の検査 check_platforms.mts は、実行系の宣言（`judgements_expected`）と、実際にできた判定が違えば、足りないときも余るときも落とす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "CI に段は在るのに、違いを見つけることを確かめる試験が無かった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 実行系の検査 check_platforms.mts: 宣言した判定が出ない実行系と、宣言に無い判定が出る実行系を落とす"
+ },
+ "PRM-1130": {
+  "text": "製品の頁は main からだけ公開する。PR では組み立てるだけで、公開の権限（`pages: write`・`id-token: write`）は公開の仕事だけが持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ci",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "公開の workflow の条件と権限を見る試験が無かった"
+  },
+  "check": "TS の試験 test_ways_in.ts: 頁の公開 pages.yml: main からだけ公開し、PR では組み立てるだけ。公開の権限は公開の仕事だけが持つ"
+ },
+ "PRM-1131": {
+  "text": "約束と試験の結び（`bindings.ts`）は的から書き出し、人が足した結びを消さない。check は、台帳に無い試験や約束、引退した約束、結びに無い的の試験を誤りにし、台帳の file が無ければ rc 2 で終わる。vicara 自身の台帳に誤りは無い",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "d92f1c3",
+   "date": "2026-12-29",
+   "subject": "test_bindings.ts は CI で走っていたが、束ね役の表に無く、的を結べなかった"
+  },
+  "check": "約束と試験の結びの試験（TypeScript）が通る: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする"
  }
 }

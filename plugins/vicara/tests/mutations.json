@@ -18665,8 +18665,8 @@
   },
   {
     "file": "docs/requirements/data/links.json",
-    "find": "\"holesMax\": 55",
-    "replace": "\"holesMax\": 56",
+    "find": "\"holesMax\": 0",
+    "replace": "\"holesMax\": 1",
     "expect_red": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ",
     "promise": "PRM-1120",
     "why": "穴が 1 つ増えても通り、要件の無い行が黙って積もる（2026-12-29）",
@@ -18715,6 +18715,177 @@
     "expect_red": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
     "promise": "PRM-1121",
     "why": "CI の中で行番号を書き直すだけになり、ずれた表が緑で通る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/accept.mts",
+    "find": "if (kind === \"D\") return \"kind_D\";",
+    "replace": "if (kind === \"D\") return null;",
+    "expect_red": "TS の試験 test_ways_in.ts: 受け口 accept.mts: 名簿の種に合う行だけを残し、合わない行は欄と理由の数だけを出す（値は出さない）",
+    "promise": "PRM-1122",
+    "why": "送らないと決めた欄の値が、そのまま受け取った記録に残る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/accept.mts",
+    "find": "typeof value === \"string\" && HEX16.test(value) ? null : \"not_pseudonym\"",
+    "replace": "typeof value === \"string\" ? null : \"not_pseudonym\"",
+    "expect_red": "TS の試験 test_ways_in.ts: 受け口 accept.mts: 名簿の種に合う行だけを残し、合わない行は欄と理由の数だけを出す（値は出さない）",
+    "promise": "PRM-1122",
+    "why": "仮名でない会話の番号や道が、仮名の欄を通って残る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/build_fields.mts",
+    "find": "[...s.rule].filter((v) => LOWER.test(v))",
+    "replace": "[...s.rule]",
+    "expect_red": "TS の試験 test_ways_in.ts: 名簿作り build_fields.mts: 許す語は門の宣言と、記録の中の識別子の形の名だけで、自由な文は入らず、宣言が 1 つも無ければ作らない",
+    "promise": "PRM-1123",
+    "why": "記録に出た道や人の付けた名が、許す語として名簿に入る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/build_fields.mts",
+    "find": "if (!dec.RULES.size) {",
+    "replace": "if (false) {",
+    "expect_red": "TS の試験 test_ways_in.ts: 名簿作り build_fields.mts: 許す語は門の宣言と、記録の中の識別子の形の名だけで、自由な文は入らず、宣言が 1 つも無ければ作らない",
+    "promise": "PRM-1123",
+    "why": "門の宣言が読めないときに、規則の抜けた名簿を黙って出す（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/collect.mts",
+    "find": "if (existsSync(accepted) && !a.force) {",
+    "replace": "if (false) {",
+    "expect_red": "TS の試験 test_ways_in.ts: 記録集め collect.mts: 隠す道具が無ければ何も受け取らずに落ち、名簿の知らせ先に便を 1 通書く。受け取り済みの日は集め直さない",
+    "promise": "PRM-1124",
+    "why": "受け取った日の記録を、毎朝集め直して書き換える（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/collect.mts",
+    "find": "problems.push(`${box} ${day}: 隠す段で落ちた",
+    "replace": "[\"\"].push(`${box} ${day}: 隠す段で落ちた",
+    "expect_red": "TS の試験 test_ways_in.ts: 記録集め collect.mts: 隠す道具が無ければ何も受け取らずに落ち、名簿の知らせ先に便を 1 通書く。受け取り済みの日は集め直さない",
+    "promise": "PRM-1124",
+    "why": "隠す段が落ちた朝に便が出ず、誰も気づかない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/model_log.mts",
+    "find": "if (f === last && dd === lastDay) continue;",
+    "replace": "",
+    "expect_red": "TS の試験 test_ways_in.ts: モデルの記録 model_log.mts: その日の最初の返事と、モデルの系統が替わった所だけを、本筋と子の体に分けて書き、会話の文は出さない",
+    "promise": "PRM-1125",
+    "why": "返事のたびに同じモデルの行を書き、替わった所が分からなくなる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "vicara/send/model_log.mts",
+    "find": "if (dd === day) out.push(",
+    "replace": "if (dd) out.push(",
+    "expect_red": "TS の試験 test_ways_in.ts: モデルの記録 model_log.mts: その日の最初の返事と、モデルの系統が替わった所だけを、本筋と子の体に分けて書き、会話の文は出さない",
+    "promise": "PRM-1125",
+    "why": "ほかの日の行が混ざり、同じ行が何日分も届く（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/cc_logs.mts",
+    "find": "a.redact ? loads(redact(rec)) : rec",
+    "replace": "rec",
+    "expect_red": "TS の試験 test_ways_in.ts: 記録の読み手 cc_logs.mts: 取り出すときは既定でメールアドレスを伏せ、数えるとき（fields）は読めない行の数と記録の無い場所を言う",
+    "promise": "PRM-1126",
+    "why": "取り出した記録に、メールアドレスがそのまま出る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/cc_logs.mts",
+    "find": "(bad ? `（読めなかった ${bad} 件）` : \"\")",
+    "replace": "\"\"",
+    "expect_red": "TS の試験 test_ways_in.ts: 記録の読み手 cc_logs.mts: 取り出すときは既定でメールアドレスを伏せ、数えるとき（fields）は読めない行の数と記録の無い場所を言う",
+    "promise": "PRM-1126",
+    "why": "読めなかった行を言わず、全部読めたように見える（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/new_skill.mts",
+    "find": "if (existsSync(a.dest)) {",
+    "replace": "if (false) {",
+    "expect_red": "TS の試験 test_ways_in.ts: スキルの雛形 new_skill.mts: 名を確かめて雛形を置き、その場で検査し、在る場所には書かない",
+    "promise": "PRM-1127",
+    "why": "もう在るスキルの本文を、雛形で上書きする（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/new_skill.mts",
+    "find": "if (!SAFE_NAME.test(a.name)) {",
+    "replace": "if (false) {",
+    "expect_red": "TS の試験 test_ways_in.ts: スキルの雛形 new_skill.mts: 名を確かめて雛形を置き、その場で検査し、在る場所には書かない",
+    "promise": "PRM-1127",
+    "why": "ほかの実行系で使えない名のスキルができる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/preflight.mts",
+    "find": "return refs.filter((r) => !existsSync(join(root, r)));",
+    "replace": "return [];",
+    "expect_red": "TS の試験 test_ways_in.ts: 走らせる前の確かめ preflight.mts: SKILL.md が挙げた file が無いか、必須の環境変数が空なら落ちる",
+    "promise": "PRM-1128",
+    "why": "置かれていない file が在っても、確かめが合格と言う（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/preflight.mts",
+    "find": "} else if (REQUIRED.has(name)) {",
+    "replace": "} else if (false) {",
+    "expect_red": "TS の試験 test_ways_in.ts: 走らせる前の確かめ preflight.mts: SKILL.md が挙げた file が無いか、必須の環境変数が空なら落ちる",
+    "promise": "PRM-1128",
+    "why": "記録の置き場が空でも通り、何も書かれないまま走る（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/check_platforms.mts",
+    "find": "if (lack.length) return [name, \"FAIL\",",
+    "replace": "if (false) return [name, \"FAIL\",",
+    "expect_red": "TS の試験 test_ways_in.ts: 実行系の検査 check_platforms.mts: 宣言した判定が出ない実行系と、宣言に無い判定が出る実行系を落とす",
+    "promise": "PRM-1129",
+    "why": "できるはずの判定が出なくなっても、合格のまま気づけない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "scripts/check_platforms.mts",
+    "find": "if (extra.length) return [name, \"FAIL\",",
+    "replace": "if (false) return [name, \"FAIL\",",
+    "expect_red": "TS の試験 test_ways_in.ts: 実行系の検査 check_platforms.mts: 宣言した判定が出ない実行系と、宣言に無い判定が出る実行系を落とす",
+    "promise": "PRM-1129",
+    "why": "宣言が古いまま残り、できる判定を数えない（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/pages.yml",
+    "find": "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'",
+    "replace": "if: github.event_name != 'pull_request'",
+    "expect_red": "TS の試験 test_ways_in.ts: 頁の公開 pages.yml: main からだけ公開し、PR では組み立てるだけ。公開の権限は公開の仕事だけが持つ",
+    "promise": "PRM-1130",
+    "why": "main でない枝から手で起こしても、頁が公開される（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": ".github/workflows/pages.yml",
+    "find": "    permissions:\n      contents: read\n",
+    "replace": "    permissions:\n      contents: read\n      pages: write\n",
+    "expect_red": "TS の試験 test_ways_in.ts: 頁の公開 pages.yml: main からだけ公開し、PR では組み立てるだけ。公開の権限は公開の仕事だけが持つ",
+    "promise": "PRM-1130",
+    "why": "PR の中身を組み立てる仕事が、公開の権限を持つ（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "packages/core/bin/bindings.ts",
+    "find": "if (!bound.has(t)) errors.push(",
+    "replace": "if (false) errors.push(",
+    "expect_red": "約束と試験の結びの試験（TypeScript）が通る: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする",
+    "promise": "PRM-1131",
+    "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
     "by": "skill"
   }
 ]

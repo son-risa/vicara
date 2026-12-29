@@ -194,7 +194,7 @@ jobs:
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
           node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
         env:
-          REQ_TOOLS: 1475b20e08254f7033aa77e84f88947501f284c7
+          REQ_TOOLS: 9d9cf8ea81aa24b3a09acc9e9c8f1ec2d6cda44a
 
       # **要件の表が保たれているか。** 穴（要件詳細の無い行と入口）が上限（`links.json` の `holesMax`。今の数なので、増えたときだけ赤）を超えない・
       #   在処がどれも在る・行番号が目印の今の行と合う。req-tools は、すぐ上の段が取り出した版を使う。

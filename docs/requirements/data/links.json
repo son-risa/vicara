@@ -113,7 +113,7 @@
     ],
     "names": []
   },
-  "holesMax": 55,
+  "holesMax": 0,
   "settled": {
     "file": "docs/requirements/data/no_detail.json",
     "key": "ND",

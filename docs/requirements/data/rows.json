@@ -1,6 +1,6 @@
 {
  "_note": "入口の表（物×処理）。入口 1 つが 1 行。入口の元は docs/requirements/inventory.sh。at は at_mark の目印から req-tools の places.ts が書く（手で書かない）。maynae から取り込んだ門の行は maynae の表に在る",
- "unlinked": 17,
+ "unlinked": 6,
  "ROWS": [
   {
    "id": "A-001",
@@ -2641,6 +2641,30 @@
      ]
     }
    ]
+  },
+  {
+   "id": "A-111",
+   "obj": "製品の説明の頁",
+   "verb": "main から公開する",
+   "en": "Publish the product pages from main.",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job pages.yml#deploy",
+     "route": {
+      "key": "job pages.yml#deploy"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/pages.yml",
+       "find": "uses: actions/deploy-pages@"
+      }
+     ],
+     "at": [
+      ".github/workflows/pages.yml:62"
+     ]
+    }
+   ]
   }
  ],
  "outside": [
@@ -2772,19 +2796,6 @@
    ],
    "at": [
     ".github/workflows/pages.yml:44"
-   ]
-  },
-  {
-   "entry": "job pages.yml#deploy",
-   "why": "製品の説明の頁で、働きを動かさない",
-   "at_mark": [
-    {
-     "file": ".github/workflows/pages.yml",
-     "find": "uses: actions/deploy-pages@"
-    }
-   ],
-   "at": [
-    ".github/workflows/pages.yml:62"
    ]
   },
   {

@@ -48,7 +48,9 @@
   {
    "id": "X-04",
    "name": "GitHub Pages",
-   "ops": []
+   "ops": [
+    "A-111"
+   ]
   },
   {
    "id": "X-05",
@@ -498,7 +500,9 @@
    "system": "X-04",
    "object": "頁の配信",
    "verb": "変更",
-   "ops": [],
+   "ops": [
+    "A-111"
+   ],
    "at_mark": [
     {
      "file": ".github/workflows/pages.yml",

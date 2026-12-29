@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-57 parts, 898 active promises. 0 targets are not tied to a promise yet.
+59 parts, 908 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -111,9 +111,9 @@ The same content always gets the same key, and other content gets another, so a 
 Targets from another repository's ledger get a key by the same rule, so their results can be tied to the report.
 
 - Design: D-22, D-24
-- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/src/runner.ts`
-- 10 promises, 16 tests, 14 targets
-- Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958, PRM-1016
+- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/src/runner.ts`
+- 11 promises, 17 tests, 15 targets
+- Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958, PRM-1016, PRM-1131
 
 ### Guarding the promises (promise-guard)
 
@@ -176,9 +176,9 @@ Numbers, names and paths written in documents and lists match what is really the
 On GitHub every test file is run exactly once. Any failing stage fails the whole run. The result is tied to the content at the start, so work can go on during the run without spoiling it.
 
 - Design: D-09, D-22, D-30
-- Files the targets break: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 37 promises, 61 tests, 92 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106
+- Files the targets break: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
+- 39 promises, 63 tests, 96 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130
 
 ### Not disturbing a measurement (run-guard)
 
@@ -456,6 +456,15 @@ Things marked as private to vicara and words that are not public do not appear i
 - 22 promises, 34 tests, 69 targets
 - Promises: PRM-167, PRM-170, PRM-373, PRM-384, PRM-385, PRM-390, PRM-402, PRM-406, PRM-408, PRM-417, PRM-449, PRM-453, PRM-489, PRM-491, PRM-1003, PRM-1004, PRM-1008, PRM-1014, PRM-1015, PRM-1022, PRM-1023, PRM-1099
 
+### Collecting masked gate logs (send)
+
+Gather each machine's gate records into one place with only listed fields and words, drop any row that does not fit, and tell a person when a morning fails.
+
+- Design: D-33
+- Files the targets break: `vicara/send/accept.mts`, `vicara/send/build_fields.mts`, `vicara/send/collect.mts`, `vicara/send/model_log.mts`
+- 4 promises, 4 tests, 8 targets
+- Promises: PRM-1122, PRM-1123, PRM-1124, PRM-1125
+
 ## Measure the gates and retire what no longer helps
 
 ### How often each gate stops (gate-rate)
@@ -511,6 +520,15 @@ Show how much of the usage limits is spent, keep it over time with the newest va
 - Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
 - 18 promises, 31 tests, 82 targets
 - Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056, PRM-1081, PRM-1082, PRM-1083
+
+### Tools for writing skills (skill-tools)
+
+Create a new skill from a checked template, stop before a run when something it needs is missing, and read the records Claude Code keeps without showing mail addresses.
+
+- Design: D-22
+- Files the targets break: `plugins/vicara/scripts/cc_logs.mts`, `plugins/vicara/scripts/new_skill.mts`, `plugins/vicara/scripts/preflight.mts`
+- 3 promises, 3 tests, 6 targets
+- Promises: PRM-1126, PRM-1127, PRM-1128
 
 ## Check whether text is easy to understand
 

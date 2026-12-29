@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 57・有効な約束 898。約束にまだ結んでいない的が 0 あります。
+部品 59・有効な約束 908。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -253,8 +253,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 ほかの repo の台帳の的にも同じ決まりで鍵を付け、結果を報告に結べるようにする。
 
 - 設計: D-22, D-24
-- 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/src/runner.ts`
-- 約束 10・試験 16・的 14
+- 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/src/runner.ts`
+- 約束 11・試験 17・的 15
 
   - PRM-128: 外の対象の台帳の的が鍵を持たないとき、台帳を読む口は中身から ratchet 自身の台帳と同じ式で鍵を作る
   - PRM-792: 約束の一覧のどの約束も、部品と由来を持ち、的か、的が無い理由を持つ
@@ -266,6 +266,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-939: 的の find は本体に実在し、組でまとめて当てても全部届く
   - PRM-958: 変異の台帳の exact の欄は、真か偽だけで書く
   - PRM-1016: 走った検査の名は、全件でどれも 1 回だけ出る
+  - PRM-1131: 約束と試験の結び（\`bindings.ts\`）は的から書き出し、人が足した結びを消さない
 
 ### 約束の番人 (promise-guard)
 
@@ -450,8 +451,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 GitHub では、どの試験の file もちょうど 1 回走らせる。1 段でも落ちれば全体を落とす。結果は走り始めの中身に結ぶので、走行中に作業を続けても混ざらない。
 
 - 設計: D-09, D-22, D-30
-- 的が壊す file: `.github/workflows/check-skills.yml`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 約束 37・試験 61・的 92
+- 的が壊す file: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
+- 約束 39・試験 63・的 96
 
   - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
   - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
@@ -490,6 +491,8 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-1009: GitHub の CI は、試験の段を走らせて変異を当てない回に、変異を飛ばしたことを走行の記録に 1 行刷る
   - PRM-1013: GitHub の CI の検査の段（呼び出しの引数・規約と検査器・実行系すべて・生成物・差分の絞り）は、手元 CI の宣言にも在る
   - PRM-1106: check-skills.yml は、本線への push では変異を当てず、PR の回では必ず当てる
+  - PRM-1129: 実行系の検査 check\_platforms.mts は、実行系の宣言（\`judgements\_expected\`）と、実際にできた判定が違えば、足りないときも余るときも落とす
+  - PRM-1130: 製品の頁は main からだけ公開する
 
 ### 測定をじゃましない番人 (run-guard)
 
@@ -971,6 +974,19 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1023: スキルの folder の中のどの文書でも、家の道（人の名の入った道）と、ほかのスキルの中を直に指す道が在れば、配布の検査（check\_skill.mts）が FAIL にする
   - PRM-1099: vicara と並べて入れる maynae は、vicara が取り込んだ版と同じ commit で、共通の門の登録と、env-defaults.json の設定も同じ物を持つ
 
+### 隠した門の記録を集める (send)
+
+各機械の門の記録を、名簿に在る欄と語だけにして 1 か所に集める。合わない行は捨て、集められなかった朝は人に知らせる。
+
+- 設計: D-33
+- 的が壊す file: `vicara/send/accept.mts`, `vicara/send/build_fields.mts`, `vicara/send/collect.mts`, `vicara/send/model_log.mts`
+- 約束 4・試験 4・的 8
+
+  - PRM-1122: 受け口 accept.mts は、名簿（fields）の種に合う行だけを残す
+  - PRM-1123: 名簿作り build\_fields.mts は、決定（decision）と規則（rule）の欄の許す語を、門が宣言した名と、記録に出た小文字の識別子だけにする
+  - PRM-1124: 記録集め collect.mts は、隠す段が落ちた機械の記録を受け取らずに rc 1 で終わり、名簿の知らせ先（\`alerts\_to\`）へ便を書く
+  - PRM-1125: モデルの記録 model\_log.mts は、頼まれた日の最初の返事と、モデルの系統が替わった所だけを、会話と子の体ごとに 1 行ずつ書く
+
 ## 門の効き目を測り、要らない物を退かせる
 
 ### 門ごとの止めた率 (gate-rate)
@@ -1400,6 +1416,18 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1081: 週の使用量の報告（usage\_report.mts）は、残りの %・リセットまでの時間・1 日に使える量（残り ÷ リセットまでの日数。1 日を切ったら残りの全部）・今日の % を出す
   - PRM-1082: 週の使用量の報告は、会話の割合を、その会話の額の増えた分 ÷ この機械の会話の増えた分で出す
   - PRM-1083: 使用率の台帳の行に、会話の名を 1 行・40 字までで残す
+
+### スキルを作るときの道具 (skill-tools)
+
+新しいスキルを検査つきの雛形から作り、要る物が欠けていれば走らせる前に止め、Claude Code の記録をメールアドレスを出さずに読む。
+
+- 設計: D-22
+- 的が壊す file: `plugins/vicara/scripts/cc_logs.mts`, `plugins/vicara/scripts/new_skill.mts`, `plugins/vicara/scripts/preflight.mts`
+- 約束 3・試験 3・的 6
+
+  - PRM-1126: 記録の読み手 cc\_logs.mts は、取り出すとき（\`extract\`）、\`--no-redact\` が無ければメールアドレスを伏せる
+  - PRM-1127: スキルの雛形 new\_skill.mts は、使えない名と、もう在る場所では何も書かずに rc 1 で終わる
+  - PRM-1128: 走らせる前の確かめ preflight.mts は、SKILL.md が挙げた file が無いか、必須の環境変数（runtime.json に書いた SKILL\_OPS\_DATA）が空なら rc 1 で終わる
 
 ## 文がわかりやすいかを点検する
 

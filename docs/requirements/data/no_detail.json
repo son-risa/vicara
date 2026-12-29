@@ -10,6 +10,51 @@
    "id": "D-023",
    "ja": "どの入口も読まない。要件の番号が在るかを、試験（test_docs_and_points.ts）と req-tools が見るためだけに在る",
    "en": "No way in reads it. It exists so that a test (test_docs_and_points.ts) and req-tools can check that a requirement number exists"
+  },
+  {
+   "id": "A-015",
+   "ja": "vicara のコードも CI も呼ばない道具で、やめる予定なので、約束を付けない",
+   "en": "Neither vicara's code nor CI calls it, and it is planned for removal, so it gets no promise"
+  },
+  {
+   "id": "A-029",
+   "ja": "vicara のコードも CI も呼ばない道具で、やめる予定なので、約束を付けない",
+   "en": "Neither vicara's code nor CI calls it, and it is planned for removal, so it gets no promise"
+  },
+  {
+   "id": "A-036",
+   "ja": "CI の 1 段としてまだ走っているが、その段と一緒にやめる予定なので、約束を付けない",
+   "en": "CI still runs it as one step; the step and the tool are planned for removal together, so it gets no promise"
+  },
+  {
+   "id": "A-042",
+   "ja": "vicara のコードも CI も呼ばない道具で、やめる予定なので、約束を付けない",
+   "en": "Neither vicara's code nor CI calls it, and it is planned for removal, so it gets no promise"
+  },
+  {
+   "id": "A-051",
+   "ja": "vicara のコードも CI も呼ばない道具で、やめる予定なので、約束を付けない",
+   "en": "Neither vicara's code nor CI calls it, and it is planned for removal, so it gets no promise"
+  },
+  {
+   "id": "A-062",
+   "ja": "週の仕事の雛形（templates/scheduled_task.json）が名指すだけで、vicara のコードも CI も呼ばない。やめる予定なので、約束を付けない",
+   "en": "Only the template of the weekly job (templates/scheduled_task.json) names it; neither vicara's code nor CI calls it. Planned for removal, so it gets no promise"
+  },
+  {
+   "id": "ST-066",
+   "ja": "読むのは evidence_map.mts（A-042）だけで、その道具はやめる予定",
+   "en": "Only evidence_map.mts (A-042) reads it, and that tool is planned for removal"
+  },
+  {
+   "id": "D-044",
+   "ja": "書くのは evidence_map.mts（A-042）だけで、その道具はやめる予定",
+   "en": "Only evidence_map.mts (A-042) writes it, and that tool is planned for removal"
+  },
+  {
+   "id": "D-059",
+   "ja": "読み書きするのは update_claude_md.mts（A-062）だけで、その道具はやめる予定",
+   "en": "Only update_claude_md.mts (A-062) reads and writes it, and that tool is planned for removal"
   }
  ]
 }

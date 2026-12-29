@@ -9418,5 +9418,45 @@
  "TST-2393": {
   "name": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）",
   "runner": "contract"
+ },
+ "TST-2394": {
+  "name": "TS の試験 test_ways_in.ts: 受け口 accept.mts: 名簿の種に合う行だけを残し、合わない行は欄と理由の数だけを出す（値は出さない）",
+  "runner": "contract"
+ },
+ "TST-2395": {
+  "name": "TS の試験 test_ways_in.ts: 名簿作り build_fields.mts: 許す語は門の宣言と、記録の中の識別子の形の名だけで、自由な文は入らず、宣言が 1 つも無ければ作らない",
+  "runner": "contract"
+ },
+ "TST-2396": {
+  "name": "TS の試験 test_ways_in.ts: 記録集め collect.mts: 隠す道具が無ければ何も受け取らずに落ち、名簿の知らせ先に便を 1 通書く。受け取り済みの日は集め直さない",
+  "runner": "contract"
+ },
+ "TST-2397": {
+  "name": "TS の試験 test_ways_in.ts: モデルの記録 model_log.mts: その日の最初の返事と、モデルの系統が替わった所だけを、本筋と子の体に分けて書き、会話の文は出さない",
+  "runner": "contract"
+ },
+ "TST-2398": {
+  "name": "TS の試験 test_ways_in.ts: 記録の読み手 cc_logs.mts: 取り出すときは既定でメールアドレスを伏せ、数えるとき（fields）は読めない行の数と記録の無い場所を言う",
+  "runner": "contract"
+ },
+ "TST-2399": {
+  "name": "TS の試験 test_ways_in.ts: スキルの雛形 new_skill.mts: 名を確かめて雛形を置き、その場で検査し、在る場所には書かない",
+  "runner": "contract"
+ },
+ "TST-2400": {
+  "name": "TS の試験 test_ways_in.ts: 走らせる前の確かめ preflight.mts: SKILL.md が挙げた file が無いか、必須の環境変数が空なら落ちる",
+  "runner": "contract"
+ },
+ "TST-2401": {
+  "name": "TS の試験 test_ways_in.ts: 実行系の検査 check_platforms.mts: 宣言した判定が出ない実行系と、宣言に無い判定が出る実行系を落とす",
+  "runner": "contract"
+ },
+ "TST-2402": {
+  "name": "TS の試験 test_ways_in.ts: 頁の公開 pages.yml: main からだけ公開し、PR では組み立てるだけ。公開の権限は公開の仕事だけが持つ",
+  "runner": "contract"
+ },
+ "TST-2403": {
+  "name": "約束と試験の結びの試験（TypeScript）が通る: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする",
+  "runner": "contract"
  }
 }
