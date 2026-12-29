@@ -20801,5 +20801,22 @@
    "subject": "設定・外部システム・データ・手順は、要件との結びを数えられなかった。最初の数は 21 行"
   },
   "check": "TS の試験 test_requirements.ts: 要件の表: 設定・外部・データ・手順の行は番号が重ならず、在る入口だけを指し、目印の字は file にちょうど 1 回在り、穴の合計は links.json の holesMax と同じ"
+ },
+ "PRM-1121": {
+  "text": "PR のたびに、GitHub の CI が、版を決めた req-tools で `docs/requirements/data` の表を見る。穴（要件詳細の無い行と入口）が `links.json` の `holesMax` を超えたとき・在処の file か行が無いとき・行番号が目印の今の行と違うときに赤にする。上限までの穴では赤にならない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-29"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "0e71c3e",
+   "date": "2026-12-29",
+   "subject": "CI が穴の数と行番号を req-tools の数え方で見ていなかった。表の行番号がコードに遅れても、誰も気づかなかった"
+  },
+  "check": "TS の試験 test_requirements.ts: 要件の表: GitHub の CI が PR のたびに、穴が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする（req-tools の links.ts と places.ts を、版を決めて走らせる）"
  }
 }

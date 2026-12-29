@@ -11,7 +11,7 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 - **What the settings test looks for.** It reads the names in the direct forms `process.env.NAME`, `env.NAME`, `env["NAME"]` and `env("NAME")`. A name read in another way, and the settings files, were gathered by reading the code, and nothing turns red when one is missing.
 - **There is no list of screens**, because vicara has none. What is done with each external system is kept beside the systems, in `data/external.json`.
 - **Non-functional requirements** hold only values that are already in the code or the workflows. They have not been compared with an outside standard.
-- **Line numbers.** CI does not run req-tools' `places.ts` here yet, so the line numbers in the `data` files can fall behind the code. A test does check that each mark is in its file exactly once.
+- **Whether a mark is on the right line.** On every pull request, CI turns red when there are more holes than `holesMax` in `data/links.json`, when a place does not exist, or when a line number is not the one its mark is on. If line numbers are what turned it red, run req-tools' `places.ts` once without `--check`. A mark that is in its file exactly once can still be on a line that does not do what the row says; only reading finds that. The steps table and the `verify` places of the non-functional requirements are not part of this check.
 
 | Way in |
 |---|

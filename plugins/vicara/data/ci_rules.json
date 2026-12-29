@@ -28,5 +28,6 @@
  "C17": {"where": ".github/workflows/mutation-auto.yml#List the targets that stayed green", "red": "決まった壊し方の的に、結果の無い物・2 つ在る物・判定できない物が在るとき。赤くならない的と、壊すと試験が終わらなくなった的は一覧に出すだけで、赤にしない", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1091", "runs": "−", "line": "−", "state": "有効"},
  "C18": {"where": ".github/workflows/mutation.yml#Decide what to run", "red": "今日どの的を当てるかを決められないとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1101", "runs": "−", "line": "−", "state": "有効"},
  "C19": {"where": ".github/workflows/mutation.yml#Check the age of the kept full run", "red": "また通しが要るのに、台帳に残した通しが 9 日より古いとき（結果の PR が 2 日以上待っている）", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1102", "runs": "−", "line": "−", "state": "有効"},
- "C20": {"where": ".github/workflows/mutation.yml#Open the results pull request", "red": "通しの結果の PR を作れないとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1103", "runs": "−", "line": "−", "state": "有効"}
+ "C20": {"where": ".github/workflows/mutation.yml#Open the results pull request", "red": "通しの結果の PR を作れないとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1103", "runs": "−", "line": "−", "state": "有効"},
+ "C21": {"where": ".github/workflows/check-skills.yml#要件の表が保たれているか", "red": "PR で、要件の無い行と入口が上限（`docs/requirements/data/links.json` の `holesMax`）を超えたとき、表の在処が無いとき、行番号が目印とずれたとき", "target": "plugins/vicara/tests/mutations.json", "promise": "PRM-1121", "runs": "−", "line": "−", "state": "有効"}
 }
