@@ -420,8 +420,8 @@
    "name": "env:MAYNAE_DEFAULTS_FILE",
    "default": "無し",
    "effect": {
-    "ja": "門の設定の既定を、指した file から読み足す。",
-    "en": "Gate setting defaults are also read from the named file."
+    "ja": "maynae のプラグインに渡す既定の file。vicara の既定と同じ中身なら、共通の門を maynae に任せる条件の 1 つを満たす。",
+    "en": "The defaults file given to the maynae plugin. When it matches vicara's own defaults, one condition for leaving the shared gates to maynae is met."
    },
    "ops": [
     "A-088"
@@ -463,8 +463,8 @@
    "name": "env:MAYNAE_FULL_WHEN_DIRECTION",
    "default": "one",
    "effect": {
-    "ja": "変えた file から全件の変異に戻すかを決める向きが変わる。",
-    "en": "Changes the direction used to decide on a full mutation run."
+    "ja": "触ると全件の変異に戻る file の一覧を点検するとき、逆向きも見るか。both なら、読み手が多いのに一覧に無い土台も挙げる。",
+    "en": "Whether the check of the list of files that trigger a full mutation run also looks the other way. With both, it also names baselines with many readers that are not in the list."
    },
    "ops": [
     "A-006"
@@ -484,8 +484,8 @@
    "name": "env:MAYNAE_FULL_WHEN_THRESHOLD",
    "default": "5",
    "effect": {
-    "ja": "全件の変異に戻すしきい値が変わる。",
-    "en": "Changes the threshold for falling back to a full mutation run."
+    "ja": "触ると全件の変異に戻る file の一覧を点検するとき、読み手が何本あれば載せる根拠と見るか。",
+    "en": "In the check of the list of files that trigger a full mutation run, how many readers count as grounds for being listed."
    },
    "ops": [
     "A-006"
@@ -610,8 +610,8 @@
    "name": "env:MAYNAE_IDLE_BLOCKED_STREAK",
    "default": "3",
    "effect": {
-    "ja": "束が続けて何回走れなかったら扱いを変えるかの回数。",
-    "en": "How many blocked batches in a row change how the idle check acts."
+    "ja": "同じ的が何版続けて判定できなければ、便で知らせるか。",
+    "en": "How many versions in a row a target may stay undecided before an alert letter is written."
    },
    "ops": [
     "A-054"
@@ -653,7 +653,7 @@
    "default": "3",
    "effect": {
     "ja": "空き時間の点検で、試験を丸ごと回す的の 1 束の数。",
-    "en": "Targets per batch when the whole suite must run."
+    "en": "Targets graded with the whole suite after each ordinary batch in the idle check."
    },
    "ops": [
     "A-054"
@@ -845,6 +845,7 @@
     "en": "Changes the folder holding the idle check's state."
    },
    "ops": [
+    "A-054",
     "A-073",
     "A-087"
    ],
@@ -1971,8 +1972,8 @@
    "name": "file:packages/core/data/full-when.json",
    "default": "無し",
    "effect": {
-    "ja": "全件の変異に戻る条件が変わる。",
-    "en": "Changes the conditions for a full mutation run."
+    "ja": "触ると全件の変異に戻る file の一覧の点検で使う決め（しきい値・載せる理由の宣言）が変わる。",
+    "en": "Changes the decisions (threshold, declared reasons) used to check the list of files that trigger a full mutation run."
    },
    "ops": [
     "A-006"
@@ -2382,8 +2383,8 @@
    "name": "file:plugins/vicara/schema/summary.schema.json",
    "default": "無し",
    "effect": {
-    "ja": "週の分析の出力の形の決めが変わる。",
-    "en": "Changes the required shape of the weekly analysis output."
+    "ja": "週の分析の出力の形を書いた file。点検はコードの側に在り、この file を変えても点検は変わらない。",
+    "en": "Describes the shape of the weekly analysis output. The check itself is in the code, so changing this file does not change the check."
    },
    "ops": [
     "A-031"
