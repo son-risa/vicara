@@ -174,6 +174,40 @@ test("入口の表: 要件詳細は parts.json の部品ごとにちょうど 1 
   assert.equal(ids.filter((i) => !from.has(i)).length, unlinked, "減ったなら rows.json の unlinked と links.json の holesMax を下げる。増えたなら部品に結ぶ");
 });
 
+//   A big part's detail is split into groups; the longest head that fits a promise's check decides its group /
+//   大きい部品の要件詳細は組に分ける。約束の組は、check にいちばん長く合う頭で決まる
+type Group = { id: string; en: string; ja: string; tests: string[]; from: string[] };
+test("入口の表: 組に分けた要件詳細では、部品の約束がどれも 1 つの組に入り、的が壊す入口はその組に在り、空の組が無く、組の入口を合わせると要件詳細の入口と同じ", () => {
+  const rd = (real(DATA + "details.json") as { RD: { part: string; from: string[]; split?: Group[] }[] }).RD.filter((d) => d.split);
+  assert.deepEqual(rd.map((d) => d.part).sort(), ["behavior", "publish-guard"]);
+  const cards = Object.entries(real(".vicara/ledger/promises.json") as Record<string, { state?: string; module?: string; check?: string }>);
+  const targets = real(".vicara/ledger/mutations.json") as { promise?: string; file: string }[];
+  //   the file of a way in -> its row / 入口の file → 行
+  const wayOf = new Map(rowsOf().flatMap((r) => r.children.flatMap((c) => c.at_mark.map((m) => [m.file, r.id] as const))));
+  for (const d of rd) {
+    const groups = d.split!, heads = groups.flatMap((g) => g.tests);
+    assert.equal(new Set(groups.map((g) => g.id)).size, groups.length, d.part);
+    assert.equal(new Set(heads).size, heads.length, d.part);
+    assert.ok(groups.every((g) => g.en.trim() && g.ja.trim() && g.tests.length), d.part);
+    const used = new Set<string>(), left: string[] = [], off: string[] = [];
+    for (const [id, c] of cards) {
+      if (c.state !== "active" || c.module !== d.part) continue;
+      const fit = heads.filter((h) => (c.check ?? "").startsWith(h)).sort((a, b) => b.length - a.length)[0];
+      if (!fit) { left.push(c.check ?? ""); continue; }
+      used.add(fit);
+      const group = groups.find((g) => g.tests.includes(fit))!;
+      for (const t of targets) {
+        const way = t.promise === id ? wayOf.get(t.file) : undefined;
+        if (way && d.from.includes(way) && !group.from.includes(way)) off.push(`${id} (${group.id}): ${way}`);
+      }
+    }
+    assert.deepEqual(left, [], `${d.part}: どの組にも入らない約束。details.json の組の tests に、試験の名の頭を足す`);
+    assert.deepEqual([...new Set(off)], [], `${d.part}: 的が壊す入口が、約束の組に無い`);
+    assert.deepEqual(heads.filter((h) => !used.has(h)), [], `${d.part}: 約束が 1 つも入らない頭`);
+    assert.deepEqual([...new Set(groups.flatMap((g) => g.from))].sort(), [...d.from].sort(), d.part);
+  }
+});
+
 test("入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る", () => {
   const bad: string[] = [];
   const ways = [...rowsOf().flatMap((r) => r.children), ...outsideOf().map((o) => ({ name: o.entry, at_mark: o.at_mark }))];

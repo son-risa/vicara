@@ -1,5 +1,5 @@
 {
- "_note": "要件詳細。部品 1 つに 1 件で、要件の文は docs/requirements/parts.json の同じ名の部品に在る（ここへ写さない）。約束は module で部品に付く。from に入口の行を書くのは、要件の文がその入口のすることを言っているか、その部品の約束の的がその入口の file（取り込んだ門は受け口の dispatch）を壊すか、約束がその作法・体を名指すとき。例外は 2 つ: 台帳の形の部品 ledger と candidates は、台帳の試験を走らせる job check-skills.yml#test に手で結んだ",
+ "_note": "要件詳細。部品 1 つに 1 件で、要件の文は docs/requirements/parts.json の同じ名の部品に在る（ここへ写さない）。約束は module で部品に付く。from に入口の行を書くのは、要件の文がその入口のすることを言っているか、その部品の約束の的がその入口の file（取り込んだ門は受け口の dispatch）を壊すか、約束がその作法・体を名指すとき。例外は 2 つ: 台帳の形の部品 ledger と candidates は、台帳の試験を走らせる job check-skills.yml#test に手で結んだ。大きい 2 部品は split で組に分けた。約束は、check にいちばん長く合う tests の頭の組に入る。from が空の組は、maynae から取り込んだ作法の物で、その入口は maynae の表に在る",
  "RD": [
   {
    "id": "RD-1",
@@ -333,6 +333,61 @@
     "A-070",
     "A-075",
     "A-097"
+   ],
+   "split": [
+    {
+     "id": "gate",
+     "en": "The gate that reads a command before it runs",
+     "ja": "命令が走る前に読む門",
+     "tests": [
+      "TS の試験 test_gate_publish.ts: "
+     ],
+     "from": [
+      "A-066",
+      "A-097"
+     ]
+    },
+    {
+     "id": "pre-push",
+     "en": "The hook git runs before a push, and its installer",
+     "ja": "push の前に git が走らせるフックと、その入れ方",
+     "tests": [
+      "TS の試験 test_gate_publish.ts: publish-guard: pre-push フック",
+      "TS の試験 test_gate_publish.ts: publish-guard: 入れる台本は",
+      "TS の試験 test_export.ts: loadPublishConfig"
+     ],
+     "from": [
+      "A-069",
+      "A-075"
+     ]
+    },
+    {
+     "id": "word-list",
+     "en": "A send may not swap the list of words the checks use",
+     "ja": "点検に使う語の一覧を、送る命令の中で替えさせない",
+     "tests": [
+      "TS の試験 test_gate_publish.ts: publish-guard: 送る命令の中で語の一覧を決める環境変数"
+     ],
+     "from": [
+      "A-069",
+      "A-075",
+      "A-097"
+     ]
+    },
+    {
+     "id": "copy",
+     "en": "Making the public copy, and pushing it when main moves",
+     "ja": "公開の写しを作り、本線が動いたら送る",
+     "tests": [
+      "TS の試験 test_export.ts: export: ",
+      "TS の試験 test_export.ts: snapshot: ",
+      "TS の試験 test_export.ts: watch: "
+     ],
+     "from": [
+      "A-067",
+      "A-070"
+     ]
+    }
    ]
   },
   {
@@ -379,6 +434,168 @@
     "A-108",
     "A-109",
     "A-110"
+   ],
+   "split": [
+    {
+     "id": "run",
+     "en": "Running the scenes and counting the results",
+     "ja": "場面を走らせて、結果を数える",
+     "tests": [
+      "TS の試験 test_behavior_mutation.ts: ",
+      "TS の試験 test_behavior_scenes_bodies.ts: 場面の id"
+     ],
+     "from": [
+      "A-032",
+      "A-054"
+     ]
+    },
+    {
+     "id": "blind-reader",
+     "en": "What the blind reader returns",
+     "ja": "正解の漏れを見る体の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / "
+     ],
+     "from": [
+      "A-101"
+     ]
+    },
+    {
+     "id": "clusterer",
+     "en": "What the clusterer returns",
+     "ja": "判断を束ねる体の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: clusterer / "
+     ],
+     "from": [
+      "A-102"
+     ]
+    },
+    {
+     "id": "drafter",
+     "en": "What the drafter returns",
+     "ja": "約束を下書きする体の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: drafter / "
+     ],
+     "from": [
+      "A-103"
+     ]
+    },
+    {
+     "id": "gatekeeper",
+     "en": "What the gatekeeper returns",
+     "ja": "査読役を起こしてよいかを決める体の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / ",
+      "TS の試験 test_wiring.ts: 門番の段 1"
+     ],
+     "from": [
+      "A-104"
+     ]
+    },
+    {
+     "id": "peer",
+     "en": "What the reviewer returns",
+     "ja": "査読役の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: peer / "
+     ],
+     "from": [
+      "A-105"
+     ]
+    },
+    {
+     "id": "replicator",
+     "en": "What the replicator returns",
+     "ja": "事実を確かめる体の返事",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: replicator / "
+     ],
+     "from": [
+      "A-106"
+     ]
+    },
+    {
+     "id": "estimation-manners",
+     "en": "Answers under the estimation manners",
+     "ja": "見積もりの作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法"
+     ],
+     "from": [
+      "A-107"
+     ]
+    },
+    {
+     "id": "git-manners",
+     "en": "Answers under the git manners",
+     "ja": "git の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_manners.ts: git の作法"
+     ],
+     "from": [
+      "A-108"
+     ]
+    },
+    {
+     "id": "policy-manners",
+     "en": "Answers under the policy manners",
+     "ja": "方針の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_manners.ts: 方針の作法"
+     ],
+     "from": [
+      "A-109"
+     ]
+    },
+    {
+     "id": "review-checklist",
+     "en": "Answers under the review checklist",
+     "ja": "査読の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / "
+     ],
+     "from": [
+      "A-110"
+     ]
+    },
+    {
+     "id": "plain-writing",
+     "en": "Answers under the plain-writing manners",
+     "ja": "文書の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_writing.ts: plain-writing / "
+     ],
+     "from": []
+    },
+    {
+     "id": "report-manners",
+     "en": "Answers under the report manners",
+     "ja": "報告の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_writing.ts: report-manners / "
+     ],
+     "from": []
+    },
+    {
+     "id": "requirements-manners",
+     "en": "Answers under the requirements manners",
+     "ja": "要件化の作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_research.ts: requirements-manners / "
+     ],
+     "from": []
+    },
+    {
+     "id": "research-manners",
+     "en": "Answers under the research manners",
+     "ja": "調べものの作法に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_research.ts: research-manners"
+     ],
+     "from": []
+    }
    ]
   },
   {
