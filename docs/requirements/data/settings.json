@@ -1,0 +1,2548 @@
+{
+ "_note": "設定の表。環境変数（env:）と、人が書き換えて動きを変える file（file:）。ops は、その行に関わる入口の番号（rows.json）。at は読む行。outside は、コードが名を読むが設定でない物",
+ "ST": [
+  {
+   "id": "ST-001",
+   "name": "env:CLAUDE_CODE_ENTRYPOINT",
+   "default": "無し",
+   "effect": {
+    "ja": "sdk で始まる値の会話では、使用量の知らせを出さない。",
+    "en": "A value starting with sdk suppresses the usage note."
+   },
+   "ops": [
+    "A-100"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/usage-note.mts",
+     "find": "if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? \"\").startsWith(\"sdk\")) return;"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/usage-note.mts:144"
+   ]
+  },
+  {
+   "id": "ST-002",
+   "name": "env:CLAUDE_CONFIG_DIR",
+   "default": "~/.claude",
+   "effect": {
+    "ja": "会話の記録を集めるときに読む Claude の置き場が変わる。",
+    "en": "Changes where session records are read from when collecting them."
+   },
+   "ops": [
+    "A-073",
+    "A-074"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "process.env.CLAUDE_CONFIG_DIR || join(HOME, \".claude\"), \"projects\""
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:102"
+   ]
+  },
+  {
+   "id": "ST-003",
+   "name": "env:CLAUDE_ENV_FILE",
+   "default": "無し",
+   "effect": {
+    "ja": "置かれていれば、その file に環境変数の行を足す。",
+    "en": "When set, a line exporting a variable is appended to that file."
+   },
+   "ops": [
+    "A-099"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/shell-env.mts",
+     "find": "const file = process.env.CLAUDE_ENV_FILE;"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/shell-env.mts:59"
+   ]
+  },
+  {
+   "id": "ST-004",
+   "name": "env:CLAUDE_PLUGIN_ROOT",
+   "default": "無し",
+   "effect": {
+    "ja": "配線の命令と、門の再生で使うプラグインの置き場を決める。",
+    "en": "Sets the plugin folder used by the hook commands and gate replays."
+   },
+   "ops": [
+    "A-088",
+    "A-047",
+    "A-046"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_replay.mts",
+     "find": "process.env.CLAUDE_PLUGIN_ROOT ??= dirname(dirname(disp.ENV_DEFAULTS));"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_replay.mts:337"
+   ]
+  },
+  {
+   "id": "ST-005",
+   "name": "env:CLAUDE_PROJECT_DIR",
+   "default": "無し",
+   "effect": {
+    "ja": "門が台帳や対象の repo を探すとき、この道も起点にする。",
+    "en": "Gates also start from this folder when looking for ledgers and repos."
+   },
+   "ops": [
+    "A-085",
+    "A-086",
+    "A-095",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/ledger-watch.mts",
+     "find": "const cands: unknown[] = [process.env.CLAUDE_PROJECT_DIR || \"\","
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/ledger-watch.mts:580"
+   ]
+  },
+  {
+   "id": "ST-006",
+   "name": "env:DATABASE_URL",
+   "default": "無し",
+   "effect": {
+    "ja": "postgres が要る走らせ役の前提を確かめるときの、つなぎ先。",
+    "en": "The database used to check that a runner needing postgres can run."
+   },
+   "ops": [
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/requires.ts",
+     "find": "env.DATABASE_URL"
+    }
+   ],
+   "at": [
+    "packages/core/src/requires.ts:43"
+   ]
+  },
+  {
+   "id": "ST-007",
+   "name": "env:GATE_REPLAY_CUT_MS",
+   "default": "10000",
+   "effect": {
+    "ja": "流し直しで、門 1 本を何ミリ秒で打ち切るか。",
+    "en": "Milliseconds before a replayed gate is cut off."
+   },
+   "ops": [
+    "A-046"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+     "find": "process.env.GATE_REPLAY_CUT_MS"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_replay_pre.mts:394"
+   ]
+  },
+  {
+   "id": "ST-008",
+   "name": "env:GATE_REPLAY_PLUGIN",
+   "default": "plugins/vicara",
+   "effect": {
+    "ja": "流し直しに使うプラグインの、repo の中の道。",
+    "en": "Where in the repository the replayed plugin is."
+   },
+   "ops": [
+    "A-046"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_replay_pre.mts",
+     "find": "process.env.GATE_REPLAY_PLUGIN ||"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_replay_pre.mts:75"
+   ]
+  },
+  {
+   "id": "ST-009",
+   "name": "env:GH_REPO",
+   "default": "無し",
+   "effect": {
+    "ja": "公開の門が、gh の送り先の repo を知るために読む。",
+    "en": "Read by the publishing gate to learn which repository gh writes to."
+   },
+   "ops": [
+    "A-097"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/publish-guard.mts",
+     "find": "process.env.GH_REPO ?? \"\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/publish-guard.mts:1347"
+   ]
+  },
+  {
+   "id": "ST-010",
+   "name": "env:HANDOFF_DATE",
+   "default": "今日",
+   "effect": {
+    "ja": "便の名に付ける日付を差し替える。",
+    "en": "Replaces the date put in a letter's name."
+   },
+   "ops": [
+    "A-049"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "process.env.HANDOFF_DATE"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:805"
+   ]
+  },
+  {
+   "id": "ST-011",
+   "name": "env:HANDOFF_DIR",
+   "default": "~/handoff",
+   "effect": {
+    "ja": "便を置く folder。",
+    "en": "The folder letters are kept in."
+   },
+   "ops": [
+    "A-049",
+    "A-054",
+    "A-090"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "process.env.HANDOFF_DIR"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:80"
+   ]
+  },
+  {
+   "id": "ST-012",
+   "name": "env:HANDOFF_LOGS",
+   "default": "~/.claude/projects",
+   "effect": {
+    "ja": "便の既読を調べるときに読む、会話の記録の folder。",
+    "en": "The conversation logs read to see whether a letter was opened."
+   },
+   "ops": [
+    "A-049"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "process.env.HANDOFF_LOGS"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:81"
+   ]
+  },
+  {
+   "id": "ST-013",
+   "name": "env:HANDOFF_ROSTER",
+   "default": "便の folder の parties.json",
+   "effect": {
+    "ja": "便の宛名に使える名の一覧の file。",
+    "en": "The file listing the names a letter can be addressed to."
+   },
+   "ops": [
+    "A-049",
+    "A-054",
+    "A-090",
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "process.env.HANDOFF_ROSTER"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:91"
+   ]
+  },
+  {
+   "id": "ST-014",
+   "name": "env:MAYNAE_ANALOGY_FALLBACK_BUDGET",
+   "default": "6",
+   "effect": {
+    "ja": "たとえの門が、差分だけで聞き直すかを決める秒数。これを過ぎていれば聞き直さずに止める側で閉じる。",
+    "en": "Seconds after which the analogy gate no longer asks again with only the change, and closes on the stopping side."
+   },
+   "ops": [
+    "A-085"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/analogy-guard.mts",
+     "find": "MAYNAE_ANALOGY_FALLBACK_BUDGET"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/analogy-guard.mts:108"
+   ]
+  },
+  {
+   "id": "ST-015",
+   "name": "env:MAYNAE_BRAND",
+   "default": "maynae",
+   "effect": {
+    "ja": "門の知らせに出る製品の呼び名が変わる。",
+    "en": "Changes the product name shown in gate messages."
+   },
+   "ops": [
+    "A-088",
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/gate.mts",
+     "find": "return env.MAYNAE_BRAND || \"maynae\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/gate.mts:143"
+   ]
+  },
+  {
+   "id": "ST-016",
+   "name": "env:MAYNAE_CARDS",
+   "default": "無し",
+   "effect": {
+    "ja": "たとえの判定カードの台帳の置き場を指す。",
+    "en": "Points to the ledger of analogy judgment cards."
+   },
+   "ops": [
+    "A-085",
+    "A-001",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/analogy-guard.mts",
+     "find": "const ledger = process.env.MAYNAE_CARDS || \"\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/analogy-guard.mts:229"
+   ]
+  },
+  {
+   "id": "ST-017",
+   "name": "env:MAYNAE_CI_OVERLAP",
+   "default": "無し",
+   "effect": {
+    "ja": "1 なら、手元 CI で変異の段を他の段と重ねて走らせる。",
+    "en": "With 1, local CI runs the mutation step alongside other steps."
+   },
+   "ops": [
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "if (process.env.MAYNAE_CI_OVERLAP === \"1\") {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:805"
+   ]
+  },
+  {
+   "id": "ST-018",
+   "name": "env:MAYNAE_CI_OVERLAP_LOG",
+   "default": "状態の置き場の ci-overlap.jsonl",
+   "effect": {
+    "ja": "重ねて走らせた記録を書く file が変わる。",
+    "en": "Changes the file that records overlapped CI runs."
+   },
+   "ops": [
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "const log = process.env.MAYNAE_CI_OVERLAP_LOG !== undefined"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:706"
+   ]
+  },
+  {
+   "id": "ST-019",
+   "name": "env:MAYNAE_CI_ROOT",
+   "default": "無し",
+   "effect": {
+    "ja": "手元 CI が対象にする repo を指定する（無ければ自分で探す）。",
+    "en": "Names the repository local CI works on; otherwise it is searched for."
+   },
+   "ops": [
+    "A-041",
+    "A-049"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "findRoot(process.env.MAYNAE_CI_ROOT || null)"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:228"
+   ]
+  },
+  {
+   "id": "ST-020",
+   "name": "env:MAYNAE_DEFAULTS_FILE",
+   "default": "無し",
+   "effect": {
+    "ja": "門の設定の既定を、指した file から読み足す。",
+    "en": "Gate setting defaults are also read from the named file."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/rest.mts",
+     "find": "const named = env.MAYNAE_DEFAULTS_FILE ?? \"\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/rest.mts:49"
+   ]
+  },
+  {
+   "id": "ST-021",
+   "name": "env:MAYNAE_DENY_WORDS",
+   "default": "無し",
+   "effect": {
+    "ja": "公開の前の点検で使う禁止語の一覧の道を、git の hook に固定する。",
+    "en": "Fixes the deny-word list path into the installed pre-push hook."
+   },
+   "ops": [
+    "A-075",
+    "A-069"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/install-pre-push.sh",
+     "find": "qmlist=$(q \"${MAYNAE_DENY_WORDS:-}\")"
+    }
+   ],
+   "at": [
+    "vicara/oss/install-pre-push.sh:58"
+   ]
+  },
+  {
+   "id": "ST-022",
+   "name": "env:MAYNAE_FULL_WHEN_DIRECTION",
+   "default": "one",
+   "effect": {
+    "ja": "変えた file から全件の変異に戻すかを決める向きが変わる。",
+    "en": "Changes the direction used to decide on a full mutation run."
+   },
+   "ops": [
+    "A-006"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/deps-map.ts",
+     "find": "const d = env.MAYNAE_FULL_WHEN_DIRECTION;"
+    }
+   ],
+   "at": [
+    "packages/core/src/deps-map.ts:90"
+   ]
+  },
+  {
+   "id": "ST-023",
+   "name": "env:MAYNAE_FULL_WHEN_THRESHOLD",
+   "default": "5",
+   "effect": {
+    "ja": "全件の変異に戻すしきい値が変わる。",
+    "en": "Changes the threshold for falling back to a full mutation run."
+   },
+   "ops": [
+    "A-006"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/deps-map.ts",
+     "find": "const t = Number(env.MAYNAE_FULL_WHEN_THRESHOLD);"
+    }
+   ],
+   "at": [
+    "packages/core/src/deps-map.ts:91"
+   ]
+  },
+  {
+   "id": "ST-024",
+   "name": "env:MAYNAE_GUARD_LOG",
+   "default": "状態の置き場の guard.jsonl",
+   "effect": {
+    "ja": "門の判定の台帳を書く file が変わる。",
+    "en": "Changes the file the gate decision log is written to."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "const LOG = process.env.MAYNAE_GUARD_LOG ?? join(STATE, \"guard.jsonl\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:70"
+   ]
+  },
+  {
+   "id": "ST-025",
+   "name": "env:MAYNAE_HANDOFF_DIR",
+   "default": "~/handoff",
+   "effect": {
+    "ja": "調べの前の門が便を探す folder が変わる。",
+    "en": "Changes the folder of handoff letters searched before research."
+   },
+   "ops": [
+    "A-008"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/gate-presearch.ts",
+     "find": "process.env.MAYNAE_HANDOFF_DIR ||"
+    }
+   ],
+   "at": [
+    "packages/core/bin/gate-presearch.ts:23"
+   ]
+  },
+  {
+   "id": "ST-026",
+   "name": "env:MAYNAE_IDLE_AUTO_BATCH",
+   "default": "6",
+   "effect": {
+    "ja": "空き時間の点検で、型から作った的の 1 束の数。",
+    "en": "Pattern-made targets per batch in the idle check."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_AUTO_BATCH\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:231"
+   ]
+  },
+  {
+   "id": "ST-027",
+   "name": "env:MAYNAE_IDLE_AUTO_TIMEOUT",
+   "default": "120",
+   "effect": {
+    "ja": "型から作った的 1 本に掛けてよい秒数。",
+    "en": "Seconds allowed for one pattern-made target."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_AUTO_TIMEOUT\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:232"
+   ]
+  },
+  {
+   "id": "ST-028",
+   "name": "env:MAYNAE_IDLE_BATCH",
+   "default": "12",
+   "effect": {
+    "ja": "空き時間の点検が 1 束で当てる的の数。",
+    "en": "Targets per batch in the idle check."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_BATCH\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:213"
+   ]
+  },
+  {
+   "id": "ST-029",
+   "name": "env:MAYNAE_IDLE_BLOCKED_STREAK",
+   "default": "3",
+   "effect": {
+    "ja": "束が続けて何回走れなかったら扱いを変えるかの回数。",
+    "en": "How many blocked batches in a row change how the idle check acts."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_BLOCKED_STREAK\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:220"
+   ]
+  },
+  {
+   "id": "ST-030",
+   "name": "env:MAYNAE_IDLE_CLAUDE",
+   "default": "600",
+   "effect": {
+    "ja": "会話の記録が何秒書かれていなければ空いていると見るか。",
+    "en": "Seconds without a write to a conversation log before the machine counts as idle."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_CLAUDE\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:211"
+   ]
+  },
+  {
+   "id": "ST-031",
+   "name": "env:MAYNAE_IDLE_FULL_BATCH",
+   "default": "3",
+   "effect": {
+    "ja": "空き時間の点検で、試験を丸ごと回す的の 1 束の数。",
+    "en": "Targets per batch when the whole suite must run."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_FULL_BATCH\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:226"
+   ]
+  },
+  {
+   "id": "ST-032",
+   "name": "env:MAYNAE_IDLE_HUMAN",
+   "default": "300",
+   "effect": {
+    "ja": "人の操作が何秒無ければ空いていると見るか。",
+    "en": "Seconds without human input before the machine counts as idle."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_HUMAN\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:210"
+   ]
+  },
+  {
+   "id": "ST-033",
+   "name": "env:MAYNAE_IDLE_JOBS",
+   "default": "3",
+   "effect": {
+    "ja": "空き時間の点検の並列の数。",
+    "en": "Parallel jobs in the idle check."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_JOBS\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:214"
+   ]
+  },
+  {
+   "id": "ST-034",
+   "name": "env:MAYNAE_IDLE_LOAD",
+   "default": "4",
+   "effect": {
+    "ja": "この負荷を超えていれば点検を始めない。",
+    "en": "The load above which the idle check does not start."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_LOAD\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:212"
+   ]
+  },
+  {
+   "id": "ST-035",
+   "name": "env:MAYNAE_IDLE_NIGHT",
+   "default": "0-7",
+   "effect": {
+    "ja": "夜と見なす時間。夜は会話の記録を見ずに点検を始める。",
+    "en": "The hours that count as night, when conversation logs are not looked at."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_NIGHT\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:252"
+   ]
+  },
+  {
+   "id": "ST-036",
+   "name": "env:MAYNAE_IDLE_NO_CLAUDE",
+   "default": "無し",
+   "effect": {
+    "ja": "1 なら、空き時間の点検で claude の会話を条件から外す。",
+    "en": "With 1, the idle check ignores running claude sessions."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "NO_CLAUDE: process.env.MAYNAE_IDLE_NO_CLAUDE === \"1\","
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:248"
+   ]
+  },
+  {
+   "id": "ST-037",
+   "name": "env:MAYNAE_IDLE_OTHERS",
+   "default": "maynae=https://github.com/son-risa/maynae.git",
+   "effect": {
+    "ja": "一緒に点検するほかの repo の名と取り先。",
+    "en": "Other repositories to check, with where to fetch them."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_OTHERS\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:244"
+   ]
+  },
+  {
+   "id": "ST-038",
+   "name": "env:MAYNAE_IDLE_PROJECTS",
+   "default": "~/.claude/projects",
+   "effect": {
+    "ja": "点検が動きを見る、会話の記録の folder。",
+    "en": "The conversation log folder the idle check watches."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_PROJECTS\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:245"
+   ]
+  },
+  {
+   "id": "ST-039",
+   "name": "env:MAYNAE_IDLE_REMOTE",
+   "default": "https://github.com/son-risa/vicara.git",
+   "effect": {
+    "ja": "点検が写しを取る repo。",
+    "en": "The repository the idle check clones."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"MAYNAE_IDLE_REMOTE\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:239"
+   ]
+  },
+  {
+   "id": "ST-040",
+   "name": "env:MAYNAE_IDLE_STATE",
+   "default": "~/.local/state/ratchet-idle",
+   "effect": {
+    "ja": "空き時間の点検の状態を置く folder が変わる。",
+    "en": "Changes the folder holding the idle check's state."
+   },
+   "ops": [
+    "A-073",
+    "A-087"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "MAYNAE_IDLE_STATE"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:61"
+   ]
+  },
+  {
+   "id": "ST-041",
+   "name": "env:MAYNAE_INSTALL_ROOT",
+   "default": "無し",
+   "effect": {
+    "ja": "手元 CI が見るプラグインの導入先を差し替える。",
+    "en": "Overrides where local CI finds the installed plugin."
+   },
+   "ops": [
+    "A-040",
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "const env = process.env.MAYNAE_INSTALL_ROOT;"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:311"
+   ]
+  },
+  {
+   "id": "ST-042",
+   "name": "env:MAYNAE_LANG",
+   "default": "無し",
+   "effect": {
+    "ja": "門や道具の文の言語を決める（無ければロケール、次に英語）。",
+    "en": "Sets the message language; otherwise locale, then English."
+   },
+   "ops": [
+    "A-088",
+    "A-025"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/messages.ts",
+     "find": "const v = (env.MAYNAE_LANG ?? \"\").trim().toLowerCase();"
+    }
+   ],
+   "at": [
+    "packages/core/src/messages.ts:14"
+   ]
+  },
+  {
+   "id": "ST-043",
+   "name": "env:MAYNAE_MUT_FULL",
+   "default": "無し",
+   "effect": {
+    "ja": "1 なら、変異の的を早切りせず試験を全部回す。",
+    "en": "With 1, mutation runs do not stop at the first failing test."
+   },
+   "ops": [
+    "A-023",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "if (process.env.MAYNAE_MUT_FULL !== \"1\" && !has(\"--early\")) args.push(\"--early\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:74"
+   ]
+  },
+  {
+   "id": "ST-044",
+   "name": "env:MAYNAE_MUT_JOBS",
+   "default": "4",
+   "effect": {
+    "ja": "変異試験の並列数が変わる。",
+    "en": "Changes the number of parallel mutation jobs."
+   },
+   "ops": [
+    "A-023",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "process.env.MAYNAE_MUT_JOBS || \"4\""
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:70"
+   ]
+  },
+  {
+   "id": "ST-045",
+   "name": "env:MAYNAE_MUT_SINCE",
+   "default": "無し",
+   "effect": {
+    "ja": "絞りの指定が無いとき、その版との差分の的だけを回す。",
+    "en": "Without a selector, only targets changed since this ref are run."
+   },
+   "ops": [
+    "A-023",
+    "A-076"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "const since = process.env.MAYNAE_MUT_SINCE || \"\";"
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:67"
+   ]
+  },
+  {
+   "id": "ST-046",
+   "name": "env:MAYNAE_MUT_SLICE",
+   "default": "無し",
+   "effect": {
+    "ja": "0 で試験を切り出さず全部回し、wide は広い切り出しを足す。",
+    "en": "0 disables test slicing; wide adds the wide slice."
+   },
+   "ops": [
+    "A-023",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "process.env.MAYNAE_MUT_SLICE !== \"0\""
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:72"
+   ]
+  },
+  {
+   "id": "ST-047",
+   "name": "env:MAYNAE_NOUSE",
+   "default": "無し",
+   "effect": {
+    "ja": "使わないと決めたたとえの一覧の置き場を指す。",
+    "en": "Points to the list of analogies that must not be used."
+   },
+   "ops": [
+    "A-085",
+    "A-001",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/analogy-guard.mts",
+     "find": "const nouse = process.env.MAYNAE_NOUSE || \"\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/analogy-guard.mts:230"
+   ]
+  },
+  {
+   "id": "ST-048",
+   "name": "env:MAYNAE_OBSERVE",
+   "default": "無し",
+   "effect": {
+    "ja": "指定した日まで、門は止めずに記録だけする。",
+    "en": "Until the given date, gates record but do not block."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "v: string | undefined = process.env.MAYNAE_OBSERVE, day: string"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:95"
+   ]
+  },
+  {
+   "id": "ST-049",
+   "name": "env:MAYNAE_OBSERVE_GATES",
+   "default": "無し",
+   "effect": {
+    "ja": "指定した門だけを、期日まで止めずに記録だけにする。",
+    "en": "Only the listed gates observe without blocking until the date."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "v: string | undefined = process.env.MAYNAE_OBSERVE_GATES"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:115"
+   ]
+  },
+  {
+   "id": "ST-050",
+   "name": "env:MAYNAE_OSS",
+   "default": "~/projects/maynae-oss",
+   "effect": {
+    "ja": "公開版 maynae の clone の場所が変わる。",
+    "en": "Changes where the public maynae clone is looked for."
+   },
+   "ops": [
+    "A-073",
+    "A-068"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/maynae_pin.mts",
+     "find": "env.MAYNAE_OSS || join(homedir()"
+    }
+   ],
+   "at": [
+    "vicara/oss/maynae_pin.mts:292"
+   ]
+  },
+  {
+   "id": "ST-051",
+   "name": "env:MAYNAE_PLUGIN_DIR",
+   "default": "~/.claude/plugins/local/vicara",
+   "effect": {
+    "ja": "便の読み込みが見るプラグインの folder が変わる。",
+    "en": "Changes the plugin folder the handoff loader inspects."
+   },
+   "ops": [
+    "A-048"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff_loader.mts",
+     "find": "MAYNAE_PLUGIN_DIR"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff_loader.mts:105"
+   ]
+  },
+  {
+   "id": "ST-052",
+   "name": "env:MAYNAE_PROMISE_BASH_STOP",
+   "default": "無し",
+   "effect": {
+    "ja": "1 なら、約束の門が Bash の前にも止める形に戻る。",
+    "en": "With 1, the promise gate also blocks before Bash again."
+   },
+   "ops": [
+    "A-095"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/promise-guard.mts",
+     "find": "process.env.MAYNAE_PROMISE_BASH_STOP !== \"1\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/promise-guard.mts:195"
+   ]
+  },
+  {
+   "id": "ST-053",
+   "name": "env:MAYNAE_REPLY_LANG",
+   "default": "無し",
+   "effect": {
+    "ja": "返事の言語の門が求める言語を指定する。再生では ja を確かめる。",
+    "en": "Sets the reply language the gate expects; replays require ja."
+   },
+   "ops": [
+    "A-047",
+    "A-052"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_replay.mts",
+     "find": "if (gates.includes(\"lang-guard\") && process.env.MAYNAE_REPLY_LANG !== \"ja\") {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_replay.mts:497"
+   ]
+  },
+  {
+   "id": "ST-054",
+   "name": "env:MAYNAE_REPO_DIR",
+   "default": "~/projects/vicara",
+   "effect": {
+    "ja": "便の読み込みが見る repo の場所が変わる。",
+    "en": "Changes the repository the handoff loader inspects."
+   },
+   "ops": [
+    "A-048"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff_loader.mts",
+     "find": "MAYNAE_REPO_DIR"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff_loader.mts:94"
+   ]
+  },
+  {
+   "id": "ST-055",
+   "name": "env:MAYNAE_REVIEW_DIR",
+   "default": "状態の置き場の review",
+   "effect": {
+    "ja": "査読の記録を置く folder が変わる。",
+    "en": "Changes the folder holding review records."
+   },
+   "ops": [
+    "A-021",
+    "A-022",
+    "A-008"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-record.ts",
+     "find": "const dir = process.env.MAYNAE_REVIEW_DIR"
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-record.ts:33"
+   ]
+  },
+  {
+   "id": "ST-056",
+   "name": "env:MAYNAE_ROUNDS_BUDGET_MS",
+   "default": "3000",
+   "effect": {
+    "ja": "査読の巡を数えるとき、記録を読むのに使う時間の上限が変わる。",
+    "en": "Caps the time spent reading transcripts when counting review rounds."
+   },
+   "ops": [
+    "A-022"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-rounds.ts",
+     "find": "const bs = process.env.MAYNAE_ROUNDS_BUDGET_MS;"
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-rounds.ts:117"
+   ]
+  },
+  {
+   "id": "ST-057",
+   "name": "env:MAYNAE_RUNS_DIR",
+   "default": "~/measure-runs",
+   "effect": {
+    "ja": "走行の門が見る測りの走行の folder が変わる。",
+    "en": "Changes the measurement-run folder the run gate watches."
+   },
+   "ops": [
+    "A-098"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/run-guard.mts",
+     "find": "process.env.MAYNAE_RUNS_DIR ||"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/run-guard.mts:87"
+   ]
+  },
+  {
+   "id": "ST-058",
+   "name": "env:MAYNAE_RUN_STALE_MIN",
+   "default": "30",
+   "effect": {
+    "ja": "走行の印を古いと見なすまでの分数が変わる。",
+    "en": "Changes after how many minutes a run mark counts as stale."
+   },
+   "ops": [
+    "A-098"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/run-guard.mts",
+     "find": "MAYNAE_RUN_STALE_MIN"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/run-guard.mts:90"
+   ]
+  },
+  {
+   "id": "ST-059",
+   "name": "env:MAYNAE_SLOT_HELD",
+   "default": "無し",
+   "effect": {
+    "ja": "maynae の試験を回す前に外し、走行の枠を取り直させる。",
+    "en": "Removed before maynae's tests so they take a run slot themselves."
+   },
+   "ops": [
+    "A-068"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/maynae_pin.mts",
+     "find": "delete env.MAYNAE_SLOT_HELD;"
+    }
+   ],
+   "at": [
+    "vicara/oss/maynae_pin.mts:184"
+   ]
+  },
+  {
+   "id": "ST-060",
+   "name": "env:MAYNAE_STATE_DIR",
+   "default": "~/.local/state/ratchet",
+   "effect": {
+    "ja": "門と道具の状態・台帳を置く folder が変わる。",
+    "en": "Changes the folder for gate and tool state and logs."
+   },
+   "ops": [
+    "A-088",
+    "A-025",
+    "A-098",
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "const STATE = process.env.MAYNAE_STATE_DIR ||"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:69"
+   ]
+  },
+  {
+   "id": "ST-061",
+   "name": "env:MAYNAE_USAGE_HOURLY_USD",
+   "default": "10",
+   "effect": {
+    "ja": "使用量の行で、時間あたりの目安の金額が変わる。",
+    "en": "Changes the hourly spend yardstick used by the usage line."
+   },
+   "ops": [
+    "A-025"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/usage-line.ts",
+     "find": "const v = Number(env.MAYNAE_USAGE_HOURLY_USD);"
+    }
+   ],
+   "at": [
+    "packages/core/src/usage-line.ts:138"
+   ]
+  },
+  {
+   "id": "ST-062",
+   "name": "env:MAYNAE_USAGE_NOW",
+   "default": "無し",
+   "effect": {
+    "ja": "使用量の計算で使う現在時刻を差し替える（試験用）。",
+    "en": "Overrides the current time in usage calculations, for tests."
+   },
+   "ops": [
+    "A-025",
+    "A-064",
+    "A-063",
+    "A-100"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/usage-line.ts",
+     "find": "const now = process.env.MAYNAE_USAGE_NOW ?"
+    }
+   ],
+   "at": [
+    "packages/core/bin/usage-line.ts:42"
+   ]
+  },
+  {
+   "id": "ST-063",
+   "name": "env:MAYNAE_WT_DIR",
+   "default": "repo の道に -wt を足した folder",
+   "effect": {
+    "ja": "便の読み込みが見る worktree の folder が変わる。",
+    "en": "Changes the worktree folder the handoff loader inspects."
+   },
+   "ops": [
+    "A-048"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff_loader.mts",
+     "find": "MAYNAE_WT_DIR"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff_loader.mts:109"
+   ]
+  },
+  {
+   "id": "ST-064",
+   "name": "env:NODE_COMPILE_CACHE",
+   "default": "門の記録の横の node-compile-cache",
+   "effect": {
+    "ja": "門を速く起こすための、組み立て済みコードの置き場。",
+    "en": "Where compiled code is kept so that gates start faster."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "process.env.NODE_COMPILE_CACHE"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:72"
+   ]
+  },
+  {
+   "id": "ST-065",
+   "name": "env:SKILL_HARNESS",
+   "default": "無し",
+   "effect": {
+    "ja": "SKILL_PLATFORM の古い名。",
+    "en": "The old name of SKILL_PLATFORM."
+   },
+   "ops": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "env(\"SKILL_HARNESS\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:475"
+   ]
+  },
+  {
+   "id": "ST-066",
+   "name": "env:SKILL_OPS_ARCHIVE",
+   "default": "無し",
+   "effect": {
+    "ja": "数字の出所を探す記録の置き場。",
+    "en": "The records searched for where a number came from."
+   },
+   "ops": [
+    "A-042"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/evidence_map.mts",
+     "find": "process.env.SKILL_OPS_ARCHIVE"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/evidence_map.mts:163"
+   ]
+  },
+  {
+   "id": "ST-067",
+   "name": "env:SKILL_OPS_DATA",
+   "default": "無し",
+   "effect": {
+    "ja": "スキルの記録の置き場。",
+    "en": "Where the skill records are kept."
+   },
+   "ops": [
+    "A-031",
+    "A-039"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "process.env.SKILL_OPS_DATA"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:23"
+   ]
+  },
+  {
+   "id": "ST-068",
+   "name": "env:SKILL_PLATFORM",
+   "default": "無し",
+   "effect": {
+    "ja": "使用記録を出した実行系の名。",
+    "en": "The name of the platform that produced the usage log."
+   },
+   "ops": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "if (src && !platform) platform = env(\"SKILL_PLATFORM\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:499"
+   ]
+  },
+  {
+   "id": "ST-069",
+   "name": "env:SKILL_USAGE_LOG",
+   "default": "無し",
+   "effect": {
+    "ja": "週の分析が読む使用記録の file。",
+    "en": "The usage log the weekly analysis reads."
+   },
+   "ops": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "src = env(\"SKILL_USAGE_LOG\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:496"
+   ]
+  },
+  {
+   "id": "ST-070",
+   "name": "env:VICARA_BEHAVIOR_DIR",
+   "default": "~/.local/state/vicara-behavior",
+   "effect": {
+    "ja": "作法の変異試験の結果を置く folder が変わる。",
+    "en": "Changes the folder for behavior mutation results."
+   },
+   "ops": [
+    "A-032"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/behavior_mutation.mts",
+     "find": "process.env.VICARA_BEHAVIOR_DIR ||"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/behavior_mutation.mts:245"
+   ]
+  },
+  {
+   "id": "ST-071",
+   "name": "env:VICARA_CI_RESERVE",
+   "default": "~/.local/state/peer-review/ci-reserve.txt",
+   "effect": {
+    "ja": "CI のために機械を空ける予約の印の file が変わる。",
+    "en": "Changes the file that reserves the machine for CI."
+   },
+   "ops": [
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "const mark = env.VICARA_CI_RESERVE ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:217"
+   ]
+  },
+  {
+   "id": "ST-072",
+   "name": "env:VICARA_COLLECT_LOG",
+   "default": "~/vicara-data/collect.log",
+   "effect": {
+    "ja": "点検が見る、記録集めの記録の file。",
+    "en": "The log of the record collection that the idle check reads."
+   },
+   "ops": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "env(\"VICARA_COLLECT_LOG\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:238"
+   ]
+  },
+  {
+   "id": "ST-073",
+   "name": "env:VICARA_DATA",
+   "default": "~/vicara-data",
+   "effect": {
+    "ja": "集めた記録を置く folder が変わる。",
+    "en": "Changes the folder where collected records are kept."
+   },
+   "ops": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "VICARA_DATA"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:50"
+   ]
+  },
+  {
+   "id": "ST-074",
+   "name": "env:VICARA_DENY_WORDS",
+   "default": "~/.config/vicara/deny-words.txt",
+   "effect": {
+    "ja": "公開の前の点検で使う禁止語の一覧が変わる。",
+    "en": "Changes the deny-word list used before publishing."
+   },
+   "ops": [
+    "A-066",
+    "A-075",
+    "A-097"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/check_oss.mts",
+     "find": "return env.VICARA_DENY_WORDS || DENY_WORDS_FILE;"
+    }
+   ],
+   "at": [
+    "vicara/oss/check_oss.mts:171"
+   ]
+  },
+  {
+   "id": "ST-075",
+   "name": "env:VICARA_OSS_MANIFEST",
+   "default": "無し",
+   "effect": {
+    "ja": "公開の設定を読む manifest を差し替える（試験用）。",
+    "en": "Overrides the manifest read for publish settings, for tests."
+   },
+   "ops": [
+    "A-097",
+    "A-069",
+    "A-075"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-config.mts",
+     "find": "env.VICARA_OSS_MANIFEST ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-config.mts:199"
+   ]
+  },
+  {
+   "id": "ST-076",
+   "name": "env:VICARA_PROGRESS_JUDGE_CLAUDE",
+   "default": "PATH の claude",
+   "effect": {
+    "ja": "進みの判じが呼ぶ claude の道を変える。none なら呼ばない。",
+    "en": "Sets the claude binary the progress judge calls; none disables it."
+   },
+   "ops": [
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/progress-judge.mts",
+     "find": "const o = env.VICARA_PROGRESS_JUDGE_CLAUDE;"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/progress-judge.mts:163"
+   ]
+  },
+  {
+   "id": "ST-077",
+   "name": "env:VICARA_PROJECTS",
+   "default": "Claude の置き場の projects",
+   "effect": {
+    "ja": "会話の記録を読む folder が変わる。",
+    "en": "Changes the folder session records are read from."
+   },
+   "ops": [
+    "A-073",
+    "A-074"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "const PROJECTS = process.env.VICARA_PROJECTS"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:102"
+   ]
+  },
+  {
+   "id": "ST-078",
+   "name": "env:VICARA_PUBLISH_CONFIG",
+   "default": "無し",
+   "effect": {
+    "ja": "公開の門が読む公開先の設定 file を差し替える。",
+    "en": "Overrides the publish settings file read by the publish gate."
+   },
+   "ops": [
+    "A-097",
+    "A-075"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/publish-guard.mts",
+     "find": "const own = process.env.VICARA_PUBLISH_CONFIG ?"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/publish-guard.mts:147"
+   ]
+  },
+  {
+   "id": "ST-079",
+   "name": "env:VICARA_PUBLISH_LOG",
+   "default": "~/vicara-data/publish.log",
+   "effect": {
+    "ja": "公開の見回りの記録を書く file が変わる。",
+    "en": "Changes the log file of the publish watcher."
+   },
+   "ops": [
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "env.VICARA_PUBLISH_LOG ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:59"
+   ]
+  },
+  {
+   "id": "ST-080",
+   "name": "env:VICARA_PUBLISH_REF",
+   "default": "origin/main",
+   "effect": {
+    "ja": "公開する内容を取り出す版が変わる。",
+    "en": "Changes the ref whose content is exported for publishing."
+   },
+   "ops": [
+    "A-067",
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/export.mts",
+     "find": "env.VICARA_PUBLISH_REF ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/export.mts:236"
+   ]
+  },
+  {
+   "id": "ST-081",
+   "name": "env:VICARA_PUBLISH_STATE",
+   "default": "~/.local/state/vicara/publish",
+   "effect": {
+    "ja": "公開の見回りの状態を置く folder が変わる。",
+    "en": "Changes the state folder of the publish watcher."
+   },
+   "ops": [
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "VICARA_PUBLISH_STATE"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:58"
+   ]
+  },
+  {
+   "id": "ST-082",
+   "name": "env:VICARA_READ_CHUNK",
+   "default": "無し",
+   "effect": {
+    "ja": "記録を分けて読むときの 1 回の大きさを変える（試験用）。",
+    "en": "Changes the chunk size used to read records, for tests."
+   },
+   "ops": [
+    "A-073",
+    "A-074"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/pycompat.mts",
+     "find": "Number(process.env.VICARA_READ_CHUNK)"
+    }
+   ],
+   "at": [
+    "vicara/send/pycompat.mts:196"
+   ]
+  },
+  {
+   "id": "ST-083",
+   "name": "env:VICARA_ROOT",
+   "default": "道具の 3 つ上の folder",
+   "effect": {
+    "ja": "系のずれを調べる repo の根が変わる。",
+    "en": "Changes the repository root checked for system drift."
+   },
+   "ops": [
+    "A-024"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/system-drift.ts",
+     "find": "process.env.VICARA_ROOT || root"
+    }
+   ],
+   "at": [
+    "packages/core/bin/system-drift.ts:22"
+   ]
+  },
+  {
+   "id": "ST-084",
+   "name": "env:XDG_STATE_HOME",
+   "default": "~/.local/state",
+   "effect": {
+    "ja": "MAYNAE_STATE_DIR が無いとき、状態の folder を作る場所。",
+    "en": "Where the state folder is made when MAYNAE_STATE_DIR is not set."
+   },
+   "ops": [
+    "A-019",
+    "A-021",
+    "A-008",
+    "A-004"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-record.ts",
+     "find": "process.env.XDG_STATE_HOME"
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-record.ts:34"
+   ]
+  },
+  {
+   "id": "ST-085",
+   "name": "file:.vicara/follow.json",
+   "default": "無し",
+   "effect": {
+    "ja": "PR の追従の点検の止め方が変わる。",
+    "en": "Changes how the pull request follow-up check fails."
+   },
+   "ops": [
+    "A-076"
+   ],
+   "at_mark": [
+    {
+     "file": ".vicara/follow.json",
+     "find": "Read by req-tools' `drift.ts --pr` in CI."
+    }
+   ],
+   "at": [
+    ".vicara/follow.json:3"
+   ]
+  },
+  {
+   "id": "ST-086",
+   "name": "file:.vicara/ledger/deferred-allow.json",
+   "default": "無し",
+   "effect": {
+    "ja": "期限を過ぎた先送りを通してよい行が変わる。",
+    "en": "Changes which stale deferrals are allowed through."
+   },
+   "ops": [
+    "A-087"
+   ],
+   "at_mark": [
+    {
+     "file": ".vicara/ledger/deferred-allow.json",
+     "find": "Exit Zero 2"
+    }
+   ],
+   "at": [
+    ".vicara/ledger/deferred-allow.json:2"
+   ]
+  },
+  {
+   "id": "ST-087",
+   "name": "file:.vicara/ledger/runners.json",
+   "default": "無し",
+   "effect": {
+    "ja": "変異と約束の試験で走らせる命令と時間の上限が変わる。",
+    "en": "Changes runner commands and time limits for test runs."
+   },
+   "ops": [
+    "A-023",
+    "A-018"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-target.ts",
+     "find": "const runners = JSON.parse(readFileSync(join(DIR, \"runners.json\"), \"utf-8\")) as Rec;"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-target.ts:95"
+   ]
+  },
+  {
+   "id": "ST-088",
+   "name": "file:.vicara/ledger/test_binds.json",
+   "default": "無し",
+   "effect": {
+    "ja": "的の無い試験と約束の結びが変わる。",
+    "en": "Changes how untargeted tests are tied to promises."
+   },
+   "ops": [
+    "A-010"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ledger-fit.ts",
+     "find": "const { held, errors } = readBinds(read(\"test_binds.json\"), promises, ran, free);"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ledger-fit.ts:88"
+   ]
+  },
+  {
+   "id": "ST-089",
+   "name": "file:.vicara/policies.json",
+   "default": "無し",
+   "effect": {
+    "ja": "聞かずに選ぶときに拠る方針が変わる。",
+    "en": "Changes the policies used to choose without asking."
+   },
+   "ops": [
+    "A-109",
+    "A-033"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/boxes.mts",
+     "find": "for (const p of readJson(join(root, \".vicara\", \"policies.json\")).policies"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/boxes.mts:74"
+   ]
+  },
+  {
+   "id": "ST-090",
+   "name": "file:.vicara/publish.json",
+   "default": "無し",
+   "effect": {
+    "ja": "公開先ごとの点検の設定が変わる。",
+    "en": "Changes the checks applied to each publish destination."
+   },
+   "ops": [
+    "A-097",
+    "A-069",
+    "A-070",
+    "A-067"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/ledger-watch.mts",
+     "find": "const PUBLISH_REL = \".vicara/publish.json\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/ledger-watch.mts:191"
+   ]
+  },
+  {
+   "id": "ST-091",
+   "name": "file:packages/core/data/anchors.json",
+   "default": "無し",
+   "effect": {
+    "ja": "変異の前に確かめる答えの分かった的が変わる。",
+    "en": "Changes the known-answer targets checked before mutation runs."
+   },
+   "ops": [
+    "A-023",
+    "A-002",
+    "A-086"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/anchors.ts",
+     "find": "\"data\", \"anchors.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/src/anchors.ts:27"
+   ]
+  },
+  {
+   "id": "ST-092",
+   "name": "file:packages/core/data/full-when.json",
+   "default": "無し",
+   "effect": {
+    "ja": "全件の変異に戻る条件が変わる。",
+    "en": "Changes the conditions for a full mutation run."
+   },
+   "ops": [
+    "A-006"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/deps-map.ts",
+     "find": "\"data\", \"full-when.json\""
+    }
+   ],
+   "at": [
+    "packages/core/bin/deps-map.ts:26"
+   ]
+  },
+  {
+   "id": "ST-093",
+   "name": "file:packages/core/data/plain-rules.json",
+   "default": "無し",
+   "effect": {
+    "ja": "わかりやすさの点検が拾う手筋が変わる。",
+    "en": "Changes the patterns the plain-writing check records."
+   },
+   "ops": [
+    "A-014"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/plain-check.ts",
+     "find": "\"data\", \"plain-rules.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/src/plain-check.ts:32"
+   ]
+  },
+  {
+   "id": "ST-094",
+   "name": "file:plugins/vicara/data/env-defaults.json",
+   "default": "無し",
+   "effect": {
+    "ja": "環境に無い MAYNAE_* の値を、門の入口がここから置く。",
+    "en": "The gate entry takes unset MAYNAE_* values from here."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "export const ENV_DEFAULTS = join(dirname(HERE), \"data\", \"env-defaults.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:46"
+   ]
+  },
+  {
+   "id": "ST-095",
+   "name": "file:plugins/vicara/data/gate-words.json",
+   "default": "無し",
+   "effect": {
+    "ja": "取り込んだ 2 つの門が見る vicara の語が変わる。",
+    "en": "Changes vicara's words that two imported gates look for."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/data/env-defaults.json",
+     "find": "MAYNAE_WORDS_FILE"
+    }
+   ],
+   "at": [
+    "plugins/vicara/data/env-defaults.json:4"
+   ]
+  },
+  {
+   "id": "ST-096",
+   "name": "file:plugins/vicara/data/gate_kinds.json",
+   "default": "無し",
+   "effect": {
+    "ja": "門の種類分けが変わり、引退候補の出し方が変わる。",
+    "en": "Changes gate kinds, and so which gates are listed to retire."
+   },
+   "ops": [
+    "A-045",
+    "A-065"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_rate.mts",
+     "find": "export const KINDS_PATH = join(HERE, \"..\", \"data\", \"gate_kinds.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_rate.mts:48"
+   ]
+  },
+  {
+   "id": "ST-097",
+   "name": "file:plugins/vicara/data/gate_messages.json",
+   "default": "無し",
+   "effect": {
+    "ja": "門が画面に出す文が変わる。",
+    "en": "Changes the text that gates show."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/gate.mts",
+     "find": "\"data\", \"gate_messages.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/gate.mts:68"
+   ]
+  },
+  {
+   "id": "ST-098",
+   "name": "file:plugins/vicara/data/grids.json",
+   "default": "無し",
+   "effect": {
+    "ja": "分野ごとの升目の行・列・埋める種類が変わる。",
+    "en": "Changes rows, columns and fill kinds of each grid."
+   },
+   "ops": [
+    "A-017"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-grid.ts",
+     "find": "if (!existsSync(join(data, \"grids.json\"))) {"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-grid.ts:26"
+   ]
+  },
+  {
+   "id": "ST-099",
+   "name": "file:plugins/vicara/data/kinds.json",
+   "default": "無し",
+   "effect": {
+    "ja": "道具が扱う種別の顔ぶれと欄が変わる。",
+    "en": "Changes which record kinds and fields the tools handle."
+   },
+   "ops": [
+    "A-060",
+    "A-017"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-grid.ts",
+     "find": "\"kinds.json\""
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-grid.ts:31"
+   ]
+  },
+  {
+   "id": "ST-100",
+   "name": "file:plugins/vicara/data/knobs.json",
+   "default": "無し",
+   "effect": {
+    "ja": "比べるために値を変えてよい設定の種類が変わる。",
+    "en": "Changes which kinds of settings may be varied for comparison."
+   },
+   "ops": [
+    "A-043"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/failure_weekly.mts",
+     "find": "knobs.json"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/failure_weekly.mts:132"
+   ]
+  },
+  {
+   "id": "ST-101",
+   "name": "file:plugins/vicara/data/maynae-defaults.json",
+   "default": "無し",
+   "effect": {
+    "ja": "maynae プラグインを並べて使うときの門の設定を決める。",
+    "en": "Sets gate settings for the maynae plugin when run beside vicara."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/data/maynae-defaults.json",
+     "find": "The settings of env-defaults.json for the maynae plugin"
+    }
+   ],
+   "at": [
+    "plugins/vicara/data/maynae-defaults.json:2"
+   ]
+  },
+  {
+   "id": "ST-102",
+   "name": "file:plugins/vicara/data/maynae-plugin.json",
+   "default": "無し",
+   "effect": {
+    "ja": "求める maynae プラグインの版が変わる。",
+    "en": "Changes the maynae plugin version that is required."
+   },
+   "ops": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/rest.mts",
+     "find": "const need = String(json(join(a.data, \"maynae-plugin.json\"))?.version ?? \"\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/rest.mts:90"
+   ]
+  },
+  {
+   "id": "ST-103",
+   "name": "file:plugins/vicara/data/progress-judge/model.json",
+   "default": "無し",
+   "effect": {
+    "ja": "発言が進みを問うかの分類の重みが変わる。",
+    "en": "Changes the weights that classify progress questions."
+   },
+   "ops": [
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/progress-judge.mts",
+     "find": "export const MODEL = join(HERE, \"..\", \"data\", \"progress-judge\", \"model.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/progress-judge.mts:61"
+   ]
+  },
+  {
+   "id": "ST-104",
+   "name": "file:plugins/vicara/data/progress-judge/prompt.md",
+   "default": "無し",
+   "effect": {
+    "ja": "子の claude に分類を頼む文が変わる。",
+    "en": "Changes the prompt given to the child claude classifier."
+   },
+   "ops": [
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/progress-judge.mts",
+     "find": "export const PROMPT = join(HERE, \"..\", \"data\", \"progress-judge\", \"prompt.md\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/progress-judge.mts:62"
+   ]
+  },
+  {
+   "id": "ST-105",
+   "name": "file:plugins/vicara/data/watch-extra.json",
+   "default": "無し",
+   "effect": {
+    "ja": "台帳の見張りが追加で守る file が変わる。",
+    "en": "Changes the extra files the ledger watcher protects."
+   },
+   "ops": [
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/ledger-watch.mts",
+     "find": "const EXTRA_REL = \"plugins/vicara/data/watch-extra.json\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/ledger-watch.mts:184"
+   ]
+  },
+  {
+   "id": "ST-106",
+   "name": "file:plugins/vicara/evals/rules.json",
+   "default": "無し",
+   "effect": {
+    "ja": "台帳の決定名がどの規則に属するかが変わる。",
+    "en": "Changes which rule each logged decision name belongs to."
+   },
+   "ops": [
+    "A-026",
+    "A-027",
+    "A-045"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/evals/ledger_names.mts",
+     "find": "export const RULES = join(HERE, \"rules.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/evals/ledger_names.mts:25"
+   ]
+  },
+  {
+   "id": "ST-107",
+   "name": "file:plugins/vicara/hooks/hooks.json",
+   "default": "無し",
+   "effect": {
+    "ja": "Claude Code がプラグインの入口を呼ぶ行事が変わる。",
+    "en": "Changes the events on which Claude Code calls the plugin."
+   },
+   "ops": [
+    "A-088",
+    "A-033"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/boxes.mts",
+     "find": "const wired = readJson(join(base, \"hooks\", \"hooks.json\")).hooks"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/boxes.mts:68"
+   ]
+  },
+  {
+   "id": "ST-108",
+   "name": "file:plugins/vicara/hooks/registry.json",
+   "default": "無し",
+   "effect": {
+    "ja": "どの行事でどの門を走らせるかが変わる。",
+    "en": "Changes which gates run on which hook event."
+   },
+   "ops": [
+    "A-088",
+    "A-047",
+    "A-046"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "const REGISTRY = join(HERE, \"registry.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:36"
+   ]
+  },
+  {
+   "id": "ST-109",
+   "name": "file:plugins/vicara/platform/claude-code.json",
+   "default": "無し",
+   "effect": {
+    "ja": "Claude Code の性質の宣言が変わり、記録の読み方が変わる。",
+    "en": "Changes the Claude Code traits used to read records."
+   },
+   "ops": [
+    "A-030",
+    "A-037",
+    "A-039",
+    "A-050"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/adapters/claude_code.mts",
+     "find": "const PROFILE = pyJoin("
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/adapters/claude_code.mts:48"
+   ]
+  },
+  {
+   "id": "ST-110",
+   "name": "file:plugins/vicara/platform/qm.json",
+   "default": "無し",
+   "effect": {
+    "ja": "実行系の性質の宣言が変わり、取り込みと点検が変わる。",
+    "en": "Changes the harness traits used by import and checks."
+   },
+   "ops": [
+    "A-037",
+    "A-039",
+    "A-050"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/platform/qm.json",
+     "find": "ハーネス (実行系) の性質を、スキルの外に1箇所だけ持つ。"
+    }
+   ],
+   "at": [
+    "plugins/vicara/platform/qm.json:3"
+   ]
+  },
+  {
+   "id": "ST-111",
+   "name": "file:plugins/vicara/schema/summary.schema.json",
+   "default": "無し",
+   "effect": {
+    "ja": "週の分析の出力の形の決めが変わる。",
+    "en": "Changes the required shape of the weekly analysis output."
+   },
+   "ops": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "\"schema\", \"summary.schema.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:395"
+   ]
+  },
+  {
+   "id": "ST-112",
+   "name": "file:ratchet.json",
+   "default": "無し",
+   "effect": {
+    "ja": "手元 CI が回す段と、門が見る repo の宣言が変わる。",
+    "en": "Changes the CI steps and the repo declaration gates read."
+   },
+   "ops": [
+    "A-041",
+    "A-056",
+    "A-096"
+   ],
+   "at_mark": [
+    {
+     "file": "ratchet.json",
+     "find": "repo 直下の宣言。ratchet の走らせ役"
+    }
+   ],
+   "at": [
+    "ratchet.json:3"
+   ]
+  },
+  {
+   "id": "ST-113",
+   "name": "file:vicara/oss/manifest.json",
+   "default": "無し",
+   "effect": {
+    "ja": "公開版に入れてよい道の一覧が変わる。",
+    "en": "Changes the paths allowed into the public repository."
+   },
+   "ops": [
+    "A-066"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/check_oss.mts",
+     "find": "export const MANIFEST = join(HERE, \"manifest.json\");"
+    }
+   ],
+   "at": [
+    "vicara/oss/check_oss.mts:41"
+   ]
+  },
+  {
+   "id": "ST-114",
+   "name": "file:vicara/oss/maynae-pin.json",
+   "default": "無し",
+   "effect": {
+    "ja": "共通の門の写しと照らす版と指紋が変わる。",
+    "en": "Changes the version and hashes shared gate copies are checked against."
+   },
+   "ops": [
+    "A-068"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/maynae_pin.mts",
+     "find": "export const PIN = join(ROOT, \"vicara\", \"oss\", \"maynae-pin.json\");"
+    }
+   ],
+   "at": [
+    "vicara/oss/maynae_pin.mts:41"
+   ]
+  },
+  {
+   "id": "ST-115",
+   "name": "file:vicara/oss/public.json",
+   "default": "無し",
+   "effect": {
+    "ja": "公開版に載せてよい門・agent・skill の名が変わる。",
+    "en": "Changes which gates, agents and skills may be public."
+   },
+   "ops": [
+    "A-066"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/check_oss.mts",
+     "find": "export const PUBLIC = join(HERE, \"public.json\");"
+    }
+   ],
+   "at": [
+    "vicara/oss/check_oss.mts:42"
+   ]
+  },
+  {
+   "id": "ST-116",
+   "name": "file:vicara/send/fields-model.json",
+   "default": "無し",
+   "effect": {
+    "ja": "モデルの行から受け取る欄が変わる。",
+    "en": "Changes which fields are accepted from model rows."
+   },
+   "ops": [
+    "A-073",
+    "A-074"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "const MODEL_FIELDS = join(HERE, \"fields-model.json\");"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:101"
+   ]
+  }
+ ],
+ "outsideEnv": [
+  {
+   "name": "HOME",
+   "why": "OS が渡す"
+  },
+  {
+   "name": "PATH",
+   "why": "OS が渡す"
+  },
+  {
+   "name": "TMPDIR",
+   "why": "OS が渡す"
+  },
+  {
+   "name": "USER",
+   "why": "OS が渡す"
+  },
+  {
+   "name": "COLUMNS",
+   "why": "端末が渡す画面の幅"
+  },
+  {
+   "name": "NODE_OPTIONS",
+   "why": "node の物。試験を起こすとき、前の値に足して渡すだけ"
+  },
+  {
+   "name": "NODE_TEST_CONTEXT",
+   "why": "node の試験が子に渡す印。外すためだけに読む"
+  },
+  {
+   "name": "GITHUB_OUTPUT",
+   "why": "GitHub Actions が渡す出力の file。データモデルの表に在る"
+  },
+  {
+   "name": "SLUG_MAX",
+   "why": "体の試しの場面に出てくる見本のコードの中の名で、vicara は読まない"
+  }
+ ]
+}

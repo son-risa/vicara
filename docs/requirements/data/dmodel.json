@@ -1,0 +1,1737 @@
+{
+ "_note": "データの表。vicara が書く・読む file の種類ごとに 1 行。writers と readers は入口の番号。writers が空の行は、人かほかの道具が書く。一時の写しと、生成の頁は入れない",
+ "DMR": [
+  {
+   "id": "D-001",
+   "name": "門の判定の台帳 guard.jsonl",
+   "what": {
+    "ja": "門の判定を 1 行ずつ足す記録",
+    "en": "Log of gate decisions, one row each"
+   },
+   "writers": [
+    "A-088"
+   ],
+   "readers": [
+    "A-045",
+    "A-065",
+    "A-043",
+    "A-073",
+    "A-058"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "appendFileSync(LOG, JSON.stringify(row) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:183"
+   ]
+  },
+  {
+   "id": "D-002",
+   "name": "門の版の印",
+   "what": {
+    "ja": "前に見たプラグインの版",
+    "en": "Last seen plugin version"
+   },
+   "writers": [
+    "A-088"
+   ],
+   "readers": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/dispatch.mts",
+     "find": "const p = LOG + \".version-vicara\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/dispatch.mts:411"
+   ]
+  },
+  {
+   "id": "D-003",
+   "name": "門の状態の file",
+   "what": {
+    "ja": "門が会話をまたいで持つ状態",
+    "en": "State that gates keep between calls"
+   },
+   "writers": [
+    "A-088"
+   ],
+   "readers": [
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/gate.mts",
+     "find": "write(folder, key, text) {"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/gate.mts:210"
+   ]
+  },
+  {
+   "id": "D-004",
+   "name": "進みの判じの控え",
+   "what": {
+    "ja": "同じ発言の判じ直しを避ける控え",
+    "en": "Cache of progress-question judgments"
+   },
+   "writers": [
+    "A-094"
+   ],
+   "readers": [
+    "A-094"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/progress-judge.mts",
+     "find": "state().write(CACHE, hashOf(j.text) + \".json\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/progress-judge.mts:208"
+   ]
+  },
+  {
+   "id": "D-005",
+   "name": "ターンの編集 file の一覧",
+   "what": {
+    "ja": "そのターンで書き換えた file の名",
+    "en": "Files edited in the current turn"
+   },
+   "writers": [
+    "A-089"
+   ],
+   "readers": [
+    "A-089"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/fixit-guard.mts",
+     "find": "writeFileSync(tf, pyDumps(cur), \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/fixit-guard.mts:166"
+   ]
+  },
+  {
+   "id": "D-006",
+   "name": "台帳の見張りの状態",
+   "what": {
+    "ja": "会話ごとの写しと見た版",
+    "en": "Per-session snapshots and seen versions"
+   },
+   "writers": [
+    "A-091"
+   ],
+   "readers": [
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/ledger-watch.mts",
+     "find": "writeFileSync(tmp, pyDumps(v))"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/ledger-watch.mts:1473"
+   ]
+  },
+  {
+   "id": "D-007",
+   "name": "台帳の見張りの信頼の記録",
+   "what": {
+    "ja": "確かめた版と残した中身",
+    "en": "Vetted tips and kept contents per repo"
+   },
+   "writers": [
+    "A-091"
+   ],
+   "readers": [
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/ledger-watch.mts",
+     "find": "const keptPath = (id: string): string => pyJoin(trustDir(), id, \"kept.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/ledger-watch.mts:1219"
+   ]
+  },
+  {
+   "id": "D-008",
+   "name": "先送りの走査の索引",
+   "what": {
+    "ja": "走査を速くする控え",
+    "en": "Cached index for scanning deferrals"
+   },
+   "writers": [
+    "A-016",
+    "A-091"
+   ],
+   "readers": [
+    "A-016",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/lib/standing-scan.mts",
+     "find": "writeFileSync(tmp, JSON.stringify(idx), { flag: \"wx\" });"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/lib/standing-scan.mts:135"
+   ]
+  },
+  {
+   "id": "D-009",
+   "name": "使用量の知らせの印",
+   "what": {
+    "ja": "知らせを出した会話の印",
+    "en": "Marks of sessions already told about usage"
+   },
+   "writers": [
+    "A-100"
+   ],
+   "readers": [
+    "A-100"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/usage-note.mts",
+     "find": "writeFileSync(join(folder, name), \"\", { flag: \"wx\" });"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/usage-note.mts:67"
+   ]
+  },
+  {
+   "id": "D-010",
+   "name": "使用量の予定の変化の記録 changes.jsonl",
+   "what": {
+    "ja": "予定を伝えた・終えた・変えた記録",
+    "en": "Log of usage plan notices and changes"
+   },
+   "writers": [
+    "A-100",
+    "A-063"
+   ],
+   "readers": [
+    "A-063",
+    "A-100"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/usage_plan.mts",
+     "find": "appendFileSync(join(dir, \"changes.jsonl\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/usage_plan.mts:95"
+   ]
+  },
+  {
+   "id": "D-011",
+   "name": "使用量の予定 plan.json",
+   "what": {
+    "ja": "使用量の抑え方の予定",
+    "en": "Current plan for limiting usage"
+   },
+   "writers": [
+    "A-063"
+   ],
+   "readers": [
+    "A-100",
+    "A-063"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/usage_plan.mts",
+     "find": "renameSync(tmp, join(dir, \"plan.json\"));"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/usage_plan.mts:116"
+   ]
+  },
+  {
+   "id": "D-012",
+   "name": "使用量の最新 latest.json",
+   "what": {
+    "ja": "使用量の一番新しい値と速さ",
+    "en": "Latest usage figures and pace"
+   },
+   "writers": [
+    "A-025"
+   ],
+   "readers": [
+    "A-100",
+    "A-063",
+    "A-064"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/usage-line.ts",
+     "find": "renameSync(tmp, join(dir, \"latest.json\"));"
+    }
+   ],
+   "at": [
+    "packages/core/bin/usage-line.ts:66"
+   ]
+  },
+  {
+   "id": "D-013",
+   "name": "使用量の日ごとの行 rate-日付.jsonl",
+   "what": {
+    "ja": "会話ごと・分ごとの使用量",
+    "en": "Usage per session and minute, one file a day"
+   },
+   "writers": [
+    "A-025"
+   ],
+   "readers": [
+    "A-064"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/usage-line.ts",
+     "find": "appendFileSync(join(dir, `rate-"
+    }
+   ],
+   "at": [
+    "packages/core/bin/usage-line.ts:79"
+   ]
+  },
+  {
+   "id": "D-014",
+   "name": "使用量の行の前回の分 last-minute.json",
+   "what": {
+    "ja": "同じ分の行を二度書かない控え",
+    "en": "Last minute written for each session"
+   },
+   "writers": [
+    "A-025"
+   ],
+   "readers": [
+    "A-025"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/usage-line.ts",
+     "find": "const lastPath = join(dir, \"last-minute.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/usage-line.ts:69"
+   ]
+  },
+  {
+   "id": "D-015",
+   "name": "2 倍期間の印 double-until",
+   "what": {
+    "ja": "使用量が増える期間の終わりの時刻",
+    "en": "End time of a doubled-usage period"
+   },
+   "writers": [],
+   "readers": [
+    "A-025"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/usage-line.ts",
+     "find": "readFileSync(join(dir, \"double-until\"), \"utf8\")"
+    }
+   ],
+   "at": [
+    "packages/core/bin/usage-line.ts:64"
+   ]
+  },
+  {
+   "id": "D-016",
+   "name": "Claude Code の環境の file",
+   "what": {
+    "ja": "会話のシェルへ渡す環境の行",
+    "en": "Environment lines passed to the session shell"
+   },
+   "writers": [
+    "A-099"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/shell-env.mts",
+     "find": "appendFileSync(file, (had"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/shell-env.mts:65"
+   ]
+  },
+  {
+   "id": "D-017",
+   "name": "約束の台帳 promises.json",
+   "what": {
+    "ja": "守る約束の一覧",
+    "en": "List of promises to keep"
+   },
+   "writers": [],
+   "readers": [
+    "A-016",
+    "A-091",
+    "A-018",
+    "A-003",
+    "A-020",
+    "A-023",
+    "A-010"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/bindings.ts",
+     "find": "readJson(join(dir, \"promises.json\"), {})"
+    }
+   ],
+   "at": [
+    "packages/core/bin/bindings.ts:95"
+   ]
+  },
+  {
+   "id": "D-018",
+   "name": "約束と試験の結び bindings.json",
+   "what": {
+    "ja": "約束から試験への結び",
+    "en": "Links from promises to tests"
+   },
+   "writers": [
+    "A-003"
+   ],
+   "readers": [
+    "A-003",
+    "A-020"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/bindings.ts",
+     "find": "const path = join(dir, \"bindings.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/bindings.ts:82"
+   ]
+  },
+  {
+   "id": "D-019",
+   "name": "試験の台帳 tests.json",
+   "what": {
+    "ja": "試験の一覧",
+    "en": "List of tests"
+   },
+   "writers": [
+    "A-018"
+   ],
+   "readers": [
+    "A-016",
+    "A-011",
+    "A-003",
+    "A-010",
+    "A-018",
+    "A-019",
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-target.ts",
+     "find": "const tp = join(DIR, \"tests.json\"), mp = join(DIR, \"mutations.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-target.ts:91"
+   ]
+  },
+  {
+   "id": "D-020",
+   "name": "的の台帳 mutations.json",
+   "what": {
+    "ja": "変異の的の一覧",
+    "en": "List of mutation targets"
+   },
+   "writers": [
+    "A-018"
+   ],
+   "readers": [
+    "A-023",
+    "A-003",
+    "A-011",
+    "A-054",
+    "A-020",
+    "A-010",
+    "A-019"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/bindings.ts",
+     "find": "const muts = readJson<Mutation[]>(join(dir, \"mutations.json\"), []);"
+    }
+   ],
+   "at": [
+    "packages/core/bin/bindings.ts:81"
+   ]
+  },
+  {
+   "id": "D-021",
+   "name": "的の宣言 target.json",
+   "what": {
+    "ja": "走らせ役が対象を決める宣言",
+    "en": "Declaration of what the runner targets"
+   },
+   "writers": [],
+   "readers": [
+    "A-018",
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-target.ts",
+     "find": "const target = JSON.parse(readFileSync(join(DIR, \"target.json\"), \"utf-8\")) as Rec;"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-target.ts:94"
+   ]
+  },
+  {
+   "id": "D-022",
+   "name": "走らせ役の宣言 runners.json",
+   "what": {
+    "ja": "試験を走らせる命令の宣言",
+    "en": "Declaration of test runner commands"
+   },
+   "writers": [],
+   "readers": [
+    "A-018",
+    "A-023"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ratchet-target.ts",
+     "find": "const runners = JSON.parse(readFileSync(join(DIR, \"runners.json\"), \"utf-8\")) as Rec;"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ratchet-target.ts:95"
+   ]
+  },
+  {
+   "id": "D-023",
+   "name": "要件の宣言 requirements.json",
+   "what": {
+    "ja": "要件の頁を作る元の宣言",
+    "en": "Source declaration for requirement pages"
+   },
+   "writers": [],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": ".vicara/ledger/requirements.json",
+     "find": "\"D-01\": {"
+    }
+   ],
+   "at": [
+    ".vicara/ledger/requirements.json:2"
+   ]
+  },
+  {
+   "id": "D-024",
+   "name": "試験の手の結び test_binds.json",
+   "what": {
+    "ja": "的の無い試験と約束の結び",
+    "en": "Hand-made links for untargeted tests"
+   },
+   "writers": [],
+   "readers": [
+    "A-010"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/ledger-fit.ts",
+     "find": "read(\"test_binds.json\")"
+    }
+   ],
+   "at": [
+    "packages/core/bin/ledger-fit.ts:88"
+   ]
+  },
+  {
+   "id": "D-025",
+   "name": "変異の結果の台帳 mutation_results.json",
+   "what": {
+    "ja": "的ごとの最新の結果",
+    "en": "Latest result for each target"
+   },
+   "writers": [
+    "A-012"
+   ],
+   "readers": [
+    "A-012",
+    "A-011",
+    "A-081"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/mutation-results.ts",
+     "find": "const path = opt(\"--file\") || join(resolve(repo, ledger), \"mutation_results.json\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/mutation-results.ts:81"
+   ]
+  },
+  {
+   "id": "D-026",
+   "name": "錨の台帳 anchors-ledger.json",
+   "what": {
+    "ja": "錨の確かめの台帳",
+    "en": "Ledger of anchor checks"
+   },
+   "writers": [],
+   "readers": [
+    "A-002",
+    "A-086",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/anchor-gate.ts",
+     "find": "\".vicara/ledger/anchors-ledger.json\","
+    }
+   ],
+   "at": [
+    "packages/core/src/anchor-gate.ts:32"
+   ]
+  },
+  {
+   "id": "D-027",
+   "name": "先送りの許しの行 deferred-allow.json",
+   "what": {
+    "ja": "期限つきで通す先送りの行",
+    "en": "Time-limited allowances for deferrals"
+   },
+   "writers": [],
+   "readers": [
+    "A-087"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/defer-guard.mts",
+     "find": "export const DEFER_LEDGER = \".vicara/ledger/deferred-allow.json\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/defer-guard.mts:82"
+   ]
+  },
+  {
+   "id": "D-028",
+   "name": "回す的の鍵の一覧",
+   "what": {
+    "ja": "次に回す的の鍵",
+    "en": "Keys of targets to run next"
+   },
+   "writers": [
+    "A-011",
+    "A-080"
+   ],
+   "readers": [
+    "A-023",
+    "A-082"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/mutation-due.ts",
+     "find": "writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
+    }
+   ],
+   "at": [
+    "packages/core/bin/mutation-due.ts:115"
+   ]
+  },
+  {
+   "id": "D-029",
+   "name": "Actions の段の出力 GITHUB_OUTPUT",
+   "what": {
+    "ja": "走り方と本数を後の段へ渡す",
+    "en": "Mode and count passed to later CI steps"
+   },
+   "writers": [
+    "A-011",
+    "A-080"
+   ],
+   "readers": [
+    "A-082"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/mutation-due.ts",
+     "find": "appendFileSync(process.env.GITHUB_OUTPUT"
+    }
+   ],
+   "at": [
+    "packages/core/bin/mutation-due.ts:117"
+   ]
+  },
+  {
+   "id": "D-030",
+   "name": "変異の走行の印",
+   "what": {
+    "ja": "走行中を示す印と組の番号",
+    "en": "Marks showing a mutation run and its groups"
+   },
+   "writers": [
+    "A-023"
+   ],
+   "readers": [
+    "A-041",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "writeFileSync(mark, `${repo}\\n${process.pid}\\n`);"
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:280"
+   ]
+  },
+  {
+   "id": "D-031",
+   "name": "変異の結果の JSON",
+   "what": {
+    "ja": "1 回の走行の結果",
+    "en": "Result of one mutation run"
+   },
+   "writers": [
+    "A-023"
+   ],
+   "readers": [
+    "A-083",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "writeFileSync(tmp, JSON.stringify({ head: srcHead, results: res"
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:388"
+   ]
+  },
+  {
+   "id": "D-032",
+   "name": "変異の走行の記録",
+   "what": {
+    "ja": "走行ごとの詳しい記録",
+    "en": "Detailed record kept for each run"
+   },
+   "writers": [
+    "A-023"
+   ],
+   "readers": [
+    "A-019",
+    "A-004"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/run-mutation.ts",
+     "find": "writeFileSync(join(dir, name), JSON.stringify(rec, null, 1) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/run-mutation.ts:432"
+   ]
+  },
+  {
+   "id": "D-033",
+   "name": "基線の控え base-cache.json",
+   "what": {
+    "ja": "走らせ役の基線の結果の控え",
+    "en": "Cached baseline results of runners"
+   },
+   "writers": [
+    "A-023"
+   ],
+   "readers": [
+    "A-023",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/src/base-cache.ts",
+     "find": "writeFileSync(tmp, JSON.stringify({ head, runners: Object.fromEntries(bases) }));"
+    }
+   ],
+   "at": [
+    "packages/core/src/base-cache.ts:53"
+   ]
+  },
+  {
+   "id": "D-034",
+   "name": "査読の記録",
+   "what": {
+    "ja": "版ごとの査読の指摘",
+    "en": "Review findings for each commit key"
+   },
+   "writers": [
+    "A-021"
+   ],
+   "readers": [
+    "A-022",
+    "A-021",
+    "A-008"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-record.ts",
+     "find": "writeFileSync(path + \".tmp\", JSON.stringify(rec, null, 2) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-record.ts:84"
+   ]
+  },
+  {
+   "id": "D-035",
+   "name": "査読の巡の控え",
+   "what": {
+    "ja": "会話の記録を読んだ位置の控え",
+    "en": "Note of how far a transcript was read"
+   },
+   "writers": [
+    "A-022"
+   ],
+   "readers": [
+    "A-022"
+   ],
+   "at_mark": [
+    {
+     "file": "packages/core/bin/review-rounds.ts",
+     "find": "writeFileSync(note + \".tmp\""
+    }
+   ],
+   "at": [
+    "packages/core/bin/review-rounds.ts:153"
+   ]
+  },
+  {
+   "id": "D-036",
+   "name": "会話の集計の報告",
+   "what": {
+    "ja": "Claude Code の会話から出した集計",
+    "en": "Report built from Claude Code sessions"
+   },
+   "writers": [
+    "A-029"
+   ],
+   "readers": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/adapters/claude_code_sessions.mts",
+     "find": "writeFileSync(outPath, dumps(report, 2), \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/adapters/claude_code_sessions.mts:374"
+   ]
+  },
+  {
+   "id": "D-037",
+   "name": "週の分析 summary.json",
+   "what": {
+    "ja": "使用記録の分析の結果",
+    "en": "Result of the usage analysis"
+   },
+   "writers": [
+    "A-031"
+   ],
+   "readers": [
+    "A-062"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/analyze_weekly.mts",
+     "find": "withName(p, \"summary.json\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/analyze_weekly.mts:506"
+   ]
+  },
+  {
+   "id": "D-038",
+   "name": "作法の変異の結果",
+   "what": {
+    "ja": "場面ごとの判定の行",
+    "en": "Judged rows of behavior mutation runs"
+   },
+   "writers": [
+    "A-032"
+   ],
+   "readers": [
+    "A-032"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/behavior_mutation.mts",
+     "find": "writeFileSync(`${path}.lock`, String(process.pid));"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/behavior_mutation.mts:462"
+   ]
+  },
+  {
+   "id": "D-039",
+   "name": "検査の記録 checks.jsonl",
+   "what": {
+    "ja": "スキルの検査が出した code の記録",
+    "en": "Codes emitted by skill checks"
+   },
+   "writers": [
+    "A-039"
+   ],
+   "readers": [
+    "A-039"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/check_skill.mts",
+     "find": "appendFileSync(path, `{${parts.join(\", \")}}\\n`, \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/check_skill.mts:1260"
+   ]
+  },
+  {
+   "id": "D-040",
+   "name": "手元 CI の段の出力",
+   "what": {
+    "ja": "段ごとの全部の出力",
+    "en": "Full output of each local CI step"
+   },
+   "writers": [
+    "A-041"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "writeFileSync(fp, out || \"\", \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:478"
+   ]
+  },
+  {
+   "id": "D-041",
+   "name": "手元 CI の重ねの記録 ci-overlap.jsonl",
+   "what": {
+    "ja": "段を重ねた走行の記録",
+    "en": "Log of overlapped CI runs"
+   },
+   "writers": [
+    "A-041"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "appendFileSync(log, pyJson(row) + \"\\n\", \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:710"
+   ]
+  },
+  {
+   "id": "D-042",
+   "name": "手元 CI の走行の印",
+   "what": {
+    "ja": "走行中の repo と過程の番号",
+    "en": "Repo and process of a running local CI"
+   },
+   "writers": [
+    "A-041"
+   ],
+   "readers": [
+    "A-041",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "writeFileSync(p, `${root}\\n${process.pid}\\n`, \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:724"
+   ]
+  },
+  {
+   "id": "D-043",
+   "name": "手元 CI の印 ci-local.json",
+   "what": {
+    "ja": "通った版の印（鍵ごとの写しも）",
+    "en": "Stamp of the state that passed local CI"
+   },
+   "writers": [
+    "A-041"
+   ],
+   "readers": [
+    "A-041"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "writeFileSync(pyJoin(dir, `${key}.json`), stampBody, \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/ci_local.mts:1197"
+   ]
+  },
+  {
+   "id": "D-044",
+   "name": "根拠の地図の出力",
+   "what": {
+    "ja": "何を見たかの一覧の出力",
+    "en": "Output of the evidence map"
+   },
+   "writers": [
+    "A-042"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/evidence_map.mts",
+     "find": "if (out) writeFileSync(out, text + \"\\n\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/evidence_map.mts:174"
+   ]
+  },
+  {
+   "id": "D-045",
+   "name": "週の失敗の仕分けの答えと日ごとの数",
+   "what": {
+    "ja": "聞いた答えと日の件数",
+    "en": "Saved answers and daily counts of failures"
+   },
+   "writers": [
+    "A-043"
+   ],
+   "readers": [
+    "A-043"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/failure_weekly.mts",
+     "find": "const answers = daily && join(daily, \"answers.json\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/failure_weekly.mts:476"
+   ]
+  },
+  {
+   "id": "D-046",
+   "name": "週の部品の数の JSON",
+   "what": {
+    "ja": "門ごと・作法ごとの週の数",
+    "en": "Weekly counts per gate and skill"
+   },
+   "writers": [
+    "A-065"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/weekly_parts.mts",
+     "find": "if (json) writeFileSync(json,"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/weekly_parts.mts:317"
+   ]
+  },
+  {
+   "id": "D-047",
+   "name": "直し直した文書",
+   "what": {
+    "ja": "錨を直した文書",
+    "en": "Documents rewritten with fixed anchors"
+   },
+   "writers": [
+    "A-044"
+   ],
+   "readers": [
+    "A-044"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/fix_anchors.mts",
+     "find": "writeFileSync("
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/fix_anchors.mts:138"
+   ]
+  },
+  {
+   "id": "D-048",
+   "name": "門の率の表",
+   "what": {
+    "ja": "モデルごとの門の当たりの表",
+    "en": "Per-model gate rate tables"
+   },
+   "writers": [
+    "A-045"
+   ],
+   "readers": [
+    "A-052"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_rate.mts",
+     "find": "opt(\"--out\""
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_rate.mts:378"
+   ]
+  },
+  {
+   "id": "D-049",
+   "name": "門の再生の結果",
+   "what": {
+    "ja": "過去の呼び出しを門に通した結果",
+    "en": "Results of replaying past calls through gates"
+   },
+   "writers": [
+    "A-047",
+    "A-046"
+   ],
+   "readers": [
+    "A-052"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/gate_replay.mts",
+     "find": "const out = opt(\"--out\", \"\"), mdOut = opt(\"--md\", \"\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/gate_replay.mts:520"
+   ]
+  },
+  {
+   "id": "D-050",
+   "name": "モデル点検の報告と状態",
+   "what": {
+    "ja": "表・再生・まとめと前の版",
+    "en": "Review reports and the last model seen"
+   },
+   "writers": [
+    "A-052"
+   ],
+   "readers": [
+    "A-052"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/model_review.mts",
+     "find": "writeFileSync(join(dir, \"summary.md\"), ["
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/model_review.mts:185"
+   ]
+  },
+  {
+   "id": "D-051",
+   "name": "便（handoff）",
+   "what": {
+    "ja": "会話のあいだの手紙",
+    "en": "Letters between sessions"
+   },
+   "writers": [
+    "A-049",
+    "A-054",
+    "A-073"
+   ],
+   "readers": [
+    "A-048",
+    "A-049",
+    "A-090",
+    "A-008"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "writeFileSync(join(HANDOFF_DIR, name), body, { flag: \"wx\" });"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:235"
+   ]
+  },
+  {
+   "id": "D-052",
+   "name": "便の目録 INDEX.md",
+   "what": {
+    "ja": "便の一覧（作り直す）",
+    "en": "Index of letters, regenerated"
+   },
+   "writers": [
+    "A-049"
+   ],
+   "readers": [
+    "A-049"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "writeFileSync(lp, txt, \"utf-8\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:864"
+   ]
+  },
+  {
+   "id": "D-053",
+   "name": "便の当事者の名簿 parties.json",
+   "what": {
+    "ja": "便の宛名に使える名",
+    "en": "Names that letters may be addressed to"
+   },
+   "writers": [],
+   "readers": [
+    "A-049",
+    "A-090",
+    "A-073",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/handoff.mts",
+     "find": "export const ROSTER = process.env.HANDOFF_ROSTER || pyJoin(DIR, \"parties.json\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/handoff.mts:91"
+   ]
+  },
+  {
+   "id": "D-054",
+   "name": "仮名化の塩 send-salt",
+   "what": {
+    "ja": "識別子を仮名にする乱数",
+    "en": "Random salt used to pseudonymize ids"
+   },
+   "writers": [
+    "A-050"
+   ],
+   "readers": [
+    "A-050"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/import_usage.mts",
+     "find": "return join(dir, \"send-salt\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/import_usage.mts:896"
+   ]
+  },
+  {
+   "id": "D-055",
+   "name": "使用記録 usage.jsonl",
+   "what": {
+    "ja": "スキルの使用の記録",
+    "en": "Log of skill usage"
+   },
+   "writers": [
+    "A-050",
+    "A-051"
+   ],
+   "readers": [
+    "A-031"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/log_usage.mts",
+     "find": "appendFileSync(log, pyDumps(entry) + \"\\n\")"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/log_usage.mts:44"
+   ]
+  },
+  {
+   "id": "D-056",
+   "name": "新しいスキルの雛形",
+   "what": {
+    "ja": "SKILL.md と runtime.json",
+    "en": "Files of a newly created skill"
+   },
+   "writers": [
+    "A-055"
+   ],
+   "readers": [
+    "A-039",
+    "A-057"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/new_skill.mts",
+     "find": "writeFileSync(join(a.dest, \"runtime.json\"), RUNTIME_TPL, \"utf-8\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/new_skill.mts:110"
+   ]
+  },
+  {
+   "id": "D-057",
+   "name": "採点の標本と数",
+   "what": {
+    "ja": "判定の標本と升ごとの数",
+    "en": "Sampled judgments and counts per box"
+   },
+   "writers": [
+    "A-058"
+   ],
+   "readers": [
+    "A-058"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/scorecard.mts",
+     "find": "writeFileSync(join(out, \"counts.json\"), JSON.stringify(r.counts, null, 1) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/scorecard.mts:288"
+   ]
+  },
+  {
+   "id": "D-058",
+   "name": "分けた記録の文書",
+   "what": {
+    "ja": "大きい記録を分けた file",
+    "en": "Files split from a large log"
+   },
+   "writers": [
+    "A-059"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/split_log.mts",
+     "find": "writeFileSync(dst,"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/split_log.mts:96"
+   ]
+  },
+  {
+   "id": "D-059",
+   "name": "CLAUDE.md",
+   "what": {
+    "ja": "会話に読ませる指示の file",
+    "en": "Instruction file read by sessions"
+   },
+   "writers": [
+    "A-062"
+   ],
+   "readers": [
+    "A-062"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/update_claude_md.mts",
+     "find": "writeFileSync("
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/update_claude_md.mts:174"
+   ]
+  },
+  {
+   "id": "D-060",
+   "name": "自動の的の台帳 auto.json",
+   "what": {
+    "ja": "型から作った的の結果",
+    "en": "Results of pattern-made targets"
+   },
+   "writers": [
+    "A-053",
+    "A-054"
+   ],
+   "readers": [
+    "A-053",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_auto.mts",
+     "find": "writeFileSync(path + \".tmp\", JSON.stringify(led, null, 1) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_auto.mts:187"
+   ]
+  },
+  {
+   "id": "D-061",
+   "name": "自動の的の走行の結果",
+   "what": {
+    "ja": "CI の分け走りの結果",
+    "en": "Result files of pattern-made runs"
+   },
+   "writers": [
+    "A-053",
+    "A-078"
+   ],
+   "readers": [
+    "A-079"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_auto.mts",
+     "find": "writeFileSync(out, JSON.stringify(res, null, 1) + \"\\n\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_auto.mts:244"
+   ]
+  },
+  {
+   "id": "D-062",
+   "name": "判定の先送りの台帳 deferred.json",
+   "what": {
+    "ja": "後で判じる的の一覧",
+    "en": "Targets whose judgment is put off"
+   },
+   "writers": [
+    "A-054"
+   ],
+   "readers": [
+    "A-054",
+    "A-087"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_defer.mts",
+     "find": "writeFileSync(tmp, dumpJson(d));"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_defer.mts:112"
+   ]
+  },
+  {
+   "id": "D-063",
+   "name": "空き時間の点検の台帳 ledger.json",
+   "what": {
+    "ja": "点検した版と結果",
+    "en": "Versions checked while idle, with results"
+   },
+   "writers": [
+    "A-054"
+   ],
+   "readers": [
+    "A-054",
+    "A-090",
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "writeFileSync(tmp, D.dumpJson(led));"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:551"
+   ]
+  },
+  {
+   "id": "D-064",
+   "name": "空き時間の点検の束の記録",
+   "what": {
+    "ja": "直近の束の出力",
+    "en": "Output of the latest idle batch"
+   },
+   "writers": [
+    "A-054"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "const log = openSync(join(C.STATE, \"last-batch.log\"), \"w\");"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:809"
+   ]
+  },
+  {
+   "id": "D-065",
+   "name": "空き時間の点検の錠",
+   "what": {
+    "ja": "点検が重ならない錠",
+    "en": "Lock that stops overlapping idle runs"
+   },
+   "writers": [
+    "A-054"
+   ],
+   "readers": [
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "writeFileSync(tmp, mine)"
+    }
+   ],
+   "at": [
+    "plugins/vicara/scripts/mutation_idle.mts:1066"
+   ]
+  },
+  {
+   "id": "D-066",
+   "name": "launchd の出力 launchd.log",
+   "what": {
+    "ja": "定期の走りの出力",
+    "en": "Output of scheduled runs"
+   },
+   "writers": [],
+   "readers": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/collect.mts",
+     "find": "export const IDLE_LOG = join(IDLE_STATE, \"launchd.log\");"
+    }
+   ],
+   "at": [
+    "vicara/send/collect.mts:62"
+   ]
+  },
+  {
+   "id": "D-067",
+   "name": "CI の予約の印 ci-reserve.txt",
+   "what": {
+    "ja": "CI のために空ける予約",
+    "en": "Reservation that keeps the machine for CI"
+   },
+   "writers": [],
+   "readers": [
+    "A-070",
+    "A-054"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "const mark = env.VICARA_CI_RESERVE ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:217"
+   ]
+  },
+  {
+   "id": "D-068",
+   "name": "公開の見回りの記録 publish.log",
+   "what": {
+    "ja": "公開の見回りの経過",
+    "en": "Log of the publish watcher"
+   },
+   "writers": [
+    "A-070"
+   ],
+   "readers": [],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "env.VICARA_PUBLISH_LOG ||"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:59"
+   ]
+  },
+  {
+   "id": "D-069",
+   "name": "公開の見回りの状態",
+   "what": {
+    "ja": "repo ごとの公開した版と始まりの時刻",
+    "en": "Last published commit per repo and start time"
+   },
+   "writers": [
+    "A-070"
+   ],
+   "readers": [
+    "A-070"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/publish-watch.mts",
+     "find": "VICARA_PUBLISH_STATE"
+    }
+   ],
+   "at": [
+    "vicara/oss/publish-watch.mts:58"
+   ]
+  },
+  {
+   "id": "D-070",
+   "name": "取り込んだ門の写しと版の file",
+   "what": {
+    "ja": "写しと版の番号と指紋",
+    "en": "Vendored copies, their version and hashes"
+   },
+   "writers": [
+    "A-068"
+   ],
+   "readers": [
+    "A-068",
+    "A-088"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/oss/maynae_pin.mts",
+     "find": "export const PIN = join(ROOT, \"vicara\", \"oss\", \"maynae-pin.json\");"
+    }
+   ],
+   "at": [
+    "vicara/oss/maynae_pin.mts:41"
+   ]
+  },
+  {
+   "id": "D-071",
+   "name": "受け入れた記録",
+   "what": {
+    "ja": "ほかの Mac から受け入れた行",
+    "en": "Rows accepted from the other Mac"
+   },
+   "writers": [
+    "A-071",
+    "A-073"
+   ],
+   "readers": [
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/accept.mts",
+     "find": "const fo = openSync(tmp, \"w\");"
+    }
+   ],
+   "at": [
+    "vicara/send/accept.mts:71"
+   ]
+  },
+  {
+   "id": "D-072",
+   "name": "会話のモデルの行",
+   "what": {
+    "ja": "会話と子の体ごとのモデル",
+    "en": "Model used by each session and child"
+   },
+   "writers": [
+    "A-074"
+   ],
+   "readers": [
+    "A-071",
+    "A-073"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/model_log.mts",
+     "find": "writeFileSync(out, rows.map((l) => l + \"\\n\").join(\"\"));"
+    }
+   ],
+   "at": [
+    "vicara/send/model_log.mts:115"
+   ]
+  },
+  {
+   "id": "D-073",
+   "name": "たとえの判定カードの台帳",
+   "what": {
+    "ja": "たとえごとの判定",
+    "en": "Judgment cards for analogies"
+   },
+   "writers": [],
+   "readers": [
+    "A-085",
+    "A-001",
+    "A-091"
+   ],
+   "at_mark": [
+    {
+     "file": "plugins/vicara/hooks/analogy-guard.mts",
+     "find": "const ledger = process.env.MAYNAE_CARDS || \"\";"
+    }
+   ],
+   "at": [
+    "plugins/vicara/hooks/analogy-guard.mts:229"
+   ]
+  },
+  {
+   "id": "D-074",
+   "name": "Claude Code の会話の記録",
+   "what": {
+    "ja": "会話の全部の行",
+    "en": "Session transcripts"
+   },
+   "writers": [],
+   "readers": [
+    "A-091",
+    "A-073",
+    "A-074",
+    "A-054",
+    "A-029",
+    "A-022"
+   ],
+   "at_mark": [
+    {
+     "file": "vicara/send/model_log.mts",
+     "find": "VICARA_PROJECTS"
+    }
+   ],
+   "at": [
+    "vicara/send/model_log.mts:104"
+   ]
+  }
+ ]
+}

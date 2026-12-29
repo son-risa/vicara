@@ -1,0 +1,15 @@
+{
+ "_note": "要件詳細を付けないと決めた行と、その理由",
+ "ND": [
+  {
+   "id": "T-01-1",
+   "ja": "Claude Code の命令で入れる段で、vicara のコードはまだ走らない",
+   "en": "This step uses Claude Code's own commands; no vicara code runs yet"
+  },
+  {
+   "id": "D-023",
+   "ja": "どの入口も読まない。要件の番号が在るかを、試験（test_docs_and_points.ts）と req-tools が見るためだけに在る",
+   "en": "No way in reads it. It exists so that a test (test_docs_and_points.ts) and req-tools can check that a requirement number exists"
+  }
+ ]
+}

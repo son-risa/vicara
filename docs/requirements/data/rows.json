@@ -1,5 +1,6 @@
 {
  "_note": "入口の表（物×処理）。入口 1 つが 1 行。入口の元は docs/requirements/inventory.sh。at は at_mark の目印から req-tools の places.ts が書く（手で書かない）。maynae から取り込んだ門の行は maynae の表に在る",
+ "unlinked": 17,
  "ROWS": [
   {
    "id": "A-001",
