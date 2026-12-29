@@ -309,7 +309,7 @@
   {
    "id": "ST-015",
    "name": "env:MAYNAE_BRAND",
-   "default": "maynae",
+   "default": "ratchet（受け口が env-defaults.json から置く。受け口を通らなければ maynae）",
    "effect": {
     "ja": "門の知らせに出る製品の呼び名が変わる。",
     "en": "Changes the product name shown in gate messages."
@@ -652,8 +652,8 @@
    "name": "env:MAYNAE_IDLE_FULL_BATCH",
    "default": "3",
    "effect": {
-    "ja": "空き時間の点検で、試験を丸ごと回す的の 1 束の数。",
-    "en": "Targets graded with the whole suite after each ordinary batch in the idle check."
+    "ja": "試験を丸ごと回して採点する束の、的の数。この束は点検の 1 回の起動で 1 つまで。",
+    "en": "How many targets are in the one batch graded with the whole suite, run at most once per start of the idle check."
    },
    "ops": [
     "A-054"
@@ -715,8 +715,8 @@
    "name": "env:MAYNAE_IDLE_LOAD",
    "default": "4",
    "effect": {
-    "ja": "この負荷を超えていれば点検を始めない。",
-    "en": "The load above which the idle check does not start."
+    "ja": "負荷がこの値以上なら点検を始めない。",
+    "en": "The idle check does not start when the load is at or above this value."
    },
    "ops": [
     "A-054"
@@ -928,7 +928,7 @@
   {
    "id": "ST-044",
    "name": "env:MAYNAE_MUT_JOBS",
-   "default": "4",
+   "default": "1（--production を付けると 4）",
    "effect": {
     "ja": "変異試験の並列数が変わる。",
     "en": "Changes the number of parallel mutation jobs."
@@ -1773,8 +1773,8 @@
    "name": "env:VICARA_ROOT",
    "default": "道具の 3 つ上の folder",
    "effect": {
-    "ja": "系のずれを調べる repo の根が変わる。",
-    "en": "Changes the repository root checked for system drift."
+    "ja": "系のずれを調べるとき、宣言 systems/<名>/ を探す根が変わる（調べる repo を決めるのは --repo）。",
+    "en": "Changes the root where the declaration systems/<name>/ is looked up for system drift (the repository checked is given by --repo)."
    },
    "ops": [
     "A-024"
@@ -2340,6 +2340,7 @@
     "en": "Changes the Claude Code traits used to read records."
    },
    "ops": [
+    "A-031",
     "A-030",
     "A-037",
     "A-039",
@@ -2364,6 +2365,7 @@
     "en": "Changes the harness traits used by import and checks."
    },
    "ops": [
+    "A-031",
     "A-037",
     "A-039",
     "A-050"
