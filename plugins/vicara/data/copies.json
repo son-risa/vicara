@@ -1,0 +1,93 @@
+{
+ "_why": [
+  "The files kept in two places (policy P29): which side is the original, and the day the two become one (`until`), or why there is none (`no_end`). `req-tools:` is the version mutation.yml names. / 2 か所に置いている file（方針 P29）。どちらが正本か、2 か所を解く日（until）、その日が無ければ理由（no_end）。While the original has moved ahead and the copy has not followed: `apart` with why and until / 正本が先に進み、写しが追いつくまでの間は apart に why と until を書く。req-tools: は mutation.yml が名指す版。",
+  "Read by tests/test_copies.ts. It does not see the public maynae outside vendor/maynae (site/requirements.txt), nor copies that had already grown apart. / tests/test_copies.ts が読む。公開の maynae のうち vendor/maynae の外（site/requirements.txt）と、もう別々に育った写しは見ない。"
+ ],
+ "pairs": [
+  {
+   "original": "plugins/vicara/vendor/maynae/agents/blind-reader.md",
+   "copy": "plugins/vicara/agents/blind-reader.md",
+   "no_end": "maynae の体を取り込んだ写し。plugin は自分の agents/ しか読まないので、取り込みが続く間は 2 か所に要る"
+  },
+  {
+   "original": "plugins/vicara/vendor/maynae/agents/clusterer.md",
+   "copy": "plugins/vicara/agents/clusterer.md",
+   "no_end": "maynae の体を取り込んだ写し。plugin は自分の agents/ しか読まないので、取り込みが続く間は 2 か所に要る"
+  },
+  {
+   "original": "plugins/vicara/vendor/maynae/agents/gatekeeper.md",
+   "copy": "plugins/vicara/agents/gatekeeper.md",
+   "no_end": "maynae の体を取り込んだ写し。plugin は自分の agents/ しか読まないので、取り込みが続く間は 2 か所に要る"
+  },
+  {
+   "original": "plugins/vicara/vendor/maynae/agents/peer.md",
+   "copy": "plugins/vicara/agents/peer.md",
+   "no_end": "maynae の体を取り込んだ写し。plugin は自分の agents/ しか読まないので、取り込みが続く間は 2 か所に要る"
+  },
+  {
+   "original": "plugins/vicara/vendor/maynae/agents/replicator.md",
+   "copy": "plugins/vicara/agents/replicator.md",
+   "no_end": "maynae の体を取り込んだ写し。plugin は自分の agents/ しか読まないので、取り込みが続く間は 2 か所に要る"
+  },
+  {
+   "original": "plugins/vicara/hooks/hooks.json",
+   "copy": "plugins/vicara/vendor/maynae/hooks/hooks.json",
+   "no_end": "maynae の hooks.json は vicara の物を写して作る。それを取り込みが持ち帰るので、取り込みが続く間は 2 か所に在る"
+  },
+  {
+   "original": "LICENSE",
+   "copy": "req-tools:LICENSE",
+   "no_end": "公開の repo はどれも自分の LICENSE を持つ"
+  },
+  {
+   "original": "req-tools:mutation/src/contract-adapter.ts",
+   "copy": "packages/core/src/contract-adapter.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/src/ledger.ts",
+   "copy": "packages/core/src/ledger.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/src/line-adapter.ts",
+   "copy": "packages/core/src/line-adapter.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/src/requires.ts",
+   "copy": "packages/core/src/requires.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/src/runner.ts",
+   "copy": "packages/core/src/runner.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/test/contract-adapter.test.ts",
+   "copy": "packages/core/test/test_contract_adapter.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/test/line-adapter.test.ts",
+   "copy": "packages/core/test/test_line_adapter.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/test/messages.test.ts",
+   "copy": "packages/core/test/test_messages.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/test/promises.test.ts",
+   "copy": "packages/core/test/test_promises.ts",
+   "until": "2027-01-31"
+  },
+  {
+   "original": "req-tools:mutation/test/record.test.ts",
+   "copy": "packages/core/test/test_record.ts",
+   "until": "2027-01-31"
+  }
+ ]
+}

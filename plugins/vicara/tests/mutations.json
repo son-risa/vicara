@@ -18447,5 +18447,86 @@
   "promise": "PRM-1165",
   "why": "借りている写しを、持っていると読んで何もしないと、元の片づけで履歴を失う",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "if (!here.has(x) && !here.has(y)) continue;",
+  "replace": "continue;",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 中身が同じ file が一覧に無ければ出し、載せれば出さない（向きは問わない。短い file と、よその repo どうしは数えない）",
+  "promise": "PRM-1166",
+  "why": "一覧に無い写しを出さないと、正本も期限も無いまま 2 か所に置ける",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "p.until < today",
+  "replace": "p.until < \"\"",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 期限は、その日までは通し、過ぎたら出す。在り得ない日付も出す",
+  "promise": "PRM-1166",
+  "why": "期限を過ぎても出さないと、期限を書いた意味が無くなる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "(p.until === undefined) === (p.no_end === undefined)",
+  "replace": "false",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 期限か、期限が無い理由の、どちらか片方だけが要る。理由は空では通さない",
+  "promise": "PRM-1166",
+  "why": "期限も理由も無い対を通すと、いつ解くかが決まらないまま残る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "} else if (a.sha !== b.sha) bad.push",
+  "replace": "} else if (false) bad.push",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 載せた対の片方が無い・中身が違う・2 度載っているときは出す",
+  "promise": "PRM-1166",
+  "why": "載せた対の中身が分かれても出さないと、2 か所が別々に育つ",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "if (!a || !b) { bad.push(`no such file / file が無い: ${name}`); continue; }",
+  "replace": "if (!a || !b) continue;",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 載せた対の片方が無い・中身が違う・2 度載っているときは出す",
+  "promise": "PRM-1166",
+  "why": "無くなった file の対が一覧に残り続ける",
+  "by": "skill"
+ },
+ {
+  "file": "data/copies.json",
+  "find": "\"copy\": \"packages/core/src/runner.ts\"",
+  "replace": "\"copy\": \"packages/core/src/run.ts\"",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: この repo の中と、名指した版の req-tools との間で、中身が同じ file はどれも、正本と期限の在る一覧に載っている",
+  "promise": "PRM-1166",
+  "why": "本物の一覧から 1 つの対を落とすと赤になる。本物の一覧と木を照らしていることを見る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "p.apart.until < today",
+  "replace": "false",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 正本が先に進んでいる間は、理由と追いつく日を書けば中身が違ってもよい。その日を過ぎるか、もう同じなら出す",
+  "promise": "PRM-1166",
+  "why": "追いつく日を過ぎても通すと、正本だけが先に進んだまま残る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "t.endsWith(\"\\n\") || !t ? 1 : 0",
+  "replace": "1",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 中身は git に登録した物で比べ（まだ登録していない書き換えは見ない）、末尾に改行の無い行も 1 行に数える",
+  "promise": "PRM-1166",
+  "why": "末尾に改行の無い 10 行の file を 9 行と数えると、写しを見逃す",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "[x, y].sort().join",
+  "replace": "[x, y].join",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 載せた対の片方が無い・中身が違う・2 度載っているときは出す",
+  "promise": "PRM-1166",
+  "why": "向きを逆にした 2 行を通すと、どちらが正本か決まらない",
+  "by": "skill"
  }
 ]
