@@ -981,6 +981,8 @@
     "rerun_stale",
     "rerun_unknown",
     "restored",
+    "results_checked",
+    "results_comment",
     "review_recorded",
     "review_unnamed",
     "reviewed",
@@ -1634,6 +1636,9 @@
    "kind": "D"
   },
   "x_repo": {
+   "kind": "D"
+  },
+  "x_results": {
    "kind": "D"
   },
   "x_round": {

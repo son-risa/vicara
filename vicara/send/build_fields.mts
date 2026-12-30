@@ -64,7 +64,7 @@ const HAND: Record<string, string[]> = {
   ver: ["version", "prev"],
   D: ["cmd", "knob", "left", "target", "path", "word", "letter", "repo", "hit", "asked", "file", "why",
     "dir", "out", "x_dir", "x_repo", "x_advice", "x_findings", "x_repair_ids", "x_word", "x_word_line",
-    "x_scope", "x_scope_line", "x_name", "x_by", "x_by_all", "hedge", "line", "branch",
+    "x_scope", "x_scope_line", "x_name", "x_by", "x_by_all", "x_results", "hedge", "line", "branch",
     "hit_ctx", "tops", "scope", "segments", "prs", "ran", "promises", "running", "files",
     "hashes", "keys", "already", "grew", "paths", "hits", "blocks", "detail", "bodies", "kinds", "all", "chars", "dropped", "edits", "handoffs", "heads", "ja", "latin", "media", "missing", "rows", "rules", "setting", "stage", "tokens", "trigger", "users", "value", "where", "x_head", "x_old",  // 2026-11-10 に台帳で見つけた欄。判じていないので送らない
     "undeclared", "undeclared_rule", "name", "axes", "ahead",

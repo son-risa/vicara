@@ -428,6 +428,8 @@
    "pr_allow_in_quotes",
    "pr_draft",
    "pr_reviewed",
+   "pr_results_checked",
+   "deny_pr_results_comment",
    "pr_same_repo",
    "pr_unreviewed_not_required",
    "admin_merge"
@@ -1655,6 +1657,16 @@
     "decision": "pass",
     "条": "pr-guard/着地の前にレビューを終える",
     "旧名": "pr_reviewed"
+   },
+   "pr-guard/results_checked": {
+    "decision": "pass",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "pr_results_checked"
+   },
+   "pr-guard/results_comment": {
+    "decision": "deny",
+    "条": "pr-guard/着地の前にレビューを終える",
+    "旧名": "deny_pr_results_comment"
    },
    "pr-guard/same_repo": {
     "decision": "pass",
