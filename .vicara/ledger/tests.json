@@ -9494,5 +9494,37 @@
  "TST-2412": {
   "name": "TS の試験 test_wiring.ts: **hooks.json が使える行事を10種すべて配線している**",
   "runner": "contract"
+ },
+ "TST-2413": {
+  "name": "TS の試験 test_runner.ts: 外から止めると、同時に走っている走らせ役の組を 1 つも残さない",
+  "runner": "contract"
+ },
+ "TST-2414": {
+  "name": "TS の試験 test_runner.ts: 走らせ役の組が始まるときと終わるときに、いまの組の一覧を知らせる",
+  "runner": "contract"
+ },
+ "TST-2415": {
+  "name": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
+  "runner": "contract"
+ },
+ "TST-2416": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 版が 40 桁の commit で書かれていなければ投げる（枝の名や短い番号で済ませない）",
+  "runner": "contract"
+ },
+ "TST-2417": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 置いてある版は取り直さず、版が替われば別の folder に取る",
+  "runner": "contract"
+ },
+ "TST-2418": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 道具は mutation.yml が名指す版で、新しい版が在ってもその版を取る",
+  "runner": "contract"
+ },
+ "TST-2419": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 取れない・道具が無い版なら投げ、作りかけの folder を残さない",
+  "runner": "contract"
+ },
+ "TST-2420": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: この repo の mutation.yml から版を読め、命令として呼ぶと folder を刷る",
+  "runner": "contract"
  }
 }

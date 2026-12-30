@@ -243,54 +243,6 @@
    ]
   },
   {
-   "id": "A-011",
-   "obj": "今日走らせる変異の的",
-   "verb": "全部・一部・無しに決める",
-   "en": "Decide which mutation targets need a run today.",
-   "children": [
-    {
-     "kind": "運用の道具（CLI）",
-     "name": "cli packages/core/bin/mutation-due.ts",
-     "route": {
-      "key": "cli packages/core/bin/mutation-due.ts"
-     },
-     "at_mark": [
-      {
-       "file": "packages/core/bin/mutation-due.ts",
-       "find": "writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
-      }
-     ],
-     "at": [
-      "packages/core/bin/mutation-due.ts:115"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "A-012",
-   "obj": "的ごとの最後の結果",
-   "verb": "分割して束ね、台帳の横に残す",
-   "en": "Pick shards and merge mutation results into the ledger folder.",
-   "children": [
-    {
-     "kind": "運用の道具（CLI）",
-     "name": "cli packages/core/bin/mutation-results.ts",
-     "route": {
-      "key": "cli packages/core/bin/mutation-results.ts"
-     },
-     "at_mark": [
-      {
-       "file": "packages/core/bin/mutation-results.ts",
-       "find": "console.log(msg(\"results.merged\","
-      }
-     ],
-     "at": [
-      "packages/core/bin/mutation-results.ts:77"
-     ]
-    }
-   ]
-  },
-  {
    "id": "A-013",
    "obj": "たとえの判定カード",
    "verb": "誤りを検査し集計する",
@@ -526,30 +478,6 @@
      ],
      "at": [
       "packages/core/bin/review-rounds.ts:269"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "A-023",
-   "obj": "変異の的",
-   "verb": "当てて判定し記録する",
-   "en": "Apply mutation targets, judge the tests and record results.",
-   "children": [
-    {
-     "kind": "運用の道具（CLI）",
-     "name": "cli packages/core/bin/run-mutation.ts",
-     "route": {
-      "key": "cli packages/core/bin/run-mutation.ts"
-     },
-     "at_mark": [
-      {
-       "file": "packages/core/bin/run-mutation.ts",
-       "find": "console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ."
-      }
-     ],
-     "at": [
-      "packages/core/bin/run-mutation.ts:363"
      ]
     }
    ]
@@ -981,7 +909,7 @@
       }
      ],
      "at": [
-      "plugins/vicara/scripts/ci_local.mts:1180"
+      "plugins/vicara/scripts/ci_local.mts:1181"
      ]
     }
    ]
@@ -1293,7 +1221,7 @@
       }
      ],
      "at": [
-      "plugins/vicara/scripts/mutation_idle.mts:1147"
+      "plugins/vicara/scripts/mutation_idle.mts:1148"
      ]
     }
    ]
@@ -1366,6 +1294,30 @@
      ],
      "at": [
       "plugins/vicara/scripts/preflight.mts:83"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-112",
+   "obj": "変異試験の道具",
+   "verb": "決めた版を取り、在りかを刷る",
+   "en": "Fetch the named version of the mutation tools and print its folder.",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli plugins/vicara/scripts/req_tools.mts",
+     "route": {
+      "key": "cli plugins/vicara/scripts/req_tools.mts"
+     },
+     "at_mark": [
+      {
+       "file": "plugins/vicara/scripts/req_tools.mts",
+       "find": "try { console.log(toolsDir("
+      }
+     ],
+     "at": [
+      "plugins/vicara/scripts/req_tools.mts:50"
      ]
     }
    ]
@@ -1845,7 +1797,7 @@
       }
      ],
      "at": [
-      ".github/workflows/check-skills.yml:409"
+      ".github/workflows/check-skills.yml:411"
      ]
     }
    ]

@@ -6,8 +6,8 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, loadLedger, runOne, runRunner, runnerEnv } from "../src/runner.ts";
-import { mutKey } from "../src/ledger.ts";
+import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, failExcerpt, judgeRun, loadLedger, onGroupsChanged, ownObjects, runOne, runRunner, runnerEnv } from "../src/runner.ts";
+import { equivalentBroke, failsRun, mutKey } from "../src/ledger.ts";
 import { problems } from "../src/target.ts";
 import { fromAmate } from "../src/amate-runners.ts";
 import { checkRequires } from "../src/requires.ts";
@@ -1046,17 +1046,6 @@ test("amate の台帳: 訳せない行があれば止める（推測で読まな
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
-test("amate の台帳を訳せないとき、入口は文と rc=2 で止まる（stack trace で落ちない）", () => {
-  const repo = amateLedger([{ ...TAP_ROW, timeout_s: undefined }]);
-  try {
-    const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "bin", "run-mutation.ts"), "--repo", repo, "--ledger", "ledger", "0"], { encoding: "utf-8", env: { ...process.env, MAYNAE_LANG: "en" } });
-    assert.equal(r.status, 2);
-    //   The words come from the table (English here); only the key and its fixed part are checked ／ 文は表から（ここでは英語）。鍵と決まった部分だけを確かめる
-    const head = msg("run.ledger_unreadable", { ledger: "ledger", error: "\u0000" }, "en").split("\u0000")[0] + msg("amate.untranslatable", { n: 1, problems: "\u0000" }, "en").split("\u0000")[0];
-    assert.ok(r.stderr.startsWith(head), r.stderr);
-    assert.doesNotMatch(r.stderr, /\n\s+at /);
-  } finally { rmSync(repo, { recursive: true, force: true }); }
-});
 
 //   10-04, ratchetreview review: a failure inside copyRepo left a half-made copy (mut-*) behind
 //   10-04、ratchetreview の査読: copyRepo の中で落ちると作りかけの写し（mut-*）が残った
@@ -1108,6 +1097,40 @@ test("時間切れで止めるとき、自分の組へ移った孫も止める",
   assert.deepEqual(descendants(1000, "1000 1\n1001 1000\n1002 1001\n1003 1\n").sort(), [1001, 1002]);
 });
 
+//   Two runners at once: stopping only the last one started would leave the other running outside its copy (2026-10-05; seen here since 2026-12-30,
+//   when the run of the whole tool moved to req-tools) /
+//   走らせ役 2 つを同時に: 最後に始めた 1 つだけを止めると、もう 1 つが写しの外で走り続ける（2026-10-05。道具まるごとの試験が req-tools へ移った
+//   2026-12-30 から、ここで見る）
+test("外から止めると、同時に走っている走らせ役の組を 1 つも残さない", async () => {
+  const dirs = [0, 1].map(() => { const d = mkdtempSync(join(tmpdir(), "abort-")); mkdirSync(join(d, "tmp")); return d; });
+  const kid = "require('node:fs').writeFileSync('kid',String(process.pid));setTimeout(()=>{},20000)";
+  const runs = dirs.map((d) => runRunner(d, d, { cmd: [process.execPath, "-e", kid], output: "jsonl", timeout_s: 20 } as Parameters<typeof runRunner>[2], {}, "r"));
+  const read = (d: string) => { try { return Number(readFileSync(join(d, "kid"), "utf-8")); } catch { return 0; } };
+  for (let i = 0; i < 100 && !dirs.every(read); i++) await new Promise((r) => setTimeout(r, 100));
+  const pids = dirs.map(read);
+  assert.ok(pids.every((p) => p > 0), "2 つとも走り始めた");
+  const alive = () => pids.filter((p) => { try { process.kill(p, 0); return true; } catch { return false; } });
+  abortCurrent();
+  for (let i = 0; i < 20 && alive().length; i++) await new Promise((r) => setTimeout(r, 100));
+  const left = alive().length;
+  for (const p of alive()) process.kill(p, "SIGKILL");
+  await Promise.all(runs);
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  assert.equal(left, 0);
+});
+
+//   The caller keeps this list in a file, so that a runner left by a KILL of the caller's own group can still be stopped /
+//   呼び手はこの一覧を file に残す。呼び手の群れごと KILL された後に残る走らせ役を、その file から止めるため
+test("走らせ役の組が始まるときと終わるときに、いまの組の一覧を知らせる", async () => {
+  const d = mkdtempSync(join(tmpdir(), "groups-")), seen: number[][] = [];
+  mkdirSync(join(d, "tmp"));
+  onGroupsChanged((pids) => { seen.push(pids); });
+  try {
+    await runRunner(d, d, { cmd: [process.execPath, "-e", "require('node:fs').writeFileSync('kid',String(process.pid))"], output: "jsonl", timeout_s: 20 } as Parameters<typeof runRunner>[2], {}, "r");
+    assert.deepEqual(seen, [[Number(readFileSync(join(d, "kid"), "utf-8"))], []]);
+  } finally { onGroupsChanged(null); rmSync(d, { recursive: true, force: true }); }
+});
+
 test("写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）", async () => {
   const d = mkdtempSync(join(tmpdir(), "drop-")); writeFileSync(join(d, "f"), "x");
   const removing = dropCopy(d);
@@ -1132,36 +1155,12 @@ test("当てる段だけ: 写しの外を指す symlink には、変異を当て
 //   G3-3 (2026-10-11): CardDemo declares a mutation that leaves the output the same; the run counted it as a failure
 //   G3-3（2026-10-11）: CardDemo は出力の変わらない変異を宣言していたが、走行はそれを失敗に数えていた
 test("意味の同じ変異（G3-3）: 宣言した的は赤くなければ回を落とさず別に数え、赤になれば宣言の誤りとして回を落とす", () => {
-  const repo = mkdtempSync(join(tmpdir(), "eq-target-")), state = mkdtempSync(join(tmpdir(), "eq-state-"));
-  try {
-    writeFileSync(join(repo, "app.txt"), "A=1\nB=1\n");
-    writeFileSync(join(repo, "check.mjs"), [
-      'import { readFileSync } from "node:fs";',
-      'const t = readFileSync("app.txt", "utf-8");',
-      '["A", "B"].forEach((k, n) => console.log(JSON.stringify({ test: "TST-" + (n + 1), result: t.includes(k + "=1") ? "pass" : "fail" })));',
-      'console.log(JSON.stringify({ done: true, count: 2 }));',
-    ].join("\n"));
-    mkdirSync(join(repo, "L"));
-    const L = (f: string, x: unknown) => writeFileSync(join(repo, "L", f), JSON.stringify(x));
-    L("target.json", { name: "eq" });
-    L("runners.json", { r: { cmd: ["node", "check.mjs"], timeout_s: 60, output: "jsonl" } });
-    L("tests.json", { "TST-1": { name: "A", runner: "r" }, "TST-2": { name: "B", runner: "r" } });
-    L("mutations.json", [
-      { key: "k-same", file: "app.txt", find: "B=1", replace: "B=1 ", expect_red: ["TST-2"], why: "後ろに空白", by: "t", equivalent: "空白を足しても B=1 は残る" },
-      { key: "k-wrong", file: "app.txt", find: "A=1", replace: "A=2", expect_red: ["TST-1"], why: "値を変える", by: "t", equivalent: "（誤った宣言）" },
-    ]);
-    spawnSync("git", ["-C", repo, "init", "-q"]);
-    const run = (i: string) => spawnSync(process.execPath, [join(import.meta.dirname, "..", "bin", "run-mutation.ts"), "--repo", repo, "--ledger", "L", "--no-record", "--no-anchors", i],
-      { encoding: "utf-8", env: { ...process.env, MAYNAE_LANG: "en", MAYNAE_STATE_DIR: state } });
-    const held = run("0");
-    assert.equal(held.status, 0, held.stderr);
-    assert.ok(held.stderr.includes(msg("run.summary_equivalent", { n: 1 }, "en")), held.stderr);
-    assert.ok(held.stderr.includes(msg("run.summary", { n: 1, failed: 0 }, "en")), held.stderr);
-    const wrong = run("1");
-    assert.equal(wrong.status, 1, wrong.stderr);
-    assert.ok(wrong.stderr.includes(msg("run.summary_equivalent_red", { n: 1, list: "k-wrong red" }, "en")), wrong.stderr);
-    assert.ok(!wrong.stderr.includes(msg("run.summary_hollow", {}, "en")), "赤になった的に「赤くならない検査」とは言わない");
-  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(state, { recursive: true, force: true }); }
+  const same = { equivalent: "空白を足しても B=1 は残る" }, plain = {}, blank = { equivalent: " " };
+  assert.equal(failsRun(same, "not_red"), false, "赤くならないのが正しい答えの的で、回を落とした");
+  for (const r of ["red", "not_exact", "died", "unlanded", "unjudged"]) assert.equal(failsRun(same, r), true, r);
+  assert.deepEqual([equivalentBroke(same, "red"), equivalentBroke(same, "not_exact"), equivalentBroke(same, "not_red"), equivalentBroke(same, undefined)], [true, true, false, false]);
+  //   No reason, no declaration ／ 理由の無い宣言は、宣言と数えない
+  for (const m of [plain, blank]) assert.deepEqual([failsRun(m, "red"), failsRun(m, "not_red"), equivalentBroke(m, "red")], [false, true, false]);
 });
 
 //   2026-11-13, agreed with amate: an amate row may carry `slice` in the generic shape; it is passed through as is and its shape is checked
@@ -1181,4 +1180,68 @@ test("amate の表: 行の slice は汎用と同じ形のまま通し、形の�
   assert.ok(decl({ ...sl, cmd: ["node", "x"] }).some((x) => x.includes("{{name}}")), "{{name}} の無い cmd を拾わない");
   assert.ok(decl({ cmd: sl.cmd }).length > 0, "run の無い slice を拾わない");
   assert.deepEqual(fromAmate([{ ...row, slice: sl, select: "x" }]).problems, [msg("amate.select_unreadable", { at: "core:x" })]);
+});
+
+test("巻き添えの抜き書き: 出力の落ちた行と下の注の行を取り、巻き添えの塊を先に置き、上限で切る（2026-12-01）", () => {
+  const raw = ["  ✓ [機構] 通った", "  ✗ [機構] 傘", "      rc=1 ／ 理由: [\"b ／ why b\"]", "  ✓ [機構] 次", "  ✗ [機構] 1 本", "ℹ 終わり"].join("\n");
+  assert.equal(failExcerpt(raw), "  ✗ [機構] 傘\n      rc=1 ／ 理由: [\"b ／ why b\"]\n  ✗ [機構] 1 本");
+  assert.equal(failExcerpt("not ok 2 - x\n  ---\n  why\nok 3"), "not ok 2 - x\n  ---\n  why");
+  assert.equal(failExcerpt("  ✗ " + "あ".repeat(50), 10), "  ✗ " + "あ".repeat(6) + "…");
+  //   The collateral's blocks come first, so a long note of the aim does not push them past the cap (review, 2026-12-01)
+  //   巻き添えの塊を先に置き、狙いの長い注で上限の外へ押し出さない（査読、2026-12-01）
+  const two = "  ✗ [機構] 狙い\n      " + "長".repeat(30) + "\n  ✗ [機構] 巻き添え\n      訳";
+  assert.equal(failExcerpt(two, 4000, ["巻き添え"]), "  ✗ [機構] 巻き添え\n      訳\n  ✗ [機構] 狙い\n      " + "長".repeat(30));
+  assert.equal(failExcerpt(two, 25, ["巻き添え"]), "  ✗ [機構] 巻き添え\n      訳\n  ✗…");
+});
+
+test("judgeRun: 巻き添えが在る回だけ、生の出力の落ちた行を collateralOut に持つ（2026-12-01）", () => {
+  const row = (id: string, r: string) => JSON.stringify({ test: id, result: r });
+  const raw = "  ✗ [機構] 狙い\n  ✗ [機構] 巻き添え\n      rc=1 ／ 理由: [\"x ／ 落ちた訳\"]\n  ✓ [機構] 他";
+  const m = { key: "k", file: "a", find: "1", replace: "2", expect_red: ["TST-1"], exact: true } as never;
+  const run = (jsonl: string[]) => ({ jsonl: jsonl.concat(JSON.stringify({ done: true, count: jsonl.length })).join("\n") + "\n",
+    status: 1, signal: null, timedOut: false, why: "", lines: jsonl.length, out: raw });
+  const both = judgeRun(run([row("TST-1", "fail"), row("TST-2", "fail")]), m);
+  assert.equal(both.result, "not_exact");
+  assert.equal(both.collateralOut, raw.split("\n").slice(0, 3).join("\n"));
+  //   With names, the collateral's block moves to the front ／ 名前を渡すと、巻き添えの塊が前に来る
+  const named = judgeRun(run([row("TST-1", "fail"), row("TST-2", "fail")]), m, (id) => (id === "TST-2" ? "巻き添え" : "狙い"));
+  assert.equal(named.collateralOut, raw.split("\n").slice(1, 3).concat(raw.split("\n")[0]).join("\n"));
+  const aimOnly = judgeRun(run([row("TST-1", "fail"), row("TST-2", "pass")]), m);
+  assert.equal(aimOnly.result, "red");
+  assert.equal("collateralOut" in aimOnly, false, "巻き添えの無い回にも出力を持った");
+});
+
+//   2026-12-30: looked at directly here; the test of the whole run went to req-tools with the runner. The original is removed whole, which is stronger
+//   than a clean-up of its objects during a run
+//   2026-12-30: ここで直に見る（走行まるごとの試験は、道具と一緒に req-tools へ移った）。元の repo を丸ごと消すので、走行中に元の object を片づける形より強い
+test("ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める。持たせられなければ false を返し、借りた先を残す", () => {
+  const base = mkdtempSync(join(tmpdir(), "own-objects-"));
+  try {
+    const g = (d: string, ...a: string[]) => spawnSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf-8" });
+    const make = (name: string) => {
+      const repo = join(base, name), wt = join(base, `${name}-wt`);
+      mkdirSync(repo);
+      g(repo, "init", "-q");
+      writeFileSync(join(repo, "a.txt"), "1\n");
+      g(repo, "add", "-A");
+      assert.equal(g(repo, "commit", "-q", "-m", "one").status, 0);
+      //   Packed, as a real repository is: loose objects are copied even by a repack without -a / 本物と同じに束ねておく。束ねていない object は、-a の無い repack でも写る
+      assert.equal(g(repo, "repack", "-a", "-d", "-q").status, 0);
+      assert.equal(g(repo, "worktree", "add", "-q", "--detach", wt).status, 0);
+      const { tmp, root } = copyRepo(wt, []);
+      const alt = join(root, ".git", "objects", "info", "alternates");
+      assert.ok(existsSync(alt), "作業木の写しは、元の object を借りて始まる");
+      return { repo, tmp, root, alt };
+    };
+    const ok = make("ok"), broken = make("broken");
+    try {
+      assert.equal(ownObjects(ok.root), true);
+      assert.equal(existsSync(ok.alt), false, "借りた先の印を外す");
+      rmSync(ok.repo, { recursive: true, force: true });
+      assert.equal(g(ok.root, "show", "HEAD:a.txt").stdout, "1\n");
+      rmSync(broken.repo, { recursive: true, force: true });
+      assert.equal(ownObjects(broken.root), false, "まとめられなければ false");
+      assert.ok(existsSync(broken.alt), "まとめられないときは、借りた先の印を残す");
+    } finally { for (const x of [ok, broken]) rmSync(x.tmp, { recursive: true, force: true }); }
+  } finally { rmSync(base, { recursive: true, force: true }); }
 });

@@ -43,7 +43,7 @@
 //   どの束も（2026-12-25 から vicara 自身の束も）枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。--force は見送らない。
 //   The same batch by hand (what the 12-14 run did, with MAYNAE_MUT_JOBS=8 and every key) / 同じ束を手で当てる（12-14 は並列 8・全部の鍵）:
 //     cd <maynae clone> && MAYNAE_LANG=ja MAYNAE_MUT_JOBS=<n> node <vicara>/plugins/vicara/vendor/maynae/slot/slot.ts run --name maynae-mut -- \
-//       node <vicara>/packages/core/bin/run-mutation.ts --repo . --ledger .vicara/ledger --production \
+//       node "$(node <vicara>/plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --ledger .vicara/ledger --production \
 //       --only-keys keys.txt --result-json res.json --base-cache bc.json
 //     (the short script is the one maynae's runners.json declares, one test file per target / 短い台本は maynae の runners.json の宣言)
 //
@@ -70,6 +70,7 @@ import {
 import { constants as OSC, hostname, loadavg } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { RUNNER, toolsDir } from "./req_tools.mts";
 import * as D from "./mutation_defer.mts";
 import * as A from "./mutation_auto.mts";
 import * as SL from "../vendor/maynae/slot/slot.ts";
@@ -787,7 +788,7 @@ export function batch_command(kf: string, rf: string, slice: Slice, other?: Othe
   //   **ほかの repo**: この点検の器を、その repo の複製と .vicara/ledger に当てる。短い台本は、その repo の走らせ役が runners.json で宣言した
   //   もの（`slice`）。宣言の無い走らせ役は丸ごとで当てる（2026-12-12: maynae の node の走らせ役が宣言し、的 1 本で試験の file 34 本が 1 本に）
   const cmd = ["nice", "-n", "19", "node",
-    join(C.TREE, "packages", "core", "bin", "run-mutation.ts"), "--repo", other ? other.tree : C.TREE,
+    join(M.tools(C.TREE), RUNNER), "--repo", other ? other.tree : C.TREE,
     ...(other ? ["--ledger", ".vicara/ledger"] : []), "--production",
     "--only-keys", kf, "--result-json", rf,
     "--base-cache", other ? other.baseCache : join(C.STATE, "base-cache.json")];
@@ -1650,6 +1651,7 @@ export const M = {
   pick, misses, streak_alerts, notify, kill_listed_groups, stop_group,
   defer: D as { load: () => D.Deferred; save: (d: D.Deferred) => void; merged_rows: typeof D.merged_rows; due_keys: typeof D.due_keys;
     settle: typeof D.settle },
+  tools: (tree: string): string => toolsDir(tree),
   spawn: (c: string, args: string[], o: SpawnOptions): ChildProcess => spawn(c, args, o),
   loadavg: (): number => loadavg()[0],
   write: (s: string): void => { process.stdout.write(s); },

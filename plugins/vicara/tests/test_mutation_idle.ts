@@ -40,8 +40,12 @@ process.env.HANDOFF_DIR = join(ROOT, "handoff");
 delete process.env.HANDOFF_ROSTER;
 const mi = await import("../scripts/mutation_idle.mts");
 const md = await import("../scripts/mutation_defer.mts");
+const { RUNNER, toolsDir } = await import("../scripts/req_tools.mts");
+const TOOLS = toolsDir(REPO);
 const C = mi.C as Record<string, any>;
 const M = mi.M as Record<string, any>;
+//   The trees here are made up and name no version of the tools / ここの木は作り物で、道具の版を名指さない
+M.tools = (tree: string): string => join(tree, "tools");
 after(() => rmSync(ROOT, { recursive: true, force: true }));
 
 let seq = 0;
@@ -224,7 +228,7 @@ test("空いている時の点検: 変異の器は nice 19 だけで下げて起
   const got = await patched({ spawn: fake }, { STATE: st, TREE: join(st, "tree") }, () => mi.run_batch(["k"], "H", true, false));
   assert.deepEqual(got, [{ k: "red" }, {}, {}], "判定・理由・巻き添え（無ければ空）");
   assert.deepEqual([seen.cmd, ...seen.args!.slice(0, 4)],
-    ["nice", "-n", "19", "node", join(st, "tree", "packages", "core", "bin", "run-mutation.ts")]);
+    ["nice", "-n", "19", "node", join(st, "tree", "tools", RUNNER)]);
   assert.ok(![seen.cmd, ...seen.args!].includes("taskpolicy"));
   assert.equal(seen.opt!.detached, true, "群れごと止めるため、新しい組で起こす");
   assert.equal(seen.opt!.cwd, join(st, "tree"));
@@ -477,7 +481,7 @@ test("空いている時の点検: 群れごとの KILL の後に、入口が書
     ["mutations.json", [{ file: "app.txt", find: "VALUE=1", replace: "VALUE=2", expect_red: ["TST-1"], why: "w", by: "t" }]]];
   for (const [f, x] of files) writeFileSync(join(repo, ".ratchet-ledger", f), JSON.stringify(x));
   spawnSync("git", ["-C", repo, "init", "-q"]);
-  const p = spawn(process.execPath, [join(REPO, "packages", "core", "bin", "run-mutation.ts"), "--repo", repo, "--no-record", "--no-anchors", "0"],
+  const p = spawn(process.execPath, [join(TOOLS, RUNNER), "--repo", repo, "--no-record", "--no-anchors", "0"],
     { env: childEnv({ MAYNAE_STATE_DIR: state, TMPDIR: priv }), detached: true, stdio: "ignore" });
   const gone = new Promise<void>((r) => p.once("exit", () => r()));
   for (let i = 0; i < 100 && !existsSync(started); i++) await sleep(100);
@@ -808,20 +812,11 @@ test("持ち越しの台帳: 置き場の式は 1 か所（点検の器・持ち
   }
 });
 
-// ---------------------------------------------------------------- the TS entry the check starts / 点検が起こす TS の入口
-const TSB = readFileSync(join(REPO, "packages", "core", "bin", "run-mutation.ts"), "utf8");
-test("変異の器: SIGTERM でも後始末（印・写し）を通す（空いている時の点検は群れごと SIGTERM で止める）", () => {
-  assert.ok(TSB.includes('for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => process.exit(128 + SIGNO[sig]));'));
-  assert.ok(TSB.includes('process.on("exit", () => { abortCurrent(); unmark(); });'));
-  assert.deepEqual(mi.batch_command("k", "r", true).cmd.slice(3, 5), ["node", join(C.TREE, "packages", "core", "bin", "run-mutation.ts")],
-    "点検は TS の入口を直に起こす（SIGTERM が入口に直接届く）");
+// ---------------------------------------------------------------- the entry the check starts / 点検が起こす入口
+test("空いている時の点検: 変異の入口を node で直に起こす（止める合図 SIGTERM が、間に何も挟まず入口に届く）", () => {
+  assert.deepEqual(mi.batch_command("k", "r", true).cmd.slice(3, 5), ["node", join(C.TREE, "tools", RUNNER)]);
 });
 
-test("変異の器: 的ごとの判定の file は、全部当て終えた後にだけ書く", () => {
-  const a = TSB.indexOf("await Promise.all(");
-  assert.ok(0 < a && a < TSB.indexOf("if (resultJson) {"));
-  assert.ok(TSB.includes("renameSync(tmp, resultJson);"));
-});
 
 test("空いている時の点検: 空いている時の起動では、束の前にモデルの測り直しを 1 回呼ぶ。--force・--deferred・空いていない時は呼ばず、測り直しが失敗しても束は走る", async () => {
   let n = 0, batches = 0;
@@ -865,7 +860,7 @@ test("空いている時の点検: ほかの repo の鍵は .vicara/ledger/mutat
   const { cmd, env } = mi.batch_command("k", "r", true, o);
   const at = (n: string) => cmd[cmd.indexOf(n) + 1];
   assert.deepEqual([at("--repo"), at("--ledger"), at("--base-cache"), env.MAYNAE_MUT_SLICE], [tree, ".vicara/ledger", o.baseCache, process.env.MAYNAE_MUT_SLICE]);
-  assert.equal(cmd[cmd.indexOf("--repo") - 1], join(C.TREE, "packages", "core", "bin", "run-mutation.ts"), "器はこの点検の vicara の複製のもの");
+  assert.equal(cmd[cmd.indexOf("--repo") - 1], join(C.TREE, "tools", RUNNER), "器はこの点検の vicara の複製のもの");
   //   vicara's own batch is unchanged / vicara の束は変わらない
   const v = mi.batch_command("k", "r", true);
   assert.deepEqual([v.cmd[v.cmd.indexOf("--repo") + 1], v.cmd.includes("--ledger"), v.env.MAYNAE_MUT_SLICE], [C.TREE, false, undefined]);

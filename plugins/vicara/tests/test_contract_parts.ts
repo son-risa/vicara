@@ -281,16 +281,13 @@ test("**読むだけの鍵のコマンド（TypeScript）が、review-recorder �
 });
 
 //   **Stage 4: from the run record's fields alone, the TS judgment parts redo the harness's result (the shadow judgment)** (2026-10-01,
-//   packages/core/src/shadow.ts). Contract: the harness writes the fields (runner-record.ts, the TS entry since 2026-10-06) and the redo's
-//   test (packages/core/test/test_shadow.ts) passes
-//   **段4: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）**（2026-10-01）。器が欄を書くこと（runner-record.ts の原文）と、
-//   やり直しの部品の試験（packages/core/test/test_shadow.ts）を契約にする
-test("**段4: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）**（器が記録に landed・hit・exact を書く）", () => {
-  const rr = readFileSync(join(REPO, "packages", "core", "src", "runner-record.ts"), "utf-8");
+//   packages/core/src/shadow.ts). Contract: the redo's test (packages/core/test/test_shadow.ts) passes. The harness that writes the fields
+//   moved to req-tools (2026-12-30), and its own test there looks at them
+//   **段4: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）**（2026-10-01）。やり直しの部品の試験
+//   （packages/core/test/test_shadow.ts）を契約にする。欄を書く器は req-tools へ移り（2026-12-30）、書くことは向こうの試験が見る
+test("**段4: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）**", () => {
   const r = spawnSync("node", ["--test", join(REPO, "packages", "core", "test", "test_shadow.ts")], { encoding: "utf-8", cwd: REPO, env: childEnv() });
-  assert.ok(r.status === 0
-    && rr.includes('landed: o.notApplied ? null : o.result !== "unlanded", hit: o.notApplied || o.result === "unlanded" ? null : o.hit === true,')
-    && rr.includes("exact: Boolean(m.exact)"), `rc=${r.status} ／ 落ちた試験: ${JSON.stringify(failed(r.stdout ?? ""))}`);
+  assert.ok(r.status === 0, `rc=${r.status} ／ 落ちた試験: ${JSON.stringify(failed(r.stdout ?? ""))}`);
 });
 
 //   **General runner stage 2: ratchet's own declaration has 0 mismatches and regenerates the same; ratchet's test output translates to
@@ -344,10 +341,10 @@ test("**npm-age-guard の口: 入れた plugin の置き場（packages/core が�
 //   The Python parts mutation_defer.py and mutation_record.py, and the four checks here that ran them as python3 children (the place formula
 //   and the rows of the deferral ledger; the run record split by mode and MAYNAE_MUT_RECORD=0), were removed in P4 bundle 9 (2026-11-16):
 //   no caller was left since 段3-2. The TS twins are checked in test_defer_and_record.ts, test_mutation_idle.ts and packages/core/test
-//   (test_record.ts, test_idle.ts) /
+//   (test_record.ts) /
 //   Python の部品 mutation_defer.py・mutation_record.py と、それを python3 の子で起こしていた 4 本（持ち越しの台帳の置き場の式と行・走行の記録の
 //   mode ごとの置き場と MAYNAE_MUT_RECORD=0）は P4 束 9（2026-11-16）で消した（段3-2 から呼び手が無かった）。TS の双子は test_defer_and_record.ts・
-//   test_mutation_idle.ts・packages/core/test（test_record.ts・test_idle.ts）が見る
+//   test_mutation_idle.ts・packages/core/test（test_record.ts）が見る
 
 // ---- The PR narrowing (P4 段3-2, 2026-11-12; moved from the contract test with the names, now on tests/contract_tools.mts) ----
 //   Each case is a real temporary repo: the files are committed, origin/main is set, the touch is committed, then narrow() runs on it

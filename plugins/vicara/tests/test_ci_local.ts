@@ -84,7 +84,11 @@ put(join(TINY, "plugins", "vicara", "tests", "test_small.ts"), 'console.log("ts 
 //   抜けたとき、この輪を通る試験が無くなり、輪を空にしても緑のままだった）
 put(join(TINY, "plugins", "vicara", "tests", "test_small.py"), 'import os, sys\nprint("py の試験")\nif "py" in os.environ.get("CI_T_FAIL", ""): sys.exit(1)\n');
 put(join(TINY, "plugins", "vicara", "tests", "mutations.json"), "[{}, {}, {}]\n");
-put(join(TINY, "packages", "core", "bin", "run-mutation.ts"), [
+//   The tools come from another repo, at the version mutation.yml names; a kept folder is used as it is /
+//   道具は別の repo の物で、版は mutation.yml が名指す。置いてある folder はそのまま使う
+const TOOLS = "a".repeat(40);
+put(join(TINY, ".github", "workflows", "mutation.yml"), `env:\n  REQ_TOOLS: ${TOOLS}\n`);
+put(join(BASE, "xdg", "vicara-req-tools", TOOLS, "mutation", "bin", "run-mutation.ts"), [
   'import { writeFileSync } from "node:fs";',
   "const e = process.env;",
   "if (e.CI_T_PROBE) writeFileSync(e.CI_T_PROBE, JSON.stringify({ argv: process.argv.slice(2), since: e.MAYNAE_MUT_SINCE ?? null,",

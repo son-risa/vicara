@@ -393,7 +393,7 @@
     "A-018",
     "A-003",
     "A-020",
-    "A-023",
+    "A-082",
     "A-010"
    ],
    "at_mark": [
@@ -442,12 +442,12 @@
    ],
    "readers": [
     "A-016",
-    "A-011",
+    "A-080",
     "A-003",
     "A-010",
     "A-018",
     "A-019",
-    "A-023"
+    "A-082"
    ],
    "at_mark": [
     {
@@ -470,9 +470,9 @@
     "A-018"
    ],
    "readers": [
-    "A-023",
+    "A-082",
     "A-003",
-    "A-011",
+    "A-080",
     "A-054",
     "A-020",
     "A-010",
@@ -498,11 +498,11 @@
    "writers": [],
    "readers": [
     "A-018",
-    "A-023",
+    "A-082",
     "A-004",
-    "A-012",
+    "A-083",
     "A-019",
-    "A-011"
+    "A-080"
    ],
    "at_mark": [
     {
@@ -524,7 +524,7 @@
    "writers": [],
    "readers": [
     "A-018",
-    "A-023"
+    "A-082"
    ],
    "at_mark": [
     {
@@ -584,22 +584,22 @@
     "en": "Latest result for each target"
    },
    "writers": [
-    "A-012",
+    "A-083",
     "A-084"
    ],
    "readers": [
-    "A-012",
-    "A-011",
+    "A-083",
+    "A-080",
     "A-081"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/mutation-results.ts",
-     "find": "const path = opt(\"--file\") || join(resolve(repo, ledger), \"mutation_results.json\");"
+     "file": ".github/workflows/mutation.yml",
+     "find": "--out \"$PWD/mutation_results.json\""
     }
    ],
    "at": [
-    "packages/core/bin/mutation-results.ts:81"
+    ".github/workflows/mutation.yml:167"
    ]
   },
   {
@@ -654,21 +654,19 @@
     "en": "Keys of targets to run next"
    },
    "writers": [
-    "A-011",
     "A-080"
    ],
    "readers": [
-    "A-023",
     "A-082"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/mutation-due.ts",
-     "find": "writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
+     "file": ".github/workflows/mutation.yml",
+     "find": "pick --repo repo --shard 1/1 --out \"$PWD/out/keys.txt\""
     }
    ],
    "at": [
-    "packages/core/bin/mutation-due.ts:115"
+    ".github/workflows/mutation.yml:60"
    ]
   },
   {
@@ -679,7 +677,6 @@
     "en": "Mode and count passed to later CI steps"
    },
    "writers": [
-    "A-011",
     "A-080"
    ],
    "readers": [
@@ -687,12 +684,12 @@
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/mutation-due.ts",
-     "find": "appendFileSync(process.env.GITHUB_OUTPUT"
+     "file": ".github/workflows/mutation.yml",
+     "find": "printf 'mode=full\\ncount=%s\\n'"
     }
    ],
    "at": [
-    "packages/core/bin/mutation-due.ts:117"
+    ".github/workflows/mutation.yml:61"
    ]
   },
   {
@@ -703,7 +700,7 @@
     "en": "Marks showing a mutation run and its groups"
    },
    "writers": [
-    "A-023",
+    "A-054",
     "A-041",
     "A-032"
    ],
@@ -714,12 +711,12 @@
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "writeFileSync(mark, `${repo}\\n${process.pid}\\n`);"
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "for (const p of globFlat(M.state_dir(), /^mutation-run"
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:280"
+    "plugins/vicara/scripts/mutation_idle.mts:350"
    ]
   },
   {
@@ -730,21 +727,20 @@
     "en": "Result of one mutation run"
    },
    "writers": [
-    "A-023"
+    "A-082"
    ],
    "readers": [
     "A-083",
-    "A-054",
-    "A-012"
+    "A-054"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "writeFileSync(tmp, JSON.stringify({ head: srcHead, results: res"
+     "file": ".github/workflows/mutation.yml",
+     "find": "--result-json \"$PWD/out/result-$SHARD.json\""
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:388"
+    ".github/workflows/mutation.yml:127"
    ]
   },
   {
@@ -755,7 +751,7 @@
     "en": "Detailed record kept for each run"
    },
    "writers": [
-    "A-023"
+    "A-054"
    ],
    "readers": [
     "A-019",
@@ -763,12 +759,12 @@
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "writeFileSync(join(dir, name), JSON.stringify(rec, null, 1) + \"\\n\");"
+     "file": "packages/core/bin/report-promises.ts",
+     "find": "const recs = records(join(state, \"runs\", \"generic\"));"
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:432"
+    "packages/core/bin/report-promises.ts:50"
    ]
   },
   {
@@ -779,20 +775,19 @@
     "en": "Cached baseline results of runners"
    },
    "writers": [
-    "A-023"
+    "A-054"
    ],
    "readers": [
-    "A-023",
     "A-054"
    ],
    "at_mark": [
     {
-     "file": "packages/core/src/base-cache.ts",
-     "find": "writeFileSync(tmp, JSON.stringify({ head, runners: Object.fromEntries(bases) }));"
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "\"--base-cache\", other ? other.baseCache"
     }
    ],
    "at": [
-    "packages/core/src/base-cache.ts:53"
+    "plugins/vicara/scripts/mutation_idle.mts:794"
    ]
   },
   {
@@ -954,7 +949,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:478"
+    "plugins/vicara/scripts/ci_local.mts:479"
    ]
   },
   {
@@ -975,7 +970,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:710"
+    "plugins/vicara/scripts/ci_local.mts:711"
    ]
   },
   {
@@ -999,7 +994,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:724"
+    "plugins/vicara/scripts/ci_local.mts:725"
    ]
   },
   {
@@ -1022,7 +1017,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:1197"
+    "plugins/vicara/scripts/ci_local.mts:1198"
    ]
   },
   {
@@ -1491,7 +1486,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:551"
+    "plugins/vicara/scripts/mutation_idle.mts:552"
    ]
   },
   {
@@ -1512,7 +1507,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:809"
+    "plugins/vicara/scripts/mutation_idle.mts:810"
    ]
   },
   {
@@ -1535,7 +1530,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:1066"
+    "plugins/vicara/scripts/mutation_idle.mts:1067"
    ]
   },
   {

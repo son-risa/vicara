@@ -4,9 +4,9 @@
 //                                                          Compare, and print the differences
 //   node packages/core/bin/compare-runs.ts                 比べて、食い違いを出す
 //                                                          Pick targets to compare (from targets that have a current-harness record, spread across runner and result word).
-//                                                          Print the ledger indices separated by spaces (can be passed straight to run-mutation.ts)
+//                                                          Print the ledger indices separated by spaces (can be passed straight to req-tools' run-mutation.ts)
 //   node packages/core/bin/compare-runs.ts --select 30     比べる的を選ぶ（今の器の記録がある的から、走らせ役・結果の語ごとに散らす）。
-//                                                          台帳の番号を空白で区切って出す（run-mutation.ts にそのまま渡せる）
+//                                                          台帳の番号を空白で区切って出す（req-tools の run-mutation.ts にそのまま渡せる）
 //
 // The location is the same as the current harness's: runs/ under MAYNAE_STATE_DIR (or, if unset, ratchet under XDG_STATE_HOME or ~/.local/state).
 // 置き場は今の器と同じ（MAYNAE_STATE_DIR、無ければ XDG_STATE_HOME か ~/.local/state の下の ratchet）の runs/。

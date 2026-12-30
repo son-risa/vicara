@@ -1441,7 +1441,6 @@
    "TS の試験 test_line_adapter.ts: amate の表を訳す: done_line で tap か marks か、cwd は . なら持たない、宣言の検査を通る",
    "TS の試験 test_line_adapter.ts: amate の表: timeout_s が無い・select が null でない・形が分からない・name が重なる行は訳さない",
    "TS の試験 test_runner.ts: amate の台帳: 入口で訳して読む（名前の無い検査は script に、id は key に、aim は落とす、node_modules を張る）",
-   "TS の試験 test_runner.ts: amate の台帳を訳せないとき、入口は文と rc=2 で止まる（stack trace で落ちない）",
    "TS の試験 test_report.ts: 入口: amate の形の台帳（鍵を id に持つ）も run-mutation と同じ口で訳して読み、狙われている検査を「狙う的が無い」と言わない（ratchetreview の査読）"
   ],
   "PRM-982": [
@@ -1571,18 +1570,15 @@
   "PRM-1088": [
    "TS の試験 test_promise_gate.ts: 枝が足した約束: 入口（bin）も本物の git で確かめて通す。Bash の書き換えと門の file は、枝だけの物でも今どおり止める"
   ],
-  "PRM-63": [
-   "TS の試験 test_idle.ts: --base-cache: 1 回目は土台を測って書き、同じ版の 2 回目は測らずに使い回す",
-   "TS の試験 test_idle.ts: 土台の使い回し: 版が違う・汚れている・走らせ役が足りない・赤い土台は使わない／書かない"
-  ],
-  "PRM-48": [
-   "TS の試験 test_idle.ts: 走行の記録: 選び方・錨の欄を書く。0 本の回も status nothing・anchors not_needed で残す（切り替えの PR）"
-  ],
-  "PRM-226": [
-   "TS の試験 test_idle.ts: --result-json: 狙い以外で赤くなった検査（巻き添え）の id を鍵ごとに書く（巻き添えの無い鍵は書かない。点検の全員で採点が読む）"
-  ],
   "PRM-1099": [
    "TS の試験 test_gate_dispatch.ts: dispatch: vicara が任せる共通の門は、取り込んだ maynae の登録に、同じ行事・同じ道具で全部在る"
+  ],
+  "PRM-226": [
+   "TS の試験 test_runner.ts: 巻き添えの抜き書き: 出力の落ちた行と下の注の行を取り、巻き添えの塊を先に置き、上限で切る（2026-12-01）",
+   "TS の試験 test_runner.ts: judgeRun: 巻き添えが在る回だけ、生の出力の落ちた行を collateralOut に持つ（2026-12-01）"
+  ],
+  "PRM-1164": [
+   "TS の試験 test_mutation_idle.ts: 空いている時の点検: 変異の入口を node で直に起こす（止める合図 SIGTERM が、間に何も挟まず入口に届く）"
   ]
  },
  "apart": {
@@ -1604,7 +1600,7 @@
    "TS の試験 test_docs_and_points.ts: 木に何本も在る名前の文書が、登録簿に在る（綴りの下限の対照の材料）",
    "TS の試験 test_docs_and_points.ts: `claims.json` が道を持っている（…",
    "TS の試験 test_mutation_harness.ts: 測定器にも契約試験がある（tests/test_harness.ts）",
-   "TS の試験 test_mutation_harness.ts: 変異の台帳と、それを当てる器がある（mutations.json / packages/core/bin/run-mutation.ts）",
+   "TS の試験 test_mutation_harness.ts: 変異の台帳と、それを当てる器がある（mutations.json ／ mutation.yml が名指す版の req-tools）",
    "TS の試験 test_mutation_harness.ts: 変異が10件以上ある（いま …",
    "TS の試験 test_mutation_harness.ts: 変異の器が `OUTSIDE` を持つ（借りる側が、無いときに例外で落ちない）",
    "TS の試験 test_mutation_harness.ts: ワークフローがある",

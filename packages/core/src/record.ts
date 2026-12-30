@@ -71,9 +71,9 @@
 //   - **Every run is kept** (`--no-record` on the TS harness stops it; the Python part read `MAYNAE_MUT_RECORD=0`): the local CI, the idle
 //     check and hand runs alike / **全部の走行を残す**（TS の器は `--no-record` で止める。Python の部品は `MAYNAE_MUT_RECORD=0` を読んだ）。手元の CI・空いている時の点検・手で走らせた回のどれも
 //   - The Python part did not stop the harness when a record could not be written (it only showed the failure). **The TS harness
-//     (`bin/run-mutation.ts` writeRecord) does stop**: a malformed record exits 3 without writing it, and a write error is not caught
+//     (`mutation/bin/run-mutation.ts` of req-tools, writeRecord) does stop**: a malformed record exits 3 without writing it, and a write error is not caught
 //     (2026-11-16, read when this description moved here) / Python の部品は、書けなくても器を止めなかった（書けなかったことを画面に出すだけ）。
-//     **TS の器（`bin/run-mutation.ts` の writeRecord）は止まる**: 形の崩れた記録は書かずに終了値 3、書き込みの失敗は捕まえていない
+//     **TS の器（req-tools の `mutation/bin/run-mutation.ts` の writeRecord）は止まる**: 形の崩れた記録は書かずに終了値 3、書き込みの失敗は捕まえていない
 //     （2026-11-16、説明をここへ移したときに読んで確かめた）
 //   - Old records are deleted oldest-first beyond KEEP (so the folder does not grow) / 古い記録は KEEP 本を超えたら古い順に消す（置き場が膨らまないように）
 

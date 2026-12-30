@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-59 parts, 938 active promises. 0 targets are not tied to a promise yet.
+58 parts, 914 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -28,27 +28,27 @@ Tell a check that turned red from one that stayed green, never landed, or did no
 Before breaking anything, confirm that the unbroken baseline is green and ran to the end. A target whose baseline cannot be trusted is not applied.
 
 - Design: D-30
-- Files the targets break: `packages/core/bin/run-mutation.ts`, `packages/core/src/runner.ts`
-- 2 promises, 2 tests, 2 targets
-- Promises: PRM-9, PRM-11
+- Files the targets break: `packages/core/src/runner.ts`
+- 1 promises, 1 tests, 1 targets
+- Promises: PRM-9
 
 ### Running the tests (runner)
 
 Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.
 
 - Design: D-05, D-17, D-22, D-30, D-31
-- Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 55 promises, 95 tests, 228 targets
-- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-43, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-147, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1092, PRM-1093, PRM-1094, PRM-1095, PRM-1096, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113, PRM-1136
+- Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
+- 50 promises, 86 tests, 198 targets
+- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165
 
 ### The working copy (workspace)
 
 Break only a copy; the original does not change by one byte. The copy cannot push to the real repository.
 
 - Design: D-30
-- Files the targets break: `packages/core/bin/run-mutation.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/runner.ts`
-- 8 promises, 8 tests, 9 targets
-- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-38, PRM-480, PRM-942, PRM-986
+- Files the targets break: `packages/core/src/runner.ts`
+- 7 promises, 7 tests, 8 targets
+- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-480, PRM-942, PRM-986
 
 ### Choosing the targets for a change (select)
 
@@ -59,32 +59,23 @@ For a pull request, apply the targets its changes can affect. When shared ground
 - 10 promises, 13 tests, 20 targets
 - Promises: PRM-15, PRM-16, PRM-17, PRM-41, PRM-42, PRM-49, PRM-50, PRM-215, PRM-366, PRM-1061
 
-### The running mark (lock)
-
-While targets are being applied, a mark says so, and it is removed at the end.
-
-- Design: D-30
-- Files the targets break: `packages/core/bin/run-mutation.ts`
-- 2 promises, 2 tests, 2 targets
-- Promises: PRM-36, PRM-37
-
 ### The run record and the promise report (report)
 
 Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.
 
-- Design: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
-- Files the targets break: `packages/core/bin/mutation-results.ts`, `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
-- 19 promises, 18 tests, 65 targets
-- Promises: PRM-14, PRM-40, PRM-46, PRM-48, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987, PRM-1040, PRM-1041, PRM-1042, PRM-1043, PRM-1044
+- Design: D-12, D-13, D-14, D-15, D-16, D-30
+- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
+- 11 promises, 10 tests, 47 targets
+- Promises: PRM-46, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987
 
 ### Targets and other repositories (target)
 
 Any repository can be measured by declaring its targets, tests and runners in its own ledger. A declaration that contradicts itself is named before anything is broken, and one target makes one small change.
 
-- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29, D-30
-- Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
-- 15 promises, 20 tests, 80 targets
-- Promises: PRM-56, PRM-57, PRM-58, PRM-59, PRM-60, PRM-61, PRM-62, PRM-63, PRM-65, PRM-115, PRM-121, PRM-210, PRM-254, PRM-258, PRM-982
+- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-29, D-30
+- Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
+- 8 promises, 13 tests, 56 targets
+- Promises: PRM-56, PRM-57, PRM-58, PRM-60, PRM-65, PRM-115, PRM-121, PRM-982
 
 ### Checks while the computer is idle (idle)
 
@@ -111,8 +102,8 @@ The same content always gets the same key, and other content gets another, so a 
 Targets from another repository's ledger get a key by the same rule, so their results can be tied to the report.
 
 - Design: D-22, D-24
-- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/src/runner.ts`
-- 11 promises, 17 tests, 15 targets
+- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/runner.ts`
+- 11 promises, 18 tests, 16 targets
 - Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958, PRM-1016, PRM-1131
 
 ### Guarding the promises (promise-guard)

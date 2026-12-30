@@ -44,7 +44,7 @@ Words in this chapter:
 
 **Why**: if these are pushed into D-09, D-09 becomes "the whole harness", and what the item says gets thin (the S4 review, 2026-10-08). Running it affects both the correctness of the measurement (do not dirty the original; compare on the same version) and the cost (the big goal of making CI light).
 
-**How it works**: the entry `packages/core/bin/run-mutation.ts` and the core `packages/core/src/runner.ts` (copies are `copyRepo` and `copyInto`), `select.ts`, `base-cache.ts` and so on. The canonical source for which promises fall under this item is the promise card's `spec`.
+**How it works**: since 2026-12-30 the entry is `mutation/bin/run-mutation.ts` in the public repo req-tools, at the version `REQ_TOOLS` names in `.github/workflows/mutation.yml` (`plugins/vicara/scripts/req_tools.mts` fetches it). vicara keeps `packages/core/src/runner.ts` (copies are `copyRepo` and `copyInto`) for the local CI. The canonical source for which promises fall under this item is the promise card's `spec`.
 
 **State**:
 - (a) Now: ○.
@@ -70,7 +70,7 @@ Words in this chapter:
 
 **Why**: wherever a promise is written in a document, overlap in who is in charge shows up in the table (no person needs to compare and notice).
 
-**How it works**: a full run runs all checks without stopping early (without `--early` on `run-mutation.ts`). The result stays in the run record (`runs/generic/` in the state location).
+**How it works**: a full run runs all checks without stopping early (without `--early` on req-tools' `run-mutation.ts`). The result stays in the run record (`runs/generic/` in the state location).
 
 **State**:
 - (a) Now: ○. There is a run record that applied all of them one-to-one (the record is the canonical source for the result numbers).
@@ -151,7 +151,7 @@ The report (`granularity` in `overlapCandidates`) gives pairs in both directions
 **Why**: if the measuring mechanism and the anchors break at the same time in the same direction, wrong judgments slip through. Adding an anchor is free; weakening one needs a person's approval.
 
 **State**:
-- (a) Now: ○. Anchors are in `packages/core/data/anchors.json`, the mechanism is `packages/core/src/anchors.ts`, and the anchor gate is `packages/core/src/anchor-gate.ts` and `plugins/vicara/hooks/anchor-guard.py`. The canonical source for the number of anchors is `anchors.json`.
+- (a) Now: ○. Since 2026-12-30 the anchors (`mutation/data/anchors.json`) and the mechanism (`mutation/src/anchors.ts`) are in the public repo req-tools; vicara's copies are gone. A test there compares every anchor with a kept list (PRM-193 of req-tools, on its main since 2026-12-30, later than the version vicara runs), so weakening one shows as an edit to that list. The anchor gate here is `packages/core/src/anchor-gate.ts` and `plugins/vicara/hooks/anchor-guard.mts`. The canonical source for the number of anchors is `anchors.json`.
 - (b) No change.
 - (c) None.
 
@@ -172,7 +172,7 @@ The report (`granularity` in `overlapCandidates`) gives pairs in both directions
 
 **Why**: for an equivalent mutation (for example, whether an amount of 0 is added to the credit or the debit side), it is correct that no check turns red. Without a declaration, the run counts it as a failure every time, and the report counts it as a mutation that does not react. If a notice comes out every time for a correct result, notices of real holes stop being read. If it is deleted from the ledger, the record that someone thought about it and decided it was fine is lost, and you cannot notice when the structure changes and it is no longer the same.
 
-**How it works**: the check of the ledger's declarations (`problems`) requires a reason text in `equivalent` (a bare true is named). The runner (`run-mutation.ts`) counts a declared target on a separate line without failing the run if it does not turn red. If it turns red, it fails the run as "the declaration is wrong, or the structure changed so they are no longer the same" (`failsRun`). The report (`buildReport`, `buildPromiseReport`) does not count declared mutations as dead checks, mutations that do not react, or a promise's targets. It shows them on a separate line with their number and the ones that turned red.
+**How it works**: the check of the ledger's declarations (`problems`) requires a reason text in `equivalent` (a bare true is named). The runner (req-tools' `run-mutation.ts`) counts a declared target on a separate line without failing the run if it does not turn red. If it turns red, it fails the run as "the declaration is wrong, or the structure changed so they are no longer the same" (`failsRun`). The report (`buildReport`, `buildPromiseReport`) does not count declared mutations as dead checks, mutations that do not react, or a promise's targets. It shows them on a separate line with their number and the ones that turned red.
 
 **State**:
 - (a) Now: ○ (G3-3, 2026-10-11). One CardDemo target (where a transaction with an amount of 0 is added) has the declaration. maynae's own ledger has 0.

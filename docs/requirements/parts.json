@@ -93,17 +93,6 @@
     "ja": "PR では、変えた所に関わる的を選んで当てる。共有の土台が変わったときは標本を当て、残りを持ち越しに積み、黙って落とさない。"
    }
   },
-  "lock": {
-   "group": "measure",
-   "title": {
-    "en": "The running mark",
-    "ja": "走行中の印"
-   },
-   "req": {
-    "en": "While targets are being applied, a mark says so, and it is removed at the end.",
-    "ja": "的を当てている間は印を置いて周りに知らせ、終わったら消す。"
-   }
-  },
   "report": {
    "group": "measure",
    "title": {
