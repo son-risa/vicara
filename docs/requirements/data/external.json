@@ -56,7 +56,10 @@
    "id": "X-05",
    "name": "req-tools",
    "ops": [
-    "A-076"
+    "A-076",
+    "A-080",
+    "A-082",
+    "A-083"
    ]
   },
   {
@@ -519,16 +522,24 @@
    "object": "req-tools の repo",
    "verb": "取得",
    "ops": [
-    "A-076"
+    "A-076",
+    "A-080",
+    "A-082",
+    "A-083"
    ],
    "at_mark": [
     {
      "file": ".github/workflows/check-skills.yml",
      "find": "drift.ts --pr"
+    },
+    {
+     "file": ".github/workflows/mutation.yml",
+     "find": "$PWD/req-tools/mutation/bin/mutation-due.ts"
     }
    ],
    "at": [
-    ".github/workflows/check-skills.yml:188"
+    ".github/workflows/check-skills.yml:188",
+    ".github/workflows/mutation.yml:58"
    ]
   },
   {

@@ -272,14 +272,14 @@ test("台帳の的の毎日の走行: **1 日 1 回、前の緑の回から変�
     const r = runStep(stepOf("decide", "Decide what to run"), d, {
       gh, node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}`,
     }, { EVENT, GITHUB_REPOSITORY: "o/r" });
-    const called = existsSync(join(d, "../called")) ? readFileSync(join(d, "../called"), "utf-8").trim().replaceAll(/\S+\/out\/keys\.txt/gu, "OUT") : "";
+    const called = existsSync(join(d, "../called")) ? readFileSync(join(d, "../called"), "utf-8").trim().replaceAll(/\S+\/out\/keys\.txt/gu, "OUT").replaceAll(/\S+\/req-tools\//gu, "req-tools/") : "";
     return { rc: r.status, called, output: r.output.replaceAll(" ", "") };
   };
-  const due = "vicara/packages/core/bin/mutation-due.ts --repo repo";
+  const due = "req-tools/mutation/bin/mutation-due.ts --repo repo";
   assert.deepEqual(go("schedule", "echo abc123"), { rc: 0, called: `${due} --since abc123 --out OUT`, output: "" });
   assert.deepEqual(go("schedule", ":"), { rc: 0, called: `${due} --out OUT`, output: "" });
   assert.deepEqual(go("workflow_dispatch", "echo abc123"),
-    { rc: 0, called: "vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT", output: "mode=full\ncount=2\n" });
+    { rc: 0, called: "req-tools/mutation/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT", output: "mode=full\ncount=2\n" });
   //   Without these the run would go on with no keys, and end green / これが無いと、鍵の無いまま進んで緑で終わる
   assert.equal(go("schedule", "echo abc123", 2).rc, 2);
   assert.equal(go("schedule", "exit 1").rc, 1);
