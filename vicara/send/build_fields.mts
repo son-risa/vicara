@@ -66,7 +66,7 @@ const HAND: Record<string, string[]> = {
     "dir", "out", "x_dir", "x_repo", "x_advice", "x_findings", "x_repair_ids", "x_word", "x_word_line",
     "x_scope", "x_scope_line", "x_name", "x_by", "x_by_all", "hedge", "line", "branch",
     "hit_ctx", "tops", "scope", "segments", "prs", "ran", "promises", "running", "files",
-    "hashes", "keys", "already", "grew", "paths", "hits", "detail", "bodies", "kinds", "all", "chars", "dropped", "edits", "handoffs", "heads", "ja", "latin", "media", "missing", "rows", "rules", "setting", "stage", "tokens", "trigger", "users", "value", "where", "x_head", "x_old",  // 2026-11-10 に台帳で見つけた欄。判じていないので送らない
+    "hashes", "keys", "already", "grew", "paths", "hits", "blocks", "detail", "bodies", "kinds", "all", "chars", "dropped", "edits", "handoffs", "heads", "ja", "latin", "media", "missing", "rows", "rules", "setting", "stage", "tokens", "trigger", "users", "value", "where", "x_head", "x_old",  // 2026-11-10 に台帳で見つけた欄。判じていないので送らない
     "undeclared", "undeclared_rule", "name", "axes", "ahead",
     "deleting",  // 2026-12-08: push-guard の消すだけの push の枝の名前（branch と同じく送らない）
     "reason", "owner", "until",  // 2026-11-18: allow DEFERRED の理由・担当・期限。自由な文なので送らない
@@ -163,7 +163,7 @@ export function main(argv: string[]): number {
   for (const [kind, names] of Object.entries(HAND)) for (const n of names) fields.set(n, { kind });
   const scripts = (): string[] => pySorted(gates.flatMap((g) => [".py", ".mts"].map((e) => g + e)));
   const upd: [string, string[]][] = [
-    ["event", pySorted(new Set([...s.event, "PreToolUse", "PostToolUse", "Stop", "SubagentStop", "UserPromptSubmit"]))],
+    ["event", pySorted(new Set([...s.event, "PreToolUse", "PostToolUse", "Stop", "SubagentStart", "SubagentStop", "UserPromptSubmit"]))],
     ["native", pySorted(new Set([...s.native, "PostToolUseFailure"]))],
     ["hook", gates],
     ["decision", pySorted(new Set([...dec.DECISIONS, "decision_undeclared", ...[...s.decision].filter((v) => LOWER.test(v))]))],

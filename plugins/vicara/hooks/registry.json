@@ -253,6 +253,12 @@
       "role": "数える"
     }
   ],
+  "SubagentStart": [
+    {
+      "script": "../vendor/maynae/hooks/peer-guard.mts",
+      "role": "溜める"
+    }
+  ],
   "SubagentStop": [
     {
       "script": "../vendor/maynae/hooks/hearsay-guard.mts",

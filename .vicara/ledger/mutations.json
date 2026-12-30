@@ -1723,12 +1723,12 @@
   "promise": "PRM-799"
  },
  {
-  "key": "5fc6d624dd898b7a",
+  "key": "3444508525c1d6c8",
   "file": "plugins/vicara/docs/11_topology.md",
-  "find": "本体が載るのは **7**",
+  "find": "本体が載るのは **8**",
   "replace": "本体が載るのは **9**",
   "expect_red": [
-   "TST-1125"
+   "TST-2410"
   ],
   "why": "★ **照合が `**n**` の在否だけだと、「本体が載るのは **9**」の誤りが別の段落の数に当たって通っていた。**（2026-09-29、macreview の査読）",
   "by": "skill",
@@ -7310,7 +7310,7 @@
   ],
   "why": "★ **当たった行の <<< を崩さず、便に書かれた FOUND や TASK の印が門番の課題文に入る**（条7 の材料の鍵・条2 の判定の鍵を偽れる）",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-1138"
  },
  {
   "key": "620f0dbdd689a0c2",
@@ -7322,7 +7322,7 @@
   ],
   "why": "★ **鍵ごとの上限を外し、よく出る 1 つの鍵の行で一覧が埋まる**",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-1138"
  },
  {
   "key": "8a310adab602d02a",
@@ -7334,7 +7334,7 @@
   ],
   "why": "★ **#PR の番号を file の名前の境目で当てる**（「PR #12.」のように文末の点が続く行を取り逃がす）",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-1138"
  },
  {
   "key": "7888477ccdb4007e",
@@ -7346,7 +7346,7 @@
   ],
   "why": "★ **TASK の外（前置き・材料）の語まで鍵にする**",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-1138"
  },
  {
   "key": "115f8654b4300429",
@@ -7358,7 +7358,7 @@
   ],
   "why": "★ **隠れた置き場（.claude/projects など会話の記録）まで読む**（門番に読ませてはいけない所。agents/gatekeeper.md）",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-1138"
  },
  {
   "key": "77324c42ea9e58d8",
@@ -26632,5 +26632,29 @@
   "why": "段ごとに違う版を書くと、最後の版で全部の段を走らせる（2026-12-29）",
   "by": "skill",
   "promise": "PRM-1135"
+ },
+ {
+  "key": "fadddf8676ba24e1",
+  "file": "plugins/vicara/hooks/registry.json",
+  "find": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/peer-guard.mts\"",
+  "replace": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/lang-guard.mts\"",
+  "expect_red": [
+   "TST-2411"
+  ],
+  "why": "SubagentStart で peer-guard を呼ばないと、起動の前に探した記録がどの門番にも届かない",
+  "by": "skill",
+  "promise": "PRM-1139"
+ },
+ {
+  "key": "d7e1f7a809722773",
+  "file": "plugins/vicara/hooks/hooks.json",
+  "find": "\"SubagentStart\": [",
+  "replace": "\"SubagentStarted\": [",
+  "expect_red": [
+   "TST-2412"
+  ],
+  "why": "hooks.json に行事が無いと、受け口は体の始まりに呼ばれず、registry.json に何を載せても走らない",
+  "by": "skill",
+  "promise": "PRM-1139"
  }
 ]

@@ -60,7 +60,7 @@
 
 - **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))"
-- **expect** … 9
+- **expect** … 10
 
 ### V7 — 
 
@@ -144,7 +144,7 @@
 
 - **doc** … plugins/vicara/README_ja.md
 - **cmd** … node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"
-- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱101
+- **expect** … 族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱102
 
 ### V21 — 
 
@@ -228,4 +228,4 @@
 
 - **doc** … plugins/vicara/docs/11_topology.md
 - **cmd** … python3 -c "import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))"
-- **expect** … 7
+- **expect** … 8

@@ -9482,5 +9482,17 @@
  "TST-2409": {
   "name": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れの門の子が合図を無視しても、少し待った後に強く止め、受け口は 20 秒未満で返る",
   "runner": "contract"
+ },
+ "TST-2410": {
+  "name": "TS の試験 test_docs_and_points.ts: **11_topology が、本体の載る行事の数（8）を正しく書いている**",
+  "runner": "contract"
+ },
+ "TST-2411": {
+  "name": "TS の試験 test_wiring.ts: **registry が SubagentStart に peer-guard を載せている**（門番に、機械が見つけた記録を渡す）",
+  "runner": "contract"
+ },
+ "TST-2412": {
+  "name": "TS の試験 test_wiring.ts: **hooks.json が使える行事を10種すべて配線している**",
+  "runner": "contract"
  }
 }

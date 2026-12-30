@@ -57,7 +57,7 @@
   "when": "体が場に入る／起動する直前",
   "material": "起動の payload（`agent_type`／`tool_input`）と `registry.json`（どの器を回すか）—— body-guard・dispatch が読む",
   "made_by": "registry は skill が配布時に／payload は場（Claude Code）が起動の瞬間に",
-  "seam": "**代用 `PreToolUse`(`Agent`) だけ**（`SessionStart` は鍵は在るが器 0 本。`SubagentStart` は場に在るが未配線 —— `docs/41` §41.2 で実測）",
+  "seam": "**代用 `PreToolUse`(`Agent`) だけ**（`SessionStart` は鍵は在るが器 0 本。`SubagentStart` は 2026-12-30 に配線したが、始まる体に文を渡すだけで、止める口は無い）",
   "seam_kind": "代用"
  },
  "E2": {

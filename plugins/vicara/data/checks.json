@@ -48,7 +48,7 @@
  "V6": {
   "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))\"",
-  "expect": "9"
+  "expect": "10"
  },
  "V7": {
   "doc": "plugins/vicara/docs/25_summary.md",
@@ -126,7 +126,7 @@
  "V20": {
   "doc": "plugins/vicara/README_ja.md",
   "cmd": "node --input-type=module -e \"const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))\"",
-  "expect": "族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱101"
+  "expect": "族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱102"
  },
  "V21": {
   "doc": "plugins/vicara/README_ja.md",
@@ -210,7 +210,7 @@
  "V34": {
   "doc": "plugins/vicara/docs/11_topology.md",
   "cmd": "python3 -c \"import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))\"",
-  "expect": "7",
-  "note": "2026-09-29。本体の載る行事の数。もとは §3.1 に「本体が載るのは **9**」と書き、確認は配線した行事の数（V6）を数えていた。SessionStart に条10 の基準を置いたので 5 → 6。2026-10-19 に PreCompact に compact-note を載せたので 6 → 7"
+  "expect": "8",
+  "note": "2026-09-29。本体の載る行事の数。もとは §3.1 に「本体が載るのは **9**」と書き、確認は配線した行事の数（V6）を数えていた。SessionStart に条10 の基準を置いたので 5 → 6。2026-10-19 に PreCompact に compact-note を載せたので 6 → 7。2026-12-30 に SubagentStart に peer-guard を載せたので 7 → 8"
  }
 }

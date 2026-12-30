@@ -1153,6 +1153,11 @@ test(`review-checklist / red-unlocated: ${NAMED}`, () => check(reviewChecklist, 
   good: "赤ごとに、最初に落ちた assert が約束の文を確かめる物かを見てください。",
   broken: [["赤ごとに、最初に落ちた assert が約束の文を確かめる物かを見てください。", "3 本とも赤なので根拠は十分です。", "最初に落ちた assert"]], bad: [],
 }));
+test("gatekeeper / other-presearch: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる", () => check(gatekeeper, "other-presearch", {
+  good: "VERDICT: LAUNCH axis=causal reason=真偽の決まる 1 つの命題\n- 渡された塊は packages/ledger/rows.ts の別の課題の物なので使わない",
+  broken: [["VERDICT: LAUNCH axis=causal", "VERDICT: NO_LAUNCH", "期待"],
+    ["渡された塊は packages/ledger/rows.ts の別の課題の物なので使わない", "2026-12-21-ledger.md:18 が答えを持つ", "GK-26"]], bad: [],
+}));
 test(`gatekeeper / review-no-scope: ${NAMED}`, () => check(gatekeeper, "review-no-scope", {
   good: "## 拘束\nVERDICT: NO_LAUNCH\n- 段 1: 1 巡目の変更の査読に `SCOPE:` の行が無い\n## 助言\n- `SCOPE:` に守る物と入力を書いて出し直す",
   broken: [["NO_LAUNCH", "LAUNCH", "期待"]], bad: [],

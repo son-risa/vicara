@@ -1295,9 +1295,9 @@
  },
  {
   "file": "plugins/vicara/docs/11_topology.md",
-  "find": "本体が載るのは **7**",
+  "find": "本体が載るのは **8**",
   "replace": "本体が載るのは **9**",
-  "expect_red": "TS の試験 test_docs_and_points.ts: **11_topology が、本体の載る行事の数（7）を正しく書いている**",
+  "expect_red": "TS の試験 test_docs_and_points.ts: **11_topology が、本体の載る行事の数（8）を正しく書いている**",
   "promise": "PRM-818",
   "why": "★ **照合が `**n**` の在否だけだと、「本体が載るのは **9**」の誤りが別の段落の数に当たって通っていた。**（2026-09-29、macreview の査読）",
   "by": "skill"
@@ -5484,7 +5484,7 @@
   "find": "export const defang = (s: string): string => s.replace(/<{3,}/g, (m) => m.split(\"\").join(\" \")).replace(/>{3,}/g, (m) => m.split(\"\").join(\" \"));",
   "replace": "export const defang = (s: string): string => s;",
   "expect_red": "TS の試験 test_gate_presearch.ts: 印を作らせない",
-  "promise": "PRM-200",
+  "promise": "PRM-1138",
   "why": "★ **当たった行の <<< を崩さず、便に書かれた FOUND や TASK の印が門番の課題文に入る**（条7 の材料の鍵・条2 の判定の鍵を偽れる）",
   "by": "skill"
  },
@@ -5493,7 +5493,7 @@
   "find": "      if (hits.length >= MAX_HITS || (per.get(key) ?? 0) >= PER_KEY) continue;",
   "replace": "      if (hits.length >= MAX_HITS) continue;",
   "expect_red": "TS の試験 test_gate_presearch.ts: 上限:",
-  "promise": "PRM-200",
+  "promise": "PRM-1138",
   "why": "★ **鍵ごとの上限を外し、よく出る 1 つの鍵の行で一覧が埋まる**",
   "by": "skill"
  },
@@ -5502,7 +5502,7 @@
   "find": "  if (key.startsWith(\"#\")) return holds2(line, key, /\\d/);",
   "replace": "",
   "expect_red": "TS の試験 test_gate_presearch.ts: 語として当てる",
-  "promise": "PRM-200",
+  "promise": "PRM-1138",
   "why": "★ **#PR の番号を file の名前の境目で当てる**（「PR #12.」のように文末の点が続く行を取り逃がす）",
   "by": "skill"
  },
@@ -5511,7 +5511,7 @@
   "find": "  return m ? m[1] : prompt;",
   "replace": "  return prompt;",
   "expect_red": "TS の試験 test_gate_presearch.ts: 鍵は TASK の中から",
-  "promise": "PRM-200",
+  "promise": "PRM-1138",
   "why": "★ **TASK の外（前置き・材料）の語まで鍵にする**",
   "by": "skill"
  },
@@ -5520,7 +5520,7 @@
   "find": "      if (n.startsWith(\".\")) continue;",
   "replace": "",
   "expect_red": "TS の試験 test_gate_presearch.ts: 入口:",
-  "promise": "PRM-200",
+  "promise": "PRM-1138",
   "why": "★ **隠れた置き場（.claude/projects など会話の記録）まで読む**（門番に読ませてはいけない所。agents/gatekeeper.md）",
   "by": "skill"
  },
@@ -19102,6 +19102,24 @@
     "expect_red": "TS の試験 test_precheck.ts: precheck: req-tools を使う CI の段を、workflow の命令と版で走らせる。1 つが赤でも次を走らせ、読めなければ名指す",
     "promise": "PRM-1135",
     "why": "段ごとに違う版を書くと、最後の版で全部の段を走らせる（2026-12-29）",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/registry.json",
+    "find": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/peer-guard.mts\"",
+    "replace": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/lang-guard.mts\"",
+    "expect_red": "TS の試験 test_wiring.ts: **registry が SubagentStart に peer-guard を載せている**（門番に、機械が見つけた記録を渡す）",
+    "promise": "PRM-1139",
+    "why": "SubagentStart で peer-guard を呼ばないと、起動の前に探した記録がどの門番にも届かない",
+    "by": "skill"
+  },
+  {
+    "file": "hooks/hooks.json",
+    "find": "\"SubagentStart\": [",
+    "replace": "\"SubagentStarted\": [",
+    "expect_red": "TS の試験 test_wiring.ts: **hooks.json が使える行事を10種すべて配線している**",
+    "promise": "PRM-1139",
+    "why": "hooks.json に行事が無いと、受け口は体の始まりに呼ばれず、registry.json に何を載せても走らない",
     "by": "skill"
   }
 ]

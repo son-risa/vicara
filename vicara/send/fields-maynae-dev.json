@@ -80,6 +80,9 @@
   "bg_running": {
    "kind": "B"
   },
+  "blocks": {
+   "kind": "D"
+  },
   "bodies": {
    "kind": "D"
   },
@@ -363,6 +366,7 @@
     "PreToolUse/payload",
     "SessionStart",
     "Stop",
+    "SubagentStart",
     "SubagentStop",
     "UserPromptSubmit"
    ]
@@ -949,6 +953,7 @@
     "pr_unknown",
     "presearch_added",
     "presearch_failed",
+    "presearch_given",
     "presearch_no_keys",
     "probed",
     "promise_add",

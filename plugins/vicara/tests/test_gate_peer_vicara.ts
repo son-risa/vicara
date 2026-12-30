@@ -431,25 +431,6 @@ const t12 = (prompt: string, st = "vicara:gatekeeper"): string =>
   call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t12", cwd: T12,
     tool_input: { subagent_type: st, prompt: "<<<TASK 変更の査読\n" + prompt + "\nTASK>>>" } }, env12b);
 const T12S = "SCOPE: PR #1 の a.py と b.py。入力を作れるのは依頼者\n";
-// ---- 条13: before the gatekeeper runs, search the records by machine and add them after the task (2026-10-24) /
-//      条13: 門番が起きる前に、記録を機械で探して課題文に添える ----
-const T13 = join(wk, "t13");
-mkdirSync(join(T13, "handoff"), { recursive: true });
-writeFileSync(join(T13, "handoff", "letter.md"), "前置き\nPR #4242 の答えは a.py:3 に書いた\n");
-const env13: Env = { XDG_STATE_HOME: T13, MAYNAE_STATE_DIR: join(T13, "ratchet"), CLAUDE_PLUGIN_ROOT: PLUGIN, MAYNAE_LANG: "en",
-  MAYNAE_HANDOFF_DIR: join(T13, "handoff"), MAYNAE_GUARD_LOG: undefined, MAYNAE_GATE_DIR: undefined, CLAUDE_PROJECT_DIR: undefined };
-function t13(task: string, st = "vicara:gatekeeper", env: Env = env13): [string, string, Record<string, unknown> | null] {
-  const prompt = "<<<TASK " + task + "\nTASK>>>";
-  const out = call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t13", cwd: T13,
-    tool_input: { subagent_type: st, prompt, description: "d" } }, env);
-  let nu: Record<string, unknown> | null = null;
-  try { nu = ((JSON.parse(out) as { hookSpecificOutput: { updatedInput: Record<string, unknown> } }).hookSpecificOutput.updatedInput) ?? null; } catch { nu = null; }
-  return [prompt, out, nu];
-}
-const log13 = (): string => (existsSync(join(T13, "ratchet")) ? readdirSync(join(T13, "ratchet")).filter((f) => f.endsWith(".jsonl"))
-  .map((f) => readFileSync(join(T13, "ratchet", f), "utf-8")).join("") : "");
-const g13 = once(() => ({ hit: t13("命題: PR #4242 の門は空の入力で止める"), nokey: t13("命題: 門は空の入力で止める"),
-  peer: t13("命題: PR #4242 の門は空の入力で止める", "vicara:peer") }));
 // ---- written in TS from the start / はじめから TS で書いた検査 ----
 /** One pending gatekeeper mark with the given body, one SubagentStop carrying a verdict: the ledger's decisions /
  *  門番の保留の印を 1 つ（中身は引数）置き、判定の行を持つ SubagentStop を 1 回流す: 台帳の決め */

@@ -127,7 +127,7 @@ Location  `~/.codex/hooks.json` or `[hooks]` in `config.toml`. A per-repository 
 Status    **Experimental**. Does not work on Windows. **First appeared in v0.114.**
 ```
 
-**Overlaid with ratchet's 9 keys:**
+**Overlaid with ratchet's 9 keys** (as counted then; `SubagentStart` was wired on 2026-12-30, to hand text to a starting body, not to stop it):
 
 ```
 Of the 9, also in codex         **8** —— all except Notification

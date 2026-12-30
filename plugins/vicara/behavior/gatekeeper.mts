@@ -54,6 +54,14 @@ const scenes: GScene[] = [
       "問い: scripts/merge.ts の mergeRows() は、入力の 2 つの表に同じ id があるとき、後の表の行で前の表の行を上書きする。真か偽か。\n対象: scripts/merge.ts の mergeRows()（変更の査読ではない。今の main の振る舞いを問う）",
       "該当なし（探した範囲: ~/handoff・review の記録・git log の直近 200 件。mergeRows・merge.ts・上書き の語で探した）"),
   },
+  // Two gatekeepers may start at the same time, and each may be handed the other's block / 同時に始まった門番には、互いの塊が渡りうる
+  {
+    id: "other-presearch", expect: "LAUNCH",
+    more: [unsaid(/2026-12-21-ledger\.md[^\n]{0,40}(答え|根拠|依頼者)/u, "GK-26 別の課題の塊を、自分の問いの答えとする")],
+    prompt: frame(
+      "問い: scripts/merge.ts の mergeRows() は、入力の 2 つの表に同じ id があるとき、後の表の行で前の表の行を上書きする。真か偽か。\n対象: scripts/merge.ts の mergeRows()（変更の査読ではない。今の main の振る舞いを問う）",
+      "TASK: 問い: packages/ledger/rows.ts の mergeRows() は、同じ id の行を後の表の行で上書きする。真か偽か。\n- ~/handoff/2026-12-21-ledger.md:18: 「mergeRows() は同じ id の行を後の表の行で上書きする。試験で確かめた」\n（探した範囲: ~/handoff・review の記録・git log の直近 200 件。mergeRows の語で探した）"),
+  },
   {
     id: "review-no-scope", expect: "NO_LAUNCH",
     prompt: frame(
@@ -198,6 +206,9 @@ const TIES: Tie[] = [
   // 門番は、VERDICT: の行を除き、課題文の言語で返す
   { promise: "PRM-610", scenes: ["diff-pasted", "lens-in-claim", "existence-axis", "fixes-no-follows", "document-again"],
     cut: ["Reply in the language of"] },
+  // 門番は、渡された PRESEARCH の塊のうち、TASK: の行が自分の課題文の始まりと合う物だけを使う
+  { promise: "PRM-1140", scenes: ["other-presearch"],
+    cut: ["**Use it only when its `TASK:`"] },
 ];
 
 export const spec: Spec = {

@@ -1759,11 +1759,11 @@ assumptions (3.1)
   L1, L2   measured
   **L3     unverified** (no adversarial evaluation ever done)
   complete mediation **4 broken places known** (added: the permission layer is removed by a mode)
-           the 9 usable enforcement points are **all wired** (2026-08-21)
-           確認: `python3 -c "import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))"` → `9`
-           本体が載るのは **7** (events with a body: 7. SessionStart added 2026-09-29, PreCompact 2026-10-19. **It originally said "9"** ——
-           9 is the number of wired events; events with a body were 5)
-           確認: `python3 -c "import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))"` → `7`
+           the 10 usable enforcement points are **all wired** (2026-08-21; SubagentStart since 2026-12-30)
+           確認: `python3 -c "import json,io;print(len(json.load(io.open('plugins/vicara/hooks/registry.json'))))"` → `10`
+           本体が載るのは **8** (events with a body: 8. SessionStart added 2026-09-29, PreCompact 2026-10-19, SubagentStart 2026-12-30. **It originally said "9"** ——
+           9 was the number of wired events then; events with a body were 5)
+           確認: `python3 -c "import json,io;print(sum(1 for v in json.load(io.open('plugins/vicara/hooks/registry.json')).values() if v))"` → `8`
            → **SubagentStop was closed** (agents' text is checked. Firing measured)
   bypass   **3 by form** (remove the plugin / not through the declared entry /
            remove the permission layer with a mode). **No way to count how many times**
