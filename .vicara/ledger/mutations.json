@@ -2993,30 +2993,6 @@
   "promise": "PRM-58"
  },
  {
-  "key": "6f0178b28bff3e5e",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    key: m.key ?? null, file: m.file,",
-  "replace": "    key: null, file: m.file,",
-  "expect_red": [
-   "TST-369"
-  ],
-  "why": "★ **記録に宣言の鍵を写さないと、新旧の記録を同じ的で突き合わせられない**（2026-10-02、走らせ役 段4）",
-  "by": "skill",
-  "promise": "PRM-59"
- },
- {
-  "key": "a882441e4e8de66b",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    failures: targets.filter((t) => t.result !== \"red\").length, failed: [], targets,",
-  "replace": "    failures: 0, failed: [], targets,",
-  "expect_red": [
-   "TST-369"
-  ],
-  "why": "★ **赤でなかった数を数えないと、記録の失敗の数が 0 に見え、走行が全部効いたと読まれる**（2026-10-02、走らせ役 段4）",
-  "by": "skill",
-  "promise": "PRM-59"
- },
- {
   "key": "1e1d4be3a5642a42",
   "file": "packages/core/bin/ratchet-target.ts",
   "find": "    const g: Rec = { key: mutKey(m as never), file:",
@@ -3026,19 +3002,7 @@
   ],
   "why": "★ **宣言に元の的の鍵を残さないと、新しい芯の記録の鍵が今の器と食い違う**（2026-10-02、走らせ役 段4）",
   "by": "skill",
-  "promise": "PRM-59"
- },
- {
-  "key": "f57a49e4d8eb136e",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    landed: o.notApplied ? null : o.result !== \"unlanded\", hit: o.notApplied || o.result === \"unlanded\" ? null : o.hit === true,\n",
-  "replace": "",
-  "expect_red": [
-   "TST-369"
-  ],
-  "why": "★ **段4 の欄（landed・hit・exact）を書かないと、影の判定が新しい記録を「段4 より前」と読んで比べられない**（2026-10-02、段4 その1、ratchetreview が本物の記録で見つけた）",
-  "by": "skill",
-  "promise": "PRM-59"
+  "promise": "PRM-128"
  },
  {
   "key": "f901a54f11872f09",
@@ -3073,18 +3037,6 @@
    "TST-370"
   ],
   "why": "★ **今の器が走り切らなかった的を選ぶと、比べの土台が無い的に重い走行を使う**（2026-10-02、段4 その2）",
-  "by": "skill",
-  "promise": "PRM-60"
- },
- {
-  "key": "fb400fb5c5b248d4",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "process.on(\"exit\", () => { abortCurrent(); unmark(); });",
-  "replace": "process.on(\"exit\", () => { unmark(); });",
-  "expect_red": [
-   "TST-370"
-  ],
-  "why": "★ **入口を止めたときに子の組を止めないと、走らせ役が印なしで走り続け、夜の点検が重なって始まりうる**（2026-10-02、段4 その2、ratchetreview の実測）",
   "by": "skill",
   "promise": "PRM-60"
  },
@@ -3125,172 +3077,28 @@
   "promise": "PRM-864"
  },
  {
-  "key": "09c2d88dbcec6ef9",
-  "file": "packages/core/src/select.ts",
-  "find": "const a = t.has(m.file), b = !oldKeys || !m.key || !oldKeys.has(m.key);",
-  "replace": "const a = t.has(m.file), b = !!oldKeys && !!m.key && !oldKeys.has(m.key);",
-  "expect_red": [
-   "TST-372"
-  ],
-  "why": "★ **古い台帳が読めないときに「新しい的は無い」と読むと、足した的が絞りで黙って落ちる**（減らす側に倒れる。2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-61"
- },
- {
-  "key": "1c6fae4ea42b8c83",
-  "file": "packages/core/src/select.ts",
-  "find": "return { indices, unknown: [...want].filter((k) => !seen.has(k)) };",
-  "replace": "return { indices, unknown: [] };",
-  "expect_red": [
-   "TST-372"
-  ],
-  "why": "★ **台帳に無い鍵を黙って捨てると、絞りの命令と台帳が食い違っても気づけない**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-61"
- },
- {
-  "key": "8f3dd3ec714702b7",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "        if (s.unknown.length) console.error(msg(\"run.narrow_unknown\"",
-  "replace": "        if (s.unknown.length && false) console.error(msg(\"run.narrow_unknown\"",
-  "expect_red": [
-   "TST-372"
-  ],
-  "why": "★ **宣言の絞りが台帳に無い鍵を出したら全件に戻る。戻らないと、台帳と食い違った絞りで当てる的が減る**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-61"
- },
- {
-  "key": "63ff8a40ada3fe87",
+  "key": "64fb2816f834f104",
   "file": "packages/core/src/target.ts",
   "find": "        || !cmd.some((x) => x.includes(\"{{ref}}\")) || !cmd.some((x) => x.includes(\"{{out}}\")))",
   "replace": "        || !cmd.some((x) => x.includes(\"{{ref}}\")))",
   "expect_red": [
-   "TST-372"
+   "TST-366"
   ],
   "why": "★ **{{out}} の無い narrow.cmd を通すと、鍵を書く先が無く、毎回「絞れない」で全件に戻る**（宣言の誤りを走るまで見せない。2026-10-05、P1）",
   "by": "skill",
-  "promise": "PRM-61"
+  "promise": "PRM-56"
  },
  {
-  "key": "3c32a96e349212e0",
-  "file": "packages/core/src/anchors.ts",
-  "find": "if (o.result !== a.want) out.push",
-  "replace": "if (o.result !== o.result) out.push",
-  "expect_red": [
-   "TST-373"
-  ],
-  "why": "★ **錨の答えと出た結果を比べなければ、「いつも赤」の器も錨を素通りする**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-62"
- },
- {
-  "key": "b0c731811aa9f9f3",
-  "file": "packages/core/src/anchors.ts",
-  "find": "if (!set.anchors?.length) return [",
-  "replace": "if (false) return [",
-  "expect_red": [
-   "TST-373"
-  ],
-  "why": "★ **錨が 0 本で「全部合う」と読めると、錨の file を空にするだけで関門が消える**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-62"
- },
- {
-  "key": "9586776cfbe584fb",
-  "file": "packages/core/src/select.ts",
-  "find": "m.expect_red.some((id) => id === k ||",
-  "replace": "m.expect_red.some((id) => id.includes(k) ||",
-  "expect_red": [
-   "TST-372"
-  ],
-  "why": "★ **-k の id を部分一致で当てると、TST-1 のつもりで TST-10〜19・100〜199 まで当てる**（ratchetreview の査読、2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-61"
- },
- {
-  "key": "928e23a70a241711",
-  "file": "packages/core/src/anchors.ts",
-  "find": "{ runners: set.runners, tests: set.tests }, opt);",
-  "replace": "{ runners: set.runners, tests: set.tests }, {});",
-  "expect_red": [
-   "TST-373"
-  ],
-  "why": "★ **錨をその回の選択肢で当てないと、早止めの道だけが壊れた器（--early の回はいつも red）が錨をすり抜ける**（ratchetreview の査読で実測、2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-62"
- },
- {
-  "key": "4152eb85113424ed",
-  "file": "packages/core/src/base-cache.ts",
-  "find": "for (const b of bases.values()) if (!b.done || Object.values(b.results).some((v) => v !== \"pass\")) return false;",
-  "replace": "for (const b of bases.values()) if (!b.done) return false;",
-  "expect_red": [
-   "TST-374"
-  ],
-  "why": "★ **赤い土台を使い回すと、同じ版の次の束も的を当てられない（土台が赤なら当てない）**（Python の器の save_base_cache と同じ。2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-63"
- },
- {
-  "key": "6b148e77eca020de",
-  "file": "packages/core/src/base-cache.ts",
-  "find": "if (c.head !== head || !c.runners",
-  "replace": "if (!c.runners",
-  "expect_red": [
-   "TST-374"
-  ],
-  "why": "★ **違う版で測った土台を使い回すと、元から赤い検査を緑と読んで変異を当てる**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-38"
- },
- {
-  "key": "4abf232e485a51ef",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "for (const d of done) if (d.m.key) res[d.m.key] = d.o.result;",
-  "replace": "for (const d of done) if (d.m.key) res[d.m.key] = \"red\";",
-  "expect_red": [
-   "TST-374"
-  ],
-  "why": "★ **点検の台帳は鍵ごとの結果で「当てた時刻」を進める。結果を取り違えると、届かない的が当てた顔で 1 周後ろへ回る**（2026-10-05、P1）",
-  "by": "skill",
-  "promise": "PRM-63"
- },
- {
-  "key": "7574219ea86b4ae5",
+  "key": "fa951afcf0372679",
   "file": "packages/core/src/runner.ts",
   "find": "  for (const p of current.pids ?? []) { try { process.kill(-p, \"SIGKILL\"); }",
   "replace": "  for (const p of [] as number[]) { try { process.kill(-p, \"SIGKILL\"); }",
   "expect_red": [
-   "TST-1128"
+   "TST-2413"
   ],
   "why": "★ **並列の回に入口を止めて、最後の 1 組しか止めないと、ほかの走らせ役が写しの外で走り続け、印の無いまま点検が重なる**（2026-10-05、段6 E。試験の作り物が最初は出力の後に時刻を書いていて、生き残った子が閉じた管で落ち、この壊れを隠していた）",
   "by": "skill",
-  "promise": "PRM-210"
- },
- {
-  "key": "7d618a32c08b1539",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "Array.from({ length: Math.min(jobs, idx.length) }",
-  "replace": "Array.from({ length: 1 }",
-  "expect_red": [
-   "TST-1128"
-  ],
-  "why": "★ **-j を受けても働き手が 1 人なら、並列のつもりで直列に走る（遅いだけで黙る）**（2026-10-05、段6 E）",
-  "by": "skill",
-  "promise": "PRM-210"
- },
- {
-  "key": "77986678e531ff53",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "    } catch (e) {\n      r = { result: \"died\"",
-  "replace": "    } catch (e) {\n      throw e; r = { result: \"died\"",
-  "expect_red": [
-   "TST-1128"
-  ],
-  "why": "★ **-j のとき 1 本の的が投げて働き手が拒まれると、ほかの働き手の走らせ役の組と写しが残ったままプロセスが終わる**（ratchetreview の査読で実測、2026-10-05、段6 E）",
-  "by": "skill",
-  "promise": "PRM-210"
+  "promise": "PRM-58"
  },
  {
   "key": "fa938ba99f9b2564",
@@ -3339,42 +3147,6 @@
   "why": "★ **走り切らない土台で的を当てると、効いたのか元から赤いのか判じられない**（2026-10-06、切り替えの PR）",
   "by": "skill",
   "promise": "PRM-9"
- },
- {
-  "key": "17f96a7eec89beb6",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "    console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r }));",
-  "replace": "    void r;",
-  "expect_red": [
-   "TST-1132"
-  ],
-  "why": "★ **的ごとの行を出さないと、手元 CI の鼓動が最後の行のまま凍る**（2026-10-06、切り替えの PR。B⑤ の 88 分）",
-  "by": "skill",
-  "promise": "PRM-14"
- },
- {
-  "key": "68c889e8d97ae07d",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  renameSync(tmp, resultJson);",
-  "replace": "  writeFileSync(resultJson, readFileSync(tmp, \"utf-8\"));",
-  "expect_red": [
-   "TST-1216"
-  ],
-  "why": "★ **一時の file から入れ替えないと、書きかけの判定の file を点検が読みうる**（2026-10-06、切り替えの PR）",
-  "by": "skill",
-  "promise": "PRM-40"
- },
- {
-  "key": "45b104ec7081ac71",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "      writeRecord([], \"not_needed\");",
-  "replace": "      void 0;",
-  "expect_red": [
-   "TST-1133"
-  ],
-  "why": "★ **0 本の回が記録を残さないと、走らなかった回と見分けられない**（2026-10-06、切り替えの PR）",
-  "by": "skill",
-  "promise": "PRM-48"
  },
  {
   "key": "2f2a3db53aa74f46",
@@ -3461,30 +3233,6 @@
   "promise": "PRM-45"
  },
  {
-  "key": "893e0f643b31f6c0",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  const dir = join(state, \"runs\", \"generic\", selection);",
-  "replace": "  const dir = join(state, \"runs\", \"generic\");",
-  "expect_red": [
-   "TST-388"
-  ],
-  "why": "★ **記録を 1 つの置き場に混ぜると、点検の only_keys の記録が全件・絞りの記録を押し流す**（2026-10-06、切り替えの後の直し。ratchetreview の査読）",
-  "by": "skill",
-  "promise": "PRM-38"
- },
- {
-  "key": "93e013a1088954df",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "rc: o.rc, broke: o.early === true,",
-  "replace": "rc: o.rc, broke: false,",
-  "expect_red": [
-   "TST-369"
-  ],
-  "why": "★ **早く止めた的を止めていないと書くと、巻き添え（下限）が全部に見え、重なりを数え違える**（2026-10-06、切り替えの後の直し。対応表の再構成で見つけた）",
-  "by": "skill",
-  "promise": "PRM-59"
- },
- {
   "key": "8276b3ff59ea974b",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
   "find": "if (age === null || age + 2 < written) continue;",
@@ -3543,18 +3291,6 @@
   "why": "★ **狙う壊し方の無い検査を出さないと、測っていない検査が生きているように見える**（2026-10-06、骨子と実装の計画の 1 番）",
   "by": "skill",
   "promise": "PRM-46"
- },
- {
-  "key": "185b6a0521184282",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    early_marked: true,",
-  "replace": "",
-  "expect_red": [
-   "TST-369"
-  ],
-  "why": "★ **早止めを書く版だと記録に残さないと、約束の報告がどの重なりも確かと言えない**（2026-10-06、骨子と実装の計画の 1 番）",
-  "by": "skill",
-  "promise": "PRM-59"
  },
  {
   "key": "34cdf599b767f032",
@@ -3747,30 +3483,6 @@
   "why": "★ **事前確認で落ちた理由を残さないと、何本落ちても原因が数えられない（PR #9 で 92 本）**（2026-10-08、P3: Python の器の的 281 から移した）",
   "by": "skill",
   "promise": "PRM-24"
- },
- {
-  "key": "46ae1a5c90c5c0b4",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  if (!has(\"--baseline\")) args.push(\"--baseline\");\n",
-  "replace": "",
-  "expect_red": [
-   "TST-1134"
-  ],
-  "why": "★ **本番の既定で --baseline を付けないと、土台を測らず、元から赤い検査を狙う的を not_red と読む**（2026-10-08、P3: Python の器の的 512 から移した）",
-  "by": "skill",
-  "promise": "PRM-11"
- },
- {
-  "key": "2206b35a72b6720f",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  if (args.includes(\"--no-anchors\")) {\n    console.error(msg(\"run.production_no_anchors\"));",
-  "replace": "  if (false) {\n    console.error(msg(\"run.production_no_anchors\"));",
-  "expect_red": [
-   "TST-1135"
-  ],
-  "why": "★ **本番の既定と --no-anchors の組を通すと、本番で錨を飛ばせる**（2026-10-08、P3: Python の器の的 517 から移した）",
-  "by": "skill",
-  "promise": "PRM-44"
  },
  {
   "key": "693d6590204a5fa9",
@@ -4767,18 +4479,6 @@
   "why": "★ **1 行に並べる的が 1 本の約束の尾に、残した数を足さないと、切ったことが読めない**（G3-2 の査読: 尾を消しても試験が緑だった）（2026-10-11）",
   "by": "skill",
   "promise": "PRM-46"
- },
- {
-  "key": "013c2b03475e28f4",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "const failedDone = done.filter((d) => failsRun(d.m, d.o.result));",
-  "replace": "const failedDone = done.filter((d) => d.o.result !== \"red\");",
-  "expect_red": [
-   "TST-423"
-  ],
-  "why": "★ **走行が宣言を読まないと、意味の同じ変異を毎回失敗に数える**（2026-10-11、G3-3。CardDemo の全件の走行で見つけた）",
-  "by": "skill",
-  "promise": "PRM-130"
  },
  {
   "key": "d0ebacc5344d9a25",
@@ -6375,54 +6075,6 @@
   "why": "★ **記録に置き場の版が無いと、集めた記録がどの「使わない」で判じたかを読めない**（2026-10-14、G8-4d）",
   "by": "skill",
   "promise": "PRM-142"
- },
- {
-  "key": "e9dd9866e6a211b2",
-  "file": "packages/core/src/load.ts",
-  "find": "if (k === null || mine.has(pid)) continue;",
-  "replace": "if (k === null) continue;",
-  "expect_red": [
-   "TST-470"
-  ],
-  "why": "★ **自分の木を数えると、自分の契約試験や呼んだ手元 CI を「ほかの走行」と読み、いつも重なって見える**（2026-10-15、負荷の記録）",
-  "by": "skill",
-  "promise": "PRM-147"
- },
- {
-  "key": "0cebe0529e886df8",
-  "file": "packages/core/src/load.ts",
-  "find": "    if (under) continue;\n",
-  "replace": "",
-  "expect_red": [
-   "TST-470"
-  ],
-  "why": "★ **木ごとに 1 つにしないと、ほかの走行 1 つが起こした契約試験の数だけ重なりが増えて見える**（2026-10-15、負荷の記録）",
-  "by": "skill",
-  "promise": "PRM-147"
- },
- {
-  "key": "9ded50fdff481231",
-  "file": "packages/core/src/load.ts",
-  "find": "if (c === null) { this.peersUnknown = true; return; }",
-  "replace": "if (c === null) return;",
-  "expect_red": [
-   "TST-471"
-  ],
-  "why": "★ **数えられなかった回を覚えないと、測っていないのに「ほかの走行は 0」と書く**（2026-10-15、負荷の記録）",
-  "by": "skill",
-  "promise": "PRM-147"
- },
- {
-  "key": "3a09e74e577e1618",
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    ...(a.load ? { load: a.load } : {}),\n",
-  "replace": "",
-  "expect_red": [
-   "TST-472"
-  ],
-  "why": "★ **load の欄を書かないと、見張った負荷が記録に残らず、重さか重なりかを後から分けられない**（2026-10-15、負荷の記録）",
-  "by": "skill",
-  "promise": "PRM-147"
  },
  {
   "key": "ac498a4f600eecf2",
@@ -8681,18 +8333,6 @@
   "promise": "PRM-226"
  },
  {
-  "key": "407fd171a20b95b9",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  for (const d of done) if (d.m.key && d.o.collateral.length) collateral[d.m.key] = d.o.collateral;",
-  "replace": "",
-  "expect_red": [
-   "TST-374"
-  ],
-  "why": "★ 結果の file に巻き添えを書かないと、点検は全員で採点しても巻き添えを 0 と台帳に残す（2026-11-16）",
-  "by": "skill",
-  "promise": "PRM-226"
- },
- {
   "key": "5b4b80e4b7fcb4c3",
   "file": "packages/core/src/report.ts",
   "find": "    if (w) {",
@@ -9725,30 +9365,6 @@
   "promise": "PRM-249"
  },
  {
-  "key": "f539a777a4e77608",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "const src = snap.root;",
-  "replace": "const src = repo;",
-  "expect_red": [
-   "TST-1411"
-  ],
-  "why": "走り始めの写しを使わず生きた木から的ごとに写す（2026-11-20、Exit Zero 3 の E）",
-  "by": "skill",
-  "promise": "PRM-254"
- },
- {
-  "key": "bd6b491929205803",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "process.on(\"exit\", dropSnap);",
-  "replace": "process.on(\"exit\", () => {});",
-  "expect_red": [
-   "TST-370"
-  ],
-  "why": "走り始めの写しを終わりに消さないと、一時置き場に残り続ける（入口を止めたときも）",
-  "by": "skill",
-  "promise": "PRM-254"
- },
- {
   "key": "fe31d5b67331095d",
   "file": "plugins/vicara/scripts/ci_local.mts",
   "find": "    if (keyAtEnd !== keyAtStart) {",
@@ -9770,7 +9386,7 @@
   ],
   "why": "張った道を写しの中で除外しないと、`node_modules/` の無視では外れず、走り始めの写しが「書き換えあり」になり土台の控えの head も取れない（2026-11-20 の査読）",
   "by": "skill",
-  "promise": "PRM-254"
+  "promise": "PRM-942"
  },
  {
   "key": "215f84a52d4a291c",
@@ -9797,28 +9413,16 @@
   "promise": "PRM-256"
  },
  {
-  "key": "e7077bbf360e08ff",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "if (!ownObjects(snap.root))",
-  "replace": "if (!true)",
-  "expect_red": [
-   "TST-1419"
-  ],
-  "why": "走り始めの写しが元の object を借りたままだと、走行中に元で gc --prune=now をしたとき、後の的の写しが履歴を読めない（2026-11-20）",
-  "by": "skill",
-  "promise": "PRM-258"
- },
- {
-  "key": "45209f1f1c4907ba",
+  "key": "617d9d616955aca7",
   "file": "packages/core/src/runner.ts",
   "find": "[\"-C\", root, \"repack\", \"-a\", \"-d\", \"-q\"]",
   "replace": "[\"-C\", root, \"repack\", \"-d\", \"-q\"]",
   "expect_red": [
-   "TST-1419"
+   "TST-2414"
   ],
   "why": "-a が無いと alternates 越しの object を自分の pack に入れないまま alternates を外し、写しが履歴を読めない（2026-11-20）",
   "by": "skill",
-  "promise": "PRM-258"
+  "promise": "PRM-1165"
  },
  {
   "key": "35a671703e9036f6",
@@ -17237,30 +16841,6 @@
   "promise": "PRM-31"
  },
  {
-  "key": "2494bb353b568c85",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "`mutation-run-generic-${treeKey}.txt`",
-  "replace": "\"mutation-run-generic-1.txt\"",
-  "expect_red": [
-   "TST-1973"
-  ],
-  "why": "印の名前が道ごとでないと、別の木の走行が互いの印を消し、重なりの番人が見落とす（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill",
-  "promise": "PRM-36"
- },
- {
-  "key": "00abac114ca862f3",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "for (const f of [groupsFile, mark]) {",
-  "replace": "for (const f of [groupsFile]) {",
-  "expect_red": [
-   "TST-1974"
-  ],
-  "why": "終わりに印を消さないと、済んだ走行が走行中に見え、点検と手元 CI が始まらない（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill",
-  "promise": "PRM-37"
- },
- {
   "key": "153adf48e57645be",
   "file": "packages/core/src/ledger.ts",
   "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
@@ -17271,30 +16851,6 @@
   "why": "鍵から中身の値を落とすと、的の中身を変えても同じ鍵になり、古い結果が使い回される（2026-12-24、的の無い約束の棚卸し）",
   "by": "skill",
   "promise": "PRM-39"
- },
- {
-  "key": "18737350945e2083",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\"] as const",
-  "replace": "[\"SIGINT\", \"SIGHUP\"] as const",
-  "expect_red": [
-   "TST-1976"
-  ],
-  "why": "SIGTERM の後始末を外すと、点検が止めた走行の印と写しが残る（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill",
-  "promise": "PRM-43"
- },
- {
-  "key": "4a2e4d6430ffa061",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "await Promise.all(",
-  "replace": "void Promise.all(",
-  "expect_red": [
-   "TST-1216"
-  ],
-  "why": "当て終えるのを待たないと、判定が揃う前に file を書く段へ進む（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill",
-  "promise": "PRM-40"
  },
  {
   "key": "e76eca2b3281f36f",
@@ -20922,174 +20478,6 @@
   "promise": "PRM-1024"
  },
  {
-  "key": "24b46652a0d3c67d",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "k % n === i - 1",
-  "replace": "k % n <= i - 1",
-  "expect_red": [
-   "TST-2258"
-  ],
-  "why": "同じ的が 2 つ以上の分割に入り、時間がむだになって、まとめが断る",
-  "by": "skill",
-  "promise": "PRM-1040"
- },
- {
-  "key": "3ef31878cbd45dc7",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "if (i < 1 || i > n) return null;",
-  "replace": "if (i < 1) return null;",
-  "expect_red": [
-   "TST-2258"
-  ],
-  "why": "3/2 のような指定が空の分割として通り、打ち間違いに気づけない",
-  "by": "skill",
-  "promise": "PRM-1040"
- },
- {
-  "key": "5ed389814ced972e",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "shards.filter((s) => s.head && s.head !== head)",
-  "replace": "shards.filter((s) => s.head && s.head === \"\")",
-  "expect_red": [
-   "TST-2259"
-  ],
-  "why": "別の commit で走った結果が混ざり、いまのコードの結果のように残る",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
-  "key": "3d6c3bef5128c7d8",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"missing\", rows",
-  "replace": "if (!got.size) add(\"missing\", rows",
-  "expect_red": [
-   "TST-2259"
-  ],
-  "why": "分割の 1 つが落ちても、残りだけで通しの要約ができる",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
-  "key": "b63420812b26bbdf",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "if (problems.length) return",
-  "replace": "if (problems.length > 1) return",
-  "expect_red": [
-   "TST-2259"
-  ],
-  "why": "食い違いが 1 種類なら要約を作ってしまう",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
-  "key": "dc50adc689d40173",
-  "file": "packages/core/bin/mutation-results.ts",
-  "find": "if (!m.summary) stop(",
-  "replace": "if (!m.summary && !write(out, \"\")) stop(",
-  "expect_red": [
-   "TST-2260"
-  ],
-  "why": "通しでない結果で、前の要約を消してしまう",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
-  "key": "a08a5bfecdfa2198",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "return isEquivalent(row) ? \"equivalent\" : \"survived\";",
-  "replace": "return \"equivalent\";",
-  "expect_red": [
-   "TST-2261"
-  ],
-  "why": "生き残りが、動きの変わらない的として残り、試験の穴に気づけない",
-  "by": "skill",
-  "promise": "PRM-1042"
- },
- {
-  "key": "9d55494c1f593d42",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "return `not_judged:${result}`;",
-  "replace": "return \"red\";",
-  "expect_red": [
-   "TST-2261"
-  ],
-  "why": "走らせ役が落ちた的が赤（守れている）に数えられる",
-  "by": "skill",
-  "promise": "PRM-1042"
- },
- {
-  "key": "e25d3f474b41a87e",
-  "file": "packages/core/bin/mutation-results.ts",
-  "find": "process.exit(m.attention.length ? 1 : 0);",
-  "replace": "process.exit(0);",
-  "expect_red": [
-   "TST-2260"
-  ],
-  "why": "生き残りが在っても走行が緑で終わり、誰も見ない",
-  "by": "skill",
-  "promise": "PRM-1043"
- },
- {
-  "key": "ebb110bc2e2ca7d8",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "else none.push(key);",
-  "replace": "else if (kind) none.push(key);",
-  "expect_red": [
-   "TST-2262"
-  ],
-  "why": "中身の変わった的が、記録の無い数から落ちる",
-  "by": "skill",
-  "promise": "PRM-1044"
- },
- {
-  "key": "376770472231d1cc",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "const { key: _k, ...content } = row;",
-  "replace": "if (row.key) return row.key; const { key: _k, ...content } = row;",
-  "expect_red": [
-   "TST-2262"
-  ],
-  "why": "手書きの番号の台帳で、中身を直した的に古い赤が残る",
-  "by": "skill",
-  "promise": "PRM-1044"
- },
- {
-  "key": "83d377c98598c862",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "kind = isEquivalent(r) ? \"equivalent\" : \"survived\";",
-  "replace": "kind = String(kind);",
-  "expect_red": [
-   "TST-2262"
-  ],
-  "why": "宣言を外しても生き残りに数えず、決めの無い生き残りを見落とす",
-  "by": "skill",
-  "promise": "PRM-1044"
- },
- {
-  "key": "96b268d1cc2bcd32",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"twice\", twice);",
-  "replace": "",
-  "expect_red": [
-   "TST-2259"
-  ],
-  "why": "1 本の的に結果が 2 つ在っても、どちらかを黙って捨てる",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
-  "key": "22b95a4f9ba6e6f6",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"unknown_key\", unknown);",
-  "replace": "",
-  "expect_red": [
-   "TST-2259"
-  ],
-  "why": "別の台帳の結果が混ざっても気づかない",
-  "by": "skill",
-  "promise": "PRM-1041"
- },
- {
   "key": "5ae0c306de38d4b2",
   "file": "plugins/vicara/scripts/boxes.mts",
   "find": "add(\"門\", \"maynae\", `${UPSTREAM.hooks}/${basename(script)}`, event);",
@@ -21856,18 +21244,6 @@
   "why": "的の一覧が 1 MiB を超えると前の版が読めず、どの PR も全部の的を当てる（#60 で 1,816 本、約 82 分）",
   "by": "skill",
   "promise": "PRM-1061"
- },
- {
-  "key": "aca52eb7cb75544e",
-  "file": "packages/core/src/select.ts",
-  "find": "/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });",
-  "replace": "/mutations.json`], { encoding: \"utf-8\" });",
-  "expect_red": [
-   "TST-372"
-  ],
-  "why": "台帳が 1 MiB を超えると前の版の鍵が読めず、全部の的を新しいと数える",
-  "by": "skill",
-  "promise": "PRM-61"
  },
  {
   "key": "46ff6736010f367d",
@@ -24738,402 +24114,6 @@
   "promise": "PRM-1091"
  },
  {
-  "key": "d7e45ddc7d5842b4",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "if (!full) return due(\"full\", \"no_full\", targets);",
-  "replace": "if (!full) return due(\"none\", \"nothing\", []);",
-  "expect_red": [
-   "TST-2340"
-  ],
-  "why": "一度も通しを走らせていない repo で、何も走らない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "0326e081588d4225",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "changed * 100 >= total * LIMITS.percent",
-  "replace": "changed * 100 > total * LIMITS.percent",
-  "expect_red": [
-   "TST-2340"
-  ],
-  "why": "ちょうど 10% が変わったときに全部を走らせない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "2934afdf46fa0a7c",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "t.files.some((f) => s.files.has(f))",
-  "replace": "s.files.has(t.files[0])",
-  "expect_red": [
-   "TST-2340"
-  ],
-  "why": "試験だけを弱めた変更を、変わったと数えない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "3c66e6393caffe99",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "days >= LIMITS.days",
-  "replace": "days > LIMITS.days",
-  "expect_red": [
-   "TST-2341"
-  ],
-  "why": "7 日の決まりが 1 日遅れる",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "feb46ced95fbb4eb",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": " && changed > 0) return",
-  "replace": ") return",
-  "expect_red": [
-   "TST-2341"
-  ],
-  "why": "何も変わっていないのに、7 日たつと全部を走らせる",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "2a865f0e544b2325",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "!s.known.has(t.kept) || ",
-  "replace": "",
-  "expect_red": [
-   "TST-2342"
-  ],
-  "why": "新しい的が、次の通しまで 1 度も走らない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "8fcb2ccecd561296",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "(t.anyTest && anyTest)",
-  "replace": "false",
-  "expect_red": [
-   "TST-2343"
-  ],
-  "why": "試験の file が分からない的が、試験を弱めても走らない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "2d7794fa4febee02",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "if (row.file) return [row.file];",
-  "replace": "",
-  "expect_red": [
-   "TST-2344"
-  ],
-  "why": "台帳が書いた file を使わず、名から探してしまう",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "6860b874caef7f48",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "const pieces = [whole, ...whole.split",
-  "replace": "const pieces = [whole, ...[\"\"].slice(1), ...whole.slice(0, 0).split",
-  "expect_red": [
-   "TST-2344"
-  ],
-  "why": "走るときに組み立てる名の試験が見つからない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "1904e2a1f682bbd0",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "known: held.length",
-  "replace": "known: held.length < 0",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "前の判定で走らせた新しい的を、毎日走らせ続ける",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "94b3edb346bb3cf4",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "last = { files: changedSince(before),",
-  "replace": "last = { files: full.files,",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "前の判定で走らせた的を、毎日走らせ続ける",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "79dae8b39561e8fe",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "key: r.key as string, kept: keptKey(r)",
-  "replace": "key: keptKey(r), kept: keptKey(r)",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "台帳の鍵が手書きの repo で、走らせ役が鍵を見つけられない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "ceec8f5b76f24ebe",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "const plain = (s: string): string => s.replace(/\\\\(.)/gs, \"$1\");",
-  "replace": "const plain = (s: string): string => s;",
-  "expect_red": [
-   "TST-2344"
-  ],
-  "why": "引用符の入った名の試験が、元の file の中で見つからない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "59f6ca9529da4dff",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "const stop = (text: string): never => { console.error(text); process.exit(2); };",
-  "replace": "const stop = (text: string): never => { console.error(text); process.exit(0); };",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "決められなかったのに、決めたという終了値を返す",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "e569123d4a658a83",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "return at.some(holds) ? at : [...at, ...files.filter(holds)];",
-  "replace": "return at;",
-  "expect_red": [
-   "TST-2344"
-  ],
-  "why": "macro が展開する共有の試験の本体を弱めても、的が走らない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "f127fb98e580fb88",
-  "file": "packages/core/src/mutation-due.ts",
-  "find": "files.filter((f) => isTestFile(f) && words",
-  "replace": "files.filter((f) => words",
-  "expect_red": [
-   "TST-2344"
-  ],
-  "why": "試験の名に出てくるだけの file を、試験の在る file と取り違える",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "ff80854527704136",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "\"--name-only\", \"--relative\",",
-  "replace": "\"--name-only\",",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "repo の根より下の folder に置いた製品で、file の変更を全部見落とす",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "88e0d351df7af604",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "{ rmSync(out, { force: true }); throw e; }",
-  "replace": "{ throw e; }",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "決められなかったのに、鍵の file が残る",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "955d9adbdd06632f",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": " ? new Set(held) :",
-  "replace": " ? new Set([...held, ...full.known]) :",
-  "expect_red": [
-   "TST-2345"
-  ],
-  "why": "外して戻した的が、間に変わった file に当てられない",
-  "by": "skill",
-  "promise": "PRM-1092"
- },
- {
-  "key": "dfc03513504e250b",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "resultJson || baseCache ? headOfTree(src, repo) : null",
-  "replace": "resultJson || baseCache ? headOfTree(src) : null",
-  "expect_red": [
-   "TST-2346"
-  ],
-  "why": "symlink の在る repo で、まとめる道具がいつも 2 で終わる",
-  "by": "skill",
-  "promise": "PRM-1094"
- },
- {
-  "key": "2094a2ded930bd8f",
-  "file": "packages/core/src/base-cache.ts",
-  "find": "[\" T\", \" D\", \"??\"].includes(x.how) && links.has(x.name)",
-  "replace": "[\" T\", \"??\"].includes(x.how) && links.has(x.name)",
-  "expect_red": [
-   "TST-2346"
-  ],
-  "why": "folder への symlink が在る repo で、版が書けない",
-  "by": "skill",
-  "promise": "PRM-1094"
- },
- {
-  "key": "c7c3ff334a69c411",
-  "file": "packages/core/src/base-cache.ts",
-  "find": "if (there.status !== 0 || there.stdout) return null;",
-  "replace": "if (there.status !== 0) return null;",
-  "expect_red": [
-   "TST-2346"
-  ],
-  "why": "symlink の先を変えた木の結果が、変えていない版の結果として残る",
-  "by": "skill",
-  "promise": "PRM-1094"
- },
- {
-  "key": "00f975d238441f98",
-  "file": "packages/core/src/base-cache.ts",
-  "find": "if (!names.every((x) =>",
-  "replace": "if (!names.some((x) =>",
-  "expect_red": [
-   "TST-2346"
-  ],
-  "why": "symlink の在る repo で、ほかの file の変更を見落とす",
-  "by": "skill",
-  "promise": "PRM-1094"
- },
- {
-  "key": "86a4327abd13b1dd",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "for (const d of done) if (d.m.key) seconds[d.m.key]",
-  "replace": "for (const d of done) if (d.m.key && d.o.result === \"red\") seconds[d.m.key]",
-  "expect_red": [
-   "TST-2347"
-  ],
-  "why": "赤にならなかった的の秒が抜け、所要を短く言う",
-  "by": "skill",
-  "promise": "PRM-1093"
- },
- {
-  "key": "d3c64798f1333b5a",
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "took.has(r.key!) ? [[keptKey(r)",
-  "replace": "took.has(r.key!) ? [[r.key as string",
-  "expect_red": [
-   "TST-2348"
-  ],
-  "why": "秒の鍵が結果の鍵と合わず、的と結び付かない",
-  "by": "skill",
-  "promise": "PRM-1093"
- },
- {
-  "key": "52b5d1cf43398b98",
-  "file": "packages/core/bin/mutation-results.ts",
-  "find": "typeof n === \"number\" && Number.isFinite(n)",
-  "replace": "true",
-  "expect_red": [
-   "TST-2260"
-  ],
-  "why": "数でない秒が要約に入り、足し算が壊れる",
-  "by": "skill",
-  "promise": "PRM-1093"
- },
- {
-  "key": "d6dd1864fdd5bbbe",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "  if (only) {\n",
-  "replace": "  if (false) {\n",
-  "expect_red": [
-   "TST-2349"
-  ],
-  "why": "通しの結果の無い repo では、PR でも全部の的が走る",
-  "by": "skill",
-  "promise": "PRM-1095"
- },
- {
-  "key": "68c93a8d0e35c1a4",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "const left = git(\"merge-base\", at, \"HEAD\").trim();",
-  "replace": "const left = at;",
-  "expect_red": [
-   "TST-2349"
-  ],
-  "why": "枝が分かれた後に main が変えた物まで、PR の変更に数える",
-  "by": "skill",
-  "promise": "PRM-1095"
- },
- {
-  "key": "8976f4fdaffc93fd",
-  "file": "packages/core/bin/mutation-due.ts",
-  "find": "const at = commitOf(since);",
-  "replace": "const at = commitOf(since) ?? git(\"rev-list\", \"--max-parents=0\", \"HEAD\").trim();",
-  "expect_red": [
-   "TST-2349"
-  ],
-  "why": "版の書き間違いや浅い clone で、気づかないまま全部の的が走る",
-  "by": "skill",
-  "promise": "PRM-1095"
- },
- {
-  "key": "1204055810ed8395",
-  "file": "packages/core/src/select.ts",
-  "find": "    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];",
-  "replace": "    return JSON.parse(readFileSync(join(tmp, \"mutations.json\"), \"utf-8\")) as KeptRow[];",
-  "expect_red": [
-   "TST-2350"
-  ],
-  "why": "amate の台帳では鍵が 1 つも読めず、いつも全部の的が選ばれる",
-  "by": "skill",
-  "promise": "PRM-1096"
- },
- {
-  "key": "2d8fbfd66fc0b95d",
-  "file": "packages/core/src/select.ts",
-  "find": " || is.get(m.key as string) === keptKey(m)",
-  "replace": " || true",
-  "expect_red": [
-   "TST-2350"
-  ],
-  "why": "id が同じまま書き換えた的が、変わっていないと数えられて走らない",
-  "by": "skill",
-  "promise": "PRM-1096"
- },
- {
-  "key": "ea19851af382ba1e",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "keysAt(src, changedRef, ledger, decl.mutations)",
-  "replace": "keysAt(src, changedRef, ledger)",
-  "expect_red": [
-   "TST-2350"
-  ],
-  "why": "--changed が、id が同じまま書き換えた的を選ばない",
-  "by": "skill",
-  "promise": "PRM-1096"
- },
- {
-  "key": "9c13eab06c871356",
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "JSON.stringify({ head: srcHead,",
-  "replace": "JSON.stringify({ head: headOfTree(src, repo),",
-  "expect_red": [
-   "TST-2346"
-  ],
-  "why": "走行の間に commit すると、試していない版の結果として残る",
-  "by": "skill",
-  "promise": "PRM-1094"
- },
- {
   "key": "c1dab1fdc5b52420",
   "file": "plugins/vicara/hooks/dispatch.mts",
   "find": "const scripts = kept?.scripts ?? all;",
@@ -26656,5 +25636,125 @@
   "why": "hooks.json に行事が無いと、受け口は体の始まりに呼ばれず、registry.json に何を載せても走らない",
   "by": "skill",
   "promise": "PRM-1139"
+ },
+ {
+  "key": "6436472f494c60c4",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": "REQ_TOOLS: ([0-9a-f]{40})$",
+  "replace": "REQ_TOOLS: (\\S+)$",
+  "expect_red": [
+   "TST-2415"
+  ],
+  "why": "枝の名や短い番号を版として受け取り、走るたびに道具が変わりうる",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "d2c177034a530202",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": "if (existsSync(join(dir, RUNNER))) return dir;",
+  "replace": "",
+  "expect_red": [
+   "TST-2416"
+  ],
+  "why": "置いてある版まで毎回取りに行き、網が無いと走らない",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "219d924b1ae2ce8d",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": "\"--depth\", \"1\", from, sha)",
+  "replace": "\"--depth\", \"1\", from, \"HEAD\")",
+  "expect_red": [
+   "TST-2417"
+  ],
+  "why": "名指した版でなく、いちばん新しい版を取りに行く",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "e1a5a65575ffc8af",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": " || !existsSync(join(tmp, RUNNER))) throw",
+  "replace": ") throw",
+  "expect_red": [
+   "TST-2418"
+  ],
+  "why": "道具の無い版の folder を、在るものとして置く",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "f5d3dc2e7e37a325",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": "finally { rmSync(tmp, { recursive: true, force: true }); }",
+  "replace": "finally { }",
+  "expect_red": [
+   "TST-2418"
+  ],
+  "why": "取れなかったときに、作りかけの folder が残る",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "622575e80fa20c78",
+  "file": "plugins/vicara/scripts/req_tools.mts",
+  "find": "try { console.log(toolsDir(",
+  "replace": "try { String(toolsDir(",
+  "expect_red": [
+   "TST-2419"
+  ],
+  "why": "命令として呼んでも道を刷らず、CI の段が道具を見つけられない",
+  "by": "skill",
+  "promise": "PRM-1164"
+ },
+ {
+  "key": "7a65be9500015cce",
+  "file": "plugins/vicara/scripts/ci_local.mts",
+  "find": "\"--repo\", WORK, \"--production\"],",
+  "replace": "\"--repo\", WORK],",
+  "expect_red": [
+   "TST-1135"
+  ],
+  "why": "手元 CI が本番の既定を付けないと、土台の確かめと、錨を飛ばす旗を拒む守りが外れる",
+  "by": "skill",
+  "promise": "PRM-44"
+ },
+ {
+  "key": "fc8c5bc36afcff8e",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "\".vicara/ledger\"] : []), \"--production\",",
+  "replace": "\".vicara/ledger\"] : []),",
+  "expect_red": [
+   "TST-1135"
+  ],
+  "why": "空いている時の点検が本番の既定を付けないと、土台の確かめと、錨を飛ばす旗を拒む守りが外れる",
+  "by": "skill",
+  "promise": "PRM-44"
+ },
+ {
+  "key": "a5391295be903bb3",
+  "file": "packages/core/src/runner.ts",
+  "find": "  if (r.status !== 0) return false;\n  rmSync(alt, { force: true });",
+  "replace": "  rmSync(alt, { force: true });",
+  "expect_red": [
+   "TST-2414"
+  ],
+  "why": "まとめるのに失敗しても借りた先の印を外すと、写しの履歴がその場で読めなくなる",
+  "by": "skill",
+  "promise": "PRM-1165"
+ },
+ {
+  "key": "de1f8ed9cdc1a758",
+  "file": "packages/core/src/runner.ts",
+  "find": "  if (!existsSync(alt)) return true;",
+  "replace": "  if (existsSync(alt)) return true;",
+  "expect_red": [
+   "TST-2414"
+  ],
+  "why": "借りている写しを、持っていると読んで何もしないと、元の片づけで履歴を失う",
+  "by": "skill",
+  "promise": "PRM-1165"
  }
 ]

@@ -43,7 +43,7 @@
 //   どの束も（2026-12-25 から vicara 自身の束も）枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。--force は見送らない。
 //   The same batch by hand (what the 12-14 run did, with MAYNAE_MUT_JOBS=8 and every key) / 同じ束を手で当てる（12-14 は並列 8・全部の鍵）:
 //     cd <maynae clone> && MAYNAE_LANG=ja MAYNAE_MUT_JOBS=<n> node <vicara>/plugins/vicara/vendor/maynae/slot/slot.ts run --name maynae-mut -- \
-//       node <vicara>/packages/core/bin/run-mutation.ts --repo . --ledger .vicara/ledger --production \
+//       node "$(node <vicara>/plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --ledger .vicara/ledger --production \
 //       --only-keys keys.txt --result-json res.json --base-cache bc.json
 //     (the short script is the one maynae's runners.json declares, one test file per target / 短い台本は maynae の runners.json の宣言)
 //

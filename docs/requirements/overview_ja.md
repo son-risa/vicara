@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 59・有効な約束 938。約束にまだ結んでいない的が 0 あります。
+部品 58・有効な約束 914。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -37,31 +37,28 @@ vicara がしなければならないことを、部品ごとに並べます。�
 壊す前に、壊していない状態が緑で、最後まで走ったことを確かめる。土台が信用できない的は当てない。
 
 - 設計: D-30
-- 的が壊す file: `packages/core/bin/run-mutation.ts`, `packages/core/src/runner.ts`
-- 約束 2・試験 2・的 2
+- 的が壊す file: `packages/core/src/runner.ts`
+- 約束 1・試験 1・的 1
 
   - PRM-9: 土台も「緑」だけでなく「最後まで走った」ことを見る
-  - PRM-11: 土台が信用できない的は当てない（的ごと。2026-10-06 の切り替えの PR で、回ごとに止める形から変えた。オーナーさんの決め）
 
 ### 試験の走らせ役 (runner)
 
 的に要る試験だけを短く走らせ、それで決まらなければ丸ごとで当て直す。途中で止めても、子の過程・写し・印を残さない。答えの決まった錨を先に確かめる。
 
 - 設計: D-05, D-17, D-22, D-30, D-31
-- 的が壊す file: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/bin/mutation-due.ts`, `packages/core/bin/mutation-results.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/load.ts`, `packages/core/src/mutation-due.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 55・試験 95・的 228
+- 的が壊す file: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
+- 約束 50・試験 85・的 198
 
   - PRM-24: 必要な節だけ: 事前確認で落ちた台本は、落ちた理由
   - PRM-25: 必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す
   - PRM-26: 必要な節だけ: 丸ごとで当て直す前に、短い台本の file を複製から消す
   - PRM-35: 変異試験の 1 回（run\_contract）は、専用の一時の置き場を渡し、終わったら消す
-  - PRM-43: SIGTERM でも後始末（印・写し）を通す
   - PRM-44: 本番の命令（手元 CI・GitHub の CI・空いている時の点検）は、何かを当てる前に必ず錨を確かめる（--no-anchors を付けない）
   - PRM-45: 点検が群れごと KILL しても、走らせ役・写し・印を残さない（走らせ役は別の組なので、入口が書いた組の file から止める）
   - PRM-47: 錨（答えの決まった的）の file を書き換える呼び出しは、そのターンの利用者自身の発言に許しの語があるときだけ通す（弱めるには人の承認。骨子 4.4・従属 9）
   - PRM-117: 約束の台帳を書き換える呼び出しは前と後を比べ、約束を足すのは通し、弱める（消す・保留か引退へ・種類を軽く・候補でない約束の文の書き換え・schema を下げる）のは、そのターンの利用者自身の発言に許しの語があるときだけ通す（骨子の引退と追…
   - PRM-130: 意味の同じ変異と理由つきで宣言した的は、赤くならなければ走行を落とさずに別に数え、赤になれば宣言の誤りとして走行を落とす
-  - PRM-147: 変異の走行の記録は、走行の始めと終わりの混み具合（1・5・15 分の平均）・1 分平均の最大・同時に走っていたほかの重い走行（変異の走行・手元 CI・契約試験）の最大数を残し、的ごとには終わったときの 1 分平均を残す
   - PRM-217: 変異の短い台本: 束ね役（run\_contract.mts）の表の行ごとに、名前の頭（器が書き写した \`TS の試験 \<file\>: \` の形）で台本が作れる
   - PRM-218: 変異の短い台本の 2 段: 狙う試験 1 本だけの台本が変異なしで緑で走り切らなかったときだけ、file 丸ごとの台本（wide\_cmd）で確かめ直す
   - PRM-219: 空いている時の点検が、手元 CI の短い台本で赤にした新しい的を確かめ直すときは、狙う試験の file 丸ごとの台本（2 段め、wide\_cmd）だけを使い、1 段め（狙う試験 1 本）は使わない
@@ -91,11 +88,6 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-984: 走らせ役は、壊した後の写しの中で準備の命令を走らせ、宣言した環境変数だけを足し引きする
   - PRM-985: 時間切れの試験は、止まれの合図を無視する子も孫も残さず、上限で終わる
   - PRM-1091: 決まった壊し方で作った的の全部を、GitHub の mutation-auto.yml が週 1 回と手で押したときに分けて当て、結果を 1 つに合わせる
-  - PRM-1092: mutation-due.ts は、repo の変異試験の的を今日どれだけ走らせるかを決める
-  - PRM-1093: run-mutation.ts は、的ごとにかかった秒（写しと build と試験を含む）を結果の file に残す
-  - PRM-1094: run-mutation.ts は、追跡中の symlink が在る repo でも、木に変更が無ければ結果の file に版（head）を書く
-  - PRM-1095: mutation-due.ts に --changed-only を付けると、枝が --since の版から分かれた後に変わった的だけを出す
-  - PRM-1096: run-mutation.ts は、前の版の台帳の鍵を、いまの台帳と同じ読み手で読む
   - PRM-1101: GitHub の mutation.yml は 1 日 1 回、台帳の的のうち今日当てる分を mutation-due.ts で決める
   - PRM-1102: mutation.yml は、選んだ的を 8 つに分けてちょうど 1 度ずつ当てる
   - PRM-1103: mutation.yml は、全部の的を当てた回の結果を、新しい枝の PR にする
@@ -106,20 +98,21 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-1110: 錨の門は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊をそのターンの利用者の言葉として読む
   - PRM-1113: 決まった壊し方の的の週 1 の走行は、専用の試験が赤にしなかった的だけを、門の file の名を書いたほかの試験の file でも当て直す
   - PRM-1136: 自動の的の週 1 の走行は、壊す前から緑でなくて使えなかった試験の file の名を、終わり方（赤・時間切れ・途中で落ちた）と一緒に、一覧に出す
+  - PRM-1164: vicara が変異試験を走らせるとき（手元 CI・空いている時の点検・GitHub の PR の検査）の道具は、mutation.yml が 40 桁の commit で名指す版の req-tools で、req\_tools.mts が…
+  - PRM-1165: 手元 CI は、走り始めに取る木の写しに自分の object を持たせ、走行中に元の repo の object が消えても、写しの履歴を読める
 
 ### 壊すための写し (workspace)
 
 壊すのは写しだけで、原本は 1 バイトも変えない。写しから本物の置き場へは送れない。
 
 - 設計: D-30
-- 的が壊す file: `packages/core/bin/run-mutation.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/runner.ts`
-- 約束 8・試験 8・的 9
+- 的が壊す file: `packages/core/src/runner.ts`
+- 約束 7・試験 7・的 8
 
   - PRM-28: 変異の写しは、原本と同じ HEAD を持つ
   - PRM-29: 変異の写しからは、本物の置き場へ押せない
   - PRM-30: 変異の写しの取り先も、本物の置き場を指さない
   - PRM-31: 変異の土台は、原本でなく写しの中で走らせる
-  - PRM-38: 土台の使い回しは、同じ版で測ったものだけ
   - PRM-480: 的を当てても、原本は 1 バイトも変わらない
   - PRM-942: 変異の芯は、宣言した link\_dirs の dir を写さず元への道を張り、依存を使う試験を写しの中で走らせ、元を変えない
   - PRM-986: 変異の写しは、作業木から取っても、git から見た file の一覧・状態・参照・今の枝が元と同じ
@@ -143,29 +136,15 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-366: PR の絞りの入口（contract\_tools.mts の main）は、引数が欠ければ rc 2、宣言が両方あれば rc 1 で終わり、宣言していない資料の的を外して残した的の鍵を --out に書き、持ち越しを点検の台帳に積む（MA…
   - PRM-1061: PR の絞りは、的の一覧が 1 MiB を超えても、前の版の一覧と比べて、足した・書き換えた的だけを新しいと数える
 
-### 走行中の印 (lock)
-
-的を当てている間は印を置いて周りに知らせ、終わったら消す。
-
-- 設計: D-30
-- 的が壊す file: `packages/core/bin/run-mutation.ts`
-- 約束 2・試験 2・的 2
-
-  - PRM-36: 変異器が、道ごとの名前で印を置く
-  - PRM-37: 変異器が、走行中に印を置いて、終わりに消す
-
 ### 走行の記録と約束の報告 (report)
 
 的ごとの結果を、記録だけから判定をやり直せる形で残す。約束ごとに、反応する・しない・まだ試していない・壊し方が無いを名指し、検査の重なりも出す。
 
-- 設計: D-09, D-12, D-13, D-14, D-15, D-16, D-28, D-30
-- 的が壊す file: `packages/core/bin/mutation-results.ts`, `packages/core/bin/report-promises.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/mutation-results.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
-- 約束 19・試験 18・的 65
+- 設計: D-12, D-13, D-14, D-15, D-16, D-30
+- 的が壊す file: `packages/core/bin/report-promises.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
+- 約束 11・試験 10・的 47
 
-  - PRM-14: 進捗: 的が終わるたびに 1 行出す（2026-10-06 の切り替えの PR で、Python の器の母数から TS の入口の的ごとの行に変えた）
-  - PRM-40: 的ごとの判定の file は、全部当て終えた後にだけ書く
   - PRM-46: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す（骨子の独立項の出力）
-  - PRM-48: 走行ごとに、的ごとの判定を約束の形で残す（出口 2 つとも。2026-10-06 の切り替えの PR から TS の入口が書く）
   - PRM-53: 記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める
   - PRM-55: 走行の記録の欄だけから、TS の判定の部品が器と同じ結果をやり直せる（影の判定）
   - PRM-119: わざと担当を重ねた約束の組（多層防御）は、カードに相手と理由を宣言でき、報告は宣言した組を重なりの名指しから外して別に数える
@@ -176,34 +155,22 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-400: 約束の報告は、文の無い札では要件の詳細の番号（detail）を文の欄に出す
   - PRM-981: amate の走らせ役の表と台帳は、入口で訳して読み、訳せない行があれば推測せずに止まる
   - PRM-987: 報告の一覧を上限で切ったら、残した数を必ず言う
-  - PRM-1040: 変異試験の通しを分割して走らせるとき、どの的もちょうど 1 つの分割に入る（mutation-results.ts の pick）
-  - PRM-1041: 分割した変異試験の結果は、いまの commit の台帳の全部の的に結果が 1 つずつ在るときだけ 1 つの要約にまとめる
-  - PRM-1042: 変異試験の要約には、的の鍵と結果の語（赤・生き残り・動きが変わらない宣言・判定できない）と数だけを書き、的の中身は書かない
-  - PRM-1043: 変異試験の要約をまとめたとき、生き残りか判定できない的が在れば、要約を書いたうえで終了値 1 で知らせる
-  - PRM-1044: 要約をいまの台帳と照らすとき、中身の変わった的と結果の読めない的は「記録なし」に数える
 
 ### 的の宣言と、ほかの repo (target)
 
 どの repo も、自分の台帳に的・試験・走らせ方を宣言すれば測れる。食い違う宣言は、壊す前に名指す。1 つの的が変えるのは小さな 1 か所だけにする。
 
-- 設計: D-03, D-04, D-05, D-06, D-09, D-10, D-17, D-28, D-29, D-30
-- 的が壊す file: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/bin/run-mutation.ts`, `packages/core/src/anchors.ts`, `packages/core/src/base-cache.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner-record.ts`, `packages/core/src/runner.ts`, `packages/core/src/select.ts`, `packages/core/src/target.ts`
-- 約束 15・試験 20・的 80
+- 設計: D-03, D-04, D-05, D-06, D-09, D-10, D-29, D-30
+- 的が壊す file: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
+- 約束 8・試験 13・的 56
 
   - PRM-56: 対象の宣言の食い違い（知らない検査・約束・走らせ役、何も壊さない変異）を名指しし、走らせ役の出力の「走り切らなかった」を赤と分ける
   - PRM-57: ratchet 自身を最初の対象にする宣言（.ratchet/）が食い違い 0 で、的の表から作り直しても同じ
   - PRM-58: 汎用の芯が、対象の repo を写して 1 本ずつ壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えず、写しを消し、写しから本物の GitHub に届かない
-  - PRM-59: 芯の結果を、今の器と同じ形の走行の記録（run-record/1）にし、的の鍵は今の器と同じ式で作る（新旧を同じ記録・同じ鍵で比べるため）
   - PRM-60: 今の器と新しい芯の走行の記録を、的の鍵ごとに最新の行で並べて比べ、分かれてよい所（not\_red と unjudged）と比べない所（died）を食い違いと混ぜない
-  - PRM-61: 番号の代わりに --all・--changed \<ref\>・-k で的を選ぶ
-  - PRM-62: 何も当てる前に、作りで答えが決まる錨（data/anchors.json。判定の種類ごとと、出力の形ごとの必ず赤／必ず赤くない）を、その回の --early で確かめ、1 本でも違えば 1 本も当てず記録も書かない（rc=3）
-  - PRM-63: 空いている時の点検のために、鍵を書いた file の的だけを当て（台帳に無い鍵は言う）、当てた的ごとに鍵 → 結果を書き、同じ HEAD で汚れの無い木では土台を使い回す
   - PRM-65: どの約束も 1 つの形（約束カード）で持ち、引退は種類に合う承認と後継を要し、台帳の変わり方（消さない・使い回さない・現役の文を書き換えない・移れない状態へ移さない・種類を黙って軽くしない）を守らせる（骨子の引退と追加の組・歯止め）
   - PRM-115: 設計書の項目と約束カードを 2 つの向きで突き合わせる（実装済みの項目はカードが指し、一部・未実装の項目は実装する段を書き、未実装の項目をカードが指さない。現役のカードはどれも設計書の項目を指し、その番号は対応表と章に在る）
   - PRM-121: 壊し方の作り方の決まりを守らせる: 1 つの壊し方が変えるのは連続した 1 か所で 2 行以内（広いなら理由を台帳に書く）、壊し方が 1 通りだけの約束と抜き打ちの数を報告に出す
-  - PRM-210: -j n（MAYNAE\_MUT\_JOBS も）で n 本を同時に当て、結果は 1 本ずつと同じ
-  - PRM-254: 変異試験の入口は、走り始めに木の写しを 1 度だけ取り、的ごとの写し・土台・壊していない file をその写しから作る
-  - PRM-258: 変異試験の入口は、走り始めの写しに自分の object を持たせる（alternates 越しに読む object を自分の pack にまとめ、alternates を外す）
   - PRM-982: 変異の入口は、約束の file が在れば読み、repo の外に置いた台帳も読み、走らせ役の命令に台帳の置き場を渡す
 
 ### 空いている時の点検 (idle)
@@ -254,8 +221,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 ほかの repo の台帳の的にも同じ決まりで鍵を付け、結果を報告に結べるようにする。
 
 - 設計: D-22, D-24
-- 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/src/runner.ts`
-- 約束 11・試験 17・的 15
+- 的が壊す file: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/runner.ts`
+- 約束 11・試験 18・的 16
 
   - PRM-128: 外の対象の台帳の的が鍵を持たないとき、台帳を読む口は中身から ratchet 自身の台帳と同じ式で鍵を作る
   - PRM-792: 約束の一覧のどの約束も、部品と由来を持ち、的か、的が無い理由を持つ

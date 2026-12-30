@@ -19,8 +19,8 @@
 // ci_local の passed_notes は E と一緒に test_ci_local.ts へ移した）。部品を TypeScript にするときに移す。ここからは Python を走らせない。
 // 段3-2（2026-11-12）から器は tests/contract_tools.mts で、OUTSIDE はそこから import する。
 //   Nothing is written into this repository or under the real HOME: every run gets its own state folder, ledger and HOME; the harness
-//   (run-mutation.ts) is only started against a small repo made here, and the real repo is only read (git show, merge-base)
-//   このリポジトリにも本物の HOME の下にも書かない。走らせるたびに状態の置き場・台帳・HOME を作る。器（run-mutation.ts）はここで作る小さな
+//   (run-mutation.ts of req-tools) is only started against a small repo made here, and the real repo is only read (git show, merge-base)
+//   このリポジトリにも本物の HOME の下にも書かない。走らせるたびに状態の置き場・台帳・HOME を作る。器（req-tools の run-mutation.ts）はここで作る小さな
 //   repo に向けてだけ起こし、本物の repo は読むだけ（git show・merge-base）
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -256,20 +256,8 @@ const muts = (): Row[] => (existsSync(MUT) ? JSON.parse(read(MUT)) as Row[] : []
   });
 }
 
-// ---- **変異器の印**（run-guard の節から残した。門でなく変異器 run-mutation.ts を読む）----
-const TSB = once(() => read(MUTR));
-test("**変異器が、道ごとの名前で印を置く**", () => {
-  assert.ok(TSB().includes('const treeKey = createHash("sha256").update(realpathSync(repo)).digest("hex").slice(0, 12);')
-    && TSB().includes("const mark = join(state, `mutation-run-generic-${treeKey}.txt`);"), "1つに固定すると、2本目が1本目を消す");
-});
-test("**変異器が、走行中に印を置いて、終わりに消す**", () => {
-  const s = TSB();
-  assert.ok(s.includes("writeFileSync(mark, ") && s.includes("const unmark = () => { for (const f of [groupsFile, mark]) { try { rmSync(f, { force: true }); }") &&
-    s.includes('process.on("exit", () => { abortCurrent(); unmark(); });'), "終わりに消さないと、落ちたときに印が残って作業が止まる");
-});
-
 // ---- **変異の台帳が腐っていないこと**（2026-08-21）--------------------------
-test("**変異の台帳と、それを当てる器がある**（mutations.json / packages/core/bin/run-mutation.ts）", () => {
+test("**変異の台帳と、それを当てる器がある**（mutations.json ／ mutation.yml が名指す版の req-tools）", () => {
   assert.ok(existsSync(MUT) && existsSync(MUTR));
 });
 test(`**変異が10件以上ある**（いま ${muts().length}件）`, () => {
@@ -395,7 +383,7 @@ test("**変異を当てる場所が在る**（GitHub の CI が PR ごとに差�
   const decl = (((rj.ci ?? rj.ci_local) ?? {}).stages ?? []) as Row[];
   const parts = {
     stage: decl.some((s) => s.kind === "mutations"),
-    call: w.includes('node "$(node plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --production || fail=1'),
+    call: w.includes('            tools="$(node plugins/vicara/scripts/req_tools.mts)" || fail=1\n            node "$tools/mutation/bin/run-mutation.ts" --repo . --production || fail=1\n'),
     when: w.includes("            ${{ (github.event_name == 'pull_request'\n"
       + "                 || (github.event_name == 'workflow_dispatch'\n                     && inputs.mutations == true)) && '1' || '0' }}\n"),
     since: w.includes("            ${{ github.event_name == 'pull_request'\n                && format('origin/{0}', github.base_ref) || '' }}\n"),
@@ -432,6 +420,7 @@ test("**飛ばした事実を印字する**（黙って減らさない）", () =
   //   The echo in the else branch, not the word (comments hold it too) / 字でなく、当てない枝の echo を見る（註にも同じ字が在る）
   assert.match(wt(), /\n {10}else\n {12}echo "[^"\n]*\*\*飛ばした\*\*/u, "印字が無いと「当てた」と「飛ばした」が区別できない（族 I-23）");
 });
+const TSB = once(() => read(MUTR));
 test("**変異器が、その変数を読んでいる**（配線の両端が合っている。2026-10-08 から TS の入口の --production が読む）", () => {
   assert.ok(TSB().includes("process.env.MAYNAE_MUT_SINCE"));
 });
@@ -463,37 +452,6 @@ test("**土台も「緑」だけでなく「最後まで走った」ことを見
   assert.ok(TSR().includes("done: out.done && !out.bad.length") && TSR().includes('  if (!b.done) return { code: "baseline_incomplete",'),
     "土台が **3 件だけ緑で死んだ**回を「全部緑」と読む。**変異が効いたのか元から赤いのかを判じる足場そのものが、走っていない**");
 });
-test("**土台が信用できない的は当てない**（的ごと。狙いの検査が元のままで pass でない・土台が走り切らない的は unjudged と理由の鍵）", () => {
-  assert.ok(TSB().includes('if (!has("--baseline")) args.push("--baseline");')
-    && TSB().includes("const block = b ? baselineBlocks(b, m.expect_red) : null;"),
-  "本番の既定が --baseline を付けていないか、TS の入口が的ごとの土台の止めを見ていない。**「測れない」が「測った」と同じ顔で出る**");
-});
-test("**進捗: 的が終わるたびに 1 行出す**（鼓動が凍らない）", () => {
-  const pt = "    console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r }));";
-  const s = TSB();
-  const w = s.indexOf("async function worker()"), p = s.indexOf(pt), a = s.indexOf("await Promise.all(");
-  assert.ok(p >= 0 && w >= 0 && w < p && p < a, "的ごとの行が、働き手の中（的が終わった所）に無い。**B⑤ の宿題の出どころ（鼓動の行が 88 分凍る）に戻る**");
-});
-
-// ---- **並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない**（2026-10-05、段6 E）----
-//   The test is packages/core/test/test_parallel.ts / 試験は packages/core/test/test_parallel.ts
-//   Drop NODE_TEST_CONTEXT: this file runs under node --test, and a nested node --test that inherits it reports to the parent and exits 0
-//   even when its tests fail (the CI on 2026-11-11 found targets 458-460 not red this way) /
-//   NODE_TEST_CONTEXT は外す。この file は node --test の下で走り、それを受け継いだ入れ子の node --test は親へ報告する形になって、
-//   中の試験が落ちても 0 で出る（11-11 の手元 CI で、的 458〜460 がこの形で赤にならなかった）
-test("**並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない**", () => {
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync("node", ["--test", join(ROOT, "packages", "core", "test", "test_parallel.ts")],
-    { encoding: "utf-8", cwd: ROOT, timeout: 300_000, env });
-  const failed = (r.stdout ?? "").split("\n").filter((l) => l.trimStart().startsWith("✖")).map((l) => l.trim()).slice(0, 5);
-  assert.equal(r.status, 0, `rc=${r.status} ／ 落ちた試験: ${JSON.stringify(failed)}`);
-});
-
-//   Records are written by the TS entry; a run whose anchors failed (rc=3) writes none, on purpose / 記録を書くのは TS の入口。錨が外れた回は書かない
-test("走行の記録: **変異の器の出口 2 つ（当て終えた・当てる的が 0）で記録を締める**（黙って欠けない。錨が外れた回は書かない）", () => {
-  assert.ok(TSB().includes("writeRecord(done, anchorsState);") && TSB().includes('writeRecord([], "not_needed");'));
-});
 
 //   **Real runs never pass --no-anchors** (2026-10-05). The entry is started against a small repo made here, not the real one (the rejection
 //   happens before any repo is read); strengthened (P4): the refusal must be that message, not any rc=2 /
@@ -501,7 +459,7 @@ test("走行の記録: **変異の器の出口 2 つ（当て終えた・当て�
 //   拒んだ文であること（ほかの理由の rc=2 と分ける）
 test("変異の器: **本番の命令（手元 CI・GitHub の CI・空いている時の点検）に --no-anchors を付けない**（錨を飛ばすのは試験だけ）", () => {
   const srcs = Object.fromEntries(["plugins/vicara/scripts/ci_local.mts", "plugins/vicara/scripts/mutation_idle.mts", ".github/workflows/check-skills.yml"]
-    .map((f) => [f, read(join(ROOT, f))]));
+    .map((f) => [f, read(join(ROOT, f)).split("\n").filter((l) => !/^\s*(?:\/\/|#)/u.test(l)).join("\n")]));   // comments name the flag too / 註にも同じ字が在る
   const small = tmp("mh-na-");
   spawnSync("git", ["init", "-q", "-b", "main", small]);
   const r = spawnSync("node", [MUTR, "--repo", small, "--production", "--no-anchors", "--list"], { encoding: "utf-8", timeout: 120_000 });

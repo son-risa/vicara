@@ -279,6 +279,7 @@ test("run-guard が器の隣に無ければ `ci_overlap_unjudged` を 1 行残�
   const ov2 = tmp("ratchet-cid-ov2-");
   mkdirSync(join(ov2, "plugins", "vicara", "scripts"), { recursive: true });
   copyFileSync(RUNNER, join(ov2, "plugins", "vicara", "scripts", "ci_local.mts"));
+  copyFileSync(join(PLUGIN, "scripts", "req_tools.mts"), join(ov2, "plugins", "vicara", "scripts", "req_tools.mts"));
   cpSync(join(PLUGIN, "hooks", "lib"), join(ov2, "plugins", "vicara", "hooks", "lib"), { recursive: true });
   //   packages/core/src whole: the tool reads content-key.ts and runner.ts (the start-of-run copy, 2026-11-21) and what they import /
   //   packages/core/src は丸ごと: 器は content-key.ts と runner.ts（走り始めの写し、2026-11-21）と、それらが読む部品を読む

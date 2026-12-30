@@ -1,6 +1,6 @@
-// The deferral ledger (scripts/mutation_defer.mts) and the run record (packages/core/src/record.ts, runner-record.ts), checked with the
+// The deferral ledger (scripts/mutation_defer.mts) and the run record (packages/core/src/record.ts), checked with the
 // same names as the contract test's checks that called the Python parts (P4, 2026-11-11). Runs with plain node (`node --test`).
-// 持ち越しの台帳（scripts/mutation_defer.mts）と走行の記録（packages/core/src/record.ts・runner-record.ts）の試験。契約試験で Python の部品
+// 持ち越しの台帳（scripts/mutation_defer.mts）と走行の記録（packages/core/src/record.ts）の試験。契約試験で Python の部品
 // （mutation_defer.py・mutation_record.py）を呼んでいた検査を、同じ名前のまま TS の双子を呼ぶ形に移した（P4、2026-11-11）。依存なしの node で走る。
 //
 //   **The names are the contract test's names, letter for letter** (the promise cards and the mutation targets find checks by name),
@@ -9,8 +9,8 @@
 //   字下げの無い行だけを読む）。
 //
 //   Not moved (no TS twin) / 移さなかったもの（TS の双子が無い）:
-//     - "走行の記録: **置き場と上限を mode ごとに分ける**": the folder per selection is written inline in run-mutation.ts's main, not a function
-//       / 選び方ごとの置き場は run-mutation.ts の main の中に直に書いてあり、関数が無い
+//     - "走行の記録: **置き場と上限を mode ごとに分ける**": the folder per selection is written inline in the main of run-mutation.ts (in req-tools), not a function
+//       / 選び方ごとの置き場は run-mutation.ts（req-tools）の main の中に直に書いてあり、関数が無い
 //     - "走行の記録: **`MAYNAE_MUT_RECORD=0` で書かない**": the TS harness has no such switch / TS の器にこの摘みが無い
 //
 //   **Nothing is written under the real ~/.local/state**: MAYNAE_IDLE_STATE is set to a temporary folder before the import.
@@ -28,7 +28,6 @@ const ROOT = mkdtempSync(join(tmpdir(), "ratchet-dr-ts-"));
 process.env.MAYNAE_IDLE_STATE = join(ROOT, "idle");
 const md = await import("../scripts/mutation_defer.mts");
 const rec = await import("../../../packages/core/src/record.ts");
-const rr = await import("../../../packages/core/src/runner-record.ts");
 after(() => rmSync(ROOT, { recursive: true, force: true }));
 
 let seq = 0;
@@ -154,15 +153,18 @@ test("持ち越しの台帳: **main に入った時刻を、マージの commit 
 });
 
 // ---------------------------------------------------------------- the run record / 走行の記録
-//   One run with two targets (red, not_red), made by the TS record maker / 的 2 本（red・not_red）の 1 走行を、TS の記録の作り手で作る
+//   One run with two targets (red, not_red), in the shape the mutation tool of req-tools writes ／
+//   的 2 本（red・not_red）の 1 走行。req-tools の変異試験の道具が書く形
 const started = new Date(Date.now() - 2000);
-const doneRow = (key: string, result: "red" | "not_red") => ({
-  m: { key, file: "hooks/g.py", expect_red: ["c1"] }, runner: "test_contract.py", names: ["甲"],
-  o: { result, seconds: 1.0, rc: 1, checks: 10, hit: true, collateral: [], early: true },
+const row = (key: string, result: "red" | "not_red") => ({
+  key, file: "hooks/g.py", test: "test_contract.py", expect_red: "甲", expect_red_ids: ["c1"], result, sliced: false, seconds: 1, checks: 10, rc: 1,
+  broke: true, collateral: [], collateral_ids: [], collateral_n: 0, landed: true, hit: true, exact: false,
 });
-const R = rr.makeRecord({ started, finished: new Date(), head: "h".repeat(40), dirty: false, manifest: 2,
-  done: [doneRow("k1", "red"), doneRow("k2", "not_red")],
-  how: { since: null, jobs: 3, slice: true, selection: "full", anchors: "held" } }) as Record<string, any>;
+const R: Record<string, any> = {
+  schema: "run-record/1", started_at: started.toISOString(), finished_at: new Date().toISOString(), seconds: 2, status: "done", head: "h".repeat(40),
+  dirty: false, mode: "generic", since: null, jobs: 3, slice: true, selection: "full", anchors: "held", early_marked: true, python: "node v24",
+  manifest: 2, selected: 2, base: {}, failures: 1, failed: [], targets: [row("k1", "red"), row("k2", "not_red")],
+};
 const T0 = R.targets[0];
 
 test("走行の記録: **1 走行を 1 file に、約束の形（run-record/1）で書く**", () => {

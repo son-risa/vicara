@@ -20,7 +20,7 @@
 //   mutation/bin/run-mutation.ts of req-tools, --production) and `no_pycache` (not one `__pycache__`). `--fast` narrows the mutation test to the
 //   difference from origin/main (the declaration's fast_env, the same as CI's MAYNAE_MUT_SINCE). **When narrowed, it says so.**
 //   **段は repo 直下の maynae.json（か ratchet.json）が宣言する**。走らせ役は印の型・鍵・「段を走らせて印を押す」だけを持つ。
-//   種類: 命令（cmd）・tests（test_*.py・test_*.js・test_*.ts を全部）・mutations（TS の入口 run-mutation.ts --production）・no_pycache
+//   種類: 命令（cmd）・tests（test_*.py・test_*.js・test_*.ts を全部）・mutations（req-tools の mutation/bin/run-mutation.ts --production）・no_pycache
 //   （`__pycache__` が 1 つも無いこと）。`--fast` は変異試験を origin/main との差分に絞る（宣言の fast_env。CI の MAYNAE_MUT_SINCE と同じ）。
 //   **絞ったら、絞ったと出す。**
 //

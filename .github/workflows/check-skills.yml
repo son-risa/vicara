@@ -360,7 +360,8 @@ jobs:
             :
           elif [ "$RUN_MUTATIONS" = "1" ]; then
             echo "── 変異試験（run-mutation.ts --production）"
-            node "$(node plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --production || fail=1
+            tools="$(node plugins/vicara/scripts/req_tools.mts)" || fail=1
+            node "$tools/mutation/bin/run-mutation.ts" --repo . --production || fail=1
           else
             echo "── 変異試験  **飛ばした**（本線への push と手動の既定では当てない。PR の回が差分を、毎晩の mutation.yml と mutations: true の手動が全件を当てる）"
           fi

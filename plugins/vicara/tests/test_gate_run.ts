@@ -4,7 +4,7 @@
 // and the one run-guard check in the ci_local overlap section ("the skip_pid mark is not counted").
 // Left in the contract test: the wiring counts, the fail-closed copy of every gate, check_wiring, the ci_local overlap checks (with "its
 // own mark's name hits run-guard's glob", which reads ci_local and this gate), and the two checks that read the mutation runner
-// (packages/core/bin/run-mutation.ts: "a mark per path" and "puts the mark while running and removes it at the end").
+// (then packages/core/bin/run-mutation.ts, in req-tools since 2026-12-30: "a mark per path" and "puts the mark while running and removes it at the end").
 // The gate is called in the same process (its main, with stdout caught), not started as a child per payload. One check still starts it
 // from outside, for the stdin / stdout mouth, and reads the reason so that a crash closing is not taken for the gate's decision.
 // Names that already hold "run-guard" are kept; the others get "run-guard: " in front. The contract test runs this file and counts it as
@@ -13,7 +13,7 @@
 // 対象リポジトリへの操作を止める」（閾値の節。_hook で呼ぶ）「変異試験の走行中は、このリポジトリを触らせない」（本体の塊）「測定が走っている間、
 // 計器の版を動かさない」と、ci_local の重なりの節の run-guard の検査 1 本（「skip_pid の印は数えない」）。
 // 契約試験に残したもの: 配線の本数・全部の門を写す閉じ方の検査・check_wiring・ci_local の重なりの検査（「自分の印の名は run-guard の glob に当たる」
-// は ci_local とこの門の両方を読むので残す）・変異の器（packages/core/bin/run-mutation.ts）を読む 2 本（「道ごとの名前で印を置く」「走行中に
+// は ci_local とこの門の両方を読むので残す）・変異の器（当時の packages/core/bin/run-mutation.ts。2026-12-30 から req-tools に在る）を読む 2 本（「道ごとの名前で印を置く」「走行中に
 // 印を置いて、終わりに消す」）。
 // 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力を拾う）。標準入力・標準出力の口のために 1 件だけ外から起こし、
 // 落ちたときの閉じ方を門の判定と取り違えないよう、止めた理由の文面まで見る。

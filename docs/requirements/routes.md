@@ -26,8 +26,6 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 | `cli packages/core/bin/gate-presearch.ts` |
 | `cli packages/core/bin/judge-records.ts` |
 | `cli packages/core/bin/ledger-fit.ts` |
-| `cli packages/core/bin/mutation-due.ts` |
-| `cli packages/core/bin/mutation-results.ts` |
 | `cli packages/core/bin/plain-cards.ts` |
 | `cli packages/core/bin/plain-check.ts` |
 | `cli packages/core/bin/plain-replay.ts` |
@@ -38,7 +36,6 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 | `cli packages/core/bin/requirements.ts` |
 | `cli packages/core/bin/review-record.ts` |
 | `cli packages/core/bin/review-rounds.ts` |
-| `cli packages/core/bin/run-mutation.ts` |
 | `cli packages/core/bin/system-drift.ts` |
 | `cli packages/core/bin/usage-line.ts` |
 | `cli plugins/vicara/evals/ledger_names.mts` |
@@ -73,6 +70,7 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 | `cli plugins/vicara/scripts/new_skill.mts` |
 | `cli plugins/vicara/scripts/precheck.mts` |
 | `cli plugins/vicara/scripts/preflight.mts` |
+| `cli plugins/vicara/scripts/req_tools.mts` |
 | `cli plugins/vicara/scripts/scorecard.mts` |
 | `cli plugins/vicara/scripts/split_log.mts` |
 | `cli plugins/vicara/scripts/topology_data.mts` |

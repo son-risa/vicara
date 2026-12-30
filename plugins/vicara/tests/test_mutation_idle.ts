@@ -812,20 +812,11 @@ test("持ち越しの台帳: 置き場の式は 1 か所（点検の器・持ち
   }
 });
 
-// ---------------------------------------------------------------- the TS entry the check starts / 点検が起こす TS の入口
-const TSB = readFileSync(join(TOOLS, RUNNER), "utf8");
-test("変異の器: SIGTERM でも後始末（印・写し）を通す（空いている時の点検は群れごと SIGTERM で止める）", () => {
-  assert.ok(TSB.includes('for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => process.exit(128 + SIGNO[sig]));'));
-  assert.ok(TSB.includes('process.on("exit", () => { abortCurrent(); unmark(); });'));
-  assert.deepEqual(mi.batch_command("k", "r", true).cmd.slice(3, 5), ["node", join(C.TREE, "tools", RUNNER)],
-    "点検は TS の入口を直に起こす（SIGTERM が入口に直接届く）");
+// ---------------------------------------------------------------- the entry the check starts / 点検が起こす入口
+test("空いている時の点検: 変異の入口を node で直に起こす（止める合図 SIGTERM が、間に何も挟まず入口に届く）", () => {
+  assert.deepEqual(mi.batch_command("k", "r", true).cmd.slice(3, 5), ["node", join(C.TREE, "tools", RUNNER)]);
 });
 
-test("変異の器: 的ごとの判定の file は、全部当て終えた後にだけ書く", () => {
-  const a = TSB.indexOf("await Promise.all(");
-  assert.ok(0 < a && a < TSB.indexOf("if (resultJson) {"));
-  assert.ok(TSB.includes("renameSync(tmp, resultJson);"));
-});
 
 test("空いている時の点検: 空いている時の起動では、束の前にモデルの測り直しを 1 回呼ぶ。--force・--deferred・空いていない時は呼ばず、測り直しが失敗しても束は走る", async () => {
   let n = 0, batches = 0;

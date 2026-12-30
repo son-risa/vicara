@@ -121,7 +121,7 @@
     "en": "The database used to check that a runner needing postgres can run."
    },
    "ops": [
-    "A-023"
+    "A-018"
    ],
    "at_mark": [
     {
@@ -369,7 +369,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:805"
+    "plugins/vicara/scripts/ci_local.mts:806"
    ]
   },
   {
@@ -390,7 +390,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:706"
+    "plugins/vicara/scripts/ci_local.mts:707"
    ]
   },
   {
@@ -412,7 +412,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:228"
+    "plugins/vicara/scripts/ci_local.mts:229"
    ]
   },
   {
@@ -560,7 +560,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:231"
+    "plugins/vicara/scripts/mutation_idle.mts:232"
    ]
   },
   {
@@ -581,7 +581,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:232"
+    "plugins/vicara/scripts/mutation_idle.mts:233"
    ]
   },
   {
@@ -602,7 +602,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:213"
+    "plugins/vicara/scripts/mutation_idle.mts:214"
    ]
   },
   {
@@ -623,7 +623,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:220"
+    "plugins/vicara/scripts/mutation_idle.mts:221"
    ]
   },
   {
@@ -644,7 +644,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:211"
+    "plugins/vicara/scripts/mutation_idle.mts:212"
    ]
   },
   {
@@ -665,7 +665,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:226"
+    "plugins/vicara/scripts/mutation_idle.mts:227"
    ]
   },
   {
@@ -686,7 +686,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:210"
+    "plugins/vicara/scripts/mutation_idle.mts:211"
    ]
   },
   {
@@ -707,7 +707,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:214"
+    "plugins/vicara/scripts/mutation_idle.mts:215"
    ]
   },
   {
@@ -728,7 +728,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:212"
+    "plugins/vicara/scripts/mutation_idle.mts:213"
    ]
   },
   {
@@ -749,7 +749,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:252"
+    "plugins/vicara/scripts/mutation_idle.mts:253"
    ]
   },
   {
@@ -770,7 +770,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:248"
+    "plugins/vicara/scripts/mutation_idle.mts:249"
    ]
   },
   {
@@ -791,7 +791,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:244"
+    "plugins/vicara/scripts/mutation_idle.mts:245"
    ]
   },
   {
@@ -812,7 +812,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:245"
+    "plugins/vicara/scripts/mutation_idle.mts:246"
    ]
   },
   {
@@ -833,7 +833,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:239"
+    "plugins/vicara/scripts/mutation_idle.mts:240"
    ]
   },
   {
@@ -878,7 +878,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:311"
+    "plugins/vicara/scripts/ci_local.mts:312"
    ]
   },
   {
@@ -905,24 +905,23 @@
   },
   {
    "id": "ST-043",
-   "name": "env:MAYNAE_MUT_FULL",
+   "name": "given env:MAYNAE_MUT_FULL",
    "default": "無し",
    "effect": {
-    "ja": "1 なら、変異の的を早切りせず試験を全部回す。",
-    "en": "With 1, mutation runs do not stop at the first failing test."
+    "ja": "req-tools の変異試験の道具へ渡す。1 なら、変異の的を早切りせず試験を全部回す。",
+    "en": "Given to the mutation tool in req-tools. With 1, mutation runs do not stop at the first failing test."
    },
    "ops": [
-    "A-023",
     "A-054"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "if (process.env.MAYNAE_MUT_FULL !== \"1\" && !has(\"--early\")) args.push(\"--early\");"
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "e.MAYNAE_MUT_FULL = \"1\";"
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:74"
+    "plugins/vicara/scripts/mutation_idle.mts:780"
    ]
   },
   {
@@ -934,61 +933,60 @@
     "en": "Changes the number of parallel mutation jobs."
    },
    "ops": [
-    "A-023",
+    "A-076",
     "A-054"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "process.env.MAYNAE_MUT_JOBS || \"4\""
+     "file": "plugins/vicara/scripts/ci_local.mts",
+     "find": "env.MAYNAE_MUT_JOBS || \"4\""
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:70"
+    "plugins/vicara/scripts/ci_local.mts:1083"
    ]
   },
   {
    "id": "ST-045",
-   "name": "env:MAYNAE_MUT_SINCE",
+   "name": "given env:MAYNAE_MUT_SINCE",
    "default": "無し",
    "effect": {
-    "ja": "絞りの指定が無いとき、その版との差分の的だけを回す。",
-    "en": "Without a selector, only targets changed since this ref are run."
+    "ja": "req-tools の変異試験の道具へ渡す。絞りの指定が無いとき、その版との差分の的だけを回す。",
+    "en": "Given to the mutation tool in req-tools. Without a selector, only targets changed since this ref are run."
    },
    "ops": [
-    "A-023",
+    "A-082",
     "A-076"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "const since = process.env.MAYNAE_MUT_SINCE || \"\";"
+     "file": ".github/workflows/check-skills.yml",
+     "find": "MAYNAE_MUT_SINCE: >-"
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:67"
+    ".github/workflows/check-skills.yml:271"
    ]
   },
   {
    "id": "ST-046",
-   "name": "env:MAYNAE_MUT_SLICE",
+   "name": "given env:MAYNAE_MUT_SLICE",
    "default": "無し",
    "effect": {
-    "ja": "0 で試験を切り出さず全部回し、wide は広い切り出しを足す。",
-    "en": "0 disables test slicing; wide adds the wide slice."
+    "ja": "req-tools の変異試験の道具へ渡す。0 で試験を切り出さず全部回し、wide は広い切り出しを足す。",
+    "en": "Given to the mutation tool in req-tools. 0 disables test slicing; wide adds the wide slice."
    },
    "ops": [
-    "A-023",
     "A-054"
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/run-mutation.ts",
-     "find": "process.env.MAYNAE_MUT_SLICE !== \"0\""
+     "file": "plugins/vicara/scripts/mutation_idle.mts",
+     "find": "if (slice === \"wide\") e.MAYNAE_MUT_SLICE"
     }
    ],
    "at": [
-    "packages/core/bin/run-mutation.ts:72"
+    "plugins/vicara/scripts/mutation_idle.mts:775"
    ]
   },
   {
@@ -1547,7 +1545,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:238"
+    "plugins/vicara/scripts/mutation_idle.mts:239"
    ]
   },
   {
@@ -1864,7 +1862,6 @@
     "en": "Changes runner commands and time limits for test runs."
    },
    "ops": [
-    "A-023",
     "A-018"
    ],
    "at_mark": [
@@ -1942,29 +1939,6 @@
    ],
    "at": [
     "plugins/vicara/hooks/ledger-watch.mts:191"
-   ]
-  },
-  {
-   "id": "ST-091",
-   "name": "file:packages/core/data/anchors.json",
-   "default": "無し",
-   "effect": {
-    "ja": "変異の前に確かめる答えの分かった的が変わる。",
-    "en": "Changes the known-answer targets checked before mutation runs."
-   },
-   "ops": [
-    "A-023",
-    "A-002",
-    "A-086"
-   ],
-   "at_mark": [
-    {
-     "file": "packages/core/src/anchors.ts",
-     "find": "\"data\", \"anchors.json\");"
-    }
-   ],
-   "at": [
-    "packages/core/src/anchors.ts:27"
    ]
   },
   {
@@ -2538,10 +2512,6 @@
   {
    "name": "NODE_TEST_CONTEXT",
    "why": "node の試験が子に渡す印。外すためだけに読む"
-  },
-  {
-   "name": "GITHUB_OUTPUT",
-   "why": "GitHub Actions が渡す出力の file。データモデルの表に在る"
   },
   {
    "name": "SLUG_MAX",

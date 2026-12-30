@@ -2249,39 +2249,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    key: m.key ?? null, file: m.file,",
-  "replace": "    key: null, file: m.file,",
-  "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
-  "why": "★ **記録に宣言の鍵を写さないと、新旧の記録を同じ的で突き合わせられない**（2026-10-02、走らせ役 段4）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    failures: targets.filter((t) => t.result !== \"red\").length, failed: [], targets,",
-  "replace": "    failures: 0, failed: [], targets,",
-  "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
-  "why": "★ **赤でなかった数を数えないと、記録の失敗の数が 0 に見え、走行が全部効いたと読まれる**（2026-10-02、走らせ役 段4）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/ratchet-target.ts",
   "find": "    const g: Rec = { key: mutKey(m as never), file:",
   "replace": "    const g: Rec = { file:",
   "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
+  "promise": "PRM-128",
   "why": "★ **宣言に元の的の鍵を残さないと、新しい芯の記録の鍵が今の器と食い違う**（2026-10-02、走らせ役 段4）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    landed: o.notApplied ? null : o.result !== \"unlanded\", hit: o.notApplied || o.result === \"unlanded\" ? null : o.hit === true,\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
-  "why": "★ **段4 の欄（landed・hit・exact）を書かないと、影の判定が新しい記録を「段4 より前」と読んで比べられない**（2026-10-02、段4 その1、ratchetreview が本物の記録で見つけた）",
   "by": "skill"
  },
  {
@@ -2312,15 +2285,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "process.on(\"exit\", () => { abortCurrent(); unmark(); });",
-  "replace": "process.on(\"exit\", () => { unmark(); });",
-  "expect_red": "汎用の走らせ役 段4: 今の器と新しい芯の走行の記録を的の鍵で比べ、分かれてよい所と比べない所を分ける",
-  "promise": "PRM-60",
-  "why": "★ **入口を止めたときに子の組を止めないと、走らせ役が印なしで走り続け、夜の点検が重なって始まりうる**（2026-10-02、段4 その2、ratchetreview の実測）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/ratchet-target.ts",
   "find": "const repoPath = (f: string, exists: (f: string) => boolean = inPlugin) => (exists(f) ? `${PLUGIN}/${f}` : f);",
   "replace": "const repoPath = (f: string, exists: (f: string) => boolean = inPlugin) => (f.startsWith(\"packages/\") ? f : `${PLUGIN}/${f}`);",
@@ -2348,129 +2312,21 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/select.ts",
-  "find": "const a = t.has(m.file), b = !oldKeys || !m.key || !oldKeys.has(m.key);",
-  "replace": "const a = t.has(m.file), b = !!oldKeys && !!m.key && !oldKeys.has(m.key);",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
-  "why": "★ **古い台帳が読めないときに「新しい的は無い」と読むと、足した的が絞りで黙って落ちる**（減らす側に倒れる。2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/select.ts",
-  "find": "return { indices, unknown: [...want].filter((k) => !seen.has(k)) };",
-  "replace": "return { indices, unknown: [] };",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
-  "why": "★ **台帳に無い鍵を黙って捨てると、絞りの命令と台帳が食い違っても気づけない**（2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "        if (s.unknown.length) console.error(msg(\"run.narrow_unknown\"",
-  "replace": "        if (s.unknown.length && false) console.error(msg(\"run.narrow_unknown\"",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
-  "why": "★ **宣言の絞りが台帳に無い鍵を出したら全件に戻る。戻らないと、台帳と食い違った絞りで当てる的が減る**（2026-10-05、P1）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/target.ts",
   "find": "        || !cmd.some((x) => x.includes(\"{{ref}}\")) || !cmd.some((x) => x.includes(\"{{out}}\")))",
   "replace": "        || !cmd.some((x) => x.includes(\"{{ref}}\")))",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
+  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
+  "promise": "PRM-56",
   "why": "★ **{{out}} の無い narrow.cmd を通すと、鍵を書く先が無く、毎回「絞れない」で全件に戻る**（宣言の誤りを走るまで見せない。2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/anchors.ts",
-  "find": "if (o.result !== a.want) out.push",
-  "replace": "if (o.result !== o.result) out.push",
-  "expect_red": "錨: 当てる前に答えの決まった的を確かめ、いつも同じ答えを言う器を捕まえる",
-  "promise": "PRM-62",
-  "why": "★ **錨の答えと出た結果を比べなければ、「いつも赤」の器も錨を素通りする**（2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/anchors.ts",
-  "find": "if (!set.anchors?.length) return [",
-  "replace": "if (false) return [",
-  "expect_red": "錨: 当てる前に答えの決まった的を確かめ、いつも同じ答えを言う器を捕まえる",
-  "promise": "PRM-62",
-  "why": "★ **錨が 0 本で「全部合う」と読めると、錨の file を空にするだけで関門が消える**（2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/select.ts",
-  "find": "m.expect_red.some((id) => id === k ||",
-  "replace": "m.expect_red.some((id) => id.includes(k) ||",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
-  "why": "★ **-k の id を部分一致で当てると、TST-1 のつもりで TST-10〜19・100〜199 まで当てる**（ratchetreview の査読、2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/anchors.ts",
-  "find": "{ runners: set.runners, tests: set.tests }, opt);",
-  "replace": "{ runners: set.runners, tests: set.tests }, {});",
-  "expect_red": "錨: 当てる前に答えの決まった的を確かめ、いつも同じ答えを言う器を捕まえる",
-  "promise": "PRM-62",
-  "why": "★ **錨をその回の選択肢で当てないと、早止めの道だけが壊れた器（--early の回はいつも red）が錨をすり抜ける**（ratchetreview の査読で実測、2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/base-cache.ts",
-  "find": "for (const b of bases.values()) if (!b.done || Object.values(b.results).some((v) => v !== \"pass\")) return false;",
-  "replace": "for (const b of bases.values()) if (!b.done) return false;",
-  "expect_red": "空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）",
-  "promise": "PRM-63",
-  "why": "★ **赤い土台を使い回すと、同じ版の次の束も的を当てられない（土台が赤なら当てない）**（Python の器の save_base_cache と同じ。2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/base-cache.ts",
-  "find": "if (c.head !== head || !c.runners",
-  "replace": "if (!c.runners",
-  "expect_red": "空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）",
-  "promise": "PRM-38",
-  "why": "★ **違う版で測った土台を使い回すと、元から赤い検査を緑と読んで変異を当てる**（2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "for (const d of done) if (d.m.key) res[d.m.key] = d.o.result;",
-  "replace": "for (const d of done) if (d.m.key) res[d.m.key] = \"red\";",
-  "expect_red": "空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）",
-  "promise": "PRM-63",
-  "why": "★ **点検の台帳は鍵ごとの結果で「当てた時刻」を進める。結果を取り違えると、届かない的が当てた顔で 1 周後ろへ回る**（2026-10-05、P1）",
   "by": "skill"
  },
  {
   "file": "packages/core/src/runner.ts",
   "find": "  for (const p of current.pids ?? []) { try { process.kill(-p, \"SIGKILL\"); }",
   "replace": "  for (const p of [] as number[]) { try { process.kill(-p, \"SIGKILL\"); }",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない",
-  "promise": "PRM-210",
+  "expect_red": "TS の試験 test_runner.ts: 外から止めると、同時に走っている走らせ役の組を 1 つも残さない",
+  "promise": "PRM-58",
   "why": "★ **並列の回に入口を止めて、最後の 1 組しか止めないと、ほかの走らせ役が写しの外で走り続け、印の無いまま点検が重なる**（2026-10-05、段6 E。試験の作り物が最初は出力の後に時刻を書いていて、生き残った子が閉じた管で落ち、この壊れを隠していた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "Array.from({ length: Math.min(jobs, idx.length) }",
-  "replace": "Array.from({ length: 1 }",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない",
-  "promise": "PRM-210",
-  "why": "★ **-j を受けても働き手が 1 人なら、並列のつもりで直列に走る（遅いだけで黙る）**（2026-10-05、段6 E）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "    } catch (e) {\n      r = { result: \"died\"",
-  "replace": "    } catch (e) {\n      throw e; r = { result: \"died\"",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **並列: -j n は n 本を同時に当て、1 本ずつと同じ結果を出し、止めても子の組・写し・印を残さない",
-  "promise": "PRM-210",
-  "why": "★ **-j のとき 1 本の的が投げて働き手が拒まれると、ほかの働き手の走らせ役の組と写しが残ったままプロセスが終わる**（ratchetreview の査読で実測、2026-10-05、段6 E）",
   "by": "skill"
  },
  {
@@ -2507,33 +2363,6 @@
   "expect_red": "TS の試験 test_mutation_harness.ts: **土台も「緑」だけでなく「最後まで走った」ことを見る",
   "promise": "PRM-9",
   "why": "★ **走り切らない土台で的を当てると、効いたのか元から赤いのか判じられない**（2026-10-06、切り替えの PR）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "    console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r }));",
-  "replace": "    void r;",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **進捗: 的が終わるたびに 1 行出す",
-  "promise": "PRM-14",
-  "why": "★ **的ごとの行を出さないと、手元 CI の鼓動が最後の行のまま凍る**（2026-10-06、切り替えの PR。B⑤ の 88 分）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  renameSync(tmp, resultJson);",
-  "replace": "  writeFileSync(resultJson, readFileSync(tmp, \"utf-8\"));",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 変異の器: 的ごとの判定の file は、全部当て終えた後にだけ書く",
-  "promise": "PRM-40",
-  "why": "★ **一時の file から入れ替えないと、書きかけの判定の file を点検が読みうる**（2026-10-06、切り替えの PR）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "      writeRecord([], \"not_needed\");",
-  "replace": "      void 0;",
-  "expect_red": "TS の試験 test_mutation_harness.ts: 走行の記録: **変異の器の出口 2 つ（当て終えた・当てる的が 0）で記録を締める",
-  "promise": "PRM-48",
-  "why": "★ **0 本の回が記録を残さないと、走らなかった回と見分けられない**（2026-10-06、切り替えの PR）",
   "by": "skill"
  },
  {
@@ -2600,24 +2429,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  const dir = join(state, \"runs\", \"generic\", selection);",
-  "replace": "  const dir = join(state, \"runs\", \"generic\");",
-  "expect_red": "空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す",
-  "promise": "PRM-38",
-  "why": "★ **記録を 1 つの置き場に混ぜると、点検の only_keys の記録が全件・絞りの記録を押し流す**（2026-10-06、切り替えの後の直し。ratchetreview の査読）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "rc: o.rc, broke: o.early === true,",
-  "replace": "rc: o.rc, broke: false,",
-  "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
-  "why": "★ **早く止めた的を止めていないと書くと、巻き添え（下限）が全部に見え、重なりを数え違える**（2026-10-06、切り替えの後の直し。対応表の再構成で見つけた）",
-  "by": "skill"
- },
- {
   "file": "scripts/mutation_idle.mts",
   "find": "if (age === null || age + 2 < written) continue;",
   "replace": "if (age === null) continue;",
@@ -2660,15 +2471,6 @@
   "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す",
   "promise": "PRM-46",
   "why": "★ **狙う壊し方の無い検査を出さないと、測っていない検査が生きているように見える**（2026-10-06、骨子と実装の計画の 1 番）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    early_marked: true,",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-59",
-  "why": "★ **早止めを書く版だと記録に残さないと、約束の報告がどの重なりも確かと言えない**（2026-10-06、骨子と実装の計画の 1 番）",
   "by": "skill"
  },
  {
@@ -2813,24 +2615,6 @@
   "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
   "promise": "PRM-24",
   "why": "★ **事前確認で落ちた理由を残さないと、何本落ちても原因が数えられない（PR #9 で 92 本）**（2026-10-08、P3: Python の器の的 281 から移した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  if (!has(\"--baseline\")) args.push(\"--baseline\");\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **土台が信用できない的は当てない",
-  "promise": "PRM-11",
-  "why": "★ **本番の既定で --baseline を付けないと、土台を測らず、元から赤い検査を狙う的を not_red と読む**（2026-10-08、P3: Python の器の的 512 から移した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  if (args.includes(\"--no-anchors\")) {\n    console.error(msg(\"run.production_no_anchors\"));",
-  "replace": "  if (false) {\n    console.error(msg(\"run.production_no_anchors\"));",
-  "expect_red": "TS の試験 test_mutation_harness.ts: 変異の器: **本番の命令（手元 CI・GitHub の CI・空いている時の点検）に --no-anchors を付けない",
-  "promise": "PRM-44",
-  "why": "★ **本番の既定と --no-anchors の組を通すと、本番で錨を飛ばせる**（2026-10-08、P3: Python の器の的 517 から移した）",
   "by": "skill"
  },
  {
@@ -3578,15 +3362,6 @@
   "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す",
   "promise": "PRM-46",
   "why": "★ **1 行に並べる的が 1 本の約束の尾に、残した数を足さないと、切ったことが読めない**（G3-2 の査読: 尾を消しても試験が緑だった）（2026-10-11）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "const failedDone = done.filter((d) => failsRun(d.m, d.o.result));",
-  "replace": "const failedDone = done.filter((d) => d.o.result !== \"red\");",
-  "expect_red": "TS の試験 test_runner.ts: 意味の同じ変異（G3-3）: 宣言した的は赤くなければ回を落とさず別に数え、赤になれば宣言の誤りとして回を落とす",
-  "promise": "PRM-130",
-  "why": "★ **走行が宣言を読まないと、意味の同じ変異を毎回失敗に数える**（2026-10-11、G3-3。CardDemo の全件の走行で見つけた）",
   "by": "skill"
  },
  {
@@ -4784,42 +4559,6 @@
   "expect_red": "TS の試験 test_gate_analogy.ts: 人が選ぶ門（使わないと決める置き場）: 使う人が使わないと決めたカードとたとえは妥当でも止め、置き場は許しの語があっても書かせず、読めなければ止めずに知らせ、置き場の版を記録に添えて置き場の文は書かない",
   "promise": "PRM-142",
   "why": "★ **記録に置き場の版が無いと、集めた記録がどの「使わない」で判じたかを読めない**（2026-10-14、G8-4d）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/load.ts",
-  "find": "if (k === null || mine.has(pid)) continue;",
-  "replace": "if (k === null) continue;",
-  "expect_red": "TS の試験 test_load.ts: ほかの重い走行（負荷の記録）: この走行の木（自分・子孫・呼んだ手元 CI）は数えず、ほかの走行は木ごとに 1 つ数える",
-  "promise": "PRM-147",
-  "why": "★ **自分の木を数えると、自分の契約試験や呼んだ手元 CI を「ほかの走行」と読み、いつも重なって見える**（2026-10-15、負荷の記録）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/load.ts",
-  "find": "    if (under) continue;\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_load.ts: ほかの重い走行（負荷の記録）: この走行の木（自分・子孫・呼んだ手元 CI）は数えず、ほかの走行は木ごとに 1 つ数える",
-  "promise": "PRM-147",
-  "why": "★ **木ごとに 1 つにしないと、ほかの走行 1 つが起こした契約試験の数だけ重なりが増えて見える**（2026-10-15、負荷の記録）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/load.ts",
-  "find": "if (c === null) { this.peersUnknown = true; return; }",
-  "replace": "if (c === null) return;",
-  "expect_red": "TS の試験 test_load.ts: 負荷の見張り（負荷の記録）: 始めと終わりの平均・1 分平均の最大・ほかの走行の最大数を残し、1 度でも数えられなければ最大は null",
-  "promise": "PRM-147",
-  "why": "★ **数えられなかった回を覚えないと、測っていないのに「ほかの走行は 0」と書く**（2026-10-15、負荷の記録）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner-record.ts",
-  "find": "    ...(a.load ? { load: a.load } : {}),\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_load.ts: 記録の欄（負荷の記録）: 走行の load と的ごとの load1 は、渡したときだけ書く（渡さなければ今までと同じ形）",
-  "promise": "PRM-147",
-  "why": "★ **load の欄を書かないと、見張った負荷が記録に残らず、重さか重なりかを後から分けられない**（2026-10-15、負荷の記録）",
   "by": "skill"
  },
  {
@@ -6515,15 +6254,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "  for (const d of done) if (d.m.key && d.o.collateral.length) collateral[d.m.key] = d.o.collateral;",
-  "replace": "",
-  "expect_red": "空いている時の点検の口: 鍵で選び、鍵ごとの結果を書き、同じ版の土台を使い回す（赤い土台は使い回さない）",
-  "promise": "PRM-226",
-  "why": "★ 結果の file に巻き添えを書かないと、点検は全員で採点しても巻き添えを 0 と台帳に残す（2026-11-16）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/report.ts",
   "find": "    if (w) {",
   "replace": "    if (false) {",
@@ -7298,24 +7028,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "const src = snap.root;",
-  "replace": "const src = repo;",
-  "expect_red": "TS の試験 test_run_mutation_snapshot.ts: 走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる",
-  "promise": "PRM-254",
-  "why": "走り始めの写しを使わず生きた木から的ごとに写す（2026-11-20、Exit Zero 3 の E）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "process.on(\"exit\", dropSnap);",
-  "replace": "process.on(\"exit\", () => {});",
-  "expect_red": "汎用の走らせ役 段4: 今の器と新しい芯の走行の記録を的の鍵で比べ、分かれてよい所と比べない所を分ける",
-  "promise": "PRM-254",
-  "why": "走り始めの写しを終わりに消さないと、一時置き場に残り続ける（入口を止めたときも）",
-  "by": "skill"
- },
- {
   "file": "scripts/ci_local.mts",
   "find": "    if (keyAtEnd !== keyAtStart) {",
   "replace": "    if (false) {",
@@ -7329,7 +7041,7 @@
   "find": "  if (linked.length) {",
   "replace": "  if (false) {",
   "expect_red": "TS の試験 test_runner.ts: link_dirs: 張った道は写しの中で追跡外の file に見えない",
-  "promise": "PRM-254",
+  "promise": "PRM-942",
   "why": "張った道を写しの中で除外しないと、`node_modules/` の無視では外れず、走り始めの写しが「書き換えあり」になり土台の控えの head も取れない（2026-11-20 の査読）",
   "by": "skill"
  },
@@ -7352,20 +7064,11 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "if (!ownObjects(snap.root))",
-  "replace": "if (!true)",
-  "expect_red": "TS の試験 test_run_mutation_snapshot.ts: 走行中に元で HEAD を巻き戻して gc で object を消しても",
-  "promise": "PRM-258",
-  "why": "走り始めの写しが元の object を借りたままだと、走行中に元で gc --prune=now をしたとき、後の的の写しが履歴を読めない（2026-11-20）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/runner.ts",
   "find": "[\"-C\", root, \"repack\", \"-a\", \"-d\", \"-q\"]",
   "replace": "[\"-C\", root, \"repack\", \"-d\", \"-q\"]",
-  "expect_red": "TS の試験 test_run_mutation_snapshot.ts: 走行中に元で HEAD を巻き戻して gc で object を消しても",
-  "promise": "PRM-258",
+  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
+  "promise": "PRM-1165",
   "why": "-a が無いと alternates 越しの object を自分の pack に入れないまま alternates を外し、写しが履歴を読めない（2026-11-20）",
   "by": "skill"
  },
@@ -12058,48 +11761,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "`mutation-run-generic-${treeKey}.txt`",
-  "replace": "\"mutation-run-generic-1.txt\"",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異器が、道ごとの名前で印を置く**",
-  "promise": "PRM-36",
-  "why": "印の名前が道ごとでないと、別の木の走行が互いの印を消し、重なりの番人が見落とす（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "for (const f of [groupsFile, mark]) {",
-  "replace": "for (const f of [groupsFile]) {",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異器が、走行中に印を置いて、終わりに消す**",
-  "promise": "PRM-37",
-  "why": "終わりに印を消さないと、済んだ走行が走行中に見え、点検と手元 CI が始まらない（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/ledger.ts",
   "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
   "replace": ".map((k) => JSON.stringify(k))",
   "expect_red": "TS の試験 test_contract_parts.ts: 変異の器: 的の鍵は台帳の項目の中身から作る（欄の順に依らず、中身が 1 文字でも変われば別の鍵）",
   "promise": "PRM-39",
   "why": "鍵から中身の値を落とすと、的の中身を変えても同じ鍵になり、古い結果が使い回される（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\"] as const",
-  "replace": "[\"SIGINT\", \"SIGHUP\"] as const",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 変異の器: SIGTERM でも後始末（印・写し）を通す（空いている時の点検は群れごと SIGTERM で止める）",
-  "promise": "PRM-43",
-  "why": "SIGTERM の後始末を外すと、点検が止めた走行の印と写しが残る（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/run-mutation.ts",
-  "find": "await Promise.all(",
-  "replace": "void Promise.all(",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 変異の器: 的ごとの判定の file は、全部当て終えた後にだけ書く",
-  "promise": "PRM-40",
-  "why": "当て終えるのを待たないと、判定が揃う前に file を書く段へ進む（2026-12-24、的の無い約束の棚卸し）",
   "by": "skill"
  },
  {
@@ -12200,7 +11867,8 @@
   "promise": "PRM-490",
   "why": "台本を変えた PR を見なくなる（2026-12-24）",
   "by": "skill"
- }, {
+ },
+ {
   "file": ".vicara/follow.json",
   "find": "\\\\.github/workflows/.+\\\\.ya?ml|",
   "replace": "",
@@ -14821,132 +14489,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "k % n === i - 1",
-  "replace": "k % n <= i - 1",
-  "expect_red": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
-  "promise": "PRM-1040",
-  "why": "同じ的が 2 つ以上の分割に入り、時間がむだになって、まとめが断る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "if (i < 1 || i > n) return null;",
-  "replace": "if (i < 1) return null;",
-  "expect_red": "TS の試験 test_mutation_results.ts: 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
-  "promise": "PRM-1040",
-  "why": "3/2 のような指定が空の分割として通り、打ち間違いに気づけない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "shards.filter((s) => s.head && s.head !== head)",
-  "replace": "shards.filter((s) => s.head && s.head === \"\")",
-  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
-  "promise": "PRM-1041",
-  "why": "別の commit で走った結果が混ざり、いまのコードの結果のように残る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"missing\", rows",
-  "replace": "if (!got.size) add(\"missing\", rows",
-  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
-  "promise": "PRM-1041",
-  "why": "分割の 1 つが落ちても、残りだけで通しの要約ができる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "if (problems.length) return",
-  "replace": "if (problems.length > 1) return",
-  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
-  "promise": "PRM-1041",
-  "why": "食い違いが 1 種類なら要約を作ってしまう",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/mutation-results.ts",
-  "find": "if (!m.summary) stop(",
-  "replace": "if (!m.summary && !write(out, \"\")) stop(",
-  "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
-  "promise": "PRM-1041",
-  "why": "通しでない結果で、前の要約を消してしまう",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "return isEquivalent(row) ? \"equivalent\" : \"survived\";",
-  "replace": "return \"equivalent\";",
-  "expect_red": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
-  "promise": "PRM-1042",
-  "why": "生き残りが、動きの変わらない的として残り、試験の穴に気づけない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "return `not_judged:${result}`;",
-  "replace": "return \"red\";",
-  "expect_red": "TS の試験 test_mutation_results.ts: 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
-  "promise": "PRM-1042",
-  "why": "走らせ役が落ちた的が赤（守れている）に数えられる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/mutation-results.ts",
-  "find": "process.exit(m.attention.length ? 1 : 0);",
-  "replace": "process.exit(0);",
-  "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
-  "promise": "PRM-1043",
-  "why": "生き残りが在っても走行が緑で終わり、誰も見ない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "else none.push(key);",
-  "replace": "else if (kind) none.push(key);",
-  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
-  "promise": "PRM-1044",
-  "why": "中身の変わった的が、記録の無い数から落ちる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "const { key: _k, ...content } = row;",
-  "replace": "if (row.key) return row.key; const { key: _k, ...content } = row;",
-  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
-  "promise": "PRM-1044",
-  "why": "手書きの番号の台帳で、中身を直した的に古い赤が残る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "kind = isEquivalent(r) ? \"equivalent\" : \"survived\";",
-  "replace": "kind = String(kind);",
-  "expect_red": "TS の試験 test_mutation_results.ts: 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
-  "promise": "PRM-1044",
-  "why": "宣言を外しても生き残りに数えず、決めの無い生き残りを見落とす",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"twice\", twice);",
-  "replace": "",
-  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
-  "promise": "PRM-1041",
-  "why": "1 本の的に結果が 2 つ在っても、どちらかを黙って捨てる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/mutation-results.ts",
-  "find": "add(\"unknown_key\", unknown);",
-  "replace": "",
-  "expect_red": "TS の試験 test_mutation_results.ts: まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
-  "promise": "PRM-1041",
-  "why": "別の台帳の結果が混ざっても気づかない",
-  "by": "skill"
- },
- {
   "file": "scripts/boxes.mts",
   "find": "add(\"門\", \"maynae\", `${UPSTREAM.hooks}/${basename(script)}`, event);",
   "replace": ";",
@@ -15520,15 +15062,6 @@
   "expect_red": "TS の試験 test_contract_parts.ts: **PR の絞り: 的の一覧が 1 MiB を超えても",
   "promise": "PRM-1061",
   "why": "的の一覧が 1 MiB を超えると前の版が読めず、どの PR も全部の的を当てる（#60 で 1,816 本、約 82 分）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/select.ts",
-  "find": "/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });",
-  "replace": "/mutations.json`], { encoding: \"utf-8\" });",
-  "expect_red": "的の選び方: 差分・鍵・名前で選び、絞れないときは言ったうえで全件に戻る",
-  "promise": "PRM-61",
-  "why": "台帳が 1 MiB を超えると前の版の鍵が読めず、全部の的を新しいと数える",
   "by": "skill"
  },
  {
@@ -16494,7 +16027,7 @@
   "why": "git や殻が走らせる場所へ書く本文を、起こせないと読む（2026-12-27）",
   "by": "skill"
  },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "  if (STARTS.test(t)) return false;\n",
     "replace": "",
@@ -16503,7 +16036,7 @@
     "why": "点の後の名・値として渡す eval で起こす python を、命令を起こせない字と読む",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "raw.normalize(\"NFKC\").replace(/\\\\\\r?\\n/gu, \" \")",
     "replace": "raw",
@@ -16512,7 +16045,7 @@
     "why": "似た字と、\\ でつないだ行に隠れた os.system を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (f && !PY_OK.has(f[1] ?? f[2])) return false;",
     "replace": "",
@@ -16521,7 +16054,7 @@
     "why": "同じ行の 2 つ目の from で取り込む、知らない部品を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "!m[2].split(\",\").every((w) => PY_OK.has(w.trim().split(/\\s+as\\s+/u)[0]))",
     "replace": "false",
@@ -16530,7 +16063,7 @@
     "why": "同じ行の 2 つ目の import で取り込む、知らない部品を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (x === \"timeout\") {",
     "replace": "if (x === \"timeout-\") {",
@@ -16539,7 +16072,7 @@
     "why": "timeout の後ろの命令を確かめない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(w[k] ?? \"\").startsWith(\"-\") && !/^-[vV]$/u.test(w[k]); ) k++;",
     "replace": "false; ) k++;",
@@ -16548,7 +16081,7 @@
     "why": "command -p と time -p の後ろの命令を確かめない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|\\w*(?:EDITOR|VISUAL|PAGER|BROWSER)",
     "replace": "",
@@ -16557,7 +16090,7 @@
     "why": "EDITOR に入れた殻を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "    if (handsOver(h, w.slice(k + 1))) return null;\n",
     "replace": "",
@@ -16566,7 +16099,7 @@
     "why": "file を走らせる旗（node --run・git -c）を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "        if (flat.replace(/\\$\\([^()]*\\)/gu, \"\").includes(\"$(\")) return null;",
     "replace": "",
@@ -16575,7 +16108,7 @@
     "why": "入れ子の置換の外側の命令を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": ".split(/[;|\\n]|(?<![<>])&(?!>)/u)",
     "replace": ".split(/\\n/u)",
@@ -16584,7 +16117,7 @@
     "why": "二重引用の置換の、2 つ目の段を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (later && said.length && (",
     "replace": "if (false && (",
@@ -16593,7 +16126,7 @@
     "why": "printf が開く改行の後ろの os.system を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (!runsKnown(",
     "replace": "if (false && !runsKnown(",
@@ -16602,7 +16135,7 @@
     "why": "書いた字を、前から在る台本へ渡す命令を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (bare && /[$`\\\\]/u.test(l)) return null;",
     "replace": "",
@@ -16611,7 +16144,7 @@
     "why": "区切りの引用が無い本文の、殻が開く字を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": ".replace(/[\\\\'\"]/gu, \"\")",
     "replace": "",
@@ -16620,7 +16153,7 @@
     "why": "\\ で割った送りの綴りを見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "aliases)\\.[\\w-]+)(?:\\/|$)/iu",
     "replace": "aliases)\\.[\\w-]+)(?:\\/|$)/u",
@@ -16629,7 +16162,7 @@
     "why": "大文字で書いたフックの置き場を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "return bodies === 1 && !a.some(",
     "replace": "return true || !a.some(",
@@ -16638,7 +16171,7 @@
     "why": "標準入力から読ませる台本 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "return a[n + 1] === \"JQ\";",
     "replace": "return true;",
@@ -16647,7 +16180,7 @@
     "why": "判じずに渡した -c の本文 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "new Set([\"do\", \"then\", \"else\", \"elif\",",
     "replace": "new Set([\"do\", \"then\", \"else\",",
@@ -16656,7 +16189,7 @@
     "why": "elif の後の台本 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "const SWAPS = new Set([\"cp\",",
     "replace": "const SWAPS = new Set([",
@@ -16665,7 +16198,7 @@
     "why": "写して上書きした台本 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "const SWAPS_GIT = new Set([\"checkout\",",
     "replace": "const SWAPS_GIT = new Set([",
@@ -16674,7 +16207,7 @@
     "why": "git が戻した台本 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "\\.git(?:\\/|[\"'`])|",
     "replace": "\\.git\\/|",
@@ -16683,7 +16216,7 @@
     "why": "部品でつないだ git のフックの置き場 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(?=[\\s;&|)<>]|$)/u.exec(l.slice(i))",
     "replace": "/u.exec(l.slice(i))",
@@ -16692,7 +16225,7 @@
     "why": "区切りの後ろに字が続く heredoc の、本文の後の送り を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "names.set(x, \"$?\");   // read sets",
     "replace": "0;   // read sets",
@@ -16701,7 +16234,7 @@
     "why": "read が決めた名の台本 を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": ".vicara/follow.json",
     "find": "\"textNeedsCode\": true",
     "replace": "\"textNeedsCode\": false",
@@ -16710,7 +16243,7 @@
     "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(f) => mine(f)",
     "replace": "(f) => false",
@@ -16719,7 +16252,7 @@
     "why": "この命令が丸ごと書いた台本を走らせるだけで止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(OWN_TOOL.test(openName(f, names) ?? \"\") || ",
     "replace": "(",
@@ -16728,7 +16261,7 @@
     "why": "repo の台帳の道具を走らせるだけで止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (!whole.has(nameOf(f) ?? \"\")) return false;",
     "replace": "",
@@ -16737,7 +16270,7 @@
     "why": "先に在った台本を走らせる形を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (edits) return false;",
     "replace": "",
@@ -16746,7 +16279,7 @@
     "why": "書いた台本を sed -i や PR の取り出しで替える形を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "return alone(f);",
     "replace": "return true;",
@@ -16755,7 +16288,7 @@
     "why": "書いた台本をほかの段が書き替える形を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|| (!added && !edits",
     "replace": "|| (!edits",
@@ -16764,7 +16297,7 @@
     "why": "試験に書き足した送りを見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "sure && name !== null",
     "replace": "name !== null",
@@ -16773,7 +16306,7 @@
     "why": "走らないことが在る書き込みを信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "`${cds}:${p}`",
     "replace": "`0:${p}`",
@@ -16782,7 +16315,7 @@
     "why": "移った先の同じ名の台本を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|| known(y));",
     "replace": "|| true);",
@@ -16791,7 +16324,7 @@
     "why": "node --test に渡した台本を見落とし、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "step.slice(-20))) step += \" \";",
     "replace": "step.slice(-20))) step += \"\";",
@@ -16800,7 +16333,7 @@
     "why": "空白なしの > の書き先を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "&& x !== \"/dev/null\") to.push(x);",
     "replace": "&& x !== \"/dev/null\" && w.length) to.push(x);",
@@ -16809,7 +16342,7 @@
     "why": "段の頭の書き先を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (WRITES.test(s)) return null;",
     "replace": "",
@@ -16818,7 +16351,7 @@
     "why": "--output で替えた試験を信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "plain(x) && !GLOB.test(x) &&",
     "replace": "plain(x) &&",
@@ -16827,7 +16360,7 @@
     "why": "型の名で替えた台本を信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(GLOB.test(args.at(-1) ?? \"\")",
     "replace": "(false",
@@ -16836,7 +16369,7 @@
     "why": "型で当てた git の hooks への写しを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (x.includes(\"\\\\\")) return false;",
     "replace": "",
@@ -16845,7 +16378,7 @@
     "why": "逃がした字の名で替えた台本を信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "w.some((x) => x.toLowerCase().includes(base(f)))",
     "replace": "w.some((x) => x.includes(base(f)))",
@@ -16854,7 +16387,7 @@
     "why": "大文字の名で替えた台本を信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|$)/gu, \" \").includes(\">\")) return null;",
     "replace": "|$)/gu, \" \").includes(\">>>\")) return null;",
@@ -16863,7 +16396,7 @@
     "why": "引用の中の置換の書き先を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": ">{1,2}(?:[ \\t]*\\/dev\\/null|&\\d)(?=",
     "replace": ">{1,2}(?:[ \\t]*\\/dev\\/zero|&\\d)(?=",
@@ -16872,7 +16405,7 @@
     "why": "引用の中の置換で /dev/null へ捨てる、ふだんの命令を止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "/\\\\[\"']/u.test(m[1])",
     "replace": "/\\\\[\"']/u.test(\"\")",
@@ -16881,7 +16414,7 @@
     "why": "字でしかない引用符の間に隠した書き先を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(?:--ou\\S*|-fprint",
     "replace": "(?:--output\\S*|-fprint",
@@ -16890,7 +16423,7 @@
     "why": "略した --output で替えた試験を信じ、公開の repo への送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|| rest.some((x) => /^(?:-[a-zA-Z]*t|--t)/u.test(x))",
     "replace": "",
@@ -16899,7 +16432,7 @@
     "why": "cp -t で型の場所へ写す形を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (m[1].includes(\"#\")) return null;",
     "replace": "",
@@ -16908,7 +16441,7 @@
     "why": "註の引用符が隠した書き先を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "sed -n (?:'[\\\\d,$; p]+'|",
     "replace": "sed -n (?:'[\\\\d,$; pw./a-z-]+'|",
@@ -16917,7 +16450,7 @@
     "why": "番号のほかの字を含む sed の台本を読まずに通し、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "const PLAIN_ARG = `[^\\\\s;&|()<>'\"\\\\\\\\-]",
     "replace": "const PLAIN_ARG = `[^\\\\s;&|()<>'\"\\\\\\\\]",
@@ -16926,7 +16459,7 @@
     "why": "台本の後ろの、もう 1 つの旗を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "|\"[^-\"\\\\\\\\\\`(]",
     "replace": "|'[^']*'|\"[^-\"\\\\\\\\\\`(]",
@@ -16935,7 +16468,7 @@
     "why": "台本の後ろの引用した旗を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "\"head\".padEnd(m.length)",
     "replace": "m",
@@ -16944,7 +16477,7 @@
     "why": "番号で行を出すだけの sed を止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "\"export\", \"unset\", ",
     "replace": "\"export\", \"unset\", \"sed\", \"awk\", ",
@@ -16953,7 +16486,7 @@
     "why": "決まった形でない sed と awk を読まずに通し、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "[^\\/\\\\\\n]*\\/g?$/u;",
     "replace": "[^\\/\\\\\\n]*\\/.*$/u;",
@@ -16962,7 +16495,7 @@
     "why": "置き換えの旗の w を見落とし、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "step.replace(ONE_SWAP, \"tee\")",
     "replace": "step.replace(ONE_SWAP, \"head\")",
@@ -16971,7 +16504,7 @@
     "why": "sed -i が書く先を調べず、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (c === \"'\" && whole && (q ? SWAP",
     "replace": "if (false && whole && (q ? SWAP",
@@ -16980,7 +16513,7 @@
     "why": "素の置き換えの sed -i を止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "swapped ||= t !== step;",
     "replace": "",
@@ -16989,7 +16522,7 @@
     "why": "sed -i を file を替えうる段に数えず、替わった台本を走らせる形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (t.includes(\"$\")) whole.clear();",
     "replace": "if (t.includes(\"$\")) ;",
@@ -16998,7 +16531,7 @@
     "why": "変数の在る名への書きを見落とし、替わった台本を走らせる形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "[<>&-]|\\d+(?:[<>]|$)",
     "replace": "[<>&-]|\\d+",
@@ -17007,7 +16540,7 @@
     "why": "数字で始まる道を調べず、git の hooks へ書く形を通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "; then setopt no_nomatch; fi`",
     "replace": "; then :; fi`",
@@ -17016,7 +16549,7 @@
     "why": "行は在るのに、設定が効かない（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "if (!had.split(\"\\n\").includes(line)) ",
     "replace": "",
@@ -17025,7 +16558,7 @@
     "why": "行事のたびに行が増える（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "(had && !had.endsWith(\"\\n\") ? \"\\n\" : \"\") + ",
     "replace": "",
@@ -17034,7 +16567,7 @@
     "why": "前の行の尾に付いて、両方が壊れる（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "if (d.hook_event_name !== \"SessionStart\") return;",
     "replace": "",
@@ -17043,7 +16576,7 @@
     "why": "関わりの無い行事で file を書く（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "[ -n \"\\${ZSH_VERSION:-}\" ]",
     "replace": "true",
@@ -17052,7 +16585,7 @@
     "why": "bash では setopt が無く、命令のたびに誤りが出る（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": " && [ ! -e ${quote(off)} ]",
     "replace": "",
@@ -17061,7 +16594,7 @@
     "why": "悪くなっても、開き直すまで切れない（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "s.replaceAll(\"'\", \"'\\\\''\")",
     "replace": "s",
@@ -17070,7 +16603,7 @@
     "why": "置き場の名に引用符が在ると、行が読めない（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "if (!file) return",
     "replace": "if (!file) throw",
@@ -17079,7 +16612,7 @@
     "why": "file を渡さない版で、門が落ちる（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "catch { return record(d, \"note\", \"shell_env_failed\", { source: d.source }); }",
     "replace": "catch { return; }",
@@ -17088,7 +16621,7 @@
     "why": "書けなかったことが、どこにも残らない（2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/shell-env.mts",
     "find": "  record(d, \"note\", \"shell_env_set\", { source: d.source });",
     "replace": "  appendFileSync(join(process.env.HOME ?? \".\", \".zshrc\"), line);\n  record(d, \"note\", \"shell_env_set\", { source: d.source });",
@@ -17097,7 +16630,7 @@
     "why": "利用者の端末の設定が変わる（オーナーの条件、2026-12-27）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "days < 1 ? left : left / days",
     "replace": "left / days",
@@ -17106,7 +16639,7 @@
     "why": "リセットまで 1 日を切ると、残りより多く使えると出る",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "left = 100 - v.seven",
     "replace": "left = v.seven",
@@ -17115,7 +16648,7 @@
     "why": "使った % を残りと出す",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (inc <= 0) continue;",
     "replace": "",
@@ -17124,7 +16657,7 @@
     "why": "止まっている会話が描き直した古い % から、今日の % を数える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "&& r.resets === v.resets",
     "replace": "",
@@ -17133,7 +16666,7 @@
     "why": "前の枠の % から、今日の % を数える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "Math.max(v.from.t, dayStart - BASE_AGE)",
     "replace": "v.from.t",
@@ -17142,7 +16675,7 @@
     "why": "この機械が何日か休んだ後、その間の分まで今日と出る",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "v.from.t >= dayStart ? v.from.seven : before",
     "replace": "before",
@@ -17151,7 +16684,7 @@
     "why": "今日リセットした枠で、リセットの前の % から数える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "inc = r.cost - p;",
     "replace": "inc = r.cost < p ? r.cost : r.cost - p;",
@@ -17160,7 +16693,7 @@
     "why": "再開した会話が前の低い額を出すと、使っていない額が割合に入る（2026-12-06 の記録で約 $173）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (r.t > now) continue;",
     "replace": "",
@@ -17169,7 +16702,7 @@
     "why": "先の時刻の行を数える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (r.t >= weekStart) week",
     "replace": "week",
@@ -17178,7 +16711,7 @@
     "why": "前の枠の額が今週の割合に入る",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (r.t >= dayStart) today",
     "replace": "if (r.t >= weekStart) today",
@@ -17187,7 +16720,7 @@
     "why": "昨日までの額が今日の割合に入る",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "r.sessions.filter((s) => s.todayShare >= 0.01)",
     "replace": "r.sessions.filter((s) => s.todayShare > 0)",
@@ -17196,7 +16729,7 @@
     "why": "1% に満たない会話まで 1 行に並ぶ",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (rest > 0) parts.push(",
     "replace": "if (false) parts.push(",
@@ -17205,7 +16738,7 @@
     "why": "小さい会話の分が、黙って消える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "s.todayShare >= 0.01 || s.weekShare >= 0.01",
     "replace": "s.todayShare >= 0.01",
@@ -17214,7 +16747,7 @@
     "why": "今日休んでいる会話が、今週いちばん使っていても表に出ない",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "const small = r.sessions.filter((s) => !big(s));",
     "replace": "const small: Spent[] = [];",
@@ -17223,7 +16756,7 @@
     "why": "表から小さい会話の分が消える",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/usage_report.mts",
     "find": "if (!v || v.resets * 1000 <= now)",
     "replace": "if (!v)",
@@ -17232,7 +16765,7 @@
     "why": "終わった枠の % を、いまの物として出す",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/usage-line.ts",
     "find": "[\\p{C}\\s]+",
     "replace": "[\\s]+",
@@ -17241,7 +16774,7 @@
     "why": "会話の名の制御文字が、名を出す画面を壊す",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/usage-line.ts",
     "find": ".slice(0, 40)",
     "replace": "",
@@ -17250,7 +16783,7 @@
     "why": "長い題が 1 行を埋める",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "groups.filter((g) => g.times >= 2).map((g) => ({ ...g,",
     "replace": "groups.map((g) => ({ ...g,",
@@ -17259,7 +16792,7 @@
     "why": "1 回きりの束まで読ませ、読みの費用が増える",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "g.items[Math.floor(i * g.items.length / PER)]) }))",
     "replace": "g.items[i]) }))",
@@ -17268,7 +16801,7 @@
     "why": "束の頭の 10 件だけを読み、週の後ろの失敗を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "xs.push(x); by.delete(n);",
     "replace": "xs.push(x);",
@@ -17277,7 +16810,7 @@
     "why": "同じ例を 2 つの形に数え、回が増える",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "(kind === \"FIT\" && !k.families.has(name) && !k.candidates.has(name)) || ",
     "replace": "",
@@ -17286,7 +16819,7 @@
     "why": "在りもしない記号に当たったことになり、失敗が案から消える",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "add = s.fresh.filter((x) => x.times >= ADD)",
     "replace": "add = s.fresh",
@@ -17295,7 +16828,7 @@
     "why": "1〜3 回の形まで足す案に出て、名簿が膨らむ",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "s.unread.length > all * 0.1",
     "replace": "s.unread.length > all",
@@ -17304,7 +16837,7 @@
     "why": "答えの欠けた一覧を、全部読んだように出す",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "typeof g.times !== \"number\" || ",
     "replace": "",
@@ -17313,7 +16846,7 @@
     "why": "形の違う file を、束が 0 の一覧と読む",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/failure_weekly.mts",
     "find": "x !== \"--second\" && x !== \"--model\"",
     "replace": "x === \"--second\" && x === \"--model\"",
@@ -17322,7 +16855,7 @@
     "why": "効かない旗を付けたまま走り、別の週を読んだつもりになる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "/^ +- name: *(.+?) *$/gm",
     "replace": "/^ +- name: *(.+?)$/gm",
@@ -17331,7 +16864,7 @@
     "why": "段の名の後ろの空きまで名に入り、在る行が「無い」と出る",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "...steps.filter((s) => !named.includes(s))",
     "replace": "...steps.filter(() => false)",
@@ -17340,7 +16873,7 @@
     "why": "CI の段を足して行を書き忘れても緑のまま",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "...live.filter(([, r]) => !steps.includes(r.where))",
     "replace": "...live.filter(() => false)",
@@ -17349,7 +16882,7 @@
     "why": "無くなった CI の段の行が残っても緑のまま",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "named.filter((w, i) => named.indexOf(w) !== i)",
     "replace": "named.filter(() => false)",
@@ -17358,7 +16891,7 @@
     "why": "同じ段の行が 2 つ在っても気づかない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "aims.some((m) => m.promise === r.promise\n      && m.file.endsWith(r.where.split(\"#\")[0]))",
     "replace": "aims.some((m) => m.promise === r.promise)",
@@ -17367,7 +16900,7 @@
     "why": "ほかの file の的しか無い約束を、CI の段の的と書いても緑のまま",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": "live = Object.entries(rows).filter(([, r]) => r.state !== \"引退\");",
     "replace": "live = Object.entries(rows);",
@@ -17376,7 +16909,7 @@
     "why": "引退と書いた行を在る行と数え、段のもれが出ない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/boxes.mts",
     "find": " + ciBad.length ? 1 : 0",
     "replace": " ? 1 : 0",
@@ -17385,7 +16918,7 @@
     "why": "CI の一覧のもれを出しても終了値が 0 で、赤にならない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/check-skills.yml",
     "find": "            --check-invocations .github/workflows",
     "replace": "            --self-check",
@@ -17394,7 +16927,7 @@
     "why": "CI の段が呼び出しの引数を見なくなっても緑のまま",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "const NODE_CALL = /(?:^|[\\s;&|(])node(?:\\s+-\\S+)*",
     "replace": "const NODE_CALL = /(?:^|[\\s;&|(])node",
@@ -17403,7 +16936,7 @@
     "why": "旗の後ろに道具の道が在る呼び出し（`node --test x.mts`）を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "if (!checked && !fs.length) {",
     "replace": "if (false) {",
@@ -17412,7 +16945,7 @@
     "why": "見た呼び出しが 0 件でも緑になる（直す前の形）",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": ".filter((l) => !/^\\s*(?:\\/\\/|\\/?\\*)/u.test(l))",
     "replace": "",
@@ -17421,7 +16954,7 @@
     "why": "註にだけ残った古い引数を、受け付けると読む",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": ".filter((l) => !/^\\s*#/u.test(l))",
     "replace": "",
@@ -17430,7 +16963,7 @@
     "why": "註にした呼び出しを、見た数に入れる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": ".replace(/\\\\\\n\\s*/gu, \" \")",
     "replace": "",
@@ -17439,7 +16972,7 @@
     "why": "`\\` で折った次の行の引数を見落とす",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "if (/^[$/~]/u.test(called)) { outside += 1; continue; }",
     "replace": "if (false) { outside += 1; continue; }",
@@ -17448,7 +16981,7 @@
     "why": "道が変数の呼び出しを「無い道具」と言う",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "...(copy ? [called.slice(copy.length)] : [])",
     "replace": "",
@@ -17457,7 +16990,7 @@
     "why": "checkout が別の名で置いた写しの道具を「無い道具」と言う",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "if (!sp) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_MISSING\", path, `${called} を呼んでいるが実在しない`));",
     "replace": "if (!sp) {",
@@ -17466,7 +16999,7 @@
     "why": "無い道具を呼んでいても、そうと言わない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/check_skill.mts",
     "find": "if (bad.length) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_BAD_FLAG\", path, `${called}",
     "replace": "if (false) {\n          fs.push(new Finding(\"FAIL\", \"INVOKE_BAD_FLAG\", path, `${called}",
@@ -17475,7 +17008,7 @@
     "why": "道具が受け付けない引数を渡していても緑のまま",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "[tip, ...left]",
     "replace": "[tip]",
@@ -17484,7 +17017,7 @@
     "why": "分かれ目と比べないと、手元に在って main が消した約束や、古い手元の main に無い約束を、語なしで弱められる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "const sides = [...new Set(",
     "replace": "const sides = [...new Set(left)].map((c) => parseAny(git(top, [\"show\", `${c}:./${file}`]))); void [...new Set(",
@@ -17493,7 +17026,7 @@
     "why": "main の先端と比べないと、squash で取り込んだ後の約束を、同じ枝の続きから語なしで弱められる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "weak.every((id) => !Object.hasOwn(side, id))",
     "replace": "weak.some((id) => !Object.hasOwn(side, id))",
@@ -17502,7 +17035,7 @@
     "why": "枝が足した約束と一緒なら、main の約束まで語なしで弱められる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "!theirs.has(canon(e))",
     "replace": "true",
@@ -17511,7 +17044,7 @@
     "why": "key の無い的は、main の物でも語なしで消せる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "keys.has(String(e.key))",
     "replace": "false",
@@ -17520,7 +17053,7 @@
     "why": "語で 1 度書き換えた main の的を、その後は語なしで何度でも書き換えられる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": " || former(e)",
     "replace": "",
@@ -17529,7 +17062,7 @@
     "why": "作り直しで key が替わった main の的を、枝が足した物と取り違えて、語なしで消せる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "(k in after && onlyBranch(before[k], after[k], side[k]))",
     "replace": "true",
@@ -17538,7 +17071,7 @@
     "why": "main の試験の行を、語なしで消したり書き換えたりできる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "![\"\", \"refs/remotes/origin/main\"].includes(first.trim())",
     "replace": "false",
@@ -17547,7 +17080,7 @@
     "why": "遠くの既定の枝が main でない repo で、関わりの無い main と比べて通す",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "if (left.length === 0) return null;",
     "replace": "",
@@ -17556,7 +17089,7 @@
     "why": "分かれ目が分からないまま、先端だけと比べて通す",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/promise-gate.ts",
     "find": "sides.includes(NOT_JSON) ? null : sides",
     "replace": "sides.filter((s) => s !== NOT_JSON)",
@@ -17565,7 +17098,7 @@
     "why": "main の台帳が読めないとき、比べる物が無いので何でも通る",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/promise-guard.mts",
     "find": "  if (v.decision === \"pass\" && rule === \"branch_only\") { record(d, \"pass\", \"branch_only\", extra); return; }\n",
     "replace": "",
@@ -17574,7 +17107,7 @@
     "why": "通した訳が別の名で残り、見張りの門が通した印を見つけられずに止める",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/ledger-watch.mts",
     "find": "\"upstream_removed\", \"branch_only\"]",
     "replace": "\"upstream_removed\"]",
@@ -17583,7 +17116,7 @@
     "why": "門が通した Edit を、次の道具の後で見張りの門が止める",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "i % Number(m[2]) === Number(m[1]) - 1",
     "replace": "i % Number(m[2]) === 0",
@@ -17592,7 +17125,7 @@
     "why": "どの分も同じ的を当て、残りの的が当たらない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "rc: all.length && !un.length ? 0 : 1",
     "replace": "rc: 0",
@@ -17601,7 +17134,7 @@
     "why": "結果の無い的・判定できない的が在っても緑になる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "return got.length === 1 ? got[0] : got.length ? \"twice\" : \"missing\";",
     "replace": "return got[0] ?? \"missing\";",
@@ -17610,7 +17143,7 @@
     "why": "同じ的の結果が 2 つ在っても気づかない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "if (st.status !== 0 || st.stdout.trim()) {",
     "replace": "if (false) {",
@@ -17619,7 +17152,7 @@
     "why": "書きかけの在る木で file を書き換える",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation-auto.yml",
     "find": "  schedule:\n    - cron: '17 20 * * 0'",
     "replace": "  #schedule:\n    #- cron: '17 20 * * 0'",
@@ -17628,7 +17161,7 @@
     "why": "週 1 の予定が消えると、手で押すまで当たらない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation-auto.yml",
     "find": "part=$(( (SHARD - 1) * 3 + i + 1 ))",
     "replace": "part=$(( (SHARD - 1) * 3 + 1 ))",
@@ -17637,7 +17170,7 @@
     "why": "3 つに 1 つの分しか当たらない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation-auto.yml",
     "find": "do wait \"$p\" || rc=1; done",
     "replace": "do wait \"$p\" || true; done",
@@ -17646,7 +17179,7 @@
     "why": "途中で落ちた分が在っても、その仕事が緑になる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation-auto.yml",
     "find": "parts/auto-*.json > report.txt 2>&1 || rc=$?",
     "replace": "parts/auto-*.json > report.txt 2>&1 || true",
@@ -17655,7 +17188,7 @@
     "why": "結果がそろわなくても、まとめが緑になる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "=== \"ETIMEDOUT\") return \"timeout\";",
     "replace": "=== \"ETIMEDOUT\") return \"died\";",
@@ -17664,7 +17197,7 @@
     "why": "終わらなくなる的が判定できない的に数えられ、走行が毎週赤になる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_auto.mts",
     "find": "if (apart && r.pid > 0) try { process.kill(-r.pid, \"SIGKILL\"); }",
     "replace": "try { void 0; }",
@@ -17673,7 +17206,7 @@
     "why": "止めた試験の子が残り、次の的の間も機械を使う",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation-auto.yml",
     "find": "    needs: shard\n    if: ${{ !cancelled() }}",
     "replace": "    needs: shard\n    if: false",
@@ -17682,304 +17215,7 @@
     "why": "まとめが飛ばされ、結果がそろわなくても走行が緑になる",
     "by": "skill"
   },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "if (!full) return due(\"full\", \"no_full\", targets);",
-    "replace": "if (!full) return due(\"none\", \"nothing\", []);",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
-    "promise": "PRM-1092",
-    "why": "一度も通しを走らせていない repo で、何も走らない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "changed * 100 >= total * LIMITS.percent",
-    "replace": "changed * 100 > total * LIMITS.percent",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
-    "promise": "PRM-1092",
-    "why": "ちょうど 10% が変わったときに全部を走らせない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "t.files.some((f) => s.files.has(f))",
-    "replace": "s.files.has(t.files[0])",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
-    "promise": "PRM-1092",
-    "why": "試験だけを弱めた変更を、変わったと数えない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "days >= LIMITS.days",
-    "replace": "days > LIMITS.days",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
-    "promise": "PRM-1092",
-    "why": "7 日の決まりが 1 日遅れる",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": " && changed > 0) return",
-    "replace": ") return",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
-    "promise": "PRM-1092",
-    "why": "何も変わっていないのに、7 日たつと全部を走らせる",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "!s.known.has(t.kept) || ",
-    "replace": "",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 新しい的は、少なければその的だけを走らせ、10% の数にも入れる。前の判定で走らせた的は 2 度走らせない",
-    "promise": "PRM-1092",
-    "why": "新しい的が、次の通しまで 1 度も走らない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "(t.anyTest && anyTest)",
-    "replace": "false",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの決まり: 試験の file が見つからない的は、試験の file が 1 つでも変わったら変わったと数える",
-    "promise": "PRM-1092",
-    "why": "試験の file が分からない的が、試験を弱めても走らない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "if (row.file) return [row.file];",
-    "replace": "",
-    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
-    "promise": "PRM-1092",
-    "why": "台帳が書いた file を使わず、名から探してしまう",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "const pieces = [whole, ...whole.split",
-    "replace": "const pieces = [whole, ...[\"\"].slice(1), ...whole.slice(0, 0).split",
-    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
-    "promise": "PRM-1092",
-    "why": "走るときに組み立てる名の試験が見つからない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "known: held.length",
-    "replace": "known: held.length < 0",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "前の判定で走らせた新しい的を、毎日走らせ続ける",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "last = { files: changedSince(before),",
-    "replace": "last = { files: full.files,",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "前の判定で走らせた的を、毎日走らせ続ける",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "key: r.key as string, kept: keptKey(r)",
-    "replace": "key: keptKey(r), kept: keptKey(r)",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "台帳の鍵が手書きの repo で、走らせ役が鍵を見つけられない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "const plain = (s: string): string => s.replace(/\\\\(.)/gs, \"$1\");",
-    "replace": "const plain = (s: string): string => s;",
-    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
-    "promise": "PRM-1092",
-    "why": "引用符の入った名の試験が、元の file の中で見つからない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "const stop = (text: string): never => { console.error(text); process.exit(2); };",
-    "replace": "const stop = (text: string): never => { console.error(text); process.exit(0); };",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "決められなかったのに、決めたという終了値を返す",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "return at.some(holds) ? at : [...at, ...files.filter(holds)];",
-    "replace": "return at;",
-    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
-    "promise": "PRM-1092",
-    "why": "macro が展開する共有の試験の本体を弱めても、的が走らない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-due.ts",
-    "find": "files.filter((f) => isTestFile(f) && words",
-    "replace": "files.filter((f) => words",
-    "expect_red": "TS の試験 test_mutation_due.ts: 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
-    "promise": "PRM-1092",
-    "why": "試験の名に出てくるだけの file を、試験の在る file と取り違える",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "\"--name-only\", \"--relative\",",
-    "replace": "\"--name-only\",",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "repo の根より下の folder に置いた製品で、file の変更を全部見落とす",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "{ rmSync(out, { force: true }); throw e; }",
-    "replace": "{ throw e; }",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "決められなかったのに、鍵の file が残る",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": " ? new Set(held) :",
-    "replace": " ? new Set([...held, ...full.known]) :",
-    "expect_red": "TS の試験 test_mutation_due.ts: 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
-    "promise": "PRM-1092",
-    "why": "外して戻した的が、間に変わった file に当てられない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/run-mutation.ts",
-    "find": "resultJson || baseCache ? headOfTree(src, repo) : null",
-    "replace": "resultJson || baseCache ? headOfTree(src) : null",
-    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
-    "promise": "PRM-1094",
-    "why": "symlink の在る repo で、まとめる道具がいつも 2 で終わる",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/base-cache.ts",
-    "find": "[\" T\", \" D\", \"??\"].includes(x.how) && links.has(x.name)",
-    "replace": "[\" T\", \"??\"].includes(x.how) && links.has(x.name)",
-    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
-    "promise": "PRM-1094",
-    "why": "folder への symlink が在る repo で、版が書けない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/base-cache.ts",
-    "find": "if (there.status !== 0 || there.stdout) return null;",
-    "replace": "if (there.status !== 0) return null;",
-    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
-    "promise": "PRM-1094",
-    "why": "symlink の先を変えた木の結果が、変えていない版の結果として残る",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/base-cache.ts",
-    "find": "if (!names.every((x) =>",
-    "replace": "if (!names.some((x) =>",
-    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
-    "promise": "PRM-1094",
-    "why": "symlink の在る repo で、ほかの file の変更を見落とす",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/run-mutation.ts",
-    "find": "for (const d of done) if (d.m.key) seconds[d.m.key]",
-    "replace": "for (const d of done) if (d.m.key && d.o.result === \"red\") seconds[d.m.key]",
-    "expect_red": "TS の試験 test_idle.ts: --only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う。--result-json: 鍵 → 結果を書く",
-    "promise": "PRM-1093",
-    "why": "赤にならなかった的の秒が抜け、所要を短く言う",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/mutation-results.ts",
-    "find": "took.has(r.key!) ? [[keptKey(r)",
-    "replace": "took.has(r.key!) ? [[r.key as string",
-    "expect_red": "TS の試験 test_mutation_results.ts: 要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く",
-    "promise": "PRM-1093",
-    "why": "秒の鍵が結果の鍵と合わず、的と結び付かない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-results.ts",
-    "find": "typeof n === \"number\" && Number.isFinite(n)",
-    "replace": "true",
-    "expect_red": "TS の試験 test_mutation_results.ts: 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
-    "promise": "PRM-1093",
-    "why": "数でない秒が要約に入り、足し算が壊れる",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "  if (only) {\n",
-    "replace": "  if (false) {\n",
-    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
-    "promise": "PRM-1095",
-    "why": "通しの結果の無い repo では、PR でも全部の的が走る",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "const left = git(\"merge-base\", at, \"HEAD\").trim();",
-    "replace": "const left = at;",
-    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
-    "promise": "PRM-1095",
-    "why": "枝が分かれた後に main が変えた物まで、PR の変更に数える",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/mutation-due.ts",
-    "find": "const at = commitOf(since);",
-    "replace": "const at = commitOf(since) ?? git(\"rev-list\", \"--max-parents=0\", \"HEAD\").trim();",
-    "expect_red": "TS の試験 test_mutation_due.ts: PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
-    "promise": "PRM-1095",
-    "why": "版の書き間違いや浅い clone で、気づかないまま全部の的が走る",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/select.ts",
-    "find": "    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];",
-    "replace": "    return JSON.parse(readFileSync(join(tmp, \"mutations.json\"), \"utf-8\")) as KeptRow[];",
-    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
-    "promise": "PRM-1096",
-    "why": "amate の台帳では鍵が 1 つも読めず、いつも全部の的が選ばれる",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/src/select.ts",
-    "find": " || is.get(m.key as string) === keptKey(m)",
-    "replace": " || true",
-    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
-    "promise": "PRM-1096",
-    "why": "id が同じまま書き換えた的が、変わっていないと数えられて走らない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/run-mutation.ts",
-    "find": "keysAt(src, changedRef, ledger, decl.mutations)",
-    "replace": "keysAt(src, changedRef, ledger)",
-    "expect_red": "TS の試験 test_mutation_due.ts: 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
-    "promise": "PRM-1096",
-    "why": "--changed が、id が同じまま書き換えた的を選ばない",
-    "by": "skill"
-  },
-  {
-    "file": "packages/core/bin/run-mutation.ts",
-    "find": "JSON.stringify({ head: srcHead,",
-    "replace": "JSON.stringify({ head: headOfTree(src, repo),",
-    "expect_red": "TS の試験 test_idle.ts: --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
-    "promise": "PRM-1094",
-    "why": "走行の間に commit すると、試していない版の結果として残る",
-    "by": "skill"
-  },
-  {
+ {
     "file": "plugins/vicara/hooks/dispatch.mts",
     "find": "const scripts = kept?.scripts ?? all;",
     "replace": "const scripts = all;",
@@ -17988,7 +17224,7 @@
     "why": "maynae が動いている会話で、共通の門が 2 回ずつ走る",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/dispatch.mts",
     "find": "await import(\"./lib/rest.mts\").catch(() => null);",
     "replace": "await import(\"./lib/rest.mts\");",
@@ -17997,7 +17233,7 @@
     "why": "決める部品が欠けると、入口が落ちて全部の道具が止まる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "mtimeMs >= a.started - EARLY_MS",
     "replace": "mtimeMs >= 0",
@@ -18006,7 +17242,7 @@
     "why": "maynae が止まった後の古い印を信じ、共通の門がどこでも走らない",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "rmSync(mark, { force: true });",
     "replace": "void 0;",
@@ -18015,7 +17251,7 @@
     "why": "maynae が止まった後、行事のたびに 1.5 秒待つ",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "if (v || Date.now() >= until) break;",
     "replace": "break;",
@@ -18024,7 +17260,7 @@
     "why": "同じ行事の印が少し遅れただけで、共通の門が 2 回走る",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "if (!existsSync(mark) && a.event !== \"SessionStart\")",
     "replace": "if (!existsSync(mark))",
@@ -18033,7 +17269,7 @@
     "why": "会話の始めの知らせが、vicara と maynae から 2 回出る",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "if (!reach) return stay(\"settings\");",
     "replace": "",
@@ -18042,7 +17278,7 @@
     "why": "設定が届かない maynae に任せ、門が弱い設定で判じる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "if (!atLeast(v, need)) return",
     "replace": "if (v === \"\") return",
@@ -18051,7 +17287,7 @@
     "why": "取り込んだ版より古い maynae に任せ、足した守りが消える",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": ": theirs[k] === mine[k]);",
     "replace": ": true);",
@@ -18060,7 +17296,7 @@
     "why": "値を書き換えた設定の file で、共通の門を弱められる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "theirs = isAbsolute(named) ? json(named) : null",
     "replace": "theirs = named ? json(named) : null",
@@ -18069,7 +17305,7 @@
     "why": "maynae が読まない相対の道を、届いたと数える",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/data/maynae-defaults.json",
     "find": "\"../scripts/handoff.mts\"",
     "replace": "\"scripts/handoff.mts\"",
@@ -18078,7 +17314,7 @@
     "why": "maynae へ渡す道が、在る物を指さない",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/oss/maynae_pin.mts",
     "find": "if (row?.source?.sha !== v.commit)",
     "replace": "if (!row)",
@@ -18087,7 +17323,7 @@
     "why": "並べて入る maynae が、取り込んだ版とずれる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/hooks/lib/rest.mts",
     "find": "keys(theirs).length === keys(mine).length && ",
     "replace": "",
@@ -18096,7 +17332,7 @@
     "why": "渡す設定に止めない印の鍵を 1 つ足すだけで、共通の門がどちらでも止まらなくなる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/data/env-defaults.json",
     "find": "\"MAYNAE_AGENT_NS\": \"vicara,maynae\"",
     "replace": "\"MAYNAE_AGENT_NS\": \"vicara\"",
@@ -18105,7 +17341,7 @@
     "why": "maynae: の名の目隠しの読み手が道具を使え、査読の体が門番を通らずに起きる",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/data/env-defaults.json",
     "find": ",maynae:peer\"",
     "replace": "\"",
@@ -18114,7 +17350,7 @@
     "why": "maynae: の名の査読の体を起こしても、査読として数えられない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "  schedule:\n    - cron: '37 15 * * *'",
     "replace": "  #schedule:\n    #- cron: '37 15 * * *'",
@@ -18123,7 +17359,7 @@
     "why": "毎日の予定が消えると、手で押すまで当たらない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": " ${since:+--since \"$since\"}",
     "replace": "",
@@ -18132,7 +17368,7 @@
     "why": "前の緑の回が判じた的を、毎日当て直す",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": " --status success --limit 1",
     "replace": " --limit 1",
@@ -18141,7 +17377,7 @@
     "why": "赤で終わった回も判じたと数え、赤くならない的が次の日から見えなくなる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -o pipefail\n",
     "replace": "          GH_TOKEN: ${{ github.token }}\n        run: |\n",
@@ -18150,7 +17386,7 @@
     "why": "決められずに終わっても、鍵の無いまま緑で終わる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if [ \"$EVENT\" = schedule ]; then",
     "replace": "if true; then",
@@ -18159,7 +17395,7 @@
     "why": "手で押しても、全部でなく変わった的しか当たらない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "'(NR - s) % 8 == 0'",
     "replace": "'NR == s'",
@@ -18168,7 +17404,7 @@
     "why": "8 本より後の的が、どの分にも入らない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if [ \"$rc\" -eq 1 ] && [ \"$MODE\" = partial ]; then",
     "replace": "if false; then",
@@ -18177,7 +17413,7 @@
     "why": "変わった的だけの回で、赤くならない的が在っても緑になる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if [ \"$rc\" -gt 1 ] || [ ! -f",
     "replace": "if [ ! -f",
@@ -18186,7 +17422,7 @@
     "why": "走らせ役が途中で止まった分が、緑になる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if: ${{ !cancelled() && needs.decide.outputs.mode == 'full'",
     "replace": "if: ${{ needs.decide.outputs.mode == 'full'",
@@ -18195,7 +17431,7 @@
     "why": "分けた分が 1 つでも落ちると、まとめが飛ばされる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "\"$age\" -gt 9",
     "replace": "\"$age\" -gt 99",
@@ -18204,7 +17440,7 @@
     "why": "結果の PR が待たされたままでも、だれにも見えない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": " Its checks wait for someone who can write here to press Approve workflows to run.",
     "replace": "",
@@ -18213,7 +17449,7 @@
     "why": "検査が許しを待っていることが PR に書かれず、待ったまま忘れられる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "/\\1#$last まで/\" TODO.md",
     "replace": "/\\1#0 まで/\" TODO.md",
@@ -18222,7 +17458,7 @@
     "why": "本線の番号が合わず、結果の PR がいつも赤になる",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "git push -q origin \"$branch\"",
     "replace": "git push -q origin \"$branch\" \"$branch:main\"",
@@ -18231,7 +17467,7 @@
     "why": "人も検査も通らずに、本線へ書く",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if: ${{ !cancelled() && needs.merge.result != 'skipped' }}",
     "replace": "if: ${{ needs.merge.result != 'skipped' }}",
@@ -18240,7 +17476,7 @@
     "why": "赤くならない的が在った回の結果が、PR にならない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "if [ \"$MERGED\" = success ]; then verdict",
     "replace": "if true; then verdict",
@@ -18249,7 +17485,7 @@
     "why": "赤くならない的が在っても、PR に全部赤と書く",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_idle.mts",
     "find": "    if (a.no_targets) return 0;\n",
     "replace": "",
@@ -18258,7 +17494,7 @@
     "why": "的を当てないと頼んでも、この機械で当て続ける",
     "by": "skill"
   },
-  {
+ {
     "file": "plugins/vicara/scripts/mutation_idle.mts",
     "find": "if (a.no_targets && (a.force || a.deferred)) fail(",
     "replace": "if (false) fail(",
@@ -18267,7 +17503,7 @@
     "why": "当てろと当てるなを一緒に渡しても、黙って何もしない",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/mutation.yml",
     "find": "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
     "replace": "$GITHUB_RUN_ID\"",
@@ -18276,7 +17512,7 @@
     "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/runner.ts",
     "find": ", maxRetries: 3, retryDelay: 1000",
     "replace": "",
@@ -18285,7 +17521,7 @@
     "why": "残ったプロセスがまだ書いていると、1 回で消せずに写しが残る",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/runner.ts",
     "find": "    process.stderr.write(`${msg(\"run.copy_left\", { dir, why: (e as Error).message.slice(0, 200) })}\\n`);\n    return false;",
     "replace": "    throw e;",
@@ -18294,7 +17530,7 @@
     "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/runner.ts",
     "find": "  try { await rm(dir,",
     "replace": "  try { rmSync(dir,",
@@ -18303,7 +17539,7 @@
     "why": "消す間に道具の全体が止まり、並べて当てているほかの的の終わりや時間切れに気づかない",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/runner.ts",
     "find": "  for (const p of under) { try { process.kill(p, \"SIGKILL\"); } catch { /* went with the group ／ 組と一緒に終わった */ } }\n",
     "replace": "",
@@ -18312,7 +17548,7 @@
     "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/src/anchor-gate.ts",
     "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
     "replace": "",
@@ -18321,7 +17557,7 @@
     "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに錨の門が止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "    if (isDict(att) && Array.isArray(get(att, \"prompt\"))) att.prompt = blockText(att.prompt);\n",
     "replace": "",
@@ -18330,7 +17566,7 @@
     "why": "ターンの途中に送った許しが塊の並びで記録されると読まれず、許しが在るのに台帳の書き換えを止める",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/oss/publish-config.mts",
     "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
     "replace": "[A-Za-z0-9-]+@users",
@@ -18339,7 +17575,7 @@
     "why": "毎晩の結果の commit の作者が noreply でないと数えられ、main を合わせた枝を送れない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "[A-Za-z0-9-]+(?:\\[bot\\])?@users",
     "replace": "[A-Za-z0-9\\[\\]-]+@users",
@@ -18348,7 +17584,7 @@
     "why": "括弧がどこに在っても通り、GitHub の App の形でない名まで noreply と数える",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (isDict(origin) || Object.hasOwn(d, \"turnOrigin\")) {",
     "replace": "if (false) {",
@@ -18357,7 +17593,7 @@
     "why": "送り手の印を見なくなり、ほかの会話や自動の知らせが書いた allow の語を、利用者の許しと読む",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/promo-guard.mts",
     "find": "  if (cdm) {",
     "replace": "  if (false) {",
@@ -18366,7 +17602,7 @@
     "why": "cd の先でなく門の起きた folder を見て、昇格を含む着地を判じずに通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "  if (cdm) {",
     "replace": "  if (false) {",
@@ -18375,7 +17611,7 @@
     "why": "cd の先でなく門の起きた folder の clone を見て、公開の clone からの送りを通す",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (j < 0) return null;",
     "replace": "if (j >= 0) return null;",
@@ -18384,7 +17620,7 @@
     "why": "前の段に一重引用が在るだけで、控えの本文の字を数えて止めすぎる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "    } else if (c === '\"') {\n      const q = /^",
     "replace": "    } else if (false) {\n      const q = /^",
@@ -18393,7 +17629,7 @@
     "why": "二重引用の中の ' を引用の始まりと読み、控えの本文の字を数えて止めすぎる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "if (m[1] === \"from\") {",
     "replace": "if (false) {",
@@ -18402,7 +17638,7 @@
     "why": "from の形の import をどれも知らない部品と読み、命令を起こせない台本の字を数えて止めすぎる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "(!runner && to.length > 0 && ",
     "replace": "(!runner && to.length <= 0 && ",
@@ -18411,7 +17647,7 @@
     "why": "データの file にだけ行く本文をデータと読まず、数えて止めすぎる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/publish-guard.mts",
     "find": "i = n < 0 ? text.length : n; continue;",
     "replace": "i = n >= 0 ? text.length : n; continue;",
@@ -18420,7 +17656,7 @@
     "why": "注釈の後ろの行を読まなくなり、そこで走らせる字をデータとして見逃す",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "if (!again || r !== \"green\") continue;",
     "replace": "if (r !== \"green\") continue;",
@@ -18429,7 +17665,7 @@
     "why": "空いている時の点検までほかの試験を何本も走らせ、使っている間に終わらない",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "isGreen(f) && hit(f) === \"red\"",
     "replace": "hit(f) === \"red\"",
@@ -18438,7 +17674,7 @@
     "why": "壊す前から赤い試験を、壊した行を見つけた試験と数え、試験の無い場所を隠す",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "includes(of(t)) && !others.includes(t));",
     "replace": "includes(of(t)));",
@@ -18447,7 +17683,7 @@
     "why": "ほかの試験が赤にした的を、結果の決まらない的と数え、走行を毎週赤にする",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "() => true, true);",
     "replace": "() => true);",
@@ -18456,7 +17692,7 @@
     "why": "週 1 の走行が当て直さず、ほかの試験が見ている行も、試験の無い場所として出る",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_idle.mts",
     "find": "if (a.no_targets) say(",
     "replace": "if (false) say(",
@@ -18465,7 +17701,7 @@
     "why": "動いている点検の記録が増えず、毎朝の記録集めが「止まった」と誤って知らせる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/defer-guard.mts",
     "find": "if (x < m) m = x;",
     "replace": "if (x >= m) m = x;",
@@ -18474,7 +17710,7 @@
     "why": "新しい持ち越しが 1 行混ざるだけで、14 日を超えた持ち越しが在っても押せてしまう",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/defer-guard.mts",
     "find": "until: DEFER_UNTIL.exec(bare)?.[1] });\n      return false;",
     "replace": "until: DEFER_UNTIL.exec(bare)?.[1] });\n      return true;",
@@ -18483,7 +17719,7 @@
     "why": "1 つ目の repo が許しで通ると、2 つ目の repo の古い持ち越しを見ずに押せてしまう",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/defer-guard.mts",
     "find": "      ledger: DEFER_LEDGER, days: String(DEFER_MAX_DAYS) }));\n    return true;",
     "replace": "      ledger: DEFER_LEDGER, days: String(DEFER_MAX_DAYS) }));\n    return false;",
@@ -18492,7 +17728,7 @@
     "why": "許しの不備で止めた後も次の repo を判じ、答えの JSON を 2 つ出して、止めが届かなくなりうる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/defer-guard.mts",
     "find": "text(\"defer-guard.n_keys\", { n: keys }) }) }));\n  return true;",
     "replace": "text(\"defer-guard.n_keys\", { n: keys }) }) }));\n  return false;",
@@ -18501,7 +17737,7 @@
     "why": "古い持ち越しで止めた後も次の repo を判じ、答えの JSON を 2 つ出して、止めが届かなくなりうる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/dispatch.mts",
     "find": "s = off >= 0 ?",
     "replace": "s = off < 0 ?",
@@ -18510,7 +17746,7 @@
     "why": "台帳の行の時刻の時差が逆の符号になり、日本では 18 時間ずれて読まれる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/dispatch.mts",
     "find": "i < 10 && kids.some(alive)",
     "replace": "i >= 10 && kids.some(alive)",
@@ -18519,7 +17755,7 @@
     "why": "時間切れの門の子を待たずに強く止め、git の index.lock が残って後の git が止まる",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (isDict(v) && isDict(a) && isDict(b)) {",
     "replace": "if (false) {",
@@ -18528,7 +17764,7 @@
     "why": "本線と枝の両方が _modules に足した台帳を、rebase の後に誤って止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (Array.isArray(v) && Array.isArray(a) && Array.isArray(b)) {",
     "replace": "if (false) {",
@@ -18537,7 +17773,7 @@
     "why": "本線と枝の両方が _why に行を足した台帳を、rebase の後に誤って止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (k.startsWith(\"_\")) {",
     "replace": "if (false) {",
@@ -18546,7 +17782,7 @@
     "why": "「_」で始まる欄をカードと同じに比べ、両側が足しただけの台帳を rebase の後に誤って止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (m[7] !== \"Z\") {",
     "replace": "if (false) {",
@@ -18555,7 +17791,7 @@
     "why": "時差を読まず、UTC より西の機械では、門を通った編集を古い記録と読んで止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (z[3] === \":\") {",
     "replace": "if (false) {",
@@ -18564,7 +17800,7 @@
     "why": "+09:00 の形の時刻を読めず、門を通った編集の記録を無い物として止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (z.length > 5) {",
     "replace": "if (z.length <= 5) {",
@@ -18573,7 +17809,7 @@
     "why": "+09:00 の形の時刻を読めず、門を通った編集の記録を無い物として止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (z[0] === \"-\") {",
     "replace": "if (false) {",
@@ -18582,7 +17818,7 @@
     "why": "UTC より西の機械の時刻を逆にずらし、門を通った編集を古い記録と読んで止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (i < 0) i = p.length;",
     "replace": "if (i >= 0) i = p.length;",
@@ -18591,7 +17827,7 @@
     "why": "命令に ~ と書いた repo を見張らず、そこの台帳が門を通らずに変わっても止まらない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (i === 1) {",
     "replace": "if (false) {",
@@ -18600,7 +17836,7 @@
     "why": "命令に ~/ で書いた repo を見張らず、そこの台帳が門を通らずに変わっても止まらない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (name === \"..\") {",
     "replace": "if (false) {",
@@ -18609,7 +17845,7 @@
     "why": "「..」を含む link から入った repo を別の repo と数え、前に見た中身と比べられない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "if (globs.length) {",
     "replace": "if (false) {",
@@ -18618,7 +17854,7 @@
     "why": "log が中身を出さない commit のシステムの台帳を信じる中身に数えず、前から在る枝への checkout を誤って止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "statSync(steal).mtimeMs > 2000",
     "replace": "statSync(steal).mtimeMs <= 2000",
@@ -18627,7 +17863,7 @@
     "why": "引き取りの途中に横取りし、2 つの門が同時に鍵を持って控えを失う",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "/ 1000 > SNAP_TTL) unlinkSync(fp);",
     "replace": "/ 1000 <= SNAP_TTL) unlinkSync(fp);",
@@ -18636,7 +17872,7 @@
     "why": "まだ走りうる道具の控えを消し、その道具の間に変わった台帳を比べられない。古い控えは溜まり続ける",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/ledger-watch.mts",
     "find": "sha(p) === null && goneRoot(p,",
     "replace": "sha(p) === null && false && goneRoot(p,",
@@ -18645,7 +17881,7 @@
     "why": "作業木ごと消えて戻せない file を待ち続け、Stop のたびに止める",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/progress-judge.mts",
     "find": "fallback: p >= 0.5",
     "replace": "fallback: p < 0.5",
@@ -18654,7 +17890,7 @@
     "why": "Haiku が間に合わないとき答えが逆になり、進み具合の問いを見逃し、違う文を止める",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/settings.json",
     "find": "\"name\": \"env:MAYNAE_IDLE_NIGHT\"",
     "replace": "\"name\": \"env:MAYNAE_IDLE_NIHGT\"",
@@ -18663,7 +17899,7 @@
     "why": "表の名がコードの読む名と違っても、誰も気づかない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/links.json",
     "find": "\"holesMax\": 0",
     "replace": "\"holesMax\": 1",
@@ -18672,7 +17908,7 @@
     "why": "穴が 1 つ増えても通り、要件の無い行が黙って積もる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/dmodel.json",
     "find": "\"find\": \"writeFileSync(tmp, dumpJson(d));\"",
     "replace": "\"find\": \"writeFileSync(tmp, noSuchJson(d));\"",
@@ -18681,7 +17917,7 @@
     "why": "目印の字がコードから消えても、データの表は古い行を指したままになる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/check-skills.yml",
     "find": "- name: 要件の表が保たれているか\n        if: github.event_name",
     "replace": "- name: 要件の表が保たれているか\n        if: false && github.event_name",
@@ -18690,7 +17926,7 @@
     "why": "検査が在っても CI で走らなければ、表が崩れても気づけない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/check-skills.yml",
     "find": "links.ts\" --holes --config",
     "replace": "links.ts\" --config",
@@ -18699,7 +17935,7 @@
     "why": "req-tools の数え方では、この段が穴の数を見なくなる（いまは PRM-1120 の試験も数えている。2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/check-skills.yml",
     "find": "links.ts\" --places --config",
     "replace": "links.ts\" --config",
@@ -18708,7 +17944,7 @@
     "why": "目印の無い在処が無い file や無い行を指しても、この段では気づけない（目印の在る在処は places.ts も見る。2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/check-skills.yml",
     "find": "places.ts\" --check --config",
     "replace": "places.ts\" --config",
@@ -18717,7 +17953,7 @@
     "why": "CI の中で行番号を書き直すだけになり、ずれた表が緑で通る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/accept.mts",
     "find": "if (kind === \"D\") return \"kind_D\";",
     "replace": "if (kind === \"D\") return null;",
@@ -18726,7 +17962,7 @@
     "why": "送らないと決めた欄の値が、そのまま受け取った記録に残る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/accept.mts",
     "find": "typeof value === \"string\" && HEX16.test(value) ? null : \"not_pseudonym\"",
     "replace": "typeof value === \"string\" ? null : \"not_pseudonym\"",
@@ -18735,7 +17971,7 @@
     "why": "仮名でない会話の番号や道が、仮名の欄を通って残る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/build_fields.mts",
     "find": "[...s.rule].filter((v) => LOWER.test(v))",
     "replace": "[...s.rule]",
@@ -18744,7 +17980,7 @@
     "why": "記録に出た道や人の付けた名が、許す語として名簿に入る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/build_fields.mts",
     "find": "if (!dec.RULES.size) {",
     "replace": "if (false) {",
@@ -18753,7 +17989,7 @@
     "why": "門の宣言が読めないときに、規則の抜けた名簿を黙って出す（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/collect.mts",
     "find": "if (existsSync(accepted) && !a.force) {",
     "replace": "if (false) {",
@@ -18762,7 +17998,7 @@
     "why": "受け取った日の記録を、毎朝集め直して書き換える（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/collect.mts",
     "find": "problems.push(`${box} ${day}: 隠す段で落ちた",
     "replace": "[\"\"].push(`${box} ${day}: 隠す段で落ちた",
@@ -18771,7 +18007,7 @@
     "why": "隠す段が落ちた朝に便が出ず、誰も気づかない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/model_log.mts",
     "find": "if (f === last && dd === lastDay) continue;",
     "replace": "",
@@ -18780,7 +18016,7 @@
     "why": "返事のたびに同じモデルの行を書き、替わった所が分からなくなる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "vicara/send/model_log.mts",
     "find": "if (dd === day) out.push(",
     "replace": "if (dd) out.push(",
@@ -18789,7 +18025,7 @@
     "why": "ほかの日の行が混ざり、同じ行が何日分も届く（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/cc_logs.mts",
     "find": "a.redact ? loads(redact(rec)) : rec",
     "replace": "rec",
@@ -18798,7 +18034,7 @@
     "why": "取り出した記録に、メールアドレスがそのまま出る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/cc_logs.mts",
     "find": "(bad ? `（読めなかった ${bad} 件）` : \"\")",
     "replace": "\"\"",
@@ -18807,7 +18043,7 @@
     "why": "読めなかった行を言わず、全部読めたように見える（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/new_skill.mts",
     "find": "if (existsSync(a.dest)) {",
     "replace": "if (false) {",
@@ -18816,7 +18052,7 @@
     "why": "もう在るスキルの本文を、雛形で上書きする（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/new_skill.mts",
     "find": "if (!SAFE_NAME.test(a.name)) {",
     "replace": "if (false) {",
@@ -18825,7 +18061,7 @@
     "why": "ほかの実行系で使えない名のスキルができる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/preflight.mts",
     "find": "return refs.filter((r) => !existsSync(join(root, r)));",
     "replace": "return [];",
@@ -18834,7 +18070,7 @@
     "why": "置かれていない file が在っても、確かめが合格と言う（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/preflight.mts",
     "find": "} else if (REQUIRED.has(name)) {",
     "replace": "} else if (false) {",
@@ -18843,7 +18079,7 @@
     "why": "記録の置き場が空でも通り、何も書かれないまま走る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/check_platforms.mts",
     "find": "if (lack.length) return [name, \"FAIL\",",
     "replace": "if (false) return [name, \"FAIL\",",
@@ -18852,7 +18088,7 @@
     "why": "できるはずの判定が出なくなっても、合格のまま気づけない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/check_platforms.mts",
     "find": "if (extra.length) return [name, \"FAIL\",",
     "replace": "if (false) return [name, \"FAIL\",",
@@ -18861,7 +18097,7 @@
     "why": "宣言が古いまま残り、できる判定を数えない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/pages.yml",
     "find": "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'",
     "replace": "if: github.event_name != 'pull_request'",
@@ -18870,7 +18106,7 @@
     "why": "main でない枝から手で起こしても、頁が公開される（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": ".github/workflows/pages.yml",
     "find": "    permissions:\n      contents: read\n",
     "replace": "    permissions:\n      contents: read\n      pages: write\n",
@@ -18879,7 +18115,7 @@
     "why": "PR の中身を組み立てる仕事が、公開の権限を持つ（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "packages/core/bin/bindings.ts",
     "find": "if (!bound.has(t)) errors.push(",
     "replace": "if (false) errors.push(",
@@ -18888,7 +18124,7 @@
     "why": "的の試験が約束の結びに無くても、誤り 0 と言う（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/details.json",
     "find": "test_behavior_scenes_bodies.ts: drafter / \"",
     "replace": "test_behavior_scenes_bodies.ts: drafter-gone / \"",
@@ -18897,7 +18133,7 @@
     "why": "約束がどの組にも入らず、どの入口を守るかを言えない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/details.json",
     "find": "\"A-109\"\n",
     "replace": "\"A-108\"\n",
@@ -18906,7 +18142,7 @@
     "why": "組の入口が、要件詳細の入口と食い違う（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "docs/requirements/data/details.json",
     "find": "\n      \"A-075\",\n",
     "replace": "\n",
@@ -18915,7 +18151,7 @@
     "why": "送りのフックの入れ方を守る約束が、その入口を持たない組に入る（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "if (n !== 1 && known(needle, bare))",
     "replace": "if (n > 1 && known(needle, bare))",
@@ -18924,7 +18160,7 @@
     "why": "どの試験にも当たらない的と約束を名指さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "for (const t of free) if (!held.has(t) && ",
     "replace": "for (const t of [] as string[]) if (",
@@ -18933,7 +18169,7 @@
     "why": "どの約束にも届かない試験を名指さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "if (!unread.size) for (const e of errors)",
     "replace": "if (false) for (const e of errors)",
@@ -18942,7 +18178,7 @@
     "why": "結びの一覧の、走った試験に無い名を名指さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "(?:在らない旗: |",
     "replace": "(?:在らない印: |",
@@ -18951,7 +18187,7 @@
     "why": "Mac でだけ名の違う試験を、毎回、約束の無い試験と名指す（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "const all = [...names, ...own]",
     "replace": "const all = [...names]",
@@ -18960,7 +18196,7 @@
     "why": "束ね役が自分で刷る検査を狙う正しい的を、食い違いと名指す（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "if (ds.some((d) => !d?.good)) unread.add(i);",
     "replace": "if (ds.some((d) => !d)) unread.add(i);",
@@ -18969,7 +18205,7 @@
     "why": "赤の試験の、揃わない名を台帳と照らす（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "(!bare || !unread.size || at.length > 0)",
     "replace": "(!unread.size || at.length > 0)",
@@ -18978,7 +18214,7 @@
     "why": "赤の file が 1 本でも在ると、行き先の無い的の名を黙って通す。#105 の形（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "d.out = again.out;",
     "replace": "",
@@ -18987,7 +18223,7 @@
     "why": "並べた回の途中までの名で照らし、正しい台帳を食い違いと名指す（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "bash -e -c \"$s\" || rc=1; done",
     "replace": "bash -e -c \"$s\" || exit 1; done",
@@ -18996,7 +18232,7 @@
     "why": "1 つ目の段が赤だと、2 つ目の赤を言わない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "export RUNNER_TEMP=\"$TMPDIR\"; rc=0; for s; do",
     "replace": "export RUNNER_TEMP=\"$TMPDIR\"; rc=0; for s in \"$1\"; do",
@@ -19005,7 +18241,7 @@
     "why": "1 つ目の段だけを走らせ、要件の表を見ない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "\"GITHUB_BASE_REF=main\", ...env, \"bash\"",
     "replace": "\"GITHUB_BASE_REF=main\", \"bash\"",
@@ -19014,7 +18250,7 @@
     "why": "workflow に書いた req-tools の版を渡さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "runs[i] !== \"\" && ",
     "replace": "",
@@ -19023,7 +18259,7 @@
     "why": "命令を読めない段を、黙って飛ばす（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": ".every((m) => given(i, m[1]))",
     "replace": ".every(() => true)",
@@ -19032,7 +18268,7 @@
     "why": "版を読めないと、空の版で走り、そのときの最新の req-tools で緑と言う（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": ".filter((s) => s.includes(\"req-tools\"))",
     "replace": ".filter((s) => s.includes('\"$RUNNER_TEMP/req-tools'))",
@@ -19041,7 +18277,7 @@
     "why": "道の書き方が違う段を、黙って抜く（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "else skipped.push(`${TABLES}。workflow から読めなかった）`);",
     "replace": "",
@@ -19050,7 +18286,7 @@
     "why": "走らせなかった段を名指さず、緑だけを見せる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "res[`before ${test}`] = r;",
     "replace": "void r;",
@@ -19059,7 +18295,7 @@
     "why": "飛ばした試験の名を結果に残さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "if (again && r !== \"green\") ",
     "replace": "if (r !== \"green\") ",
@@ -19068,7 +18304,7 @@
     "why": "空いている時の点検の結果にも、的でない鍵が混ざる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "how[p[k]]))].join(\"・\")",
     "replace": "how[p[k]]))][0]",
@@ -19077,7 +18313,7 @@
     "why": "分ごとに終わり方が違う試験を、いつも同じ終わり方だと見せる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/mutation_auto.mts",
     "find": "...(skipped.length ? [",
     "replace": "...(false ? [",
@@ -19086,7 +18322,7 @@
     "why": "結果に残した名を、一覧に出さない（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/dispatch.mts",
     "find": "process.kill(k, \"SIGKILL\")",
     "replace": "process.kill(k, 0)",
@@ -19095,7 +18331,7 @@
     "why": "合図を無視する子が 1 つ在るだけで、受け口がその子の終わりまで待つ（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "scripts/precheck.mts",
     "find": "  if (new Set(env.map((e) => e.split(\"=\")[0])).size !== env.length) return null;\n",
     "replace": "",
@@ -19104,7 +18340,7 @@
     "why": "段ごとに違う版を書くと、最後の版で全部の段を走らせる（2026-12-29）",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/registry.json",
     "find": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/peer-guard.mts\"",
     "replace": " \"SubagentStart\": [\n    {\n      \"script\": \"../vendor/maynae/hooks/lang-guard.mts\"",
@@ -19113,7 +18349,7 @@
     "why": "SubagentStart で peer-guard を呼ばないと、起動の前に探した記録がどの門番にも届かない",
     "by": "skill"
   },
-  {
+ {
     "file": "hooks/hooks.json",
     "find": "\"SubagentStart\": [",
     "replace": "\"SubagentStarted\": [",
@@ -19122,7 +18358,7 @@
     "why": "hooks.json に行事が無いと、受け口は体の始まりに呼ばれず、registry.json に何を載せても走らない",
     "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": "REQ_TOOLS: ([0-9a-f]{40})$",
    "replace": "REQ_TOOLS: (\\S+)$",
@@ -19131,7 +18367,7 @@
    "why": "枝の名や短い番号を版として受け取り、走るたびに道具が変わりうる",
    "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": "if (existsSync(join(dir, RUNNER))) return dir;",
    "replace": "",
@@ -19140,7 +18376,7 @@
    "why": "置いてある版まで毎回取りに行き、網が無いと走らない",
    "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": "\"--depth\", \"1\", from, sha)",
    "replace": "\"--depth\", \"1\", from, \"HEAD\")",
@@ -19149,7 +18385,7 @@
    "why": "名指した版でなく、いちばん新しい版を取りに行く",
    "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": " || !existsSync(join(tmp, RUNNER))) throw",
    "replace": ") throw",
@@ -19158,7 +18394,7 @@
    "why": "道具の無い版の folder を、在るものとして置く",
    "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": "finally { rmSync(tmp, { recursive: true, force: true }); }",
    "replace": "finally { }",
@@ -19167,7 +18403,7 @@
    "why": "取れなかったときに、作りかけの folder が残る",
    "by": "skill"
   },
-  {
+ {
    "file": "scripts/req_tools.mts",
    "find": "try { console.log(toolsDir(",
    "replace": "try { String(toolsDir(",
@@ -19175,5 +18411,41 @@
    "promise": "PRM-1164",
    "why": "命令として呼んでも道を刷らず、CI の段が道具を見つけられない",
    "by": "skill"
-  }
+  },
+ {
+  "file": "scripts/ci_local.mts",
+  "find": "\"--repo\", WORK, \"--production\"],",
+  "replace": "\"--repo\", WORK],",
+  "expect_red": "TS の試験 test_mutation_harness.ts: 変異の器: **本番の命令（手元 CI・GitHub の CI・空いている時の点検）に --no-anchors を付けない",
+  "promise": "PRM-44",
+  "why": "手元 CI が本番の既定を付けないと、土台の確かめと、錨を飛ばす旗を拒む守りが外れる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "\".vicara/ledger\"] : []), \"--production\",",
+  "replace": "\".vicara/ledger\"] : []),",
+  "expect_red": "TS の試験 test_mutation_harness.ts: 変異の器: **本番の命令（手元 CI・GitHub の CI・空いている時の点検）に --no-anchors を付けない",
+  "promise": "PRM-44",
+  "why": "空いている時の点検が本番の既定を付けないと、土台の確かめと、錨を飛ばす旗を拒む守りが外れる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "  if (r.status !== 0) return false;\n  rmSync(alt, { force: true });",
+  "replace": "  rmSync(alt, { force: true });",
+  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
+  "promise": "PRM-1165",
+  "why": "まとめるのに失敗しても借りた先の印を外すと、写しの履歴がその場で読めなくなる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/runner.ts",
+  "find": "  if (!existsSync(alt)) return true;",
+  "replace": "  if (existsSync(alt)) return true;",
+  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
+  "promise": "PRM-1165",
+  "why": "借りている写しを、持っていると読んで何もしないと、元の片づけで履歴を失う",
+  "by": "skill"
+ }
 ]

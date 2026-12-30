@@ -7,7 +7,7 @@
    "ops": [
     "A-021",
     "A-022",
-    "A-023",
+    "A-082",
     "A-038",
     "A-046",
     "A-054",
@@ -19,7 +19,8 @@
     "A-078",
     "A-084",
     "A-087",
-    "A-091"
+    "A-091",
+    "A-112"
    ]
   },
   {
@@ -59,7 +60,8 @@
     "A-076",
     "A-080",
     "A-082",
-    "A-083"
+    "A-083",
+    "A-112"
    ]
   },
   {
@@ -136,7 +138,6 @@
    "id": "X-13",
    "name": "OS（ps・pgrep）",
    "ops": [
-    "A-023",
     "A-054",
     "A-070",
     "A-088",
@@ -170,7 +171,7 @@
    "id": "X-17",
    "name": "OS（curl・python3）",
    "ops": [
-    "A-023"
+    "A-018"
    ]
   },
   {
@@ -191,7 +192,7 @@
    "object": "repo の版・差分・file 一覧",
    "verb": "取得",
    "ops": [
-    "A-023",
+    "A-082",
     "A-022",
     "A-021",
     "A-091",
@@ -324,7 +325,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:659"
+    "plugins/vicara/scripts/mutation_idle.mts:660"
    ]
   },
   {
@@ -342,25 +343,25 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:659"
+    "plugins/vicara/scripts/mutation_idle.mts:660"
    ]
   },
   {
    "id": "XO-009",
    "system": "X-01",
-   "object": "試し用の repo",
+   "object": "req-tools の写しを置く repo",
    "verb": "追加",
    "ops": [
-    "A-023"
+    "A-112"
    ],
    "at_mark": [
     {
-     "file": "packages/core/src/anchors.ts",
-     "find": "\"init\""
+     "file": "plugins/vicara/scripts/req_tools.mts",
+     "find": "git(\"init\", \"-q\");"
     }
    ],
    "at": [
-    "packages/core/src/anchors.ts:70"
+    "plugins/vicara/scripts/req_tools.mts:42"
    ]
   },
   {
@@ -525,7 +526,8 @@
     "A-076",
     "A-080",
     "A-082",
-    "A-083"
+    "A-083",
+    "A-112"
    ],
    "at_mark": [
     {
@@ -535,11 +537,16 @@
     {
      "file": ".github/workflows/mutation.yml",
      "find": "$PWD/req-tools/mutation/bin/mutation-due.ts"
+    },
+    {
+     "file": "plugins/vicara/scripts/req_tools.mts",
+     "find": "git(\"fetch\", \"-q\", \"--depth\", \"1\", from, sha)"
     }
    ],
    "at": [
     ".github/workflows/check-skills.yml:188",
-    ".github/workflows/mutation.yml:58"
+    ".github/workflows/mutation.yml:58",
+    "plugins/vicara/scripts/req_tools.mts:42"
    ]
   },
   {
@@ -557,7 +564,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:244"
+    "plugins/vicara/scripts/mutation_idle.mts:245"
    ]
   },
   {
@@ -805,7 +812,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:285"
+    "plugins/vicara/scripts/mutation_idle.mts:286"
    ]
   },
   {
@@ -823,7 +830,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:291"
+    "plugins/vicara/scripts/mutation_idle.mts:292"
    ]
   },
   {
@@ -843,7 +850,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:426"
+    "plugins/vicara/scripts/ci_local.mts:427"
    ]
   },
   {
@@ -861,7 +868,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:448"
+    "plugins/vicara/scripts/ci_local.mts:449"
    ]
   },
   {
@@ -871,9 +878,8 @@
    "verb": "取得",
    "ops": [
     "A-088",
-    "A-023",
-    "A-098",
     "A-054",
+    "A-098",
     "A-070"
    ],
    "at_mark": [
@@ -948,7 +954,7 @@
    "object": "試験の前提の道具と仮の http 先",
    "verb": "起こす",
    "ops": [
-    "A-023"
+    "A-018"
    ],
    "at_mark": [
     {

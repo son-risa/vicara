@@ -166,3 +166,12 @@ test("台帳の置き場の名前（12-10 から .vicara/ledger）: 新しい名
   mkdirSync(join(o, LEDGER_DIR_DEFAULT));
   assert.equal(ledgerDirIn(o), LEDGER_DIR_DEFAULT, "古い名前だけなら古い名前");
 });
+
+test("宣言: narrow.cmd に {{ref}} と {{out}} が要る", () => {
+  const base = { target: { name: "t" }, runners: {}, tests: {}, mutations: [] };
+  const want = msg("decl.narrow");
+  assert.ok(!problems({ ...base, target: { name: "t", narrow: { cmd: ["x", "{{ref}}", "{{out}}"] } } }).includes(want));
+  assert.ok(problems({ ...base, target: { name: "t", narrow: { cmd: ["x", "{{ref}}"] } } }).includes(want));
+  assert.ok(problems({ ...base, target: { name: "t", narrow: { cmd: [] } } }).includes(want));
+  assert.ok(problems({ ...base, target: { name: "t", narrow: "x" } }).includes(want));
+});

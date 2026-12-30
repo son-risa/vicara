@@ -66,9 +66,10 @@
       "**110 → 111（2026-12-27）**: 週の使用量の報告で `plugins/vicara/tests/test_usage_report.ts` を足した。床は上げる一方",
       "**111 → 112（2026-12-28）**: 変異試験を今日走らせるかの判定で `packages/core/test/test_mutation_due.ts` を足した。床は上げる一方",
       "**112 → 113（2026-12-29）**: 試験の無かった入口の道具で `plugins/vicara/tests/test_ways_in.ts` を足した。床は上げる一方",
-      "**113 → 114（2026-12-30）**: 方針の場面の判定に見本で当てる `plugins/vicara/tests/test_behavior_scenes_policies.ts` を足した。床は上げる一方"
+      "**113 → 114（2026-12-30）**: 方針の場面の判定に見本で当てる `plugins/vicara/tests/test_behavior_scenes_policies.ts` を足した。床は上げる一方",
+      "**114 → 104（2026-12-30、下げた）**: 変異試験の道具を公開の repo req-tools の 1 つにまとめ、vicara の写しとその試験 11 本を消した（オーナーの決め。同じ約束は req-tools の試験が見る）。道具を取ってくる台本の試験 `plugins/vicara/tests/test_req_tools.ts` を 1 本足した"
     ],
-    "tests": 114,
+    "tests": 104,
     "skill_rc": 0
   },
   "ci_local": {
