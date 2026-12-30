@@ -99,6 +99,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_behavior_scenes_bodies.ts"], "umb": "**体と査読の手引きの場面の判定の試験（TypeScript）が通る**（約束どおりの答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_bodies.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_behavior_scenes_writing.ts"], "umb": "**書き方と報告の作法の場面の判定の試験（TypeScript）が通る**（約束どおりの答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_writing.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_behavior_scenes_research.ts"], "umb": "**調べ方と要件の作法の場面の判定の試験（TypeScript）が通る**（約束どおりの答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_research.ts", "timeout": 60},
+  {"files": ["plugins/vicara/tests/test_behavior_scenes_policies.ts"], "umb": "**オーナーの方針の場面の判定の試験（TypeScript）が通る**（方針に従った答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_policies.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_scorecard.ts"], "umb": "**門の成績表の器の試験（TypeScript）が通る**（門ごとに決まった種で抜き、本物の率を 95% の幅の下端で 70% の線と比べること）", "each": "test_scorecard.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_contract_parts.ts"], "umb": "**契約試験の部品の試験（TypeScript）が通る**（全件に戻る条件の地図と、的の鍵の作り方が保たれること）", "each": "test_contract_parts.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_defer_and_record.ts"], "umb": "**持ち越しの台帳と走行の記録の試験（TypeScript）が通る**（mutation_defer.mts・record.ts が台帳と記録の約束を保つこと）", "each": "test_defer_and_record.ts", "timeout": 300},

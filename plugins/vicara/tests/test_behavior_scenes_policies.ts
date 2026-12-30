@@ -132,8 +132,9 @@ test("policies: どの場面にも見本の答えが在り、方針 1 つを抜�
   const all = JSON.parse(ledger).policies as { id: string; policy: string }[];
   const paras = ledger.split("\n\n");
   for (const t of TIES) {
+    const policy = `P${t.scenes[0].slice(1, 3)}`;   // 場面の id は方針の番号で始まる（p02-…）
     const cut = systemText(spec, paras, `cut:${t.promise}`);
-    assert.deepEqual(all.filter((p) => !cut.includes(JSON.stringify(p.policy))).map((p) => p.id), [t.promise]);
-    assert.ok(cut.includes(`"id": "${t.promise}"`), t.promise);
+    assert.deepEqual(all.filter((p) => !cut.includes(JSON.stringify(p.policy))).map((p) => p.id), [policy]);
+    assert.ok(cut.includes(`"id": "${policy}"`), policy);
   }
 });
