@@ -120,6 +120,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_gate_npm_age_vicara.ts"], "umb": "**npm の 7 日待ちの門（TypeScript、口も TS）: 待ちを外す・短くする形を止め、利用者の allow NPM だけで通し、振り分け役が .mts の門を node で起こす**", "each": "test_gate_npm_age_vicara.ts", "timeout": 300},
   {"files": ["packages/core/test/test_bindings.ts"], "umb": "**約束と試験の結びの試験（TypeScript）が通る**: 的から結びを書き出し、台帳に無い試験・引退した約束・結びに無い的を誤りにする", "timeout": 120},
   {"files": ["plugins/vicara/tests/test_ways_in.ts"], "umb": "**人か予定の仕事が起こす道具の試験（TypeScript）が通る**（記録の送り側・記録の読み手・スキルの雛形・走らせる前の確かめ・実行系の検査・頁の公開）", "each": "test_ways_in.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_copies.ts"], "umb": "**2 か所に置く file の一覧の試験（TypeScript）が通る**（どちらが正本か・2 か所を解く日が在る。方針 P29）", "each": "test_copies.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_req_tools.ts"], "umb": "**変異試験の道具を req-tools から取る部品の試験（TypeScript）が通る**（mutation.yml が名指す版だけを取る・取れなければ止まる）", "each": "test_req_tools.ts", "timeout": 300},
   {"files": ["packages/core/test/test_anchor_gate.ts"], "umb": "**錨の門の芯: 錨の file を書く呼び出しを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "timeout": 300},
   {"files": ["packages/core/test/test_promise_gate.ts"], "umb": "**約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ**", "each": "test_promise_gate.ts", "timeout": 300},
