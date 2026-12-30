@@ -281,8 +281,8 @@ test("run-guard が器の隣に無ければ `ci_overlap_unjudged` を 1 行残�
   copyFileSync(RUNNER, join(ov2, "plugins", "vicara", "scripts", "ci_local.mts"));
   copyFileSync(join(PLUGIN, "scripts", "req_tools.mts"), join(ov2, "plugins", "vicara", "scripts", "req_tools.mts"));
   cpSync(join(PLUGIN, "hooks", "lib"), join(ov2, "plugins", "vicara", "hooks", "lib"), { recursive: true });
-  //   packages/core/src whole: the tool reads content-key.ts and runner.ts (the start-of-run copy, 2026-11-21) and what they import /
-  //   packages/core/src は丸ごと: 器は content-key.ts と runner.ts（走り始めの写し、2026-11-21）と、それらが読む部品を読む
+  //   packages/core/src whole: the tool reads content-key.ts and mutation-parts.ts, and what they import /
+  //   packages/core/src は丸ごと: 器は content-key.ts と mutation-parts.ts と、それらが読む部品を読む
   cpSync(join(ROOT, "packages", "core", "src"), join(ov2, "packages", "core", "src"), { recursive: true });
   writeFileSync(join(ov2, "ratchet.json"), '{"ci": {"stages": [{"name": "x", "kind": "no_pycache"}]}}\n', "utf-8");
   const st = tmp("ratchet-cid-ov2s-");

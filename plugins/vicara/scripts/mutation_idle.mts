@@ -60,7 +60,8 @@ import {
 } from "node:fs";
 import { constants as OSC, hostname, loadavg } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import { RUNNER, toolsDir } from "./req_tools.mts";
 import * as D from "./mutation_defer.mts";
 import * as A from "./mutation_auto.mts";
@@ -539,14 +540,10 @@ export function save_ledger(led: Dict, path: string = C.LEDGER): void {
   renameSync(tmp, path);
 }
 
-let importSeq = 0;
-/** The tree's key formula (`packages/core/src/ledger.ts` mutKey), loaded fresh from the tree each time (the Python file reloaded the
- *  tree's contract_tools) / 木の鍵の式。毎回その木から読み直す */
+/** The key formula of the tool version the tree names, and the tree's targets / その木が名指す版の道具の、鍵の式と、その木の的 */
 async function treeKeys(tree: string): Promise<{ mutKey: (m: unknown) => string; muts: Dict[] }> {
-  const url = pathToFileURL(join(tree, "packages", "core", "src", "ledger.ts")).href + `?idle=${++importSeq}`;
-  const tm = await import(url);
   const muts = D.readJson(join(tree, "plugins", "vicara", "tests", "mutations.json")) as Dict[];
-  return { mutKey: tm.mutKey, muts };
+  return { mutKey: part("ledger", tree).mutKey as (m: unknown) => string, muts };
 }
 
 /** Keys of targets declared equivalent (G3-3, 2026-10-11): only targets whose equivalent holds a reason /

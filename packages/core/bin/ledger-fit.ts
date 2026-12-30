@@ -23,8 +23,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "../src/contract-adapter.ts";
-import { ledgerDirIn } from "../src/target.ts";
+import { part } from "../src/mutation-parts.ts";
 import { TABLE } from "../../../plugins/vicara/tests/run_contract.mts";
 
 type Named = Record<string, { name?: string; state?: string; check?: string }>;
@@ -72,7 +71,7 @@ function main(argv: string[]): number {
     console.error("usage: node packages/core/bin/ledger-fit.ts <output of run_contract.mts> [--loose N]");
     return 2;
   }
-  const run = existsSync(file) ? parse(readFileSync(file, "utf-8")) : undefined;
+  const run = existsSync(file) ? part("contract-adapter").parse(readFileSync(file, "utf-8")) : undefined;
   if (!run?.summary || !run.checks.size) {
     console.error(`the run did not end, or printed no test / 走り切っていないか、試験が 1 本も出ていない: ${file}`);
     return 2;
@@ -82,7 +81,8 @@ function main(argv: string[]): number {
     return 2;
   }
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-  const read = (f: string) => JSON.parse(readFileSync(join(root, ledgerDirIn(root), f), "utf-8"));
+  const dir = join(root, part("target").ledgerDirIn(root));
+  const read = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf-8"));
   const ran = [...run.checks.keys()], promises = read("promises.json") as Named;
   const free = looseTests({ tests: read("tests.json"), mutations: read("mutations.json"), promises }, ran);
   const { held, errors } = readBinds(read("test_binds.json"), promises, ran, free);

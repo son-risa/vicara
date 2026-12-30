@@ -10,8 +10,7 @@
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { ledgerDirIn } from "../src/target.ts";
-import { loadLedger } from "../src/runner.ts";
+import { part, type LoadedLedger } from "../src/mutation-parts.ts";
 import { activeConflicts, buildReport, buildPromiseReport, cutNote, overlapCandidates, singleBreakers, type Rec } from "../src/report.ts";
 import { msg } from "../src/messages.ts";
 
@@ -40,8 +39,8 @@ function records(dir: string): Rec[] {
 //   Reading the files raw made every amate check look as if no mutation aimed at it (ratchetreview review, 10-06: 344 of 344)
 //   台帳は run-mutation と同じ口（loadLedger）で読む: amate の台帳は鍵を `id` に持ち、そこで訳される。
 //   生のまま読むと amate の検査が全部「狙う的が無い」に見えた（ratchetreview の査読、10-06: 344 本中 344 本）
-let decl: ReturnType<typeof loadLedger>;
-try { ledger ||= ledgerDirIn(repo); decl = loadLedger(repo, ledger); } catch (e) {
+let decl: LoadedLedger;
+try { ledger ||= part("target").ledgerDirIn(repo); decl = part("runner").loadLedger(repo, ledger); } catch (e) {
   console.error(msg("run.ledger_unreadable", { ledger, error: (e as Error).message }));
   process.exit(2);
 }

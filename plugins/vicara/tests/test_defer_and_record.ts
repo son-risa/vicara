@@ -1,17 +1,12 @@
-// The deferral ledger (scripts/mutation_defer.mts) and the run record (packages/core/src/record.ts), checked with the
-// same names as the contract test's checks that called the Python parts (P4, 2026-11-11). Runs with plain node (`node --test`).
-// 持ち越しの台帳（scripts/mutation_defer.mts）と走行の記録（packages/core/src/record.ts）の試験。契約試験で Python の部品
-// （mutation_defer.py・mutation_record.py）を呼んでいた検査を、同じ名前のまま TS の双子を呼ぶ形に移した（P4、2026-11-11）。依存なしの node で走る。
+// The deferral ledger (scripts/mutation_defer.mts), checked with the same names as the contract test's checks that called the Python part (P4,
+// 2026-11-11). Runs with plain node (`node --test`). The run record's checks that were here went to req-tools with the part (2026-12-30).
+// 持ち越しの台帳（scripts/mutation_defer.mts）の試験。契約試験で Python の部品（mutation_defer.py）を呼んでいた検査を、同じ名前のまま TS の双子を呼ぶ形に
+// 移した（P4、2026-11-11）。依存なしの node で走る。ここに在った走行の記録の検査は、部品と一緒に req-tools へ移った（2026-12-30）。
 //
 //   **The names are the contract test's names, letter for letter** (the promise cards and the mutation targets find checks by name),
 //   and every test is top level (the contract test reads only top-level lines of the node --test output).
 //   **名前は契約試験の検査の名前の字のまま**（約束カードと変異の的が名前で引く）。試験はすべて一番上の段に置く（契約試験は node --test の出力の
 //   字下げの無い行だけを読む）。
-//
-//   Not moved (no TS twin) / 移さなかったもの（TS の双子が無い）:
-//     - "走行の記録: **置き場と上限を mode ごとに分ける**": the folder per selection is written inline in the main of run-mutation.ts (in req-tools), not a function
-//       / 選び方ごとの置き場は run-mutation.ts（req-tools）の main の中に直に書いてあり、関数が無い
-//     - "走行の記録: **`MAYNAE_MUT_RECORD=0` で書かない**": the TS harness has no such switch / TS の器にこの摘みが無い
 //
 //   **Nothing is written under the real ~/.local/state**: MAYNAE_IDLE_STATE is set to a temporary folder before the import.
 //   **本物の ~/.local/state に書かない**: 読み込みの前に MAYNAE_IDLE_STATE を一時の folder に向ける。
@@ -27,7 +22,6 @@ const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = mkdtempSync(join(tmpdir(), "ratchet-dr-ts-"));
 process.env.MAYNAE_IDLE_STATE = join(ROOT, "idle");
 const md = await import("../scripts/mutation_defer.mts");
-const rec = await import("../../../packages/core/src/record.ts");
 after(() => rmSync(ROOT, { recursive: true, force: true }));
 
 let seq = 0;
@@ -151,52 +145,3 @@ test("持ち越しの台帳: **マージ前の版で当てた結果では、持�
 test("持ち越しの台帳: **main に入った時刻を、マージの commit から取る**（長く開いていた PR を、マージした瞬間に古すぎると読まない）", () => {
   assert.ok(G.mt !== null && Math.abs(G.mt - G.day) < 5, `入った時刻=${G.mt} ／ マージ=${G.day}`);
 });
-
-// ---------------------------------------------------------------- the run record / 走行の記録
-//   One run with two targets (red, not_red), in the shape the mutation tool of req-tools writes ／
-//   的 2 本（red・not_red）の 1 走行。req-tools の変異試験の道具が書く形
-const started = new Date(Date.now() - 2000);
-const row = (key: string, result: "red" | "not_red") => ({
-  key, file: "hooks/g.py", test: "test_contract.py", expect_red: "甲", expect_red_ids: ["c1"], result, sliced: false, seconds: 1, checks: 10, rc: 1,
-  broke: true, collateral: [], collateral_ids: [], collateral_n: 0, landed: true, hit: true, exact: false,
-});
-const R: Record<string, any> = {
-  schema: "run-record/1", started_at: started.toISOString(), finished_at: new Date().toISOString(), seconds: 2, status: "done", head: "h".repeat(40),
-  dirty: false, mode: "generic", since: null, jobs: 3, slice: true, selection: "full", anchors: "held", early_marked: true, python: "node v24",
-  manifest: 2, selected: 2, base: {}, failures: 1, failed: [], targets: [row("k1", "red"), row("k2", "not_red")],
-};
-const T0 = R.targets[0];
-
-test("走行の記録: **1 走行を 1 file に、約束の形（run-record/1）で書く**", () => {
-  const name = rec.recordName(started.getTime() / 1000, R.head, 4242);
-  assert.match(name, /^\d{8}T\d{6}Z-hhhhhhhhhhhh-4242\.json$/, `名前=${name}`);
-  assert.equal(rec.recordName(started.getTime() / 1000, null, 1).split("-")[1], "dirty");
-  assert.deepEqual(rec.problems(R, "ja"), [], `形の食い違い=${JSON.stringify(rec.problems(R, "ja"))}`);
-  assert.ok(R.seconds >= 0);
-  assert.equal(R.schema, "run-record/1");
-});
-
-test("走行の記録: **形の約束に合わない記録（決まった語でない status・result）を見分ける**", () => {
-  const bad = { ...R, status: "まだ", targets: [{ ...T0, result: "赤" }] };
-  const p = rec.problems(bad, "ja");
-  assert.ok(p.length >= 2, `食い違い=${JSON.stringify(p)}`);
-  assert.ok(p.some((x) => x.includes("status")) && p.some((x) => x.includes("result")), `食い違い=${JSON.stringify(p)}`);
-});
-
-test("走行の記録: **赤で子がシグナルで終わったのに打ち切りの印が無い記録を、約束に合わないと見る**", () => {
-  const kill = { ...R, targets: [{ ...T0, result: "red", rc: -9, broke: false }] };
-  const p = rec.problems(kill, "ja");
-  assert.ok(p.some((x) => x.includes("打ち切りの印")), `食い違い=${JSON.stringify(p)}`);
-  //   With the mark, the same row is fine / 印があれば同じ行は合う
-  assert.deepEqual(rec.problems({ ...R, targets: [{ ...T0, result: "red", rc: -9, broke: true }, R.targets[1]] }, "ja"), []);
-});
-
-test("走行の記録: **古い記録は上限を超えたら古い順に消す**（置き場が膨らまない）", () => {
-  const names = [rec.recordName(Date.now() / 1000, "h".repeat(40), 1), ...[0, 1, 2, 3, 4].map((i) => `0000-old-${i}.json`)];
-  const gone = new Set(rec.pruneList(names, 3));
-  const left = names.filter((n) => !gone.has(n)).sort();
-  assert.equal(left.length, 3, `残り=${JSON.stringify(left)}`);
-  assert.equal(left[left.length - 1], [...left].sort().at(-1));
-  assert.ok(left.includes(names[0]), `新しい記録が残る: ${JSON.stringify(left)}`);
-});
-

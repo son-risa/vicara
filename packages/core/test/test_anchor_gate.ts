@@ -19,7 +19,7 @@ test("どの呼び出しが錨の file を書くか: Write・Edit の道と、Ba
   assert.equal(touchedAnchor("Edit", { file_path: "/r/.vicara/ledger/anchors-ledger.json" }), ".vicara/ledger/anchors-ledger.json", "台帳の 12-10 の置き場の名前");
   assert.equal(touchedAnchor("Edit", { file_path: "/r/.maynae-ledger/anchors-ledger.json" }), ".maynae-ledger/anchors-ledger.json", "台帳の新しい置き場の名前（2026-10-26 の改名）");
   assert.equal(touchedAnchor("Edit", { file_path: "/r/packages/core/src/anchors.ts.bak" }), null, "道は末尾まで一致を見る");
-  assert.equal(touchedAnchor("Edit", { file_path: "/r/packages/core/src/runner.ts" }), null);
+  assert.equal(touchedAnchor("Edit", { file_path: "/r/packages/core/src/report.ts" }), null);
   assert.ok(touchedAnchor("Bash", { command: "find . -name anchors-ledger.json -delete" }), "find -delete も書く形（2026-10-26 の改名の再読の中 B）");
   assert.equal(touchedAnchor("Read", { file_path: "/r/packages/core/data/anchors.json" }), null, "読むだけの道具は見ない");
   for (const cmd of ["sed -i '' 's/a/b/' packages/core/data/anchors.json", "echo x > .ratchet-ledger/anchors-ledger.json",

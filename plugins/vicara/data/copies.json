@@ -40,54 +40,14 @@
    "no_end": "公開の repo はどれも自分の LICENSE を持つ"
   },
   {
-   "original": "req-tools:mutation/src/contract-adapter.ts",
-   "copy": "packages/core/src/contract-adapter.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/src/ledger.ts",
-   "copy": "packages/core/src/ledger.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/src/line-adapter.ts",
-   "copy": "packages/core/src/line-adapter.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/src/requires.ts",
-   "copy": "packages/core/src/requires.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/src/runner.ts",
-   "copy": "packages/core/src/runner.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/test/contract-adapter.test.ts",
-   "copy": "packages/core/test/test_contract_adapter.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/test/line-adapter.test.ts",
-   "copy": "packages/core/test/test_line_adapter.ts",
-   "until": "2027-01-31"
-  },
-  {
    "original": "req-tools:mutation/test/messages.test.ts",
    "copy": "packages/core/test/test_messages.ts",
-   "until": "2027-01-31"
+   "no_end": "約束の門（promise-gate）が道具を使うたびに読む messages.ts・promises.ts の試験。門は網から取る道具に頼れないので、その 2 file は vicara にも要る"
   },
   {
    "original": "req-tools:mutation/test/promises.test.ts",
    "copy": "packages/core/test/test_promises.ts",
-   "until": "2027-01-31"
-  },
-  {
-   "original": "req-tools:mutation/test/record.test.ts",
-   "copy": "packages/core/test/test_record.ts",
-   "until": "2027-01-31"
+   "no_end": "約束の門（promise-gate）が道具を使うたびに読む messages.ts・promises.ts の試験。門は網から取る道具に頼れないので、その 2 file は vicara にも要る"
   }
  ]
 }

@@ -49,17 +49,6 @@
     "ja": "壊したときに赤くなった検査を、緑のまま・当たらない・走り切らないと分けて判じる。空の回・殺された回・時間切れの回を、うまくいったと読まない。"
    }
   },
-  "schedule": {
-   "group": "measure",
-   "title": {
-    "en": "The baseline before breaking",
-    "ja": "壊す前の土台"
-   },
-   "req": {
-    "en": "Before breaking anything, confirm that the unbroken baseline is green and ran to the end. A target whose baseline cannot be trusted is not applied.",
-    "ja": "壊す前に、壊していない状態が緑で、最後まで走ったことを確かめる。土台が信用できない的は当てない。"
-   }
-  },
   "runner": {
    "group": "measure",
    "title": {
@@ -69,17 +58,6 @@
    "req": {
     "en": "Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.",
     "ja": "的に要る試験だけを短く走らせ、それで決まらなければ丸ごとで当て直す。途中で止めても、子の過程・写し・印を残さない。答えの決まった錨を先に確かめる。"
-   }
-  },
-  "workspace": {
-   "group": "measure",
-   "title": {
-    "en": "The working copy",
-    "ja": "壊すための写し"
-   },
-   "req": {
-    "en": "Break only a copy; the original does not change by one byte. The copy cannot push to the real repository.",
-    "ja": "壊すのは写しだけで、原本は 1 バイトも変えない。写しから本物の置き場へは送れない。"
    }
   },
   "select": {

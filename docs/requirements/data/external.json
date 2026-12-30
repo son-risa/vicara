@@ -168,13 +168,6 @@
    ]
   },
   {
-   "id": "X-17",
-   "name": "OS（curl・python3）",
-   "ops": [
-    "A-018"
-   ]
-  },
-  {
    "id": "X-18",
    "name": "OS（launchd）",
    "ops": [
@@ -325,7 +318,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:646"
+    "plugins/vicara/scripts/mutation_idle.mts:643"
    ]
   },
   {
@@ -343,7 +336,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:646"
+    "plugins/vicara/scripts/mutation_idle.mts:643"
    ]
   },
   {
@@ -361,7 +354,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/req_tools.mts:42"
+    "plugins/vicara/scripts/req_tools.mts:43"
    ]
   },
   {
@@ -546,7 +539,7 @@
    "at": [
     ".github/workflows/check-skills.yml:188",
     ".github/workflows/mutation.yml:58",
-    "plugins/vicara/scripts/req_tools.mts:42"
+    "plugins/vicara/scripts/req_tools.mts:43"
    ]
   },
   {
@@ -794,7 +787,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:272"
+    "plugins/vicara/scripts/mutation_idle.mts:273"
    ]
   },
   {
@@ -812,7 +805,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:278"
+    "plugins/vicara/scripts/mutation_idle.mts:279"
    ]
   },
   {
@@ -832,7 +825,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:427"
+    "plugins/vicara/scripts/ci_local.mts:426"
    ]
   },
   {
@@ -850,7 +843,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:449"
+    "plugins/vicara/scripts/ci_local.mts:448"
    ]
   },
   {
@@ -928,24 +921,6 @@
    ],
    "at": [
     "plugins/vicara/hooks/progress-judge.mts:229"
-   ]
-  },
-  {
-   "id": "XO-040",
-   "system": "X-17",
-   "object": "試験の前提の道具と仮の http 先",
-   "verb": "起こす",
-   "ops": [
-    "A-018"
-   ],
-   "at_mark": [
-    {
-     "file": "packages/core/src/requires.ts",
-     "find": "spawn(\"python3\", [\"-u\", \"-m\", \"http.server\""
-    }
-   ],
-   "at": [
-    "packages/core/src/requires.ts:24"
    ]
   },
   {

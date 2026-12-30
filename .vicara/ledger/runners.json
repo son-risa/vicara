@@ -1,6 +1,6 @@
 {
  "_why": [
-  "走らせ役（今の Python の器が走らせる試験の file ごと）。出力は ratchet の ✓／✗ の行で、packages/core/src/contract-adapter.ts が JSONL に訳す",
+  "走らせ役（今の Python の器が走らせる試験の file ごと）。出力は ratchet の ✓／✗ の行で、req-tools の mutation/src/contract-adapter.ts が JSONL に訳す",
   "時間の上限は今の器の実測の目安（契約試験は 1 本 2 分前後）より長めに置いた。測った数ではない",
   "contract の上限は 1800 秒（10-16）。短い台本を作れない的は丸ごとの契約試験を走らせ、空いている時の点検（並列 3・後ろで静かに走る設定）では 1 本が 900 秒を超えて時間切れになり、12 本が判定できなかった。同じ的を並列 1 で手で当てると 234 秒で赤",
   "contract の slice（段6 B、2026-10-05）: 狙いの検査に要る節だけの短い台本（Python の器の contract_slice を呼ぶ入口 scripts/contract_slice.py）。契約試験・変異の器・切り出しの入口そのものへの変異には使わない。--slice のときだけ",

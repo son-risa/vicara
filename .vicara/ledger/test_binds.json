@@ -21,44 +21,14 @@
    "TS の試験 test_report.ts: 名指し: 死んだ検査（版つき）・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）と狙った壊し方の反応なし・記録の無い鍵",
    "TS の試験 test_report.ts: 名指さない形: 狙いの壊し方が 1 本でも赤なら死んでいない／早止めを書く前の記録・短い台本の重なりは確かと言わない／止めた回は反応しないと言わない",
    "TS の試験 test_report.ts: 鍵ごとに最も新しい行を使う（finished_at の順）",
-   "TS の試験 test_report.ts: 入口: 台帳と置き場の下の記録（選び方ごとの置き場を含む）を読み、--json で同じ名指しを出す。読むだけで終了値 0"
+   "TS の試験 test_report.ts: 入口: 台帳と置き場の下の記録（選び方ごとの置き場を含む）を読み、--json で同じ名指しを出す。読むだけで終了値 0",
+   "TS の試験 test_report.ts: 入口: amate の形の台帳（鍵を id に持つ）も run-mutation と同じ口で訳して読み、狙われている検査を「狙う的が無い」と言わない（ratchetreview の査読）"
   ],
   "PRM-51": [
    "TS の試験 test_judge.ts: 新旧の比較: 判定・名前・全部緑・巻き添え・名前の動き・完走が、Python の器の記録した答えと一致する"
   ],
-  "PRM-53": [
-   "TS の試験 test_defer_and_record.ts: 走行の記録: 1 走行を 1 file に、約束の形（run-record/1）で書く",
-   "TS の試験 test_defer_and_record.ts: 走行の記録: 赤で子がシグナルで終わったのに打ち切りの印が無い記録を、約束に合わないと見る"
-  ],
   "PRM-54": [
-   "TS の試験 test_judge.ts: 1 対 1 の対応: exact の的は打ち切らず、ほかも赤くなれば not_exact",
-   "TS の試験 test_runner.ts: 短い台本: exact の的・skip_files への変異には使わない"
-  ],
-  "PRM-56": [
-   "TS の試験 test_line_adapter.ts: tap: 最後の「# tests」「# fail」の行が無ければ（途中で死んだ）、走り切ったと読まない",
-   "TS の試験 test_line_adapter.ts: marks: 合格の回は判定の行の本数が印の行の数と合えば走り切った、合わなければ走り切っていない",
-   "TS の試験 test_line_adapter.ts: marks: 不合格の回は数が出ないが、判定の行があれば走り切ったと読む。名前の無い検査は全部の行で判じる",
-   "TS の試験 test_line_adapter.ts: marks: 検査の中の「判定: 合格 …」（行頭の空白 2 個でない）は完走の印と読まない（amate の注意、test_preflight.sh）",
-   "TS の試験 test_line_adapter.ts: 宣言の検査: cwd は repo の外を指せない、check_line・done_line は tap か marks だけ、正規表現として読めること",
-   "TS の試験 test_line_adapter.ts: absent: \"pass\": 走り切った回に名前の無い検査は pass、走り切らなければ出さない、名前を含む ✗ が出れば fail",
-   "TS の試験 test_runner.ts: 短い台本の宣言: wide_cmd が在るなら文字列の並びで、{{name}} が無ければ宣言の食い違い",
-   "TS の試験 test_runner.ts: 短い台本の宣言: cmd に {{name}} が無ければ宣言の食い違い"
-  ],
-  "PRM-57": [
-   "TS の試験 test_runner.ts: ratchet の試験の出力の形（✓／✗ と集計の行）も、訳して判じる"
-  ],
-  "PRM-58": [
-   "TS の試験 test_line_adapter.ts: tap: 入れ子の行も読み、skip は出さず、名前を含む行で判じる（頭の部分だけの名前でも当たる）",
-   "TS の試験 test_runner.ts: 狙いに関係ない所を壊すと not_red",
-   "TS の試験 test_runner.ts: find が見つからなければ unlanded（届かない）",
-   "TS の試験 test_runner.ts: 時間切れは died（赤と分ける）",
-   "TS の試験 test_runner.ts: 狙った検査が出力に無ければ unjudged",
-   "TS の試験 test_runner.ts: tap の形を下の dir（cwd）で走らせ、狙った検査が落ちれば red、関係ない所なら not_red",
-   "TS の試験 test_runner.ts: 走らせる場所が写しの中に無ければ走らせず died（symlink 越しの外は、写す段が先の中身を写すので起きない）",
-   "TS の試験 test_runner.ts: requires: 足りなければ走らせずに unjudged、理由は unrunnable に残る（知らない名前は宣言の食い違い）",
-   "TS の試験 test_runner.ts: runOne は走り終えたら写しを消す（一時の置き場が溜まらない）",
-   "TS の試験 test_runner.ts: 短い台本: 確かめの途中で止めても、写しを 1 つも残さない",
-   "TS の試験 test_runner.ts: 写す段だけ: 写す途中で落ちたら、作りかけの写しを残さない"
+   "TS の試験 test_judge.ts: 1 対 1 の対応: exact の的は打ち切らず、ほかも赤くなれば not_exact"
   ],
   "PRM-65": [
    "TS の試験 test_promises.ts: 形: 現役のカードは文・状態・種類・出どころ・由来を持てば通る。欠ければ名指す",
@@ -69,7 +39,6 @@
    "TS の試験 test_promises.ts: 変わり方: 消さない・使い回さない・現役の文を書き換えない・移れない状態へ移さない・種類を黙って軽くしない",
    "TS の試験 test_promises.ts: 本文の 3 欄（2026-12-16 の台帳の標準）: text・ja・en のどれかに文が在れば形は通る。在った欄の書き換えと外しは名指し、無かった欄を足すのは通す",
    "TS の試験 test_promises.ts: 弱める変わり方を挙げる（門が許しの語を求める相手）: 保留・引退へ、種類を軽く、消す。足すのは挙げない",
-   "TS の試験 test_promises.ts: 宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）",
    "TS の試験 test_promises.ts: 変わり方: _schema を消しても決まりは外れない（2 から下げること自体を名指し、前の版が 2 なら当て続ける）"
   ],
   "PRM-81": [
@@ -192,11 +161,6 @@
   "PRM-1138": [
    "TS の試験 test_gate_presearch.ts: 鍵: sha・#PR・file の名前。数字だけの sha は 7〜12 字で日付でないもの。英字だけ・重複は拾わない"
   ],
-  "PRM-218": [
-   "TS の試験 test_runner.ts: 短い台本: 変異なしで緑なら先に短い台本で当て、赤なら sliced で確定する（--slice のときだけ）",
-   "TS の試験 test_runner.ts: 短い台本: 変異なしで rc が 0 でなければ（宣言に無い検査の ✗ など）使わない",
-   "TS の試験 test_runner.ts: 短い台本の 2 段: 両方とも外れたら丸ごとで当て、2 段めの理由に 1 段めの理由を添えて残す。wide_cmd の無い宣言は 1 段めの理由だけ"
-  ],
   "PRM-1105": [
    "TS の試験 test_mutation_auto.ts: 自動の的: 比べる向きは 4 つとも逆にする（< と >= ・ > と <=）",
    "TS の試験 test_mutation_auto.ts: 自動の的: 専用の試験の file を持つ門だけから作り、鍵は同じ中身なら同じ",
@@ -304,11 +268,6 @@
   "PRM-1106": [
    "TS の試験 test_mutation_harness.ts: PR のときだけ絞る（全件は毎晩の mutation.yml と手動。main への push では当てない）",
    "TS の試験 test_mutation_harness.ts: 変異器が、その変数を読んでいる（配線の両端が合っている。2026-10-08 から TS の入口の --production が読む）"
-  ],
-  "PRM-480": [
-   "TS の試験 test_runner.ts: 相対の symlink 越しの変異でも、元の repo は変わらない（写しは symlink の先の中身を写す）",
-   "TS の試験 test_runner.ts: 写す段だけ: 写しの中の symlink は、先の中身を持つふつうの file になる",
-   "TS の試験 test_runner.ts: 当てる段だけ: 写しの外を指す symlink には、変異を当てない"
   ],
   "PRM-481": [
    "TS の試験 test_requirements.ts: 要件の覧: 本物の頁は、いまの台帳から作り直した物と同じで、有効な約束を持つどの部品にも要件が在る"
@@ -1433,25 +1392,6 @@
   "PRM-976": [
    "TS の試験 test_behavior_scenes_research.ts: requirements-manners: 結びの場面は、どれもその約束を崩した答えで落ちるのを見た場面"
   ],
-  "PRM-981": [
-   "TS の試験 test_line_adapter.ts: amate の表を訳す: done_line で tap か marks か、cwd は . なら持たない、宣言の検査を通る",
-   "TS の試験 test_line_adapter.ts: amate の表: timeout_s が無い・select が null でない・形が分からない・name が重なる行は訳さない",
-   "TS の試験 test_runner.ts: amate の台帳: 入口で訳して読む（名前の無い検査は script に、id は key に、aim は落とす、node_modules を張る）",
-   "TS の試験 test_report.ts: 入口: amate の形の台帳（鍵を id に持つ）も run-mutation と同じ口で訳して読み、狙われている検査を「狙う的が無い」と言わない（ratchetreview の査読）"
-  ],
-  "PRM-982": [
-   "TS の試験 test_runner.ts: loadLedger: promises.json が在れば読み、無ければ読まない"
-  ],
-  "PRM-984": [
-   "TS の試験 test_runner.ts: setup: 変異を当てた後の写しの中で走らせる（元の file を壊す変異も効く）。失敗したら unjudged で理由が残る"
-  ],
-  "PRM-985": [
-   "TS の試験 test_runner.ts: 子が走り切った後、孫が出力をつかんでいても待ち続けず、走り切ったと読む"
-  ],
-  "PRM-986": [
-   "TS の試験 test_runner.ts: 写す段だけ: 作業木（.git が file）から写しても、追跡下の file の一覧は元と同じ（追跡していない file は載せない）",
-   "TS の試験 test_runner.ts: 写す段だけ: 作業木から写すとき、大文字と小文字だけが違う参照 2 本も両方そのまま運ぶ"
-  ],
   "PRM-987": [
    "TS の試験 test_report.ts: 1 行に並べる一覧（両立しない組・的が 1 本の約束）も、--top で切ったら行の尾で残した数を言う（G3-2 の査読: 尾を消しても試験が緑だった）"
   ],
@@ -1568,10 +1508,6 @@
   ],
   "PRM-1099": [
    "TS の試験 test_gate_dispatch.ts: dispatch: vicara が任せる共通の門は、取り込んだ maynae の登録に、同じ行事・同じ道具で全部在る"
-  ],
-  "PRM-226": [
-   "TS の試験 test_runner.ts: 巻き添えの抜き書き: 出力の落ちた行と下の注の行を取り、巻き添えの塊を先に置き、上限で切る（2026-12-01）",
-   "TS の試験 test_runner.ts: judgeRun: 巻き添えが在る回だけ、生の出力の落ちた行を collateralOut に持つ（2026-12-01）"
   ],
   "PRM-1164": [
    "TS の試験 test_mutation_idle.ts: 空いている時の点検: 変異の入口を node で直に起こす（止める合図 SIGTERM が、間に何も挟まず入口に届く）"

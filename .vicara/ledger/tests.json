@@ -9558,5 +9558,21 @@
  "TST-2428": {
   "name": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 的は作業中の木でなく、点検専用の複製で壊す（器もその複製の版で、土台の控えは置き場の下）",
   "runner": "contract"
+ },
+ "TST-2429": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 変異試験の部品は、渡した木の mutation.yml が名指す版から読み、版が替われば替わった版の物を使う",
+  "runner": "contract"
+ },
+ "TST-2430": {
+  "name": "TS の試験 test_req_tools.ts: req_tools: 置いてある folder から道具だけが消えていれば、取り直して入れ替える",
+  "runner": "contract"
+ },
+ "TST-2431": {
+  "name": "TS の試験 test_ci_local.ts: 手元 CI: 段が走る写しは自分の object を持つ（元の repo の object を借りたままにしない）",
+  "runner": "contract"
+ },
+ "TST-2432": {
+  "name": "TS の試験 test_ci_local.ts: 手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）",
+  "runner": "contract"
  }
 }
