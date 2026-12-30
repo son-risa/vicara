@@ -71,7 +71,8 @@ Idle-time checks  scripts/mutation_idle.mts (launchd, every 10 minutes). When th
 Ledger targets    .github/workflows/mutation.yml (every day, and when started by hand). The daily run breaks
                   the targets changed since the last green daily run. When 10% or more changed since the last
                   full run, or 7 days passed and one changed, it breaks them all and opens a pull request
-                  with the results. Its checks start when someone presses "Approve workflows to run"
+                  with the results. Its checks start when someone presses "Approve workflows to run".
+                  The tools come from mutation/ of the public req-tools at a fixed commit
 Shadow judge      The TypeScript judge re-derives each result from the run record and counts
                   disagreements with the Python harness: node packages/core/bin/judge-records.ts
 Contract test count
