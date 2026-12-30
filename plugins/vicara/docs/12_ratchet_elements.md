@@ -128,10 +128,10 @@ The "tools:" setting
 　　ignored. Leaving it empty means the opposite: it holds everything
 
 Hooks
-　Definition: **hooks.json only points one entry at the 9 events (9つの行事)** (read only
+　Definition: **hooks.json only points one entry at the 10 events (10つの行事)** (read only
 　　at launch). **Which body to call is registry.json** (read every time it is called).
 　　Not written per subagent
-　Firing: **wired to all 9 usable events (9つの行事)** (2026-08-21).
+　Firing: **wired to all 10 usable events (10つの行事)** (2026-08-21; SubagentStart since 2026-12-30).
 　　PreToolUse (just before a tool call) / PostToolUse (just after) / Stop (the end of
 　　the turn) / UserPromptSubmit (at input) / **SubagentStop (when a subagent ends)**
 　　/ **SessionStart (the start of a conversation. Sets the baseline for rule 10, 2026-09-29)**
@@ -256,7 +256,7 @@ Hooks       0 (**entry 0 + bodies 0 + base 0**. Python files only. The entry mov
 
 4.1 0本あり (0 Python bodies; the entry also moved to TS on 2026-11-07. The TS gates `*.mts` are counted separately by the contract tests), split into 2 layers + the entry (**the counting tool** review-recorder is TS since 2026-10-31)
 ----------------------------------------------------------------------
-How it is plugged in: **hooks.json names the entry only once** (all 9 events, 9つの行事).
+How it is plugged in: **hooks.json names the entry only once** (all 10 events, 10つの行事).
 It is not handed out per subagent. PreToolUse and PostToolUse fire inside subagents too, so
 one hook sees the leader's calls and every subagent's calls, and sorts them by agent_id and
 agent_type.

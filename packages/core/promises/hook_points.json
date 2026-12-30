@@ -225,9 +225,9 @@
    {
     "event": "SubagentStart",
     "point": "subagent_start",
-    "state": "使わない",
-    "why": "止められない。当たる失敗は弱い（T-5・K-29）",
-    "evidence": "—"
+    "state": "使う（今）",
+    "why": "門 1 本（peer-guard）。止めずに、起動の前に探した記録を門番へ渡す",
+    "evidence": "12-30〜"
    },
    {
     "event": "SubagentStop",

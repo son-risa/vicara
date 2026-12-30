@@ -757,9 +757,5 @@ test("dispatch: vicara が任せる共通の門は、取り込んだ maynae の�
   }
   assert.ok(n > 30, String(n));
   const calls = (p: string) => Object.entries(read(p).hooks as Record<string, { matcher?: string }[]>).map(([e, g]) => [e, g.map((x) => x.matcher ?? "*")]).sort();
-  //   hooks.json goes to maynae from here, so a new event is here first; while no gate is on it, nothing is handed over. Emptied when maynae has it /
-  //   hooks.json は vicara から maynae へ写すので、新しい行事は先にこちらに在る。載せる門が無い間だけ除く。maynae が取り込んだら空にする
-  const ahead = ["SubagentStart"];
-  assert.deepEqual(ahead.filter((e) => (mine[e] ?? []).length > 0 || e in read("vendor/maynae/hooks/hooks.json").hooks), []);
-  assert.deepEqual(calls("vendor/maynae/hooks/hooks.json"), calls("hooks/hooks.json").filter(([e]) => !ahead.includes(e as string)));
+  assert.deepEqual(calls("vendor/maynae/hooks/hooks.json"), calls("hooks/hooks.json"));
 });

@@ -135,6 +135,7 @@
   ],
   "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える": [
    "presearch_added",
+   "presearch_given",
    "presearch_no_keys",
    "presearch_failed"
   ],
@@ -1314,6 +1315,11 @@
     "decision": "note",
     "条": "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える",
     "旧名": "presearch_failed"
+   },
+   "peer-guard/presearch_given": {
+    "decision": "note",
+    "条": "peer-guard/条13 門番が起きる前に、記録を機械で探して課題文に添える",
+    "旧名": "presearch_given"
    },
    "peer-guard/presearch_no_keys": {
     "decision": "note",

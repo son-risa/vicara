@@ -46,10 +46,12 @@ hooks/                 呼び出し側の強制（定義ファイルでは防げ
        課題文に `SCOPE:` か `FOLLOWS:` の行があれば、門番と体の起動の前に、
        `FIRST:` の行（最初に見る file を 1〜10 本）が無い・diff の塊を貼っている・
        4000 字を超える、のどれかで止める。逃げ道は無い（amate の依頼、2026-10-22）
-  条13 **門番が起きる前に、記録を機械で探して課題文に添える**（止めない）。門番の
+  条13 **門番が起きる前に、記録を機械で探して、始まるときに渡す**（止めない）。門番の
        課題文の TASK の中の鍵（sha・#PR・file の名前）で、便・査読の記録・commit の題の
-       最近の分を探し、当たった行を TASK の外に足す。候補であって答えではない。
-       鍵が無い・落ちたときは書き換えずに通し、台帳に残す（2026-10-24）
+       最近の分を探し、当たった行を状態の置き場に置き、門番が始まるとき（SubagentStart）に
+       渡す。起動の中身は変えない（auto mode は、門が変えた起動を断ることがある）。
+       候補であって答えではない。鍵が無い・落ちたときも通し、台帳に残す（2026-10-24。
+       12-30 に、課題文に足す形から替えた）
   body-guard    **体ごとに道具の使い方を縛る**。通した呼び出しも記録する。文脈が 25 万を超えた体は 1 回だけ止めて便に書かせる（2026-10-25。11-01 に 15 万から）
   payload-guard **渡すと役が消えるもの**を弾く（望ましい判定 / 争点 / 出所）
   hearsay-guard **確かめていない伝聞での断定**を止める（形5: **合格を分母なしで断定する**のも止める）。
@@ -252,7 +254,7 @@ and **read your rules dynamically**」）。**配線は一度きり、規則は�
 
 ```
 hooks.json      **使える行事11種すべて** → dispatch.mts 1本   ← **めったに触らない**
-                （SubagentStart は 2026-12-30 に足した。載せる本体はまだ無い。
+                （SubagentStart は 2026-12-30 に足した。門番に、機械が見つけた記録を渡す。
                  PostToolUseFailure は dispatch が PostToolUse に訳し、`on_failure` の行にだけ配る。2026-09-29 に足した）
 registry.json   どの行事・どの道具で、どの本体を呼ぶか       ← **ここを足す**
 ```
@@ -263,7 +265,7 @@ registry.json   どの行事・どの道具で、どの本体を呼ぶか       
 **受け口は全部の門の単一障害点になる。** だから契約で縛ってある。
 
 ```
-受け口ごしの判定が、直接呼びと**一致すること**   9通りの行事・道具で突き合わせ
+受け口ごしの判定が、直接呼びと**一致すること**   10通りの行事・道具で突き合わせ
 2本が同時に止めたら、**理由を2つとも渡すこと**   片方を捨てると穴が黙って開く
 受け口が落ちたら、**通さないこと**               落ちた受け口と通した受け口は
                                                  区別が付かない
@@ -781,7 +783,7 @@ hearsay の言い換え    表に無い言い方は当たらない。**網羅し
 そのまま移した。**候補は `plugins/vicara/data/candidates.json` が正本**（ここには書かない）。
 
   確認: `python3 -c "import json,io;d=json.load(io.open('plugins/vicara/data/candidates.json'));print(len([k for k in d if not k.startswith('_')]))"` → `123`
-  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱101`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
+  確認: `node --input-type=module -e "const T=await import('./plugins/vicara/scripts/topology_data.mts');console.log(Object.entries(T.kinds()).map(([k,s])=>s.label+Object.keys(T.load(k)).length).join('/'))"` → `族31/強制点7/機構7/手筋36/構成7/候補123/文書7/確かめ方34/つまみ16/箱102`（種別ごとの件数。`topology_data.py` は 2026-09-08 に skill-ops から移った。skill-ops の SKILL.md からは他スキルの scripts を直指しできないので、この行はここに在る）
   確認: `node plugins/vicara/scripts/fix_anchors.mts --check` → `動いている参照: **0件** / 見た 6件`（錨の引き直し。2026-09-08 に skill-ops から移り、2026-11-14 に .py から書き直した）
 
 ### 解決したもの（記録）

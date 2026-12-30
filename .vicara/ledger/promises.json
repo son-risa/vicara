@@ -4162,7 +4162,7 @@
  },
  "PRM-200": {
   "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を TASK の外に足して門番に渡す。足す行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときは課題文を書き換えずに通し、台帳に残す。門番でない体の課題文は書き換えない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -4175,6 +4175,18 @@
    "date": "2026-10-24",
    "subject": "門番の機械化の 2 段目（amate の集計: 門番 309 体で Grep・Glob・Read 3,966 回）。オーナーさんの「すすめてください」と allow PROMISE"
   },
+  "retirement": {
+   "reason": "当たった行を課題文に足す形をやめ、門番が始まるときに渡す形に替えた。auto mode は、門が変えた起動を断ることがある",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1138"
+   ]
+  },
+  "no_target": "引退した。的は PRM-1138 に移した",
   "check": "TS の試験 test_gate_presearch.ts: 鍵は TASK の中から拾う。TASK が無ければ全体から"
  },
  "PRM-202": {
@@ -15633,7 +15645,7 @@
    "date": "2026-12-25",
    "subject": "約束の無かった的 303 個を結ぶ（試験と的は前から在る）"
   },
-  "check": "TS の試験 test_docs_and_points.ts: 11_topology が、本体の載る行事の数（7）を正しく書いている"
+  "check": "TS の試験 test_docs_and_points.ts: 11_topology が、本体の載る行事の数（8）を正しく書いている"
  },
  "PRM-819": {
   "text": "登録簿と名簿の道、器が組み立てる道は、どれも木に実在する。何本も在る名前は、名前だけでは当たりにしない",
@@ -21093,5 +21105,57 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / shown-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1138": {
+  "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を、門番が始まるときに渡す。課題文は書き換えない。渡す行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときも起動を通し、台帳に残す。門番でない体には渡さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "948b5de",
+   "date": "2026-12-30",
+   "subject": "auto mode が、門の書き換えた門番の起動を断った（ある会話で 175 回のうち 15 回）"
+  },
+  "check": "TS の試験 test_gate_presearch.ts: 鍵は TASK の中から拾う。TASK が無ければ全体から"
+ },
+ "PRM-1139": {
+  "text": "体が始まるとき（SubagentStart）に、入口は peer-guard を走らせる。hooks.json も registry.json もこの行事を配線している",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "948b5de",
+   "date": "2026-12-30",
+   "subject": "auto mode が、門の書き換えた門番の起動を断った（ある会話で 175 回のうち 15 回）"
+  },
+  "check": "TS の試験 test_wiring.ts: registry が SubagentStart に peer-guard を載せている（門番に、機械が見つけた記録を渡す）"
+ },
+ "PRM-1140": {
+  "text": "門番は、渡された PRESEARCH の塊のうち、TASK: の行が自分の課題文の始まりと合う物だけを使う。別の課題文の塊に答えが在っても、自分の問いの答えとしない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "948b5de",
+   "date": "2026-12-30",
+   "subject": "auto mode が、門の書き換えた門番の起動を断った（ある会話で 175 回のうち 15 回）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / other-presearch: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }

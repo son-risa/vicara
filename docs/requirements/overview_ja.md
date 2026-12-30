@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 59・有効な約束 914。約束にまだ結んでいない的が 0 あります。
+部品 59・有効な約束 916。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -396,7 +396,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 
 - 設計: D-22
 - 的が壊す file: `.github/workflows/check-skills.yml`, `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 約束 47・試験 104・的 116
+- 約束 47・試験 105・的 116
 
   - PRM-810: 族の表は、どの族も入口と種類の欄を持ち、族や候補や器を指す名はどれも台帳か木に実在する
   - PRM-811: 族の台帳の必須の欄・空欄の数は、錨とちょうど同じで、増えても減っても赤になる
@@ -554,7 +554,6 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-76: 点検の知らせを会話の始めに出す
   - PRM-196: 査読の巡の助言の止め（条11）を抜けられるのは利用者だけ
   - PRM-198: 利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す
-  - PRM-200: 門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を TASK の…
   - PRM-389: 査読の巡の許しは、オーナーがターンの頭に続けて何通か送ったとき、前の通に書いた許しも読む
   - PRM-926: 門番の判定の行は、書き方が揺れても読み、散文は判定と読まない
   - PRM-928: 門番を測る事例は、課題文・申告・凍結した資料だけを持ち、望ましい判定を中に書かない
@@ -565,6 +564,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-936: 審査の申告は、見積もった費用が閾値ちょうどから課される
   - PRM-937: 門番の起動の許しは期限（6 時間）の内だけ効き、短すぎる FOUND の札は札と読まない
   - PRM-957: peer-guard は、体の frontmatter の name で体を見分け、file の名と違っても審査の費用の線を当てる
+  - PRM-1138: 門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を、門番が始まる…
 
 ### 査読の起動の記録 (review-recorder)
 
@@ -778,7 +778,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/promises/hook_points.json`, `plugins/vicara/data/env-defaults.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 約束 30・試験 58・的 65
+- 約束 31・試験 60・的 67
 
   - PRM-236: 門の受け口は、MAYNAE\_OBSERVE\_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe\_gate\_pass として残す
   - PRM-798: 門の強制点の一覧は、公式のフックの種類をどれも「使う／使わない」に振り分け、使う種類は hooks.json の配線とちょうど同じ
@@ -810,6 +810,7 @@ Claude の Bash だけで、合う file の無い * を字のまま渡し、命�
   - PRM-1098: vicara の入口は、maynae に任せてよいと言い切れないときは、共通の門を自分で走らせる
   - PRM-1100: maynae のプラグインと並べて使うとき、\`vicara:\` の名の体も \`maynae:\` の名の同じ体も、門が同じに守る
   - PRM-1115: 門の受け口は、時間切れになった門が残した子に、まず SIGTERM を送って片づける間を短く与え、その後もまだ居る子だけを強く止める
+  - PRM-1139: 体が始まるとき（SubagentStart）に、入口は peer-guard を走らせる
 
 ### 注記を束ねる (compact-note)
 
@@ -1042,7 +1043,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 311・試験 28・的 40
+- 約束 312・試験 28・的 40
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1355,6 +1356,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1039: 担当者は、すでに試験のある約束には、見逃した壊し方を赤にできると測れたときだけ、上流の試験を結び足す
   - PRM-1045: 査読者は、使う人から見える動きの変化を差分から書き出し、オーナーに聞いた記録も、聞かなくてよい理由も PR の説明に無い物を、直す指摘にする
   - PRM-1137: 査読者は、約束の文かコードの動きが変わった PR で、画面や道具が出す字（エラーの文・help・案内）に古い動きが残っていないかを、差分の外も含めて確かめるよう書く
+  - PRM-1140: 門番は、渡された PRESEARCH の塊のうち、TASK: の行が自分の課題文の始まりと合う物だけを使う
 
 ### 部品の週の表 (weekly-parts)
 

@@ -1,7 +1,7 @@
 // The wiring checks that cross every gate, moved from the contract test (P4: the contract test into TypeScript, 2026-11-11): the
 // distributed agents (the gatekeeper's VERDICT line), peer-guard's reading of the verdict line, the Stop and PostToolUse wiring that
 // track-guard needs, "every hook runs without crashing" (the empty input and the smallest input of each event), the fixtures, "an agent
-// that declares tools: may not be given a name", the SubagentStop wiring, registry.json and hooks.json (all nine events, only the entry,
+// that declares tools: may not be given a name", the SubagentStop wiring, registry.json and hooks.json (all ten events, only the entry,
 // every script exists and is wired, the wiring count), the gates that print a JSON that does not stop and the real merge, the entry's
 // choice of tool, "the verdict through the entry equals the direct call", "two gates stopping together hand over both reasons", the
 // child_process imports, "piles are split by session", "every TS gate closes when it crashes", the waits of pr-guard and peer-guard, "keep
@@ -14,7 +14,7 @@
 // contract test runs this file and counts it as "TS の試験 test_wiring.ts: …".
 // 門をまたぐ配線の検査。契約試験から移した（P4: 契約試験を TypeScript に、2026-11-11）: 配布物（門番の VERDICT の行）・peer-guard の判定の行の読み取り・
 // track-guard が要る Stop と PostToolUse の配線・「すべてのフックが、落ちずに動くこと」（空の入力と行事ごとの最小の入力）・事例・「tools: を宣言した体は
-// name を渡させない」・SubagentStop の配線・registry.json と hooks.json（9 種の行事・受け口だけを呼ぶ・本体の実在と配線・配線の本数）・止めない JSON を
+// name を渡させない」・SubagentStop の配線・registry.json と hooks.json（10 種の行事・受け口だけを呼ぶ・本体の実在と配線・配線の本数）・止めない JSON を
 // 出す門の組と本物の束ね・受け口の道具選び・「受け口ごしの判定が直接呼びと同じ」・「2本が同時に止めたら、理由を2つとも渡す」・child_process の import・
 // 「山をセッションで分ける」・「TS の門は落ちたら閉じる」・pr-guard と peer-guard の待ち・「分母を残す」（宣言の有無の両方）・入口と lib/gate.mts の
 // 観測の旗・K-30（出口で止める）と在らない旗・「落ちたときの出口は、1箇所で決まる」。check_wiring.mts（段3-6。2026-11-16 から TS）: 有効な置き場・実体の宣言・present()・origin/main とのずれ。
@@ -311,12 +311,12 @@ test("**SubagentStop に hearsay-guard が載っている**（配線は registry
 // ---- 受け口 — **配線を一度で終わらせる**（2026-08-21）----
 //   hooks.json is read only at start-up; the wiring is done once and the rules are data /
 //   hooks.json は起動時にしか読まれない。配線は一度きり、規則はデータ
-const ALL_EVENTS = ["PreToolUse", "PostToolUse", "Stop", "SubagentStop", "UserPromptSubmit", "SessionStart", "SessionEnd", "PreCompact", "Notification"];
+const ALL_EVENTS = ["PreToolUse", "PostToolUse", "Stop", "SubagentStart", "SubagentStop", "UserPromptSubmit", "SessionStart", "SessionEnd", "PreCompact", "Notification"];
 test("**hooks/registry.json がある**（配線のデータ）", () => {
   assert.ok(existsSync(join(HOOKS, "registry.json")));
 });
 const hj2 = (): Record<string, Row[]> => JSON.parse(read(HJ)).hooks;
-test("**hooks.json が使える行事を9種すべて配線している**", () => {
+test("**hooks.json が使える行事を10種すべて配線している**", () => {
   const h = hj2();
   assert.deepEqual(ALL_EVENTS.filter((e) => !(e in h)), [], "その行事に機構を足すと、また再起動が要る");
 });
@@ -441,9 +441,10 @@ test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）"
   + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）"
   + "＋ **usage-note 1**（2026-12-26、7 日枠がリセットの前に尽きる見込みを会話ごとに 1 回知らせる。止めない。UserPromptSubmit）"
-  + "＋ **shell-env 1**（2026-12-27、合わない * を字のまま渡す設定を Claude の Bash だけに効かせる。止めない。SessionStart）", () => {
+  + "＋ **shell-env 1**（2026-12-27、合わない * を字のまま渡す設定を Claude の Bash だけに効かせる。止めない。SessionStart）"
+  + "＋ **peer-guard の SubagentStart 1**（2026-12-30、機械が見つけた記録を、門番が始まるときに渡す。止めない）", () => {
   const n = Object.values(REG()).reduce((a, v) => a + v.length, 0);
-  assert.equal(n, 61, `いま ${n}本。**落ちた／増えた**`);
+  assert.equal(n, 62, `いま ${n}本。**落ちた／増えた**`);
 });
 
 // ---- **止めない JSON を出す門の組と、入口の束ね方**（門をまたぐ）----
@@ -480,6 +481,9 @@ test("**入口は、書き換え（cut-note）と知らせ（lang-guard）を 1 
   const h = ls.length === 1 ? ((JSON.parse(ls[0]) as Row).hookSpecificOutput ?? {}) as Row : {};
   assert.ok(ls.length === 1 && Boolean(h.updatedInput) && "additionalContext" in h,
     `行=${ls.length} ／ 欄=${Object.keys(h).sort()} ／ stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
+});
+test("**registry が SubagentStart に peer-guard を載せている**（門番に、機械が見つけた記録を渡す）", () => {
+  assert.ok((REG().SubagentStart ?? []).some((r) => r.script === "../vendor/maynae/hooks/peer-guard.mts"), "落ちると、探した記録がどの門番にも届かない");
 });
 test("**registry が SubagentStop に peer-guard を載せている**", () => {
   assert.ok((REG().SubagentStop ?? []).some((r) => r.script === "../vendor/maynae/hooks/peer-guard.mts"), "落ちると、門番の判定の出どころが1本に戻る");
@@ -532,6 +536,7 @@ const DIFF: [string, string, Row][] = [
   ["PostToolUse", "Bash", { tool_input: { command: "ls | head -3" }, tool_response: { stdout: "a\nb\nc" } }],
   ["Stop", "", {}],
   ["SubagentStop", "", { agent_id: "a1", agent_type: "vicara:peer" }],
+  ["SubagentStart", "", { agent_id: "a1", agent_type: "vicara:gatekeeper" }],
   ["UserPromptSubmit", "", { prompt: "さっき合意した件で進めて" }],
   ["Notification", "", {}],
 ];

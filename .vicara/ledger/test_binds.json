@@ -189,7 +189,7 @@
   "PRM-198": [
    "TS の試験 test_review_rounds.ts: 利用者の入り切り: 行の頭の ROUND off／on を順に読む。この枝に最後に効くものが off のときだけ返す。他の枝・分からない PR は効かない"
   ],
-  "PRM-200": [
+  "PRM-1138": [
    "TS の試験 test_gate_presearch.ts: 鍵: sha・#PR・file の名前。数字だけの sha は 7〜12 字で日付でないもの。英字だけ・重複は拾わない"
   ],
   "PRM-218": [
@@ -339,9 +339,6 @@
   ],
   "PRM-796": [
    "`expect_red` が、実在する検査を指している"
-  ],
-  "PRM-798": [
-   "TS の試験 test_wiring.ts: hooks.json が使える行事を9種すべて配線している"
   ],
   "PRM-800": [
    "TS の試験 test_gate_dispatch.ts: dispatch: 受け口: matcher='Bash' 道具='Bash' → 当たる（名前がそのまま一致する）",
@@ -506,7 +503,7 @@
    "TS の試験 test_docs_and_points.ts: 引き金が決まっていない型を、理由つきで出す（型2・6・8）"
   ],
   "PRM-897": [
-   "TS の試験 test_docs_and_points.ts: 12_ratchet_elements が、行事の数（9）を正しく書いている（3箇所）",
+   "TS の試験 test_docs_and_points.ts: 12_ratchet_elements が、行事の数（10）を正しく書いている（3箇所）",
    "TS の試験 test_docs_and_points.ts: 11_topology が、fail-closed の本数を印で書いている",
    "TS の試験 test_docs_and_points.ts: 12_ratchet_elements が、fail-closed の本数を印で書いている",
    "TS の試験 test_docs_and_points.ts: 12_ratchet_elements が、フックの本数（0）を正しく書いている",
@@ -1184,8 +1181,9 @@
    "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — PostToolUse/Bash #4",
    "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — Stop/― #5",
    "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — SubagentStop/― #6",
-   "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — UserPromptSubmit/― #7",
-   "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — Notification/― #8",
+   "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — SubagentStart/― #7",
+   "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — UserPromptSubmit/― #8",
+   "TS の試験 test_wiring.ts: 受け口ごしの判定が直接呼びと同じ — Notification/― #9",
    "TS の試験 test_wiring.ts: 2本が同時に止めたら、理由を2つとも渡す"
   ],
   "PRM-926": [
