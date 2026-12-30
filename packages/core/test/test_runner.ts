@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, failExcerpt, judgeRun, loadLedger, ownObjects, runOne, runRunner, runnerEnv } from "../src/runner.ts";
+import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, failExcerpt, judgeRun, loadLedger, onGroupsChanged, ownObjects, runOne, runRunner, runnerEnv } from "../src/runner.ts";
 import { equivalentBroke, failsRun, mutKey } from "../src/ledger.ts";
 import { problems } from "../src/target.ts";
 import { fromAmate } from "../src/amate-runners.ts";
@@ -1117,6 +1117,18 @@ test("外から止めると、同時に走っている走らせ役の組を 1 �
   await Promise.all(runs);
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
   assert.equal(left, 0);
+});
+
+//   The caller keeps this list in a file, so that a runner left by a KILL of the caller's own group can still be stopped /
+//   呼び手はこの一覧を file に残す。呼び手の群れごと KILL された後に残る走らせ役を、その file から止めるため
+test("走らせ役の組が始まるときと終わるときに、いまの組の一覧を知らせる", async () => {
+  const d = mkdtempSync(join(tmpdir(), "groups-")), seen: number[][] = [];
+  mkdirSync(join(d, "tmp"));
+  onGroupsChanged((pids) => { seen.push(pids); });
+  try {
+    await runRunner(d, d, { cmd: [process.execPath, "-e", "require('node:fs').writeFileSync('kid',String(process.pid))"], output: "jsonl", timeout_s: 20 } as Parameters<typeof runRunner>[2], {}, "r");
+    assert.deepEqual(seen, [[Number(readFileSync(join(d, "kid"), "utf-8"))], []]);
+  } finally { onGroupsChanged(null); rmSync(d, { recursive: true, force: true }); }
 });
 
 test("写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）", async () => {

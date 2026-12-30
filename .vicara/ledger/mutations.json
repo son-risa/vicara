@@ -3197,12 +3197,12 @@
   "promise": "PRM-855"
  },
  {
-  "key": "82817c26defef7c4",
+  "key": "153df8b09be6379d",
   "file": "packages/core/src/runner.ts",
   "find": "function groupsChanged(): void { try { groupsListener?.",
   "replace": "function groupsChanged(): void { return; try { groupsListener?.",
   "expect_red": [
-   "TST-1218"
+   "TST-2414"
   ],
   "why": "★ **組が変わったことを知らせないと、組の file が書かれず、群れへの KILL の後に走らせ役が残る**（2026-10-06、切り替えの後の直し。ratchetreview の査読の実測）",
   "by": "skill",
@@ -9418,7 +9418,7 @@
   "find": "[\"-C\", root, \"repack\", \"-a\", \"-d\", \"-q\"]",
   "replace": "[\"-C\", root, \"repack\", \"-d\", \"-q\"]",
   "expect_red": [
-   "TST-2414"
+   "TST-2415"
   ],
   "why": "-a が無いと alternates 越しの object を自分の pack に入れないまま alternates を外し、写しが履歴を読めない（2026-11-20）",
   "by": "skill",
@@ -25643,7 +25643,7 @@
   "find": "REQ_TOOLS: ([0-9a-f]{40})$",
   "replace": "REQ_TOOLS: (\\S+)$",
   "expect_red": [
-   "TST-2415"
+   "TST-2416"
   ],
   "why": "枝の名や短い番号を版として受け取り、走るたびに道具が変わりうる",
   "by": "skill",
@@ -25655,7 +25655,7 @@
   "find": "if (existsSync(join(dir, RUNNER))) return dir;",
   "replace": "",
   "expect_red": [
-   "TST-2416"
+   "TST-2417"
   ],
   "why": "置いてある版まで毎回取りに行き、網が無いと走らない",
   "by": "skill",
@@ -25667,7 +25667,7 @@
   "find": "\"--depth\", \"1\", from, sha)",
   "replace": "\"--depth\", \"1\", from, \"HEAD\")",
   "expect_red": [
-   "TST-2417"
+   "TST-2418"
   ],
   "why": "名指した版でなく、いちばん新しい版を取りに行く",
   "by": "skill",
@@ -25679,7 +25679,7 @@
   "find": " || !existsSync(join(tmp, RUNNER))) throw",
   "replace": ") throw",
   "expect_red": [
-   "TST-2418"
+   "TST-2419"
   ],
   "why": "道具の無い版の folder を、在るものとして置く",
   "by": "skill",
@@ -25691,7 +25691,7 @@
   "find": "finally { rmSync(tmp, { recursive: true, force: true }); }",
   "replace": "finally { }",
   "expect_red": [
-   "TST-2418"
+   "TST-2419"
   ],
   "why": "取れなかったときに、作りかけの folder が残る",
   "by": "skill",
@@ -25703,7 +25703,7 @@
   "find": "try { console.log(toolsDir(",
   "replace": "try { String(toolsDir(",
   "expect_red": [
-   "TST-2419"
+   "TST-2420"
   ],
   "why": "命令として呼んでも道を刷らず、CI の段が道具を見つけられない",
   "by": "skill",
@@ -25739,7 +25739,7 @@
   "find": "  if (r.status !== 0) return false;\n  rmSync(alt, { force: true });",
   "replace": "  rmSync(alt, { force: true });",
   "expect_red": [
-   "TST-2414"
+   "TST-2415"
   ],
   "why": "まとめるのに失敗しても借りた先の印を外すと、写しの履歴がその場で読めなくなる",
   "by": "skill",
@@ -25751,7 +25751,7 @@
   "find": "  if (!existsSync(alt)) return true;",
   "replace": "  if (existsSync(alt)) return true;",
   "expect_red": [
-   "TST-2414"
+   "TST-2415"
   ],
   "why": "借りている写しを、持っていると読んで何もしないと、元の片づけで履歴を失う",
   "by": "skill",

@@ -2405,7 +2405,7 @@
   "file": "packages/core/src/runner.ts",
   "find": "function groupsChanged(): void { try { groupsListener?.",
   "replace": "function groupsChanged(): void { return; try { groupsListener?.",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 群れごとの KILL の後に、入口が書いた走らせ役の組も止める（走らせ役は別の組なので、群れへの KILL が届かない）",
+  "expect_red": "TS の試験 test_runner.ts: 走らせ役の組が始まるときと終わるときに、いまの組の一覧を知らせる",
   "promise": "PRM-45",
   "why": "★ **組が変わったことを知らせないと、組の file が書かれず、群れへの KILL の後に走らせ役が残る**（2026-10-06、切り替えの後の直し。ratchetreview の査読の実測）",
   "by": "skill"
