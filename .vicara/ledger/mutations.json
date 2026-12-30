@@ -7985,6 +7985,18 @@
   "promise": "PRM-861"
  },
  {
+  "key": "1fb6dc47dd25d40b",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "\"--repo\", C.TREE",
+  "replace": "\"--repo\", process.cwd()",
+  "expect_red": [
+   "TST-2428"
+  ],
+  "why": "的を当てる木が作業中の木になり、点検が人の編集中の file を壊しに行く",
+  "by": "skill",
+  "promise": "PRM-1168"
+ },
+ {
   "key": "a8907a57deebdad6",
   "file": "plugins/vicara/hooks/lib/gate.mts",
   "find": "    if (v) return v.startsWith(\"ja\") ? \"ja\" : \"en\";",
@@ -13865,114 +13877,6 @@
   "promise": "PRM-456"
  },
  {
-  "key": "3eb6f374597aa12d",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "if (turn === \"vicara\" && batch.length) { led.next_turn = next(turn);",
-  "replace": "if (batch.length) { led.next_turn = next(turn);",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ 順番を見ずに vicara の束を先にすると、vicara に束がある限り maynae は当たらない（12-15 まで 0 回だったのと同じ形）",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "e73e0b03cfdff9df",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "return M.run_batch(b, s.hd!, false, true",
-  "replace": "return M.run_batch(b, s.hd!, false, false",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ ほかの repo の束で短い台本を止めると、maynae の的 1 本ごとに試験の file 34 本を全部走らせ、一巡が約 3.4 時間に戻る",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "4c236be3715588df",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "      if (!a.force && !a.deferred && !due.size) {\n        const ran",
-  "replace": "      if (!a.force && !a.deferred) {\n        const ran",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ 持ち越しのある間にほかの repo の束を当てると、push の門が待つ vicara の持ち越しが後回しになる",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "54ce0aa79e4aa1a7",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "    const left = g.keys.filter((k) => at(k) < (get(r, \"started\", 0) as number));",
-  "replace": "    const left = g.keys;",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ 一巡で当てた的を外さないと、組の最初の的ばかり当たり、一巡が閉じず次の組へ進まない",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "f3cca46e10eb4d7c",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "if (get(t[k], \"result\") !== \"red\") notRed[k]",
-  "replace": "if (get(t[k], \"result\") === \"never\") notRed[k]",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ 赤にならない的を一巡の要約に残さないと、腐った的の候補が出ない",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "98393c05b7d25c6d",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "s.o);\n    });",
-  "replace": "s.o);\n    }, true);",
-  "expect_red": [
-   "TST-1831"
-  ],
-  "why": "★ 枠の札を見ずに走ると、手元 CI やほかのセッションの重い走行と重なる",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "d9a9fc0f4965acc8",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": " || stem === `${m}-gate`)) return g;",
-  "replace": ")) return g;",
-  "expect_red": [
-   "TST-1832"
-  ],
-  "why": "★ lib/npm-age-gate.mts の的 25 本が土台に落ち、守りの門の一巡から外れる",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "8957a911b7bb523b",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "const order = [...(GROUPS[name] ?? []).map(([g]) => g), BASE_GROUP, \"all\"];",
-  "replace": "const order = [BASE_GROUP, ...(GROUPS[name] ?? []).map(([g]) => g), \"all\"];",
-  "expect_red": [
-   "TST-1832"
-  ],
-  "why": "★ 組の順が表と違うと、守りの門より先に土台を回し、決めた順で回らない",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
-  "key": "0329fd18cd999c0e",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "if (g.keys.some((k) => at(k) >= (get(r, \"started\", 0) as number))) close_round(",
-  "replace": "if (true) close_round(",
-  "expect_red": [
-   "TST-1833"
-  ],
-  "why": "★ 当てる的が 0 本の組も閉じると、呼ぶたびに空の一巡が積もり、100 件の履歴から本当の一巡が流れて --status の最後の一巡が空になる（2026-12-15 査読）",
-  "by": "skill",
-  "promise": "PRM-418"
- },
- {
   "key": "1fb67701fd0cc964",
   "file": "plugins/vicara/scripts/ci_local.mts",
   "find": "        writeFileSync(pyJoin(dir, `${key}.json`), stampBody, \"utf-8\");",
@@ -18194,7 +18098,7 @@
   ],
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "98c8e9b9a356463b",
@@ -18206,7 +18110,7 @@
   ],
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "cb50fe6af9a61204",
@@ -18218,7 +18122,7 @@
   ],
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "e51779e9ed040f93",
@@ -18230,7 +18134,7 @@
   ],
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "85a5be4d57007f80",
@@ -18242,7 +18146,7 @@
   ],
   "why": "枠の札の下で起こした点検が、先祖の札に塞がれて走れない",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "007d123933036109",
@@ -18254,7 +18158,7 @@
   ],
   "why": "見送った点検の札が残り、後の走行を待たせる",
   "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "63c5df79c0931fda",
@@ -18314,19 +18218,7 @@
   ],
   "why": "束の後に札の印が残り、後の子が無い札を自分の札と読む",
   "by": "skill",
-  "promise": "PRM-889"
- },
- {
-  "key": "edc1246400001d1b",
-  "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "if (!got && turn0 !== undefined)",
-  "replace": "if (false)",
-  "expect_red": [
-   "TST-2025"
-  ],
-  "why": "見送っただけで番が進み、vicara の束が何度も飛ばされる",
-  "by": "skill",
-  "promise": "PRM-889"
+  "promise": "PRM-1167"
  },
  {
   "key": "bd47e76ba4f155a6",
@@ -25722,10 +25614,10 @@
   "promise": "PRM-44"
  },
  {
-  "key": "fc8c5bc36afcff8e",
+  "key": "7f2812b01612ed6e",
   "file": "plugins/vicara/scripts/mutation_idle.mts",
-  "find": "\".vicara/ledger\"] : []), \"--production\",",
-  "replace": "\".vicara/ledger\"] : []),",
+  "find": "\"--production\",",
+  "replace": "",
   "expect_red": [
    "TST-1135"
   ],

@@ -277,10 +277,6 @@
   "PRM-416": [
    "TS の試験 test_gate_idle-note.ts: idle-note: 読まれた便（read_at が在る）は出さない"
   ],
-  "PRM-418": [
-   "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の指定を「名前=remote」で読み、置き場の下に repo ごとの複製・台帳・土台の控えを置く（読めない語は飛ばす・空なら無い）",
-   "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の鍵は .vicara/ledger/mutations.json の key を読み、束はその複製と台帳に当てる（短い台本はその repo の宣言に任せる）"
-  ],
   "PRM-419": [
    "TS の試験 test_gate_progress-judge.ts: progress-judge → progress-guard: 帯の中の文は裏で Haiku に聞き、Stop の progress-guard がその答えを待って使う（語の無い問いを止める・語だけの文を通す）",
    "TS の試験 test_gate_progress-judge.ts: progress-judge: 確かめの途中で落ちたら、何も刷らず印も残さず、crash の judge_failed を記録に書く（会話は止めない）"

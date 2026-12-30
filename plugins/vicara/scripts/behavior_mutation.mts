@@ -677,7 +677,7 @@ const nightLog = (s: string): void => console.log(`${new Date().toISOString()} �
  *  **ここの「空いている」は点検の「空いている」と違う**: この走行は `claude -p` を呼ぶだけで、点検は夜通し働くので、点検の負荷の線と
  *  点検自身の印で 7 回中 7 回見送っていた（12-20・12-21）。電源・人・昼の Claude・CI の予約・重い走行（手元 CI・手で打った run-mutation・
  *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検の札だけでは見送らず、枠を待つ走行が在れば譲る。
- *  上限が 1 本の機械では、夜の札が在る間、点検は次の束で見送る（PRM-889 のとおり） */
+ *  上限が 1 本の機械では、夜の札が在る間、点検は次の束で見送る（PRM-1167 のとおり） */
 export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog): NightDeps {
   const heavy = (): string[] => idle.other_runs().filter((p) => !isIdleCheckMark(p, idle.C.STATE));
   return {

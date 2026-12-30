@@ -34,19 +34,10 @@
 //     node plugins/vicara/scripts/mutation_idle.mts --force      runs one batch without looking at idleness / 1 束だけ走る
 //     node plugins/vicara/scripts/mutation_idle.mts --no-targets the other checks only, no target is broken (GitHub does) / 的は当てない
 //
-//   **Other repos (maynae) go one group at a time** (2026-12-15): vicara and each other repo take batches in turn; an other repo's
-//   batches walk its targets group by group in the order of `GROUPS` (守りの門 → 合流 → 確かめ → 伝え方 → 体 → 知らせ → 土台), and a
-//   group whose targets were all hit closes its round in that repo's check ledger (`rounds`: red, not red = rot candidates, undecided).
-//   Every batch, vicara's own too (2026-12-25), holds a slot ticket (maynae's slot tool); with no room the batch is skipped. --force is not turned away.
-//   **ほかの repo（maynae）は組を 1 つずつ回す**（2026-12-15）。vicara とほかの repo が束を順に取り、ほかの repo は `GROUPS` の順に組ごとに
-//   的を当て、組の的を全部当てたら、その repo の点検の台帳に一巡を閉じる（`rounds`: 赤・赤にならない＝腐った的の候補・判定できない）。
-//   どの束も（2026-12-25 から vicara 自身の束も）枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。--force は見送らない。
-//   The same batch by hand (what the 12-14 run did, with MAYNAE_MUT_JOBS=8 and every key) / 同じ束を手で当てる（12-14 は並列 8・全部の鍵）:
-//     cd <maynae clone> && MAYNAE_LANG=ja MAYNAE_MUT_JOBS=<n> node <vicara>/plugins/vicara/vendor/maynae/slot/slot.ts run --name maynae-mut -- \
-//       node "$(node <vicara>/plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --ledger .vicara/ledger --production \
-//       --only-keys keys.txt --result-json res.json --base-cache bc.json
-//     (the short script is the one maynae's runners.json declares, one test file per target / 短い台本は maynae の runners.json の宣言)
-//
+//   Every batch (2026-12-25) holds a slot ticket (maynae's slot tool); with no room the batch is skipped. --force is not turned away.
+//   どの束も（2026-12-25 から）枠の札（maynae の slot の道具）を持って走り、枠が空いていなければ見送る。--force は見送らない。
+//   Other repos' targets are not hit here (removed 2026-12-30): each repo's own mutation.yml on GitHub breaks them every day /
+//   ほかの repo の的はここでは当てない（2026-12-30 に外した）。各 repo の mutation.yml が GitHub で毎日当てる
 //   **Where it differs from Python** (each is in the report of the move; none changes a decision on well-formed input):
 //   **Python との違い**（移した報告の便に全部書いた。形の正しい入力では判断を変えない）:
 //     - The lock between checks: on macOS `open(O_EXLOCK|O_NONBLOCK)` on the same `<STATE>/lock`, so it excludes the Python checker
@@ -238,11 +229,6 @@ export const C = {
   //   毎朝の記録集めの記録。これだけ書かれなければ、集めが止まっている
   COLLECT_LOG: pyExpanduser(env("VICARA_COLLECT_LOG", "~/vicara-data/collect.log")),
   REMOTE: env("MAYNAE_IDLE_REMOTE", "https://github.com/son-risa/vicara.git"),
-  //   **Other repos' ledgers, hit in the same check** (2026-12-12, policy P29): "name=remote" separated by spaces; empty turns it off.
-  //   maynae holds the canonical ledger of its gates (.vicara/ledger/), and nothing else hits it automatically
-  //   **ほかの repo の台帳も同じ点検で当てる**（2026-12-12、方針 P29）。「名前=remote」を空白で区切る。空なら当てない。
-  //   maynae は自分の門の正本の台帳（.vicara/ledger/）を持ち、ほかに自動で当てるものが無い
-  OTHERS: env("MAYNAE_IDLE_OTHERS", "maynae=https://github.com/son-risa/maynae.git"),
   PROJECTS: pyExpanduser(env("MAYNAE_IDLE_PROJECTS", "~/.claude/projects")),
   //   **Only on a machine without Claude**, this flag stops looking at the conversation logs (default: look; unreadable = busy)
   //   **Claude を使わない機械だけ**、この旗で「会話の記録を見ない」にする
@@ -732,39 +718,8 @@ export function record_full(led: Dict, keys: string[], batch: string[], res: Dic
   return led;
 }
 
-// ---------------------------------------------------------------- other repos' ledgers / ほかの repo の台帳
-/** One other repo: its name, remote, and its own clone, check ledger and base cache under the state folder /
- *  ほかの repo 1 つ: 名前・remote と、置き場の下の自分の複製・点検の台帳・土台の控え */
-export interface Other { name: string; remote: string; tree: string; ledger: string; baseCache: string }
-
-/** The other repos from C.OTHERS ("name=remote" by spaces). A word without "=" or with a bad name is skipped and said /
- *  C.OTHERS（「名前=remote」を空白で区切る）からほかの repo を読む。「=」の無い語・名前の形が違う語は飛ばして言う */
-export function others(spec: string = C.OTHERS): Other[] {
-  const out: Other[] = [];
-  for (const w of spec.split(/\s+/u).filter(Boolean)) {
-    const i = w.indexOf("=");
-    const name = i > 0 ? w.slice(0, i) : "", remote = i > 0 ? w.slice(i + 1) : "";
-    if (!NAME_OK.test(name) || !remote) { say(`ほかの repo の指定を読めない（飛ばす）: ${w}`); continue; }
-    const dir = join(C.STATE, "other", name);
-    out.push({ name, remote, tree: join(dir, "tree"), ledger: join(dir, "ledger.json"), baseCache: join(dir, "base-cache.json") });
-  }
-  return out;
-}
-
-/** The keys of another repo's ledger: the `key` of each target in its .vicara/ledger/mutations.json (written there by ratchet-target) /
- *  ほかの repo の台帳の鍵: .vicara/ledger/mutations.json の的ごとの `key`（ratchet-target が書く） */
-export function other_keys(tree: string): string[] {
-  const rows = D.readJson(join(tree, ".vicara", "ledger", "mutations.json"));
-  return (Array.isArray(rows) ? rows : []).map((r) => get(r, "key")).filter((k): k is string => typeof k === "string" && k !== "");
-}
-
-/** When the given key was last hit in the ledger (0 = never) / 台帳で、その鍵を最後に当てた時刻（0 は当てたことが無い） */
-export function hit_at(led: Dict, key: string | undefined): number {
-  return key === undefined ? Infinity : (get(get(get(led, "targets", {}), key, {}), "at", 0) as number);
-}
-
 /** The command and environment of one batch (exported so a test can read them) / 1 束の命令と環境（試験が読めるように出す） */
-export function batch_command(kf: string, rf: string, slice: Slice, other?: Other): { cmd: string[]; env: NodeJS.ProcessEnv } {
+export function batch_command(kf: string, rf: string, slice: Slice): { cmd: string[]; env: NodeJS.ProcessEnv } {
   const e: NodeJS.ProcessEnv = { ...process.env, TMPDIR: join(C.STATE, "tmp"), MAYNAE_MUT_JOBS: String(C.JOBS), PYTHONDONTWRITEBYTECODE: "1" };
   delete e.NODE_TEST_CONTEXT;       // never report to a parent node --test / 親の node --test へ報告しない
   //   **The contract test runs with the Japanese gate words** (2026-10-02): launchd has no language setting and the default is English
@@ -782,16 +737,10 @@ export function batch_command(kf: string, rf: string, slice: Slice, other?: Othe
   //   **The TS entry is called directly** (2026-10-08, P3). **Lowered with nice 19 only; no `taskpolicy -b`** (2026-11-08, owner-san):
   //   under -b one whole contract test passed the 1,800 s limit and 3-8 targets per batch became died
   //   **TS の入口を直に呼ぶ**（2026-10-08、P3）。**nice 19 だけで下げる。`taskpolicy -b` は使わない**（2026-11-08、オーナーさんの決め）
-  //   **Another repo**: this check's own harness on that repo's clone and its .vicara/ledger. The short script is the one that repo's runner
-  //   declares in its runners.json (`slice`); a runner without one is hit whole (2026-12-12: maynae's node runner declares one, a target
-  //   runs one test file instead of 34)
-  //   **ほかの repo**: この点検の器を、その repo の複製と .vicara/ledger に当てる。短い台本は、その repo の走らせ役が runners.json で宣言した
-  //   もの（`slice`）。宣言の無い走らせ役は丸ごとで当てる（2026-12-12: maynae の node の走らせ役が宣言し、的 1 本で試験の file 34 本が 1 本に）
   const cmd = ["nice", "-n", "19", "node",
-    join(M.tools(C.TREE), RUNNER), "--repo", other ? other.tree : C.TREE,
-    ...(other ? ["--ledger", ".vicara/ledger"] : []), "--production",
+    join(M.tools(C.TREE), RUNNER), "--repo", C.TREE, "--production",
     "--only-keys", kf, "--result-json", rf,
-    "--base-cache", other ? other.baseCache : join(C.STATE, "base-cache.json")];
+    "--base-cache", join(C.STATE, "base-cache.json")];
   return { cmd, env: e };
 }
 
@@ -801,14 +750,14 @@ const exited = (p: ChildProcess): boolean => p.exitCode !== null || p.signalCode
  *  `slice: "wide"` uses only the file-wide script (whole when it does not turn red) /
  *  1 束を当てる。**当て終えたら [判定, 理由]、止めたら null**。`slice: false` は短い台本を使わず丸ごとで当てる。
  *  `slice: "wide"` は file 丸ごとの台本だけを使う（赤くならなければ丸ごと） */
-export async function run_batch(keys: string[], hd: string, force = false, slice: Slice = true, other?: Other): Promise<[Dict, Dict, Dict?] | null> {
+export async function run_batch(keys: string[], hd: string, force = false, slice: Slice = true): Promise<[Dict, Dict, Dict?] | null> {
   const work = join(C.STATE, "tmp");
   mkdirSync(work, { recursive: true });
   const kf = join(work, "keys.txt"), rf = join(work, "result.json");
   writeFileSync(kf, keys.join("\n") + "\n");
-  const { cmd, env: e } = batch_command(kf, rf, slice, other);
+  const { cmd, env: e } = batch_command(kf, rf, slice);
   const log = openSync(join(C.STATE, "last-batch.log"), "w");
-  const p = M.spawn(cmd[0], cmd.slice(1), { cwd: other ? other.tree : C.TREE, env: e, stdio: ["inherit", log, log], detached: true });
+  const p = M.spawn(cmd[0], cmd.slice(1), { cwd: C.TREE, env: e, stdio: ["inherit", log, log], detached: true });
   let done = false;
   const end = new Promise<void>((res) => { p.once("exit", () => { done = true; res(); }); p.once("error", () => { done = true; res(); }); });
   let stopped: string[] | null = null;
@@ -946,7 +895,6 @@ export function notify(alert: Dict): Dict[] {
     const name = `${strftime("%Y-%m-%d", at)}-${C.SENDER}-to-${to}-点検で赤くならない的-${n}本-${strftime("%H%M", at)}.md`;
     const body = `# ${C.SENDER} → ${to}: 点検で赤くならない的 ${n} 本（${strftime("%Y-%m-%d %H:%M", at)}）\n\n`
       + "**依頼: 下の的を確かめてください。**この便は空いている時の点検（`scripts/mutation_idle.mts`）が書きました。\n\n"
-      + (alert.repo ? `- repo: **${pyStr(alert.repo)}**（ほかの repo の台帳。複製は \`${join(C.STATE, "other", pyStr(alert.repo), "tree")}\`）\n` : "")
       + `- 当てた版: \`${head(String(alert.head), 12)}\`（\`origin/main\`）\n`
       + "- 結果の意味: `not_red` は狙った検査が赤くならなかった、`not_exact` は 1 対 1 を求める的でほかの検査も赤くなった、`died`・`unjudged` は判定できなかった\n"
       + `- 束の記録: \`${join(C.STATE, "last-batch.log")}\`（次の束で上書きされます）\n\n`
@@ -1168,21 +1116,6 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     const fc = fd.filter((v) => (get(v, "collateral_n", 0) as number) > 0).length;
     for (const l of M.auto.statusLines(M.auto.generate(C.TREE), M.auto.loadLedger(join(C.STATE, "auto.json")))) out(l);
     out(`  全員で採点した的 ${fd.length} 本（ほかの約束の検査も赤くした ${fc} 本・判定できなかった ${Object.keys(fu).length - fd.length} 本）。1 回の起動で ${C.FULL_BATCH} 本まで`);
-    for (const o of M.others()) {
-      const ol = M.load_ledger(o.ledger);
-      out(`  ${o.name} の台帳: 当てたことのある的 ${Object.keys(get(ol, "targets", {}) as Dict).length} 本（置き場 ${dirname(o.tree)}）`);
-      //   The group round (2026-12-15): the group now, and the last closed round of each group / 組の一巡: いまの組と、組ごとの最後の一巡
-      const r = get(ol, "round", null) as Dict | null;
-      if (r) out(`    いまの組: ${pyStr(get(r, "group"))}（${strftime("%m-%d %H:%M", get(r, "started", 0) as number)} から）`);
-      const last = new Map<string, Dict>();
-      for (const x of (Array.isArray(get(ol, "rounds")) ? ol.rounds as Dict[] : [])) last.set(pyStr(get(x, "group")), x);
-      for (const [g, x] of last) {
-        const nr = Object.keys(get(x, "not_red", {}) as Dict);
-        out(`    組「${g}」: 的 ${pyStr(get(x, "n"))} 本・赤 ${pyStr(get(x, "red"))} 本・赤にならない ${nr.length} 本・`
-          + `判定できない ${Object.keys(get(x, "undecided", {}) as Dict).length} 本（閉じた ${strftime("%m-%d %H:%M", get(x, "ended", 0) as number)}）`
-          + (nr.length ? `。腐った的の候補: ${nr.join(", ")}` : ""));
-      }
-    }
     const bl = get(led, "blocked", {}) as Dict;
     if (truthy(bl)) {
       const rs = new Map<string, number>();
@@ -1259,7 +1192,6 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       M.save_ledger(led);
     }
     let doneBatches = 0;
-    const oth: OtherState[] = a.force || a.deferred ? [] : M.others().map((o) => ({ o }));
     //   Whole-run grading runs at most one batch per start (2026-11-16, review): its batch takes tens of minutes while the lock is held
     //   全員で採点は 1 回の起動で 1 束まで（2026-11-16、査読）。1 束が十数分以上かかり、その間は錠を持つため
     let fullDone = false;
@@ -1289,26 +1221,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
       const named = M.defer.due_keys({ ...d, rows: d.rows.filter((r: Dict) => get(r, "keys") !== "all") }, keys, targets, C.TREE);
       let batch = M.pick(keys, led, C.BATCH, due, hd, named);
       if (a.deferred) batch = batch.filter((k) => due.has(k));
-      //   **Another repo's batch instead, when it is that repo's turn** (`turn_order`, 2026-12-15; it goes one group at a time). Not under
-      //   --force / --deferred, and not while a deferred target is due (the push gate waits on those). A repo that cannot be fetched is
-      //   said and left out for this start
-      //   **ほかの repo の番なら、こちらの束の代わりにその束を当てる**（順番は turn_order、2026-12-15。組を 1 つずつ回す）。--force・
-      //   --deferred・持ち越しのある間はしない（push の門が待つ）。取り出せない repo は言って、この起動では外す
-      const turn0 = get(led, "next_turn");
-      if (!a.force && !a.deferred && !due.size) {
-        const ran = await M.other_batch(batch, led, oth);
-        if (ran === "stopped") break;
-        if (ran === "ran") {
-          doneBatches += 1;
-          if (a.max_batches && doneBatches >= a.max_batches) break;
-          continue;
-        }
-      }
       if (!batch.length) break;
       say(`束 ${doneBatches + 1}: 的 ${batch.length} 本（版 ${head(hd, 12)}）`);
       const got = await in_slot("vicara の束", "mutation_idle vicara", () => M.run_batch(batch, hd, a.force), a.force);
-      //   No room: the turn is not used up / 枠が無かった: 番は使っていない
-      if (!got && turn0 !== undefined) { led.next_turn = turn0; M.save_ledger(led); }
       if (!got?.got) break;
       const [res, reasons] = got.got;
       const t = now();
@@ -1409,57 +1324,6 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   }
 }
 
-/** One other repo during a start: its head and groups once fetched, or skipped / 1 回の起動の間の、ほかの repo 1 つ: 取り出した版と組、または外した印 */
-export interface OtherState { o: Other; hd?: string; groups?: Group[]; skip?: boolean }
-
-/** One group of another repo's targets, in the order the round goes / ほかの repo の的の組 1 つ（回す順に並ぶ） */
-export interface Group { group: string; keys: string[] }
-
-/** **The groups of maynae's targets, in the order they are hit** (2026-12-15, TODO "12-14 の決めで直す作業" 4). The members are the
- *  gate and note names of plugins/vicara/docs/gate-placement.md "Groups" (a test reads that table and compares); a target whose file
- *  is none of them (lib/, data/, manners/bin/) is "土台". A file matches a member by its stem: the name, or the name + "-guard" / "-gate"
- *  (lib/npm-age-gate.mts is npm-age) /
- *  **maynae の的の組と、当てる順**（2026-12-15）。名前は gate-placement.md の「Groups」の表の門と知らせ（試験がその表を読んで比べる）。
- *  どれにも当たらない file（lib/・data/・manners/bin/）は「土台」。file の名前の幹が、名前そのもの・名前＋"-guard"・名前＋"-gate" なら当たる */
-export const GROUPS: Record<string, [string, string[]][]> = {
-  maynae: [
-    ["守りの門", ["secret", "discard", "transcript", "npm-age", "heavy"]],
-    ["合流の門", ["pr", "push", "branch"]],
-    ["確かめの門", ["hearsay", "intent", "rc"]],
-    ["伝え方の門", ["lang", "progress", "bell", "list"]],
-    ["体の門", ["body", "payload", "peer"]],
-    ["知らせ", ["compact-note", "cut-note", "plain-note", "progress-note", "token-advice", "stall-watch", "review-recorder"]],
-  ],
-};
-export const BASE_GROUP = "土台";
-
-/** The group of one target file in repo `name`. A repo without a table has one group, "all" / repo `name` の的の file 1 つの組 */
-export function group_of(name: string, file: string): string {
-  const table = GROUPS[name];
-  if (!table) return "all";
-  const stem = basename(file).replace(/\.[^.]*$/u, "");
-  for (const [g, members] of table) {
-    if (members.some((m) => stem === m || stem === `${m}-guard` || stem === `${m}-gate`)) return g;
-  }
-  return BASE_GROUP;
-}
-
-/** Another repo's targets in groups, in the table's order (土台 last; empty groups left out). Read from its
- *  .vicara/ledger/mutations.json (`key` and `file` of each target) / ほかの repo の的を組に分ける（表の順、土台は最後、空の組は外す） */
-export function other_groups(tree: string, name: string): Group[] {
-  const rows = D.readJson(join(tree, ".vicara", "ledger", "mutations.json"));
-  const by = new Map<string, string[]>();
-  for (const r of Array.isArray(rows) ? rows : []) {
-    const k = get(r, "key"), f = get(r, "file");
-    if (typeof k !== "string" || k === "" || typeof f !== "string") continue;
-    const g = group_of(name, f);
-    if (!by.has(g)) by.set(g, []);
-    by.get(g)!.push(k);
-  }
-  const order = [...(GROUPS[name] ?? []).map(([g]) => g), BASE_GROUP, "all"];
-  return order.filter((g) => by.has(g)).map((g) => ({ group: g, keys: by.get(g)! }));
-}
-
 /** **Take a slot ticket without waiting** (maynae's slot tool, the same folder local CI and other sessions use): the ticket when
  *  the room is free, null when it is not (the ticket is taken back). The idle check never waits for room: it holds its lock, and
  *  a run that waits is not idle / **枠の札を待たずに取る**（maynae の slot の道具。手元 CI・ほかのセッションと同じ置き場）。
@@ -1509,134 +1373,12 @@ export async function in_slot<T>(what: string, name: string, fn: () => T | Promi
   }
 }
 
-/** **Whose turn it is** (2026-12-15): vicara and the other repos take batches in turn, [...others, "vicara"] round and round, kept in
- *  vicara's ledger (`next_turn`). Until 12-15 the other repo ran only when its oldest target was older than vicara's next one; vicara
- *  always had undecided targets never hit (time 0), so maynae's never-hit targets (also 0) never won and maynae ran 0 times /
- *  **順番**（2026-12-15）: vicara とほかの repo が束を順に取る。12-15 までは「ほかの repo のいちばん古い的が vicara の次の的より古いとき」
- *  だけだったが、vicara には一度も判定できない的（時刻 0）がいつも在り、maynae の当てたことの無い的（同じ 0）は勝てず、0 回だった */
-export function turn_order(oth: OtherState[]): string[] {
-  return [...oth.filter((s) => !s.skip).map((s) => s.o.name), "vicara"];
-}
-
-/** **The next batch of a group round** for one other repo: the current group's targets not hit since the round started, oldest first.
- *  A group with none left closes its round (summary in `rounds`, the targets not red as rot candidates) and the next group starts.
- *  null when every group was closed in this call without a batch / ほかの repo 1 つの**組の一巡の次の束**: いまの組の的のうち、一巡を
- *  始めてから当てていない的を古い順に。残りが無い組は一巡を閉じ（要約を `rounds` に、赤にならない的を腐った的の候補として）、次の組へ */
-export function next_group_batch(s: OtherState, oled: Dict, n: number): { group: string; batch: string[] } | null {
-  const gs = s.groups ?? [];
-  if (!gs.length) return null;
-  const t = get(oled, "targets", {}) as Dict;
-  const at = (k: string): number => get(get(t, k, {}), "at", 0) as number;
-  let r = get(oled, "round", null) as Dict | null;
-  let i = r ? gs.findIndex((g) => g.group === get(r, "group")) : -1;
-  if (i < 0) { i = 0; r = { group: gs[0].group, started: now(), head: s.hd }; }
-  for (let tries = 0; tries < gs.length; tries++) {
-    const g = gs[i];
-    const left = g.keys.filter((k) => at(k) < (get(r, "started", 0) as number));
-    const b = M.pick(left, oled, n, [], s.hd ?? null);
-    if (b.length) { oled.round = r; return { group: g.group, batch: b }; }
-    //   A group that hit nothing since it started (every target left is blocked at this version) is passed over, not closed: closing it
-    //   on every call stacked empty rounds and pushed the real ones out of the last 100 (review, 2026-12-15) / 始めてから 1 本も当てて
-    //   いない組（残りが全部この版で止めている的）は閉じずに次へ。呼ぶたびに閉じると空の一巡が積もり、本当の一巡が 100 件から流れた
-    if (g.keys.some((k) => at(k) >= (get(r, "started", 0) as number))) close_round(s, oled, g, r as Dict);
-    i = (i + 1) % gs.length;
-    r = { group: gs[i].group, started: now(), head: s.hd };
-  }
-  oled.round = r;
-  return null;
-}
-
-/** Close one group's round: count red, not red (rot candidates: the code was broken and no named test noticed) and undecided among
- *  the targets hit since it started; keep the last 100 rounds; say it / 組の一巡を閉じる: 始めてから当てた的の赤・赤にならない
- *  （腐った的の候補: 壊したのに名指しの試験が気づかない）・判定できないを数え、最後の 100 件を残し、記録に言う */
-export function close_round(s: OtherState, oled: Dict, g: Group, r: Dict): Dict {
-  const t = get(oled, "targets", {}) as Dict, bl = get(oled, "blocked", {}) as Dict;
-  const st = get(r, "started", 0) as number;
-  const hit = g.keys.filter((k) => (get(get(t, k, {}), "at", 0) as number) >= st);
-  const notRed: Dict = {}, undecided: Dict = {};
-  for (const k of hit) if (get(t[k], "result") !== "red") notRed[k] = get(t[k], "result");
-  for (const k of g.keys) if (truthy(get(bl, k)) && (get(bl[k], "last", 0) as number) >= st) undecided[k] = get(bl[k], "reason");
-  const red = hit.length - Object.keys(notRed).length;
-  const row: Dict = { group: g.group, started: st, ended: now(), head: get(r, "head", s.hd), n: g.keys.length, hit: hit.length, red,
-    not_red: notRed, undecided };
-  const rounds = Array.isArray(get(oled, "rounds")) ? (oled.rounds as Dict[]) : [];
-  rounds.push(row);
-  oled.rounds = rounds.slice(-100);
-  say(`${s.o.name} の組「${g.group}」の一巡を閉じた: 的 ${g.keys.length} 本（赤 ${red} 本・赤にならない ${Object.keys(notRed).length} 本・`
-    + `判定できない ${Object.keys(undecided).length} 本）`
-    + (Object.keys(notRed).length ? `。腐った的の候補: ${Object.keys(notRed).join(", ")}` : ""));
-  return row;
-}
-
-/** Hit one batch of another repo when it is that repo's turn (`turn_order`); "none" when it is vicara's turn (and vicara has a batch)
- *  or no other repo has one. Each other repo goes **one group at a time, in the table's order** (`next_group_batch`). The batch holds a
- *  slot ticket (`try_slot`); no room means no batch this time. The other repo's results go to its own check ledger; alerts (decided
- *  and not red, or undecided for several versions) go to vicara's ledger with the repo's name, so the letters and the read check stay
- *  in one place / ほかの repo の番なら、その束を 1 つ当てる。vicara の番（で vicara に束がある）か、どの repo にも束が無ければ "none"。
- *  ほかの repo は**組を 1 つずつ、表の順に**回す。束は枠の札を持って走る（空いていなければこの回は当てない）。結果はその repo の
- *  点検の台帳に書く。知らせは repo の名前を付けて vicara の台帳に書き、便と読んだかの確かめを 1 か所に保つ */
-export async function other_batch(batch: string[], led: Dict, oth: OtherState[]): Promise<"none" | "ran" | "stopped"> {
-  for (const s of oth) {
-    if (s.skip || s.hd !== undefined) continue;
-    try {
-      s.hd = M.prepare_tree(s.o.tree, s.o.remote);
-      s.groups = M.other_groups(s.o.tree, s.o.name);
-    } catch (e) {
-      s.skip = true;
-      say(`${s.o.name} の台帳を当てない（取り出せない・読めない）: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
-    }
-  }
-  const order = turn_order(oth);
-  if (order.length < 2) return "none";
-  let turn = get(led, "next_turn") as string;
-  if (!order.includes(turn)) turn = order[0];
-  const next = (x: string): string => order[(order.indexOf(x) + 1) % order.length];
-  //   vicara's turn with a batch of its own: pass the turn on and let vicara run / vicara の番で vicara に束があれば、番を回して vicara へ
-  if (turn === "vicara" && batch.length) { led.next_turn = next(turn); M.save_ledger(led); return "none"; }
-  //   Otherwise the other repos from `turn` on, the first that has a batch / それ以外は `turn` から順に、束のある最初の repo
-  for (let j = 0; j < order.length; j++, turn = next(turn)) {
-    if (turn === "vicara") continue;
-    const s = oth.find((x) => x.o.name === turn)!;
-    const oled = M.load_ledger(s.o.ledger);
-    const nb = M.next_group_batch(s, oled, C.BATCH);
-    M.save_ledger(oled, s.o.ledger);
-    if (!nb) continue;
-    const { group, batch: b } = nb;
-    const got = await in_slot(`${s.o.name} の束`, `mutation_idle ${s.o.name} ${group}`, () => {
-      led.next_turn = next(turn);
-      M.save_ledger(led);
-      say(`${s.o.name} の束（組「${group}」）: 的 ${b.length} 本（版 ${head(s.hd!, 12)}）`);
-      return M.run_batch(b, s.hd!, false, true, s.o);
-    });
-    if (!got) return "none";
-    if (!got.got) return "stopped";
-    const [res, reasons] = got.got;
-    const t = now();
-    M.record(oled, b, res, s.hd!, t, reasons);
-    M.save_ledger(oled, s.o.ledger);
-    const miss = M.misses(res, new Set<string>());
-    const stuck = Object.values(res).filter((v) => v === "died" || v === "unjudged").length;
-    const bad = { ...miss, ...M.streak_alerts(oled, b) };
-    say(`${s.o.name} を当て終えた: ${Object.keys(res).length} 本（赤くならなかった ${Object.keys(miss).length} 本・判定できない ${stuck} 本）`);
-    if (Object.keys(bad).length) {
-      M.save_ledger(oled, s.o.ledger);
-      const al: Dict = { at: t, head: s.hd, repo: s.o.name, group, targets: bad };
-      al.letters = M.notify(al);
-      if (!Object.hasOwn(led, "alerts")) led.alerts = [];
-      led.alerts.push(al);
-      M.save_ledger(led);
-    }
-    return "ran";
-  }
-  return "none";
-}
-
 /** **The doors a test replaces** (assign a field, put it back after). main and idle_reasons call these, never the names directly /
  *  **試験が差し替える口**（欄を書き換え、後で戻す）。main と idle_reasons はここを通して呼ぶ */
 export const M = {
   on_ac, human_idle_sec, other_runs, state_dir, claude_idle_sec, ci_reserved, idle_reasons,
   take_lock, load_ledger, save_ledger, mark_read, sweep, prepare_tree, all_keys, equivalent_keys, sliced_new_due, run_batch, record,
-  pick_full, record_full, stall_check, others, other_keys, other_groups, other_batch, next_group_batch, try_slot, slot_waiting,
+  pick_full, record_full, stall_check, try_slot, slot_waiting,
   //   Under node --test the real one never runs (it would read the real collect log and write a real letter); tests call collect_quiet
   //   node --test の下では本物を走らせない（本物の集めの記録を読み、本物の便を書く）。試験は collect_quiet を直に呼ぶ
   collect_quiet: (led: Dict): boolean => process.env.NODE_TEST_CONTEXT ? false : collect_quiet(led),

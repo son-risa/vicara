@@ -325,7 +325,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:660"
+    "plugins/vicara/scripts/mutation_idle.mts:646"
    ]
   },
   {
@@ -343,7 +343,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:660"
+    "plugins/vicara/scripts/mutation_idle.mts:646"
    ]
   },
   {
@@ -547,24 +547,6 @@
     ".github/workflows/check-skills.yml:188",
     ".github/workflows/mutation.yml:58",
     "plugins/vicara/scripts/req_tools.mts:42"
-   ]
-  },
-  {
-   "id": "XO-019",
-   "system": "X-06",
-   "object": "公開 repo の版",
-   "verb": "取得",
-   "ops": [
-    "A-054"
-   ],
-   "at_mark": [
-    {
-     "file": "plugins/vicara/scripts/mutation_idle.mts",
-     "find": "https://github.com/son-risa/maynae.git"
-    }
-   ],
-   "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:245"
    ]
   },
   {
@@ -812,7 +794,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:286"
+    "plugins/vicara/scripts/mutation_idle.mts:272"
    ]
   },
   {
@@ -830,7 +812,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:292"
+    "plugins/vicara/scripts/mutation_idle.mts:278"
    ]
   },
   {
