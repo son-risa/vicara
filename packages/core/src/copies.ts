@@ -42,6 +42,7 @@ export function problems(pairs: Pair[], here: Map<string, File>, there: Map<stri
   const key = (x: string, y: string): string => [x, y].sort().join("\0");
   for (const p of pairs) {
     const name = `${p.original} -> ${p.copy}`, a = all.get(p.original), b = all.get(p.copy);
+    if (p.original === p.copy) { bad.push(`one file, not two / 正本と写しが同じ file: ${name}`); continue; }
     if (listed.has(key(p.original, p.copy))) bad.push(`listed twice / 2 度載っている: ${name}`);
     listed.add(key(p.original, p.copy));
     if (!a || !b) { bad.push(`no such file / file が無い: ${name}`); continue; }
@@ -49,7 +50,7 @@ export function problems(pairs: Pair[], here: Map<string, File>, there: Map<stri
       if (a.sha === b.sha) bad.push(`the same again; take apart out / もう同じなので apart を外す: ${name}`);
       else if (!isDay(p.apart.until) || !reason(p.apart.why)) bad.push(`apart needs a day and a reason / apart に日付と理由が要る: ${name}`);
       else if (p.apart.until < today) bad.push(`still apart after ${p.apart.until} / 追いつく日を過ぎた: ${name}`);
-    } else if (a.sha !== b.sha) bad.push(`the two differ / 中身が違う: ${name}`);
+    } else if (a.sha !== b.sha) bad.push(`the two differ (as git add last saw them) / 中身が違う（比べるのは git add した中身）: ${name}`);
     if ((p.until === undefined) === (p.no_end === undefined)) bad.push(`needs one of until and no_end / until か no_end の片方が要る: ${name}`);
     else if (p.until !== undefined && !isDay(p.until)) bad.push(`until is not a date / until が日付でない: ${name}`);
     else if (p.until !== undefined && p.until < today) bad.push(`past its day ${p.until} / 期限を過ぎた: ${name}`);

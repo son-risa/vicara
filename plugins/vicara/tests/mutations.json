@@ -11143,7 +11143,7 @@
  },
  {
   "file": ".vicara/ledger/mutations.json",
-  "find": "\"promise\": \"PRM-1168\"",
+  "find": "\"promise\": \"PRM-1170\"",
   "replace": "\"promise\": \"\"",
   "expect_red": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）",
   "promise": "PRM-483",
@@ -17764,6 +17764,24 @@
   "expect_red": "TS の試験 test_ci_local.ts: 手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）",
   "promise": "PRM-1171",
   "why": "1 段も走っていないのに、緑で終わったことになる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/copies.ts",
+  "find": "if (p.original === p.copy) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 載せた対の片方が無い・中身が違う・2 度載っているときは出す",
+  "promise": "PRM-1166",
+  "why": "正本と写しに同じ道を書いた行は、何も比べないまま一覧に残る",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/mutation_idle.mts",
+  "find": "join(M.tools(C.TREE), RUNNER)",
+  "replace": "join(M.tools(process.cwd()), RUNNER)",
+  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 的は作業中の木でなく、点検専用の複製で壊す（器もその複製の版で、土台の控えは置き場の下）",
+  "promise": "PRM-1168",
+  "why": "作業中の木が名指す版の器で、点検の複製の的を当てることになる",
   "by": "skill"
  }
 ]

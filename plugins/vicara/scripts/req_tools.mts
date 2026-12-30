@@ -42,9 +42,10 @@ export function toolsDir(root: string, from: string = FROM, state: string = keep
   try {
     git("init", "-q"); git("fetch", "-q", "--depth", "1", from, sha); git("checkout", "-q", "--detach", "FETCH_HEAD");
     if (git("rev-parse", "HEAD") !== sha || !existsSync(join(tmp, RUNNER))) throw new Error(`req-tools ${sha.slice(0, 12)} is not what was fetched, or has no ${RUNNER} / 取れた物が違うか、道具が無い`);
-    //   Another run may have put it there first: that one is used. A folder without the tool is a broken one: moved aside, never deleted in
-    //   place, so a whole one another run has just put there is not taken from under it / 先にほかの走行が置いたなら、それを使う。道具の無い
-    //   folder は壊れた物なので、別名へどかす。その場では消さないので、ほかの走行がいま置いた正しい folder を、使っている途中で失わせない
+    //   Another run may have put it there first: that one is used. A folder without the tool is a broken one: moved aside, not deleted in place.
+    //   When several runs repair at once, a whole one just put there can be gone for under a millisecond (measured with 6 at once) /
+    //   先にほかの走行が置いたなら、それを使う。道具の無い folder は壊れた物なので、その場では消さず、別名へどかす。いくつもの走行が同時に直すと、
+    //   いま置いた正しい folder が 1 ミリ秒未満だけ見えなくなることが在る（6 つ同時で測った）
     for (let n = 0; ; n++) {
       try { renameSync(tmp, dir); break; } catch (e) {
         if (existsSync(join(dir, RUNNER))) break;

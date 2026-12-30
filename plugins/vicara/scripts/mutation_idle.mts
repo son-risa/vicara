@@ -633,10 +633,11 @@ export function streak_alerts(led: Dict, batch: string[]): Dict {
 export class SystemExit extends Error {}
 
 /** Bring the check's own clone to `origin/main`. **Only the check uses this tree** / 点検専用の複製を `origin/main` に合わせる */
-export function prepare_tree(tree: string = C.TREE, remote: string = C.REMOTE): string {
+export function prepare_tree(): string {
+  const tree = C.TREE;
   mkdirSync(dirname(tree), { recursive: true });
   if (!isDir(join(tree, ".git"))) {
-    const r = sh(["git", "clone", "-q", remote, tree]);
+    const r = sh(["git", "clone", "-q", C.REMOTE, tree]);
     if (r.returncode !== 0) throw new SystemExit(`複製が作れない: ${tail(pyStrip(r.stderr), 200)}`);
   }
   for (const cmd of [["git", "fetch", "-q", "origin"], ["git", "checkout", "-q", "--detach", "origin/main"],
