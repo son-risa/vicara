@@ -1582,24 +1582,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/record.ts",
-  "find": "  if (!(STATUSES as readonly unknown[]).includes(rec.status)) out.push(",
-  "replace": "  if (false) out.push(",
-  "expect_red": "TS の試験 test_defer_and_record.ts: 走行の記録: **形の約束に合わない記録",
-  "promise": "PRM-53",
-  "why": "★ **status の語を見ないと、決まっていない語の記録が約束に合う顔で残る。**（2026-09-29、段2）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "  const fs = names.filter((f) => f.endsWith(\".json\")).sort();",
-  "replace": "  const fs = names.filter((f) => f.endsWith(\".json\")).sort().reverse();",
-  "expect_red": "TS の試験 test_defer_and_record.ts: 走行の記録: **古い記録は上限を超えたら",
-  "promise": "PRM-53",
-  "why": "★ **消さないと、点検が回るたびに記録の置き場が膨らむ。**（2026-09-29、段2）",
-  "by": "skill"
- },
- {
   "file": "scripts/mutation_idle.mts",
   "find": "    if (n - t < C.IDLE_CLAUDE) t = last_line_time(p, t);\n",
   "replace": "",
@@ -1908,85 +1890,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/ledger.ts",
-  "find": "    return \"{\" + Object.keys(o).sort(byCodePoint)",
-  "replace": "    return \"{\" + Object.keys(o).sort()",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-52",
-  "why": "★ **欄を UTF-16 の順で並べると、補助面・全角の鍵で器と別の鍵になる**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  if (Array.isArray(v)) return \"[\" + v.map(pyJsonDumps).join(\", \") + \"]\";",
-  "replace": "  if (Array.isArray(v)) return \"[\" + v.map(pyJsonDumps).join(\",\") + \"]\";",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-52",
-  "why": "★ **区切りを Python の既定（`, `）と変えると、配列を持つ的の鍵がずれる**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  return createHash(\"sha256\").update(mkey(m), \"utf8\").digest(\"hex\").slice(0, 16);",
-  "replace": "  return createHash(\"sha256\").update(mkey(m), \"utf8\").digest(\"hex\").slice(0, 15);",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-52",
-  "why": "★ **鍵の長さがずれると、点検の台帳を全部引けなくなる**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  return new Set(muts.map(mkey).filter((k) => !prev.has(k)));",
-  "replace": "  return new Set(muts.map(mkey));",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-52",
-  "why": "★ **前の版にある的まで新しいと読むと、短い台本を使える的も丸ごとで当てる**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "    if (t.result === \"red\" && isPyInt(t.rc) && (t.rc as number) < 0 && t.broke !== true) {",
-  "replace": "    if (t.result === \"red\" && isPyInt(t.rc) && (t.rc as number) < 0) {",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **打ち切りの印を見ないと、打ち切った赤まで形の誤りと読む**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "  if (rec.status === \"done\") {",
-  "replace": "  if (true) {",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **当て終えた回だけ数を突き合わせないと、1 件も当てなかった回を誤りと読む**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "    if (v.includes(\"'\") && !v.includes('\"')) return '\"' + v.replace(/\\\\/g, \"\\\\\\\\\") + '\"';\n",
-  "replace": "",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **Python の repr の囲み方（' を含む文字列は \"）を写さないと、文言が器と食い違う**（2026-10-01）",
-  "by": "skill",
-  "exact": true
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "  return fs.slice(0, Math.max(0, fs.length - keep));",
-  "replace": "  return fs.slice(Math.min(keep, fs.length));",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **新しい側を消すと、比べたい最近の記録が消える**（2026-10-01）。exact は外した（2026-11-12、オーナーさんの決め「ア」）: 段2 で TS に移した「走行の記録: 古い記録は上限を超えたら古い順に消す」も record.ts の消し方を通るので、この壊し方は 2 本を赤にする",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/judge.ts",
   "find": "  return collateral(o.run.results, o.expectRed).length > 0 ? \"not_exact\" : \"red\";\n",
   "replace": "  return \"red\";\n",
@@ -2002,34 +1905,6 @@
   "expect_red": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
   "promise": "PRM-54",
   "why": "★ **TS の判定が exact の完走を見ないと、器と食い違う**（2026-10-01）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "    if (t0 === null || typeof t0 !== \"object\" || Array.isArray(t0)) {\n      out.push(msg(\"record.target_not_dict\", { i, value: pyRepr(t0) }, l));\n      return;\n    }\n",
-  "replace": "",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **辞書でない的の行で落ちる**（`targets: [null]` で TypeError。2026-10-01）。2026-11-16（P4 束 9）: Python の部品 tests/mutation_record.py を消したので、record.ts の同じ分岐へ付け替えた",
-  "wide": "辞書でない行を飛ばす分岐 1 つ（4 行の if）を消す",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "    if (!isPyInt(rec.selected) || typeof rec.selected === \"boolean\") {",
-  "replace": "    if (false) {",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **selected が真偽のとき、True == 1 で黙って通る**（2026-10-01）。2026-11-16（P4 束 9）: Python の部品 tests/mutation_record.py を消したので、record.ts の同じ判定へ付け替えた",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/record.ts",
-  "find": "  return mode && Object.hasOwn(KEEP, mode) ? KEEP[mode] : KEEP_DEFAULT;",
-  "replace": "  return (mode && KEEP[mode]) || KEEP_DEFAULT;",
-  "expect_red": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "promise": "PRM-53",
-  "why": "★ **継いだ名前（toString）を mode として拾う**（2026-10-01）",
   "by": "skill"
  },
  {
@@ -2105,78 +1980,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/target.ts",
-  "find": "  if (done && (count === undefined || count !== Object.keys(results).length)) done = false;",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **数の合わない「走り切った」を走り切ったと読むと、途中までの走行を全部と見なす**（2026-10-02、走らせ役 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  if (expectRed.some((t) => out.results[t] === \"died\")) return \"died\";",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **狙った検査が走り切らなかったのを赤と数えると、壊れた走行を「約束が気づいた」と読む**（2026-10-02、走らせ役 段1。取りやめた計画の骨子 4.2）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "    if (m.find === m.replace) out.push(msg(\"decl.mutation_noop\", { i }));",
-  "replace": "    //",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **何も壊さない変異を通すと、届かない的が「赤くならない」と誤読される**（2026-10-02、走らせ役 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "      out.push(msg(\"decl.mutation_promise_unknown\", { i, promise: String(m.promise) }));",
-  "replace": "      {}",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **変異が知らない約束を指しても通すと、約束の単位の集計が黙ってずれる**（2026-10-02、走らせ役 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  if (expectRed.some((t) => !(t in out.results) || out.results[t] === \"skip\")) return \"unjudged\";",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **狙った検査が走らなかった回を not_red と読むと、宣言の id の誤りや skip を「的が効いていない」と誤読する**（2026-10-02、走らせ役 段1、ratchetreview の査読）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "      || t.ledger_dir.split(\"/\").includes(\"..\")))",
-  "replace": "      || false))",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **台帳の置き場に .. を許すと、宣言で repo の外を指せる**（2026-10-02、走らせ役 段1、ratchetreview の査読）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/contract-adapter.ts",
-  "find": "      checks.set(m[2].split(\"\\t\")[0].trim(), m[1] === \"✓\");",
-  "replace": "      checks.set(m[2].trim(), m[1] === \"✓\");",
-  "expect_red": "TS の試験 test_contract_parts.ts: **汎用の走らせ役 段2: ratchet 自身の宣言は食い違い 0 で、作り直しても同じ。ratchet の試験の出力を JSONL に訳せる",
-  "promise": "PRM-57",
-  "why": "★ **タブの後ろを名前に入れると、註のある検査の名前が変わり、狙いの部分一致が外れる**（2026-10-02、走らせ役 段2。今の器の parse_check_line と同じ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/contract-adapter.ts",
-  "find": "  if (summary) out.push(JSON.stringify({ done: true, count: n }));",
-  "replace": "  out.push(JSON.stringify({ done: true, count: n }));",
-  "expect_red": "TS の試験 test_contract_parts.ts: **汎用の走らせ役 段2: ratchet 自身の宣言は食い違い 0 で、作り直しても同じ。ratchet の試験の出力を JSONL に訳せる",
-  "promise": "PRM-57",
-  "why": "★ **集計の行が無くても「走り切った」を出すと、途中で死んだ試験の出力を全部と読む**（2026-10-02、走らせ役 段2）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/ratchet-target.ts",
   "find": "    next = Math.max(next, Number(id.slice(4)) + 1);",
   "replace": "    next = 1;",
@@ -2186,74 +1989,11 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "  git(\"remote\", \"set-url\", \"--push\", \"origin\", \"no-push://mutation-clone\");",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-29",
-  "why": "★ **写しの押し先を無効にしないと、写しの中の試験が本物の GitHub へ押せる**（2026-10-02、走らせ役 段3。今の器の clone() と同じ教訓）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "      const jsonl = died ? \"\" : tr.jsonl;",
-  "replace": "      const jsonl = tr.jsonl;",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **時間切れの出力を読むと、途中までの結果で判じる**（2026-10-02、走らせ役 段3）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (i < 0) return false;",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **find が見つからないのに当てた扱いにすると、届かない的が「赤くならない」と誤読される**（2026-10-02、走らせ役 段3）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    await dropCopy(tmp);\n    current.tmp = undefined;",
-  "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **写しを消さないと、走るたびに一時の置き場が溜まる**（2026-10-02、走らせ役 段3）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  cpSync(repo, root, { recursive: true, dereference: true, filter:",
-  "replace": "  cpSync(repo, root, { recursive: true, dereference: false, filter:",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **symlink を先の中身でなく写すと、相対の symlink が元の repo を指し、写しの中の変異が本物を書き換える**（2026-10-02、段3、ratchetreview の実測）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (real !== base && !real.startsWith(base + sep)) return false;",
-  "replace": "  //",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **当て先が写しの外かを見ないと、symlink 越しに本物の file へ変異を当てる**（2026-10-02、段3、ratchetreview の査読）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "    const timer = setTimeout(() => { timedOut = true; killGroup(); }, r.timeout_s * 1000);",
-  "replace": "    const timer = setTimeout(() => { timedOut = true; try { child.kill(\"SIGTERM\"); } catch { /* */ } }, r.timeout_s * 1000);",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-58",
-  "why": "★ **時間切れで子に SIGTERM だけ送ると、TERM を無視する子では上限にならず、孫も残る**（2026-10-02、段3、ratchetreview の実測。今の器は SIGKILL）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/ratchet-target.ts",
-  "find": "    const g: Rec = { key: mutKey(m as never), file:",
+  "find": "    const g: Rec = { key: mutKey(m), file:",
   "replace": "    const g: Rec = { file:",
   "expect_red": "汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ",
-  "promise": "PRM-128",
+  "promise": "PRM-52",
   "why": "★ **宣言に元の的の鍵を残さないと、新しい芯の記録の鍵が今の器と食い違う**（2026-10-02、走らせ役 段4）",
   "by": "skill"
  },
@@ -2294,75 +2034,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/contract-adapter.ts",
-  "find": "    if (pf) summary = { count: Number(pf[1]) + Number(pf[2]), failed: Number(pf[2]) };",
-  "replace": "    //",
-  "expect_red": "TS の試験 test_contract_parts.ts: **汎用の走らせ役 段2: ratchet 自身の宣言は食い違い 0 で、作り直しても同じ。ratchet の試験の出力を JSONL に訳せる",
-  "promise": "PRM-57",
-  "why": "★ **事前登録の照合の試験の集計の行を読まないと、走り切った回を died と読む**（2026-10-02 夜の新旧の比べで見つかった）",
-  "by": "skill"
- },
- {
   "file": "tests/run_contract.mts",
   "find": "const env = envFor({ TMPDIR: priv, MAYNAE_HANDOFF_DIR",
   "replace": "const env = envFor({ MAYNAE_HANDOFF_DIR",
   "expect_red": "一時の置き場は、この試験だけのもの",
   "promise": "PRM-864",
   "why": "★ **子の過程に置き場を渡さないと、門や器の子が共有の $TMPDIR に一時 dir を溜める**（2026-10-03。この Mac で 12,317 個・349MB になっていた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "        || !cmd.some((x) => x.includes(\"{{ref}}\")) || !cmd.some((x) => x.includes(\"{{out}}\")))",
-  "replace": "        || !cmd.some((x) => x.includes(\"{{ref}}\")))",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **{{out}} の無い narrow.cmd を通すと、鍵を書く先が無く、毎回「絞れない」で全件に戻る**（宣言の誤りを走るまで見せない。2026-10-05、P1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  for (const p of current.pids ?? []) { try { process.kill(-p, \"SIGKILL\"); }",
-  "replace": "  for (const p of [] as number[]) { try { process.kill(-p, \"SIGKILL\"); }",
-  "expect_red": "TS の試験 test_runner.ts: 外から止めると、同時に走っている走らせ役の組を 1 つも残さない",
-  "promise": "PRM-58",
-  "why": "★ **並列の回に入口を止めて、最後の 1 組しか止めないと、ほかの走らせ役が写しの外で走り続け、印の無いまま点検が重なる**（2026-10-05、段6 E。試験の作り物が最初は出力の後に時刻を書いていて、生き残った子が閉じた管で落ち、この壊れを隠していた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "opt.slice && r.slice && !m.exact &&",
-  "replace": "opt.slice && r.slice &&",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異の器: 1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not_exact",
-  "promise": "PRM-54",
-  "why": "★ **exact の的を短い台本で当てると、台本の外の検査が見えず、1 対 1 を確かめられない**（2026-10-06、切り替えの PR。的を当てるのが TS の入口になった）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "opt.early && !m.exact ? m.expect_red : undefined",
-  "replace": "opt.early ? m.expect_red : undefined",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **変異の器: 1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not_exact",
-  "promise": "PRM-54",
-  "why": "★ **exact の的を早く止めると、その先の赤が見えず、1 対 1 を確かめられない**（2026-10-06、切り替えの PR）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  if (!out.done || out.bad.length) return \"died\";",
-  "replace": "  if (false) return \"died\";",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **判定が `finished()` を呼び、死んだ回を別の文言で書く",
-  "promise": "PRM-8",
-  "why": "★ **走り切らなかった回を died と分けないと、子が死んだのに「主張していない」と読む**（2026-10-06、切り替えの PR）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (!b.done) return { code: \"baseline_incomplete\",",
-  "replace": "  if (false) return { code: \"baseline_incomplete\",",
-  "expect_red": "TS の試験 test_mutation_harness.ts: **土台も「緑」だけでなく「最後まで走った」ことを見る",
-  "promise": "PRM-9",
-  "why": "★ **走り切らない土台で的を当てると、効いたのか元から赤いのか判じられない**（2026-10-06、切り替えの PR）",
   "by": "skill"
  },
  {
@@ -2399,15 +2076,6 @@
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 止めている一覧（同じ版のうちは当て直さない・版の数を持つ・判定できたら外す・決まった版数で 1 回だけ知らせる）",
   "promise": "PRM-855",
   "why": "★ **知らせた印を残さないと、同じ的の便を毎晩書き、便が雑音になる**（2026-10-06、切り替えの PR）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "function groupsChanged(): void { try { groupsListener?.",
-  "replace": "function groupsChanged(): void { return; try { groupsListener?.",
-  "expect_red": "TS の試験 test_runner.ts: 走らせ役の組が始まるときと終わるときに、いまの組の一覧を知らせる",
-  "promise": "PRM-45",
-  "why": "★ **組が変わったことを知らせないと、組の file が書かれず、群れへの KILL の後に走らせ役が残る**（2026-10-06、切り替えの後の直し。ratchetreview の査読の実測）",
   "by": "skill"
  },
  {
@@ -2573,51 +2241,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "sliced: true, ...(opt.isNew ? { slicedNew: true } : {}), ...(so.wide",
-  "replace": "sliced: true, ...(so.wide",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）",
-  "promise": "PRM-220",
-  "why": "★ **新しく足した的を短い台本で当てた印が無いと、空いている時の点検が丸ごとで確かめず、丸ごとで一度も赤を見ないまま「効いた」になる**（2026-10-16、変異試験をさらに速くする案 1。PRM-27 の的を作り直した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  git(\"remote\", \"set-url\", \"origin\", \"no-fetch://mutation-clone\");\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-30",
-  "why": "★ **取り先を塞がないと、写しの origin が本物の GitHub のまま残り、gh がそこで相手の repo を決める**（2026-10-08、P3: Python の器の的 273 から移した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  env.TMPDIR = join(tmp, \"tmp\");\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-35",
-  "why": "★ **写しごとの TMPDIR を渡さないと、SIGKILL で止めた試験の置き場が共有の $TMPDIR に溜まる**（2026-10-08、P3: Python の器の的 283 から移した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "        for (const f of r.slice.files ?? []) rmSync(join(root, f), { force: true });\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-26",
-  "why": "★ **短い台本の file を残したまま丸ごとを走らせると、file を歩いて数える検査が変異のせいでない赤を出す**（2026-10-08、P3: Python の器の的 266 から移した）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "      sliceWhy = so.why;\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない",
-  "promise": "PRM-24",
-  "why": "★ **事前確認で落ちた理由を残さないと、何本落ちても原因が数えられない（PR #9 で 92 本）**（2026-10-08、P3: Python の器の的 281 から移した）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/promises.ts",
   "find": "  if (!isRec(a) || a.kind !== kind) return [msg(\"promise.approval_kind\", { id, kind })];",
   "replace": "  if (!isRec(a)) return [msg(\"promise.approval_kind\", { id, kind })];",
@@ -2651,24 +2274,6 @@
   "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
   "promise": "PRM-65",
   "why": "★ **種類を軽くする向きを取り違えると、承認を黙って軽くできる**（2026-10-08、G1 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  if ((promises as Rec)._schema === 2) out.push(...cardProblems(promises as Rec));",
-  "replace": "  if (false) out.push(...cardProblems(promises as Rec));",
-  "expect_red": "約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり",
-  "promise": "PRM-65",
-  "why": "★ **宣言の決まりがカードの決まりを呼ばないと、_schema 2 の台帳の約束も id しか見ない**（2026-10-08、G1 段1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  const { promise: _p, wide: _w, equivalent: _e, ...rest } = m as Mutation & { promise?: unknown; wide?: unknown; equivalent?: unknown };\n  return pyJsonDumps(rest as Mutation);",
-  "replace": "  return pyJsonDumps(m);",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-52",
-  "why": "★ **的の promise 欄を鍵に入れると、約束へのつなぎを足すたびに的が別の的になり、点検の時刻・持ち越し・新しい的の見分けがやり直しになる**（2026-10-08、G1 段2）。2026-10-10 から wide 欄（広く変える理由）も、2026-10-11 から equivalent 欄（G3-3）も外す形を同じ的で守る（別の的にすると同じ行を掴んで重なる）",
   "by": "skill"
  },
  {
@@ -2996,39 +2601,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/target.ts",
-  "find": "export const WIDE_LINES = 2;",
-  "replace": "export const WIDE_LINES = 99;",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-121",
-  "why": "★ **上限を緩めると、2 か所を壊す粗い変異が理由なしに台帳に入り、重なりの原因を取り違える**（2026-10-09、G2-5）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  while (tail < Math.min(a.length, b.length) - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;\n",
-  "replace": "",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-121",
-  "why": "★ **共通の尻を数えないと、1 行の書き換えでも後ろの行まで変えたと数え、小さな変異に理由を求める**（2026-10-09、G2-5）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/report.ts",
   "find": "  return pr.promises.filter((p) => p.verdict !== null && p.targets === 1).map((p) => p.id);",
   "replace": "  return pr.promises.filter((p) => p.verdict !== null && p.targets >= 1).map((p) => p.id);",
   "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す",
   "promise": "PRM-121",
   "why": "★ **壊し方が何通りもある約束まで挙げると、1 通りだけの約束が埋もれる**（2026-10-09、G2-5）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "    if ((promises as Rec)._schema === 2 && typeof m.find === \"string\"",
-  "replace": "    if (typeof m.find === \"string\"",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-121",
-  "why": "★ **決まりを _schema 2 でない台帳にも当てると、wide の欄を持たない amate の台帳で走らせ役が止まる**（2026-10-09、G2-5 の査読）",
   "by": "skill"
  },
  {
@@ -3257,30 +2835,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": ".map((m) => (m.key ? m : { ...m, key: mutKey(m as never) }))",
-  "replace": ".map((m) => m)",
-  "expect_red": "TS の試験 test_runner.ts: loadLedger（G3-1）: 鍵の無い的には中身から鍵を作り（ratchet 自身の台帳と同じ式）、鍵の在る的はそのまま。約束の欄は鍵に入れない",
-  "promise": "PRM-128",
-  "why": "★ **鍵の無い的に鍵を作らないと、外の対象の走行の記録が報告に 1 本も結ばれない（CardDemo で 34 本走らせて報告は 0 本だった）**（2026-10-10、G3-1）",
-  "by": "skill"
- },
- {
   "file": ".vicara/ledger/promises.json",
   "find": "\"_uninventoried\": {},",
   "replace": "\"_uninventoried\": {\"runner\": \"x\"},",
   "expect_red": "TS の試験 test_mutation_harness.ts: **約束の一覧: 「まだ棚卸ししていない」と書いた部品は、現役の約束を 1 本も持たない",
   "promise": "PRM-794",
   "why": "★ **約束を足した部品に「まだ棚卸ししていない」が残ると、註が嘘のまま黙る**（2026-10-10、G3-1 で ledger に PRM-128 を足したとき、的 268 が赤くならなくなって気づいた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "      else out.push(msg(\"decl.mutation_key_dup\", { i, j }));",
-  "replace": "      else void j;",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **外の台帳は人が手で書くので、中身が同じ的が 2 本あると鍵が重なり、走行の記録で 1 本に混ざる**（G3-1 の査読の軽）（2026-10-11、小さな直しの枝）",
   "by": "skill"
  },
  {
@@ -3365,15 +2925,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  return isEquivalent(m) ? result !== \"not_red\" : result !== \"red\";",
-  "replace": "  return result !== \"red\";",
-  "expect_red": "TS の試験 test_runner.ts: 意味の同じ変異（G3-3）: 宣言した的は赤くなければ回を落とさず別に数え、赤になれば宣言の誤りとして回を落とす",
-  "promise": "PRM-130",
-  "why": "★ **宣言した的の正しい答え（赤くならない）を知らないと、正しい結果で回を落とす**（2026-10-11、G3-3。CardDemo の全件の走行で見つけた）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/report.ts",
   "find": "    if (isEquivalent(m)) { equivalent.push({ key: m.key, red: equivalentBroke(m, got.row.result) }); continue; }",
   "replace": "",
@@ -3398,24 +2949,6 @@
   "expect_red": "約束の報告: 台帳と走行の記録から、死んだ検査・退いた番号・重なり（確か／下限）・足りない約束（抜き打ち）を名指す",
   "promise": "PRM-130",
   "why": "★ **宣言した壊し方を約束の的に数えると、何も壊さない壊し方で約束を守っていると読む**（2026-10-11、G3-3。CardDemo の全件の走行で見つけた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "    if (\"equivalent\" in m && !isEquivalent(m)) out.push(",
-  "replace": "    if (false) out.push(",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-130",
-  "why": "★ **理由の無い宣言を通すと、意味の同じ変異の札で穴を黙って隠せる**（2026-10-11、G3-3。CardDemo の全件の走行で見つけた）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": "  return isEquivalent(m) && (result === \"red\" || result === \"not_exact\");",
-  "replace": "  return isEquivalent(m) && result === \"red\";",
-  "expect_red": "台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す",
-  "promise": "PRM-130",
-  "why": "★ **not_exact を赤に数えないと、宣言の誤りを走行と報告で違う名で呼ぶ**（2026-10-11、G3-3 の査読の軽）",
   "by": "skill"
  },
  {
@@ -5543,24 +5076,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/target.ts",
-  "find": "  if (next && existsSync(join(repo, LEDGER_DIR_DEFAULT))) {",
-  "replace": "  if (false) {",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **台帳の置き場が新旧両方ある repo で黙って新しいほうを読むと、古いほうに足した的と検査が数えられない**（2026-10-26、maynae への改名）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/target.ts",
-  "find": "  return next ? LEDGER_DIR_NEXT : LEDGER_DIR_DEFAULT;",
-  "replace": "  return LEDGER_DIR_DEFAULT;",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **新しい名前の台帳を読まないと、.maynae-ledger に移した repo で変異試験が台帳を見失う**（2026-10-26、maynae への改名）",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/promise-gate.ts",
   "find": "  \".vicara/ledger/promises.json\",\n  \".ratchet-ledger/promises.json\",\n",
   "replace": "  \".ratchet-ledger/promises.json\",\n",
@@ -5831,24 +5346,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": " && !gitSkip.has(src) });",
-  "replace": " });",
-  "expect_red": "TS の試験 test_runner.ts: 写す段だけ: ふつうの clone から写すと、object・reflog・作業木の記録は写さず、履歴・枝・リモートの参照・追跡下の一覧は元と同じに見える",
-  "promise": "PRM-58",
-  "why": "★ **ふつうの clone の .git を丸ごと写すと、的 1 本ごとに約 1000 file・23 MB を写す**（2026-10-29、PC が重くなった日の実測）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "    writeFileSync(join(dotgit, \"objects\", \"info\", \"alternates\"), join(realpathSync(join(repo, \".git\")), \"objects\") + \"\\n\");\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_runner.ts: 写す段だけ: ふつうの clone から写すと、object・reflog・作業木の記録は写さず、履歴・枝・リモートの参照・追跡下の一覧は元と同じに見える",
-  "promise": "PRM-58",
-  "why": "★ **object を写さずに元を参照させないと、写しの中で履歴も index の中身も読めず、git を読む試験が写しの中だけ赤になる**（2026-10-29）",
-  "by": "skill"
- },
- {
   "file": "tests/contract_tools.mts",
   "find": "  const ids = new Set([...s1, ...s2, ...s6].map(key));\n",
   "replace": "  const ids = new Set([...s1, ...s2].map(key));\n",
@@ -6102,39 +5599,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (first === null) v = { ok: true };",
-  "replace": "  if (first === null && !sl.wide_cmd) v = { ok: true };",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本の 2 段: 1 段めが緑なら、2 段めの命令（wide_cmd）は起こさない",
-  "promise": "PRM-218",
-  "why": "★ 1 段め（狙う試験 1 本）が緑でも 2 段め（file 丸ごと）を確かめに行くと、どの的も広い台本で当たり、1 本だけ走らせる速さ（file 丸ごと 26 秒 → 1 秒）が黙って消える（2026-11-13、短い台本の 2 段）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "so.wide ? r.slice.wide_cmd! : r.slice.cmd, pf)) === null",
-  "replace": "r.slice.cmd, pf)) === null",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本の 2 段: 1 段めが変異なしで赤く 2 段めが緑なら、2 段めの台本で当てる（赤なら sliced、赤くなければ丸ごと）",
-  "promise": "PRM-218",
-  "why": "★ 2 段めで通ったのに 1 段めの命令で台本を書くと、変異なしでも赤い台本で当てることになり、効かない変異まで「捕まえた」と数える（2026-11-13、短い台本の 2 段）",
-  "by": "skill"
- },
- {
   "file": "tests/run_contract.mts",
   "find": "  const only = wholeFile ? null : onlyFor(needle, table);",
   "replace": "  const only = onlyFor(needle, table);",
   "expect_red": "TS の試験 test_contract_parts.ts: **変異の短い台本: --whole-file の計画は only を持たず、行は同じ",
   "promise": "PRM-865",
   "why": "★ --whole-file の計画にも only を載せると、2 段めが 1 段めと同じ 1 本だけを走らせ、1 本だけでは赤い試験（的の名前 332 本中 12 本）が丸ごと（1 本あたり平均 484 秒）へ落ちる（2026-11-13、短い台本の 2 段）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "{ ok: false, why: msg(\"slice.why_wide\"",
-  "replace": "{ ok: true, wide: true, why: msg(\"slice.why_wide\"",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本の 2 段: 2 段めも変異なしで赤い台本なら使わず、丸ごとで判じる（sliced を付けない）",
-  "promise": "PRM-218",
-  "why": "★ 2 段めも変異なしで緑でなかったのに使うと、変異なしでも赤い台本で当てることになり、効かない変異まで「捕まえた」と数える（2026-11-13、短い台本の査読の指摘 1。安全装置①の 2 段めの側）",
   "by": "skill"
  },
  {
@@ -6156,57 +5626,12 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (wideOnly) {",
-  "replace": "  if (false) {",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本の file 丸ごとだけ: 1 段めの命令を起こさず 2 段めの台本で当てる。wide_cmd が無い・赤くならなければ丸ごと",
-  "promise": "PRM-219",
-  "why": "★ file 丸ごとだけを頼んでも 1 段め（狙う試験 1 本）の台本で当てると、点検の確かめ直しが手元 CI と同じ狭さになり、確かめにならない（2026-11-13、変異をさらに速くする設計 3）",
-  "by": "skill"
- },
- {
   "file": "scripts/mutation_idle.mts",
   "find": "M.run_batch(fresh, hd, a.force, \"wide\"",
   "replace": "M.run_batch(fresh, hd, a.force, true",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 短い台本で赤にした新しい的は、まだ確かめていない鍵だけを選び、file 丸ごとの台本だけで当てる",
   "promise": "PRM-219",
   "why": "★ 点検が新しい的を手元 CI と同じ短い台本（1 段め）で当て直すと、確かめにならない（2026-11-13、変異をさらに速くする設計 3）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/amate-runners.ts",
-  "find": "      ...(r.slice !== undefined && r.slice !== null ? { slice: r.slice as LineRunner[\"slice\"] } : {}),",
-  "replace": "      ...({}),",
-  "expect_red": "TS の試験 test_runner.ts: amate の表: 行の slice は汎用と同じ形のまま通し、形の誤りは訳した後の宣言の検査が拾う（select は今までどおり断る）",
-  "promise": "PRM-221",
-  "why": "★ amate の行の slice を訳すときに落とすと、amate の道では短い台本が使われず、黙って全部の試験で当てる（2026-11-13、amate と合意）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/requires.ts",
-  "find": "  return can.status === 0 && (can.stdout ?? \"\").trim() === \"t\" ? null : msg(\"requires.postgres_cannot_create\");",
-  "replace": "  return can.status === 0 ? null : msg(\"requires.postgres_cannot_create\");",
-  "expect_red": "TS の試験 test_runner.ts: requires: postgres は DATABASE_URL・つながる・作れる の 3 つを見て、psql が無ければ足りない。理由に URL を出さない",
-  "promise": "PRM-222",
-  "why": "★ つながるだけで足りていると言うと、データベースを作れない役割の機械で amate の pg の試験が 1 本ずつ落ち、変異が赤に数えられる（2026-11-14、amate と合意）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "        const j = judgeRun(await runRunner(root, tmp, { ...r, cmd: swapPristine(r.slice.run, pf) }, decl.tests, rid, m.expect_red), m, (id) => decl.tests[id]?.name ?? id);",
-  "replace": "        const j = judgeRun(await runRunner(root, tmp, { ...r, cmd: r.slice.run }, decl.tests, rid, m.expect_red), m, (id) => decl.tests[id]?.name ?? id);",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本: pristine の file への変異は、隣の壊していない写しで台本を作り走らせる（import する試験には変異が届く。写しは丸ごとの前に消す）",
-  "promise": "PRM-223",
-  "why": "★ 束ね役への変異で、壊した束ね役のまま台本を走らせると、狙いを誤って ✗ と刷る変異を「捕まえた」と数える（2026-11-14、変異をさらに速くする設計 1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "      if (so.ok) putBase(root, r, opt.baseOut);",
-  "replace": "      if (so.ok) void 0;",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本: base_out に土台の出力を置いて台本を作る（出力が無ければ今までどおり丸ごと。土台は base_out の宣言のときだけ出力を持つ）",
-  "promise": "PRM-224",
-  "why": "★ ① の写しにだけ土台の出力を置き、変異の写しに置き忘れると、台本は名前を読めず ✗ を刷り、効かない変異まで「捕まえた」と数える（2026-11-14、変異をさらに速くする設計 2）",
   "by": "skill"
  },
  {
@@ -7038,15 +6463,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (linked.length) {",
-  "replace": "  if (false) {",
-  "expect_red": "TS の試験 test_runner.ts: link_dirs: 張った道は写しの中で追跡外の file に見えない",
-  "promise": "PRM-942",
-  "why": "張った道を写しの中で除外しないと、`node_modules/` の無視では外れず、走り始めの写しが「書き換えあり」になり土台の控えの head も取れない（2026-11-20 の査読）",
-  "by": "skill"
- },
- {
   "file": "hooks/run-guard.mts",
   "find": "    if (here && wt.pyRealpath(here) === rp) return a;\n",
   "replace": "    if (here && wt.pyRealpath(here) === rp) { /* pass */ }\n",
@@ -7062,15 +6478,6 @@
   "expect_red": "TS の試験 test_gate_run.ts: run-guard: 変異試験の走行中でも、走行中の木への書き込みと版の移動は止めない",
   "promise": "PRM-256",
   "why": "変異の印を見て止める面が戻ると、走り始めの写しで走る走行のために、走行中の書き込みと commit をまた止める（2026-11-20、この Mac で 30 件すべて空振りだった面）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "[\"-C\", root, \"repack\", \"-a\", \"-d\", \"-q\"]",
-  "replace": "[\"-C\", root, \"repack\", \"-d\", \"-q\"]",
-  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
-  "promise": "PRM-1165",
-  "why": "-a が無いと alternates 越しの object を自分の pack に入れないまま alternates を外し、写しが履歴を読めない（2026-11-20）",
   "by": "skill"
  },
  {
@@ -8919,15 +8326,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/target.ts",
-  "find": "export const LEDGER_DIR_NEXT = \".vicara/ledger\";",
-  "replace": "export const LEDGER_DIR_NEXT = \".maynae-ledger\";",
-  "expect_red": "汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける",
-  "promise": "PRM-56",
-  "why": "★ **器が .vicara/ledger を読まないと、12-09 の置き場に台帳を置いた repo で変異試験が台帳を見失う**（2026-12-10）",
-  "by": "skill"
- },
- {
   "file": "scripts/import_usage.mts",
   "find": "  return \"p_\" + createHmac(\"sha256\", pseudonymKey()).update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
   "replace": "  return \"p_\" + createHmac(\"sha256\", \"\").update(pyStr(value), \"utf-8\").digest(\"hex\").slice(0, 12);",
@@ -9161,15 +8559,6 @@
  "why": "★ 技術の語を出さない語に戻すと、公開の文書に約束や変異試験を書けなくなる（2026-12-11、オーナーの決め: 技術の中身は公開）",
  "by": "skill"
 },
- {
-  "file": "packages/core/src/line-adapter.ts",
-  "find": "replace(/\\\\(.)/g, (_, c: string)",
-  "replace": "replace(/\\\\(?!)(.)/g, (_, c: string)",
-  "expect_red": "TS の試験 test_line_adapter.ts: tap: 名前の中で逃がした逆斜線とシャープを元に戻して読み、逃がしたシャープを SKIP の印と読まない（2026-12-11、maynae の台帳の branch-guard 3 本）",
-  "promise": "PRM-391",
-  "why": "★ 逃がしを戻さないと、名前に「\\」を含む試験の行が試験の名前に当たらず、赤のはずの的が判定できずになる（2026-12-11、maynae の branch-guard 3 本）",
-  "by": "skill"
- },
  {
   "file": "hooks/publish-guard.mts",
   "find": "const got = gitc(top, cs, \"remote\", \"get-url\", \"--push\", \"--all\", name);",
@@ -11726,51 +11115,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "if (j.result === \"red\") return { ...j",
-  "replace": "return { ...j",
-  "expect_red": "TS の試験 test_runner.ts: 短い台本: 赤くならなければ丸ごとで当て直す／変異なしで緑でなければ使わない",
-  "promise": "PRM-25",
-  "why": "短い台本で赤くならない回をそのまま答えにすると、台本が狙いを見ていない的が「効いていない」に化ける（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  fail(\"HEAD\", sym.status === 0 ?",
-  "replace": "  if (sym.status !== 0) fail(\"HEAD\", sym.status === 0 ?",
-  "expect_red": "TS の試験 test_runner.ts: 写す段だけ: 作業木から写しても、HEAD・枝・リモートの参照・履歴が元と同じに見える",
-  "promise": "PRM-28",
-  "why": "枝の上で HEAD の写し損ねを見ないと、履歴を見る試験が写しの中でだけ違う答えを出す（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "const run = await runRunner(root, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
-  "replace": "const run = await runRunner(repo, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
-  "expect_red": "TS の試験 test_runner.ts: baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
-  "promise": "PRM-31",
-  "why": "土台を原本の中で走らせると、試験の書く file が作業木に残る（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/ledger.ts",
-  "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
-  "replace": ".map((k) => JSON.stringify(k))",
-  "expect_red": "TS の試験 test_contract_parts.ts: 変異の器: 的の鍵は台帳の項目の中身から作る（欄の順に依らず、中身が 1 文字でも変われば別の鍵）",
-  "promise": "PRM-39",
-  "why": "鍵から中身の値を落とすと、的の中身を変えても同じ鍵になり、古い結果が使い回される（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "if (!applyMutation(root, m)) return { result: \"unlanded\"",
-  "replace": "if (!applyMutation(root, m) || !applyMutation(repo, m)) return { result: \"unlanded\"",
-  "expect_red": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
-  "promise": "PRM-480",
-  "why": "原本にも当てると、的を当てた跡が作業木に残り、次の走行と commit に混ざる（2026-12-24、的の無い約束の棚卸し）",
-  "by": "skill"
- },
- {
   "file": "packages/core/bin/requirements.ts",
   "find": "if (now !== want)",
   "replace": "if (false)",
@@ -11799,7 +11143,7 @@
  },
  {
   "file": ".vicara/ledger/mutations.json",
-  "find": "\"promise\": \"PRM-480\"",
+  "find": "\"promise\": \"PRM-1168\"",
   "replace": "\"promise\": \"\"",
   "expect_red": "TS の試験 test_requirements.ts: 的の約束: 約束に結んでいない的は、決めた数から増えない（減ったら、この数も下げる）",
   "promise": "PRM-483",
@@ -13347,33 +12691,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/line-adapter.ts",
-  "find": "mine.some(([, t]) => !t.name) ? []",
-  "replace": "mine.some(([, t]) => !!t.name) ? []",
-  "expect_red": "TS の試験 test_line_adapter.ts: 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）",
-  "promise": "PRM-941",
-  "why": "どの試験の名にも当たらない落ちた行が名前で返らず、落ちた物に誰も気づけなくなります。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "symlinkSync(realpathSync(src), dst); linked.push(d);",
-  "replace": "linked.push(d);",
-  "expect_red": "TS の試験 test_runner.ts: link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない",
-  "promise": "PRM-942",
-  "why": "写しに依存の道が張られず、依存を使う試験が変異と無関係に落ちます。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "実測した\n    child.stdout.setEncoding(\"utf8\");",
-  "replace": "実測した",
-  "expect_red": "TS の試験 test_runner.ts: 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）",
-  "promise": "PRM-943",
-  "why": "多バイトの字が塊の境目で壊れ、試験の結果の行を読み落とします。",
-  "by": "skill"
- },
- {
   "file": "scripts/handoff.mts",
   "find": "if (d) out.push({ ...d, path",
   "replace": "out.push({ ...(d as Parsed), path",
@@ -13893,60 +13210,6 @@
   "expect_red": "TS の試験 test_export.ts: loadPublishConfig: a GIT_DIR naming another repo (as a pre-push hook in a linked worktree gets) does not change which repo is read / 別の repo を指す GIT_DIR（作業用の木の pre-push が受ける形）があっても、読む repo は変わらない",
   "promise": "PRM-1005",
   "why": "作業木の pre-push で別の repo の公開の設定を読み、送りが誤って止まるか違う決まりで点検される。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "if (a.problems.length) throw",
-  "replace": "if (a.problems.length > 1) throw",
-  "expect_red": "TS の試験 test_runner.ts: amate の台帳: 訳せない行があれば止める（推測で読まない）",
-  "promise": "PRM-981",
-  "why": "訳せない行が 1 つだけの台帳を読み進め、その走らせ役が抜けたまま判定が出る。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "const at = resolve(repo, dir);",
-  "replace": "const at = join(repo, dir);",
-  "expect_red": "TS の試験 test_runner.ts: loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える",
-  "promise": "PRM-982",
-  "why": "repo の外に置いた台帳が読めず、そのシステムの変異試験が走らない。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "m.expect_red.some((t) => out.results[t] === \"fail\")\n    ? \"red\"",
-  "replace": "m.expect_red.every((t) => out.results[t] === \"fail\")\n    ? \"red\"",
-  "expect_red": "TS の試験 test_runner.ts: --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない",
-  "promise": "PRM-983",
-  "why": "早く止めた走行だけ捕まえた的が別の判定になり、速くする手を使うと結果が変わる。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "for (const k of r.unset_env ?? []) delete env[k];",
-  "replace": "",
-  "expect_red": "TS の試験 test_runner.ts: 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する",
-  "promise": "PRM-984",
-  "why": "宣言で外した環境変数が試験に渡り、手元の設定しだいで判定が変わる。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "env: runnerEnv(r, tmp), detached: true,",
-  "replace": "env: runnerEnv(r, tmp), detached: false,",
-  "expect_red": "TS の試験 test_runner.ts: 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
-  "promise": "PRM-985",
-  "why": "時間切れで組ごと止められず、子も孫も上限を過ぎて走り続ける。",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "cpSync(idx.stdout.trim(), join(root, \".git\", \"index\"));",
-  "replace": "",
-  "expect_red": "TS の試験 test_runner.ts: 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ",
-  "promise": "PRM-986",
-  "why": "作業木から取った写しで git の一覧と状態が元と違い、git を読む試験が写しの中だけ赤くなる。",
   "by": "skill"
  },
  {
@@ -17496,42 +16759,6 @@
     "by": "skill"
   },
  {
-    "file": "packages/core/src/runner.ts",
-    "find": ", maxRetries: 3, retryDelay: 1000",
-    "replace": "",
-    "expect_red": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
-    "promise": "PRM-1107",
-    "why": "残ったプロセスがまだ書いていると、1 回で消せずに写しが残る",
-    "by": "skill"
-  },
- {
-    "file": "packages/core/src/runner.ts",
-    "find": "    process.stderr.write(`${msg(\"run.copy_left\", { dir, why: (e as Error).message.slice(0, 200) })}\\n`);\n    return false;",
-    "replace": "    throw e;",
-    "expect_red": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
-    "promise": "PRM-1107",
-    "why": "写しを消せないだけで、的の判定が器の誤りに変わる",
-    "by": "skill"
-  },
- {
-    "file": "packages/core/src/runner.ts",
-    "find": "  try { await rm(dir,",
-    "replace": "  try { rmSync(dir,",
-    "expect_red": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
-    "promise": "PRM-1108",
-    "why": "消す間に道具の全体が止まり、並べて当てているほかの的の終わりや時間切れに気づかない",
-    "by": "skill"
-  },
- {
-    "file": "packages/core/src/runner.ts",
-    "find": "  for (const p of under) { try { process.kill(p, \"SIGKILL\"); } catch { /* went with the group ／ 組と一緒に終わった */ } }\n",
-    "replace": "",
-    "expect_red": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
-    "promise": "PRM-1109",
-    "why": "自分の組へ移った孫が、時間切れの後も走り続け、写しに書き続ける",
-    "by": "skill"
-  },
- {
     "file": "packages/core/src/anchor-gate.ts",
     "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
     "replace": "",
@@ -18414,24 +17641,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (r.status !== 0) return false;\n  rmSync(alt, { force: true });",
-  "replace": "  rmSync(alt, { force: true });",
-  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
-  "promise": "PRM-1165",
-  "why": "まとめるのに失敗しても借りた先の印を外すと、写しの履歴がその場で読めなくなる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/runner.ts",
-  "find": "  if (!existsSync(alt)) return true;",
-  "replace": "  if (existsSync(alt)) return true;",
-  "expect_red": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
-  "promise": "PRM-1165",
-  "why": "借りている写しを、持っていると読んで何もしないと、元の片づけで履歴を失う",
-  "by": "skill"
- },
- {
   "file": "packages/core/src/copies.ts",
   "find": "if (!here.has(x) && !here.has(y)) continue;",
   "replace": "continue;",
@@ -18478,8 +17687,8 @@
  },
  {
   "file": "data/copies.json",
-  "find": "\"copy\": \"packages/core/src/runner.ts\"",
-  "replace": "\"copy\": \"packages/core/src/run.ts\"",
+  "find": "\"copy\": \"packages/core/test/test_promises.ts\"",
+  "replace": "\"copy\": \"packages/core/test/test_promise.ts\"",
   "expect_red": "TS の試験 test_copies.ts: 写しの一覧: この repo の中と、名指した版の req-tools との間で、中身が同じ file はどれも、正本と期限の在る一覧に載っている",
   "promise": "PRM-1166",
   "why": "本物の一覧から 1 つの対を落とすと赤になる。本物の一覧と木を照らしていることを見る",
@@ -18510,6 +17719,51 @@
   "expect_red": "TS の試験 test_copies.ts: 写しの一覧: 載せた対の片方が無い・中身が違う・2 度載っているときは出す",
   "promise": "PRM-1166",
   "why": "向きを逆にした 2 行を通すと、どちらが正本か決まらない",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-parts.ts",
+  "find": "const sha = version(root);",
+  "replace": "const sha = version(ROOT);",
+  "expect_red": "TS の試験 test_req_tools.ts: req_tools: 変異試験の部品は、渡した木の mutation.yml が名指す版から読み、版が替われば替わった版の物を使う",
+  "promise": "PRM-1169",
+  "why": "渡した木の版でなく自分の版で覚えると、点検専用の複製の的を、別の版の式で引く",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/mutation-parts.ts",
+  "find": "let dir = dirs.get(sha);",
+  "replace": "let dir = [...dirs.values()][0];",
+  "expect_red": "TS の試験 test_req_tools.ts: req_tools: 変異試験の部品は、渡した木の mutation.yml が名指す版から読み、版が替われば替わった版の物を使う",
+  "promise": "PRM-1169",
+  "why": "初めに読んだ版を使い続けると、版を上げても古い式のままになる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/req_tools.mts",
+  "find": "try { renameSync(dir, join(old, \"x\")); }",
+  "replace": "try { }",
+  "expect_red": "TS の試験 test_req_tools.ts: req_tools: 置いてある folder から道具だけが消えていれば、取り直して入れ替える",
+  "promise": "PRM-1170",
+  "why": "壊れた folder をどかさないと、入れ替えが毎回失敗する",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/ci_local.mts",
+  "find": "if (!part(\"runner\").ownObjects(snap.root)) say(",
+  "replace": "if (false) say(",
+  "expect_red": "TS の試験 test_ci_local.ts: 手元 CI: 段が走る写しは自分の object を持つ（元の repo の object を借りたままにしない）",
+  "promise": "PRM-1165",
+  "why": "元の object を借りたままの写しで走ると、走行中に元で gc をしたとき段が落ちる",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/ci_local.mts",
+  "find": "    process.off(\"exit\", endRun);\n    endRun();\n    return 1;",
+  "replace": "    process.off(\"exit\", endRun);\n    endRun();\n    return 0;",
+  "expect_red": "TS の試験 test_ci_local.ts: 手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）",
+  "promise": "PRM-1171",
+  "why": "1 段も走っていないのに、緑で終わったことになる",
   "by": "skill"
  }
 ]

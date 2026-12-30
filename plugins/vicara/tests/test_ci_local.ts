@@ -13,6 +13,7 @@
 //
 // Child processes never inherit NODE_TEST_CONTEXT (a nested node --test would report to this one and exit 0 on a failure).
 // 子に NODE_TEST_CONTEXT を渡さない（入れ子の node --test が親へ報告し、失敗しても 0 で出るため）。
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -67,13 +68,15 @@ const DECL_TEXT = JSON.stringify({ ci: {
 } }, null, 2) + "\n";
 put(join(TINY, "ratchet.json"), DECL_TEXT);
 put(join(TINY, "stage.mjs"), [
-  'import { appendFileSync, realpathSync } from "node:fs";',
+  'import { appendFileSync, existsSync, realpathSync } from "node:fs";',
   'if (process.env.CI_T_MARKS) appendFileSync(process.env.CI_T_MARKS, process.argv[2] + "\\n");',
   'console.log("段の出力 " + process.argv[2]);',
   'if (process.argv[2] === "ng") { console.error("わざと落ちた"); process.exitCode = 1; }',
   'if (process.env.CI_T_EDIT && process.argv[2] === "ok") appendFileSync("README.md", "edited during the run\\n");',
   //   Edit the original tree (not the folder the stage runs in) and leave where the stage ran / 元の木を書き換え、段が走った場所を残す
   'if (process.env.CI_T_EDIT_ROOT && process.argv[2] === "ok") appendFileSync(process.env.CI_T_EDIT_ROOT, "edited in the original\\n");',
+  //   Whether the copy the stage runs in still reads the original's objects / 段が走る写しが、元の object を借りたままか
+  'if (process.env.CI_T_BORROW && process.argv[2] === "ok") appendFileSync(process.env.CI_T_BORROW, (existsSync(".git/objects/info/alternates") ? "borrowed" : "own") + "\\n");',
   'if (process.env.CI_T_CWD && process.argv[2] === "ok") appendFileSync(process.env.CI_T_CWD, [process.cwd(), process.argv[1], realpathSync(process.argv[1])].join("\\t") + "\\n");',
 ].join("\n") + "\n");
 put(join(TINY, "plugins", "vicara", "tests", "run_contract.mts"), 'console.log("  **必要な節だけを走らせる**: 短い台本 2 本 … 事前確認 9 秒");\nconsole.log("ふつうの行");\n'
@@ -120,6 +123,9 @@ mkdirSync(join(INST_NOGIT, "plugins", "vicara", "hooks"), { recursive: true });
 
 //   Point every state path into the temporary folder **before** importing (ROOT and DECL are read at import) /
 //   置き場を一時の folder へ向けてから読み込む（ROOT と DECL は読み込みのときに決まる）
+//   ci_local reads two parts of the mutation tool; asked for here, they come from the folder already kept / ci_local が読む変異試験の部品 2 つ。
+//   置き場を移す前に読んでおき、取り直さない
+part("runner"); part("record");
 process.env.HOME = join(BASE, "home");
 process.env.XDG_STATE_HOME = join(BASE, "xdg");
 process.env.MAYNAE_STATE_DIR = STATE;
@@ -413,6 +419,29 @@ test("main: 段を全部走らせ、落ちた段の全文を file に落とし�
   assert.equal(st.key, CI.contentKey(TINY));
   //   **The same stamp under the content key** (push-guard 0.31.1 reads it first) / **同じ印を中身の鍵の名でも置く**
   assert.deepEqual(JSON.parse(readFileSync(join(dirname(CI.stampPath()), "ci-local", `${st.key}.json`), "utf-8")), st);
+});
+
+test("手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）", () => {
+  //   An empty place for the tools, and a git that finds no github.com: nothing is asked of the network / 道具の置き場は空で、git は github.com に
+  //   届かない。網には何も尋ねない
+  const st = freshDir("no-tools"), marks = join(st, "marks.txt");
+  const r = spawnSync(process.execPath, [SRC], { cwd: TINY, encoding: "utf-8", timeout: 60_000, stdio: ["ignore", "pipe", "pipe"],
+    env: childEnv({ XDG_STATE_HOME: join(st, "xdg"), MAYNAE_STATE_DIR: join(st, "state"), CI_T_MARKS: marks, MAYNAE_INSTALL_ROOT: INST_SAME,
+      GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `url.file://${st}/none/.insteadOf`, GIT_CONFIG_VALUE_0: "https://github.com/" }) });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /走り始めの写しを作れなかった[^\n]*段は走らせない[^\n]*could not be fetched/u);
+  assert.equal(existsSync(marks), false, "段が走った");
+  const left = existsSync(join(st, "state")) ? readdirSync(join(st, "state"), { recursive: true }).map(String).filter((f) => /ci-local/u.test(f)) : [];
+  assert.deepEqual(left, [], "印が残った");
+});
+
+test("手元 CI: 段が走る写しは自分の object を持つ（元の repo の object を借りたままにしない）", async () => {
+  const log = join(BASE, "stage-borrow.txt");
+  process.env.CI_T_BORROW = log;
+  try {
+    const r = await runMain([], INST_SAME);
+    assert.equal(existsSync(log) ? readFileSync(log, "utf-8") : r.text, "own\n");
+  } finally { delete process.env.CI_T_BORROW; }
 });
 
 test("linkedDirs: 写しに道を張るのは、木の無視された node_modules（入れ子も）だけ。追跡下や無視されない dir・ほかの無視された dir は張らない", () => {

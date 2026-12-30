@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-maynae（旧名 ratchet。package の名前は公開まで変えない）の TypeScript の芯です。**汎用の変異の走らせ役**と、それが使う部品（判定・台帳の鍵・走行の記録）を持ちます。対象の repo の台帳にある変異を、使い捨ての写しの中で 1 本ずつ当て、対象自身の試験を走らせて、狙った検査が赤くなったかを記録します。
+maynae（旧名 ratchet。package の名前は公開まで変えない）の TypeScript の芯です。約束カード、台帳と走行の記録から作る報告、門が読む部品を持ちます。変異の走らせ役と、その鍵・宣言・走行の記録は、公開の repo [req-tools](https://github.com/son-risa/req-tools)（`mutation/`）にだけ在ります。
 
 ## 要るもの
 
@@ -21,14 +21,7 @@ npm --prefix packages/core test    # node --test test/test_*.ts
 
 | 道 | 役目 |
 |---|---|
-| `src/runner.ts` | repo を写し、変異を 1 本当て、走らせ役を走らせ、判定する。写しは必ず消す |
-| `src/target.ts` | 台帳の宣言（target・runners・tests・mutations）と、走らせ役の出力の読み方、判定 |
-| `src/line-adapter.ts` | 行で結果を出す試験（TAP・✓／✗ の印）の出力を結果に訳す |
-| `src/contract-adapter.ts` | maynae の契約試験の出力を結果に訳す |
-| `src/amate-runners.ts` | amate の台帳（走らせ役の表が行の並び）を汎用の宣言に訳す |
-| `src/requires.ts` | 走らせる前に、走らせ役がこの機械に要るもの（`requires`）を確かめる |
-| `src/record.ts` | 走行の記録（`run-record/1`、Python の器と同じ形）を読み、形を確かめる |
-| `src/ledger.ts` | 的の鍵（Python の器と同じ式）と、前の版との差 |
+| `src/mutation-parts.ts` | 変異試験の道具の部品（鍵・宣言・写し・走行の記録）を、`mutation.yml` が名指す版の req-tools から読む。vicara は写しを持たない |
 | `src/judge.ts`・`src/shadow.ts` | 判定の部品と、Python の器との影の比べ |
 | `src/deps-map.ts`・`src/content-key.ts` | 絞りのための依存の地図、作業木の指紋 |
 | `bin/` | 入口（下） |
@@ -36,7 +29,7 @@ npm --prefix packages/core test    # node --test test/test_*.ts
 
 ## 台帳（対象の repo の中）
 
-既定の置き場は、対象の repo の根の `.ratchet-ledger/` です（`--ledger` で変えられます）。
+この形は req-tools の変異試験の道具が読みます。既定の置き場は、対象の repo の根の `.ratchet-ledger/` です（`--ledger` で変えられます）。
 
 | file | 書き手 | 中身 |
 |---|---|---|
@@ -50,7 +43,7 @@ ratchet 自身の `tests.json` と `mutations.json` は、`bin/ratchet-target.ts
 
 **amate の台帳**（`runners.json` が行の並びで `target.json` が無い置き場。例 `deploy/layers/sonrisa/ratchet`）は、入口で訳して読みます。変異は 1 本も落とさないので、番号は amate の表の並びのままです。
 
-`requires` の名前と確かめ方: `python3-http-server`、`gnu-coreutils`（`src/requires.ts`）。足りなければ変異は走らせず、`unjudged` とし、理由を `unrunnable` に残します。
+`requires` の名前と確かめ方: `python3-http-server`、`gnu-coreutils`（req-tools の `mutation/src/requires.ts`）。足りなければ変異は走らせず、`unjudged` とし、理由を `unrunnable` に残します。
 
 ## 入口
 

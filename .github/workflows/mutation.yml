@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # The commit of the public req-tools repository that holds the runner, mutation-due.ts and mutation-results.ts.
-  REQ_TOOLS: 846c693d327383e24d5707c1c853c881a6473cb0
+  REQ_TOOLS: b13a7b4e64b2a9f98d6a3184d2848ec5cab86ce1
 jobs:
   decide:
     runs-on: ubuntu-latest

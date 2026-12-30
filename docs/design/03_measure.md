@@ -31,7 +31,7 @@ Words in this chapter:
 
 **Why**: that a check exists does not mean it reacts when something is broken.
 
-**How it works**: broken check function(subject, state) → judgment. In maynae, the contract tests run on a copy where one place in a gate's or harness's code is rewritten, and we see whether the aimed check turns red (`packages/core/src/runner.ts`).
+**How it works**: broken check function(subject, state) → judgment. In maynae, the contract tests run on a copy where one place in a gate's or harness's code is rewritten, and we see whether the aimed check turns red (`mutation/src/runner.ts` in req-tools).
 
 **State**:
 - (a) Now: ○. The canonical source for the number of targets is `plugins/vicara/tests/mutations.json`.
@@ -44,7 +44,7 @@ Words in this chapter:
 
 **Why**: if these are pushed into D-09, D-09 becomes "the whole harness", and what the item says gets thin (the S4 review, 2026-10-08). Running it affects both the correctness of the measurement (do not dirty the original; compare on the same version) and the cost (the big goal of making CI light).
 
-**How it works**: since 2026-12-30 the entry is `mutation/bin/run-mutation.ts` in the public repo req-tools, at the version `REQ_TOOLS` names in `.github/workflows/mutation.yml` (`plugins/vicara/scripts/req_tools.mts` fetches it). vicara keeps `packages/core/src/runner.ts` (copies are `copyRepo` and `copyInto`) for the local CI. The canonical source for which promises fall under this item is the promise card's `spec`.
+**How it works**: since 2026-12-30 the entry is `mutation/bin/run-mutation.ts` in the public repo req-tools, at the version `REQ_TOOLS` names in `.github/workflows/mutation.yml` (`plugins/vicara/scripts/req_tools.mts` fetches it). The local CI uses the same version's `copyRepo` (`packages/core/src/mutation-parts.ts` reads it). The canonical source for which promises fall under this item is the promise card's `spec`.
 
 **State**:
 - (a) Now: ○.
@@ -57,7 +57,7 @@ Words in this chapter:
 
 **Why**: if one mutation breaks 2 places, then when 2 checks turn red, you cannot tell whether the promises overlap in who is in charge or the mutation is just coarse. If only one mutation is made from one promise, it may happen to take a form that does not touch the neighbouring promise, and the overlap does not show. Outside spot checks find gaps that the person who wrote the promises did not think of.
 
-**How it works**: ① The check of the ledger's declarations (`problems` in `packages/core/src/target.ts`) requires a `wide` reason for any target whose remaining lines (the one continuous changed place), after removing the shared head and tail of find and replace, exceed 2 lines (`WIDE_LINES`). ② The report (`singleBreakers`) lists active promises aimed at by exactly one target. ③ The report gives the number of spot checks (targets that aim at no promise).
+**How it works**: ① The check of the ledger's declarations (`problems` in `mutation/src/target.ts` in req-tools) requires a `wide` reason for any target whose remaining lines (the one continuous changed place), after removing the shared head and tail of find and replace, exceed 2 lines (`WIDE_LINES`). ② The report (`singleBreakers`) lists active promises aimed at by exactly one target. ③ The report gives the number of spot checks (targets that aim at no promise).
 
 **State**:
 - (a) Now: △ (G2-5). ① is enforced by the ledger check (on 2026-10-09, reasons were written for the 11 targets over 2 lines). ② puts candidates in the report (32 that day). ③ gives the number, but maynae's own ledger has 0 spot checks, and it is not part of how mutations are made.

@@ -1,8 +1,8 @@
 // The contract-test checks that read the harness's lists and key formula (tests/contract_tools.mts), written in TypeScript (P4, 2026-11-11).
-// Moved from the contract test: the section "全件に戻る条件の地図" (2 checks, packages/core/bin/deps-map.ts) and the key check
-// "変異の器: 的の鍵は台帳の項目の中身から作る" (now on the TS twin packages/core/src/ledger.ts mutKey). Runs with plain node (`node --test`).
+// Moved from the contract test: the section "全件に戻る条件の地図" (2 checks, packages/core/bin/deps-map.ts). The key check moved to req-tools with the
+// part that makes the key (2026-12-30). Runs with plain node (`node --test`).
 // 契約試験から、器（tests/contract_tools.mts）の一覧と鍵の式を読む検査を移した（P4、2026-11-11）: 節「全件に戻る条件の地図」の 2 本
-// （packages/core/bin/deps-map.ts）と「変異の器: 的の鍵は台帳の項目の中身から作る」（TS の双子 packages/core/src/ledger.ts の mutKey で見る）。
+// （packages/core/bin/deps-map.ts）。鍵の作り方の検査は、鍵を作る部品と一緒に req-tools へ移した（2026-12-30）。
 // 依存なしの node で走る。
 //
 //   P4 段3-5 (2026-11-12) added, at the end: the read-only key command, the shadow judgment, the general runner's stage 2, the
@@ -24,7 +24,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { mutKey, type Mutation } from "../../../packages/core/src/ledger.ts";
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import { realStateToo, timedOutSec, rowNote, notLedger, realLeaks, PH, TEST_BY, TEST_SID, someoneElse, TABLE, rowNames, rowsFor, planFor, onlyFor, onlyPattern, rowArgs, planOnly, onlyLines, NONE_RAN, eachName, namesFromOutput, dupNames, wholePlan, WHOLE_HEADS, failReasons, umbrellaNote } from "./run_contract.mts";
 import * as CT from "./contract_tools.mts";
 
@@ -89,12 +89,6 @@ test("全件に戻る条件の地図: 向きと閾値は環境変数で切り替
     && both[1].direction === "both" && gap[0] === 1 && JSON.stringify(gap[1].token_mismatch) === JSON.stringify([gapB]),
   `閾値=${hi[1].threshold} 弱い=${(hi[1].weak ?? []).length}（宣言の無い土台 ${undecl.length}）／ 向き=${both[1].direction} ／ `
     + `抜け=${JSON.stringify(gap[1].token_mismatch)}（${gapB} のはず）`);
-});
-
-test("変異の器: 的の鍵は台帳の項目の中身から作る（欄の順に依らず、中身が 1 文字でも変われば別の鍵）", () => {
-  const k = (o: Record<string, unknown>) => mutKey(o as unknown as Mutation);
-  assert.ok(k({ a: 1, b: 2 }) === k({ b: 2, a: 1 }) && k({ a: 1, b: 2 }) !== k({ a: 1, b: 3 }),
-    `${k({ a: 1, b: 2 })} / ${k({ b: 2, a: 1 })} / ${k({ a: 1, b: 3 })}`);
 });
 
 // ---- Who wrote it: the bundler's someoneElse on a copy of the state folder (P4 段3-5, 2026-11-12, from test_contract.py) ----
@@ -296,8 +290,13 @@ test("**段4: 走行の記録の欄だけから、TS の判定の部品が器と
 //   **汎用の走らせ役 段2**（2026-10-02）。.ratchet-ledger/tests.json・mutations.json は的の表から作る生成物。的を足したら ratchet-target.ts で作り直す
 test("**汎用の走らせ役 段2: ratchet 自身の宣言は食い違い 0 で、作り直しても同じ。ratchet の試験の出力を JSONL に訳せる**", () => {
   const chk = spawnSync("node", [join(REPO, "packages", "core", "bin", "ratchet-target.ts"), "--check"], { encoding: "utf-8", cwd: REPO, env: childEnv() });
-  const tst = spawnSync("node", ["--test", join(REPO, "packages", "core", "test", "test_contract_adapter.ts"),
-    join(REPO, "packages", "core", "test", "test_ratchet_target.ts")], { encoding: "utf-8", cwd: REPO, env: childEnv() });
+  const tst = spawnSync("node", ["--test", join(REPO, "packages", "core", "test", "test_ratchet_target.ts")], { encoding: "utf-8", cwd: REPO, env: childEnv() });
+  //   The part that reads the output is in req-tools, and its test there; here: the version named by this repo reads what this repo prints /
+  //   出力を読む部品とその試験は req-tools に在る。ここでは、この repo が名指す版が、この repo の刷る形を読めることだけを見る
+  const read = part("contract-adapter").translate("  ✓ [機構] 甲の検査\n  ✗ [機構] 乙の検査\n\n  2 件 (機構 2) / 失敗 1\n",
+    { "TST-1": { name: "甲の検査", runner: "contract" }, "TST-2": { name: "乙の検査", runner: "contract" } }, "contract");
+  assert.deepEqual(read.jsonl.trim().split("\n").map((l) => JSON.parse(l)),
+    [{ test: "TST-1", result: "pass" }, { test: "TST-2", result: "fail" }, { done: true, count: 2 }]);
   assert.ok(chk.status === 0 && tst.status === 0, `作り直し rc=${chk.status} ${JSON.stringify(((chk.stdout ?? "") + (chk.stderr ?? "")).trim().slice(0, 200))}`
     + ` ／ 試験 rc=${tst.status} 落ちた: ${JSON.stringify(failed(tst.stdout ?? ""))}`);
 });
@@ -340,11 +339,11 @@ test("**npm-age-guard の口: 入れた plugin の置き場（packages/core が�
 
 //   The Python parts mutation_defer.py and mutation_record.py, and the four checks here that ran them as python3 children (the place formula
 //   and the rows of the deferral ledger; the run record split by mode and MAYNAE_MUT_RECORD=0), were removed in P4 bundle 9 (2026-11-16):
-//   no caller was left since 段3-2. The TS twins are checked in test_defer_and_record.ts, test_mutation_idle.ts and packages/core/test
-//   (test_record.ts) /
+//   no caller was left since 段3-2. The TS twins are checked in test_defer_and_record.ts, test_mutation_idle.ts and record.test.ts
+//   of req-tools /
 //   Python の部品 mutation_defer.py・mutation_record.py と、それを python3 の子で起こしていた 4 本（持ち越しの台帳の置き場の式と行・走行の記録の
 //   mode ごとの置き場と MAYNAE_MUT_RECORD=0）は P4 束 9（2026-11-16）で消した（段3-2 から呼び手が無かった）。TS の双子は test_defer_and_record.ts・
-//   test_mutation_idle.ts・packages/core/test（test_record.ts）が見る
+//   test_mutation_idle.ts・req-tools の record.test.ts が見る
 
 // ---- The PR narrowing (P4 段3-2, 2026-11-12; moved from the contract test with the names, now on tests/contract_tools.mts) ----
 //   Each case is a real temporary repo: the files are committed, origin/main is set, the touch is committed, then narrow() runs on it
@@ -637,7 +636,7 @@ test("**PR の絞りの入口 main: 残した的の鍵を --out に 1 行ずつ�
   ] as CT.Target[];
   const r = mainCase({ ...NR2_FILES, "ratchet.json": JSON.stringify({ corpus: { decl: {} } }) }, nr2At("hooks/g.py", "z = 1\n"), muts, MAIN_ARGV);
   assert.equal(r.rc, 0);
-  assert.equal(r.out, mutKey(muts[0] as Mutation) + "\n" + mutKey(muts[2] as Mutation) + "\n");
+  assert.equal(r.out, CT.mutKey(muts[0]) + "\n" + CT.mutKey(muts[2]) + "\n");
 });
 test("**PR の絞りの入口 main: maynae.json と ratchet.json が両方あれば、どちらの宣言か決めずに rc 1 で終わる**", () => {
   const r = mainCase({ ...NR2_FILES, "ratchet.json": "{}", "maynae.json": "{}" }, nr2At("hooks/g.py", "z = 1\n"), NR2_M, MAIN_ARGV);

@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-The TypeScript core of maynae (formerly ratchet; the package name is unchanged until publication): a **generic mutation runner** and the parts it uses (judging, ledger keys, run records). It applies mutations from a target repository's ledger one by one in a throwaway copy, runs the target's own tests, and records whether the targeted check turned red.
+The TypeScript core of maynae (formerly ratchet; the package name is unchanged until publication): the promise cards, the reports made from the ledger and the run records, and the parts the gates read. The mutation runner itself, with its keys, declarations and run records, is in the public repo [req-tools](https://github.com/son-risa/req-tools) (`mutation/`) only.
 
 ## Requirements
 
@@ -21,14 +21,7 @@ The local CI (`plugins/vicara/scripts/ci_local.mts`) and GitHub CI run the same 
 
 | Path | Role |
 |---|---|
-| `src/runner.ts` | Copy the repo, apply one mutation, run the runner, judge. The copy is always removed |
-| `src/target.ts` | Ledger declarations (target / runners / tests / mutations) and how runner output is read; the verdict |
-| `src/line-adapter.ts` | Read line-oriented test output (TAP, ✓/✗ marks) into results |
-| `src/contract-adapter.ts` | Read maynae's contract-test output into results |
-| `src/amate-runners.ts` | Translate amate's ledger (runner table as a list of rows) into generic declarations |
-| `src/requires.ts` | Check what a runner needs on this machine (`requires`) before running |
-| `src/record.ts` | Read and validate run records (`run-record/1`, same shape as the Python harness) |
-| `src/ledger.ts` | Target keys (same formula as the Python harness) and "new since the previous version" |
+| `src/mutation-parts.ts` | Reads the parts of the mutation tool (keys, declarations, copies, run records) from req-tools, at the version `mutation.yml` names. vicara keeps no copy of them |
 | `src/judge.ts`, `src/shadow.ts` | Judging parts and the shadow comparison with the Python harness |
 | `src/deps-map.ts`, `src/content-key.ts` | Dependency map for narrowing; working-tree fingerprint |
 | `bin/` | Entry points (below) |
@@ -36,7 +29,7 @@ The local CI (`plugins/vicara/scripts/ci_local.mts`) and GitHub CI run the same 
 
 ## The ledger (in the target repository)
 
-Default location: `.ratchet-ledger/` at the target repository's root (`--ledger` to change).
+The mutation tool in req-tools reads this form. Default location: `.ratchet-ledger/` at the target repository's root (`--ledger` to change).
 
 | File | Written by | Contents |
 |---|---|---|
@@ -50,7 +43,7 @@ For ratchet itself, `tests.json` and `mutations.json` are generated from `plugin
 
 **amate's ledger** (`runners.json` is a list of rows and there is no `target.json`, e.g. `deploy/layers/sonrisa/ratchet`) is translated at the entry point. No mutation is dropped, so indices match amate's table.
 
-`requires` names and their checks: `python3-http-server`, `gnu-coreutils` (see `src/requires.ts`). If something is missing, the mutation is not run and is recorded as `unjudged` with the reason in `unrunnable`.
+`requires` names and their checks: `python3-http-server`, `gnu-coreutils` (see `mutation/src/requires.ts` in req-tools). If something is missing, the mutation is not run and is recorded as `unjudged` with the reason in `unrunnable`.
 
 ## Entry points
 

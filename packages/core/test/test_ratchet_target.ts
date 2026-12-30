@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "../bin/ratchet-target.ts";
-import { mutKey } from "../src/ledger.ts";
+import { part } from "../src/mutation-parts.ts";
 
 const m = (expect_red: string, extra: Record<string, unknown> = {}) =>
   ({ file: "hooks/x.py", find: "a", replace: "b", expect_red, why: "w", by: "skill", promise: "PRM-1", ...extra });
@@ -37,5 +37,5 @@ test("走らせ役は test の欄から、道はプラグインの下に在れ�
 test("宣言の key は、元の的から今の器と同じ式で作った鍵（新旧の記録を鍵で比べるため）", () => {
   const orig = m("検査");
   const { mutations } = build([orig], {});
-  assert.equal(mutations[0].key, mutKey(orig as never));
+  assert.equal(mutations[0].key, part("ledger").mutKey(orig));
 });

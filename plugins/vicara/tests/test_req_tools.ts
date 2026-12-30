@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import { RUNNER, toolsDir, version } from "../scripts/req_tools.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -52,6 +53,29 @@ test("req_tools: 取れない・道具が無い版なら投げ、作りかけの
   assert.throws(() => toolsDir(at(FIRST), join(BASE, "nowhere"), state), /could not be fetched/u);
   assert.throws(() => toolsDir(at(WITHOUT), FROM, state), /has no/u);
   assert.deepEqual(readdirSync(state), []);
+});
+test("req_tools: 置いてある folder から道具だけが消えていれば、取り直して入れ替える", () => {
+  const state = join(BASE, "s4"), dir = toolsDir(at(FIRST), FROM, state);
+  rmSync(join(dir, RUNNER)); writeFileSync(join(dir, "left.txt"), "x");
+  assert.equal(toolsDir(at(FIRST), FROM, state), dir);
+  assert.deepEqual([existsSync(join(dir, RUNNER)), existsSync(join(dir, "left.txt")), readdirSync(state).length], [true, false, 1]);
+});
+test("req_tools: 変異試験の部品は、渡した木の mutation.yml が名指す版から読み、版が替われば替わった版の物を使う", () => {
+  const xdg = join(BASE, "parts"), saved = process.env.XDG_STATE_HOME;
+  const put = (sha: string, word: string): void => {
+    const d = join(xdg, "vicara-req-tools", sha);
+    mkdirSync(join(d, dirname(RUNNER)), { recursive: true }); mkdirSync(join(d, "mutation", "src"), { recursive: true });
+    writeFileSync(join(d, RUNNER), ""); writeFileSync(join(d, "mutation", "src", "ledger.ts"), `export const mutKey = (m: unknown): string => "${word}";\n`);
+  };
+  put("c".repeat(40), "first"); put("d".repeat(40), "second");
+  process.env.XDG_STATE_HOME = xdg;
+  try {
+    const t = at("c".repeat(40));
+    assert.equal(part("ledger", t).mutKey({}), "first");
+    assert.equal(part("ledger", at("d".repeat(40))).mutKey({}), "second");
+    writeFileSync(join(t, ".github", "workflows", "mutation.yml"), `env:\n  REQ_TOOLS: ${"d".repeat(40)}\n`);
+    assert.equal(part("ledger", t).mutKey({}), "second", "同じ木でも、版が替わったら読み直す");
+  } finally { if (saved === undefined) delete process.env.XDG_STATE_HOME; else process.env.XDG_STATE_HOME = saved; }
 });
 test("req_tools: 版が 40 桁の commit で書かれていなければ投げる（枝の名や短い番号で済ませない）", () => {
   for (const line of ["  REQ_TOOLS: main", `  REQ_TOOLS: ${FIRST.slice(0, 12)}`, "  OTHER: x"]) assert.throws(() => version(tree(line)), /no commit of req-tools/u, line);

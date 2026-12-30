@@ -425,32 +425,11 @@ test("**変異器が、その変数を読んでいる**（配線の両端が合�
   assert.ok(TSB().includes("process.env.MAYNAE_MUT_SINCE"));
 });
 
-// ---- **変異器の土台の検査を、外から当てる**（TS の芯の綴り）----
-//   The behaviour is tested by packages/core/test/ (test_judge.ts, test_runner.ts); here the spellings that wire it /
-//   振る舞いは packages/core/test/ の試験が見る。ここは配線の綴り
-const core = (rel: string): string => read(join(ROOT, "packages", "core", rel));
-const TSR = once(() => core("src/runner.ts"));
-const TST = once(() => core("src/target.ts"));
-test("**変異の器: 1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not_exact**", () => {
-  assert.ok(TSR().includes("opt.slice && r.slice && !m.exact &&")
-    && TSR().includes("opt.early && !m.exact ? m.expect_red : undefined")
-    && TST().includes('if (exact && Object.entries(out.results).some(([t, r]) => r === "fail" && !expectRed.includes(t))) return "not_exact";'),
-  "TS の芯（runner.ts の短い台本と早止め、target.ts の not_exact）の綴りを見る");
-});
+//   The three checks that read the spellings of runner.ts and target.ts went to req-tools with those files (2026-12-30), where they run the code /
+//   runner.ts・target.ts の綴りを読む検査 3 本は、file と一緒に req-tools へ移った（2026-12-30）。向こうの試験はコードを走らせて見る
 test("**変異の台帳の exact の欄は、真か偽だけ**", () => {
   const bad = muts().map((m, i) => [m, i] as const).filter(([m]) => "exact" in m && m.exact !== true && m.exact !== false).map(([, i]) => i);
   assert.deepEqual(bad, [], `真偽でない exact: ${bad.slice(0, 5)}`);
-});
-test("**判定が `finished()` を呼び、死んだ回を別の文言で書く**", () => {
-  const died = '  if (!out.done || out.bad.length) return "died";';
-  const notRed = TST().indexOf('  if (!red) return "not_red";');
-  assert.ok(TST().includes(died) && notRed >= 0 && TST().indexOf(died) < notRed
-    && TSR().includes("verdict(out, m.expect_red, Boolean(m.exact))"),
-  "`finished()` は在るが、**判定が呼んでいない**か、**死んだ回と「主張していない」が同じ文言に戻っている**");
-});
-test("**土台も「緑」だけでなく「最後まで走った」ことを見る**", () => {
-  assert.ok(TSR().includes("done: out.done && !out.bad.length") && TSR().includes('  if (!b.done) return { code: "baseline_incomplete",'),
-    "土台が **3 件だけ緑で死んだ**回を「全部緑」と読む。**変異が効いたのか元から赤いのかを判じる足場そのものが、走っていない**");
 });
 
 //   **Real runs never pass --no-anchors** (2026-10-05). The entry is started against a small repo made here, not the real one (the rejection

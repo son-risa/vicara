@@ -70,8 +70,7 @@ import { basename, relative, sep } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { contentKey as coreContentKey } from "../../../packages/core/src/content-key.ts";
-import { copyRepo, ownObjects } from "../../../packages/core/src/runner.ts";
-import { keepFor, pruneList } from "../../../packages/core/src/record.ts";
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import { RUNNER, toolsDir } from "./req_tools.mts";
 import { pyInt, PY_WS, stamp } from "../hooks/lib/gate.mts";
 import { pyAbspath, pyDirname, pyExpanduser, pyIsdir, pyIsfile, pyJoin, pyNormpath, pyRealpath } from "../hooks/lib/_write_targets.mts";
@@ -543,7 +542,7 @@ export function finishRunState(runState: string, realState: string): string {
   try {
     if (pyIsdir(runs)) {
       cpSync(runs, pyJoin(realState, "runs"), { recursive: true });
-      const gen = pyJoin(realState, "runs", "generic");
+      const { keepFor, pruneList } = part("record"), gen = pyJoin(realState, "runs", "generic");
       for (const sel of pyIsdir(gen) ? readdirSync(gen) : []) {
         const d = pyJoin(gen, sel);
         if (!pyIsdir(d)) continue;
@@ -959,8 +958,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     WORK = ROOT;
   };
   process.on("exit", drop);
+  //   The copy is made by a part of the mutation tool, so a machine that cannot fetch the tools runs no stage: the reason is printed, rc 1 /
+  //   写しは変異試験の道具の部品が作る。道具を取れない機械では段を 1 つも走らせず、理由を刷って終了値 1
   try {
-    snap = copyRepo(ROOT, linkedDirs(ROOT));
+    snap = part("runner").copyRepo(ROOT, linkedDirs(ROOT));
   } catch (e) {
     say(`  **走り始めの写しを作れなかった**（段は走らせない）: ${e instanceof Error ? e.message : String(e)}`);
     for (const sig of SIGS) process.off(sig, onSig);
@@ -970,7 +971,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     endRun();
     return 1;
   }
-  if (!ownObjects(snap.root)) say("  写しが元の object を借りたまま（repack が落ちた）。走行中に元で gc をすると壊れうる");
+  if (!part("runner").ownObjects(snap.root)) say("  写しが元の object を借りたまま（repack が落ちた）。走行中に元で gc をすると壊れうる");
   //   **The real path** (2026-11-21 review): tmpdir() is /var/... on macOS, a link to /private/var/...; tools that tell whether they are the entry
   //   by comparing argv[1] with import.meta.url (check_skill, check_js_syntax) saw two strings and ran nothing, with rc 0 /
   //   **実体の道にする**（2026-11-21 の査読）: macOS の tmpdir() は /private/var/... へのリンク /var/...。argv[1] と import.meta.url の文字を比べて

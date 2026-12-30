@@ -103,10 +103,10 @@ test("空いている時の点検: 意味の同じ変異と宣言した的は、
 });
 
 test("空いている時の点検: 意味の同じ変異の宣言は理由の文がある的だけを読み、main はその宣言を知らせの判定に渡す", async () => {
-  //   A tree whose packages/ is the real one (for ledger.ts's mutKey) and whose ledger is ours. The 2nd and 4th hold a reason
-  //   (one alone would pass `eq[0]`) / packages は本物（ledger.ts の mutKey）、台帳はこちらの物。2 本目と 4 本目が理由の文を持つ
+  //   A tree that names the real tool version (for mutKey) and whose ledger is ours. The 2nd and 4th hold a reason
+  //   (one alone would pass `eq[0]`) / 道具の版は本物（鍵の式のため）、台帳はこちらの物。2 本目と 4 本目が理由の文を持つ
   const tree = tmp("eq");
-  symlinkSync(join(REPO, "packages"), join(tree, "packages"));
+  symlinkSync(join(REPO, ".github"), join(tree, ".github"));
   mkdirSync(join(tree, "plugins", "vicara", "tests"), { recursive: true });
   writeFileSync(join(tree, "plugins", "vicara", "tests", "mutations.json"), JSON.stringify([
     { file: "a.py", find: "p", replace: "q", equivalent: " " }, { file: "a.py", find: "x", replace: "y", equivalent: "意味が同じ" },

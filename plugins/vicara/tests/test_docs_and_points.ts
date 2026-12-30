@@ -1385,14 +1385,12 @@ test("**陽性対照: join の引数の名前は、行をまたいでも当た�
 //   the tree are spread over them now; team-lead's decision, 2026-11-12). Comment lines dropped, then the
 //   lines joined, so a call written over two lines counts. (The contract test was counted through Python's syntax tree until it was
 //   removed in stage 3-6.) Named exceptions: test_gate_pr_vicara.ts (it lists a made-up repository, not this tree) and
-//   test_python_budget.ts (its population is the tracked .py, and the budget is its own check). packages/core/test is not counted
-//   (test_runner.ts lists made-up copies).
+//   test_python_budget.ts (its population is the tracked .py, and the budget is its own check). packages/core/test is not counted.
 //   3 度踏んだ穴の正体は 1 つ（git ls-files が写しで空を返す）。入口には「空なら歩いて数える」が入っているので、走査ごとに床を
 //   配るのではなく入口を 1 つに保つ。数えるのは plugins/vicara/tests/ の追跡下の TS の試験 file すべて（木の走査が散ったので。
 //   team-lead の決め、2026-11-12）。註の行を落としてから行をつなげて当てる（2 行に割った呼び出しも数える）。契約試験は消すまで
 //   Python の構文木で数えていた（段3-6）。名指しの例外: test_gate_pr_vicara.ts（作り物の repo を
 //   読む。この木ではない）と test_python_budget.ts（母集団は追跡下の .py で、予算そのものが検査）。packages/core/test は数えない
-//   （test_runner.ts は作り物の写しを読む）
 const LSF_RX = /[[,(]\s*(["'])ls-files\1/g;
 //   P4 bundle 9 (2026-11-16) added two that moved from .py (the Python versions were not counted): test_python_floor.ts (its population is
 //   its own walk; ls-files only checks that no tracked .py is missed) and test_ci_declaration.ts (tracked test files against the runner's
@@ -1684,7 +1682,7 @@ const ISO_FLOOR = { node: 70, git: 34, gateFiles: 28 };   // 実測 73・36・39
 //   Starts in a file naming the hooks folder that are not isolated because they start no gate: the count per file, and why /
 //   hooks の置き場を名指す file の中で、門を起こさないので隔離していない所。file ごとの数と理由（増やすなら理由を書いて数を上げる）
 const ISO_NOT_A_GATE: Record<string, [number, string]> = {
-  "test_contract_parts.ts": [7, "死んだ PID を作る空の node・ci_local.mts --key・content-key.ts・deps-map.ts・packages/core の試験 3 本と ratchet-target.ts --check（どれも門でない。門を読み込む所は isolatedEnv を渡している）。deps-map.ts は標準入力から地図を作るだけで書かない。P4 束 9（2026-11-16）までは、消した部品の検査の `const e = isolatedEnv(…)` を同じ名前でたどって隔離に見えていた"],
+  "test_contract_parts.ts": [7, "死んだ PID を作る空の node・ci_local.mts --key・content-key.ts・deps-map.ts・packages/core の試験 2 本と ratchet-target.ts --check（どれも門でない。門を読み込む所は isolatedEnv を渡している）。deps-map.ts は標準入力から地図を作るだけで書かない。P4 束 9（2026-11-16）までは、消した部品の検査の `const e = isolatedEnv(…)` を同じ名前でたどって隔離に見えていた"],
   "test_defer_and_record.ts": [1, "push-guard.mts の idleStateDir() を読み込んで呼ぶだけ（置き場に書かない。HOME は一時の置き場）"],
   "test_reachability.ts": [1, "束ね役 run_contract.mts を丸ごと起こす（隔離は束ね役と各 file がする）"],
 };

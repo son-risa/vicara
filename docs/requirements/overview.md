@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-58 parts, 915 active promises. 0 targets are not tied to a promise yet.
+56 parts, 885 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -19,36 +19,18 @@ The requirements of the skills and of the bodies (reviewers) are in [plugins/vic
 Tell a check that turned red from one that stayed green, never landed, or did not finish. An empty, killed or timed-out run is never read as a success.
 
 - Design: D-09, D-11
-- Files the targets break: `packages/core/src/judge.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
-- 9 promises, 3 tests, 13 targets
+- Files the targets break: `packages/core/src/judge.ts`
+- 9 promises, 3 tests, 10 targets
 - Promises: PRM-1, PRM-2, PRM-5, PRM-6, PRM-7, PRM-8, PRM-10, PRM-51, PRM-54
-
-### The baseline before breaking (schedule)
-
-Before breaking anything, confirm that the unbroken baseline is green and ran to the end. A target whose baseline cannot be trusted is not applied.
-
-- Design: D-30
-- Files the targets break: `packages/core/src/runner.ts`
-- 1 promises, 1 tests, 1 targets
-- Promises: PRM-9
 
 ### Running the tests (runner)
 
 Run only the tests a target needs, and fall back to the whole suite when the short run cannot decide. A run stopped midway leaves no process, copy or mark behind, and anchors with known answers are confirmed first.
 
 - Design: D-05, D-17, D-22, D-30, D-31
-- Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
-- 49 promises, 83 tests, 188 targets
-- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165, PRM-1167
-
-### The working copy (workspace)
-
-Break only a copy; the original does not change by one byte. The copy cannot push to the real repository.
-
-- Design: D-30
-- Files the targets break: `packages/core/src/runner.ts`
-- 7 promises, 7 tests, 8 targets
-- Promises: PRM-28, PRM-29, PRM-30, PRM-31, PRM-480, PRM-942, PRM-986
+- Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/mutation-parts.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
+- 33 promises, 68 tests, 162 targets
+- Promises: PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-219, PRM-220, PRM-225, PRM-226, PRM-399, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-940, PRM-977, PRM-978, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165, PRM-1167, PRM-1169, PRM-1170
 
 ### Choosing the targets for a change (select)
 
@@ -64,18 +46,18 @@ For a pull request, apply the targets its changes can affect. When shared ground
 Keep the result of every target so the judgment can be redone from the record alone. For each promise, name whether it reacts, does not react, is untried or has no target, and where checks overlap.
 
 - Design: D-12, D-13, D-14, D-15, D-16, D-30
-- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/src/promises.ts`, `packages/core/src/record.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/shadow.ts`
-- 11 promises, 10 tests, 47 targets
-- Promises: PRM-46, PRM-53, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-981, PRM-987
+- Files the targets break: `packages/core/bin/report-promises.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/shadow.ts`
+- 9 promises, 6 tests, 37 targets
+- Promises: PRM-46, PRM-55, PRM-119, PRM-120, PRM-122, PRM-129, PRM-227, PRM-400, PRM-987
 
 ### Targets and other repositories (target)
 
 Any repository can be measured by declaring its targets, tests and runners in its own ledger. A declaration that contradicts itself is named before anything is broken, and one target makes one small change.
 
-- Design: D-03, D-04, D-05, D-06, D-09, D-10, D-29, D-30
-- Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/contract-adapter.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`
-- 8 promises, 13 tests, 56 targets
-- Promises: PRM-56, PRM-57, PRM-58, PRM-60, PRM-65, PRM-115, PRM-121, PRM-982
+- Design: D-03, D-04, D-05, D-09, D-10, D-29
+- Files the targets break: `.vicara/ledger/promises.json`, `.vicara/ledger/requirements.json`, `docs/design/00_index.md`, `packages/core/bin/compare-runs.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/promises.ts`, `packages/core/src/report.ts`
+- 5 promises, 9 tests, 28 targets
+- Promises: PRM-57, PRM-60, PRM-65, PRM-115, PRM-121
 
 ### Checks while the computer is idle (idle)
 
@@ -93,18 +75,18 @@ Break tests run by themselves only while nobody uses the computer, oldest first,
 The same content always gets the same key, and other content gets another, so a record made for one content cannot be taken for another's.
 
 - Design: D-22, D-30
-- Files the targets break: `packages/core/src/content-key.ts`, `packages/core/src/ledger.ts`, `plugins/vicara/scripts/ci_local.mts`
-- 5 promises, 7 tests, 14 targets
-- Promises: PRM-33, PRM-39, PRM-52, PRM-839, PRM-968
+- Files the targets break: `packages/core/bin/ratchet-target.ts`, `packages/core/src/content-key.ts`, `plugins/vicara/scripts/ci_local.mts`
+- 4 promises, 7 tests, 9 targets
+- Promises: PRM-33, PRM-52, PRM-839, PRM-968
 
 ### Reading a ledger (ledger)
 
 Targets from another repository's ledger get a key by the same rule, so their results can be tied to the report.
 
-- Design: D-22, D-24
-- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`, `packages/core/bin/ratchet-target.ts`, `packages/core/src/runner.ts`
-- 11 promises, 18 tests, 16 targets
-- Promises: PRM-128, PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958, PRM-1016, PRM-1131
+- Design: D-22
+- Files the targets break: `.vicara/ledger/promises.json`, `packages/core/bin/bindings.ts`
+- 10 promises, 16 tests, 14 targets
+- Promises: PRM-792, PRM-793, PRM-794, PRM-795, PRM-796, PRM-938, PRM-939, PRM-958, PRM-1016, PRM-1131
 
 ### Guarding the promises (promise-guard)
 
@@ -166,10 +148,10 @@ Numbers, names and paths written in documents and lists match what is really the
 
 On GitHub every test file is run exactly once. Any failing stage fails the whole run. The result is tied to the content at the start, so work can go on during the run without spoiling it.
 
-- Design: D-09, D-22, D-30
+- Design: D-09, D-17, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 42 promises, 66 tests, 112 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134, PRM-1135
+- 43 promises, 67 tests, 113 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134, PRM-1135, PRM-1171
 
 ### Not disturbing a measurement (run-guard)
 

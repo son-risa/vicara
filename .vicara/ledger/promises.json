@@ -229,7 +229,7 @@
   "source": "unrecorded",
   "module": "judge",
   "spec": ["D-09"],
-  "check": "判定が `finished()` を呼び、死んだ回を別の文言で書く",
+  "check": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
   "origin": {
    "repo": "private-skills",
    "commit": "f08aa72",
@@ -240,7 +240,17 @@
  },
  "PRM-9": {
   "text": "土台も「緑」だけでなく「最後まで走った」ことを見る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-104 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-104）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "schedule",
@@ -252,7 +262,8 @@
    "date": "2026-09-24",
    "subject": "器が「子の死」を「的の死」と読んでいた —— 完走を見る"
   },
-  "legacy_id": "schedule-1"
+  "legacy_id": "schedule-1",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-104 に在る（2026-12-30）"
  },
  "PRM-10": {
   "text": "完走の判定 — 母数が無ければ「完走」と言わない",
@@ -537,7 +548,17 @@
  },
  "PRM-24": {
   "text": "必要な節だけ: 事前確認で落ちた台本は、落ちた理由",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-107 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-107）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "runner",
@@ -549,11 +570,22 @@
    "date": "2026-09-28",
    "subject": "短い台本: 下ごしらえを原文ごとに 1 回（1 本 15 秒→201 本 2.8 秒）／ 台本の中で __file__ を契約試験に（事前確認の落ち 60 本…"
   },
-  "legacy_id": "runner-4"
+  "legacy_id": "runner-4",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-107 に在る（2026-12-30）"
  },
  "PRM-25": {
   "text": "必要な節だけ: 短い台本で赤くならなければ、丸ごとで当て直した結果を返す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-108 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-108）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "runner",
@@ -565,11 +597,22 @@
    "date": "2026-09-27",
    "subject": "変異試験: 必要な節だけを走らせる（契約試験を節で切った短い台本で当て、赤くならなければ丸ごとで当て直す）"
   },
-  "legacy_id": "runner-5"
+  "legacy_id": "runner-5",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-108 に在る（2026-12-30）"
  },
  "PRM-26": {
   "text": "必要な節だけ: 丸ごとで当て直す前に、短い台本の file を複製から消す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-109 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-109）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "runner",
@@ -581,7 +624,8 @@
    "date": "2026-09-27",
    "subject": "必要な節だけ: 新しく足した的は丸ごとで当てる／丸ごとの前に短い台本の file を消す／事前確認の秒を出す（codereview の査読）"
   },
-  "legacy_id": "runner-6"
+  "legacy_id": "runner-6",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-109 に在る（2026-12-30）"
  },
  "PRM-27": {
   "text": "必要な節だけ: 台帳に新しく足した的は、短い台本を使わず丸ごとで当てる",
@@ -603,7 +647,17 @@
  },
  "PRM-28": {
   "text": "変異の写しは、原本と同じ HEAD を持つ",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-110 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-110）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -615,11 +669,22 @@
    "date": "2026-09-28",
    "subject": "変異の写しを原本と同じ git の状態に（.git ごと・押し先は無効）、土台も写しで ／ run-guard が別名の名指しを止める ／ CI に短い台本の…"
   },
-  "legacy_id": "workspace-3"
+  "legacy_id": "workspace-3",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-110 に在る（2026-12-30）"
  },
  "PRM-29": {
   "text": "変異の写しからは、本物の置き場へ押せない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-111 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-111）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -631,11 +696,22 @@
    "date": "2026-09-28",
    "subject": "変異の写しを原本と同じ git の状態に（.git ごと・押し先は無効）、土台も写しで ／ run-guard が別名の名指しを止める ／ CI に短い台本の…"
   },
-  "legacy_id": "workspace-4"
+  "legacy_id": "workspace-4",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-111 に在る（2026-12-30）"
  },
  "PRM-30": {
   "text": "変異の写しの取り先も、本物の置き場を指さない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-112 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-112）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -647,11 +723,22 @@
    "date": "2026-09-28",
    "subject": "写しの取り先も無効に、作業木の記録・hooksPath・include を外す（codereview の査読）"
   },
-  "legacy_id": "workspace-5"
+  "legacy_id": "workspace-5",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-112 に在る（2026-12-30）"
  },
  "PRM-31": {
   "text": "変異の土台は、原本でなく写しの中で走らせる",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-113 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-113）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "workspace",
@@ -663,7 +750,8 @@
    "date": "2026-09-28",
    "subject": "変異の写しを原本と同じ git の状態に（.git ごと・押し先は無効）、土台も写しで ／ run-guard が別名の名指しを止める ／ CI に短い台本の…"
   },
-  "legacy_id": "workspace-6"
+  "legacy_id": "workspace-6",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-113 に在る（2026-12-30）"
  },
  "PRM-32": {
   "text": "CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す",
@@ -715,7 +803,17 @@
  },
  "PRM-35": {
   "text": "変異試験の 1 回（run_contract）は、専用の一時の置き場を渡し、終わったら消す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-114 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-114）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "runner",
@@ -727,7 +825,8 @@
    "date": "2026-09-28",
    "subject": "試験の一時の置き場を、手元の CI の段・変異試験の 1 回ごとに囲って消す（TMPDIR に約 100 万個溜まっていた）"
   },
-  "legacy_id": "runner-8"
+  "legacy_id": "runner-8",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-114 に在る（2026-12-30）"
  },
  "PRM-36": {
   "text": "変異器が、道ごとの名前で印を置く",
@@ -812,7 +911,17 @@
  },
  "PRM-39": {
   "text": "的の鍵は台帳の項目の中身から作る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-118 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-118）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "key",
@@ -824,7 +933,8 @@
    "date": "2026-09-29",
    "subject": "空いている時の点検（mutation_idle.py）と、変異の器の口 3 つ（--only-keys・--result-json・--base-cache）"
   },
-  "legacy_id": "key-2"
+  "legacy_id": "key-2",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-118 に在る（2026-12-30）"
  },
  "PRM-40": {
   "text": "的ごとの判定の file は、全部当て終えた後にだけ書く",
@@ -1069,7 +1179,17 @@
  },
  "PRM-53": {
   "text": "記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-123 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-123）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "report",
@@ -1081,7 +1201,8 @@
    "date": "2026-10-01",
    "subject": "段3: 記録の部品を TypeScript で（packages/core/src/record.ts）。走行の記録の形の検めを器と比べる"
   },
-  "legacy_id": "report-5"
+  "legacy_id": "report-5",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-123 に在る（2026-12-30）"
  },
  "PRM-54": {
   "text": "1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not_exact",
@@ -1090,7 +1211,7 @@
   "source": "unrecorded",
   "module": "judge",
   "spec": ["D-11"],
-  "check": "変異の器: 1 対 1 の対応を求める的（exact）は、打ち切らず短い台本も使わず、ほかも赤くなれば not_exact",
+  "check": "判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す",
   "origin": {
    "repo": "ratchet",
    "commit": "f934360",
@@ -1117,7 +1238,17 @@
  },
  "PRM-56": {
   "text": "対象の宣言の食い違い（知らない検査・約束・走らせ役、何も壊さない変異）を名指しし、走らせ役の出力の「走り切らなかった」を赤と分ける",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-125 に在り、そこの的が同じ壊し方を赤にする。narrow.cmd の的は PRM-128 に在る。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-125）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "target",
@@ -1129,7 +1260,8 @@
    "date": "2026-10-02",
    "subject": "汎用の走らせ役 段1"
   },
-  "legacy_id": "target-1"
+  "legacy_id": "target-1",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-125 に在る（2026-12-30）"
  },
  "PRM-57": {
   "text": "ratchet 自身を最初の対象にする宣言（.ratchet/）が食い違い 0 で、的の表から作り直しても同じ。ratchet の試験の出力（✓／✗ の行と集計の行）を、宣言の検査ごとの JSONL に訳せる",
@@ -1149,7 +1281,17 @@
  },
  "PRM-58": {
   "text": "汎用の芯が、対象の repo を写して 1 本ずつ壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えず、写しを消し、写しから本物の GitHub に届かない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-126 に在り、そこの的が同じ壊し方を赤にする。時間切れの的は PRM-158、止める合図の的は PRM-138 に在る。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-126）"
+  },
   "kind": "own",
   "source": "unrecorded",
   "module": "target",
@@ -1161,7 +1303,8 @@
    "date": "2026-10-02",
    "subject": "汎用の走らせ役 段3"
   },
-  "legacy_id": "target-3"
+  "legacy_id": "target-3",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-126 に在る（2026-12-30）"
  },
  "PRM-59": {
   "text": "芯の結果を、今の器と同じ形の走行の記録（run-record/1）にし、的の鍵は今の器と同じ式で作る（新旧を同じ記録・同じ鍵で比べるため）",
@@ -2799,7 +2942,17 @@
  },
  "PRM-128": {
   "text": "外の対象の台帳の的が鍵を持たないとき、台帳を読む口は中身から ratchet 自身の台帳と同じ式で鍵を作る。鍵の在る的はそのまま。約束へのつなぎは鍵を変えない。鍵が無いまま走ると、走行の記録が報告に 1 本も結ばれない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-135 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-135）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "ledger",
@@ -2810,7 +2963,8 @@
    "date": "2026-10-10",
    "subject": "G3-1: 鍵の無い的には、台帳を読む口が中身から鍵を作る"
   },
-  "check": "TS の試験 test_runner.ts: loadLedger（G3-1）: 鍵の無い的には中身から鍵を作り（ratchet 自身の台帳と同じ式）、鍵の在る的はそのまま。約束の欄は鍵に入れない"
+  "check": "TS の試験 test_runner.ts: loadLedger（G3-1）: 鍵の無い的には中身から鍵を作り（ratchet 自身の台帳と同じ式）、鍵の在る的はそのまま。約束の欄は鍵に入れない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-135 に在る（2026-12-30）"
  },
  "PRM-130": {
   "text": "意味の同じ変異と理由つきで宣言した的は、赤くならなければ走行を落とさずに別に数え、赤になれば宣言の誤りとして走行を落とす。報告は、宣言した壊し方を死んだ検査・反応しない壊し方・約束の的に数えず、別に数える。理由の無い宣言は台帳の食い違い",
@@ -2827,7 +2981,7 @@
    "date": "2026-10-11",
    "subject": "G3-3: 意味の同じ変異の宣言を読む（CardDemo の 0a0621f の全件の走行が、宣言した的 1 本を失敗に数えたのを直す）"
   },
-  "check": "TS の試験 test_runner.ts: 意味の同じ変異（G3-3）: 宣言した的は赤くなければ回を落とさず別に数え、赤になれば宣言の誤りとして回を落とす"
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 意味の同じ変異と宣言した的は、赤くならなければ知らせず、赤になれば知らせる"
  },
  "PRM-131": {
   "text": "査読の記録は、follows の最長の鎖で巡を数え、指摘の行を字面で指して git blame で場所（base・this_pr・prior_round）を出し、助言の表を上から当てて最初に合った行を採る。どの行にも当たらなければ止める。字面が記録の木のちょうど 1 行に無い指摘や、scope の無い 1 巡目は記録の誤り",
@@ -4742,7 +4896,17 @@
  },
  "PRM-218": {
   "text": "変異の短い台本の 2 段: 狙う試験 1 本だけの台本が変異なしで緑で走り切らなかったときだけ、file 丸ごとの台本（wide_cmd）で確かめ直す。使うのは変異なしで緑と確かめた方の台本だけで、どちらも外れたら丸ごとで判じる（確かめていない台本で赤と判じると、殺せていない的を殺せたと数えるため）",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-139 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-139）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "runner",
@@ -4755,7 +4919,8 @@
    "date": "2026-11-13",
    "subject": "短い台本を狙う試験 1 本だけにしたときの安全装置。1 本だけでは変異なしで赤い的が 606 本中 15 本あった（2026-11-13 の全数の確かめ）"
   },
-  "check": "短い台本の 2 段: 1 段めが変異なしで赤く 2 段めが緑なら、2 段めの台本で当てる"
+  "check": "短い台本の 2 段: 1 段めが変異なしで赤く 2 段めが緑なら、2 段めの台本で当てる",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-139 に在る（2026-12-30）"
  },
  "PRM-219": {
   "text": "空いている時の点検が、手元 CI の短い台本で赤にした新しい的を確かめ直すときは、狙う試験の file 丸ごとの台本（2 段め、wide_cmd）だけを使い、1 段め（狙う試験 1 本）は使わない。wide_cmd の無い走らせ役、その台本が変異なしで緑で走り切らない的、その台本で赤くならない的は、丸ごとで判じる（1 本だけの台本と同じ狭さで確かめ直しても、確かめにならないため）",
@@ -4772,7 +4937,7 @@
    "date": "2026-11-13",
    "subject": "変異をさらに速くする設計 3。全部の試験での確かめは 1 本約 12 分で、11-11 以降の 196 本で答えが変わったのは 0 本だった"
   },
-  "check": "短い台本の file 丸ごとだけ: 1 段めの命令を起こさず 2 段めの台本で当てる。wide_cmd が無い・赤くならなければ丸ごと"
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 短い台本で赤にした新しい的は、まだ確かめていない鍵だけを選び、file 丸ごとの台本だけで当てる"
  },
  "PRM-220": {
   "text": "必要な節だけ: 台帳に新しく足した的も、①変異なしで緑・②赤くなければ丸ごと の安全装置つきで短い台本で当て、記録に sliced_new と残す。空いている時の点検は、sliced_new で赤の的のうちまだ確かめていないものを、手元 CI と別の当て方で 1 回当て、答えが違えば知らせる（当て方は PRM-219。1 本だけの台本でしか赤を見ていない新しい的では、その台本だけが赤くなりうるため）",
@@ -4787,11 +4952,21 @@
    "date": "2026-11-13",
    "subject": "PRM-152 の後継。点検の確かめ直しを file 丸ごとの台本にしたので、「短い台本を切って」の句を直した（オーナーさんの allow PROMISE、2026-11-13）"
   },
-  "check": "TS の試験 test_runner.ts: 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）"
+  "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 短い台本で赤にした新しい的は、まだ確かめていない鍵だけを選び、file 丸ごとの台本だけで当てる"
  },
  "PRM-221": {
   "text": "amate の走らせ役の行は、汎用と同じ形の slice（短い台本）を持てる。訳すときはそのまま通し、形の誤りは訳した後の宣言の検査が拾う。runOne の安全装置（①変異なしで緑で走り切る台本だけ使う・②台本で赤くならなければ丸ごとで当て直す）は amate の道にも掛かる。select は今までどおり断る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-142 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-142）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -4802,11 +4977,22 @@
    "date": "2026-11-13",
    "subject": "amate の走らせ役の行に slice（短い台本）を通す（amate と合意、2026-11-13）"
   },
-  "check": "TS の試験 test_runner.ts: amate の表: 行の slice は汎用と同じ形のまま通し、形の誤りは訳した後の宣言の検査が拾う（select は今までどおり断る）"
+  "check": "TS の試験 test_runner.ts: amate の表: 行の slice は汎用と同じ形のまま通し、形の誤りは訳した後の宣言の検査が拾う（select は今までどおり断る）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-142 に在る（2026-12-30）"
  },
  "PRM-222": {
   "text": "requires の postgres は、DATABASE_URL が在る・psql でつながる・その役割がデータベースを作れる の 3 つがそろったときだけ足りていると言う。psql が無ければ足りない（推測で通さない）。足りない理由に URL の中身を出さない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-143 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-143）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -4817,11 +5003,22 @@
    "date": "2026-11-14",
    "subject": "requires に postgres を足す（amate と合意、2026-11-14）"
   },
-  "check": "TS の試験 test_runner.ts: requires: postgres は DATABASE_URL・つながる・作れる の 3 つを見て、psql が無ければ足りない。理由に URL を出さない"
+  "check": "TS の試験 test_runner.ts: requires: postgres は DATABASE_URL・つながる・作れる の 3 つを見て、psql が無ければ足りない。理由に URL を出さない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-143 に在る（2026-12-30）"
  },
  "PRM-223": {
   "text": "必要な節だけ: 走らせ役の slice の pristine に挙げた file（短い台本を自分で作り走らせる束ね役）への変異も短い台本で当てる。台本は、壊していない写しを同じ folder の _pristine_<名前> に置いてそれで作り走らせ（壊した file が狙いを誤って ✗ と刷れない）、① も同じ形で確かめ、写しは丸ごとの回の前に消す。安全装置 ①② はそのまま",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-144 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-144）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -4832,11 +5029,22 @@
    "date": "2026-11-14",
    "subject": "変異をさらに速くする設計 1: 束ね役を壊す的にも短い台本を使う（pristine）"
   },
-  "check": "TS の試験 test_runner.ts: 短い台本: pristine の file への変異は、隣の壊していない写しで台本を作り走らせる（import する試験には変異が届く。写しは丸ごとの前に消す）"
+  "check": "TS の試験 test_runner.ts: 短い台本: pristine の file への変異は、隣の壊していない写しで台本を作り走らせる（import する試験には変異が届く。写しは丸ごとの前に消す）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-144 に在る（2026-12-30）"
  },
  "PRM-224": {
   "text": "必要な節だけ: 走らせ役の slice に base_out があれば、土台は走り切った生の出力を持ち、① と変異の写しのその道に置いてから短い台本を作る（丸ごとの回の前に消す）。土台の出力が無ければ何も置かず、今までどおり丸ごとに戻る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-145 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-145）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -4847,7 +5055,8 @@
    "date": "2026-11-14",
    "subject": "変異をさらに速くする設計 2: 台帳の file を壊す的が全部の試験に回らないようにする（base_out）"
   },
-  "check": "TS の試験 test_runner.ts: 短い台本: base_out に土台の出力を置いて台本を作る（出力が無ければ今までどおり丸ごと。土台は base_out の宣言のときだけ出力を持つ）"
+  "check": "TS の試験 test_runner.ts: 短い台本: base_out に土台の出力を置いて台本を作る（出力が無ければ今までどおり丸ごと。土台は base_out の宣言のときだけ出力を持つ）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-145 に在る（2026-12-30）"
  },
  "PRM-225": {
   "text": "契約試験の束ね役は、狙いが全体の検査（名前は一意・約束の一覧・expect_red はちょうど 1 件・実在する）なら、土台の出力から走った名前を読み、全体の検査自身の名前は除いて、全体の検査だけを走らせる計画を書く。全体の検査でない名前・名前の無い出力には計画を書かない",
@@ -8480,7 +8689,17 @@
  },
  "PRM-391": {
   "text": "走らせ役が node の tap を読むときは、名前の中の逃がした字（「\\\\」「\\#」「\\n」）を元に戻してから試験の名前と合わせる。名前に「\\」や「#」を含む試験を、走らなかった（判定できず）と読まない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-149 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-149）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "runner",
@@ -8493,7 +8712,8 @@
    "date": "2026-12-11",
    "subject": "maynae の台帳へ移す的のうち、名前に「\\」を含む branch-guard の 3 本が、赤のはずなのに判定できずになった"
   },
-  "check": "TS の試験 test_line_adapter.ts: tap: 名前の中で逃がした逆斜線とシャープを元に戻して読み、逃がしたシャープを SKIP の印と読まない（2026-12-11、maynae の台帳の branch-guard 3 本）"
+  "check": "TS の試験 test_line_adapter.ts: tap: 名前の中で逃がした逆斜線とシャープを元に戻して読み、逃がしたシャープを SKIP の印と読まない（2026-12-11、maynae の台帳の branch-guard 3 本）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-149 に在る（2026-12-30）"
  },
  "PRM-392": {
   "text": "空いている時の点検は、ほかの repo の台帳（既定は maynae の .vicara/ledger/）も当てる。束ごとに、ほかの repo のいちばん古い的が vicara の次の的より古ければ、その repo の束を短い台本なしで当てて、その repo の点検の台帳に書く。--force・--deferred・持ち越しのある間は当てず、取り出せない repo はその起動だけ外して vicara の束を続ける",
@@ -9767,7 +9987,17 @@
  },
  "PRM-480": {
   "text": "的を当てても、原本は 1 バイトも変わらない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-150 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-150）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "workspace",
@@ -9780,7 +10010,8 @@
    "date": "2026-12-24",
    "subject": "PRM-3 の引き継ぎ。いまの器が守っていることを文にした（オーナーの返事、2026-12-24）"
   },
-  "check": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない"
+  "check": "TS の試験 test_runner.ts: 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-150 に在る（2026-12-30）"
  },
  "PRM-481": {
   "text": "要件の覧 docs/requirements/overview.md と overview_ja.md は、部品ごとの要件（parts.json、人が書く）に、台帳から引いた約束・試験の数・的の数・file を並べる。有効な約束を持つどの部品にも英日の要件が在り、頁が台帳から作り直した物と違えば赤",
@@ -17922,7 +18153,17 @@
  },
  "PRM-941": {
   "text": "どの試験の名にも当たらない落ちた行は、判定に使わず名前を返す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-151 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-151）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -17935,11 +18176,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_line_adapter.ts: 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）"
+  "check": "TS の試験 test_line_adapter.ts: 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-151 に在る（2026-12-30）"
  },
  "PRM-942": {
   "text": "変異の芯は、宣言した link_dirs の dir を写さず元への道を張り、依存を使う試験を写しの中で走らせ、元を変えない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-152 に在り、そこの的が同じ壊し方を赤にする。的の 1 本は PRM-147 に在る。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-152）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "workspace",
@@ -17952,11 +18204,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない"
+  "check": "TS の試験 test_runner.ts: link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-152 に在る（2026-12-30）"
  },
  "PRM-943": {
   "text": "走らせ役の出力は、多バイトの字が塊の境目で割れても、その行を落とさず読む",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-153 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-153）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -17969,7 +18232,8 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）"
+  "check": "TS の試験 test_runner.ts: 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-153 に在る（2026-12-30）"
  },
  "PRM-944": {
   "text": "便として扱うのは「日付-差出-to-宛先-件名」の形の名の file だけで、台帳（INDEX.md）や覚書は便に数えない",
@@ -18603,7 +18867,17 @@
  },
  "PRM-981": {
   "text": "amate の走らせ役の表と台帳は、入口で訳して読み、訳せない行があれば推測せずに止まる",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-154 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-154）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "report",
@@ -18616,11 +18890,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: amate の台帳: 訳せない行があれば止める（推測で読まない）"
+  "check": "TS の試験 test_runner.ts: amate の台帳: 訳せない行があれば止める（推測で読まない）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-154 に在る（2026-12-30）"
  },
  "PRM-982": {
   "text": "変異の入口は、約束の file が在れば読み、repo の外に置いた台帳も読み、走らせ役の命令に台帳の置き場を渡す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-155 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-155）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "target",
@@ -18633,11 +18918,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える"
+  "check": "TS の試験 test_runner.ts: loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-155 に在る（2026-12-30）"
  },
  "PRM-983": {
   "text": "早く止める走行は、止めない走行と同じ判定を出す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-156 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-156）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -18650,11 +18946,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない"
+  "check": "TS の試験 test_runner.ts: --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-156 に在る（2026-12-30）"
  },
  "PRM-984": {
   "text": "走らせ役は、壊した後の写しの中で準備の命令を走らせ、宣言した環境変数だけを足し引きする",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-157 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-157）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -18667,11 +18974,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する"
+  "check": "TS の試験 test_runner.ts: 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-157 に在る（2026-12-30）"
  },
  "PRM-985": {
   "text": "時間切れの試験は、止まれの合図を無視する子も孫も残さず、上限で終わる。子が走り切れば、孫が出力をつかんでいても待ち続けず、走り切ったと読む",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-138 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-138）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "runner",
@@ -18684,11 +19002,22 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない"
+  "check": "TS の試験 test_runner.ts: 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-138 に在る（2026-12-30）"
  },
  "PRM-986": {
   "text": "変異の写しは、作業木から取っても、git から見た file の一覧・状態・参照・今の枝が元と同じ",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-159 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-159）"
+  },
   "kind": "own",
   "source": "requirement",
   "module": "workspace",
@@ -18701,7 +19030,8 @@
    "date": "2026-12-25",
    "subject": "前から在る試験が見ている決まりを、試験の中身と照らして約束に書いた（オーナーの許し、12-25）"
   },
-  "check": "TS の試験 test_runner.ts: 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ"
+  "check": "TS の試験 test_runner.ts: 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-159 に在る（2026-12-30）"
  },
  "PRM-987": {
   "text": "報告の一覧を上限で切ったら、残した数を必ず言う",
@@ -20917,7 +21247,17 @@
  },
  "PRM-1107": {
   "text": "変異の走らせ役は、写しを消せないと約 6 秒まで消し直す。それでも消えなければ、写しの場所と理由を知らせて残し、的の判定は変えない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-170 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-170）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "runner",
@@ -20928,11 +21268,22 @@
    "date": "2026-12-28",
    "subject": "amate の的 1 本が、写しを消すときの ENOTEMPTY で、判定でなく器の誤りになった"
   },
-  "check": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す"
+  "check": "TS の試験 test_runner.ts: 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-170 に在る（2026-12-30）"
  },
  "PRM-1108": {
   "text": "変異の走らせ役は、写しを消す間もほかの的を止めない。並べて当てているほかの的の出力・終わり・時間切れを、受け取り続ける",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-171 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-171）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "runner",
@@ -20943,11 +21294,22 @@
    "date": "2026-12-28",
    "subject": "写しを消す間は道具の全体が止まり、0.3 秒で終わる子の終わりに気づくのが 10 秒後になった"
   },
-  "check": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）"
+  "check": "TS の試験 test_runner.ts: 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-171 に在る（2026-12-30）"
  },
  "PRM-1109": {
   "text": "変異の走らせ役は、時間切れか早い打ち切りで試験を止めるとき、自分の組へ移った孫のプロセスも止める",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "この約束が見る部品は req-tools の 1 つだけにし、vicara の写しを消した。同じ約束は req-tools の PRM-172 に在り、そこの的が同じ壊し方を赤にする。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（req-tools の PRM-172）"
+  },
   "kind": "own",
   "source": "failure",
   "module": "runner",
@@ -20958,7 +21320,8 @@
    "date": "2026-12-28",
    "subject": "組への SIGKILL は、自分の組へ移った孫に届かず、時間切れの後もプロセスが残った"
   },
-  "check": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める"
+  "check": "TS の試験 test_runner.ts: 時間切れで止めるとき、自分の組へ移った孫も止める",
+  "no_target": "引退した。同じ約束と的は req-tools の PRM-172 に在る（2026-12-30）"
  },
  "PRM-1110": {
   "text": "錨の門は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊をそのターンの利用者の言葉として読む。自動の知らせとほかの会話から来た並びは数えない",
@@ -21889,7 +22252,7 @@
   "spec": [
    "D-30"
   ],
-  "check": "TS の試験 test_runner.ts: ownObjects: 写しに自分の object を持たせると、元の repo が消えても履歴を読める",
+  "check": "TS の試験 test_ci_local.ts: 手元 CI: 段が走る写しは自分の object を持つ（元の repo の object を借りたままにしない）",
   "origin": {
    "repo": "ratchet",
    "commit": "819b24c",
@@ -21947,5 +22310,56 @@
    "subject": "ほかの repo の的を当てる部分を消したとき、この確かめを持つ唯一の試験も一緒に消えた（査読の指摘）"
   },
   "check": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 的は作業中の木でなく、点検専用の複製で壊す（器もその複製の版で、土台の控えは置き場の下）"
+ },
+ "PRM-1169": {
+  "text": "vicara の道具（手元 CI・空いている時の点検・報告・台帳の作り直し・束の照らし・走行の比べ）が使う、的の鍵・台帳の読み方・repo の写しの作り方・走行の記録の残し方は、その木の mutation.yml が名指す版の req-tools の物。版が替われば、替わった版の物を使う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-17"
+  ],
+  "check": "TS の試験 test_req_tools.ts: req_tools: 変異試験の部品は、渡した木の mutation.yml が名指す版から読み、版が替われば替わった版の物を使う",
+  "origin": {
+   "repo": "ratchet",
+   "commit": "52fe17b",
+   "date": "2026-12-30",
+   "subject": "変異試験の部品を 2 か所に持つのをやめ、req-tools の 1 か所にする（方針 P29）"
+  }
+ },
+ "PRM-1170": {
+  "text": "残してある req-tools の folder から道具の file が消えていれば、取り直して丸ごと入れ替える。壊れた folder が在るために、毎回失敗することは無い",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "runner",
+  "spec": [
+   "D-17"
+  ],
+  "check": "TS の試験 test_req_tools.ts: req_tools: 置いてある folder から道具だけが消えていれば、取り直して入れ替える",
+  "origin": {
+   "repo": "ratchet",
+   "commit": "52fe17b",
+   "date": "2026-12-30",
+   "subject": "#119 の査読の助言。壊れた folder が残ると、置き換えの段で毎回落ちた"
+  }
+ },
+ "PRM-1171": {
+  "text": "手元 CI は、変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる。緑の印は残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "ci",
+  "spec": [
+   "D-17"
+  ],
+  "check": "TS の試験 test_ci_local.ts: 手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）",
+  "origin": {
+   "repo": "ratchet",
+   "commit": "52fe17b",
+   "date": "2026-12-30",
+   "subject": "走り始めの写しを作る部品が req-tools に移り、道具を取れない機械では写しを作れなくなった（査読の指摘）"
+  }
  }
 }

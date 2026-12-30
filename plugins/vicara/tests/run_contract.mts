@@ -31,11 +31,7 @@ export interface Row { files: string[]; umb: string; each?: string; timeout?: nu
 //   each があれば TS の試験 1 本ごとに検査を 1 本出す。timeout は秒（もとの subprocess.run のまま）
 export const TABLE: Row[] = [
   {"files": ["packages/core/test/test_judge.ts"], "umb": "**判定の部品（TypeScript）が、記録した Python の器の答えと同じ答えを出す**（新旧の比較と、約束 judge-1〜7 の形）", "each": "test_judge.ts"},
-  {"files": ["packages/core/test/test_ledger.ts"], "umb": "**台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す**（本物の台帳の全項目と、逃がし方が分かれやすい見本）"},
-  {"files": ["packages/core/test/test_record.ts"], "umb": "**記録の部品（TypeScript）が、走行の記録の形の約束を器（Python）と同じに検める**（合成した記録で全部の枝と、名前・残す本数）"},
-  {"files": ["packages/core/test/test_target.ts"], "umb": "**汎用の走らせ役の宣言と出力の読み方（TypeScript）: 食い違いを名指しし、走り切らなかった回を赤と分ける**"},
-  {"files": ["packages/core/test/test_line_adapter.ts"], "umb": "**行の読み手（TypeScript）: 走らせ役の出力（tap など）を 1 行ずつ読み、検査の名前と結果を取る**（名前の中の逃がした字を戻す）", "each": "test_line_adapter.ts"},
-  {"files": ["packages/core/test/test_runner.ts"], "umb": "**汎用の走らせ役 段3: 芯が写して壊して走らせ、赤・赤くない・届かない・走り切らない・判定できないを分け、原本を変えない**", "each": "test_runner.ts", "timeout": 300},
+  {"files": ["packages/core/test/test_ledger.ts"], "umb": "**台帳の部品（TypeScript）が、変異の器（Python）と同じ的の鍵を出す**（この repo の台帳の全項目）"},
   {"files": ["packages/core/test/test_promises.ts"], "umb": "**約束カード（TypeScript）: 状態ごとの欄・種類が要る承認・台帳の変わり方の決まり**", "each": "test_promises.ts", "timeout": 300},
   {"files": ["packages/core/test/test_ratchet_target.ts"], "umb": "**汎用の走らせ役 段4: 芯の結果を今の器と同じ形の走行の記録にし、的の鍵は今の器と同じ**", "timeout": 300},
   {"files": ["packages/core/test/test_compare_runs.ts"], "umb": "**汎用の走らせ役 段4: 今の器と新しい芯の走行の記録を的の鍵で比べ、分かれてよい所と比べない所を分ける**", "timeout": 300},
@@ -98,7 +94,7 @@ export const TABLE: Row[] = [
   {"files": ["plugins/vicara/tests/test_behavior_scenes_policies.ts"], "umb": "**オーナーの方針の場面の判定の試験（TypeScript）が通る**（方針に従った答えを通し、外れた答えを落とすこと）", "each": "test_behavior_scenes_policies.ts", "timeout": 60},
   {"files": ["plugins/vicara/tests/test_scorecard.ts"], "umb": "**門の成績表の器の試験（TypeScript）が通る**（門ごとに決まった種で抜き、本物の率を 95% の幅の下端で 70% の線と比べること）", "each": "test_scorecard.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_contract_parts.ts"], "umb": "**契約試験の部品の試験（TypeScript）が通る**（全件に戻る条件の地図と、的の鍵の作り方が保たれること）", "each": "test_contract_parts.ts", "timeout": 300},
-  {"files": ["plugins/vicara/tests/test_defer_and_record.ts"], "umb": "**持ち越しの台帳と走行の記録の試験（TypeScript）が通る**（mutation_defer.mts・record.ts が台帳と記録の約束を保つこと）", "each": "test_defer_and_record.ts", "timeout": 300},
+  {"files": ["plugins/vicara/tests/test_defer_and_record.ts"], "umb": "**持ち越しの台帳の試験（TypeScript）が通る**（mutation_defer.mts が台帳の約束を保つこと）", "each": "test_defer_and_record.ts", "timeout": 300},
   {"files": ["plugins/vicara/tests/test_gate_analogy.ts"], "umb": "**analogy-guard の試験（TypeScript）が通る**（人が妥当と判じていないたとえを、回数が増えるときだけ止める門）", "each": "test_gate_analogy.ts", "timeout": 300},
   {"files": ["packages/core/test/test_plain_check.ts"], "umb": "**わかりやすい文書の点検（TypeScript）: 返事・文面・file に同じ 1 つの判定を当て、文面には使い道の手筋も当てる**", "each": "test_plain_check.ts", "timeout": 300},
   {"files": ["packages/core/test/test_grid.ts"], "umb": "**升の器（TypeScript）: 分野ごとの升の宣言を読み、升ごとの状態と、データの食い違いを分けて挙げる**", "each": "test_grid.ts", "timeout": 300},

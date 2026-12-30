@@ -21,13 +21,11 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { problems, ledgerDirIn } from "../src/target.ts";
 import { msg } from "../src/messages.ts";
-import { mutKey } from "../src/ledger.ts";
+import { part } from "../src/mutation-parts.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PLUGIN = "plugins/vicara";
-const DIR = join(REPO, ledgerDirIn(REPO));
 
 type Rec = Record<string, unknown>;
 const runnerOf = (m: Rec) => (typeof m.test === "string" ? String(m.test).replace(/^test_/, "").replace(/\.py$/, "") : "contract");
@@ -43,6 +41,7 @@ export function build(muts: Rec[], prior: Rec, exists: (f: string) => boolean = 
     "**生成物。手で書かない。**`node packages/core/bin/ratchet-target.ts` が `plugins/vicara/tests/mutations.json` から作る",
     "狙う名前（expect_red、検査の名前の一部）× 走らせ役 ごとの id。一度振った番号は変えない（走行の記録が id で残るため）",
   ] };
+  const { mutKey } = part("ledger");
   let next = 1;
   const key = (name: string, runner: string) => `${runner}\u0000${name}`;
   const byKey = new Map<string, string>();
@@ -69,7 +68,7 @@ export function build(muts: Rec[], prior: Rec, exists: (f: string) => boolean = 
       byKey.set(k, id);
       tests[id] = { name: m.expect_red, runner };
     }
-    const g: Rec = { key: mutKey(m as never), file: repoPath(String(m.file), exists), find: m.find, replace: m.replace, expect_red: [id], why: m.why, by: m.by };
+    const g: Rec = { key: mutKey(m), file: repoPath(String(m.file), exists), find: m.find, replace: m.replace, expect_red: [id], why: m.why, by: m.by };
     //   Which promise the target guards (the target side points at the promise; G1 step 2, 2026-10-08) ／ 的が守る約束（的の側から約束を指す。G1 段2）
     if (typeof m.promise === "string") g.promise = m.promise;
     //   Why the mutation changes more than one small place (G2-5) ／ 変異が 1 か所の小さな所より広く変える理由（G2-5）
@@ -88,6 +87,8 @@ const dump = (x: unknown) => JSON.stringify(x, null, 1) + "\n";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const muts = JSON.parse(readFileSync(join(REPO, PLUGIN, "tests", "mutations.json"), "utf-8")) as Rec[];
+  const { ledgerDirIn, problems } = part("target");
+  const DIR = join(REPO, ledgerDirIn(REPO));
   const tp = join(DIR, "tests.json"), mp = join(DIR, "mutations.json");
   const prior = existsSync(tp) ? (JSON.parse(readFileSync(tp, "utf-8")) as Rec) : {};
   const { tests, mutations } = build(muts, prior);

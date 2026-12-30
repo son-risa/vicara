@@ -34,14 +34,28 @@ export function toolsDir(root: string, from: string = FROM, state: string = keep
   mkdirSync(state, { recursive: true });
   const tmp = mkdtempSync(join(state, "new-"));
   const git = (...a: string[]): string => {
-    const r = spawnSync("git", ["-C", tmp, ...a], { encoding: "utf-8" });
+    //   A name or a password is never asked for, and a network that hangs ends here / 名や合言葉を尋ねて待たない。返らない網も、ここで終わる
+    const r = spawnSync("git", ["-C", tmp, ...a], { encoding: "utf-8", timeout: 120_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
     if (r.status !== 0) throw new Error(`req-tools ${sha.slice(0, 12)} could not be fetched / 取れない: git ${a[0]}: ${(r.stderr || String(r.error ?? "")).trim().slice(-300)}`);
     return r.stdout.trim();
   };
   try {
     git("init", "-q"); git("fetch", "-q", "--depth", "1", from, sha); git("checkout", "-q", "--detach", "FETCH_HEAD");
     if (git("rev-parse", "HEAD") !== sha || !existsSync(join(tmp, RUNNER))) throw new Error(`req-tools ${sha.slice(0, 12)} is not what was fetched, or has no ${RUNNER} / 取れた物が違うか、道具が無い`);
-    try { renameSync(tmp, dir); } catch (e) { if (!existsSync(join(dir, RUNNER))) throw e; }
+    //   Another run may have put it there first: that one is used. A folder without the tool is a broken one: moved aside, never deleted in
+    //   place, so a whole one another run has just put there is not taken from under it / 先にほかの走行が置いたなら、それを使う。道具の無い
+    //   folder は壊れた物なので、別名へどかす。その場では消さないので、ほかの走行がいま置いた正しい folder を、使っている途中で失わせない
+    for (let n = 0; ; n++) {
+      try { renameSync(tmp, dir); break; } catch (e) {
+        if (existsSync(join(dir, RUNNER))) break;
+        if (n > 4) throw e;
+        const old = mkdtempSync(join(state, "old-"));
+        try { renameSync(dir, join(old, "x")); } catch { /* another run moved it / ほかの走行がどかした */ }
+        //   Between the look and the move another run may have finished its repair: put a whole one back / 見てからどかすまでに直し終わっていたら、戻す
+        if (existsSync(join(old, "x", RUNNER))) { try { renameSync(join(old, "x"), dir); } catch { /* there is one again / もう在る */ } }
+        rmSync(old, { recursive: true, force: true });
+      }
+    }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   return dir;
 }

@@ -12,8 +12,8 @@
 // 置き場は今の器と同じ（MAYNAE_STATE_DIR、無ければ XDG_STATE_HOME か ~/.local/state の下の ratchet）の runs/。
 // The current harness's records are the modes other than generic (k, narrowed, full, only_keys); the new core's records are generic. For each key, the newest row is used.
 // 今の器の記録は generic 以外の mode（k・narrowed・full・only_keys）、新しい芯の記録は generic。鍵ごとに、いちばん新しい行を使う。
-// **Where they may differ** (the new side is taken as correct; see the comments in runner.ts and target.ts):
-// **分かれてよい所**（新しい側を正とする。runner.ts・target.ts の註）:
+// **Where they may differ** (the new side is taken as correct; see the comments in runner.ts and target.ts of req-tools):
+// **分かれてよい所**（新しい側を正とする。req-tools の runner.ts・target.ts の註）:
 //   - the current harness's not_red versus the new core's unjudged (the targeted check is not in the output, or was skipped)
 //   - 今の器の not_red と、新しい芯の unjudged（狙った検査が出力に無い・skip）
 //   - rows where either side died (did not run to completion) are not compared on result (nor on hit; stage 4 part 1 review)
@@ -25,8 +25,7 @@ import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from "n
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
-import { ledgerDirIn } from "../src/target.ts";
-import { loadLedger } from "../src/runner.ts";
+import { part } from "../src/mutation-parts.ts";
 
 type Row = { key: string; result: string; file: string; test: string; at: number; head: string | null; notApplied?: boolean };
 
@@ -114,7 +113,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
       console.error(msg("compare.need_count"));
       process.exit(2);
     }
-    const decl = loadLedger(resolve("."), ledgerDirIn(resolve(".")));
+    const decl = part("runner").loadLedger(resolve("."), part("target").ledgerDirIn(resolve(".")));
     console.log(select(py, decl.mutations, decl.tests, n).join(" "));
   } else {
     console.log(JSON.stringify(compare(py, ts), null, 1));

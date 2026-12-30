@@ -113,27 +113,6 @@
    ]
   },
   {
-   "id": "ST-006",
-   "name": "env:DATABASE_URL",
-   "default": "無し",
-   "effect": {
-    "ja": "postgres が要る走らせ役の前提を確かめるときの、つなぎ先。",
-    "en": "The database used to check that a runner needing postgres can run."
-   },
-   "ops": [
-    "A-018"
-   ],
-   "at_mark": [
-    {
-     "file": "packages/core/src/requires.ts",
-     "find": "env.DATABASE_URL"
-    }
-   ],
-   "at": [
-    "packages/core/src/requires.ts:43"
-   ]
-  },
-  {
    "id": "ST-007",
    "name": "env:GATE_REPLAY_CUT_MS",
    "default": "10000",
@@ -369,7 +348,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:806"
+    "plugins/vicara/scripts/ci_local.mts:805"
    ]
   },
   {
@@ -390,7 +369,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:707"
+    "plugins/vicara/scripts/ci_local.mts:706"
    ]
   },
   {
@@ -412,7 +391,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:229"
+    "plugins/vicara/scripts/ci_local.mts:228"
    ]
   },
   {
@@ -560,7 +539,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:223"
+    "plugins/vicara/scripts/mutation_idle.mts:224"
    ]
   },
   {
@@ -581,7 +560,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:224"
+    "plugins/vicara/scripts/mutation_idle.mts:225"
    ]
   },
   {
@@ -602,7 +581,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:205"
+    "plugins/vicara/scripts/mutation_idle.mts:206"
    ]
   },
   {
@@ -623,7 +602,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:212"
+    "plugins/vicara/scripts/mutation_idle.mts:213"
    ]
   },
   {
@@ -644,7 +623,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:203"
+    "plugins/vicara/scripts/mutation_idle.mts:204"
    ]
   },
   {
@@ -665,7 +644,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:218"
+    "plugins/vicara/scripts/mutation_idle.mts:219"
    ]
   },
   {
@@ -686,7 +665,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:202"
+    "plugins/vicara/scripts/mutation_idle.mts:203"
    ]
   },
   {
@@ -707,7 +686,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:206"
+    "plugins/vicara/scripts/mutation_idle.mts:207"
    ]
   },
   {
@@ -728,7 +707,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:204"
+    "plugins/vicara/scripts/mutation_idle.mts:205"
    ]
   },
   {
@@ -749,7 +728,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:239"
+    "plugins/vicara/scripts/mutation_idle.mts:240"
    ]
   },
   {
@@ -770,7 +749,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:235"
+    "plugins/vicara/scripts/mutation_idle.mts:236"
    ]
   },
   {
@@ -791,7 +770,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:232"
+    "plugins/vicara/scripts/mutation_idle.mts:233"
    ]
   },
   {
@@ -812,7 +791,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:231"
+    "plugins/vicara/scripts/mutation_idle.mts:232"
    ]
   },
   {
@@ -857,7 +836,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:312"
+    "plugins/vicara/scripts/ci_local.mts:311"
    ]
   },
   {
@@ -900,7 +879,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:735"
+    "plugins/vicara/scripts/mutation_idle.mts:732"
    ]
   },
   {
@@ -922,7 +901,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/ci_local.mts:1083"
+    "plugins/vicara/scripts/ci_local.mts:1084"
    ]
   },
   {
@@ -965,7 +944,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:730"
+    "plugins/vicara/scripts/mutation_idle.mts:727"
    ]
   },
   {
@@ -1524,7 +1503,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:230"
+    "plugins/vicara/scripts/mutation_idle.mts:231"
    ]
   },
   {
@@ -1850,7 +1829,7 @@
     }
    ],
    "at": [
-    "packages/core/bin/ratchet-target.ts:95"
+    "packages/core/bin/ratchet-target.ts:96"
    ]
   },
   {
@@ -2470,10 +2449,6 @@
   },
   {
    "name": "PATH",
-   "why": "OS が渡す"
-  },
-  {
-   "name": "TMPDIR",
    "why": "OS が渡す"
   },
   {

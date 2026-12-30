@@ -9,13 +9,6 @@
    ]
   },
   {
-   "id": "RD-2",
-   "part": "schedule",
-   "from": [
-    "A-082"
-   ]
-  },
-  {
    "id": "RD-3",
    "part": "runner",
    "from": [
@@ -30,13 +23,6 @@
     "A-084",
     "A-086",
     "A-112"
-   ]
-  },
-  {
-   "id": "RD-4",
-   "part": "workspace",
-   "from": [
-    "A-082"
    ]
   },
   {

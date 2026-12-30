@@ -21,8 +21,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkey, mutKey, pyJsonDumps, type Mutation } from "../../../packages/core/src/ledger.ts";
+import { part } from "../../../packages/core/src/mutation-parts.ts";
 import * as D from "../scripts/mutation_defer.mts";
+
+//   Read here at the top: the tests that import this file move the state folder afterwards / 頭で読む: この file を読む試験は、後で状態の置き場を移す
+export const { mkey, mutKey, pyJsonDumps } = part("ledger");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PLUGIN = dirname(HERE);
@@ -65,7 +68,7 @@ export const BASE_TOKENS: Record<string, string> = {
   "evals/ledger_read.mts": "ledger_read", "evals/ledger_names.mts": "ledger_names",
 };
 
-export type Target = Mutation & { test?: string };
+export type Target = { file: string; find: string; replace: string; expect_red: string; test?: string; [k: string]: unknown };
 export interface Where { repo: string; plugin: string }
 const HOME: Where = { repo: REPO, plugin: PLUGIN };
 

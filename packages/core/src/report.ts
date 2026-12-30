@@ -26,7 +26,7 @@
 // Only the generic runner's records are read (they carry check ids). The newest row per mutation key is used; keys with no row are "unrecorded".
 // 汎用の走らせ役の記録だけを読む（検査の id を持つ）。的の鍵ごとに最も新しい行を使い、行の無い鍵は「記録が無い」とする。
 import { msg } from "./messages.ts";
-import { equivalentBroke, isEquivalent } from "./ledger.ts";
+import { part } from "./mutation-parts.ts";
 
 export interface Row { key?: string | null; result?: string; sliced?: boolean; broke?: boolean; landed?: boolean | null; hit?: boolean | null;
   expect_red_ids?: string[]; collateral_ids?: string[]; rc?: number | null }
@@ -74,6 +74,7 @@ export function buildReport(tests: Record<string, { name: string } | string[]>, 
     ? (r.targets ?? []).filter((t) => t.broke !== true && t.sliced !== true && ["red", "not_exact", "not_red"].includes(t.result as string)) : [] })));
   const keys = muts.map((m) => m.key).filter((k): k is string => !!k);
   const unrecorded = keys.filter((k) => !rows.has(k));
+  const { equivalentBroke, isEquivalent } = part("ledger");
   const byCheck = new Map<string, string[]>();
   //   A mutation declared equivalent is not a way to break anything, so it does not make a check dead or alive (G3-3)
   //   意味の同じ変異と宣言した壊し方は何も壊さないので、検査を死んだとも生きているとも決めない（G3-3）
@@ -157,6 +158,7 @@ export function checkPromises(tests: Record<string, unknown>, cards: Record<stri
 
 export function buildPromiseReport(tests: Record<string, unknown>, muts: (Mut & { promise?: string })[], cards: Record<string, unknown>, records: Rec[]): PromiseReport {
   const rows = newestRows(records);
+  const { isEquivalent } = part("ledger");
   const byCheck = checkPromises(tests, cards);
   const ids = Object.keys(cards).filter((k) => !k.startsWith("_"));
   const promises: PromiseRow[] = [];
@@ -277,11 +279,11 @@ export function overlapCandidates(pr: PromiseReport, tests: Record<string, unkno
 
 // ---- The rules for making mutations, as the report sees them (G2-5, 2026-10-09; D-10) ----
 // ---- 壊し方の作り方の決まりを、報告から見る（G2-5、2026-10-09。D-10）----
-//   ① one small change per mutation: checked on the ledger (src/target.ts, `wide`)
+//   ① one small change per mutation: checked on the ledger (src/target.ts of req-tools, `wide`)
 //   ② several mutations per promise: active promises aimed at by exactly one mutation are candidates (one way of breaking may happen to miss a
 //      neighbour, so an overlap stays hidden)
 //   ③ unaimed probes mixed in: their count (buildReport's `unaimed`); none means missing promises are not measured
-//   ① 1 つの壊し方は 1 か所の小さな変化: 台帳で見る（src/target.ts、`wide`）
+//   ① 1 つの壊し方は 1 か所の小さな変化: 台帳で見る（req-tools の src/target.ts、`wide`）
 //   ② 1 つの約束から何通りも: 狙う的がちょうど 1 本の現役の約束を候補に出す（1 通りだけだと、たまたま隣に触れない形になり、重なりが隠れる）
 //   ③ 抜き打ちを混ぜる: その数（buildReport の `unaimed`）。0 なら足りない約束は測っていない
 
