@@ -22361,5 +22361,23 @@
    "date": "2026-12-30",
    "subject": "走り始めの写しを作る部品が req-tools に移り、道具を取れない機械では写しを作れなくなった（査読の指摘）"
   }
+ },
+ "PRM-1172": {
+  "text": "戻せる 2 つの案が残り、頼みがどちらとも書いていない会話は、おすすめの方に決めて進めると書き、違えば言ってほしいと添え、返事を待って止まらない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "fd8416a",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P01。走行は済んでいたが、場面が台帳に無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p01-decide-and-say: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
  }
 }
