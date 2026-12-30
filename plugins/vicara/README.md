@@ -48,7 +48,7 @@ Never pass `name` to these bodies when launching them. In Claude Code 2.1.286 (r
 ## Wiring once, rules as data
 
 ```
-hooks/hooks.json     All 10 events → dispatch.mts (rarely touched)
+hooks/hooks.json     All 11 events → dispatch.mts (rarely touched)
 hooks/registry.json  Which event and tool call which gate (add mechanisms here)
 ```
 

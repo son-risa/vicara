@@ -251,8 +251,9 @@ plugin-dev/skills/hook-development/SKILL.md:576
 and **read your rules dynamically**」）。**配線は一度きり、規則はデータ。**
 
 ```
-hooks.json      **使える行事10種すべて** → dispatch.mts 1本   ← **めったに触らない**
-                （10 種目の PostToolUseFailure は dispatch が PostToolUse に訳し、`on_failure` の行にだけ配る。2026-09-29 に足した）
+hooks.json      **使える行事11種すべて** → dispatch.mts 1本   ← **めったに触らない**
+                （SubagentStart は 2026-12-30 に足した。載せる本体はまだ無い。
+                 PostToolUseFailure は dispatch が PostToolUse に訳し、`on_failure` の行にだけ配る。2026-09-29 に足した）
 registry.json   どの行事・どの道具で、どの本体を呼ぶか       ← **ここを足す**
 ```
 
@@ -673,7 +674,7 @@ claude plugin install vicara@vicara
 
 ```
 通った     marketplace が登録され、5体すべてが認識される
-           `claude plugin details ratchet` で Agents (5) / Hooks (4)（08-17 の時点。いま hooks.json の行事は 10 種）
+           `claude plugin details ratchet` で Agents (5) / Hooks (4)（08-17 の時点。いま hooks.json の行事は 11 種）
 **再起動** **すでに走っているセッションには現れない。** 入れた直後に
            `ratchet:gatekeeper` を呼んで `not found` を実測
 ```
