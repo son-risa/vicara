@@ -560,7 +560,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:232"
+    "plugins/vicara/scripts/mutation_idle.mts:223"
    ]
   },
   {
@@ -581,7 +581,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:233"
+    "plugins/vicara/scripts/mutation_idle.mts:224"
    ]
   },
   {
@@ -602,7 +602,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:214"
+    "plugins/vicara/scripts/mutation_idle.mts:205"
    ]
   },
   {
@@ -623,7 +623,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:221"
+    "plugins/vicara/scripts/mutation_idle.mts:212"
    ]
   },
   {
@@ -644,7 +644,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:212"
+    "plugins/vicara/scripts/mutation_idle.mts:203"
    ]
   },
   {
@@ -665,7 +665,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:227"
+    "plugins/vicara/scripts/mutation_idle.mts:218"
    ]
   },
   {
@@ -686,7 +686,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:211"
+    "plugins/vicara/scripts/mutation_idle.mts:202"
    ]
   },
   {
@@ -707,7 +707,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:215"
+    "plugins/vicara/scripts/mutation_idle.mts:206"
    ]
   },
   {
@@ -728,7 +728,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:213"
+    "plugins/vicara/scripts/mutation_idle.mts:204"
    ]
   },
   {
@@ -749,7 +749,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:253"
+    "plugins/vicara/scripts/mutation_idle.mts:239"
    ]
   },
   {
@@ -770,28 +770,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:249"
-   ]
-  },
-  {
-   "id": "ST-037",
-   "name": "env:MAYNAE_IDLE_OTHERS",
-   "default": "maynae=https://github.com/son-risa/maynae.git",
-   "effect": {
-    "ja": "一緒に点検するほかの repo の名と取り先。",
-    "en": "Other repositories to check, with where to fetch them."
-   },
-   "ops": [
-    "A-054"
-   ],
-   "at_mark": [
-    {
-     "file": "plugins/vicara/scripts/mutation_idle.mts",
-     "find": "env(\"MAYNAE_IDLE_OTHERS\""
-    }
-   ],
-   "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:245"
+    "plugins/vicara/scripts/mutation_idle.mts:235"
    ]
   },
   {
@@ -812,7 +791,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:246"
+    "plugins/vicara/scripts/mutation_idle.mts:232"
    ]
   },
   {
@@ -833,7 +812,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:240"
+    "plugins/vicara/scripts/mutation_idle.mts:231"
    ]
   },
   {
@@ -921,7 +900,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:780"
+    "plugins/vicara/scripts/mutation_idle.mts:735"
    ]
   },
   {
@@ -986,7 +965,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:775"
+    "plugins/vicara/scripts/mutation_idle.mts:730"
    ]
   },
   {
@@ -1545,7 +1524,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:239"
+    "plugins/vicara/scripts/mutation_idle.mts:230"
    ]
   },
   {

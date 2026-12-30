@@ -5992,6 +5992,7 @@
   "why": "★ 2026-11-08（オーナーさんの決め）: -b では丸ごとの契約試験が 1,800 秒を越え、11-07 から 1 束に 3〜8 本の正しい的が died になり、知らせの便が雑音になった",
   "by": "skill"
  },
+ {"file": "scripts/mutation_idle.mts", "find": "\"--repo\", C.TREE", "replace": "\"--repo\", process.cwd()", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: 的は作業中の木でなく、点検専用の複製で壊す（器もその複製の版で、土台の控えは置き場の下）", "promise": "PRM-1168", "why": "的を当てる木が作業中の木になり、点検が人の編集中の file を壊しに行く", "by": "skill"},
  {
   "file": "hooks/lib/gate.mts",
   "find": "    if (v) return v.startsWith(\"ja\") ? \"ja\" : \"en\";",
@@ -10402,15 +10403,6 @@
   "why": "★ **tail・head を許さないと、公開への送りの後ろの | tail -3 のふだんの形まで止める**（2026-12-17、査読 N2）",
   "by": "skill"
  },
- {"file": "scripts/mutation_idle.mts", "find": "if (turn === \"vicara\" && batch.length) { led.next_turn = next(turn);", "replace": "if (batch.length) { led.next_turn = next(turn);", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 順番を見ずに vicara の束を先にすると、vicara に束がある限り maynae は当たらない（12-15 まで 0 回だったのと同じ形）", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "return M.run_batch(b, s.hd!, false, true", "replace": "return M.run_batch(b, s.hd!, false, false", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ ほかの repo の束で短い台本を止めると、maynae の的 1 本ごとに試験の file 34 本を全部走らせ、一巡が約 3.4 時間に戻る", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "      if (!a.force && !a.deferred && !due.size) {\n        const ran", "replace": "      if (!a.force && !a.deferred) {\n        const ran", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 持ち越しのある間にほかの repo の束を当てると、push の門が待つ vicara の持ち越しが後回しになる", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "    const left = g.keys.filter((k) => at(k) < (get(r, \"started\", 0) as number));", "replace": "    const left = g.keys;", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 一巡で当てた的を外さないと、組の最初の的ばかり当たり、一巡が閉じず次の組へ進まない", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "if (get(t[k], \"result\") !== \"red\") notRed[k]", "replace": "if (get(t[k], \"result\") === \"never\") notRed[k]", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 赤にならない的を一巡の要約に残さないと、腐った的の候補が出ない", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "s.o);\n    });", "replace": "s.o);\n    }, true);", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo と vicara が束を順に取り、ほかの repo は組を 1 つずつ表の順に回して repo の台帳に書き、組の一巡を閉じると赤にならない的を腐った的の候補に出し、知らせには repo の名前を付ける（--force・持ち越しの間・取り出せない repo・枠が空いていない時は外す）", "promise": "PRM-418", "why": "★ 枠の札を見ずに走ると、手元 CI やほかのセッションの重い走行と重なる", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": " || stem === `${m}-gate`)) return g;", "replace": ")) return g;", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）", "promise": "PRM-418", "why": "★ lib/npm-age-gate.mts の的 25 本が土台に落ち、守りの門の一巡から外れる", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "const order = [...(GROUPS[name] ?? []).map(([g]) => g), BASE_GROUP, \"all\"];", "replace": "const order = [BASE_GROUP, ...(GROUPS[name] ?? []).map(([g]) => g), \"all\"];", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: maynae の組の名簿は gate-placement.md の「Groups」の表の門と知らせに揃い、どれにも当たらない file は土台（lib の npm-age-gate は守りの門）", "promise": "PRM-418", "why": "★ 組の順が表と違うと、守りの門より先に土台を回し、決めた順で回らない", "by": "skill"},
- {"file": "scripts/mutation_idle.mts", "find": "if (g.keys.some((k) => at(k) >= (get(r, \"started\", 0) as number))) close_round(", "replace": "if (true) close_round(", "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: ほかの repo の的が全部この版で止めている一覧に入っていれば、組の一巡を閉じず rounds にも積まない（呼ぶたびに空の一巡が積もって本当の一巡を流さない）", "promise": "PRM-418", "why": "★ 当てる的が 0 本の組も閉じると、呼ぶたびに空の一巡が積もり、100 件の履歴から本当の一巡が流れて --status の最後の一巡が空になる（2026-12-15 査読）", "by": "skill"},
  {"file": "scripts/ci_local.mts", "find": "        writeFileSync(pyJoin(dir, `${key}.json`), stampBody, \"utf-8\");", "replace": "        void dir;", "expect_red": "TS の試験 test_ci_local.ts: main: 段を全部走らせ、落ちた段の全文を file に落とし、印を書き、配布物の遅れ（数と文面）と見込みと鼓動を刷る", "promise": "PRM-398", "why": "★ 鍵ごとの印を書かないと、push の門は共有の印だけを読み、ほかの repo の手元 CI の後に緑の repo の push まで止める", "by": "skill"},
  {"file": "tests/run_contract.mts", "find": "      && !r.session.startsWith(TEST_SID) && !r.session.startsWith(PH));", "replace": "      && !r.session.startsWith(PH));", "expect_red": "TS の試験 test_contract_parts.ts: **その日の使用量の記録は、全部の行が試験でない会話のものなら他人・試験の行が 1 行でもあればこちらの漏れ。鍵ごとの手元 CI の印は他人**（UTC の 0 時をまたいだ CI が、会話の作った新しい日の file で落ちた。2026-12-12）", "promise": "PRM-399", "why": "★ 試験の行を見ないと、試験が使用量の記録に漏れても他人のものと読み、隔離の貫通を見落とす", "by": "skill"},
  {"file": ".github/workflows/check-skills.yml", "find": "  check:\n    needs: test\n    if: always()\n", "replace": "  check:\n    needs: test\n", "expect_red": "TS の試験 test_mutation_harness.ts: **GitHub の CI: 試験を 3 つの仕事に分けて同時に回し、保護が求める check はまとめ役が名乗る**（どの file もちょうど 1 つの仕事が拾う・分けた仕事が落ちたらまとめ役は赤。2026-12-12）", "promise": "PRM-401", "why": "★ if: always() が無いと、分けた仕事が落ちたときまとめ役は skipped になり、branch の保護はそれを通ったと読んで合流させる", "by": "skill"},
@@ -12773,7 +12765,7 @@
   "find": "), a.force);\n      if (!got?.got) ret",
   "replace": "), true);\n      if (!got?.got) ret",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill"
  },
@@ -12782,7 +12774,7 @@
   "find": "M.run_batch(batch, hd, a.force), a.force)",
   "replace": "M.run_batch(batch, hd, a.force), true)",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill"
  },
@@ -12791,7 +12783,7 @@
   "find": "));\n          if (!fg?.got)",
   "replace": "), true);\n          if (!fg?.got)",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill"
  },
@@ -12800,7 +12792,7 @@
   "find": "undefined, () => !M.idle_reasons({ own: C.JOBS }).length));",
   "replace": "undefined, () => !M.idle_reasons({ own: C.JOBS }).length), true);",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "枠が埋まっていても走り、ほかの重い走行と重なって機械の記憶を使い切る",
   "by": "skill"
  },
@@ -12809,7 +12801,7 @@
   "find": ".some((t) => t.file === held)",
   "replace": ".some(() => false)",
   "expect_red": "TS の試験 test_mutation_idle.ts: 枠の札を待たずに取る: ",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "枠の札の下で起こした点検が、先祖の札に塞がれて走れない",
   "by": "skill"
  },
@@ -12818,7 +12810,7 @@
   "find": ")) { release(); return null; }",
   "replace": ")) { return null; }",
   "expect_red": "TS の試験 test_mutation_idle.ts: 枠の札を待たずに取る: ",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "見送った点検の札が残り、後の走行を待たせる",
   "by": "skill"
  },
@@ -12863,17 +12855,8 @@
   "find": "    if (held === undefined) delete process.env[SL.HELD]; else process.env[SL.HELD] = held;",
   "replace": "",
   "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
+  "promise": "PRM-1167",
   "why": "束の後に札の印が残り、後の子が無い札を自分の札と読む",
-  "by": "skill"
- },
- {
-  "file": "scripts/mutation_idle.mts",
-  "find": "if (!got && turn0 !== undefined)",
-  "replace": "if (false)",
-  "expect_red": "TS の試験 test_mutation_idle.ts: 空いている時の点検: vicara 自身の束（新しい的の確かめ・ふつうの束・全員で採点・決まった壊し方の的）も枠の札を 1 枚持って走り、空いていなければそこで見送って終える（--force は見送らない）",
-  "promise": "PRM-889",
-  "why": "見送っただけで番が進み、vicara の束が何度も飛ばされる",
   "by": "skill"
  },
  {
@@ -18423,8 +18406,8 @@
  },
  {
   "file": "scripts/mutation_idle.mts",
-  "find": "\".vicara/ledger\"] : []), \"--production\",",
-  "replace": "\".vicara/ledger\"] : []),",
+  "find": "\"--production\",",
+  "replace": "",
   "expect_red": "TS の試験 test_mutation_harness.ts: 変異の器: **本番の命令（手元 CI・GitHub の CI・空いている時の点検）に --no-anchors を付けない",
   "promise": "PRM-44",
   "why": "空いている時の点検が本番の既定を付けないと、土台の確かめと、錨を飛ばす旗を拒む守りが外れる",

@@ -375,8 +375,8 @@ async function runMain(argv: string[], over: Record<string, unknown>): Promise<s
     defer: { load: () => ({ rows: [] }), save: () => {}, merged_rows: () => [], due_keys: () => new Set<string>(),
       settle: (_t: string, d: unknown) => [d, 0, 0] },
     loadavg: () => 0, write: (s: string) => { out += s; }, model_review: () => [],
-    //   no other repo and a ticket that touches nothing: vicara's own batches only / ほかの repo は無し、札はどこにも書かない
-    others: () => [], other_groups: () => [], try_slot: () => ({ release: () => {}, file: join(ROOT, "slots", "ticket") }),
+    //   a ticket that touches nothing / 札はどこにも書かない
+    try_slot: () => ({ release: () => {}, file: join(ROOT, "slots", "ticket") }),
   };
   const all = { ...base, ...over };
   const M = mi.M as unknown as Record<string, unknown>;
@@ -426,12 +426,12 @@ test("空いている時の点検: **--no-targets なら、便と記録集めの
     const log: string[] = [], auto: string[][] = [];
     const did = (n: string, v: unknown) => () => { log.push(n); return v; };
     await runMain(argv, { mark_read: did("letters", []), stall_check: did("stall", false), collect_quiet: did("collect", false), model_review: did("models", []),
-      prepare_tree: did("tree", "h".repeat(40)), sliced_new_due: did("new", []), run_batch: did("batch", [{ k1: "red" }, {}]), others: did("others", []), auto: fakeAuto(auto) });
+      prepare_tree: did("tree", "h".repeat(40)), sliced_new_due: did("new", []), run_batch: did("batch", [{ k1: "red" }, {}]), auto: fakeAuto(auto) });
     return [...log, ...(auto.length ? ["auto"] : [])];
   };
   const checks = ["letters", "stall", "collect", "models"];
   assert.deepEqual(await go(["--no-targets", "--max-batches", "1"]), checks);
-  assert.deepEqual(await go(["--max-batches", "1"]), [...checks, "tree", "new", "others", "batch", "auto"]);
+  assert.deepEqual(await go(["--max-batches", "1"]), [...checks, "tree", "new", "batch", "auto"]);
   //   Together they ask for the opposite / 一緒に渡すと、逆のことを頼んでいる
   for (const f of ["--force", "--deferred"]) assert.throws(() => mi.parse_args(["--no-targets", f]), f);
 });

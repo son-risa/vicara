@@ -38,8 +38,8 @@ Run only the tests a target needs, and fall back to the whole suite when the sho
 
 - Design: D-05, D-17, D-22, D-30, D-31
 - Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/amate-runners.ts`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/ledger.ts`, `packages/core/src/line-adapter.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `packages/core/src/requires.ts`, `packages/core/src/runner.ts`, `packages/core/src/target.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
-- 50 promises, 86 tests, 198 targets
-- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-418, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-889, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165
+- 49 promises, 83 tests, 188 targets
+- Promises: PRM-24, PRM-25, PRM-26, PRM-35, PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-218, PRM-219, PRM-220, PRM-221, PRM-222, PRM-223, PRM-224, PRM-225, PRM-226, PRM-391, PRM-399, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-940, PRM-941, PRM-943, PRM-977, PRM-978, PRM-983, PRM-984, PRM-985, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1107, PRM-1108, PRM-1109, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165, PRM-1167
 
 ### The working copy (workspace)
 
@@ -83,8 +83,8 @@ Break tests run by themselves only while nobody uses the computer, oldest first,
 
 - Design: D-22
 - Files the targets break: `plugins/vicara/scripts/mutation_idle.mts`
-- 18 promises, 28 tests, 38 targets
-- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913, PRM-1010, PRM-1104, PRM-1114
+- 19 promises, 29 tests, 39 targets
+- Promises: PRM-851, PRM-852, PRM-853, PRM-854, PRM-855, PRM-856, PRM-857, PRM-858, PRM-859, PRM-860, PRM-861, PRM-862, PRM-886, PRM-912, PRM-913, PRM-1010, PRM-1104, PRM-1114, PRM-1168
 
 ## Keep promises, targets and their ties
 

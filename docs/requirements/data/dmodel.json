@@ -716,7 +716,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:350"
+    "plugins/vicara/scripts/mutation_idle.mts:336"
    ]
   },
   {
@@ -783,11 +783,11 @@
    "at_mark": [
     {
      "file": "plugins/vicara/scripts/mutation_idle.mts",
-     "find": "\"--base-cache\", other ? other.baseCache"
+     "find": "\"--base-cache\", join(C.STATE"
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:794"
+    "plugins/vicara/scripts/mutation_idle.mts:743"
    ]
   },
   {
@@ -1486,7 +1486,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:552"
+    "plugins/vicara/scripts/mutation_idle.mts:538"
    ]
   },
   {
@@ -1507,7 +1507,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:810"
+    "plugins/vicara/scripts/mutation_idle.mts:759"
    ]
   },
   {
@@ -1530,7 +1530,7 @@
     }
    ],
    "at": [
-    "plugins/vicara/scripts/mutation_idle.mts:1067"
+    "plugins/vicara/scripts/mutation_idle.mts:1015"
    ]
   },
   {
