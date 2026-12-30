@@ -15933,9 +15933,9 @@
   "promise": "PRM-481"
  },
  {
-  "key": "0992890076436650",
+  "key": "4b61a452924707de",
   "file": ".vicara/ledger/mutations.json",
-  "find": "\"promise\": \"PRM-1168\"",
+  "find": "\"promise\": \"PRM-1170\"",
   "replace": "\"promise\": \"\"",
   "expect_red": [
    "TST-1986"
@@ -24764,5 +24764,29 @@
   "why": "1 段も走っていないのに、緑で終わったことになる",
   "by": "skill",
   "promise": "PRM-1171"
+ },
+ {
+  "key": "5c6c8015018423a7",
+  "file": "packages/core/src/copies.ts",
+  "find": "if (p.original === p.copy) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2424"
+  ],
+  "why": "正本と写しに同じ道を書いた行は、何も比べないまま一覧に残る",
+  "by": "skill",
+  "promise": "PRM-1166"
+ },
+ {
+  "key": "f8e01ef18eb68684",
+  "file": "plugins/vicara/scripts/mutation_idle.mts",
+  "find": "join(M.tools(C.TREE), RUNNER)",
+  "replace": "join(M.tools(process.cwd()), RUNNER)",
+  "expect_red": [
+   "TST-2428"
+  ],
+  "why": "作業中の木が名指す版の器で、点検の複製の的を当てることになる",
+  "by": "skill",
+  "promise": "PRM-1168"
  }
 ]

@@ -40,6 +40,7 @@ test("写しの一覧: 載せた対の片方が無い・中身が違う・2 度�
   assert.match(look([{ ...ab, until: DAY }], new Map([["a", f("1")], ["b", f("2")]])).join(), /differ.*a -> b/u);
   assert.match(look([{ ...ab, until: DAY }, { ...ab, until: DAY }]).join(), /listed twice/u);
   assert.match(look([{ ...ab, until: DAY }, { original: "b", copy: "a", until: DAY }]).join(), /listed twice/u, "向きを逆にした 2 行では、どちらが正本か決まらない");
+  assert.match(look([{ ...ab, until: DAY }, { original: "a", copy: "a", until: DAY }]).join(), /one file, not two.*a -> a/u);
 });
 test("写しの一覧: 正本が先に進んでいる間は、理由と追いつく日を書けば中身が違ってもよい。その日を過ぎるか、もう同じなら出す", () => {
   const two = new Map([["a", f("1")], ["b", f("2")]]), why = "写す側の取り込みを待っている間";
