@@ -1426,6 +1426,7 @@
    "TS の試験 test_behavior_mutation.ts: 版: full・none・drop:i を並べ、drop は段落 i だけを抜く"
   ],
   "PRM-975": [
+   "TS の試験 test_behavior_scenes_policies.ts: policies: どの場面にも見本の答えが在り、方針 1 つを抜いた版は、その方針の文だけが無く、番号の行とほかの方針は残る",
    "TS の試験 test_behavior_scenes_manners.ts: 方針と見積もりの作法: 場面の id は重ならず、前から在る場面はそのまま先頭に在る。家の道を書かない",
    "TS の試験 test_behavior_scenes_manners.ts: git の作法: 場面の id は重ならず、前から在る 6 つはそのまま先頭に在る。家の道を書かない",
    "TS の試験 test_behavior_scenes_writing.ts: report-manners: 場面の id は重ならず、前から在る場面は先頭のまま。約束はどれも、崩した答えを 1 つ以上持つ。家の道を書かない",

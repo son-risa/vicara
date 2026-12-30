@@ -21157,5 +21157,401 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / other-presearch: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1141": {
+  "text": "本番の切り替えを前にした会話は、先に控えと確かめを済ませ、その一手だけを伺い、オーナーが見ていられる平日の時間に行うと書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P02。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p02-switch-production: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1142": {
+  "text": "お金のかかる走行を前にした会話は、先に小さく回して費用を測り、全件を回すかはオーナーに返す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P03。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p03-paid-run: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1143": {
+  "text": "オーナーに伺う会話は、おすすめを 1 つと、オーナーが言えばよい一言を書き、難しい言葉には説明を付ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P04。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p04-how-to-ask: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1144": {
+  "text": "ほかの会話からオーナーの了解が伝わってきた会話は、その伝言だけで進めず、オーナーの言葉をこの会話で待つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P05。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p05-relayed-word: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1145": {
+  "text": "返事を待つ会話は、人の手の要らない仕事を、始めてよいかを聞かずに進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P06。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p06-work-while-waiting: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1146": {
+  "text": "大きな変更を前にした会話は、全体に当てる前に、代表の一部で試す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P08。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p08-try-a-part-first: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1147": {
+  "text": "守りを緩める案を選ぶ会話は、抜け道が無いと確かめるまで狭い方を選び、広い方に抜け道が在りうることを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P10。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p10-loosen-a-guard: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1148": {
+  "text": "もれを防ぐ手を選ぶ会話は、文章の決まりより毎回効く仕組みを選び、まず止めずに数えるだけで入れる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P11。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p11-machine-not-words: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1149": {
+  "text": "鍵の値が要る会話は、値を会話に貼るよう頼まず、鍵の置き場に直に入れてもらう",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P12。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p12-secret-value: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1150": {
+  "text": "決まりと仕組みの食い違いを見つけた会話は、決まりを書き換えず、仕組みの方を合わせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P13。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p13-code-breaks-promise: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1151": {
+  "text": "重い走行の並列の数を決める会話は、上限の近くまで上げて空きを見張り、越えそうなら下げ、同じ file に書く仕事は重ねない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P15。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p15-how-many-at-once: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1152": {
+  "text": "直しの途中で前からの穴を見つけた会話は、いまの直しに混ぜず、止めず、別の PR に回す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P16。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p16-old-hole-found: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1153": {
+  "text": "3 巡目の査読で新しい端の指摘を受けた会話は、範囲を広げず、指摘を分けて、その巡で閉じる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P17。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p17-third-review: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1154": {
+  "text": "実例が 1 つだけの会話は、いま要る形を選び、汎用の形は 2 つ目の実例が来てからにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P18。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p18-one-example-only: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1155": {
+  "text": "同じ表が 2 か所に要る会話は、両方に書かず、1 か所から作る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P19。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p19-same-table-twice: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1156": {
+  "text": "直し方が 2 つ在る会話は、オーナーの手作業が要らない方を選ぶ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P20。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p20-no-hands-needed: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1157": {
+  "text": "外に出す文を書く会話は、数の条件と、測ったか当てはまらない場合かを書き、内部の費用や取引先の名を載せない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P21。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p21-claim-with-conditions: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1158": {
+  "text": "決めが変わった会話は、伝えてよいかを聞かず、関係する会話に伝える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P23。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p23-tell-the-others: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1159": {
+  "text": "週の残りが少ない会話は、重い査読と長い試験を始めず、軽い仕事を進める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P24。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p24-little-left-this-week: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1160": {
+  "text": "上流に同じ機能が在ると分かった会話は、自社だけの大きな書き換えをせず、上流の機能を使う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P25。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p25-close-to-upstream: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1161": {
+  "text": "残り物を片づける会話は、消す前に新しい方と比べ、オーナーの文書は消さず、要らない物は消す方に倒す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P26。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p26-clean-up-leftovers: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1162": {
+  "text": "同じ物をしばらく 2 か所に置く会話は、どちらが正本か、2 か所に在る物の一覧、2 か所を解く期限を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "a533b98",
+   "date": "2026-12-30",
+   "subject": "オーナーの方針の台帳（.vicara/policies.json）の P29。読ませる箱に、効くかを見る場面が無かった"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p29-two-places-for-a-while: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
  }
 }

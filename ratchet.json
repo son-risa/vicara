@@ -65,9 +65,10 @@
       "**109 → 110（2026-12-27）**: 合わない `*` の設定の門で `plugins/vicara/tests/test_gate_shell-env.ts` を足した。床は上げる一方",
       "**110 → 111（2026-12-27）**: 週の使用量の報告で `plugins/vicara/tests/test_usage_report.ts` を足した。床は上げる一方",
       "**111 → 112（2026-12-28）**: 変異試験を今日走らせるかの判定で `packages/core/test/test_mutation_due.ts` を足した。床は上げる一方",
-      "**112 → 113（2026-12-29）**: 試験の無かった入口の道具で `plugins/vicara/tests/test_ways_in.ts` を足した。床は上げる一方"
+      "**112 → 113（2026-12-29）**: 試験の無かった入口の道具で `plugins/vicara/tests/test_ways_in.ts` を足した。床は上げる一方",
+      "**113 → 114（2026-12-30）**: 方針の場面の判定に見本で当てる `plugins/vicara/tests/test_behavior_scenes_policies.ts` を足した。床は上げる一方"
     ],
-    "tests": 113,
+    "tests": 114,
     "skill_rc": 0
   },
   "ci_local": {

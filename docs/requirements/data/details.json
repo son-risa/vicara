@@ -570,6 +570,15 @@
      "from": []
     },
     {
+     "id": "policies",
+     "en": "Answers under the owner's policies",
+     "ja": "オーナーの方針に従う答え",
+     "tests": [
+      "TS の試験 test_behavior_scenes_policies.ts: policies"
+     ],
+     "from": []
+    },
+    {
      "id": "report-manners",
      "en": "Answers under the report manners",
      "ja": "報告の作法に従う答え",
