@@ -19121,5 +19121,59 @@
     "promise": "PRM-1139",
     "why": "hooks.json に行事が無いと、受け口は体の始まりに呼ばれず、registry.json に何を載せても走らない",
     "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": "REQ_TOOLS: ([0-9a-f]{40})$",
+   "replace": "REQ_TOOLS: (\\S+)$",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: 版が 40 桁の commit で書かれていなければ投げる（枝の名や短い番号で済ませない）",
+   "promise": "PRM-1164",
+   "why": "枝の名や短い番号を版として受け取り、走るたびに道具が変わりうる",
+   "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": "if (existsSync(join(dir, RUNNER))) return dir;",
+   "replace": "",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: 置いてある版は取り直さず、版が替われば別の folder に取る",
+   "promise": "PRM-1164",
+   "why": "置いてある版まで毎回取りに行き、網が無いと走らない",
+   "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": "\"--depth\", \"1\", from, sha)",
+   "replace": "\"--depth\", \"1\", from, \"HEAD\")",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: 道具は mutation.yml が名指す版で、新しい版が在ってもその版を取る",
+   "promise": "PRM-1164",
+   "why": "名指した版でなく、いちばん新しい版を取りに行く",
+   "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": " || !existsSync(join(tmp, RUNNER))) throw",
+   "replace": ") throw",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: 取れない・道具が無い版なら投げ、作りかけの folder を残さない",
+   "promise": "PRM-1164",
+   "why": "道具の無い版の folder を、在るものとして置く",
+   "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": "finally { rmSync(tmp, { recursive: true, force: true }); }",
+   "replace": "finally { }",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: 取れない・道具が無い版なら投げ、作りかけの folder を残さない",
+   "promise": "PRM-1164",
+   "why": "取れなかったときに、作りかけの folder が残る",
+   "by": "skill"
+  },
+  {
+   "file": "scripts/req_tools.mts",
+   "find": "try { console.log(toolsDir(",
+   "replace": "try { String(toolsDir(",
+   "expect_red": "TS の試験 test_req_tools.ts: req_tools: この repo の mutation.yml から版を読め、命令として呼ぶと folder を刷る",
+   "promise": "PRM-1164",
+   "why": "命令として呼んでも道を刷らず、CI の段が道具を見つけられない",
+   "by": "skill"
   }
 ]

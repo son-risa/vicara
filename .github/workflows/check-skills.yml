@@ -354,12 +354,13 @@ jobs:
             node packages/core/bin/ledger-fit.ts "$RUNNER_TEMP/contract.txt" --loose 0 || fail=1
           fi
           # **変異試験は TS の入口を直に呼ぶ**（2026-10-08、P3: Python の器 test_mutations.py を消した）。
+          #   道具は公開の repo の物を使う。版は mutation.yml の 1 か所が決め、req_tools.mts がその版を取って置く（2026-12-30）
           #   本番の既定（並列 4・土台・短い台本・早い打ち切り・錨あり）は `--production` が持ち、MAYNAE_MUT_SINCE があれば差分に絞る
           if [ "$part" != contract ]; then
             :
           elif [ "$RUN_MUTATIONS" = "1" ]; then
-            echo "── 変異試験（packages/core/bin/run-mutation.ts --production）"
-            node packages/core/bin/run-mutation.ts --repo . --production || fail=1
+            echo "── 変異試験（run-mutation.ts --production）"
+            node "$(node plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --production || fail=1
           else
             echo "── 変異試験  **飛ばした**（本線への push と手動の既定では当てない。PR の回が差分を、毎晩の mutation.yml と mutations: true の手動が全件を当てる）"
           fi

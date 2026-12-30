@@ -21553,5 +21553,22 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p29-two-places-for-a-while: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1164": {
+  "text": "vicara が変異試験を走らせるとき（手元 CI・空いている時の点検・GitHub の PR の検査）の道具は、mutation.yml が 40 桁の commit で名指す版の req-tools で、req_tools.mts がその版だけを 1 度取って残す。版が 40 桁で書かれていない・取れない・取れた物に道具が無いときは、folder を刷らずに終了値 2 で終わり、作りかけの folder を残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "runner",
+  "spec": [
+   "D-17"
+  ],
+  "check": "TS の試験 test_req_tools.ts: req_tools: 道具は mutation.yml が名指す版で、新しい版が在ってもその版を取る",
+  "origin": {
+   "repo": "ratchet",
+   "commit": "819b24c",
+   "date": "2026-12-30",
+   "subject": "変異試験の道具の正本を req-tools の 1 つにし、vicara の写しを消す。オーナーの許し（2026-12-30）"
+  }
  }
 }

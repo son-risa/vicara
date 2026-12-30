@@ -17,7 +17,7 @@
 // ## What it runs / 何を走らせるか
 //   **The stages are declared in maynae.json (or ratchet.json) at the repo root**; this runner holds only the stamp's form, the key and
 //   "run the stages and stamp". Kinds: a command (`cmd`), `tests` (every test_*.py, test_*.js and test_*.ts), `mutations` (the TS entry
-//   packages/core/bin/run-mutation.ts --production) and `no_pycache` (not one `__pycache__`). `--fast` narrows the mutation test to the
+//   mutation/bin/run-mutation.ts of req-tools, --production) and `no_pycache` (not one `__pycache__`). `--fast` narrows the mutation test to the
 //   difference from origin/main (the declaration's fast_env, the same as CI's MAYNAE_MUT_SINCE). **When narrowed, it says so.**
 //   **段は repo 直下の maynae.json（か ratchet.json）が宣言する**。走らせ役は印の型・鍵・「段を走らせて印を押す」だけを持つ。
 //   種類: 命令（cmd）・tests（test_*.py・test_*.js・test_*.ts を全部）・mutations（TS の入口 run-mutation.ts --production）・no_pycache
@@ -72,6 +72,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { contentKey as coreContentKey } from "../../../packages/core/src/content-key.ts";
 import { copyRepo, ownObjects } from "../../../packages/core/src/runner.ts";
 import { keepFor, pruneList } from "../../../packages/core/src/record.ts";
+import { RUNNER, toolsDir } from "./req_tools.mts";
 import { pyInt, PY_WS, stamp } from "../hooks/lib/gate.mts";
 import { pyAbspath, pyDirname, pyExpanduser, pyIsdir, pyIsfile, pyJoin, pyNormpath, pyRealpath } from "../hooks/lib/_write_targets.mts";
 //   The observe flag for named gates set for real use (settings env) does not reach any stage (2026-11-19 review, medium 3) /
@@ -1088,7 +1089,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         } else {
           say(`    **見込みは出せない**（的 ${pyStr(targets)} ／ 契約試験の秒 ${contractSecs === null ? "None" : floatRepr(contractSecs)}）`);
         }
-        const [rc, out, secs] = await run(["node", pyJoin(WORK, "packages", "core", "bin", "run-mutation.ts"), "--repo", WORK, "--production"],
+        const [rc, out, secs] = await run(["node", pyJoin(toolsDir(WORK), RUNNER), "--repo", WORK, "--production"],
           { ...env, PYTHONDONTWRITEBYTECODE: "1" }, WORK, "run-mutation");
         const good = rc === 0;
         if (!good) ng++;

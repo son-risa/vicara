@@ -30,6 +30,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { OUTSIDE as CT_OUTSIDE } from "./contract_tools.mts";
+import { RUNNER, toolsDir } from "../scripts/req_tools.mts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = join(HERE, "..");
@@ -37,7 +38,9 @@ const HOOKS = join(PLUGIN, "hooks");
 const GUARD = join(HOOKS, "..", "vendor", "maynae", "hooks", "peer-guard.mts");
 const ROOT = resolve(PLUGIN, "..", "..");
 const MUT = join(HERE, "mutations.json");
-const MUTR = join(ROOT, "packages", "core", "bin", "run-mutation.ts");
+//   The tool of req-tools, at the version mutation.yml names. Taken before the state folders move, so a kept copy is used /
+//   req-tools の道具（版は mutation.yml が名指す）。置き場を移す前に取るので、置いてある写しを使う
+const MUTR = join(toolsDir(ROOT), RUNNER);
 
 //   This process's own folders: every child inherits them unless its env names others /
 //   この process の置き場も一時の folder に。子は env で別を名指さない限りこれを受け継ぐ
@@ -392,7 +395,7 @@ test("**変異を当てる場所が在る**（GitHub の CI が PR ごとに差�
   const decl = (((rj.ci ?? rj.ci_local) ?? {}).stages ?? []) as Row[];
   const parts = {
     stage: decl.some((s) => s.kind === "mutations"),
-    call: w.includes("node packages/core/bin/run-mutation.ts --repo . --production || fail=1"),
+    call: w.includes('node "$(node plugins/vicara/scripts/req_tools.mts)/mutation/bin/run-mutation.ts" --repo . --production || fail=1'),
     when: w.includes("            ${{ (github.event_name == 'pull_request'\n"
       + "                 || (github.event_name == 'workflow_dispatch'\n                     && inputs.mutations == true)) && '1' || '0' }}\n"),
     since: w.includes("            ${{ github.event_name == 'pull_request'\n                && format('origin/{0}', github.base_ref) || '' }}\n"),
