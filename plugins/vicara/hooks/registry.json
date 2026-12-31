@@ -83,7 +83,8 @@
     {
       "matcher": "Bash",
       "script": "publish-guard.mts",
-      "role": "判定"
+      "role": "判定",
+      "on_timeout": "deny"
     },
     {
       "matcher": "Bash",

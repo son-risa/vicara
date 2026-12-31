@@ -441,8 +441,8 @@
     "ja": "公開の repo へ送る前の番人"
    },
    "req": {
-    "en": "Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed.",
-    "ja": "公開の repo へ push や GitHub の命令が届く前に、中身・commit・文に秘密や出してはいけない名前が無いかを見る。公開の repo に触れる命令が読めないときは、通さずに止める。"
+    "en": "Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed. A command the check cannot finish reading in time is stopped too.",
+    "ja": "公開の repo へ push や GitHub の命令が届く前に、中身・commit・文に秘密や出してはいけない名前が無いかを見る。公開の repo に触れる命令が読めないときは、通さずに止める。時間内に読み終えられない命令も止める。"
    }
   },
   "oss-boundary": {

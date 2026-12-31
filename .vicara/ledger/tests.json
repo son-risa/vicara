@@ -9582,5 +9582,13 @@
  "TST-2434": {
   "name": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す",
   "runner": "contract"
+ },
+ "TST-2435": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 公開の門が時間切れになった命令は止め、印の無い門の時間切れは止めない",
+  "runner": "contract"
+ },
+ "TST-2436": {
+  "name": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れで止めるのは、印の在る行の、道具が走る前だけ",
+  "runner": "contract"
  }
 }

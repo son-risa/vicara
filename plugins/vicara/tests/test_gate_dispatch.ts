@@ -353,6 +353,44 @@ test("dispatch: 時間切れの門の子が合図を無視しても、少し待�
   assert.throws(() => process.kill(Number(readFileSync(pid, "utf-8")), 0), "合図を無視した子が残っている");
 });
 
+//   A command the publish gate could not finish reading is stopped (2026-12-31, the owner's decision; until then it passed). The stand-in is
+//   slow the way the real one was (it never leaves the CPU), and the row is the real registry's, so taking the mark off turns this red. The
+//   second slow gate has no mark: it alone must not stop anything /
+//   公開の門が読み終えられなかった命令は止める（2026-12-31、オーナーの決め。それまでは通っていた）。代役は、本物が遅くなったときと同じ形（CPU を離さない）。
+//   行は本物の registry から取るので、印を外すと赤になる。2 本目の遅い門には印が無く、それだけでは何も止めない
+const slowPublish = (extra: Record<string, string> = {}): Run => {
+  const h = join(tmp("dp-close-"), "hooks");
+  mkdirSync(join(h, "lib"), { recursive: true });
+  cpSync(DISP, join(h, ENTRY));
+  cpSync(join(HOOKS, "lib", "gate.mts"), join(h, "lib", "gate.mts"));
+  for (const f of ["publish-guard.mts", "slow.mts"]) writeFileSync(join(h, f), "for (;;) { /* busy */ }\n");
+  const real = JSON.parse(readFileSync(join(HOOKS, "registry.json"), "utf-8")).PreToolUse.filter((r: { script: string }) => r.script === "publish-guard.mts");
+  assert.equal(real.length, 1);
+  writeFileSync(join(h, "registry.json"), JSON.stringify({ PreToolUse: [...real, { matcher: "*", script: "slow.mts" }] }));
+  return run(join(h, ENTRY), { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "ls" }, session_id: "T-close" }, extra, { timeout: 35_000 });
+};
+const timeouts = (r: Run) => dispRows(r.rows).filter((x) => x.decision === "crash" && x.rule === "timeout").map((x) => x.script).sort();
+test("dispatch: 公開の門が時間切れになった命令は止め、印の無い門の時間切れは止めない", () => {
+  const r = slowPublish();
+  const h = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(h.permissionDecision, "deny");
+  assert.match(h.permissionDecisionReason, /publish-guard\.mts/);
+  assert.deepEqual(dispRows(r.rows).filter((x) => x.rule === "block").map((x) => x.by), [["publish-guard.mts"]]);
+  assert.deepEqual(timeouts(r), ["publish-guard.mts", "slow.mts"]);
+});
+test("dispatch: 名指しの観測の旗の下では、公開の門の時間切れも止めずに残す", () => {
+  const r = slowPublish({ MAYNAE_OBSERVE_GATES: `${new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)}:publish-guard` });
+  assert.equal(r.stdout.trim(), "");
+  assert.deepEqual(dispRows(r.rows).filter((x) => x.rule === "observe_gate_pass").map((x) => x.would_block), [["publish-guard.mts"]]);
+  assert.deepEqual(timeouts(r), ["publish-guard.mts", "slow.mts"]);
+});
+test("dispatch: 時間切れで止めるのは、印の在る行の、道具が走る前だけ", async () => {
+  const { closesOnTimeout } = await import(pathToFileURL(DISP).href);
+  assert.equal(closesOnTimeout({ on_timeout: "deny" }, "PreToolUse"), true);
+  assert.equal(closesOnTimeout({}, "PreToolUse"), false);
+  for (const ev of ["PostToolUse", "Stop", "SubagentStop", "UserPromptSubmit"]) assert.equal(closesOnTimeout({ on_timeout: "deny" }, ev), false, ev);
+});
+
 //   The time of a row carries the machine's own offset, with its sign (2026-12-29) / 台帳の行の時刻に、この機械の時差を符号ごと書く（2026-12-29）
 test("dispatch: 台帳の時刻の時差は、UTC より東なら +、西なら - で書く", () => {
   const h = join(tmp("dp-tz-"), "hooks");

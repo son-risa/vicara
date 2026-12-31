@@ -57,6 +57,11 @@ export function envDefaults(path: string, env: NodeJS.ProcessEnv): string | null
 const ENV_DEFAULTS_BAD = envDefaults(ENV_DEFAULTS, process.env);
 export const PER_GUARD_TIMEOUT_MS = 10_000;   // the value hooks.json gave each gate before the entry existed / 受け口の前に hooks.json が門ごとに与えていた値
 
+/** The fallback of dispatch.timeout_closed / 表が読めないときの文 */
+const TIMEOUT_CLOSED = "**`{{gate}}` が {{secs}} 秒で読み終わらなかったので、この命令を止めた。** 命令は走っていない。外へ送ってよいかを確かめられていない。\n\n" +
+  "  送る命令（push・gh）だけを、短く、単独で打ち直すこと。前後の段や長い字の並びは、別の命令に分ける。\n" +
+  "  短くしても同じなら、機械が混んでいるか、門が遅い。よけずに、止まった命令をオーナーに伝えること。";
+
 let RAW = "";
 let D: Obj = {};
 let EVENT = "PreToolUse";
@@ -300,6 +305,21 @@ export function matches(matcher: unknown, tool: string): boolean {
   try { return new RegExp(`^(?:${String(matcher)})$`, "u").test(tool); } catch { return false; }
 }
 
+/** Whether a gate cut off by the 10-second timer stops the command (2026-12-31, the owner's decision). Only a row marked `on_timeout: "deny"`,
+ *  and only before a tool runs. publish-guard has the mark: what is sent to a public repository cannot be taken back, so a command it could not
+ *  finish reading must not go. The other gates pass as before, so one slow gate does not stop all work /
+ *  10 秒で切られた門が、命令を止めるか（2026-12-31、オーナーの決め）。`on_timeout: "deny"` の印の在る行だけ、道具が走る前だけ。印が在るのは
+ *  publish-guard。公開の repo へ送った物は取り戻せないので、読み終えられなかった命令は送らせない。ほかの門は今までどおり通す（遅い門 1 本で全部の作業を止めない） */
+export function closesOnTimeout(row: Obj, event: string): boolean {
+  return event === "PreToolUse" && row.on_timeout === "deny";
+}
+const CLOSE_ON_TIMEOUT = new Set<string>();
+/** What a timed-out gate hands back: a stop for a marked gate, else null (passes) / 時間切れの門が返す物。印の在る門なら止める形、ほかは null（通す） */
+function timeoutVerdict(script: string): string | null {
+  if (!CLOSE_ON_TIMEOUT.has(script)) return null;
+  return blockJson(say("dispatch.timeout_closed", TIMEOUT_CLOSED, { gate: basename(script), secs: PER_GUARD_TIMEOUT_MS / 1000 }));
+}
+
 function loadWiring(): string[] {
   const reg = JSON.parse(readFileSync(REGISTRY, "utf8"));
   //   **A misshapen registry closes; it does not pass** (2026-11-07, review): the Python entry crashed on these shapes and so closed;
@@ -314,7 +334,9 @@ function loadWiring(): string[] {
     //   **A translated failure goes only to gates marked on_failure** (2026-09-29): most after-tool gates assume success
     //   **失敗を訳した回は、on_failure の印の付いた門だけに配る**（道具の後の門の多くは成功を前提にしている）
     if (NATIVE_EVENT !== EVENT && !row.on_failure) continue;
-    if (matches(row.matcher, TOOL)) out.push(String(row.script));
+    if (!matches(row.matcher, TOOL)) continue;
+    out.push(String(row.script));
+    if (closesOnTimeout(row, EVENT)) CLOSE_ON_TIMEOUT.add(String(row.script));
   }
   return out;
 }
@@ -346,7 +368,9 @@ function runOne(script: string): Promise<string | null> {
       record("crash", "timeout", { script });
       timedOut++;
       void w.terminate();
-      resolve(null);
+      //   Handed back as this gate's own verdict, so the observe flags and the merging treat it like any other stop /
+      //   この門の判定として返す。観測の旗も束ねも、ほかの止めと同じに扱う
+      resolve(timeoutVerdict(script));
     }, PER_GUARD_TIMEOUT_MS);
     //   An error the gate did not catch (an import that fails, a syntax error): written, **not stopped** (2026-08-25: stopping here would stop
     //   everything for the instant an edit is half saved; first make it visible). The same branch as a non-zero exit
