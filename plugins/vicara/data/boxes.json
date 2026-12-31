@@ -760,7 +760,7 @@
   "repo": "maynae",
   "where": "packages/core/hooks/hearsay-guard.mts",
   "point": "Stop（返事の終わり）",
-  "how": "止める（形によっては、既定では記録だけ）",
+  "how": "数えるだけ（語の file が読めないときは止める）",
   "families": [
    "I-19",
    "T-2",
@@ -816,7 +816,7 @@
   "repo": "maynae",
   "where": "packages/core/hooks/intent-guard.mts",
   "point": "Stop（返事の終わり）",
-  "how": "止める",
+  "how": "数えるだけ（語の file が読めないときは止める）",
   "families": [
    "T-2",
    "T-8"
@@ -1038,7 +1038,7 @@
   "repo": "maynae",
   "where": "packages/core/hooks/hearsay-guard.mts",
   "point": "SubagentStop（体の終わり）",
-  "how": "止める（形によっては、既定では記録だけ）",
+  "how": "数えるだけ（語の file が読めないときは止める）",
   "families": [
    "I-19",
    "T-2",
@@ -1060,7 +1060,7 @@
   "repo": "maynae",
   "where": "packages/core/hooks/intent-guard.mts",
   "point": "SubagentStop（体の終わり）",
-  "how": "止める",
+  "how": "数えるだけ（語の file が読めないときは止める）",
   "families": [
    "T-2",
    "T-8"

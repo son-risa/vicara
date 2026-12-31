@@ -17810,5 +17810,23 @@
   "promise": "PRM-1173",
   "why": "比べられなかった回（台帳が消えた・壊れた）が「弱めた物なし」と記録に残る",
   "by": "skill"
+ },
+ {
+  "file": "evals/outcome_of.mts",
+  "find": "|| behind.has(m.index ?? 0)",
+  "replace": "|| false",
+  "expect_red": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す",
+  "promise": "PRM-1174",
+  "why": "既定で数えるだけの枝が「両方」と測られ、表と突き合わせられない",
+  "by": "skill"
+ },
+ {
+  "file": "evals/outcome_of.mts",
+  "find": "if (t[1] === t[2]) behind.add(",
+  "replace": "if (true) behind.add(",
+  "expect_red": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す",
+  "promise": "PRM-1174",
+  "why": "ほかの枝の deny まで外れ、止める地点が表から消える",
+  "by": "skill"
  }
 ]

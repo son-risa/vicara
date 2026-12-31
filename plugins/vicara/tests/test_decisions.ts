@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scan as scanOutcomes } from "../evals/outcome_of.mts";
+import { scan as scanOutcomes, scanSource } from "../evals/outcome_of.mts";
 import { align, oldName as lnOldName, pointOf, table } from "../evals/ledger_names.mts";
 import * as LR from "../evals/ledger_read.mts";
 import * as GF from "../scripts/gate_files.mts";
@@ -473,6 +473,20 @@ test("**同じ枝が、止める地点と止めない地点に分かれていな
   assert.ok(OUT.res.size > 0, "測った地点が 0");
   const both = [...OUT.res].filter(([, v]) => v === "両方").map(([k]) => k).sort();
   assert.deepEqual(both, [], `割れている: ${pyList(both)}`);
+});
+test("決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す", () => {
+  const measure = (cond: string, rule: string): Array<[string, string[], string | undefined]> => {
+    const src = `export const RULES = ["told", "other"] as const;\nfunction f() {\n  if (${cond}) { record(d, "note", "told", { n: 0, tell_only: true }); return; }\n`
+      + `  record(d, "deny", "${rule}", { n: 0 });\n  block("x");\n}\n`;
+    const out = new Map<string, Set<"止めた" | "止めない" | "両方">>(), where = new Map<string, string>();
+    scanSource("g", src, out, where, new Map());
+    return [...out].map(([k, v]) => [k, [...v].sort(), where.get(k)]);
+  };
+  const ON = 'process.env.MAYNAE_X_STOP !== "1"';
+  assert.deepEqual(measure(ON, "told"), [["g/told", ["止めない"], "note"]]);
+  //   a deny of another rule, and a condition that is not the switch, are still counted as stops / ほかの枝の deny と、設定でない条件は、今までどおり止めると数える
+  assert.deepEqual(measure(ON, "other"), [["g/told", ["止めない"], "note"], ["g/other", ["止めた"], "deny"]]);
+  assert.deepEqual(measure("soft", "told"), [["g/told", ["止めた", "止めない"], "deny"]]);
 });
 test("**`deny` と書いた地点は止め、それ以外は止めない**（実装と突き合わせ。`crash` は行事で閉じ方が変わるので除く）", () => {
   const mis = [...OUT.res].filter(([k, v]) => OUT.where.get(k) !== "crash" && (OUT.where.get(k) === "deny") !== (v === "止めた"))

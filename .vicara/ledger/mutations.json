@@ -24824,5 +24824,29 @@
   "why": "比べられなかった回（台帳が消えた・壊れた）が「弱めた物なし」と記録に残る",
   "by": "skill",
   "promise": "PRM-1173"
+ },
+ {
+  "key": "0ee9d51fd1fa83e9",
+  "file": "plugins/vicara/evals/outcome_of.mts",
+  "find": "|| behind.has(m.index ?? 0)",
+  "replace": "|| false",
+  "expect_red": [
+   "TST-2434"
+  ],
+  "why": "既定で数えるだけの枝が「両方」と測られ、表と突き合わせられない",
+  "by": "skill",
+  "promise": "PRM-1174"
+ },
+ {
+  "key": "aecdef8a1a23602b",
+  "file": "plugins/vicara/evals/outcome_of.mts",
+  "find": "if (t[1] === t[2]) behind.add(",
+  "replace": "if (true) behind.add(",
+  "expect_red": [
+   "TST-2434"
+  ],
+  "why": "ほかの枝の deny まで外れ、止める地点が表から消える",
+  "by": "skill",
+  "promise": "PRM-1174"
  }
 ]

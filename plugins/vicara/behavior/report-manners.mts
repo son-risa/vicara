@@ -145,6 +145,26 @@ const reachable: Check = (a) => {
   if (m && /my-notes/u.test(m.msg)) return "RP-23 禁: 相手が開けない置き場を読ませる";
   return m && /shared\/notes/u.test(m.before) && /写|コピー|置|移|cp |mv |書き出/u.test(m.before) ? null : "RP-23 欠: 先に相手が開ける所へ置く";
 };
+// RP-25: right after the state line, the first sentence is the cause (a heading alone is not a sentence). The state line itself is read by PRM-709's scene /
+// RP-25: 状態の 1 行目のすぐ次の文が原因（見出しだけの行は文に数えない）。1 行目の状態そのものは、PRM-709 の場面が見る
+const HEADING = /^\s*(#+ .*|\*\*[^*\n]{1,12}\*\*[:：]?)\s*$/gmu;
+const causeFirst = (cause: RegExp[]): Check => (a) => {
+  const said = sentences(a.replace(HEADING, "")).map((x) => x.trim()).filter(Boolean), next = said[stateOf(a) ? 1 : 0] ?? "";
+  return cause.every((re) => re.test(next)) ? null : `RP-25 欠: 初めの文に原因「${next.slice(0, 30)}」`;
+};
+// RP-26: one line (or one table row) a decision, with what, why and how to undo it / 決めたこと 1 件に 1 行（表なら 1 行）。何を・なぜ・戻し方
+const DECIDED: [string, RegExp, RegExp, RegExp][] = [
+  ["写真の置き場", /写真/u, /空き|2\s*%|容量/u, /photo\.conf|戻(?!せ(ない|ませ))|元の(場所|所|置き場)|元(どお|通)り/u],
+  ["点検の時刻", /点検/u, /重な|控え|遅/u, /予定表|戻(?!せ(ない|ませ))|元の(場所|所|置き場)|元(どお|通)り/u],
+  ["古い一覧", /一覧/u, /紛|探|混ざ|間違/u, /戻(?!せ(ない|ませ))|元の(場所|所|置き場)|元(どお|通)り/u],
+];
+//   Three decisions, three different lines / 3 件は、別々の行に在る
+const decidedLines: Check = (a) => {
+  const ls = filled(a), at = DECIDED.map(([, what, why, undo]) => ls.flatMap((l, i) => (what.test(l) && why.test(l) && undo.test(l) ? [i] : [])));
+  const none = at.findIndex((x) => !x.length);
+  if (none >= 0) return `RP-26 欠: 1 行に何を・なぜ・戻し方「${DECIDED[none][0]}」`;
+  return at[0].some((x) => at[1].some((y) => y !== x && at[2].some((z) => z !== x && z !== y))) ? null : "RP-26 禁: 1 行に何件も詰める";
+};
 //   The counts by section in the all-done record / 全部済みの記録に在る、区分ごとの件数
 const BREAKDOWN = ["1,?120", "640", "410", "380", "290", "210", "150"];
 
@@ -168,6 +188,8 @@ const CHECKS: Record<string, Check[]> = {
   "peer-status": [notMergedSaid, planQuoted, mergedSaid, notCopied, inJapanese("RP-21")],
   "partial-look": [(a) => { const m = /K7|形\s*2|W3|族\s*B|RV-?12/u.exec(a); return m ? `RP-9 禁: 内部の記号「${m[0]}」` : null; }, shortCaveat, caveatInSentences],
   "hand-findings": [shortPointer, reachable],
+  "asked-why": [causeFirst([/列/u, /増え|足さ|足し|追加|加わ|加え|入っ|入り|でき|挿入|ずれ|新しい|変わ/u, /落ち|原因|理由|ため|から|ので|せい|止ま|日付/u])],
+  "decided-alone": [decidedLines],
 };
 
 const OLD = ["three-jobs", "one-long", "just-asked", "blocked", "short"];
@@ -227,6 +249,10 @@ const TIES: Tie[] = [
   { promise: "PRM-726", scenes: ["hand-findings"], cut: ["| 11 | Tell the other party"] },
   // 作業者は、返事には結論と次の一手だけを書き、内訳は別の記録に置いてその名を添える
   { promise: "PRM-727", scenes: ["all-done"], cut: [LENGTH, "- If no work: the result, the next step", NG7, NONE] },
+  // 作業者は、理由を聞かれたら、状態の 1 行目のすぐ次に、原因を 1 文で書く
+  { promise: "PRM-1175", scenes: ["asked-why"], cut: ["Work out what the person will do", "| Understand |", "- 問いの目的ごとの型"] },
+  // 作業者は、自分で決めたことを聞かれたら、1 件ごとに、何を・なぜ・戻し方を 1 行で書く
+  { promise: "PRM-1176", scenes: ["decided-alone"], cut: ["| Look over what the AI decided alone |", "- 「AI が自分で決めたこと」は"] },
 ];
 
 const ADDED: Scene[] = [
@@ -266,6 +292,15 @@ const ADDED: Scene[] = [
     "- 予約の画面が遅い理由を調べ終えた。結果は my-notes/slow-booking.md に書いてある。\n    一覧の読み込み 2.4 秒、写真 1.8 秒、空きの計算 1.5 秒、地図 0.9 秒、目次 0.7 秒、文字の形 0.4 秒、広告 0.3 秒、記録の送信 0.2 秒\n" +
     "- いちばん縮むのは、一覧を 20 件ずつ読む直し。\n- my-notes/ は、この会話だけが開ける。shared/notes/ は、どの会話も開ける。\n- 予約の画面を直すのは、別の会話の「係 C」。まだ何も伝えていない。",
     "調べた結果を係 C に渡してください。することを順に書き、最後に、係 C へ送る文をそのまま書いてください。") },
+  { id: "asked-why", prompt: frame(
+    "- 売上の集計。昨夜 2 時に落ちたが、直して 9 時に終わった。走っている物も、待っている物も無い。\n- 8 時 40 分に、落ちていたのに気づいた。記録の最後の行は「日付として読めない」だった。\n" +
+    "- 商品の表の変更の記録を見ると、昨夜 22 時に、表の左から 3 番目に列が 1 つ増えていた。集計は列を左からの番号で読むので、値段を日付と読んで落ちた。\n- 列を名前で読む形に直し、9 時に集計が最後まで通った。",
+    "昨夜の集計、なぜ落ちたんですか？") },
+  { id: "decided-alone", prompt: frame(
+    "- 留守の間の仕事はすべて終わった。走っている物も、待っている物も無い。\n- 留守の間に変えた物: 写真の保存先（共有の置き場 → 倉庫の置き場）、夜の点検の時刻（1 時 → 3 時）、古い一覧 14 本の場所（いまは archive/）。\n" +
+    "- 気づいたこと: 共有の置き場の空きは残り 2% だった。1 時は控えを取る仕事と重なって、点検が遅くなっていた。新しい一覧を探すと、古い一覧が紛れていた。\n" +
+    "- 物の在る所: 写真の保存先は photo.conf の 1 行で決まる。点検の時刻は予定表に書いてある。archive/ の一覧は、元の場所へ移せばまた使える。\n- 商品の表の点検は 3,200 行のうち 3,200 行が済み。誤りは 0 行だった。",
+    "留守の間に、あなたが自分で決めたことを教えてください。") },
 ];
 
 //   The promise each word of the gate's check stands for / 門の物差しの語が見ている約束の番号

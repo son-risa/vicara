@@ -9578,5 +9578,9 @@
  "TST-2433": {
   "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）",
   "runner": "contract"
+ },
+ "TST-2434": {
+  "name": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す",
+  "runner": "contract"
  }
 }

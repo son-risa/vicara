@@ -22396,5 +22396,58 @@
    "subject": "オーナーの頼み。許しで通した書き換えの行には file の名しか無く、どの約束を弱めたかを後から数えられなかった"
   },
   "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す（足しただけなら空。判定は変えない）"
+ },
+ "PRM-1174": {
+  "text": "決定名の結果を実装から測る器は、設定の無いときに数えるだけで抜ける枝を「止めない」と測る。後ろの deny を外すのは、同じ枝で、抜ける条件が MAYNAE_…_STOP の設定のときだけ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "docs",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "94fdb95",
+   "date": "2026-12-31",
+   "subject": "聞いた話の門と意図の門を数えるだけに変えた（オーナーの決め、12-31）。同じ枝が、既定では数え、設定で止める"
+  },
+  "check": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す"
+ },
+ "PRM-1175": {
+  "text": "作業者は、理由を聞かれたら、状態の 1 行目のすぐ次に、原因を 1 文で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "f8039bc",
+   "date": "2026-12-31",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / asked-why: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1176": {
+  "text": "作業者は、自分で決めたことを聞かれたら、1 件ごとに、何を・なぜ・戻し方を 1 行で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "f8039bc",
+   "date": "2026-12-31",
+   "subject": "report-manners の本文の約束（文は maynae）"
+  },
+  "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / decided-alone: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
  }
 }

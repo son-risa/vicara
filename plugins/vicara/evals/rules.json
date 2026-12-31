@@ -1194,7 +1194,7 @@
     "旧名": "deny_partial_test_claim"
    },
    "hearsay-guard/proxy_metric": {
-    "decision": "deny",
+    "decision": "note",
     "条": "hearsay-guard/代理指標を本体の測定として出さない",
     "旧名": "deny_proxy_metric"
    },
@@ -1209,7 +1209,7 @@
     "旧名": "deny_truncated_claim"
    },
    "hearsay-guard/unverified_hearsay": {
-    "decision": "deny",
+    "decision": "note",
     "条": "hearsay-guard/確かめていない根拠で断定しない",
     "旧名": "deny_unverified_hearsay"
    },
@@ -1254,7 +1254,7 @@
     "旧名": "deny_intent_words_unreadable"
    },
    "intent-guard/unprobed": {
-    "decision": "deny",
+    "decision": "note",
     "条": "intent-guard/意図を言うなら、否定する側を先に見る",
     "旧名": "deny_intent_unprobed"
    },
