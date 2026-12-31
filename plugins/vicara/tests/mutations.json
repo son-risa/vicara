@@ -4558,7 +4558,7 @@
   "find": "  const owner_allow = tp ? ownerAllow(turnUserText(tailLines(tp))) : null;",
   "replace": "  const owner_allow = tp ? ownerAllow(tailLines(tp).join(\"\\n\")) : null;",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す",
-  "promise": "PRM-196",
+  "promise": "PRM-1181",
   "why": "★ **ターンの頭の利用者の発言に絞らないと、他のセッションの知らせや自動の知らせの中の allow ROUND で通る**（2026-10-22、オーナーさん: 巡の上限を切るのは利用者だけ）",
   "by": "skill"
  },
@@ -4567,7 +4567,7 @@
   "find": "  const m = OWNER_ALLOW.exec(said);",
   "replace": "  const m = /\\ballow\\s+ROUND/.exec(said) ? [\"\", \"\"] : null;",
   "expect_red": "査読の輪の記録（TypeScript）: 巡は follows をたどり、指摘は行を字面で指し、助言の表は最初に合った行を採る",
-  "promise": "PRM-196",
+  "promise": "PRM-1181",
   "why": "★ **理由を拾わないと、利用者が書いた許しの訳が台帳に残らない**（2026-10-22）",
   "by": "skill"
  },
@@ -4576,7 +4576,7 @@
   "find": "const OWNER_ALLOW = /(?<![`\\w])allow\\s+ROUND\\b(?!`)(?:[:：][ \\t]*|[ \\t]*)(?![ \\t<:：])(.*)/;",
   "replace": "const OWNER_ALLOW = /allow\\s+ROUND\\b[:：]?[ \\t]*(.*)/;",
   "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す**（課題文の行・他のセッションや自動の知らせの語では通さない）",
-  "promise": "PRM-196",
+  "promise": "PRM-1181",
   "why": "★ **引用と書きかけを外さないと、門の文を引いて聞き返しただけで許しになる**（2026-10-22、査読の任意 1）",
   "by": "skill"
  },

@@ -44,7 +44,7 @@
   }
  ],
  "vendor": {
-  "commit": "1cc7e91d36666abd7c1b33fd7684ee728b8673b8",
+  "commit": "19998d6425c79bf1bd824c813c8c97acaae05679",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -79,7 +79,7 @@
    "hooks/list-guard.mts": "f16e0dccb72bd27654d0b3be8943ad8db0c7d362b641b6a5f64f5f35192bd341",
    "hooks/npm-age-guard.mts": "44ea7a2505579ffad5c77376bbb4319d9293d3c85f8399717546fa93c938bee2",
    "hooks/payload-guard.mts": "6f040638ce5734f709427dc48145b7a280a0967b311958b8bd492fc44c94633f",
-   "hooks/peer-guard.mts": "153c1bfac481647cbdffce935459c3b3438839d377b3e4376487f59c6b940e58",
+   "hooks/peer-guard.mts": "86df47f662aaecb8ba7caa467af5a84384be2fe794ad0ae44a9d5d7a7245c2fa",
    "hooks/plain-note.mts": "758c2de013da724e8f717a625264d557b32ccfe53688299a1558e16d9ea87ea8",
    "hooks/pr-guard.mts": "5b1fa3b3e0c3b5e99fdd93ca10e67892d4633ede5bb69223456f09be2ee16317",
    "hooks/progress-guard.mts": "364e91332997351abf0803ce2b92c0ece41048d2c43dfe3f1a1b05ea8f7c037d",
@@ -94,7 +94,7 @@
    "hooks/stall-watch.mts": "0090a5a575a1ad0152b43e2490d58b61cf91f4480f7455fd4f66293af2d439ce",
    "hooks/token-advice.mts": "7a8b0f7af20264bcc2e9b319c5b800b432d28cec76f865b3ee1284e9d237ae4c",
    "hooks/transcript-guard.mts": "e0edde1f8a476911bc12d333e1939daa6df0e6b388f07f8e16084587c0e4c185",
-   "data/gate_messages.json": "7a6c0d208d959fda5cc6680c82604e1562f71df46b1592178455cb6606c4c69f",
+   "data/gate_messages.json": "a9a290d337a08de0cd1c612fed8c8c49567e26e1d3180675a39d47948ca6cec4",
    "bin/plain-lint.mjs": "59b17507be19457599fe1e8ee9464f54e4f15fe773f2a9c4dc68c4390d4005f5",
    "agents/blind-reader.md": "e3c0c69e32be7bf41555ff123ddde879f97d56e0a732946a774351a4454cca2f",
    "agents/clusterer.md": "fb9a8f0ef2a50b7a9fee46299b5233cb6ad4d5e81b5e415fcac569ffcd94fdc0",
@@ -135,7 +135,7 @@
    "hooks/list-guard.mts": 4,
    "hooks/npm-age-guard.mts": 2,
    "hooks/payload-guard.mts": 8,
-   "hooks/peer-guard.mts": 92,
+   "hooks/peer-guard.mts": 102,
    "hooks/plain-note.mts": 6,
    "hooks/pr-guard.mts": 113,
    "hooks/progress-guard.mts": 71,
@@ -425,6 +425,7 @@
     "pass/round_cause_ci",
     "pass/round_continue",
     "pass/round_off",
+    "pass/round_reported",
     "pass/verdict",
     "pass/vm_none",
     "skip/no_pending_dir",
