@@ -467,14 +467,13 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 ### 査読役を起こす前の番人 (peer-guard)
 
-門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているとき、続けてよいと言えるのはオーナーだけにする。
+門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているときは起動を止める。通すのは、オーナーが許したときか、起動の文に理由が書いてあるときだけにする。理由で通したときは、理由を記録に残してオーナーに知らせる。
 
 - 設計: D-06, D-22, D-32
 - 的が壊す file: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
 - 約束 14・試験 29・的 31
 
   - PRM-76: 点検の知らせを会話の始めに出す
-  - PRM-196: 査読の巡の助言の止め（条11）を抜けられるのは利用者だけ
   - PRM-198: 利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す
   - PRM-389: 査読の巡の許しは、オーナーがターンの頭に続けて何通か送ったとき、前の通に書いた許しも読む
   - PRM-926: 門番の判定の行は、書き方が揺れても読み、散文は判定と読まない
@@ -487,6 +486,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-937: 門番の起動の許しは期限（6 時間）の内だけ効き、短すぎる FOUND の札は札と読まない
   - PRM-957: peer-guard は、体の frontmatter の name で体を見分け、file の名と違っても審査の費用の線を当てる
   - PRM-1138: 門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を、門番が始まる…
+  - PRM-1181: 査読の巡の助言の止め（条11）を通す allow ROUND は、そのターンの頭の利用者自身の発言からだけ読み、後ろの文を理由として台帳に残す
 
 ### 査読の起動の記録 (review-recorder)
 

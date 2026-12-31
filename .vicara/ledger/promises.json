@@ -4371,7 +4371,19 @@
  },
  "PRM-196": {
   "text": "査読の巡の助言の止め（条11）を抜けられるのは利用者だけ。そのターンの頭の利用者自身の発言に allow ROUND があるときだけ通し、後ろの文を理由として台帳に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の語では通さない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "助言の止めを越える道が、利用者の語だけでなくなった（オーナーの決め、2026-12-31。maynae #149、PRM-627: 理由の行 ANOTHER ROUND で通し、利用者に知らせる）。allow ROUND を利用者自身の発言からだけ読む部分は PRM-1181 へ移す",
+   "date": "2026-12-31",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1181"
+   ]
+  },
+  "no_target": "引退した約束",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -22449,5 +22461,22 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / decided-alone: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+ },
+ "PRM-1181": {
+  "text": "査読の巡の助言の止め（条11）を通す allow ROUND は、そのターンの頭の利用者自身の発言からだけ読み、後ろの文を理由として台帳に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の allow ROUND では通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "814e724",
+   "date": "2026-12-31",
+   "subject": "PRM-196 の後継（助言を越える道に、理由の行 ANOTHER ROUND が加わった。オーナーの決め）"
+  },
+  "check": "条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す（課題文の行・他のセッションや自動の知らせの語では通さない）"
  }
 }

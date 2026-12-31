@@ -127,6 +127,7 @@
    "deny_round_other_tree",
    "deny_round_crash",
    "pass_allow_round",
+   "pass_round_reported",
    "pass_round_off",
    "pass_round_cause_ci",
    "deny_round_cause_unverified",
@@ -1287,6 +1288,11 @@
     "decision": "pass",
     "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
     "旧名": "pass_allow_round"
+   },
+   "peer-guard/round_reported": {
+    "decision": "pass",
+    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
+    "旧名": "pass_round_reported"
    },
    "peer-guard/round_off": {
     "decision": "pass",

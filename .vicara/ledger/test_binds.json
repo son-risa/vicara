@@ -151,7 +151,7 @@
    "TS の試験 test_plain_check.ts: 使い道の手筋: 手書きの 1 行の長さ、メールの件名と結び",
    "TS の試験 test_plain_check.ts: 人に渡す文書の file: .md・.txt と handoff・docs の下、プログラムと台帳は除く"
   ],
-  "PRM-196": [
+  "PRM-1181": [
    "TS の試験 test_gate_peer_vicara.ts: peer-guard: 条11: そのターンの利用者自身の発言に `allow ROUND` があれば、助言が止めるでも通す（後ろの文を理由として台帳に残す）",
    "TS の試験 test_review_rounds.ts: 利用者の許し: allow ROUND の後ろの文を理由に返す。無ければ null。後ろが空でも許し"
   ],
