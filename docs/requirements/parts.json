@@ -221,8 +221,8 @@
     "ja": "査読役を起こす前の番人"
    },
    "req": {
-    "en": "Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, only the owner can let it go on.",
-    "ja": "門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているとき、続けてよいと言えるのはオーナーだけにする。"
+    "en": "Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, the start is stopped unless the owner allows it, or the request gives a written reason. A written reason is recorded and the owner is told.",
+    "ja": "門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているときは起動を止める。通すのは、オーナーが許したときか、起動の文に理由が書いてあるときだけにする。理由で通したときは、理由を記録に残してオーナーに知らせる。"
    }
   },
   "review-recorder": {

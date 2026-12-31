@@ -350,9 +350,9 @@ test("peer-guard: **条11: allow ROUND は利用者自身の発言からだけ�
   const mixed = r11("FOLLOWS: " + K2 + "\nFOLLOWS: " + KNONE, "allow ROUND 急ぐ");
   const quote = r11("FOLLOWS: " + K2, "`allow ROUND` って何？");
   const placeholder = r11("FOLLOWS: " + K2, "allow ROUND: <理由>");
-  assert.ok(self.includes("advises not to go on") && self.includes("ask the user") && peer.includes("advises not to go on")
+  assert.ok(self.includes("advises not to go on") && self.includes("ANOTHER ROUND: ") && peer.includes("advises not to go on")
     && note.includes("advises not to go on") && allowNone.includes("not in the record store")
-    && mixed.includes("advises not to go on") && quote.includes("advises not to go on") && placeholder.includes("advises not to go on"),
+    && mixed.includes("not in the record store") && quote.includes("advises not to go on") && placeholder.includes("advises not to go on"),
   `課題文=${self.slice(0, 80)} ／ 他のセッション=${peer.slice(0, 80)} ／ 自動の知らせ=${note.slice(0, 80)} ／ 記録が無い=${allowNone.slice(0, 80)} ／ 混ざる=${mixed.slice(0, 80)} ／ 引用=${quote.slice(0, 80)} ／ 書きかけ=${placeholder.slice(0, 80)}`);
 });
 //   `CAUSE: ci` (2026-12-05, amate PR #499; moved from maynae's test): a round closed with 0 findings (KCLOSED at round 1's commit; the

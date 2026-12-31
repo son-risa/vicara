@@ -184,12 +184,12 @@ Keep review records in one shape, count the rounds from them, and advise whether
 
 ### Limits on starting reviewers (peer-guard)
 
-Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, only the owner can let it go on.
+Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, the start is stopped unless the owner allows it, or the request gives a written reason. A written reason is recorded and the owner is told.
 
 - Design: D-06, D-22, D-32
 - Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
 - 14 promises, 29 tests, 31 targets
-- Promises: PRM-76, PRM-196, PRM-198, PRM-389, PRM-926, PRM-928, PRM-929, PRM-931, PRM-932, PRM-933, PRM-936, PRM-937, PRM-957, PRM-1138
+- Promises: PRM-76, PRM-198, PRM-389, PRM-926, PRM-928, PRM-929, PRM-931, PRM-932, PRM-933, PRM-936, PRM-937, PRM-957, PRM-1138, PRM-1181
 
 ### Recording reviews (review-recorder)
 
