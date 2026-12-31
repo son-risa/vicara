@@ -790,6 +790,35 @@ test("**ledger-watch: Bash が約束を消しても、利用者の allow PROMISE
   lwSaid("続けて");
 });
 
+//   The row of an allowed Bash rewrite named only the file (2026-12-31, the owner: keep the promise numbers too) /
+//   許しで通した Bash の行には file の名しか無かった（2026-12-31、オーナー: 約束の番号も残す）
+test("**ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）", () => {
+  const row = (sid: string, rule: string): Row => lwRows().filter((r) => r.session === sid && r.event === "PostToolUse" && r.rule === rule).pop() ?? {};
+  const gone = lwcEdit((j) => { delete j["PRM-84"]; });
+  const more = lwcEdit((j) => { j["PRM-9999"] = { ...j["PRM-84"], text: "足しただけ" }; });
+  lwSaid("allow PROMISE で消してください");
+  const [a] = lwCall("Bash", BASH_W, () => lwW(LWCL, gone), { cwd: LWC, sid: "T-lwid1" });
+  lwW(LWCL, LWC0);
+  const [b] = lwCall("Bash", BASH_W, () => lwW(LWCL, more), { cwd: LWC, sid: "T-lwid2" });
+  lwW(LWCL, LWC0);
+  //   Nothing to compare with (the ledger gone, or not JSON): no field, never [] / 比べられない（台帳が無い・JSON でない）なら欄を置かない。[] にしない
+  lwCall("Bash", BASH_W, () => rmSync(LWCL), { cwd: LWC, sid: "T-lwid4" });
+  lwW(LWCL, LWC0);
+  lwCall("Bash", BASH_W, () => lwW(LWCL, "{"), { cwd: LWC, sid: "T-lwid5" });
+  lwW(LWCL, LWC0);
+  for (const s of ["T-lwid4", "T-lwid5"]) assert.deepEqual([row(s, "user_allowed").rule, "promises" in row(s, "user_allowed")], ["user_allowed", false], s);
+  //   The gate's own row passes the file, and the core, asked for the record alone, would say deny: the call still passes /
+  //   門の記録が file を通す。記録のためだけに聞いた芯は deny と答えるが、それでも通す
+  lwSaid("続けて");
+  const [c] = lwCall("Bash", BASH_W, () => { lwGateRow("Bash", "T-lwid3", "allow_promise"); lwW(LWCL, gone); }, { cwd: LWC, sid: "T-lwid3" });
+  const kept = lwRead(LWCL) === gone;
+  lwW(LWCL, LWC0);
+  assert.ok(!blocked(a) && !blocked(b) && !blocked(c) && kept, `a=${cut(a, 120)} b=${cut(b, 120)} c=${cut(c, 120)} 残った=${kept}`);
+  assert.deepEqual([row("T-lwid1", "user_allowed").promises, row("T-lwid2", "user_allowed").promises, row("T-lwid3", "gate_passed").promises],
+    [["PRM-84"], [], ["PRM-84"]]);
+  assert.equal(lwcLeft("T-lwid1").length + lwcLeft("T-lwid3").length, 0, "控えが残った");
+});
+
 //   A standing allow with an end date (2026-11-22, owner; the same reading as the core's standingAllowed) /
 //   期限つきの許し（2026-11-22、オーナーさん。芯の standingAllowed と同じ読み方）
 test("**ledger-watch: 前のターンの利用者の `allow PROMISE until 日付` が切れていなければ、Bash が約束を消しても戻さずに通す**（期限切れなら戻す）", () => {

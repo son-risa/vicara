@@ -1792,19 +1792,25 @@ function main(d: Payload): void {
 
   /** Write the passed files, by reason (**the rule written as letters**: the contract test matches them with the table's points) /
    *  通した file を、理由ごとに台帳に書く（**rule は字面で書く**。契約試験が表の地点と突き合わせる） */
+  /** The weakened promises in the core's answer: a list, [] when it only added, null when it could not compare (a ledger gone or not JSON) /
+   *  芯の答えの、弱めた約束。並びが在ればそれ、足しただけなら []、比べられなかった（台帳が無い・JSON でない）なら null */
+  const weakIn = (v: Payload): string[] | null => Array.isArray(v.promises) ? v.promises.map(String) : v.rule === "promise_add" ? [] : null;
   const noteOk = (ok: [string, string][], info: Info, extra: Payload, weak: Map<string, string[]> = new Map()): void => {
     for (const [p, why] of ok) {
       const x = { ...extra, file: nameOf(p, info) };
-      if (why === "gate_passed") record(d, "pass", "gate_passed", x);
-      else if (why === "user_allowed") record(d, "pass", "user_allowed", x);
+      //   A Bash command's row carries the weakened promises too ([]: compared, none weakened; no field: not compared) /
+      //   Bash の行にも弱めた約束の番号を載せる（[] は比べて弱めた物が無い、欄が無いのは比べていない）
+      const ids = weak.has(p) ? { promises: weak.get(p) } : {};
+      if (why === "gate_passed") record(d, "pass", "gate_passed", { ...x, ...ids });
+      else if (why === "user_allowed") record(d, "pass", "user_allowed", { ...x, ...ids });
       //   The standing allow is told apart by `standing` (its last day) and the weakened promises (Fable's review, 2026-11-22) /
       //   期限つきの許しは `standing`（最後の日）と弱めた約束で見分ける（Fable の査読、2026-11-22）
-      else if (why === "user_allowed_standing") record(d, "pass", "user_allowed", { ...x, standing: standingDay(), promises: weak.get(p) ?? [] });
+      else if (why === "user_allowed_standing") record(d, "pass", "user_allowed", { ...x, standing: standingDay(), ...ids });
       else if (why === "git_moved") record(d, "pass", "git_moved", x);
       else if (why === "git_union") record(d, "pass", "git_union", x);
       else if (why === "git_remote_main") record(d, "pass", "git_remote_main", x);
       else if (why === "worktree_gone") record(d, "pass", "worktree_gone", x);
-      else if (why === "core_compared") record(d, "pass", "core_compared", x);
+      else if (why === "core_compared") record(d, "pass", "core_compared", { ...x, ...ids });
       else if (why === "publish_tightened") record(d, "pass", "publish_tightened", x);
       else record(d, "pass", "restored", x);
     }
@@ -1833,7 +1839,7 @@ function main(d: Payload): void {
     const now = fingerprints(Object.keys(before));
     const heads: Record<string, string | null> = Object.fromEntries(pyIter(roots).map((r) => [r, headOf(r as string)]));
     const ok: [string, string][] = [], bad: string[] = [], reverted: [string, string[]][] = [];
-    const standingWeak = new Map<string, string[]>();
+    const weakened = new Map<string, string[]>();
     //   Roots where the same call also changed a file of the promise gate (its core): the core is not trusted there (review, 2026-11-19) /
     //   同じ呼び出しが約束の門の file（芯）も変えた根: そこでは芯を信じない（査読、2026-11-19）
     const coreMoved = new Set([...info].filter(([q, [g, , r]]) => g === "promise" && !isPromiseLedger(r) && Object.hasOwn(before, q)
@@ -1906,7 +1912,8 @@ function main(d: Payload): void {
             : comparePromise(d, root as string, rel, p, kept);
           if (v && v.decision === "pass") {
             why = v.rule !== "allow_promise" ? "core_compared" : typeof v.standing === "string" ? "user_allowed_standing" : "user_allowed";
-            if (why === "user_allowed_standing") standingWeak.set(p, Array.isArray(v.promises) ? v.promises.map(String) : []);
+            const ids = weakIn(v);
+            if (ids) weakened.set(p, ids);
           }
           else if (v && v.decision === "deny") {
             //   A ledger replaced by a link is put back as a file (copying through the link would overwrite its target) /
@@ -1944,10 +1951,23 @@ function main(d: Payload): void {
       vetAdd(toVet);
     });
     markSeen(roots);
+    //   **Which promises an allowed Bash command weakened** (2026-12-31, the owner): the gate row and the user's word pass the file before the
+    //   comparison, so the row said only the file. Compared here for the record alone: the verdict above stands whatever the core answers /
+    //   **許しで通した Bash がどの約束を弱めたか**（2026-12-31、オーナー）。門の行と利用者の語は比べる前に file を通すので、行には file の名しか
+    //   残らなかった。ここでは記録のためだけに比べる。芯が何と答えても、上の判定は変えない
+    for (const [p, why] of ok) {
+      const c = isDict(get(snap, "kept")) ? get(get(snap, "kept"), p) : null;
+      const [, root, rel] = info.get(p) ?? offList(p);
+      if ((why !== "gate_passed" && why !== "user_allowed") || typeof c !== "string" || !root || weakened.has(p) || coreMoved.has(root as string)) continue;
+      const v = comparePromise(d, root as string, rel as string, p, c);
+      if (!v) break;   // the core does not answer: not asked again, the gate has 10 s / 芯が答えない: 残りは聞かない（門は 10 秒で切られる）
+      const ids = weakIn(v);
+      if (ids) weakened.set(p, ids);
+    }
     for (const c of Object.values(isDict(get(snap, "kept")) ? get(snap, "kept") as Payload : {})) {
       try { unlinkSync(c as string); } catch { /* already gone / もう無い */ }
     }
-    noteOk(ok, info, { tool }, standingWeak);
+    noteOk(ok, info, { tool }, weakened);
     if (!bad.length && !ok.length && !reverted.length) {
       record(d, "pass", "unchanged", { tool, files: Object.keys(before).length });
       return;
@@ -1956,7 +1976,7 @@ function main(d: Payload): void {
     //   **期限つきの許しで通したものを利用者に知らせる**（Fable の査読、2026-11-22。でないと 14 日分を誰も見ない）
     const byStanding = ok.filter(([, why]) => why === "user_allowed_standing").map(([p]) => p);
     const tell = byStanding.length ? { systemMessage: text("ledger-watch.standing_pass", { until: standingDay() ?? "-", files: show(byStanding, info),
-      promises: byStanding.flatMap((p) => standingWeak.get(p) ?? []).join("、") || "-" }) } : {};
+      promises: byStanding.flatMap((p) => weakened.get(p) ?? []).join("、") || "-" }) } : {};
     const changed = bad.length ? text("ledger-watch.changed", { files: show(bad, info), words: wordsFor(bad, info, pending) }) : "";
     if (reverted.length) {
       //   One row and one reply: the files changed without a gate in the same call ride on it (they still wait in pending for the Stop) /

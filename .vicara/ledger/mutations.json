@@ -24788,5 +24788,41 @@
   "why": "作業中の木が名指す版の器で、点検の複製の的を当てることになる",
   "by": "skill",
   "promise": "PRM-1168"
+ },
+ {
+  "key": "04cfed32db12ce8f",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "weak.has(p) ? { promises: weak.get(p) } : {};",
+  "replace": "weak.has(p) && false ? { promises: weak.get(p) } : {};",
+  "expect_red": [
+   "TST-2433"
+  ],
+  "why": "許しで通した Bash の行に file の名しか残らず、どの約束を弱めたかを後から数えられない",
+  "by": "skill",
+  "promise": "PRM-1173"
+ },
+ {
+  "key": "42c811c257060f6f",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "if ((why !== \"gate_passed\" && why !== \"user_allowed\") ||",
+  "replace": "if (why !== \"user_allowed\" ||",
+  "expect_red": [
+   "TST-2433"
+  ],
+  "why": "約束の門の記録で通した書き換えでは比べず、弱めた約束の番号が残らない",
+  "by": "skill",
+  "promise": "PRM-1173"
+ },
+ {
+  "key": "e62d947469e52033",
+  "file": "plugins/vicara/hooks/ledger-watch.mts",
+  "find": "v.rule === \"promise_add\" ? [] : null",
+  "replace": "v.rule === \"promise_add\" ? [] : []",
+  "expect_red": [
+   "TST-2433"
+  ],
+  "why": "比べられなかった回（台帳が消えた・壊れた）が「弱めた物なし」と記録に残る",
+  "by": "skill",
+  "promise": "PRM-1173"
  }
 ]

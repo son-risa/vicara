@@ -17783,5 +17783,32 @@
   "promise": "PRM-1168",
   "why": "作業中の木が名指す版の器で、点検の複製の的を当てることになる",
   "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "weak.has(p) ? { promises: weak.get(p) } : {};",
+  "replace": "weak.has(p) && false ? { promises: weak.get(p) } : {};",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）",
+  "promise": "PRM-1173",
+  "why": "許しで通した Bash の行に file の名しか残らず、どの約束を弱めたかを後から数えられない",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "if ((why !== \"gate_passed\" && why !== \"user_allowed\") ||",
+  "replace": "if (why !== \"user_allowed\" ||",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）",
+  "promise": "PRM-1173",
+  "why": "約束の門の記録で通した書き換えでは比べず、弱めた約束の番号が残らない",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/ledger-watch.mts",
+  "find": "v.rule === \"promise_add\" ? [] : null",
+  "replace": "v.rule === \"promise_add\" ? [] : []",
+  "expect_red": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）",
+  "promise": "PRM-1173",
+  "why": "比べられなかった回（台帳が消えた・壊れた）が「弱めた物なし」と記録に残る",
+  "by": "skill"
  }
 ]
