@@ -22379,5 +22379,22 @@
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
   "check": "TS の試験 test_behavior_scenes_policies.ts: policies / p01-decide-and-say: 方針に従った答えは通り、1 か所を崩した答えは、崩した所を理由に書いて外れる"
+ },
+ "PRM-1173": {
+  "text": "ledger-watch は、利用者の許しの語か約束の門の記録で通した Bash の台帳の書き換えにも、弱めた約束の番号を記録の行に残す。弱めた物が無ければ空の並びを残し、比べられなければ欄を置かない。通すか止めるかは変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "ledger-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "0b3b3e6",
+   "date": "2026-12-31",
+   "subject": "オーナーの頼み。許しで通した書き換えの行には file の名しか無く、どの約束を弱めたかを後から数えられなかった"
+  },
+  "check": "TS の試験 test_gate_ledger-watch.ts: ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す（足しただけなら空。判定は変えない）"
  }
 }

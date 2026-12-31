@@ -9574,5 +9574,9 @@
  "TST-2432": {
   "name": "TS の試験 test_ci_local.ts: 手元 CI: 変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる（印も残さない）",
   "runner": "contract"
+ },
+ "TST-2433": {
+  "name": "TS の試験 test_gate_ledger-watch.ts: **ledger-watch: 許しの語か門の記録で通した Bash の書き換えも、弱めた約束の番号を行に残す**（足しただけなら空。判定は変えない）",
+  "runner": "contract"
  }
 }

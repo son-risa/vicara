@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 886 active promises. 0 targets are not tied to a promise yet.
+56 parts, 887 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -103,8 +103,8 @@ If the ledger or a gate file changes by a route that skipped the gates, notice i
 
 - Design: D-05, D-06, D-22, D-33
 - Files the targets break: `plugins/vicara/data/watch-extra.json`, `plugins/vicara/hooks/ledger-watch.mts`, `plugins/vicara/hooks/promise-guard.mts`, `vicara/oss/publish-shape.mts`
-- 43 promises, 86 tests, 134 targets
-- Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452, PRM-828, PRM-829, PRM-830, PRM-831, PRM-997, PRM-1090, PRM-1111
+- 44 promises, 87 tests, 137 targets
+- Promises: PRM-175, PRM-176, PRM-177, PRM-189, PRM-230, PRM-234, PRM-235, PRM-237, PRM-238, PRM-239, PRM-243, PRM-245, PRM-246, PRM-247, PRM-248, PRM-249, PRM-250, PRM-251, PRM-252, PRM-253, PRM-278, PRM-280, PRM-281, PRM-283, PRM-286, PRM-290, PRM-344, PRM-375, PRM-377, PRM-378, PRM-379, PRM-380, PRM-381, PRM-382, PRM-448, PRM-452, PRM-828, PRM-829, PRM-830, PRM-831, PRM-997, PRM-1090, PRM-1111, PRM-1173
 
 ### Guarding the anchors (anchor-guard)
 
