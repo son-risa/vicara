@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 890。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 893。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -38,7 +38,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 - 設計: D-05, D-17, D-22, D-30, D-31
 - 的が壊す file: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/mutation-parts.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
-- 約束 33・試験 68・的 162
+- 約束 36・試験 68・的 175
 
   - PRM-44: 本番の命令（手元 CI・GitHub の CI・空いている時の点検）は、何かを当てる前に必ず錨を確かめる（--no-anchors を付けない）
   - PRM-45: 点検が群れごと KILL しても、走らせ役・写し・印を残さない（走らせ役は別の組なので、入口が書いた組の file から止める）
@@ -73,6 +73,9 @@ vicara がしなければならないことを、部品ごとに並べます。�
   - PRM-1167: 空いている時の点検は、どの束も重い走行の枠の札を 1 枚持って走らせ、束ごとに返す
   - PRM-1169: vicara の道具（手元 CI・空いている時の点検・報告・台帳の作り直し・束の照らし・走行の比べ）が使う、的の鍵・台帳の読み方・repo の写しの作り方・走行の記録の残し方は、その木の mutation.yml が名指す版の req-t…
   - PRM-1170: 残してある req-tools の folder から道具の file が消えていれば、取り直して丸ごと入れ替える
+  - PRM-1177: 約束の門の芯は、\`sed -n \<行\>p\` で file を見る段を \`cat\` と同じに読み、台帳を \`cat\` で一時の置き場のただの写しに出して見るだけの命令を止めない
+  - PRM-1178: 約束の門の芯は、読むだけだと言い切れない \`sed\` の命令（引用や展開の中・\`-i\`・\`sed\` の決め直し）と、写しに出す形から外れた命令（後ろに書く命令・次の行・決めていない名・\`..\`）を、今までどおり止める
+  - PRM-1179: 約束の門の芯が一時の写しと見るのは、リンクをたどっても /tmp の下に在り、ほかの名と中身を分け合わず、git の repo の中に無い所だけ
 
 ### 差分から的を選ぶ (select)
 

@@ -22,7 +22,8 @@
 // 守らない。契約試験と的が見る。
 
 import { createHash } from "node:crypto";
-import { posix } from "node:path";
+import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
+import { dirname, join, posix } from "node:path";
 import { lastUserText } from "./anchor-gate.ts";
 import { weakened } from "./promises.ts";
 
@@ -234,7 +235,56 @@ function bashWritesOther(cmd: string): string | null {
 //   が台帳の書き換えとして止まった（書く形は 1 つの段に、名前は別の段に）。パイプのどの部分も読む命令で始まり、リダイレクト・`$(`・逆引用符・
 //   プロセス置換の無い段を読むだけとする。ほかの段（`for`・`cd`・変数・`| xargs`）の名前は、これまでどおり命令全体の書く形と合わせて見る。
 const READ_ONLY_PART = /^(?:command\s+)?(?:ls|cat|head|tail|wc|grep|egrep|fgrep|rg|jq|diff|cmp|stat|file|du|cut|git\s+(?:log|show|diff|status|ls-files|blame|cat-file))(?:\s|$)/;
-export function withoutReadSteps(cmd: string): string {
+//   **`sed -n <lines>p` is read as `cat`** (2026-12-31, the owner): printing some lines of the ledger is a read as well, and `sed … -i` used to be found
+//   across the steps (`sed -n 5p <ledger>; grep -i x y`). Only in a command whose every character is certain to split the way the shell does: whole
+//   quotes, no expansion, no redirect, no group, one line, and no other use of the word `sed`.
+//   **`sed -n <行>p` は `cat` と読む**（2026-12-31、オーナー）: 台帳の何行かを見るのも読むだけで、`sed … -i` の形が段をまたいで見つかって止まっていた
+//   （`sed -n 5p <台帳>; grep -i x y`）。読み替えるのは、殻と同じに段を分けられると言い切れる命令だけ: 引用が閉じ、展開・リダイレクト・括弧が無く、
+//   1 行で、`sed` という語のほかの使い方が無い物
+const CERTAIN = /^(?:'[^'\n]*'|"(?:[^"\\`$\n]|\\[^\n])*"|[^'"\\`$\n<>(){}#])*$/;
+const PATHS = String.raw`(?:\s+(?!-)[\w./~@%+,:-]+)`;
+const SED_LINES = new RegExp(String.raw`^\s*sed\s+-n\s+(['"]?)\d+(?:,\d+)?p\1(${PATHS}*)\s*$`);
+function sedAsCat(cmd: string): string {
+  if (!CERTAIN.test(cmd.trim())) return cmd;
+  if (/\bsed\b(?!\s+-n\s+['"]?\d)/.test(cmd)) return cmd;
+  const parts = cmd.trim().match(/(?:'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^'"\\;&|])+|[;&|]+/g) ?? [];
+  return parts.map((part) => part.replace(SED_LINES, " cat$2 ")).join("");
+}
+//   **A command that only takes the ledger out into a temporary file** (2026-12-31, the owner): one `cat` with one redirect to a path under `/tmp`, written
+//   out or after one letter set to it at the start, then at most commands that look at a file. The whole command must have this form.
+//   **台帳を一時の file に出すだけの命令**（2026-12-31、オーナー）: `cat` が 1 つで、リダイレクトの先が `/tmp` の下の道（そのまま書くか、頭で 1 字の名に決めた
+//   物）で、後ろは file を見る命令だけ。命令の全体がこの形の物に限る
+const TEMP = String.raw`/(?:private/)?tmp/[\w.@%+,:/-]+`;
+const TAKE_OUT = new RegExp(String.raw`^\s*(?:([A-Z])=(${TEMP})\s*(?:;|&&)\s*)?cat${PATHS}+\s*>\s*(?:(${TEMP})|\$([A-Z])(/[\w.@%+,:/-]+))`
+  + String.raw`(?:\s*(?:;|&&)\s*(?:wc|ls|head|tail)(?:\s+[\w./~@%+,:$-]+)*)*\s*$`);
+/** Whether a path is a plain copy in a temporary folder: links followed, it stays there, no other name shares it, and no git repository holds it (a
+ *  ledger changed in a clone there could be pushed by a later command that no gate looks at)
+ *  道が一時の置き場のただの写しか: リンクをたどってもそこに在り、ほかの名と中身を分け合わず、git の repo の中に無い（そこの clone で変えた台帳は、
+ *  どの門も見ない後の命令で push できる） */
+export function plainCopy(path: string): boolean {
+  let at = path;
+  while (!existsSync(at)) { if (lstatSync(at, { throwIfNoEntry: false })) return false; at = dirname(at); }
+  if (at === path && statSync(at).nlink !== 1) return false;
+  try { at = realpathSync(at); } catch { return false; }
+  if (!/^\/(?:private\/)?tmp\//.test(`${at}/`)) return false;
+  for (; at !== dirname(at); at = dirname(at)) if (existsSync(join(at, ".git"))) return false;
+  return true;
+}
+type IsCopy = (path: string) => boolean;
+function takesOut(cmd: string, isCopy: IsCopy): boolean {
+  const m = TAKE_OUT.exec(cmd);
+  if (!m) return false;
+  if (m[4] !== undefined && m[4] !== m[1]) return false;
+  const to = m[3] ?? m[2] + m[5];
+  if (to.split("/").includes("..")) return false;
+  return isCopy(to);
+}
+export function withoutReadSteps(cmd0: string, isCopy: IsCopy = plainCopy): string {
+  //   Both new forms are for a command on one line only: a next line is another command, and `\s` reads it as more words (review d8d43a26) /
+  //   新しい 2 つの形は、1 行の命令だけ: 次の行は別の命令なのに、`\s` は語の続きと読む（査読 d8d43a26）
+  const oneLine = !/[\n\r]/.test(cmd0.trim());
+  if (oneLine && takesOut(cmd0, isCopy)) return "";
+  const cmd = oneLine ? sedAsCat(cmd0) : cmd0;
   return cmd.split(/;|&&|\|\||\n/).filter((step) => {
     const s = step.trim();
     //   A lone `&` (a background step) keeps the step: what follows it is another command. So do options that write or run something
@@ -248,8 +298,8 @@ export function withoutReadSteps(cmd: string): string {
 }
 
 /** The guarded file a Bash command writes, or null ／ Bash の命令が書く守る file。無ければ null */
-export function bashWrites(cmd0: string): string | null {
-  const cmd = withoutReadSteps(cmd0);
+export function bashWrites(cmd0: string, isCopy: IsCopy = plainCopy): string | null {
+  const cmd = withoutReadSteps(cmd0, isCopy);
   const other = bashWritesOther(cmd);
   if (other) return other;
   const dir = LEDGER_DIR_NAMED.exec(cmd);

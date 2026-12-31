@@ -9825,7 +9825,7 @@
  {"file": "hooks/progress-judge.mts", "find": "  if (!asked || word) return;", "replace": "  if (!asked) return;", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 答えが yes で語が当たっていないときだけ、progress-note の一言を差し込む（帯の中は「もし」を付ける）**", "promise": "PRM-419", "why": "★ 語が当たった回にも差し込むと、progress-note と同じ一言が 2 回入る", "by": "skill"},
  {"file": "hooks/progress-judge.mts", "find": "writeMark(d, { asked: r, by: \"rule\", prompt: promptKey(d.prompt) });", "replace": "writeMark(d, { asked: r, by: \"rule\" });", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 決まった入力に、段 1 の規則・分類器（帯 0.2〜0.8 の外は 0.5）・帯の中の判定がこの答えを返す**", "promise": "PRM-419", "why": "★ 印に発言の指紋が無いと、maynae の progress-guard は印を捨てて語で決め、判定が効かない（2026-12-16、maynae #70）", "by": "skill"},
  {"file": "hooks/progress-judge.mts", "find": "by: \"haiku_failed\", prompt: job.prompt });", "replace": "by: \"haiku_failed\" });", "expect_red": "TS の試験 test_gate_progress-judge.ts: **progress-judge: 裏の Haiku を起こせなければ、印は分類器の 0.5 で決まった haiku_failed（発言の指紋つき）になる**", "promise": "PRM-419", "why": "★ 裏を起こせなかった回の印に指紋が無いと、progress-guard が捨てて語で決め、分類器の 0.5 が効かない（2026-12-16、査読）", "by": "skill"},
- {"file": "packages/core/src/promise-gate.ts", "find": "  const cmd = withoutReadSteps(cmd0);\n", "replace": "  const cmd = cmd0;\n", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **読むだけの段を外さないと、`git clone … && git checkout -b x origin/main && ls .vicara/ledger/` が台帳の書き換えとして止まる**（書く形は別の段。2026-12-16）", "by": "skill"},
+ {"file": "packages/core/src/promise-gate.ts", "find": "  const cmd = withoutReadSteps(cmd0, isCopy);\n", "replace": "  const cmd = cmd0;\n", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **読むだけの段を外さないと、`git clone … && git checkout -b x origin/main && ls .vicara/ledger/` が台帳の書き換えとして止まる**（書く形は別の段。2026-12-16）", "by": "skill"},
  {"file": "packages/core/src/promise-gate.ts", "find": "return !s.split(\"|\").every((part)", "replace": "return !s.split(\"|\").some((part)", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-117", "why": "★ **パイプの一部だけが読む命令で段を外すと、`ls .vicara/ledger | xargs rm` が名前ごと外れて通る**（2026-12-16）", "by": "skill"},
  {"file": "packages/core/src/promise-gate.ts", "find": "`&]", "replace": "`]", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **単独の `&` を段の区切りと見ないと、`ls <台帳> & rm <台帳>/promises.json` が読むだけの段として外れて通る**（2026-12-16 査読 F1）", "by": "skill"},
  {"file": "packages/core/src/promise-gate.ts", "find": "    if (/(?:^|\\s)--(?:pre|output|ext-diff|textconv)(?:[=\\s]|$)/.test(s)) return true;\n", "replace": "", "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ", "promise": "PRM-420", "why": "★ **書く・走らせる選択肢を見ないと、`rg --pre rm x <台帳>` が読むだけの段として外れて通る**（2026-12-16 査読 F2）", "by": "skill"},
@@ -17827,6 +17827,123 @@
   "expect_red": "TS の試験 test_decisions.ts: 決定名の結果: 既定で数えるだけの枝は「止めない」と測り、設定で止める後ろの deny は同じ枝のときだけ外す",
   "promise": "PRM-1174",
   "why": "ほかの枝の deny まで外れ、止める地点が表から消える",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "const cmd = oneLine ? sedAsCat(cmd0) : cmd0;",
+  "replace": "const cmd = cmd0;",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1177",
+  "why": "台帳の何行かを `sed -n` で見るだけの命令が、別の段の `-i` と結び付いて止まる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (oneLine && takesOut(cmd0, isCopy)) return \"\";",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1177",
+  "why": "台帳を一時の file に出すだけの命令が止まる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (!CERTAIN.test(cmd.trim())) return cmd;",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "引用や `$(…)` の中の字を段と読み、台帳を消す命令が通る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (/\\bsed\\b(?!\\s+-n\\s+['\"]?\\d)/.test(cmd)) return cmd;",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "`sed` を別の命令に決め直すか `sed -i` を並べた命令が、見るだけと読まれる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "(?:\\s+(?!-)[",
+  "replace": "(?:\\s+[",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "`sed -n 5p -i <台帳>` を見るだけと読み、書き換えが通る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (m[4] !== undefined && m[4] !== m[1]) return false;",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "決めていない名の先を、一時の置き場と読む",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (to.split(\"/\").includes(\"..\")) return false;",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "`..` で一時の置き場の外の台帳へ書く道が通る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "[\\w./~@%+,:$-]+)*)*\\s*$`",
+  "replace": "[\\w./~@%+,:$-]+)*)*`",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "台帳を出した後ろに、書き戻す命令を続けた形が通る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "return isCopy(to);",
+  "replace": "return true;",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1179",
+  "why": "clone や作業木の台帳を、ただの写しとして書かせる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "  if (at === path && statSync(at).nlink !== 1) return false;\n",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1179",
+  "why": "台帳と中身を分け合う別名（ハードリンク）へ書かせる",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "  for (; at !== dirname(at); at = dirname(at)) if (existsSync(join(at, \".git\"))) return false;\n",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1179",
+  "why": "git の repo の中を写しと見て、後の送り出しの道を残す",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "try { at = realpathSync(at); } catch { return false; }",
+  "replace": "",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1179",
+  "why": "リンクの先の本物の folder を、一時の置き場と見る",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "const oneLine = !/[\\n\\r]/.test(cmd0.trim());",
+  "replace": "const oneLine = true;",
+  "expect_red": "約束の門の芯: 約束の台帳を弱める書き換えを見分け、通せるのはそのターンの利用者自身の発言の許しの語だけ",
+  "promise": "PRM-1178",
+  "why": "次の行で台帳を消す・書き戻す命令を、見るだけの段の語の続きと読む",
   "by": "skill"
  }
 ]
