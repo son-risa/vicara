@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 893 active promises. 0 targets are not tied to a promise yet.
+56 parts, 894 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -352,8 +352,8 @@ All gates run through one entrance. A named gate can be put on observation until
 
 - Design: D-22
 - Files the targets break: `packages/core/promises/hook_points.json`, `plugins/vicara/data/env-defaults.json`, `plugins/vicara/data/gate_messages.json`, `plugins/vicara/hooks/defer-guard.mts`, `plugins/vicara/hooks/dispatch.mts`, `plugins/vicara/hooks/hooks.json`, `plugins/vicara/hooks/lib/gate.mts`, `plugins/vicara/hooks/lib/rest.mts`, `plugins/vicara/hooks/registry.json`, `plugins/vicara/hooks/run-guard.mts`, `plugins/vicara/scripts/check_wiring.mts`, `plugins/vicara/scripts/ci_local.mts`
-- 31 promises, 60 tests, 67 targets
-- Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956, PRM-1097, PRM-1098, PRM-1100, PRM-1115, PRM-1139
+- 32 promises, 62 tests, 71 targets
+- Promises: PRM-236, PRM-798, PRM-799, PRM-800, PRM-801, PRM-802, PRM-803, PRM-804, PRM-805, PRM-806, PRM-807, PRM-808, PRM-836, PRM-884, PRM-920, PRM-921, PRM-922, PRM-923, PRM-924, PRM-925, PRM-927, PRM-934, PRM-947, PRM-948, PRM-951, PRM-956, PRM-1097, PRM-1098, PRM-1100, PRM-1115, PRM-1139, PRM-1182
 
 ### Combining notes (compact-note)
 
@@ -413,7 +413,7 @@ The gate knows its own repos by their declaration file, whichever of the two nam
 
 ### Before sending to a public repository (publish-guard)
 
-Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed.
+Before a push or a GitHub command reaches a public repository, check the content, the commits and the text for secrets and private names. A command that touches a public repository and cannot be read is stopped, not passed. A command the check cannot finish reading in time is stopped too.
 
 - Design: D-22, D-33
 - Files the targets break: `plugins/vicara/hooks/publish-guard.mts`, `vicara/oss/blob-check.mts`, `vicara/oss/check_oss.mts`, `vicara/oss/export.mts`, `vicara/oss/install-pre-push.sh`, `vicara/oss/pre-push.mts`, `vicara/oss/public-snapshot.mts`, `vicara/oss/publish-config.mts`, `vicara/oss/publish-shape.mts`, `vicara/oss/publish-watch.mts`

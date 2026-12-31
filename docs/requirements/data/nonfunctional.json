@@ -5,8 +5,8 @@
    "id": "NF-1",
    "kind": "level",
    "ipa": [],
-   "en": "A gate is cut off after 10 seconds. Claude Code cuts off the whole entry after 30 seconds.",
-   "ja": "門 1 本は 10 秒で打ち切る。受け口の全体は、Claude Code の側で 30 秒で打ち切られる。",
+   "en": "A gate is cut off after 10 seconds, and the command passes; only the gate before a public send stops it instead. Claude Code cuts off the whole entry after 30 seconds.",
+   "ja": "門 1 本は 10 秒で打ち切り、命令は通す。公開へ送る前の門だけは、通さずに止める。受け口の全体は、Claude Code の側で 30 秒で打ち切られる。",
    "verify": [
     {
      "how": "test",

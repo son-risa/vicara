@@ -25004,5 +25004,53 @@
   "why": "次の行で台帳を消す・書き戻す命令を、見るだけの段の語の続きと読む",
   "by": "skill",
   "promise": "PRM-1178"
+ },
+ {
+  "key": "81ba26f5ba9e2643",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "      resolve(timeoutVerdict(script));\n",
+  "replace": "      resolve(null);\n",
+  "expect_red": [
+   "TST-2435"
+  ],
+  "why": "公開の門が時間切れになった命令を、確かめないまま通す",
+  "by": "skill",
+  "promise": "PRM-1182"
+ },
+ {
+  "key": "bf469996a5d8c3df",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "row.on_timeout === \"deny\"",
+  "replace": "true",
+  "expect_red": [
+   "TST-2435"
+  ],
+  "why": "印の無い門の時間切れでも止め、遅い門 1 本で作業が全部止まる",
+  "by": "skill",
+  "promise": "PRM-1182"
+ },
+ {
+  "key": "0f3d8ae706dcab97",
+  "file": "plugins/vicara/hooks/registry.json",
+  "find": "      \"on_timeout\": \"deny\"\n",
+  "replace": "      \"on_timeout\": \"pass\"\n",
+  "expect_red": [
+   "TST-2435"
+  ],
+  "why": "公開の門から、時間切れなら止める印を外す",
+  "by": "skill",
+  "promise": "PRM-1182"
+ },
+ {
+  "key": "20119cd032cd74c0",
+  "file": "plugins/vicara/hooks/dispatch.mts",
+  "find": "return event === \"PreToolUse\" &&",
+  "replace": "return true &&",
+  "expect_red": [
+   "TST-2436"
+  ],
+  "why": "会話の終わりの行事でも時間切れで止め、終われなくなる",
+  "by": "skill",
+  "promise": "PRM-1182"
  }
 ]

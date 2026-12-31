@@ -6,7 +6,8 @@
   "2026-12-02: maynae is public (son-risa/maynae, one commit). push-guard and pr-guard are no longer pinned: vicara keeps the deferred-mutation check and the candidate-promotion flow that public maynae left out, so the copies differ in code on purpose. hearsay-guard keeps the session name qm in vicara (one allowed pair) / 2026-12-02: maynae を公開した（1 commit）。push-guard と pr-guard は縛らない（vicara は公開版が抜いた持ち越しの検査と昇格の流れを残すので、コードが意図して違う）。hearsay-guard は vicara だけ qm の名前を残す（許した違い 1 組）",
   "2026-12-03 案 B の段 2: cut-note は写しをやめ、maynae の hooks/ と data/ を版ごと取り込んだ木（vendor）の file を registry.json から呼ぶ。取り込みは 1 字も変えない（vendor.files の指紋）",
   "2026-12-03 案 B の段 3: 残りの門 9 本と部品 3 つも写しをやめ、取り込んだ木の file を呼ぶ。写しは入口と lib/gate.mts の 2 本。branch の宣言の名前と hearsay の qm は data/env-defaults.json で渡す（maynae #4）。残る写しに無い許しの組は外した",
-  "2026-12-05: pr-guard also runs from the taken-in file; the promotion check is vicara's own gate promo-guard. The REVIEW_DEFAULT pair is gone: vicara passes MAYNAE_REVIEW_DEFAULT=1 in data/env-defaults.json (maynae 0.21.1), so a repo's own \"required\": false still wins / 2026-12-05: pr-guard も取り込んだ file から動く。昇格の検査は vicara の門 promo-guard。REVIEW_DEFAULT の違いは無くなった: vicara は data/env-defaults.json で MAYNAE_REVIEW_DEFAULT=1 を渡す（maynae 0.21.1）。repo の \"required\": false はこれより先に効く"
+  "2026-12-05: pr-guard also runs from the taken-in file; the promotion check is vicara's own gate promo-guard. The REVIEW_DEFAULT pair is gone: vicara passes MAYNAE_REVIEW_DEFAULT=1 in data/env-defaults.json (maynae 0.21.1), so a repo's own \"required\": false still wins / 2026-12-05: pr-guard も取り込んだ file から動く。昇格の検査は vicara の門 promo-guard。REVIEW_DEFAULT の違いは無くなった: vicara は data/env-defaults.json で MAYNAE_REVIEW_DEFAULT=1 を渡す（maynae 0.21.1）。repo の \"required\": false はこれより先に効く",
+  "2026-12-31: four pairs are a behaviour of vicara only: the entry stops a command when publish-guard runs out of its 10 seconds (PRM-1182, the owner's decision). publish-guard is not in maynae, so maynae's entry does not have it / 2026-12-31: 4 組は vicara だけの振る舞い。公開の門が 10 秒で時間切れになった命令を、受け口が止める（PRM-1182、オーナーの決め）。公開の門は maynae に無いので、maynae の受け口には入れない"
  ],
  "commit": "81bb92c3c1c96c5e29089284298cdd9ef1659d5d",
  "allow": [
@@ -29,6 +30,22 @@
   [
    "  \"maynae_rest\",\n",
    ""
+  ],
+  [
+   "const TIMEOUT_CLOSED = \"**`{{gate}}` が {{secs}} 秒で読み終わらなかったので、この命令を止めた。** 命令は走っていない。外へ送ってよいかを確かめられていない。\\n\\n\" +\n  \"  送る命令（push・gh）だけを、短く、単独で打ち直すこと。前後の段や長い字の並びは、別の命令に分ける。\\n\" +\n  \"  短くしても同じなら、機械が混んでいるか、門が遅い。よけずに、止まった命令をオーナーに伝えること。\";\n",
+   ""
+  ],
+  [
+   "export function closesOnTimeout(row: Obj, event: string): boolean {\n  return event === \"PreToolUse\" && row.on_timeout === \"deny\";\n}\nconst CLOSE_ON_TIMEOUT = new Set<string>();\nfunction timeoutVerdict(script: string): string | null {\n  if (!CLOSE_ON_TIMEOUT.has(script)) return null;\n  return blockJson(say(\"dispatch.timeout_closed\", TIMEOUT_CLOSED, { gate: basename(script), secs: PER_GUARD_TIMEOUT_MS / 1000 }));\n}\n",
+   ""
+  ],
+  [
+   "    if (!matches(row.matcher, TOOL)) continue;\n    out.push(String(row.script));\n    if (closesOnTimeout(row, EVENT)) CLOSE_ON_TIMEOUT.add(String(row.script));\n",
+   "    if (matches(row.matcher, TOOL)) out.push(String(row.script));\n"
+  ],
+  [
+   "      resolve(timeoutVerdict(script));\n",
+   "      resolve(null);\n"
   ]
  ],
  "files": [

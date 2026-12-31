@@ -57,7 +57,7 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | `policy-guard` | Replies that hand the owner a choice, work or a wait that the policies say the AI should carry. | Counts |
 | `promise-guard` | Edits to the promise ledger. Adding is let through. | Stops a weakening edit unless the user's own message allows it |
 | `promo-guard` | A landing that promotes a review candidate to a rule. | Stops without a full review record |
-| `publish-guard` | The tree, commit messages, author addresses, and PR title and body, before a push or a PR to a public repository. | Stops on a word that must not go out |
+| `publish-guard` | The tree, commit messages, author addresses, and PR title and body, before a push or a PR to a public repository. | Stops on a word that must not go out, or when it runs out of time |
 | `run-guard` | Git commands that would move the measured plugin trees while a measurement runs. | Stops |
 | `shell-env` | The start of a conversation. | Makes zsh pass a `*` that matches no file as it is, only in Claude's own shell. Stops nothing |
 | `usage-note` | The pace of the 7-day usage, at each message. | Notes once per conversation when it would run out before the reset; past 130%, asks one conversation to notify your phone. Shows the stage of the week's usage and what to hold back |

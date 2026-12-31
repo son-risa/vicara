@@ -161,6 +161,10 @@
   "ja": "**フックの受け口が落ちた。** 落ちた受け口は、通した受け口と区別が付かない。**9本の機構がまとめて消える**ので、通さない。\n\n  {{why}}\n\n**`hooks/dispatch.mts` か `hooks/registry.json` を直してから続けること。**",
   "en": "**The hook entry point crashed.** A crashed entry point cannot be told from one that let the call pass. **Nine mechanisms vanish at once**, so this is not let through.\n\n  {{why}}\n\n**Fix `hooks/dispatch.mts` or `hooks/registry.json` before going on.**"
  },
+ "dispatch.timeout_closed": {
+  "ja": "**`{{gate}}` が {{secs}} 秒で読み終わらなかったので、この命令を止めた。** 命令は走っていない。外へ送ってよいかを確かめられていない。\n\n  送る命令（push・gh）だけを、短く、単独で打ち直すこと。前後の段や長い字の並びは、別の命令に分ける。\n  短くしても同じなら、機械が混んでいるか、門が遅い。よけずに、止まった命令をオーナーに伝えること。",
+  "en": "**`{{gate}}` did not finish reading within {{secs}} seconds, so this command was stopped.** It did not run. Whether it may be sent outside is unchecked.\n\n  Run the sending command (push, gh) again on its own, and keep it short. Put the steps around it, and any long text, in separate commands.\n  If a short one is stopped too, the machine is busy or the gate is slow. Do not work around it; tell the owner which command was stopped."
+ },
  "dispatch.base_missing": {
   "ja": "**土台の `hooks/lib/gate.mts` が無い。** 門は落ちたときの閉じ方をそこから取り込むので、無いまま呼ぶと**落ちても黙って通る。**\n\n  配布物が欠けている。**`hooks/lib/gate.mts` を戻してから続けること。**",
   "en": "**The base `hooks/lib/gate.mts` is missing.** The gates take how to close on a crash from it, so without it **a crash would pass silently.**\n\n  The distribution is incomplete. **Restore `hooks/lib/gate.mts` before going on.**"
