@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 887。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 890。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -314,8 +314,8 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
 文書や名簿に書いた数・名前・道が、実物と合っている。知らないうちに増えたり減ったりしたら検査が赤になる。
 
 - 設計: D-22
-- 的が壊す file: `.github/workflows/check-skills.yml`, `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `packages/core/src/copies.ts`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/copies.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
-- 約束 48・試験 112・的 126
+- 的が壊す file: `.github/workflows/check-skills.yml`, `packages/core/bin/ratchet-target.ts`, `packages/core/promises/hook_points.json`, `packages/core/src/copies.ts`, `plugins/vicara/README_ja.md`, `plugins/vicara/data/candidates.json`, `plugins/vicara/data/checks.json`, `plugins/vicara/data/claims.json`, `plugins/vicara/data/copies.json`, `plugins/vicara/data/enforcement.json`, `plugins/vicara/data/families.json`, `plugins/vicara/data/families.md`, `plugins/vicara/data/kinds.json`, `plugins/vicara/data/patterns.json`, `plugins/vicara/docs/11_topology.md`, `plugins/vicara/docs/12_ratchet_elements.md`, `plugins/vicara/evals/outcome_of.mts`, `plugins/vicara/evals/rules.json`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/adapters/claude_code.mts`, `plugins/vicara/scripts/analyze_weekly.mts`, `plugins/vicara/scripts/boxes.mts`, `plugins/vicara/scripts/check_consolidation.mts`, `plugins/vicara/scripts/check_skill.mts`, `plugins/vicara/scripts/fix_anchors.mts`, `plugins/vicara/scripts/split_log.mts`, `plugins/vicara/scripts/topology_data.mts`, `ratchet.json`
+- 約束 49・試験 113・的 128
 
   - PRM-810: 族の表は、どの族も入口と種類の欄を持ち、族や候補や器を指す名はどれも台帳か木に実在する
   - PRM-811: 族の台帳の必須の欄・空欄の数は、錨とちょうど同じで、増えても減っても赤になる
@@ -365,6 +365,7 @@ PR では、変えた所に関わる的を選んで当てる。共有の土台�
   - PRM-1086: repo の workflow の名前の付いた段に、CI の決まりの一覧（ci\_rules.json）の行がちょうど 1 つ無いか、一覧の行の指す段が無いか、書いた的が的の台帳に無ければ、確かめ（boxes.mts check）が赤になる
   - PRM-1087: workflow が node で呼ぶこの repo の道具（\`.mts\`・\`.ts\`）が無いか、渡す長い引数が道具のコードに書かれていないか、見た呼び出しが 1 件も無ければ、呼び出しの引数の検査（check\_skill.mts --c…
   - PRM-1166: この repo の中と、mutation.yml が名指す版の req-tools との間で、中身が 1 字も違わない 10 行以上の file は、どちらが正本かと、2 か所を解く日か、その日が無い理由を付けて copies.json …
+  - PRM-1174: 決定名の結果を実装から測る器は、設定の無いときに数えるだけで抜ける枝を「止めない」と測る
 
 ## 変更を出す前に検査を走らせる
 
@@ -964,7 +965,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 335・試験 28・的 40
+- 約束 337・試験 28・的 40
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1301,6 +1302,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1161: 残り物を片づける会話は、消す前に新しい方と比べ、オーナーの文書は消さず、要らない物は消す方に倒す
   - PRM-1162: 同じ物をしばらく 2 か所に置く会話は、どちらが正本か、2 か所に在る物の一覧、2 か所を解く期限を書く
   - PRM-1172: 戻せる 2 つの案が残り、頼みがどちらとも書いていない会話は、おすすめの方に決めて進めると書き、違えば言ってほしいと添え、返事を待って止まらない
+  - PRM-1175: 作業者は、理由を聞かれたら、状態の 1 行目のすぐ次に、原因を 1 文で書く
+  - PRM-1176: 作業者は、自分で決めたことを聞かれたら、1 件ごとに、何を・なぜ・戻し方を 1 行で書く
 
 ### 部品の週の表 (weekly-parts)
 

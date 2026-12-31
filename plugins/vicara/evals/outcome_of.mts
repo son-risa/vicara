@@ -59,9 +59,16 @@ export function scanSource(hook: string, src: string, out: Map<string, Set<Outco
   const rules = declared(src);
   if (!rules) return;
   const re = /(?<!function )\brecord\((?:d, )?(?:[^,()"]+ \? "([a-z]+)" : )?"([a-z]+)", "([a-z_]+)"/g;
+  //   `if (<the MAYNAE_*_STOP switch> !== "1") { record(d, "note", "<rule>", { …, tell_only: true }); return; }`: by default the branch leaves here,
+  //   so the next deny of the same rule runs only with that switch on. The default is what the table writes (2026-12-31, intent-guard) /
+  //   この形の行は、既定ではここで抜ける。同じ枝の次の deny は、その設定が 1 のときだけ走る。表に書くのは既定の動き（2026-12-31、intent-guard）
+  const behind = new Set<number>();
+  for (const t of src.matchAll(/if \(process\.env\.MAYNAE_[A-Z]+_STOP !== "1"\) \{ record\(d, "note", "([a-z_]+)", \{[^\n]*\btell_only: true \}\); return; \}\n\s*record\(d, "deny", "([a-z_]+)"/g)) {
+    if (t[1] === t[2]) behind.add((t.index ?? 0) + t[0].lastIndexOf("record("));
+  }
   for (const m of src.matchAll(re)) {
     const rr = m[3];
-    if (!rules.has(rr)) continue;
+    if (!rules.has(rr) || behind.has(m.index ?? 0)) continue;
     const rest = src.slice((m.index ?? 0) + m[0].length);
     const ends = [rest.indexOf("return"), rest.indexOf("\n}\n"), rest.indexOf("record(")].filter((i) => i >= 0);
     const seg = ends.length ? rest.slice(0, Math.min(...ends)) : rest;

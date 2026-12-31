@@ -181,14 +181,14 @@ test("gate_replay: hearsay の帳面の道具は配線から: **帳面に入れ�
   } finally { rmSync(dir, { recursive: true, force: true }); }
   //   the reviewer's case (exp2): WebFetch then a claim of what someone said / 査読の確かめ（exp2）: WebFetch の後に伝聞を言い切る
   const r = replayOne([prompt(0, "見て"), call("claude-opus-5", 1, "r1", "WebFetch", { url: "https://example.invalid/", prompt: "p" }), result(2, "r1", "x"),
-    say("claude-opus-5", 3, "qm からの指摘のとおりでした。tools を空にするのが安全です"), stop(4)], "hearsay-guard");
+    say("claude-opus-5", 3, "qm からの指摘のとおりでした。tools を空にするのが安全です"), stop(4)], "hearsay-guard", { MAYNAE_HEARSAY_STOP: "1" });
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual([r.row("hearsay-guard")?.deny, r.row("hearsay-guard")?.target], [1, 1]);
   //   2026-12-09: since 0.26.1 every tool the gate handles is wired, so feeding all tools changes nothing. A Bash run must still reach the
   //   notebook: with nothing fed, the same message after Bash would stop / 0.26.1 から門が扱う道具は全部配線に入り、全部入れても結果は同じ。
   //   Bash は帳面に届かなければならない（何も入れないと、Bash の後の同じ文が止まる）
   const b = replayOne([prompt(0, "見て"), call("claude-opus-5", 1, "r1", "Bash", { command: "cat notes.md" }), result(2, "r1", "x"),
-    say("claude-opus-5", 3, "qm からの指摘のとおりでした。tools を空にするのが安全です"), stop(4)], "hearsay-guard");
+    say("claude-opus-5", 3, "qm からの指摘のとおりでした。tools を空にするのが安全です"), stop(4)], "hearsay-guard", { MAYNAE_HEARSAY_STOP: "1" });
   assert.equal(b.status, 0, b.stderr);
   assert.deepEqual([b.row("hearsay-guard")?.deny ?? 0, b.row("hearsay-guard")?.target], [0, 1]);
 });
@@ -218,7 +218,7 @@ test("gate_replay: 門の環境変数: **門の振る舞いを変える環境変
 test("gate_replay: 止めた理由の本文: **門が止めた理由に本文が入っても、標準出力と出力の file に本文を出さない**（hearsay の proxy_metric）", () => {
   const WORD = "合言葉ZQXV";
   const r = replayOne([prompt(0, "はじめて"), call("claude-opus-5", 1, "t1", "Bash", { command: "ls" }), result(2, "t1", "a\n"),
-    say("claude-opus-5", 3, `**全部PASS** でした（${WORD}）`), stop(4)], "hearsay-guard");
+    say("claude-opus-5", 3, `**全部PASS** でした（${WORD}）`), stop(4)], "hearsay-guard", { MAYNAE_HEARSAY_STOP: "1" });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.row("hearsay-guard")?.deny, 1, "材料が止める形になっていない");
   assert.ok(![r.stdout, r.json, r.md].some((x) => x.includes(WORD) || x.includes('"block"')), r.stdout.slice(0, 300));
