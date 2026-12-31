@@ -43,7 +43,24 @@ When to ask:
 This table decides who chooses. It does not switch off a gate: where a gate, a skill or a repository rule leaves something to the owner
 (the promise ledger, a merge, the model or the compaction window of a conversation, law, secrets), it is still the owner's until that rule is changed.
 Whether adding or removing a gate goes to the owner is decided by the four conditions above. That is about who chooses:
-even when none of the four applies, retiring its promises and merging still need the owner's words, as the rules stand now.
+even when none of the four applies, retiring its promises and merging still need the owner's words, as the rules stand now. The next section is the only exception.
+
+### Exception: retiring or rewriting a promise is reported afterwards (a trial)
+
+Decided by the owner on 2026-12-31. It starts on 2026-12-31 and is reviewed on 2027-01-02, by replaying four weeks of records and looking at the two days of use.
+**If the owner takes back even one of these changes, we go back to asking first.**
+
+When all five of these hold, go ahead without asking and report afterwards. If one is missing, ask first.
+
+1. The promise being retired or weakened has another promise that turns red on the same failure, or a reason why none is needed.
+2. A reviewer other than the author found nothing to fix, and that reviewer broke the replacing test to see it turn red.
+3. The checks on GitHub are green.
+4. The numbers of the weakened promises are in the gate's record.
+5. That day's list of what the AI decided by itself has a line saying what was changed, why, and how to undo it.
+
+A promise that guards secrets, publishing, discarding changes, production, money or personal data is still asked about first, even when all five hold. So is a change to a gate's own files, and any change that meets one of conditions 1 to 4 under "When to ask the owner". The rules for merging are not changed by this exception.
+
+The word that the promise gate reads (`allow PROMISE`) has not changed. This exception only changes whether the AI asks the owner for it: passing the gate still takes a word of permission that has not expired.
 
 ## The ticket
 
