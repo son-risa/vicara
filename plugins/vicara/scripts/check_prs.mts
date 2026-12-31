@@ -97,7 +97,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
     return 1;
   }
 
-  console.log("  ✓ 取り残されたマージ済み PR は無い");
+  console.log("  ✓ main に届いていないマージ済み PR は無い");
   return 0;
 }
 
