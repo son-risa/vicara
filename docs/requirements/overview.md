@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 890 active promises. 0 targets are not tied to a promise yet.
+56 parts, 893 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -29,8 +29,8 @@ Run only the tests a target needs, and fall back to the whole suite when the sho
 
 - Design: D-05, D-17, D-22, D-30, D-31
 - Files the targets break: `.github/workflows/mutation-auto.yml`, `.github/workflows/mutation.yml`, `.vicara/ledger/promises.json`, `packages/core/src/anchor-gate.ts`, `packages/core/src/judge.ts`, `packages/core/src/mutation-parts.ts`, `packages/core/src/promise-gate.ts`, `packages/core/src/report.ts`, `plugins/vicara/hooks/anchor-guard.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/mutation_auto.mts`, `plugins/vicara/scripts/mutation_idle.mts`, `plugins/vicara/scripts/req_tools.mts`
-- 33 promises, 68 tests, 162 targets
-- Promises: PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-219, PRM-220, PRM-225, PRM-226, PRM-399, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-940, PRM-977, PRM-978, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165, PRM-1167, PRM-1169, PRM-1170
+- 36 promises, 68 tests, 175 targets
+- Promises: PRM-44, PRM-45, PRM-47, PRM-117, PRM-130, PRM-217, PRM-219, PRM-220, PRM-225, PRM-226, PRM-399, PRM-420, PRM-462, PRM-863, PRM-864, PRM-865, PRM-866, PRM-940, PRM-977, PRM-978, PRM-1091, PRM-1101, PRM-1102, PRM-1103, PRM-1105, PRM-1110, PRM-1113, PRM-1136, PRM-1164, PRM-1165, PRM-1167, PRM-1169, PRM-1170, PRM-1177, PRM-1178, PRM-1179
 
 ### Choosing the targets for a change (select)
 

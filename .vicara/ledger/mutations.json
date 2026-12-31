@@ -13461,9 +13461,9 @@
   "promise": "PRM-419"
  },
  {
-  "key": "3be01a5923fbfb71",
+  "key": "327ad992f8613e9c",
   "file": "packages/core/src/promise-gate.ts",
-  "find": "  const cmd = withoutReadSteps(cmd0);\n",
+  "find": "  const cmd = withoutReadSteps(cmd0, isCopy);\n",
   "replace": "  const cmd = cmd0;\n",
   "expect_red": [
    "TST-403"
@@ -24848,5 +24848,161 @@
   "why": "ほかの枝の deny まで外れ、止める地点が表から消える",
   "by": "skill",
   "promise": "PRM-1174"
+ },
+ {
+  "key": "87354d2ca4eb09e6",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "const cmd = oneLine ? sedAsCat(cmd0) : cmd0;",
+  "replace": "const cmd = cmd0;",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "台帳の何行かを `sed -n` で見るだけの命令が、別の段の `-i` と結び付いて止まる",
+  "by": "skill",
+  "promise": "PRM-1177"
+ },
+ {
+  "key": "91759fce2e0d1f99",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (oneLine && takesOut(cmd0, isCopy)) return \"\";",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "台帳を一時の file に出すだけの命令が止まる",
+  "by": "skill",
+  "promise": "PRM-1177"
+ },
+ {
+  "key": "3bae2319f2badeea",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (!CERTAIN.test(cmd.trim())) return cmd;",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "引用や `$(…)` の中の字を段と読み、台帳を消す命令が通る",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "e57f1270679a5c54",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (/\\bsed\\b(?!\\s+-n\\s+['\"]?\\d)/.test(cmd)) return cmd;",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "`sed` を別の命令に決め直すか `sed -i` を並べた命令が、見るだけと読まれる",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "7b7c0f3327f3d98c",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "(?:\\s+(?!-)[",
+  "replace": "(?:\\s+[",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "`sed -n 5p -i <台帳>` を見るだけと読み、書き換えが通る",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "2718dcb68157a0e5",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (m[4] !== undefined && m[4] !== m[1]) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "決めていない名の先を、一時の置き場と読む",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "0308d9d662ec7a1c",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "if (to.split(\"/\").includes(\"..\")) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "`..` で一時の置き場の外の台帳へ書く道が通る",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "5419aa12df706e8f",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "[\\w./~@%+,:$-]+)*)*\\s*$`",
+  "replace": "[\\w./~@%+,:$-]+)*)*`",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "台帳を出した後ろに、書き戻す命令を続けた形が通る",
+  "by": "skill",
+  "promise": "PRM-1178"
+ },
+ {
+  "key": "893b6532c97f9849",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "return isCopy(to);",
+  "replace": "return true;",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "clone や作業木の台帳を、ただの写しとして書かせる",
+  "by": "skill",
+  "promise": "PRM-1179"
+ },
+ {
+  "key": "6688e08c2832364c",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "  if (at === path && statSync(at).nlink !== 1) return false;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "台帳と中身を分け合う別名（ハードリンク）へ書かせる",
+  "by": "skill",
+  "promise": "PRM-1179"
+ },
+ {
+  "key": "75c11713a3667f5f",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "  for (; at !== dirname(at); at = dirname(at)) if (existsSync(join(at, \".git\"))) return false;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "git の repo の中を写しと見て、後の送り出しの道を残す",
+  "by": "skill",
+  "promise": "PRM-1179"
+ },
+ {
+  "key": "4cacfe5e19804737",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "try { at = realpathSync(at); } catch { return false; }",
+  "replace": "",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "リンクの先の本物の folder を、一時の置き場と見る",
+  "by": "skill",
+  "promise": "PRM-1179"
+ },
+ {
+  "key": "885045af15f4c407",
+  "file": "packages/core/src/promise-gate.ts",
+  "find": "const oneLine = !/[\\n\\r]/.test(cmd0.trim());",
+  "replace": "const oneLine = true;",
+  "expect_red": [
+   "TST-403"
+  ],
+  "why": "次の行で台帳を消す・書き戻す命令を、見るだけの段の語の続きと読む",
+  "by": "skill",
+  "promise": "PRM-1178"
  }
 ]

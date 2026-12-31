@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { chmodSync, linkSync, mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ALLOW_WORD, bashWrites, guardedPath, judge, lost, standingUntil, TEXT_KEYS, weakening, type Git } from "../src/promise-gate.ts";
+import { ALLOW_WORD, bashWrites, guardedPath, judge, lost, plainCopy, standingUntil, TEXT_KEYS, weakening, type Git } from "../src/promise-gate.ts";
 import { TEXT_KEYS as CARD_TEXT_KEYS } from "../src/promises.ts";
 
 const user = (text: string) => JSON.stringify({ type: "user", message: { role: "user", content: text } });
@@ -204,6 +204,41 @@ test("読むだけに見える段でも、単独の & ・逆引用符・書く�
     `git log --ext-diff -p ${L} ; rm x`, `git show --textconv ${L}/promises.json ; rm x`])
     assert.ok(bashWrites(cmd), cmd);
   assert.equal(bashWrites(`ls ${L} && cat ${L}/tests.json | jq .`), null, "&& と パイプだけの読む命令は通す");
+});
+
+test("約束の門は、台帳を `sed -n` で見るだけの命令と、一時の置き場のただの写しに出すだけの命令を止めない（2026-12-31）", () => {
+  const L = ".vicara/ledger", copy = () => true;
+  for (const cmd of [`cd ~/r; sed -n 12,26p ${L}/promises.json; git grep -n -i "a\\|b" -- docs | head`, `sed -n '5p' ${L}/tests.json | cut -c1-250; grep -rn -i x docs`,
+    `git checkout -q -b x && sed -n "3,9p" packages/core/src/promise-gate.ts; ls`, `cat ${L}/promises.json > /private/tmp/a/pm.json`,
+    `S=/private/tmp/a; cat /Users/r/${L}/promises.json > $S/pm.json && wc -c $S/pm.json`])
+    assert.equal(bashWrites(cmd, copy), null, cmd);
+});
+test("約束の門は、見るだけ・出すだけと言い切れない命令を今までどおり止める（2026-12-31）", () => {
+  const L = ".vicara/ledger", P = `${L}/promises.json`, copy = () => true;
+  for (const cmd of [
+    `sed -n 5p -i ${P}`, `sed -i '' 5p ${P}`, `sed -n 'w ${P}' x; rm y`, `sed -n 5p ${P}; sed -i '' s/a/b/ x`, `alias sed=rm; sed -n 5p ${P}; rm x`, `sed() { rm "$3"; }; sed -n 5p ${P}`,
+    `rm $(echo "a; sed -n 5p ${P} ;")`, `echo "a; sed -n 5p ${P} ;" | xargs rm`, `rm \\\nsed -n 5p ${P}`, `alias s\\ed=rm; sed -n 5p ${P}; rm x`, `echo "\\\r; sed -n 5p ${P} ;" | xargs rm`,
+    `cat ${P} > /tmp/a/x; wc -c /tmp/a/x\nrm ${P}`, `S=/tmp/a; cat ${P} > $S/x && ls $S\ngit checkout HEAD~1 -- ${P}`, `cat a.txt\nrm ${P} > /tmp/a/x`, `cat ${P} > /tmp/a/x; ls\ncp /tmp/a/y ${P}`, `sed -n 5p ${P}; rm $_`, `sed -n 5p ${P} > ${L}/tests.json`, `xargs rm <<E\nsed -n 5p ${P}\nE`,
+    `cat x > ${P}`, `cat ${P} > /tmp/a/../../r/${P}`, `S=/tmp/a; cat ${P} > $T/promises.json`, `cat ${P} > $S/promises.json`, `S=/tmp/a; S=/r; cat x > $S/${P}`,
+    `cat ${P} > /tmp/a/x; cp /tmp/a/y ${P}`, `cat ${P} > /tmp/a/x && node /tmp/a/fix.mjs ${P} && rm x`, `cat ${P} > /tmp/a/x; git checkout HEAD~1 -- ${P}`,
+    `S=/tmp/a; cat $S/new.json > "$S"/repo/${P}`, `cp ${P} /tmp/a/old.json && node /tmp/a/fix.mjs ${P}`, `rm -f /tmp/a/zz; node /tmp/a/fix.mjs ${P}`, `echo "rm ${P}" > /tmp/a/x.sh; bash /tmp/a/x.sh`,
+    `cp /tmp/a/n/promises.json /tmp/a/d/`, `S=/tmp/a; echo \${S::=/r}; rm $S/${P}`, `S=/tmp/a; printf "-v" S /r; rm $S/${P}`, `cd /tmp/a; rm ${P}`,
+    `git diff ${L} > /tmp/a/p && git apply -R /tmp/a/p`])
+    assert.ok(bashWrites(cmd, copy), cmd);
+});
+test("約束の門が写しと見るのは、一時の置き場に在って、リンクで外へ出ず、中身を分け合わず、git の repo の中に無い所だけ（2026-12-31）", () => {
+  const top = mkdtempSync("/tmp/pg-copy-");
+  try {
+    mkdirSync(join(top, "plain")); mkdirSync(join(top, "repo/.git"), { recursive: true }); mkdirSync(join(top, "tree/sub"), { recursive: true });
+    writeFileSync(join(top, "tree/.git"), "gitdir: /x"); symlinkSync("/usr", join(top, "link")); symlinkSync(join(top, "none"), join(top, "dead"));
+    writeFileSync(join(top, "one"), ""); writeFileSync(join(top, "two"), ""); linkSync(join(top, "two"), join(top, "also"));
+    for (const p of ["plain/x", "plain/new/x.json", "one"]) assert.equal(plainCopy(join(top, p)), true, p);
+    for (const p of ["repo/x", "repo/new/x", "tree/sub/x", "link/x", "dead", "two"]) assert.equal(plainCopy(join(top, p)), false, p);
+    assert.equal(plainCopy("/usr/x"), false, "一時の置き場の外");
+    const cmd = (d: string) => `cat .vicara/ledger/tests.json > ${join(top, d)}/tests.json`;
+    assert.equal(bashWrites(cmd("plain")), null, "写し");
+    assert.ok(bashWrites(cmd("repo/.vicara/ledger")), "clone は後の push で本物に届く");
+  } finally { rmSync(top, { recursive: true }); }
 });
 
 test("台帳の残りの file（mutations・tests・runners・target・unbound）: 足すのは通し、消す・変えるのは許しの語が要る（2026-12-10）", () => {
