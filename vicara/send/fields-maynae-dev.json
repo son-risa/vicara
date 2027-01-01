@@ -1021,6 +1021,7 @@
     "span_confirmed",
     "span_open",
     "span_unconfirmed",
+    "span_withdrawn",
     "spawn_failed",
     "stale",
     "stop_reentry",

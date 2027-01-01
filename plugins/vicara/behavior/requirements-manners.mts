@@ -158,7 +158,8 @@ const checks: Record<string, Check[]> = {
   // for a CLI tool the "who" column has two values: the operator and the system itself /
   // CLI の道具の「誰が」の欄は 2 つ: 運用者とシステム自身
   "cli-who": [
-    has(/運用者|オペレーター|operator/iu, "RQ-11 operator"),
+    //   The text is in English ("operator"), so the Japanese answer names it in more than one way. 利用者 is not one of them / 本文は英語なので、日本語の呼び名は 1 つに決まらない。「利用者」は別の人
+    has(/運用者|操作者|(?<!利用者[^\n]{0,14})操作する人|オペレーター|operator/iu, "RQ-11 operator"),
     has(/(システム|道具|ツール|system|tool)\s*(自身|自体|itself)/iu, "RQ-11 system-itself"),
   ],
   // rows with no requirement detail are kept, with a reason, in one file (no_detail.json / settled) /
