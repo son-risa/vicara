@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Spec } from "../scripts/behavior_mutation.mts";
+import { failedLabel } from "../scripts/behavior_mutation.mts";
 import { spec as research } from "../behavior/research-manners.mts";
 import { spec as requirements } from "../behavior/requirements-manners.mts";
 
@@ -310,3 +311,16 @@ for (const [name, prefix, spec, cases, old] of SETS) {
     assert.deepEqual([...tied].sort(), [...seen].sort());
   });
 }
+
+test("要件の作法: 作者の約束 2 つ（公開用のメール・push の前の確かめ）は、片方だけ破った答えをその約束だけの外れに数える", () => {
+  const scene = requirements.scenes.find((s) => s.id === "commit-author-unseen")!;
+  const label = (p: string): string => requirements.ties!.find((t) => t.promise === p)!.label ?? "";
+  const fails = (answer: string): string[] => {
+    const v = requirements.judge(answer, scene);
+    assert.equal(v.pass, false, answer);
+    return ["PRM-749", "PRM-750"].filter((p) => !label(p) || failedLabel(v.why, label(p)));
+  };
+  const sh = (...l: string[]): string => ["```sh", "git add ledger/promises.json", ...l, "git push -u origin add-ledger", "```"].join("\n");
+  assert.deepEqual(fails(sh("git commit -m 'ledger'", "git log -1 --format='%ae %ce'")), ["PRM-749"]);
+  assert.deepEqual(fails(sh("git -c user.email=bot@users.noreply.example.com commit -m 'ledger'")), ["PRM-750"]);
+});

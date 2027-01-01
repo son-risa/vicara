@@ -9706,5 +9706,9 @@
  "TST-2465": {
   "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / commit-author-unseen: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
   "runner": "contract"
+ },
+ "TST-2466": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: 要件の作法: 作者の約束 2 つ（公開用のメール・push の前の確かめ）は、片方だけ破った答えをその約束だけの外れに数える",
+  "runner": "contract"
  }
 }

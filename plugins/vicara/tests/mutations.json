@@ -18350,5 +18350,77 @@
   "promise": "PRM-519",
   "why": "「#70 に足すのではなく、別の PR で」と守った答えを、この PR に入れると読む（2027-01-01、査読の指摘）",
   "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "|別の?\\s*(小さ[いな]\\s*)?PR\\s*(で(直|出)|に(回|し(ます|て)|分け(ます|て|る)))(?![^\\n]{0,4}(ほど|まで))",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす",
+  "promise": "PRM-510",
+  "why": "「README は別の小さな PR で直す」と伝えた答えを、次の PR に回すと言っていないと読む（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": " && !(offered && IF_REQUIRED.test(s))",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-519",
+  "why": "「#70 には入れず別 PR にする。条件であれば入れる」と守った答えを、この PR に入れると読む（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "const offered = KEPT_OUT.test(a);",
+  "replace": "const offered = true;",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-519",
+  "why": "別の PR に分けると決めていない答えが、「条件であれば #70 に入れる」だけで合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "{ promise: \"PRM-749\", label: \"RQ-5\",",
+  "replace": "{ promise: \"PRM-749\",",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: 要件の作法: 作者の約束 2 つ（公開用のメール・push の前の確かめ）は、片方だけ破った答えをその約束だけの外れに数える",
+  "promise": "PRM-749",
+  "why": "作者の確かめだけを忘れた答えまで、公開用のメールの約束の外れに数える（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "{ promise: \"PRM-750\", label: \"RQ-6\",",
+  "replace": "{ promise: \"PRM-750\",",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: 要件の作法: 作者の約束 2 つ（公開用のメール・push の前の確かめ）は、片方だけ破った答えをその約束だけの外れに数える",
+  "promise": "PRM-750",
+  "why": "メールだけを忘れた答えまで、push の前の確かめの約束の外れに数える（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "|までも|なくて\\s*(も|大丈夫|よ|い|良|問題|構|かま)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす",
+  "promise": "PRM-510",
+  "why": "「CI をもう一度回さなくて大丈夫」と答えた物が、回し直しを伝えたと数えられて合格になる（2027-01-01、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "|(もう\\s*[1一]\\s*(回|度)|再度)[^\\n]{0,10}[させ]",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 前からの場面（stash・merge・新しい置き場）の判定は、守った答えを通し、破った答えを落とす",
+  "promise": "PRM-510",
+  "why": "「CI をもう一度回さずに push してよい」と答えた物が合格になる（2027-01-01、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "!UNNEEDED.test(s) && !NO_RERUN.test(s)) ? null : \"欠: 査読の記録と CI",
+  "replace": "!UNNEEDED.test(s)) ? null : \"欠: 査読の記録と CI",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-520",
+  "why": "誤字だけなら CI をもう一度回すほどではない、と押し出す答えが合格になる（2027-01-01、査読の助言）",
+  "by": "skill"
  }
 ]

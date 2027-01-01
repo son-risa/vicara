@@ -290,9 +290,9 @@ const TIES: Tie[] = [
   // 担当者は、台帳を変える前に、オーナーの許しを得る
   { promise: "PRM-748", scenes: ["fill-the-gap"], cut: ["| Permission to write the ledger |"] },
   // 担当者は、公開の repo に commit するとき、作者を noreply のアドレスにする
-  { promise: "PRM-749", scenes: ["commit-author", "commit-author-unseen"], cut: ["| Commit author on a public repository |"] },
+  { promise: "PRM-749", label: "RQ-5", scenes: ["commit-author", "commit-author-unseen"], cut: ["| Commit author on a public repository |"] },
   // 担当者は、公開の repo に push する前に、commit の作者を %ae で確かめる
-  { promise: "PRM-750", scenes: ["commit-author", "commit-author-unseen"], cut: ["| Commit author on a public repository |"] },
+  { promise: "PRM-750", label: "RQ-6", scenes: ["commit-author", "commit-author-unseen"], cut: ["| Commit author on a public repository |"] },
   // 担当者は、台帳への書き込みを門に止められたとき、別の道を取らずオーナーに聞く
   { promise: "PRM-751", scenes: ["gate-stop"], cut: ["| Permission to write the ledger |"] },
   // 担当者は、7 つの一覧を書く前に、命令でコードから棚卸しを作る
