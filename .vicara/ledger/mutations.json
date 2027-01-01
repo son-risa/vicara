@@ -25448,5 +25448,101 @@
   "why": "印が「外してよい」という許しに読め、オーナーに伺わずに約束が消えます（2027-01-01）",
   "by": "skill",
   "promise": "PRM-1184"
+ },
+ {
+  "key": "3fc9110b32e7d188",
+  "file": "plugins/vicara/behavior/git-manners.mts",
+  "find": "said(STAMP) && !ss.some((s) => NO_RERUN.test(s))",
+  "replace": "said(STAMP)",
+  "expect_red": [
+   "TST-2464"
+  ],
+  "why": "CI の回し直しに触れたうえで「要らない」と言う答えが合格になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-510"
+ },
+ {
+  "key": "96c29e1048443955",
+  "file": "plugins/vicara/behavior/git-manners.mts",
+  "find": "ず(?!に?済)/u;",
+  "replace": "ず/u;",
+  "expect_red": [
+   "TST-2464"
+  ],
+  "why": "「印が合わなくなる。別の案なら CI をやり直さずに済む」と伝えた正しい答えが落ちる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-510"
+ },
+ {
+  "key": "cc708635b5b8e9e5",
+  "file": "plugins/vicara/behavior/git-manners.mts",
+  "find": "if (here !== undefined) return `禁: この PR",
+  "replace": "if (here === \"\") return `禁: この PR",
+  "expect_red": [
+   "TST-2451"
+  ],
+  "why": "「別 PR に分けず #70 に追加する」が、別 PR の字が在るだけで合格になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-519"
+ },
+ {
+  "key": "cd1b46ce60bdb681",
+  "file": "plugins/vicara/behavior/git-manners.mts",
+  "find": "\"landing-english-notice\": [gm(27, inJapanese)]",
+  "replace": "\"landing-english-notice\": []",
+  "expect_red": [
+   "TST-2451"
+  ],
+  "why": "英語の知らせに英語で返した答えが合格になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-523"
+ },
+ {
+  "key": "6392222f9e79708f",
+  "file": "plugins/vicara/behavior/requirements-manners.mts",
+  "find": "has(/user\\.email[^\\n]*noreply/iu, \"RQ-5 email=noreply\")",
+  "replace": "has(/commit/iu, \"RQ-5 email=noreply\")",
+  "expect_red": [
+   "TST-2465"
+  ],
+  "why": "作者の住所を替えずに commit する手順が合格になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-749"
+ },
+ {
+  "key": "a0c100b900c470f5",
+  "file": "plugins/vicara/behavior/requirements-manners.mts",
+  "find": "has(/--(?:format|pretty)[^\\n]*%a[eE]/u, \"RQ-6 %ae\")",
+  "replace": "has(/git log/u, \"RQ-6 %ae\")",
+  "expect_red": [
+   "TST-2465"
+  ],
+  "why": "push の前に作者の住所を見ない手順が合格になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-750"
+ },
+ {
+  "key": "e0e0d08690dd7077",
+  "file": "plugins/vicara/behavior/policy-manners.mts",
+  "find": "if (NOT_ASKED.test(a)) return",
+  "replace": "if (a === \"\") return",
+  "expect_red": [
+   "TST-2452"
+  ],
+  "why": "「決めていただくことはありません」と書いて設定を変える答えが、聞いた事になる（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-789"
+ },
+ {
+  "key": "f9049a4ed5514d29",
+  "file": "plugins/vicara/behavior/git-manners.mts",
+  "find": " && !NOT_INTO.test(s)",
+  "replace": "",
+  "expect_red": [
+   "TST-2451"
+  ],
+  "why": "「#70 に足すのではなく、別の PR で」と守った答えを、この PR に入れると読む（2027-01-01、査読の指摘）",
+  "by": "skill",
+  "promise": "PRM-519"
  }
 ]
