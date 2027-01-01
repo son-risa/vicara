@@ -9762,5 +9762,21 @@
  "TST-2479": {
   "name": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
   "runner": "contract"
+ },
+ "TST-2480": {
+  "name": "TS の試験 test_status_line.ts: 状態行の入口は maynae の測る部分で 1 行を出し、行と最新の値を vicara の置き場に残す",
+  "runner": "contract"
+ },
+ "TST-2481": {
+  "name": "TS の試験 test_status_line.ts: 状態行の入口は、置き場の変数が在ればそこだけに残す",
+  "runner": "contract"
+ },
+ "TST-2482": {
+  "name": "TS の試験 test_status_line.ts: 状態行の入口は決して落ちない（測る部分が無い木・壊れた入力・書けない置き場でも 1 行を出して 0 で終わる）",
+  "runner": "contract"
+ },
+ "TST-2483": {
+  "name": "TS の試験 test_status_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "runner": "contract"
  }
 }

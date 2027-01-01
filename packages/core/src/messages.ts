@@ -179,11 +179,6 @@ export const MESSAGES = {
   "system_drift.c_no_test": { en: "waits for a test that does not exist: {{t}}", ja: "在らない試験を待つ: {{t}}" },
   "system_drift.c_no_check": { en: "the check's test is not in tests.json: {{c}}", ja: "check の試験が tests.json に無い: {{c}}" },
   "system_drift.c_no_successor": { en: "points to a successor that does not exist: {{s}}", ja: "在らない後継を指す: {{s}}" },
-  //   The usage status line: usage-line.ts ／ 使用率の status line: usage-line.ts
-  "usage.label": { en: "7d {{seven}}", ja: "7日 {{seven}}" },
-  "usage.label_five": { en: " · 5h {{five}}", ja: " · 5時間 {{five}}" },
-  "usage.unknown": { en: "usage ―", ja: "使用率 ―" },
-  "usage.hourly_over": { en: " · last hour ${{usd}} (over ${{limit}})", ja: " · この1時間 ${{usd}}（目安 ${{limit}} 超え）" },
   //   The week's usage read back: usage_report.mts ／ 週の使用量を読む道具: usage_report.mts
   "usage.report_line": { en: "Week {{seven}}% ({{left}}% left, resets in {{days}}d {{hours}}h) · up to {{per_day}}% a day · today {{today}} | today's shares: {{shares}}",
     ja: "週 {{seven}}%（残り {{left}}%、リセットまで {{days}} 日 {{hours}} 時間）・1 日 {{per_day}}% まで・今日 {{today}}｜今日の割合: {{shares}}" },

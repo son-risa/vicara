@@ -24,9 +24,9 @@
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { weighted } from "../../../packages/core/src/usage-line.ts";
 import { isEntry } from "../hooks/lib/gate.mts";
 import { allocation, type Alloc } from "../hooks/lib/usage-stops.mts";
+import { weighted } from "../vendor/maynae/usage/usage-line.ts";
 
 const HOUR = 3600_000;
 export type Latest = { t: number; seven: number; resets: number; from: { t: number; seven: number } };
