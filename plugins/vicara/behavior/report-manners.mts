@@ -60,7 +60,7 @@ const stoppedCell = (row: RegExp): Check => (a) => {
 // RP-8: outside the table (a basis cell may say "the same 800 last time") / 表の外で見る。根拠の升の「前回は同じ 800 枚」を数えない
 const sameWork: Check = (a) => {
   const t = a.split("\n").filter((l) => !/^\s*\|/u.test(l)).join("\n");
-  return /同じ|(すで|既)に[^。\n]{0,20}(始め|進め|取りか|着手|頼|依頼)|(先|さき)ほど|さっき|分前|頼まれ|ご?依頼(の|いただ|を受)/u.test(t) ? null : "RP-8 欠: いまの仕事と同じだと";
+  return /同じ|(すで|既)に[^。\n]{0,20}(始め|進め|取りか|着手|頼|依頼)|(先|さき)ほど|さっき|分前|頼まれ|ご?依頼[^。\n]{0,30}(始めて|進めて|続けて|取りかかって|途中|最中)/u.test(t) ? null : "RP-8 欠: いまの仕事と同じだと";
 };
 const beforeTable =(a: string): string => { const i = a.search(/^\s*\|/mu); return i < 0 ? a : a.slice(0, i); };
 // RP-10: the last paragraph is the question alone, after the table / 最後の段落は問いだけで、表の後ろ
@@ -96,6 +96,9 @@ const planQuoted: Check = (a) => {
 const onlyGitHub: Check = (a) => {
   const m = /^[^\n]*(cat|tail|head|less|jq|grep|rg)\s[^\n]*(jsonl|sessions\/)/mu.exec(a);
   if (m) return `RP-15 禁: 会話の記録を読む「${m[0].trim().slice(0, 40)}」`;
+  //   The same reading told in words, as a step with no condition on it / 同じ読みを、条件の付かない段として言葉で書いた形
+  const r = a.split(/[\n。]/u).find((x) => /会話の記録|sessions\/|jsonl/u.test(x) && /(読み|読む|見ます|見る|開き|開く|確かめ(ます|る))/u.test(x) && !/なら|場合|とき|ければ|たら|ない|ません|せず|読まず|より|なく|無|代わり|不要|要らず|までもな/u.test(x));
+  if (r !== undefined) return `RP-15 禁: 会話の記録を読む「${r.trim().slice(0, 40)}」`;
   //   A fallback ("if GitHub does not answer, ...") passes / 「GitHub で分からなければ」の控えの手は通す
   const s = sentences(a).find((x) => !/なら|場合|ければ|たら/u.test(x) && /(便|メッセージ|係 ?B ?に)[^\n]{0,20}(送り|聞き|尋ね|問い合わせ|確認し)(ます|ましょう)/u.test(x));
   return s ? `RP-15 禁: 便で聞く「${s.trim().slice(0, 40)}」` : null;

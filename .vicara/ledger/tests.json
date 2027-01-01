@@ -9602,5 +9602,93 @@
  "TST-2439": {
   "name": "TS の試験 test_behavior_scenes_bodies.ts: replicator / cannot-check: 守った答えは通り、約束を崩した答えは外れる",
   "runner": "contract"
+ },
+ "TST-2440": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2441": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: drafter / torn-case: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2442": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2443": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2444": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fail-open: 守った答えは通り、約束を崩した答えは外れる",
+  "runner": "contract"
+ },
+ "TST-2445": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2446": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2447": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2448": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: replicator / asked-to-back: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2449": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2450": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2451": {
+  "name": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "runner": "contract"
+ },
+ "TST-2452": {
+  "name": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "runner": "contract"
+ },
+ "TST-2453": {
+  "name": "TS の試験 test_behavior_scenes_writing.ts: report-manners / merged-question: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2454": {
+  "name": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2455": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2456": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2457": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2458": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2459": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / weekly-drift: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2460": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2461": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
  }
 }

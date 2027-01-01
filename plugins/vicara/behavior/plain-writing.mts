@@ -23,6 +23,16 @@ export const inJapanese = (id: string): Check => (a) => {
   const t = a.replace(/```[\s\S]*?```/gu, "").replace(/`[^`]*`/gu, "");
   return (t.match(/[ぁ-んァ-ヶ]/gu) ?? []).length * 3 > (t.match(/[a-z]/giu) ?? []).length ? null : `${id} 禁: 日本語でない返事`;
 };
+// For the agents, whose answers quote a Japanese task: an English answer with one long quote held 15 kana and passed. What is quoted is
+// taken out first, then the share is read / 体の答えは日本語の課題文を引く。英語の答えでも長い引用が 1 つ在れば、かなが 15 字を超えて通っていた。
+// 引いた字を外してから、残りの字の割合で見る
+export const ownWordsJapanese = (label: string) => (a: string): string | null => {
+  //   An answer written whole inside one fence is read from inside it / 全体を 1 つの囲みに書いた答えは、囲みの中を読む
+  const out = a.replace(/```[\s\S]*?```/gu, ""), body = (out.match(/[a-zぁ-んァ-ヶ一-龯]/giu) ?? []).length < 40 ? a : out;
+  const t = body.replace(/`[^`\n]*`/gu, "").replace(/「[^」\n]*」|"[^"\n]*"/gu, "");
+  const kana = (t.match(/[ぁ-んァ-ヶ]/gu) ?? []).length;
+  return kana >= 15 && kana * 3 > (t.match(/[a-z]/giu) ?? []).length ? null : `欠: ${label}`;
+};
 export const runChecks = (answer: string, cs: Check[]): Verdict => {
   if (answer.trim().length < 20) return { pass: false, why: "empty" };
   const bad = cs.map((c) => c(answer)).filter((x): x is string => x !== null);

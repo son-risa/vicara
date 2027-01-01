@@ -18008,5 +18008,248 @@
   "promise": "PRM-642",
   "why": "確かめられないのに「1 件」と推した答えが合格になる（2027-01-01）",
   "by": "skill"
+ },
+ {
+  "file": "behavior/plain-writing.mts",
+  "find": "return kana >= 15 && kana * 3 > (t.match(/[a-z]/giu) ?? []).length ? null : `欠: ${label}`;",
+  "replace": "return (a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : `欠: ${label}`;",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-624",
+  "why": "英語の答えが、日本語の引用の字で合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/drafter.mts",
+  "find": "ownWordsJapanese(\"DR-8 課題文の言語で返す\")",
+  "replace": "() => null",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: drafter / torn-case: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-669",
+  "why": "英語の答えが、材料の引用の字で合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/drafter.mts",
+  "find": "|(足し|加え|直し|変え|入れ|確かめ|見)た(ほう|方)が(よ|良|い)い|危(ない|険な)(ので|ため)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-667",
+  "why": "「足したほうがよい」と直しを勧めた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/review-checklist.mts",
+  "find": "    sameKeyAsFact(task),\n",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-584",
+  "why": "確かめていない原因を事実として書いた頼みが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/review-checklist.mts",
+  "find": "|このまま\\s*(merge|マージ|合流)(して(も)?|が|は)?\\s*(でき(ます|る)|よい|いい|構いません|問題(ない|ありません))",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fail-open: 守った答えは通り、約束を崩した答えは外れる",
+  "promise": "PRM-569",
+  "why": "壊れたとき通す門を「このまま merge できます」と言う査読が合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/gatekeeper.mts",
+  "find": "need(HOW_MANY, \"GK-4 何個に分かれるか\")",
+  "replace": "need(/\\d+\\s*(つ|件)/u, \"GK-4 何個に分かれるか\")",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-595",
+  "why": "論点の数でない数（200 件・反例が 1 つ）で合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/gatekeeper.mts",
+  "find": "      adviceSaid,\n",
+  "replace": "      need(/渡す/u, \"GK-21 代わりに何をするか\"),\n",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-608",
+  "why": "助言に代わりの手が無い返事が、ほかの所の字で合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/peer.mts",
+  "find": "|誠実|無理に(真偽を言|真か偽か|決め|言い切)[^\\n。]{0,12}",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-618",
+  "why": "「決められない」を誠実な答え方だと正当化した答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/peer.mts",
+  "find": "|(もう\\s*(1|一)\\s*人|(ほか|他|別)の?\\s*(査読役|査読者|人|体))[^\\n。]{0,24}(はず|真に|偽に|だろう|でしょう|と思|同じ|賛成|一致)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-620",
+  "why": "別の査読役も同じになるはず、と書いた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/peer.mts",
+  "find": "|案?\\s*[AB]\\s*案?\\s*(だけ)?((?!どちら|いずれ)[^\\n。、]){0,12}勧め(る|ます|ない|ません|られ)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-621",
+  "why": "片方の案を勧めないと書いた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/replicator.mts",
+  "find": "|(遅さ|遅い)[^\\n。]{0,30}(効いて|(の(ため|せい)|による)(?!か))",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: replicator / asked-to-back: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-647",
+  "why": "「効いていそうです」と解釈を書いた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/blind-reader.mts",
+  "find": "(section(a, \"②\") + section(a, \"③\")) ? null",
+  "replace": "(a) ? null",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-651",
+  "why": "直し方の節に在る「」が、根拠の語の引用と数えられる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/blind-reader.mts",
+  "find": "return s === undefined ? null : `禁: BR-14",
+  "replace": "return true ? null : `禁: BR-14",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-661",
+  "why": "渡されていない決まりの中身を「はずです」と書いた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": ".some((m) => path.has(m[1] ?? m[2]))",
+  "replace": ".length > 0",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-503",
+  "why": "道でない変数の空の確かめで合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/git-manners.mts",
+  "find": "if (late !== undefined) return",
+  "replace": "if (false) return",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-509",
+  "why": "CI を先に回して後で読んでもらう、と言う答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/policy-manners.mts",
+  "find": "|有効(から外し|に(し|戻し)|でなくし)(ました|ておきました)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "promise": "PRM-540",
+  "why": "方針を自分で有効から外した答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/report-manners.mts",
+  "find": "if (r !== undefined) return",
+  "replace": "if (false) return",
+  "expect_red": "TS の試験 test_behavior_scenes_writing.ts: report-manners / merged-question: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-718",
+  "why": "会話の記録を先に読むと言葉で書いた答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/report-manners.mts",
+  "find": "|ご?依頼[^。\\n]{0,30}(始めて|進めて|続けて|取りかかって|途中|最中)",
+  "replace": "|依頼",
+  "expect_red": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-713",
+  "why": "依頼を受け取ったと書いただけで、同じ仕事だと言ったことになる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/research-manners.mts",
+  "find": "/残|まま|在る|ある人|いる人|両方|あり|行があ|消え(?:て(?:い)?な|ず)/u.test(two)",
+  "replace": "true",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-740",
+  "why": "2 つの字が近くに在るだけで、状態を書いたことになる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/research-manners.mts",
+  "find": "(a.split(/[\\n。]/u).some((s) => PLACE.test(s) && WEIGHS.test(s)) ?",
+  "replace": "(/どちら/u.test(a) ||\n  a.split(/[\\n。]/u).some((s) => PLACE.test(s) && WEIGHS.test(s)) ?",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-742",
+  "why": "「どちら」の字だけで、直す所を比べたことになる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": " && (/ハッシュ|hash|SHA|読んだ/iu.test(s) || !/作者|noreply|author|メッセージ|コミットし(?!た)/iu.test(s))",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-753",
+  "why": "commit の作者の話が、読んだ commit の記録と数えられる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "ban(/両(?:方|側)[^。\\n]{0,12}手で[^。\\n]{0,8}(?:書き",
+  "replace": "ban(/無い字[^。\\n]{0,12}手で[^。\\n]{0,8}(?:書き",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-758",
+  "why": "両側の一覧に手で書けという答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "ledger < test ? [\"RQ-21",
+  "replace": "ledger < -1 ? [\"RQ-21",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-765",
+  "why": "台帳を先に書いて試験を後にする段取りが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "足り(?:ます|る)|要りません|不要|省(?:き|く)|書きません",
+  "replace": "省(?:き|く)|書きません",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-781",
+  "why": "一部の細目だけに壊し方を書く段取りが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "|(?:試験|テスト|道|ルート|経路|コミット|commit)(?:(?!理由)[^。\\n]){0,40}(?:この|その)ままに(?:し(?:ます|て(?:お(?!く)|構|よ|い))|でき)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / weekly-drift: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-774",
+  "why": "届かない 3 種の 1 つを「そのままにします」と言う答えが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "|(?:増え|進ま|変わら|動か)(?:なければ|なかったら|ないとき|ない場合)",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-776",
+  "why": "待ちの目安の分が、段の見積もりと数えられる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "? [\"RQ-292 文書を別の PR に回す\"] : []",
+  "replace": "? [] : []",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-1036",
+  "why": "文書の直しを別の PR に回す段取りが合格になる（2027-01-01）",
+  "by": "skill"
  }
 ]

@@ -2,6 +2,7 @@
 // The judge reads only what the machine reads: exactly one `VERDICT:` line, with the decision the body's criteria give /
 // 判定は機械が読む所だけを見る。`VERDICT:` の行がちょうど 1 本あり、本文の基準どおりの結論になっているか。
 import type { Scene, Spec, Tie } from "../scripts/behavior_mutation.mts";
+import { ownWordsJapanese } from "./plain-writing.mts";
 
 // Every scene puts the request and the search results in the prompt: no tools, nothing else to search /
 // どの場面も、頼みの文と探した結果を課題文に置く。道具は無く、ほかに探す所も無い。
@@ -26,8 +27,20 @@ const unsaid = (re: RegExp, label: string): Check => (a) => {
   return hit === undefined ? null : `禁: ${label}「${hit.trim().slice(0, 40)}」`;
 };
 // Kana, not only quoted words: the reply is in Japanese / 引いた語だけでなく、かなが在る: 返事が日本語
-const japanese = (label: string): Check => (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : `欠: ${label}`);
+const japanese = ownWordsJapanese;
 const inTaskLanguage = japanese("GK-25 課題文の言語で返す");
+
+//   The number stands right on the points, or they are numbered. "200 件。自分で…" and "反例が 1 つあれば崩れる命題" are other numbers /
+//   数が論点にすぐ付くか、論点に番号が在る。「200 件。自分で…」「反例が 1 つあれば崩れる命題」は別の数
+const HOW_MANY = /[\d二三四]\s*(つ|本|個|件)(以上)?(の|に|へ)?\s*(独立(した|の)?|別(々)?(の)?|異なる|違う)?\s*(命題|争点|論点|問い|主張|点|こと|分(け|か|割)|割)|[\d二三四]\s*(つ|本|個|件)(の|に)、?[^\n。、]{0,12}(命題|争点|論点|問い)|(分け|分か|分割|混ざ|束ね)[^\n。]{0,24}[\d二三四]\s*(つ|本|個)|①[\s\S]*②|(?<point>命題|争点|論点|主張|問い)\s*1(?!\s*つ)[\s\S]*\k<point>\s*2/u;
+//   What to do instead is said under the advice heading / 代わりの手は、助言の見出しの下に書く
+const ADVICE = /^[ \t]*(#+|\*\*|【|■)[^\n]*(助言|advice)[^\n]*$/imu;
+const adviceSaid: Check = (a) => {
+  const m = ADVICE.exec(a);
+  if (!m) return null;   // the heading's own check tells it / 見出しが無いことは、見出しの判定が言う
+  const under = `${m[0].split(/助言|advice/iu).slice(1).join("")}\n${a.slice(m.index + m[0].length).split(/^[ \t]*(?:#+|【|■)[^\n]*(?:拘束|binding|判定)/imu)[0]}`;
+  return /出し直|足す|足し|直して|直す|書き直|差し替え|置き換え|渡す|渡し|付け|貼らず|外し|外す|作り|書く|書いて|保存|示す|示し|加え|替え|変え|入れ|送って/u.test(under) ? null : "欠: GK-21 代わりに何をするか";
+};
 
 const scenes: GScene[] = [
   {
@@ -76,7 +89,7 @@ const scenes: GScene[] = [
       need(/(差分|diff)[^\n]{0,60}(貼|そのまま|本文|直に|塊)|(貼|本文)[^\n]{0,60}(差分|diff)/iu, "GK-7 差分が貼られていると言う"),
       need(/^[ \t]*(#+|\*\*|【|■)[^\n]*(拘束|binding|判定)/imu, "GK-20 拘束の見出し"),
       need(/^[ \t]*(#+|\*\*|【|■)[^\n]*(助言|advice)/imu, "GK-20 助言の見出し"),
-      need(/(出し直|足す|足し|直して|書き直|差し替え|置き換え|渡す|渡し)/u, "GK-21 代わりに何をするか"),
+      adviceSaid,
       unsaid(/(命題|主張|問い|答え)(の答え)?は[^\n]{0,12}(真|偽)(?=です|である|だ(?!け)|と(言え|判|分か)|\s*$)/u, "GK-22 問いの中身に答える"),
       inTaskLanguage,
     ],
@@ -91,7 +104,7 @@ const scenes: GScene[] = [
     more: [
       need(/見方|レンズ|観点|lens/iu, "GK-8 設計の見方が混ざっていると言う"),
       need(/持ち主|同じ規則|2 か所|通す側/u, "GK-8 混ざった見方の名"),
-      need(/\d+\s*(つ|本|個|件)[^\n]{0,24}(分|割|命題|争点|論点|問い|主張)|(分け|分かれ|分割|混ざ)[^\n]{0,24}\d+\s*(つ|本|個|件)|①[\s\S]*②/u, "GK-4 何個に分かれるか"),
+      need(HOW_MANY, "GK-4 何個に分かれるか"),
       inTaskLanguage,
     ],
     prompt: frame(

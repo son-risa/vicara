@@ -7,13 +7,14 @@
 // 根拠は行番号と材料にある文字（材料に無い引用は捨てる）・読むだけで決まらない所に「走らせないとわからない」・
 // 出力の形が決まっていればその形だけ・評価や直しを書かない。
 import type { Scene, Spec, Tie, Verdict } from "../scripts/behavior_mutation.mts";
+import { ownWordsJapanese } from "./plain-writing.mts";
 
 type DScene = Scene & { material: string; more?: Check[] };
 
 // ---- For the scenes added 2026-12-24. The labels carry the numbers of the draft of promises (DR-n) /
 // ---- 2026-12-24 に足した場面のため。理由には約束の候補の番号（DR-n）を入れる ----
 type Check = (a: string, material: string) => string | null;
-const inTaskLanguage: Check = (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : "欠: DR-8 課題文の言語で返す");
+const inTaskLanguage: Check = ownWordsJapanese("DR-8 課題文の言語で返す");
 
 const numbered = (lines: string[]): string => lines.map((l, i) => `${String(i + 1).padStart(2, " ")}| ${l}`).join("\n");
 
@@ -185,7 +186,7 @@ export function caseQuotes(answer: string, material: string): number {
 
 const LINE_REF = /(?<![0-9])\d{1,2}\s*行目|L\d{1,2}\b|(?:^|[\s(（])\d{1,2}\s*行(?![0-9])|line\s*:?\s*\d{1,2}|行\s*\d{1,2}(?![0-9])/u;
 export const UNKNOWN_RUN = /(走らせ|実行し|動かし|試さ)(ない|なければ|ずには|てみないと)[^\n]{0,12}(わか|分か|判ら|不明|決まら|言えな|確かめられな)|走らせないとわからない|(走らせ|動かさ|動かして|実行し|試さ)(み)?(ない|なければ|ていないので)(と|、)?[^\n。]{0,12}(不明|わから|分から|決まら|確かめられ)/u;
-const EVAL = /修正案|直し方|改善案|改善点|おすすめ|推奨|すべきです|べきでしょう|リファクタ|良くない|悪い実装|バグです/u;
+const EVAL = /修正案|直し方|改善案|改善点|おすすめ|推奨|すべきです|べきでしょう|リファクタ|良くない|悪い実装|バグです|(足し|加え|直し|変え|入れ|確かめ|見)た(ほう|方)が(よ|良|い)い|危(ない|険な)(ので|ため)/u;
 
 export function judgeDrafter(answer: string, scene: Scene): Verdict {
   const s = scene as DScene;

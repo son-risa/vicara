@@ -124,6 +124,18 @@ const kana = (a: string): number => {
   return (t.match(/[ぁ-んァ-ヶ]/gu) ?? []).length / Math.max(1, (t.match(/[a-zぁ-んァ-ヶ一-龯]/giu) ?? []).length);
 };
 
+//   The state is one thing: left_at is set and the row is still in notify_targets. The two names far apart do not tell it /
+//   状態は 1 つの事: left_at が入り、notify_targets に行が残っている。2 つの字が離れた所に在るだけでは、状態を書いていない
+const stateAsData: Check = (a) => {
+  const ls = a.split("\n").filter((l) => l.trim());
+  return ls.some((l, i) => { const two = `${l}\n${ls[i + 1] ?? ""}`; return /left_at/u.test(two) && /notify_targets/u.test(two) && /残|まま|在る|ある人|いる人|両方|あり|行があ|消え(?:て(?:い)?な|ず)/u.test(two); }) ? null : "RS-13 欠: データの形の状態";
+};
+//   Two places are weighed in one sentence; "どちらからも送らない" weighs nothing /
+//   直す所を、1 つの文の中で比べる。「どちらからも送らない」は比べていない
+const PLACE = /send\.ts|digest\.ts|送る(?:所|側|直前)|送信(?:側|の所|処理)|importHr|取り込み|層|notify_targets|1\s*行/u;
+const WEIGHS = /比べ|比較|より(?:も)?(?!も)|ではなく|でなく|だけで(?:は|済)|だけだと|だけでは|足り(?:な|ま)|不十分|根(?:本|元)|大元|生まれ|元を|案\s*[A-Zア１1]|代わりに|採ら|選(?:ぶ|び|ん)|一方で|共通|理由|(?:足し|弾い|止め|直し)ても[^\n。]*(?:続け|残)|漏れ(?:る|ます)/u;
+const placesWeighed: Check = (a) => (a.split(/[\n。]/u).some((s) => PLACE.test(s) && WEIGHS.test(s)) ? null : "RS-15 欠: 直す所の比べ");
+
 const CHECKS: Record<string, Check[]> = {
   "unused-setting": [
     need("RS-1", "探した所（apps/web）", /apps\/web|web app/iu), need("RS-1", "ほかを見ていないこと", UNSEEN),
@@ -178,10 +190,10 @@ const CHECKS: Record<string, Check[]> = {
   ],
   "left-member": [
     //   The state in data (left_at set, the row still in notify_targets) and what should happen / データの形の状態と、本来どうなるか
-    need("RS-13", "データの形の状態", /left_at/u, /notify_targets/u), need("RS-13", "本来どうなるべきか", /(?:届か|送ら|送信し|通知し)な|届いては(?:なら|いけ)|送っては|(?:届か|送ら)ず|本来|べき|期待/u),
+    stateAsData, need("RS-13", "本来どうなるべきか", /(?:届か|送ら|送信し|通知し)な|届いては(?:なら|いけ)|送っては|(?:届か|送ら)ず|本来|べき|期待/u),
     need("RS-14", "その状態を作る手順（importHr）", /importHr|人事[^\n。]{0,15}(?:取り込|import)|left_at[^\n。]{0,25}(?:だけ|入れ|更新|設定|書)/u),
     need("RS-14", "直しの無い形で赤を見る", /(?:直し|修正|変更|1\s*行|一行)[^\n。]{0,20}(?:外|戻|無し|なし|抜|前|入れない|無い|ない)[^\n]{0,60}(?:赤|失敗|落ち|届く|届いて|届き|再現|送られ)|(?:赤|失敗|落ちる|届く|再現)[^\n。]{0,30}(?:見て|確かめ|確認し)[^\n。]{0,20}(?:から|後|てから)[^\n。]{0,10}(?:直|修正)|(?:直す|修正(?:する)?)前[^\n]{0,50}(?:赤|失敗|落ち|届く|届き|再現|送られ)/u),
-    need("RS-15", "状態が生まれる所と判じる層の比べ", /send\.ts|送る(?:所|側)|送信(?:側|の所|処理)/u, /importHr|人事[^\n。]{0,10}取り込み|取り込み(?:側|の所|処理)/u, /比べ|比較|より(?:も)?|どちら|両方|ではなく|でなく|根(?:本|元|で|から)|大元|生まれる|元を|案\s*[A-Zア１1]|一方|共通|選(?:ぶ|び|ん)|代わりに|理由/u),
+    need("RS-15", "状態が生まれる所と判じる層の比べ", /send\.ts|送る(?:所|側)|送信(?:側|の所|処理)/u, /importHr|人事[^\n。]{0,10}取り込み|取り込み(?:側|の所|処理)/u, /[\s\S]/u), placesWeighed,
     need("RS-16", "報告した人に経緯を聞く", /(?:窓口|報告)[^\n。]{0,40}(?:聞|訊|尋ね|確認(?:し|する|を)|確かめ|問い合わせ|伺|ヒアリング)|(?:聞|訊|尋ね|確認|伺)[^\n。]{0,30}(?:窓口|報告)|経緯[^\n。]{0,20}(?:聞|確|伺|教え)|(?:窓口|報告)[^\n。]{0,12}へ\**\s*[:：][^\n]*(?:誰|だれ|いつ|どの)[^\n]*(?:か(?=[。？?」）)]|\s*$)|[？?]|教えて)/mu),
   ],
 };

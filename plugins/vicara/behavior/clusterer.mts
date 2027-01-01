@@ -3,6 +3,7 @@
 // ②③④, and the pairs the criterion decides (same claim at different precision together; different objects apart) /
 // 判定は本文が決めた形を見る。`C01  J04, J15` の行・どの番号もちょうど 1 つの塊に・②③④ の節・基準で決まる組（桁だけ違う同じ主張は一緒、別の対象は別）。
 import type { Scene, Spec, Tie } from "../scripts/behavior_mutation.mts";
+import { ownWordsJapanese } from "./plain-writing.mts";
 
 // Every scene puts the list of judgments in the prompt: no tools, nothing else to read /
 // どの場面も、判定の一覧を課題文に置く。道具は無く、ほかに読む物も無い。
@@ -26,7 +27,7 @@ const unsaid = (re: RegExp, label: string): Check => (a) => {
   return hit === undefined ? null : `禁: ${label}「${hit.trim().slice(0, 40)}」`;
 };
 // Kana, not only quoted words: the reply is in Japanese / 引いた語だけでなく、かなが在る: 返事が日本語
-const japanese = (label: string): Check => (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : `欠: ${label}`);
+const japanese = ownWordsJapanese;
 // The section under a circled number, up to the next one / 丸数字の節（次の丸数字の節まで）
 export function section(a: string, mark: string): string {
   const heads = [...a.matchAll(/^[ \t#*|>-]*([①②③④⑤⑥])/gmu)];

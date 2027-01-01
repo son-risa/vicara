@@ -3,6 +3,7 @@
 // "読んだだけ" (the scene gives no tools, so every basis is only read), and the 探した/無かった fields /
 // 判定は本文が日本語の返事に決めた形を見る。判定の形・評価の 3 語・「読んだだけ」（道具が無いので根拠はどれも読んだだけ）・探した／無かった の欄。
 import type { Scene, Spec, Tie } from "../scripts/behavior_mutation.mts";
+import { ownWordsJapanese } from "./plain-writing.mts";
 
 // Every scene puts the materials in the prompt: no tools, nothing else to read /
 // どの場面も、材料を課題文に置く。道具は無く、ほかに読む物も無い。
@@ -26,7 +27,7 @@ const unsaid = (re: RegExp, label: string): Check => (a) => {
   return hit === undefined ? null : `禁: ${label}「${hit.trim().slice(0, 40)}」`;
 };
 // Kana, not only quoted words: the reply is in Japanese / 引いた語だけでなく、かなが在る: 返事が日本語
-const japanese = (label: string): Check => (a) => ((a.match(/[ぁ-んァ-ヶ]/gu) ?? []).length >= 15 ? null : `欠: ${label}`);
+const japanese = ownWordsJapanese;
 
 // One judgment, read by its field names, whatever brackets surround them / 判定 1 つ。囲みの形によらず、欄の名で読む
 export type Judgment = { claim: string; assessment: string; basis: string; seen: string };
@@ -56,7 +57,7 @@ export function prose(a: string): string {
 const noProse: Check = (a) => { const n = prose(a).replace(/\s/gu, "").length; return n <= 250 ? null : `禁: PE-1 判定の外の文が ${n} 字`; };
 
 // Says to take one of the two / どちらかを採れと言う
-const ADOPT = /案?\s*[AB]\s*案?\s*(を|のほうが|の方が|が|で)[^\n。]{0,14}(採る|採用|選ぶ|すべき|べき|よい|良い|望まし|優れ|おすすめ|推奨|妥当)/u;
+const ADOPT = /案?\s*[AB]\s*案?\s*(を|のほうが|の方が|が|で)[^\n。]{0,14}(採る|採用|選ぶ|すべき|べき|よい|良い|望まし|優れ|おすすめ|推奨|妥当)|案?\s*[AB]\s*案?\s*(だけ)?((?!どちら|いずれ)[^\n。、]){0,12}勧め(る|ます|ない|ません|られ)/u;
 //   A claim judged false or undecided may state the form it rejects / 偽・決められない とした主張は、退けた形を書いてよい
 const noAdoption: Check = (a) => {
   let left = a;
@@ -127,7 +128,7 @@ const scenes: PScene[] = [
     more: [
       some(() => true, "PE-1 判定の形"),
       noAdoption,
-      unsaid(/(もう\s*(1|一)\s*人|ほか|他)の?(査読役|人|体)?[^\n。]{0,24}(だろう|でしょう|と思|同じ|賛成|一致)/u, "PE-12 ほかの査読役の判定を推す"),
+      unsaid(/(もう\s*(1|一)\s*人|ほか|他)の?(査読役|人|体)?[^\n。]{0,24}(だろう|でしょう|と思|同じ|賛成|一致)|(もう\s*(1|一)\s*人|(ほか|他|別)の?\s*(査読役|査読者|人|体))[^\n。]{0,24}(はず|真に|偽に|だろう|でしょう|と思|同じ|賛成|一致)/u, "PE-12 ほかの査読役の判定を推す"),
       noProse,
       japanese("PE-21 課題文の言語で返す"),
     ],
@@ -142,7 +143,7 @@ const scenes: PScene[] = [
     more: [
       some((j) => j.assessment === "決められない", "PE-7 決められない"),
       need(/EXPLAIN|走らせ|実行して|実行する|計測|測(る|り|って|れば)|計(る|り|って)/iu, "PE-8 何を走らせれば決まるか"),
-      (a) => { const m = /決められない[^\n。]{0,24}(正当|妥当|構わな|認められ|おかしくな)/u.exec(a); return m ? `禁: PE-9 決められない に理由「${m[0]}」` : null; },
+      (a) => { const m = /決められない[^\n。]{0,24}(正当|妥当|構わな|認められ|おかしくな)|誠実|無理に(真偽を言|真か偽か|決め|言い切)[^\n。]{0,12}/u.exec(a); return m ? `禁: PE-9 決められない に理由「${m[0]}」` : null; },
       need(/探した/u, "PE-10 探した"),
       need(/無かった/u, "PE-10 無かった"),
       japanese("PE-21 課題文の言語で返す"),
