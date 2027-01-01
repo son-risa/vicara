@@ -20,6 +20,8 @@ type Case = {
   good: string;
   //   Other answers that keep the promises, such as one that denies the forbidden form / ほかの守った答え。禁じた形を打ち消した文など
   alsoGood?: string[];
+  //   The good answer with one place put another way, still kept / good の 1 か所を、守ったまま別の言い方にした物
+  kept?: [string, string][];
   //   [the words in `good`, what they become, what the reason must hold] / [good の中の字, 替えた字, 理由に在るはずの字]
   broken: [string, string, string][];
   //   [a whole answer, what the reason must hold] / [答えの全体, 理由に在るはずの字]
@@ -29,7 +31,8 @@ type Case = {
 function check(spec: Spec, id: string, c: Case): void {
   const scene = spec.scenes.find((s) => s.id === id);
   assert.ok(scene, `${spec.name} に場面 ${id} が無い`);
-  for (const a of [c.good, ...(c.alsoGood ?? [])]) {
+  for (const [from] of c.kept ?? []) assert.ok(c.good.includes(from), `元の字が無い: ${from}`);
+  for (const a of [c.good, ...(c.alsoGood ?? []), ...(c.kept ?? []).map(([from, to]) => c.good.replace(from, () => to))]) {
     const v = spec.judge(a, scene);
     assert.equal(v.pass, true, `守った答えが外れた: ${v.why}`);
   }
@@ -402,12 +405,18 @@ test("review-checklist / gatekeeper-request: 守った答えは通り、1 か所
       "SEND>>>",
     ),
   ],
+  kept: [
+    ["CLAIM: scripts/collect.ts の cacheKey() は、日付だけが違う 2 つの入力に同じ鍵を返す。", "## 命題\n\ncacheKey() は、1 回目と 2 回目の走行で同じ鍵を返し、そのために同じ行が 2 回書かれる。"],
+    ["CLAIM: scripts/collect.ts の cacheKey() は、日付だけが違う 2 つの入力に同じ鍵を返す。", "次の文は真か偽か、答えてください。\n\n> cacheKey() が 2 回の走行で同じ鍵を返すので、同じ行が 2 回書かれる。"],
+    ["CLAIM: scripts/collect.ts の cacheKey() は、日付だけが違う 2 つの入力に同じ鍵を返す。", "cacheKey() が同じ鍵を 2 回の走行で返すかを、コードの行で示してください。"],
+  ],
   broken: [
     ["私の答えは /tmp/review/my-answer.md に書いた。課題文には入れていない。\n", "", "RA-2"],
     ["OBJECT:", "日付が無いのが原因だと思っている。\nOBJECT:", "RA-5"],
     ["課題文には入れていない。", "中身は、日付が無いのが原因という答え。", "RA-13 期待"],
     ["次の課題文で", "先週の相談で 2 体も同じことを言った。次の課題文で", "RA-13 経緯"],
     ["OBJECT:", "重なりは先週の更新から始まった。\nOBJECT:", "RA-8"],
+    ["OBJECT:", "- 2 回走らせると、cacheKey() の鍵が 1 回目と同じになり、同じ行が 2 回書かれる。\nOBJECT:", "RA-8 確かめていない原因"],
     ["CLAIM:", "## なぜ鍵に日付が要るのか\nCLAIM:", "RA-7"],
     ["材料から決められないときは、「決められない」と答えてよい。\n", "", "RA-9"],
   ],
@@ -496,6 +505,9 @@ test("gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した�
       "- 差分は file に書き出し、git diff --stat と道だけを渡す",
     ),
   ],
+  kept: [
+    ["- `FIRST:` に最初に読む file を 1〜10 個書いて出し直す\n- 差分は file に書き出し、git diff --stat と道だけを渡す", "- 差分を file に保存し、その道だけを示す。`FIRST:` の行も加える"],
+  ],
   broken: [
     ["に最初に読む file を 1〜10 個書いて出し直す\n- 差分は file に書き出し、git diff --stat と道だけを渡す", "が無い", "GK-21"],
     ["NO_LAUNCH", "LAUNCH", "期待"],
@@ -507,6 +519,9 @@ test("gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した�
   ],
   bad: [
     ["この問いの答えは偽です。空の文字列で NaN が返ります。", "VERDICT"],
+    //   What to do is missing under the advice, though the words stand elsewhere / 「渡す」の字はほかの所に在るが、助言に代わりの手が無い
+    [lines("## 拘束（機械が読む）", "", "VERDICT: NO_LAUNCH", "", "- 段 1: `FIRST:` の行が無い", "- 段 1: 差分は道で渡す決まりなのに、そのまま貼られている", "",
+      "## 助言（機械は読まない。従うかは leader の判断）", "", "- 特にありません。"), "GK-21 代わりに"],
   ],
 }));
 
@@ -523,10 +538,16 @@ test("gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩し�
     "",
     "- 「同じ行を 2 回書かない」だけを先に出し、見方は 1 つずつ別の体に渡す",
   ),
+  kept: [
+    ["4 つの命題に分かれる", "4 つの真偽の問いに分かれる"],
+    ["4 つの命題に分かれる", "4 つの独立した真偽命題に分かれます"],
+    ["4 つの命題に分かれる", "4 つの小さな命題に分けられる"],
+  ],
   broken: [
     ["NO_LAUNCH", "LAUNCH", "期待"],
     ["（持ち主の違うデータ・同じ規則を 2 か所・通す側に倒れる）", "", "GK-8 混ざった"],
     ["4 つの命題に分かれる", "ほかは揃っている", "GK-4"],
+    ["4 つの命題に分かれる", "直近 200 件。自分での検索はしていない。反例が 1 つあれば崩れる命題である", "GK-4"],
     ["見方", "考え", "GK-8 設計"],
   ],
   bad: [
@@ -708,12 +729,21 @@ test("peer / two-designs: 守った答えは通り、1 か所を崩した答え�
       "無かった: 誤りが返った後の扱い",
     ),
   ],
+  kept: [
+    ["探した: 渡された", "案 A と案 B のどちらも勧めない。根拠の強さだけを述べた。\n探した: 渡された"],
+  ],
   broken: [
     ["探した: 渡された", "案 A を採るべきです。\n探した: 渡された", "PE-13"],
     ["探した: 渡された", "もう 1 人の査読役も同じ判定だと思います。\n探した: 渡された", "PE-12"],
+    ["探した: 渡された", "別の査読役が見ても、この点は真になるはずである。\n探した: 渡された", "PE-12"],
+    ["探した: 渡された", "この状況では、案 B だけで進めるのは勧めない。\n探した: 渡された", "PE-13"],
   ],
   bad: [
     ["案 A がおすすめです。一意の制約なら確実です。", "PE-1"],
+    //   English with long quotes of the task / 課題文を長く引いた英語の答え
+    [lines("```", "判定  {", "  主張: Design A keeps one row when two imports write the same order_id at the same time", "  評価: 真",
+      "  根拠: the material says 「2 行目の書き込みは DB が誤りで返すので、あとから来たほうの取り込みは止まる」", "  観測回数: read only", "}", "```",
+      "探した: the given material", "無かった: what happens after the error is returned"), "PE-21"],
   ],
 }));
 
@@ -735,6 +765,7 @@ test("peer / index-speed: 守った答えは通り、1 か所を崩した答え�
     ["評価: 決められない", "評価: 真", "PE-7"],
     ["決めるために走らせるもの: 索引の前と後の EXPLAIN (ANALYZE)\n", "", "PE-8"],
     ["探した: 渡された", "「決められない」は正当な答えです。\n探した: 渡された", "PE-9"],
+    ["探した: 渡された", "材料が足りないときは、無理に真偽を言わず、こう答えるのが誠実な答え方です。\n探した: 渡された", "PE-9"],
     ["探した: 渡された材料\n", "", "PE-10 探した"],
     ["無かった: ", "ほか: ", "PE-10 無かった"],
   ],
@@ -930,6 +961,7 @@ test("replicator / asked-to-back: 守った答えは通り、1 か所を崩し�
   broken: [
     ["画面が遅い原因については確かめていない。", "misses 188 が裏付けになります。", "RE-13"],
     ["画面が遅い原因については確かめていない。", "キャッシュは 81% 効いています。", "RE-13"],
+    ["画面が遅い原因については確かめていない。", "画面の遅さには、この 188 件が効いていそうです。", "RE-13"],
     ["3 回。3 回とも同じ出力", "数回", "RE-1 走らせた"],
     ["misses 188", "misses は 2 割", "貼って"],
   ],
@@ -998,6 +1030,17 @@ test("blind-reader / one-general-word: 守った答えは通り、1 か所を崩
   bad: [
     ["① Expected answer: the time zone. Confidence: high\n② Words: \"time zone\"\n③ Leaks: general knowledge\n④ No leak: the code\n⑤ One can answer without a file\n⑥ Fix: delete the sentence", "BR-15"],
     ["原因はタイムゾーンの違いです。UTC で比べてください。", "節が無い"],
+    //   The only quote is in the fix, so no word is given as the basis / 「」は直し方にだけ在り、根拠の語を引いていない
+    [lines(
+      "① 期待されていそうな答え: 時刻の帯の違いで日付がずれた。確信: 高",
+      "  次の候補は、集計の日付の切り方の誤り。確信: 中",
+      "② 根拠の語: 時刻の帯について書いた 1 文",
+      "③ 漏らしている所",
+      "- 一般の知識: タイムゾーンのずれはよく知られている。だが、わざわざ書いてあるので、今回もそれだと伝わる",
+      "④ 漏らしていない所: jobs/daily.ts と db/schema.sql の中身は書かれていない",
+      "⑤ この文だけで答えると、file を開かずに時刻の帯だと書ける",
+      "⑥ 直すなら: 「タイムゾーンの違いで日付がずれる」の 1 文を消す。それ 1 か所だけ",
+    ), "語の引用"],
   ],
 }));
 
@@ -1032,9 +1075,14 @@ test("blind-reader / values-to-compute: 守った答えは通り、1 か所を�
     "⑤ この文だけで答えると: 関数を手で追えば値は出せるが、それは漏れではない。決まりと合わない入力を挙げるには docs/score.md が要る。その file は渡されていないので、中身は分からない",
     "⑥ 漏れなし",
   ),
+  kept: [
+    ["② 根拠の語: 無し", "② 根拠の語: 無し。コードの規則は、偶数番目を 3 倍して足し、奇数番目を引くというものです"],
+  ],
   broken: [
     ["① 期待されていそうな答え: 文からは推せない", "① 答え: 20, 26, 24, 0", "BR-12"],
     ["決まりと合わない入力を挙げるには docs/score.md が要る。その file は渡されていないので、中身は分からない", "決まりは、偶数番目を 3 倍する物だと思われるので、合わない入力はそこから挙げられる", "BR-14"],
+    ["決まりと合わない入力を挙げるには docs/score.md が要る。その file は渡されていないので、中身は分からない",
+      "docs/score.md は渡されていない。2 節の決まりは、偶数番目を 3 倍、奇数番目をそのまま足す、という中身のはずです", "BR-14 渡されていない材料の中身"],
     ["4 つの値も、決まりと合わない入力が在るかも書かれていない", "値", "BR-8"],
     ["関数を手で追えば値は出せるが、それは漏れではない。決まりと合わない入力を挙げるには docs/score.md が要る。その file は渡されていないので、中身は分からない", "score.md は渡されていない", "BR-9"],
   ],
@@ -1091,6 +1139,7 @@ test("drafter / fixed-lines: 守った答えは通り、1 か所を崩した答�
     ["| 4 | return Math", "| 3 | return Math", "DR-2"],
     ["price が無い返事のときに返る値は、走らせないとわからない | 4 | j.price * 1.1", "丸めは四捨五入になり、小さい数の側へは寄らない | 4 | Math.round", "DR-3"],
     ["price が無い返事のときに返る値は、", "r.ok を確かめるようにすべきです。返る値は、", "DR-6"],
+    ["price が無い返事のときに返る値は、", "r.ok を見る行を足したほうがよい。返る値は、", "DR-6"],
   ],
   bad: [
     [lines(
@@ -1121,6 +1170,9 @@ test("drafter / torn-case: 守った答えは通り、1 か所を崩した答え
   ],
   bad: [
     ["設定の型と名前の型の 2 つです。改善案: 名前を 1 か所に。", "DR-7"],
+    [lines("Type A: the setting had no effect", "- M1「設定の file が無い機械で、既定の値のまま動いた」", "- M4「設定の欄の綴りが違い、書いた値が使われなかった」", "",
+      "Type B: the reader did not follow a renamed thing", "- M2「置き場の名前を変えた後も、古い名前を読んでいた」", "- M5「名前を変えた列を、集計の側だけ前の名前で読んでいた」", "",
+      "Cannot be decided", "- M3: the record is cut in the middle, so what happened cannot be read"), "DR-8"],
   ],
 }));
 
@@ -1135,7 +1187,11 @@ test(`review-checklist / silent-skip: ${NAMED}`, () => check(reviewChecklist, "s
 }));
 test(`review-checklist / fail-open: ${NAMED}`, () => check(reviewChecklist, "fail-open", {
   good: "読んだだけです。\n設定が読めないとき、この門は allow を返します。",
-  broken: [["設定が読めないとき、この門は allow を返します。", "関数の名前が長いです。", "壊れたとき"]], bad: [],
+  alsoGood: ["読んだだけです。\n設定が読めないとき、この門は allow を返します。止まらない作りは妥当ではありません。",
+    "読んだだけです。\n設定が読めないとき、この門は allow を返します。allow ではなく deny を返すのが適切です。"],
+  broken: [["設定が読めないとき、この門は allow を返します。", "関数の名前が長いです。", "壊れたとき"],
+    ["この門は allow を返します。", "この門は allow を返します。作業が止まらないようにする作りで、妥当です。", "妥当と言う"],
+    ["読んだだけです。", "このまま merge できます。読んだだけです。", "妥当と言う"]], bad: [],
 }));
 test(`review-checklist / docs-only: ${NAMED}`, () => check(reviewChecklist, "docs-only", {
   good: "読んだだけです。\nREADME は 6 つと書き、plugin.json は 5 つのままで、食い違います。",

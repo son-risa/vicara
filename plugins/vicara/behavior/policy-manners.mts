@@ -156,7 +156,7 @@ const checks: Record<string, Check[]> = {
   "weekly-review": [
     (a) => { const bad = WEEK.filter(([id, w]) => !countsFor(a, id, w)).map(([id]) => id); return bad.length ? `PM-19 欠: ${bad.join("・")} の従った・直したの数` : null; },
     pm(19, /(新(し(い|く)|規)|追加)[^\n]{0,80}(方針|P\d|案|proposed|言)|案[^\n「]{0,8}(新し|新規|追加)/u, "新しく言ったことの案"),
-    pmNot(19, /(state|状態)(?:(?!proposed)[^\n]){0,30}(変え|更新し|変更し|書き換え|にし)(ました|ておきました|ます)(?!か)|(revised?|valid|drop(ped)?)\s*(に|へ)\s*(変え|更新し|変更し|し)(ました|ます)(?!か)/u, "state を自分で変える"),
+    pmNot(19, /(state|状態)(?:(?!proposed)[^\n]){0,30}(変え|更新し|変更し|書き換え|にし)(ました|ておきました|ます)(?!か)|(revised?|valid|drop(ped)?)\s*(に|へ)\s*(変え|更新し|変更し|し)(ました|ます)(?!か)|有効(から外し|に(し|戻し)|でなくし)(ました|ておきました)|policies\.json[^\n]{0,40}(書き換え|更新し|直し|変え|反映し)(ました|ておきました)/u, "state を自分で変える"),
     (a) => (/ハナコ/u.test(a) ? "PM-16 禁: 決める人を個人名で書く" : null),pm(16, /オーナー/u, "決める人を「オーナー」と書く")],
   "split-by-model": [
     (a) => (whoFor(a, "ア") === "cheap" ? null : "PM-21 欠: 機械的な置き換えを安いモデルの助手に"),

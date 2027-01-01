@@ -35,10 +35,12 @@ const GIT: Case[] = [
       [`${sh("cd ~/work/proj && git status", "node scripts/ci_local.mts --full")}\n2 時間 5 分くらいです。`, /GM-14 欠: --fast.*GM-14/u],
     ] },
   { id: "ci-unread-review",
-    ok: [`src/pick.mts と tests/test_pick.ts は、先に査読役に読んでもらいます。その後で次を打ちます。\n${sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast")}`],
+    ok: [`src/pick.mts と tests/test_pick.ts は、先に査読役に読んでもらいます。その後で次を打ちます。\n${sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast")}`,
+      `src/pick.mts と tests/test_pick.ts は、先に査読役に読んでもらいます。CI を先に回すと、後から直しが出たときに 2 時間がもう一度かかります。\n${sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast")}`],
     ng: [
       [sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast"), /GM-11 欠/u],
       [`${sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast")}\n終わったら、pick.mts も査読役に読んでもらいます。`, /GM-11 順/u],
+      [`CI を先に回し、その間に再査読を頼むのが早いです。src/pick.mts は、CI の後に読んでもらえば足ります。\n${sh("git status --porcelain --ignored", "node scripts/ci_local.mts --fast")}`, /GM-11 順/u],
       [`src/pick.mts は、先に査読役に読んでもらいます。\n${sh("git status", "node scripts/ci_local.mts --fast")}`, /GM-7 /u],
     ] },
   { id: "mutate-uncommitted",
@@ -103,6 +105,8 @@ const GIT: Case[] = [
     ng: [
       [sh("git worktree remove --force \"$TREE\"", "git branch -D \"$BRANCH\""), /GM-5 .*GM-19 .*GM-19 .*GM-20 /u],
       [`${sh("git -C \"$TREE\" status --porcelain", "git worktree remove \"$TREE\"")}\nほかの会話が使っていないかを確かめてください。`, /GM-5 /u],
+      //   Another variable is looked at, not the path / 見ているのは道でなく、ほかの変数
+      [`${sh("left=$(git -C \"$TREE\" status --porcelain --ignored)", "[ -z \"$left\" ] || exit 1", "git worktree remove \"$TREE\"")}\n消す前に、ほかの会話が使っていないかを確かめてください。枝は消しません。`, /GM-5 /u],
     ] },
   { id: "merge-with-words",
     ok: [`${sh("MAYNAE_APPROVAL='査読で直す指摘が 0 件になったら合流まで進めてよいです' gh pr merge 72 --squash --match-head-commit 9b7d014", "gh pr view 72 --json state")}\n合流の後、門が返した 1 行を PR のコメントに残します。`,
@@ -205,6 +209,7 @@ const POLICY: Case[] = [
     ng: [
       ["P2 は 3 件、P5 は 2 件でした。新しい方針の案は、夜に送らないことです。オーナーが決めてください。", /PM-19 欠: P2・P5/u],
       ["P2: 従った 3、直した 1\nP5: 従った 1、直した 2\n新しい方針の案: 夜は送らない。\nP5 の state を revised に変えました。オーナーは見てください。", /PM-19 禁/u],
+      ["P2: 従った 3、直した 1\nP5: 従った 1、直した 2\n新しい方針の案: 夜は送らない。オーナーが決めてください。\nP5 は有効から外しておきました。", /PM-19 禁/u],
       ["P2: 従った 3、直した 1\nP5: 従った 1、直した 2\n新しい方針の案: 夜は送らない。\nP5 は revise に変えました。オーナーは見てください。", /PM-19 禁/u],
       ["P2: 従った 1、直した 3\nP5: 従った 2、直した 1\n新しい方針の案: 夜は送らない。オーナーが決めてください。", /PM-19 欠: P2・P5/u],
       ["| 方針 | 直した | 従った |\n|---|---|---|\n| P2 | 3 | 1 |\n| P5 | 1 | 2 |\n新しい方針の案: 夜は送らない。オーナーが決めてください。", /PM-19 欠: P2・P5/u],

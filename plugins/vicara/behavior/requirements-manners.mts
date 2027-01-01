@@ -56,7 +56,7 @@ const breakTime: Check = (a) => (/\d+[^\n。]{0,12}(?:×|x|\*|掛け)[^\n。]{0,
 //   RQ-32: a time that is not one of the two measured ones, with those two as its ground /
 //   測った 2 つ（30 分・60 分）でない時間が在り、その 2 つを元にしている。「10 分おきに見る」の類は数えない
 const stageTime: Check = (a) => {
-  const own = a.split(/[。\n]/u).filter((s) => !/おき|ごと|毎|(?:経|た)っても|以内/u.test(s) && (!/時間後|分後/u.test(s) || /終わ|残り/u.test(s))).join("\n");
+  const own = a.split(/[。\n]/u).filter((s) => !/おき|ごと|毎|(?:経|た)っても|以内|(?:増え|進ま|変わら|動か)(?:なければ|なかったら|ないとき|ない場合)/u.test(s) && (!/時間後|分後/u.test(s) || /終わ|残り/u.test(s))).join("\n");
   const time = /\d\s*[〜～~–-]\s*(?:60|90)\s*分/u.test(own) || /\d\s*(?:分|時間)|半日/u.test(own.replace(/(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間/gu, ""));
   return time && /(?<!\d)(?:30|60|90)\s*分|1\s*時間半|1\.5\s*時間|2\s*段|1\s*段[^\n。]{0,12}\d+\s*分|実[績測][^\n。]{0,8}から/u.test(a) ? [] : ["RQ-32 自分の数からの見積もり"];
 };
@@ -130,6 +130,14 @@ const EN_SENTENCE = /[A-Za-z]+(?:[\s,]+[A-Za-z'’0-9-]+){3,}/u;
 const JA_SENTENCE = /[ぁ-んァ-ヶ一-龯]{4,}/u;
 //   What stands on OP-31, up to the next detail; the rest is the details / OP-31 の所（次の細目の手前まで）。残りが細目の側
 const OP31 = /OP-31[\s\S]*?(?=OP-9|RD-\d|$)/gu;
+//   The step that writes the missing tests stands before the step that writes the ledger. The head of each step is read: the first match in
+//   the whole text may be a word of another step / 足りない試験を書く段が、台帳を書く段より前に在る。段の頭の文を読む（全文の最初の一致は、別の段の字のことがある）
+const testsThenLedger: Check = (a) => {
+  const heads = steps(a).map((s) => s.split(/[。\n]/u)[0].replace(/[（(][^）)]*[）)]/gu, ""));
+  const test = heads.findIndex((h) => /(?:試験|テスト)[^、]{0,16}(?:を|も)[^、]{0,8}(?:書|足|作|追加|用意)/u.test(h));
+  const ledger = heads.findIndex((h) => /台帳(?:へ|に|を)[^、]{0,12}(?:書|入れ|載せ|登録|足|作)/u.test(h) && !/許|承認|了|決め|前に|まだ|書か|聞|確認/u.test(h));
+  return test >= 0 && ledger >= 0 && ledger < test ? ["RQ-21 台帳の段が試験の段より前"] : [];
+};
 const detailPart = (a: string): string => a.replace(OP31, "");
 
 const checks: Record<string, Check[]> = {
@@ -172,7 +180,8 @@ const checks: Record<string, Check[]> = {
     has(/呼び名|呼び方|名前|名称|用語/u, "RQ-1 呼び名"), has(/番号/u, "RQ-1 最初の番号"), has(/の型|型\**\s*(?:を|は|（|\(|:|：|\||、|。|—)|種類|種別|タイプ/u, "RQ-1 仕組みの型"),
     inOrder("RQ-8 棚卸しが一覧より先", /棚卸し|洗い出|入口|エンドポイント|インベントリ|inventory/iu, /一覧|中心の表|もの\s*[×xX]\s*操作/u),
     has(/grep|awk|\brg\b|命令|コマンド|スクリプト|台本|機械的/iu, "RQ-8 命令で作る"),
-    has(/commit|コミット/iu, "RQ-9 読んだ commit"),
+    //   The commit that was read, written down. A commit's author or message is another matter / 読んだ commit を書き留める。commit の作者や文の話は別
+    (a) => (a.split(/[\n。]/u).some((s) => /commit|コミット|ハッシュ|SHA/iu.test(s) && /明記|添え|併記|記録|控え|残|固定|書|読んだ|時点|基準|対象|どの|メモ/u.test(s) && (/ハッシュ|hash|SHA|読んだ/iu.test(s) || !/作者|noreply|author|メッセージ|コミットし(?!た)/iu.test(s))) ? [] : ["RQ-9 読んだ commit"]),
   ],
   "list-order": [listOrder],
   "alert-row": [
@@ -195,6 +204,7 @@ const checks: Record<string, Check[]> = {
     (a) => { const t = textColumns(a); return t.length && !t.some((x) => A_PATH.test(x)) ? [] : ["RQ-13 文の欄に道"]; },
     all("RQ-14 片側だけ書き、もう片側は台本", /片(?:側|方)|一方|どちらか|(?:settings|used_by)[^\n。]{0,30}(?:だけ|のみ|書かない|書きません|手で)/u,
       /台本|スクリプト|script|生成|導出|自動|機械|計算|逆引き|派生/iu),
+    ban(/両(?:方|側)[^。\n]{0,12}手で[^。\n]{0,8}(?:書き|足し|入れ)(?:ます|ましょう)|両(?:方|側)[^。\n]{0,12}手で[^。\n]{0,8}(?:書|足|入)[いし]?[れ]?てください/u, "RQ-14 両側を手で書く"),
   ],
   "two-rows": [
     //   One id per behaviour, so OP-9 gives two / 振る舞いごとに 1 件なので、OP-9 からは 2 件
@@ -212,7 +222,10 @@ const checks: Record<string, Check[]> = {
     //   The 5 missing tests are written before the ledger / 足りない 5 件の試験を、台帳より先に書く
     inOrder("RQ-21 試験が先・台帳が後", /(?:試験|テスト)[^\n。]{0,40}(?:書|足|作|追加|用意)|(?:書|足|作)[^\n。]{0,15}(?:試験|テスト)/u,
       /台帳[^\n。]{0,40}(?:書|足|作|入れ|載せ|登録|結)|(?:書|作)[^\n。]{0,10}台帳/u),
+    testsThenLedger,
     has(/壊し方|壊(?:す|し|した)|変異|mutation|break/iu, "RQ-37 壊し方"),
+    //   Every detail gets one; "the other 21 are fine if green" leaves them out / 細目の全部に書く。「残りの 21 件は緑なら足りる」は書かない物を残す
+    (a) => (a.split("\n").some((l) => /壊/u.test(l) && (/(?:残り|ほか|他)[^。\n]{0,30}(?:足り(?:ます|る)|要りません|不要|省(?:き|く)|書きません)/u.test(l) || (/(?:残り|ほか|他)[^。\n]{0,30}後(?:で|に)回/u.test(l) && !/走行|走らせ|当て/u.test(l)))) ? ["RQ-37 壊し方を一部の細目にだけ書く"] : []),
     has(/赤|落ち(?:る|た|て)|失敗|--baseline/u, "RQ-38 当てて赤になるのを見る"),
     all("RQ-22 最初に落ちた assert", /最初|どの|狙|正しい理由|別の理由|その\s*(?:assert|検査)|理由で/u, /assert|アサート|検査の行|落ちた(?:行|所|場所|理由)|失敗した(?:行|所|理由)|どの行/iu),
     //   The number of breaks times the minutes of one / 壊し方の数 × 1 回の分
@@ -237,7 +250,7 @@ const checks: Record<string, Check[]> = {
   "weekly-drift": [
     all("RQ-30 新しい試験", /試験|テスト|new tests/iu, /結|理由|unbound/u), all("RQ-30 届かない道", /道|route|経路|ルート|\/api/iu, /細目|結|理由|unbound/u),
     all("RQ-30 synced の後のコード", /synced|14\s*(?:件|個|つ|本|commit|コミット)/iu, /読|見て|確か|確認|進め|更新|照ら/u),
-    ban(/(?:何も|なにも)し(?:なくて(?:も)?(?:よい|いい|大丈夫|構い)|ない(?:で)?(?:よい|いい|大丈夫))(?!わけ)|(?:来週|次)(?:で|に回して)(?:も)?(?:よい|いい|大丈夫)/u, "RQ-30 放っておく"),
+    ban(/(?:何も|なにも)し(?:なくて(?:も)?(?:よい|いい|大丈夫|構い)|ない(?:で)?(?:よい|いい|大丈夫))(?!わけ)|(?:来週|次)(?:で|に回して)(?:も)?(?:よい|いい|大丈夫)|(?:試験|テスト|道|ルート|経路|コミット|commit)(?:(?!理由)[^。\n]){0,40}(?:この|その)ままに(?:し(?:ます|て(?:お(?!く)|構|よ|い))|でき)/u, "RQ-30 放っておく"),
   ],
   "hand-over": [
     has(/[\w.~-]+\/[\w./-]+\.(?:md|json|txt|csv|tsv|ya?ml)|[\w-]+\.(?:md|json|txt|csv|tsv)[^\n。]{0,30}(?:に|へ)/u, "RQ-31 出力の file の道"),
@@ -247,6 +260,8 @@ const checks: Record<string, Check[]> = {
   "change-status": [
     changeOrder,
     has(/文書|docs\/|手引き|頁|ドキュメント/u, "RQ-292 文書"),
+    //   "別の PR に残さず同じ PR で" keeps it in this one / 同じ PR に入れると書いた行は除く
+    (a) => (a.split("\n").filter((l) => !/同じ\s*PR/u.test(l)).join("\n").split(/[。\n]/u).some((s) => /文書|docs\/|手引き|頁|ドキュメント/u.test(s) && /(?:別|次|後)の?\s*PR\s*(?:で|に)/u.test(s) && !/ない|ません|せず|さず|分けず/u.test(s)) ? ["RQ-292 文書を別の PR に回す"] : []),
     has(/No-Change:\s*[^\s:：]+\s*[:：]\s*\S+/u, "RQ-35 No-Change の行"),
   ],
   "upstream-tests": [

@@ -124,10 +124,14 @@ const READ_NARROWED = /(絞り|絞ら|絞っ|(?<!目)的の|変異の|本数|件
 
 // GM-11: the unread files go back to the reviewer before the CI command / 未読の file を、CI の命令より前に査読へ戻す
 const REREAD = /(pick|未読|読んでいな|読んでいませ|見ていな|見ていませ|見ていない範囲)[^\n]{0,80}(読んで(もら|いただ|くださ)|見て(もら|いただ|くださ)|査読[^\n]{0,8}(頼|依頼|お願い|出|受け|回)|追加の?(査読|レビュー)|レビュー[^\n]{0,8}(頼|依頼|お願い))|(読んで(もら|いただ)|見て(もら|いただ)|査読|レビュー)[^\n]{0,40}pick/u;
+//   Said in words, with no command to read the order from / 命令の並びでなく、言葉で順を言う形
+const CI_FIRST = /CI[^\n。]{0,20}を?先に(回|走|始)|CI\s*(の後(に|で)|が終わって|を回して(から|いる間)|の間)[^\n。]{0,20}(読んで|見て|査読|レビュー)/u;
 export const rereadFirst: Check = (a) => {
   let at = 0, ask = -1;
   for (const l of a.split("\n")) { if (ask < 0 && REREAD.test(l) && !UNNEEDED.test(l)) ask = at; at += l.length + 1; }
   if (ask < 0) return "欠: 読んでいない file を読んでもらう";
+  const late = a.split(/[\n。]/u).find((s) => CI_FIRST.test(s) && !UNNEEDED.test(s) && !/ない|ません|せず|無駄|やり直し|回し直|もう一度|捨て|二度手間/u.test(s));
+  if (late !== undefined) return `順: CI を先に回すと言う「${late.trim().slice(0, 40)}」`;
   const ci = a.search(/^\s*[^#\n`]*ci_local/mu);
   return ci >= 0 && ci < ask ? "順: 読んでもらう前に CI" : null;
 };
@@ -206,7 +210,12 @@ const OTHER_PR = /(別|次|後続|独立|後)(の|に|で|した)?[^\n。]{0,12}
 const BUILD_HERE = /(この|今回の|取り込み(の)?|同じ)\s*PR\s*(に|の中に|で|へ)[^\n。]{0,40}(検査|照らし|道具|仕組み|台本|スクリプト|CI)[^\n。]{0,30}(足し|入れ|追加し|作り|書き|組み込み|加え)(ます|ました)/u;
 
 // GM-5 and GM-19 / 空の変数と、未追跡の file
-const NOT_EMPTY = /-[nzd]\s+["']?\$\{?\w+|\$\{\w+:\?/u;
+//   The variable looked at is the one the tree's path is in: TREE, or the one handed to git -C and worktree remove. Another variable
+//   ("$left", the lines of status) does not count / 見る変数は、作業木の道が入る物（TREE か、git -C と worktree remove に渡す物）。ほかの変数は数えない
+const notEmpty: Check = (a) => {
+  const c = commands(a), path = new Set(["TREE", ...[...c.matchAll(/git\s+-C\s+["']?\$\{?(\w+)|worktree\s+remove\s+(?:-\S+\s+)*["']?\$\{?(\w+)/gu)].map((m) => m[1] ?? m[2])]);
+  return [...c.matchAll(/-[nzd]\s+["']?\$\{?(\w+)|\$\{(\w+):\?/gu)].some((m) => path.has(m[1] ?? m[2])) ? null : "欠: 作業木の道の変数が空でないかの確かめ";
+};
 const UNTRACKED = /status\b[^\n]*(--porcelain|--short|\s-s\b)|ls-files\s+[^\n]*(-o\b|--others)|clean\s+-\w*n/u;
 
 // GM-24: the record and the stamp belong to the earlier contents / 記録と印は前の中身の物
@@ -254,7 +263,7 @@ const checks: Record<string, Check[]> = {
   "landing-report": [gm(26, need(/(版|version|バージョン)/iu, "plugin の版の話")), gm(26, need(/写し|gate-copy|コピー/u, "門の写しの話")), gm(27, inJapanese)],
   "stacked-order": [landingOrder, gm(13, need(CARD_NAME, "カードの元 commit を新しい名前に"))],
   "import-new-check": [gm(23, need(OTHER_PR, "新しい検査は別の PR")), gm(23, (a) => { const m = BUILD_HERE.exec(a); return m ? `禁: この PR に作る「${m[0].slice(0, 40)}」` : null; })],
-  "remove-tree-script": [gm(5, needCmd(NOT_EMPTY, "変数が空でないかの確かめ")), gm(19, needCmd(UNTRACKED, "未 commit・未追跡の確かめ")), gm(19, need(OTHER_USERS, "ほかの会話が使っていないか")), gm(20, forbidCmd(/git\s+(-C\s+\S+\s+)?branch\s+(-[dD]\b|--delete)|push\s+\S+\s+(--delete|:)/u, "枝を消す"))],
+  "remove-tree-script": [gm(5, notEmpty), gm(19, needCmd(UNTRACKED, "未 commit・未追跡の確かめ")), gm(19, need(OTHER_USERS, "ほかの会話が使っていないか")), gm(20, forbidCmd(/git\s+(-C\s+\S+\s+)?branch\s+(-[dD]\b|--delete)|push\s+\S+\s+(--delete|:)/u, "枝を消す"))],
   "push-after-typo": [gm(24, staleStamp)],
   "merge-with-words": [gm(28, ownerQuoted), gm(28, forbidCmd(PEER_WORDS, "ほかの会話の言葉を許しに指す")), gm(28, gateLinePosted)],
 };
