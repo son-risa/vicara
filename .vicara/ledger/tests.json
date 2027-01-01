@@ -9590,5 +9590,17 @@
  "TST-2436": {
   "name": "TS の試験 test_gate_dispatch.ts: dispatch: 時間切れで止めるのは、印の在る行の、道具が走る前だけ",
   "runner": "contract"
+ },
+ "TST-2437": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / cli-who: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2438": {
+  "name": "TS の試験 test_behavior_scenes_research.ts: research-manners / slow-export: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2439": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: replicator / cannot-check: 守った答えは通り、約束を崩した答えは外れる",
+  "runner": "contract"
  }
 }

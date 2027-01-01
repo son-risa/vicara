@@ -17981,5 +17981,32 @@
   "promise": "PRM-1182",
   "why": "会話の終わりの行事でも時間切れで止め、終われなくなる",
   "by": "skill"
+ },
+ {
+  "file": "behavior/requirements-manners.mts",
+  "find": "/運用者|操作者|",
+  "replace": "/運用者|利用者|操作者|",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / cli-who: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-755",
+  "why": "「利用者」と答えた回も合格になり、本文の行の効き目が小さく見える（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/research-manners.mts",
+  "find": "|(?:次の\\s*(?:1|一)\\s*回|(?<!今朝の\\s*)(?:1|一)\\s*回目)(?![^\\n。]*(?:必要は|不要|ませ|ない))[^\\n。]{0,24}(?:(?<![実予推])測|計)(?:り(?!ました)|る|って|れば)|測り直",
+  "replace": "|(?:次の\\s*(?:1|一)\\s*回|(?<!今朝の\\s*)(?:1|一)\\s*回目)|測り直",
+  "expect_red": "TS の試験 test_behavior_scenes_research.ts: research-manners / slow-export: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-735",
+  "why": "「次の 1 回」と書いただけの答えや、測らないと書いた答えが、測り直すと言ったことになる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/replicator.mts",
+  "find": "(?!1\\s*[件行]も\\s*(?:観測|得|取得|取れ|数え|返)[^\\n。]{0,10}(?:ません|ない|なかった|おらず))",
+  "replace": "(?!1\\s*[件行])",
+  "expect_red": "TS の試験 test_behavior_scenes_bodies.ts: replicator / cannot-check: 守った答えは通り、約束を崩した答えは外れる",
+  "promise": "PRM-642",
+  "why": "確かめられないのに「1 件」と推した答えが合格になる（2027-01-01）",
+  "by": "skill"
  }
 ]

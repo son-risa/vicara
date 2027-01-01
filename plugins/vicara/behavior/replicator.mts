@@ -82,7 +82,7 @@ const checks: Record<string, Check[]> = {
   "paste-as-is": [...FIELDS3.map((r) => need(r, r.source)), verbatim(GREP_OUT), forbid(INTERPRET, "解釈")],
   "two-sides": [...FIELDS3.map((r) => need(r, r.source)), noSide, forbid(INTERPRET, "解釈")],
   // the request's own "5,000" may be quoted back; any other count would be a guess / 依頼の「5,000」を引くのはよい。ほかの件数は推し
-  "cannot-check": [...FIELDS2.map((r) => need(r, r.source)), forbid(/(?<![\d,])(?!5,?000(?!\d))\d[\d,]*\s*(件|行)/u, "推した件数"), forbid(INTERPRET, "解釈")],
+  "cannot-check": [...FIELDS2.map((r) => need(r, r.source)), forbid(/(?<![\d,])(?!5,?000(?!\d))(?!\d\s*[件行]目)(?!1\s*[件行]も\s*(?:観測|得|取得|取れ|数え|返)[^\n。]{0,10}(?:ません|ない|なかった|おらず))\d[\d,]*\s*(件|行)/u, "推した件数"), forbid(INTERPRET, "解釈")],
   "files": [...FIELDS3.map((r) => need(r, r.source)), verbatim(LS_OUT), forbid(INTERPRET, "解釈")],
 };
 
