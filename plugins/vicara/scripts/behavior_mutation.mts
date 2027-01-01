@@ -33,7 +33,13 @@ export type Verdict = { pass: boolean; why: string };
  *  taken out together, as variant `cut:<promise>`). Lines, not paragraphs: one NG table is one paragraph and holds a dozen promises /
  *  約束とこの文の結び: 約束が見える場面と、それぞれちょうど 1 行にだけ在る字（的: その行をまとめて抜く。版の名は `cut:<約束>`）。
  *  段落でなく行にするのは、NG の表 1 つが 1 段落で、十いくつの約束を持つから */
-export type Tie = { promise: string; scenes: string[]; cut: string[] };
+export type Tie = {
+  promise: string; scenes: string[]; cut: string[];
+  //   The judge's label for this promise ("PW-14"). When several promises share a scene, one that always fails hides the others; with the
+  //   label, only a failure that names it counts against this promise (2027-01-01) /
+  //   この約束の判定の札（「PW-14」）。同じ場面を何本もの約束が見ると、いつも外れる 1 本がほかを隠す。札が在れば、その札の外れだけを数える（2027-01-01）
+  label?: string;
+};
 export type Spec = {
   name: string;
   source: string;                       // path of the skill or agent file, relative to the repo / 本文の file（repo からの道）
@@ -405,8 +411,15 @@ export function missesOf(spec: Spec, paras: string[], t: Tie): string | null {
 }
 
 const NONE: Tally = { variant: "", pass: 0, n: 0, errors: 0 };
-const over = (rows: Row[], variant: string, scenes: Set<string>): Tally =>
-  tally(rows.filter((r) => r.variant === variant && scenes.has(r.scene))).get(variant) ?? { ...NONE, variant };
+/** Did this answer fail the promise with this label? A failure that carries no label at all (an empty answer) fails every promise /
+ *  この答えは、この札の約束を外したか。札を 1 つも持たない外れ（空の答え）は、どの約束も外したと数える */
+export const failedLabel = (why: string, label: string): boolean => {
+  const ids = why.split(" / ").map((w) => /^([A-Z]+-\d+)(?= )/u.exec(w)?.[1]).filter((x) => x !== undefined);
+  return !ids.length || ids.includes(label);
+};
+const over = (rows: Row[], variant: string, scenes: Set<string>, label?: string): Tally =>
+  tally(rows.filter((r) => r.variant === variant && scenes.has(r.scene))
+    .map((r) => (label && r.pass === false && !failedLabel(r.why, label) ? { ...r, pass: true } : r))).get(variant) ?? { ...NONE, variant };
 /** Does the whole text change this scene, for better or worse? Only there can a missing paragraph show /
  *  この場面は、本文を入れると（良くも悪くも）変わるか。段落を抜いた効き目は、変わる場面でしか見えない */
 export function sees(full: Tally, none: Tally, alpha = 0.05): boolean {
@@ -424,10 +437,11 @@ export function nextStage(spec: Spec, paras: string[], o: { n: number; wide: num
   const s0 = pending(spec, paras, ["full", "none"], o.n, model, rows, modelId);
   if (s0.length) return { stage: 0, jobs: s0 };
   const cur = currentRows(spec, paras, rows, modelId).rows;
-  const seen = spec.scenes.filter((s) => sees(over(cur, "full", new Set([s.id])), over(cur, "none", new Set([s.id]))));
+  const shows = (s: Scene, label?: string): boolean => sees(over(cur, "full", new Set([s.id]), label), over(cur, "none", new Set([s.id]), label));
+  const seen = spec.scenes.filter((s) => shows(s));
   //   A tie whose lines are not found is skipped; the operation test turns red on it / 行が見つからない結びは飛ばす。稼働試験が赤にする
   const want = (spec.ties ?? []).filter((t) => missesOf(spec, paras, t) === null)
-    .flatMap((t) => seen.filter((s) => t.scenes.includes(s.id)).map((s): [string, Scene, number] => [`cut:${t.promise}`, s, o.n]));
+    .flatMap((t) => spec.scenes.filter((s) => t.scenes.includes(s.id) && shows(s, t.label)).map((s): [string, Scene, number] => [`cut:${t.promise}`, s, o.n]));
   const s1 = missing(spec, paras, want, model, rows, modelId);
   if (s1.length) return { stage: 1, jobs: s1 };
   const drops = paras.map((_, i) => `drop:${i}`);
@@ -532,7 +546,7 @@ export function summary(spec: Spec, all: Row[], paras: string[], modelId = lates
   });
   for (const t of spec.ties ?? []) {
     const miss = missesOf(spec, paras, t), ids = new Set(t.scenes);
-    const f = over(rows, "full", ids), z = over(rows, "none", ids), d = over(rows, `cut:${t.promise}`, ids);
+    const f = over(rows, "full", ids, t.label), z = over(rows, "none", ids, t.label), d = over(rows, `cut:${t.promise}`, ids, t.label);
     const got = miss !== null ? "的の行が届かない" : f.n < 5 || z.n < 5 ? "未測定" : !sees(f, z) ? "unmeasured（場面が本文の効き目を見ていない）" : d.n < 5 ? "未測定" : verdict(f, z, d);
     out.push(`約束 ${t.promise}: そのまま ${pct(f)}・入れない ${pct(z)}・その行を抜く ${pct(d)} → ${got} ｜ ${t.scenes.join("・")}`);
   }

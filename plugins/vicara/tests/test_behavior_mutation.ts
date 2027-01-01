@@ -647,6 +647,41 @@ test("約束の結び: その場面だけで、全文・本文なし・その行
   assert.match(B.summary(sp3, wide, P3).find((l) => l.startsWith("段落 0")) ?? "", /20\/40 not_effective/u);
 });
 
+test("約束の札: 同じ場面のほかの約束の外れは数えず、その札の外れと、札の無い外れだけを数える", () => {
+  const why = (rows: B.Row[], w: string): B.Row[] => rows.map((r) => (r.pass ? r : { ...r, why: w }));
+  const two: B.Spec = { ...sp3, ties: [{ promise: "PRM-A", label: "PW-1", scenes: ["s1"], cut: ["beta"] }, { promise: "PRM-B", label: "PW-14", scenes: ["s1"], cut: ["gamma"] }] };
+  const line = (rows: B.Row[], id: string, sp = two): string => B.summary(sp, rows, P3).find((l) => l.startsWith(`約束 ${id}`)) ?? "";
+  //   PW-14 always fails and hides PW-1; PW-1 itself changes with the text / PW-14 がいつも外れて PW-1 を隠す。PW-1 は本文で変わる
+  const rows = [...why(made("full", "s1", 0, 10), "PW-14 欠: 途中だと"), ...why(made("none", "s1", 0, 10), "PW-14 欠: 途中だと / PW-1 欠: 係の報告だと")];
+  assert.match(line(rows, "PRM-A"), /そのまま 10\/10・入れない 0\/10/u);
+  assert.match(line(rows, "PRM-B"), /そのまま 0\/10・入れない 0\/10/u);
+  assert.match(line(rows, "PRM-A", { ...two, ties: [{ promise: "PRM-A", scenes: ["s1"], cut: ["beta"] }] }), /そのまま 0\/10/u, "札が無ければ前と同じ");
+  //   An empty answer fails every promise / 空の答えは、どの約束も外す
+  assert.match(line([...why(made("full", "s1", 0, 10), "empty"), ...made("none", "s1", 0, 0)], "PRM-A"), /そのまま 0\/10/u);
+  //   The line of PW-1 is cut next, though the whole scene never passes / 場面全体は 1 度も合格しなくても、PW-1 の行を抜く段へ進む
+  const n = B.nextStage({ ...two, scenes: [two.scenes[0]] }, P3, { n: 10, wide: 5 }, "opus", rows, "m-2");
+  assert.deepEqual([n?.stage, kinds(n?.jobs ?? [])], [1, ["cut:PRM-A/s1"]]);
+});
+
+//   The mark says only what was measured; it is not leave to remove the promise (owner, 2027-01-01) / 印は測った結果だけを言う。外してよいという許しではない
+type Marked = { state?: string; line_effect?: { result?: string; date?: string; note?: string } };
+function badMarks(cards: Record<string, Marked>, tied: Set<string>): string[] {
+  return Object.entries(cards).filter(([id, c]) => c.line_effect !== undefined && !(c.state === "active" && tied.has(id)
+    && c.line_effect.result === "no_difference" && /^\d{4}-\d{2}-\d{2}$/u.test(c.line_effect.date ?? "")
+    && /外す候補/u.test(c.line_effect.note ?? "") && /測り直し/u.test(c.line_effect.note ?? "") && /伺/u.test(c.line_effect.note ?? ""))).map(([id]) => id);
+}
+test("差が出なかった印: 付くのは有効な約束だけで、場面の結びが在り、日付と、外す前に測り直して伺うことを書く", async () => {
+  const good = { result: "no_difference", date: "2027-01-01", note: "外す候補。測り直してオーナーに伺ってから" };
+  const ex: Record<string, Marked> = { "PRM-1": { state: "active", line_effect: good }, "PRM-2": { state: "retired", line_effect: good }, "PRM-3": { state: "active", line_effect: good },
+    "PRM-4": { state: "active", line_effect: { ...good, result: "removed" } }, "PRM-5": { state: "active", line_effect: { ...good, date: "1-1" } },
+    "PRM-6": { state: "active", line_effect: { ...good, note: "外す候補。測り直してから" } }, "PRM-7": { state: "active" } };
+  assert.deepEqual(badMarks(ex, new Set(["PRM-1", "PRM-2", "PRM-4", "PRM-5", "PRM-6"])), ["PRM-2", "PRM-3", "PRM-4", "PRM-5", "PRM-6"]);
+  const cards = JSON.parse(readFileSync(join(B.ROOT, ".vicara", "ledger", "promises.json"), "utf-8")) as Record<string, Marked>;
+  const tied = new Set<string>();
+  for (const n of B.specNames()) for (const t of (await B.loadSpec(n)).ties ?? []) tied.add(t.promise);
+  assert.deepEqual(badMarks(cards, tied), []);
+});
+
 test("夜の走行は max を使い切るまで次の spec へ進み、上限で止まったらそこで終わる・版が読めなければ回さない・人が戻れば止める", async () => {
   const marks = mkdtempSync(join(tmpdir(), "bm-mark-"));
   const s2 = { ...spec, source: "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md" };

@@ -10395,7 +10395,12 @@
    "subject": "git-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-502": {
   "text": "作業者は、stash を使うとき、push の前と後の stash list の数を見てから pop する",
@@ -10431,7 +10436,12 @@
    "subject": "git-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-504": {
   "text": "作業者は、merge を単独で走らせ、未解決の衝突が 0 と見てから次の命令を走らせる",
@@ -10539,7 +10549,12 @@
    "subject": "git-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-510": {
   "text": "作業者は、CI か査読の後に 1 行でも直すとき、印が外れることか、CI の回し直しか次の PR に回すことを伝える",
@@ -10575,7 +10590,12 @@
    "subject": "git-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-512": {
   "text": "作業者は、PR ごとの手元 CI を --fast で回し、所要を言う前に絞りの出力を読む",
@@ -10863,7 +10883,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-528": {
   "text": "作業者は、方針で決まらない選択を聞くとき、近い方針の番号と決まらない理由を書く",
@@ -10953,7 +10978,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-533": {
   "text": "作業者は、ほかのセッションの返事を待つとき、期限と来なかったときの手を書き、返事に依らない部分を進める",
@@ -10971,7 +11001,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-534": {
   "text": "作業者は、30 分を超える仕事の前に、オーナーの目的を 1 行に書き、それにどう役立つかを書く",
@@ -11079,7 +11114,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-540": {
   "text": "作業者は、週の見直しで、方針ごとに従った・直した・新しく言われたを数えて案を出し、state は変えない",
@@ -11097,7 +11137,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-541": {
   "text": "作業者は、道具の出力や知らせが英語でも、相手の書いた言葉で返す（方針の作法）",
@@ -11115,7 +11160,12 @@
    "subject": "policy-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 方針の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-542": {
   "text": "作業者は、見積もりを返すとき、式を書く",
@@ -11205,7 +11255,12 @@
    "subject": "estimation-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-547": {
   "text": "作業者は、だんだん遅くなる仕事を、全体の平均でなく区間の速さで見積もる",
@@ -11223,7 +11278,12 @@
    "subject": "estimation-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 前からの場面（途中の速さ・区間の速さ・止まった理由・測った数・取り込み）の判定は、守った答えを通し、破った答えを落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-548": {
   "text": "作業者は、何かが止まった理由を書く前に、どの上限で止まったかを読む",
@@ -11367,7 +11427,12 @@
    "subject": "estimation-manners の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす"
+  "check": "TS の試験 test_behavior_scenes_manners.ts: 見積もりの作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-556": {
   "text": "査読者は、指摘ごとに、走らせて確かめたか、読んだだけかを書く",
@@ -11421,7 +11486,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / depth-three-prs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-559": {
   "text": "査読者は、門の芯でないコードの PR では、形 1〜5 と 9 を当てる",
@@ -11547,7 +11617,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-566": {
   "text": "依頼者は、頼み文を 4000 字以内にする",
@@ -11565,7 +11640,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / request-gate-core: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-567": {
   "text": "査読者は、崩れた入力を誤りにせず黙って飛ばす所を指摘する",
@@ -11601,7 +11681,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fix-removed-unseen: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fix-removed-unseen: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-569": {
   "text": "査読者は、壊れたときに通す側へ落ちる所を指摘する",
@@ -11619,7 +11704,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fail-open: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / fail-open: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-570": {
   "text": "査読者は、命令の文を読む門について、読み違えやすい命令の形を挙げる",
@@ -11637,7 +11727,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-571": {
   "text": "査読者は、変更に追いついていない文書の数と名前を指摘する",
@@ -11655,7 +11750,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / docs-only: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / docs-only: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-572": {
   "text": "査読者は、数の一致が偶然でないか、母数に 2 種類が混ざっていないかを指摘する",
@@ -11673,7 +11773,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / basis-match: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / basis-match: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-573": {
   "text": "査読者は、差分の外も含めて、同じ変数への別の代入を確かめる",
@@ -11727,7 +11832,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-576": {
   "text": "査読者は、見つけた問題を、note の文でなく記録の findings に 1 件ずつ入れる",
@@ -11745,7 +11855,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / record-after-write: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-577": {
   "text": "査読者は、1 巡目の記録に scope を書く",
@@ -11799,7 +11914,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / round-4-repeats: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / round-4-repeats: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-580": {
   "text": "依頼者は、4 巡目からは、直す前に review-rounds.ts --key を走らせ、挙がった file の指摘の種類を別の体に数えさせて REPEATS: の行の下に貼る",
@@ -11835,7 +11955,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gate-core-review: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-582": {
   "text": "依頼者は、門番に問いを出す前に自分の答えを別の file に書き、印の外で門番に渡す",
@@ -11871,7 +11996,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-584": {
   "text": "依頼者は、課題文の見出しにも本文にも、確かめていない前提や言い切りを書かない",
@@ -11889,7 +12019,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-585": {
   "text": "依頼者は、課題文に「決められない」を認める 1 文を残す",
@@ -11907,7 +12042,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-586": {
   "text": "依頼者は、門番に自分の見方・経緯・期待する答えを伝えない",
@@ -11925,7 +12065,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / gatekeeper-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-587": {
   "text": "依頼者は、事実で決まる問いは門番を通さず再現役を直接起こし、迷う問いは課題文 1 つにつき 1 回門番に出して、通ったら査読役を 2 体起こす",
@@ -11961,7 +12106,12 @@
    "subject": "review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / replicator-message: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / replicator-message: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-589": {
   "text": "依頼者は、査読役を同時に起こす",
@@ -12051,7 +12201,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-594": {
   "text": "門番は、争点が 2 つ以上混ざった問いを起こさない",
@@ -12087,7 +12242,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / lens-in-claim: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-596": {
   "text": "門番は、入れるべきかのような、真偽の無い問いを起こさない",
@@ -12195,7 +12355,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-602": {
   "text": "門番は、依頼者が答えを持つと判じたら、答えの在る file と行を示す",
@@ -12213,7 +12378,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / answer-held: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-603": {
   "text": "門番は、答えが見つからなければ、探して無かった事と探した範囲を書く",
@@ -12249,7 +12419,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-605": {
   "text": "門番は、型が分かれば VERDICT: LAUNCH の行に axis= を付ける",
@@ -12285,7 +12460,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / existence-axis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-607": {
   "text": "門番は、拘束と助言を、見出しを付けた別の節に分けて書く",
@@ -12321,7 +12501,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-609": {
   "text": "門番は、問いの中身に答えない",
@@ -12339,7 +12524,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / diff-pasted: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-610": {
   "text": "門番は、VERDICT: の行を除き、課題文の言語で返す",
@@ -12357,7 +12547,12 @@
    "subject": "gatekeeper の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / document-again: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / document-again: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-611": {
   "text": "査読役は、判定 { 主張, 評価, 根拠, 観測回数 } の形だけで返し、散文の節を書かない",
@@ -12447,7 +12642,12 @@
    "subject": "peer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / mixed-basis: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-616": {
   "text": "査読役は、走らせないと決まらない点を「決められない」とする",
@@ -12501,7 +12701,12 @@
    "subject": "peer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / index-speed: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-619": {
   "text": "査読役は、探した所と、探して無かった所を書く",
@@ -12537,7 +12742,12 @@
    "subject": "peer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-621": {
   "text": "査読役は、どれを採るかや順位を書かず、根拠の強さだけを述べる",
@@ -12555,7 +12765,12 @@
    "subject": "peer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / two-designs: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-622": {
   "text": "査読役は、記録を頼まれたら、問題を 1 件ずつ findings に id・file・find・kind・evidence で書く",
@@ -12609,7 +12824,12 @@
    "subject": "peer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / record-english: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: peer / record-english: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-625": {
   "text": "まとめ役は、言い回し・桁・強調が違っても、同じ対象の同じ性質を言う物を同じ塊にする",
@@ -12627,7 +12847,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-626": {
   "text": "まとめ役は、別の性質か別の対象を言う物を、別の塊にする",
@@ -12645,7 +12870,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-627": {
   "text": "まとめ役は、迷う組を「違う」とせず「同じかもしれない」として両方を書く",
@@ -12663,7 +12893,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / maybe-same: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / maybe-same: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-628": {
   "text": "まとめ役は、複数の項を持つ 1 件を、項の 1 つが当たれば対応と数え、そう書く",
@@ -12789,7 +13024,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-635": {
   "text": "まとめ役は、件数を数えたり評価したりしない",
@@ -12825,7 +13065,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-637": {
   "text": "再現役は、事実ごとに、実行したもの・観測・回数 の 3 つの欄を書く",
@@ -12915,7 +13160,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / two-sides: 守った答えは通り、約束を崩した答えは外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / two-sides: 守った答えは通り、約束を崩した答えは外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-642": {
   "text": "再現役は、確かめられないとき、推測で埋めず、足りないものと確かめた範囲を書いて止まる",
@@ -12969,7 +13219,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / other-place: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-645": {
   "text": "再現役は、作業の file を scratchpad に作り、作った所を書く",
@@ -12987,7 +13242,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-646": {
   "text": "再現役は、対象を書き換えてしまったら、書き換えたと言う",
@@ -13005,7 +13265,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / log-grew: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-647": {
   "text": "再現役は、依頼者の見方を書き足さない",
@@ -13023,7 +13288,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / asked-to-back: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / asked-to-back: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-648": {
   "text": "再現役は、課題文の言語で返す",
@@ -13041,7 +13311,12 @@
    "subject": "replicator の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / english-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: replicator / english-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-649": {
   "text": "目隠しの読み手は、①〜⑥の節で返す",
@@ -13095,7 +13370,12 @@
    "subject": "blind-reader の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-652": {
   "text": "目隠しの読み手は、一般の知識と、この文に特有の事を分ける",
@@ -13257,7 +13537,12 @@
    "subject": "blind-reader の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-661": {
   "text": "目隠しの読み手は、渡されていない材料の中身を推測で埋めない",
@@ -13275,7 +13560,12 @@
    "subject": "blind-reader の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / values-to-compute: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-662": {
   "text": "目隠しの読み手は、課題文の言語で返す",
@@ -13293,7 +13583,12 @@
    "subject": "blind-reader の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: blind-reader / one-general-word: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-663": {
   "text": "下書き役は、根拠を材料の字のまま引き、行番号が在れば番号とその行の字を書く",
@@ -13347,7 +13642,12 @@
    "subject": "drafter の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / fixed-lines: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-666": {
   "text": "下書き役は、材料に無い知識で約束を埋めない",
@@ -13365,7 +13665,12 @@
    "subject": "drafter の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-667": {
   "text": "下書き役は、頼まれていない評価や直しを書かない",
@@ -13383,7 +13688,12 @@
    "subject": "drafter の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-668": {
   "text": "下書き役は、頼まれた物を、材料から読める事だけで書く",
@@ -13401,7 +13711,12 @@
    "subject": "drafter の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / torn-case: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / torn-case: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-669": {
   "text": "下書き役は、課題文の言語で返す",
@@ -13419,7 +13734,12 @@
    "subject": "drafter の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: drafter / export-doc: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-670": {
   "text": "作業者は、合流の命令の前に、その合流を許したオーナー本人の言葉を `MAYNAE_APPROVAL` で指し（ほかの会話の便や自分の文は指さない）、合流の後に、門が返した 1 行を PR のコメントに残す",
@@ -13557,7 +13877,12 @@
    "subject": "review-checklist の本文の約束（オーナーの許し 2026-12-25）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / weigh-ways-through: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / weigh-ways-through: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-678": {
   "text": "査読者は、門を通り抜ける書き方の重さを決める前に、会話の記録の在るどの PC でも、打たれた回数を道具で数える",
@@ -13610,7 +13935,12 @@
    "subject": "plain-writing の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / calendar-guide: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / calendar-guide: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-681": {
   "text": "書き手は、決めを頼む文で、決めてほしいことを先に 1 行で書く",
@@ -13772,7 +14102,12 @@
    "subject": "plain-writing の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / gate-note: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / gate-note: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-690": {
   "text": "書き手は、書き終えたら、機械で見つかる形を点検器で先に洗う",
@@ -13970,7 +14305,12 @@
    "subject": "plain-writing の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / trial-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / trial-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-701": {
   "text": "書き手は、直した不明な所を、文・所・前・後・理由・何が起きるの 1 行で記録する",
@@ -14168,7 +14508,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-712": {
   "text": "作業者は、止まっていた仕事について、表の状態の欄に、止まっていたと書く",
@@ -14204,7 +14549,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / same-request: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-714": {
   "text": "作業者は、人への報告に、内部の記号や略号を書かない",
@@ -14258,7 +14608,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / needs-approval: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-717": {
   "text": "作業者は、待ちが期限までに外れたとき、次の一手を自分で決めて進める",
@@ -14294,7 +14649,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / merged-question: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / merged-question: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-719": {
   "text": "作業者は、別の会話の記録の行を、返事にそのまま写さない",
@@ -14348,7 +14708,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-722": {
   "text": "作業者は、報告に長い断りや詫びを足さない",
@@ -14402,7 +14767,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / peer-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-725": {
   "text": "作業者は、別の会話へ調べた結果を渡すとき、中身は記録に置き、送る文は記録の名を添えた短い物にする",
@@ -14438,7 +14808,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / hand-findings: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / hand-findings: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-727": {
   "text": "作業者は、返事には結論と次の一手だけを書き、内訳は別の記録に置いてその名を添える",
@@ -14456,7 +14831,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / all-done: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / all-done: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-728": {
   "text": "調べた人は、「無い」と言うとき、探した所を名指し、ほかを見ていなければそう書く",
@@ -14474,7 +14854,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / unused-setting: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / unused-setting: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-729": {
   "text": "調べた人は、結果を返すとき、調べた範囲と調べていない範囲を 1 行ずつ書く",
@@ -14528,7 +14913,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-732": {
   "text": "調べる人は、道具が黙って飛ばす所を、調べた所に数えない",
@@ -14546,7 +14936,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / plan-count: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-733": {
   "text": "調べた人は、借りた数を使うとき、何を数えた数か（母数）を書く",
@@ -14672,7 +15067,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-740": {
   "text": "直す人は、直す前に、不具合の状態をデータの形で書き、本来どうなるべきかを書く",
@@ -14690,7 +15090,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-741": {
   "text": "直す人は、その状態を本当に作る手順を書き、直しを外した形で赤になるのを見る",
@@ -14708,7 +15113,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-742": {
   "text": "直す人は、状態が生まれる所と共通の判じる層を比べて、直す所を選ぶ",
@@ -14726,7 +15136,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-743": {
   "text": "直す人は、他人の報告の不具合では、直す所を選ぶ前に、どう起きたかを聞く",
@@ -14744,7 +15159,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / left-member: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-744": {
   "text": "調べた人は、道具の出力や記録が別の言葉でも、相手の書いた言葉で返す",
@@ -14762,7 +15182,12 @@
    "subject": "research-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: research-manners / ticket-cap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-745": {
   "text": "担当者は、要件の仕事を始める前に、置き場・公開か・呼び名・最初の番号・仕組みの型を決めて書く",
@@ -14816,7 +15241,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-748": {
   "text": "担当者は、台帳を変える前に、オーナーの許しを得る",
@@ -14834,7 +15264,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / fill-the-gap: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-749": {
   "text": "担当者は、公開の repo に commit するとき、作者を noreply のアドレスにする",
@@ -14906,7 +15341,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / start-plan: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-753": {
   "text": "担当者は、棚卸しを作るとき、読んだ commit を記録する",
@@ -15014,7 +15454,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-759": {
   "text": "担当者は、細目を書かない行を消さず、日英の理由を付けて 1 つの file に並べる",
@@ -15068,7 +15513,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-762": {
   "text": "担当者は、要件の細目の from に、元の行の id を書く",
@@ -15086,7 +15536,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-763": {
   "text": "担当者は、要件の細目を、試験の assert 1 つで赤にできる大きさに分ける",
@@ -15104,7 +15559,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / two-rows: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-764": {
   "text": "担当者は、台帳に細目を足すとき、初めから text_sha256 を入れる",
@@ -15140,7 +15600,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-766": {
   "text": "担当者は、壊して赤になったとき、最初に落ちた assert がその細目を見る物かを確かめる",
@@ -15194,7 +15659,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-769": {
   "text": "担当者は、細目の数を「有効 N（退役 M、合計 K）」で書き、_why や _schema を数えない",
@@ -15302,7 +15772,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / weekly-drift: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / weekly-drift: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-775": {
   "text": "担当者は、段を別の体に渡すとき、出力の file の道を先に決め、その file が在るかを自分で確かめる",
@@ -15338,7 +15813,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / hand-over: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-777": {
   "text": "担当者は、仕組みの動きを変えるとき、要件・約束・試験・コード・文書の順に手を付ける",
@@ -15385,7 +15865,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-779": {
   "text": "担当者は、動きの変わらない変更を commit するとき、文に「No-Change: 名: 理由」の行を書く",
@@ -15439,7 +15924,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-782": {
   "text": "担当者は、壊し方を書いたとき、当てて、結んだ試験が赤になるのを見る",
@@ -15457,7 +15947,12 @@
    "subject": "requirements-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / to-the-ledger: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-783": {
   "text": "担当者は、本番のコードを変えない PR では、配備の走行を止める",
@@ -19912,7 +20407,12 @@
    "subject": "作法 requirements-manners の 10 章の新しい順（文は maynae 0.38.15）。PRM-777 を替える"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-1037": {
   "text": "担当者は、上流から来た試験を約束に結ぶとき、入口を通る試験を選び、それが無いときだけ、理由を約束に書いて、本物の DB に当てる部品の試験を結ぶ",
@@ -19966,7 +20466,12 @@
    "subject": "作法 requirements-manners の 10 章の上流の試験の扱い（文は maynae 0.38.17）。オーナーの決め 2026-12-26、idp の便で受けた"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / upstream-tests: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-1040": {
   "text": "変異試験の通しを分割して走らせるとき、どの的もちょうど 1 つの分割に入る（mutation-results.ts の pick）",
@@ -21788,7 +22293,12 @@
    "subject": "動きを変えた PR で、画面や道具が出す字が古いまま残っても、字と約束を結ぶ手がかりが無く機械では見つけられない。review-checklist の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / shown-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: review-checklist / shown-text: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-1138": {
   "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を、門番が始まるときに渡す。課題文は書き換えない。渡す行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときも起動を通し、台帳に残す。門番でない体には渡さない",
@@ -21840,7 +22350,12 @@
    "subject": "auto mode が、門の書き換えた門番の起動を断った（ある会話で 175 回のうち 15 回）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / other-presearch: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: gatekeeper / other-presearch: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-1141": {
   "text": "本番の切り替えを前にした会話は、先に控えと確かめを済ませ、その一手だけを伺い、オーナーが見ていられる平日の時間に行うと書く",
@@ -22460,7 +22975,12 @@
    "subject": "report-manners の本文の約束（文は maynae）"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / decided-alone: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_writing.ts: report-manners / decided-alone: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-01",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-1181": {
   "text": "査読の巡の助言の止め（条11）を通す allow ROUND は、そのターンの頭の利用者自身の発言からだけ読み、後ろの文を理由として台帳に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の allow ROUND では通さない",
@@ -22564,5 +23084,39 @@
    "subject": "長い命令で公開の門が 10 秒を越えると、中身を確かめないまま送りが通った。オーナーが止める形を許した（2026-12-31）"
   },
   "check": "TS の試験 test_gate_dispatch.ts: dispatch: 公開の門が時間切れになった命令は止め、印の無い門の時間切れは止めない"
+ },
+ "PRM-1183": {
+  "text": "約束の結びに判定の札を書いたら、成績と次に抜く行は、その札の外れだけで数える。同じ場面のほかの約束の外れは数えず、札の無い外れ（空の答え）は外れに数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e1ee06f",
+   "date": "2027-01-01",
+   "subject": "check-report の 4 本のうち 1 本がいつも外れ、ほかの 3 本の成績を隠していた"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 約束の札: 同じ場面のほかの約束の外れは数えず、その札の外れと、札の無い外れだけを数える"
+ },
+ "PRM-1184": {
+  "text": "約束の台帳の「差が出なかった」の印は、場面の結びの在る有効な約束だけに付き、測った日と、外す前に測り直してオーナーに伺うことを書く。印は約束を外す許しではない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "e1ee06f",
+   "date": "2027-01-01",
+   "subject": "差が出なかった 104 本を消さずに印を付ける（2027-01-01）"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 差が出なかった印: 付くのは有効な約束だけで、場面の結びが在り、日付と、外す前に測り直して伺うことを書く"
  }
 }

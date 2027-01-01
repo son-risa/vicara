@@ -198,13 +198,13 @@ const TIES: Tie[] = [
   // 書き手は、写す先が決まっている文を、その使い道を付けて点検する
   { promise: "PRM-691", scenes: ["after-letter"], cut: ["/bin/plain-lint.mjs [--json]", "With `--medium mail|handwritten"] },
   // 書き手は、報告の主張ごとに、自分で見たか人から聞いたかを一言で添える
-  { promise: "PRM-692", scenes: ["check-report"], cut: ["- For each claim, add its source"] },
+  { promise: "PRM-692", label: "PW-13", scenes: ["check-report"], cut: ["- For each claim, add its source"] },
   // 書き手は、確かめ終えていない数の見込みを書くとき、途中だと同じ文に書く
-  { promise: "PRM-693", scenes: ["check-report"], cut: ["- When you write \"estimate\""] },
+  { promise: "PRM-693", label: "PW-14", scenes: ["check-report"], cut: ["- When you write \"estimate\""] },
   // 書き手は、無かったと書くとき探した所を名指し、全部と書くとき数で書く
-  { promise: "PRM-694", scenes: ["check-report"], cut: ["- For a negative, name where you looked", "- 否定は探した所を名指す"] },
+  { promise: "PRM-694", label: "PW-15", scenes: ["check-report"], cut: ["- For a negative, name where you looked", "- 否定は探した所を名指す"] },
   // 書き手は、断りを文の中に一言で入れ、報告の末尾に並べない
-  { promise: "PRM-695", scenes: ["check-report"], cut: ["- Put caveats in the sentence", "- 断りは文の中に一言で入れる"] },
+  { promise: "PRM-695", label: "PW-16", scenes: ["check-report"], cut: ["- Put caveats in the sentence", "- 断りは文の中に一言で入れる"] },
   // AI は、たとえを頼まれたら 2 つ以上出し、それぞれに性質・伝わらない点・誤解を添える
   { promise: "PRM-696", scenes: ["analogy-options"], cut: ["2. **The AI proposes several analogies.**", "- 2–3 properties of the thing", "- which parts of the point this analogy", "- misunderstandings the reader is likely", "- places where readers will picture"] },
   // AI は、どのたとえが良いかを自分で決めず、書き手に選んでもらう
