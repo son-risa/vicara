@@ -9778,5 +9778,25 @@
  "TST-2483": {
   "name": "TS の試験 test_status_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
   "runner": "contract"
+ },
+ "TST-2484": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2485": {
+  "name": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / two-sub-items: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2486": {
+  "name": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2487": {
+  "name": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "runner": "contract"
+ },
+ "TST-2488": {
+  "name": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる",
+  "runner": "contract"
  }
 }

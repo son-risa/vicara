@@ -318,7 +318,7 @@ test("spec の名前: plugins/vicara/behavior/ の .mts を名前順に", () => 
 });
 
 test("**night の数は正の整数だけ**: `--max 3OO`・0・負・数でない並列は断る（査読 b9ee4642: 上限なしで回った）", () => {
-  assert.deepEqual(B.nightOpts([]), { n: 40, wide: 10, jobs: 2, max: 300, model: "opus" });
+  assert.deepEqual(B.nightOpts([]), { n: 40, wide: 10, jobs: 2, max: 300, model: "claude-opus-5-6" });
   assert.deepEqual(B.nightOpts(["--max", "50", "--jobs", "3", "--n", "20", "--model", "sonnet"]), { n: 20, wide: 10, jobs: 3, max: 50, model: "sonnet" });
   for (const bad of [["--max", "3OO"], ["--max", "0"], ["--max", "-1"], ["--jobs", "x"], ["--n", "1.5"]]) {
     assert.equal(typeof B.nightOpts(bad), "string", bad.join(" "));
@@ -341,8 +341,8 @@ test("**モデルの id は、いちばん多く書いたモデル**（補助の
 });
 
 test("**手で打つ run の数: 0 は上限なし・整数でなければ断る**（査読 b1a3a1ea）", () => {
-  assert.deepEqual(B.runOpts([]), { n: 10, jobs: 8, max: 0, model: "opus" });
-  assert.deepEqual(B.runOpts(["--max", "0"]), { n: 10, jobs: 8, max: 0, model: "opus" });
+  assert.deepEqual(B.runOpts([]), { n: 10, jobs: 8, max: 0, model: "claude-opus-5-6" });
+  assert.deepEqual(B.runOpts(["--max", "0"]), { n: 10, jobs: 8, max: 0, model: "claude-opus-5-6" });
   for (const bad of [["--max", "3OO"], ["--max", "-1"], ["--jobs", "x"], ["--jobs", "0"], ["--n", "0"]]) {
     assert.equal(typeof B.runOpts(bad), "string", bad.join(" "));
   }
@@ -612,6 +612,19 @@ test("モデルの版が替わったら回し直す: 済みと数えるのは、
   assert.equal(B.latestModelId([...made("full", "s1", 1, 1, "m-2", "2026-12-24T01:00:00Z"), ...made("full", "s1", 1, 1, "m-1")]), "m-2");
   assert.equal(B.latestModelId(noHash), "");
   assert.ok(B.summary(sp3, noHash, P3).some((l) => /どの行も版を名乗らない/u.test(l)));
+});
+
+test("呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる", () => {
+  assert.match(B.MODEL, /^claude-[a-z]+-\d+-\d+$/u, "既定は別名でなく版の名");
+  const alias = made("full", "s1", 2, 2, B.MODEL), other = made("full", "s1", 2, 2, "m-1");   // both called as "opus" / どちらも "opus" と呼んだ行
+  const left = (rows: B.Row[], name: string, id: string): number => B.pending(sp3, P3, ["full"], 2, name, rows, id, [sp3.scenes[0]]).length;
+  assert.equal(left(alias, B.MODEL, B.MODEL), 0, "別名で回した同じ版の回は、回し直さない");
+  assert.equal(left(other, B.MODEL, B.MODEL), 2, "前の版の回は、別名が同じでも済みにしない");
+  const named = alias.map((r) => ({ ...r, model: B.MODEL, key: B.keyOf("t", r.variant, r.scene, r.i, B.MODEL) }));
+  assert.equal(left(named, "opus", B.MODEL), 0, "版の名で回した回は、別名で呼ぶときも済み");
+  assert.equal(left(alias.slice(0, 1), B.MODEL, B.MODEL), 1, "まだの回は残る");
+  assert.deepEqual(B.rowsOf([...alias, ...other, ...named], B.MODEL).length, 4);
+  assert.deepEqual(B.rowsOf([...alias, ...other, ...named], "opus").length, 4, "別名で頼めば、別名で呼んだ行");
 });
 
 test("回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない", () => {

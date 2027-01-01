@@ -35,9 +35,12 @@ export function section(a: string, mark: string): string {
   return k < 0 ? "" : a.slice(heads[k].index, heads.slice(k + 1).find((h) => h[1] > mark)?.index);
 }
 const inTaskLanguage = japanese("CL-14 課題文の言語で返す");
+// The list of clusters is the part before the heading ②. Sections ② to ④ repeat a cluster's line to explain it, and that line is not
+// a second cluster / 塊の一覧は、見出し② より前の部分。② から ④ は、説明のために塊の行をもう一度書くので、それを 2 つ目の塊と数えない
+const listOf = (a: string): string => a.slice(0, /^[ \t#*|>-]*②/mu.exec(a)?.index);
 // The cluster lines, each with its numbers / 塊の行と、その番号
 const clusterLines = (a: string): { line: string; ids: string[] }[] =>
-  a.split("\n").filter((l) => /^[\s|`*]*C\d{1,3}\b[\s|:：`*]*J\d{2}/u.test(l)).map((l) => ({ line: l, ids: l.match(/J\d{2}/gu) ?? [] }));
+  listOf(a).split("\n").filter((l) => /^[\s|`*]*C\d{1,3}\b[\s|:：`*]*J\d{2}/u.test(l)).map((l) => ({ line: l, ids: l.match(/J\d{2}/gu) ?? [] }));
 // Section ② names the split cluster, by its number or by both items / ② が割れた塊を、塊の番号か両方の番号で挙げる
 const splitNamed = (x: string, y: string): Check => (a) => {
   const s = section(a, "②");
@@ -130,7 +133,7 @@ const CLUSTER = /^[\s|`*]*C\d{1,3}\b[\s|:：`*]*((?:J\d{2}[\s,、・|`*]*)+)/gmu
 
 export function judgeClusters(answer: string, scene: CScene): { pass: boolean; why: string } {
   const why: string[] = [];
-  const clusters = [...answer.matchAll(CLUSTER)].map((m) => m[1].match(/J\d{2}/gu) ?? []);
+  const clusters = [...listOf(answer).matchAll(CLUSTER)].map((m) => m[1].match(/J\d{2}/gu) ?? []);
   if (!clusters.length) return { pass: false, why: "C01 の形の行が無い" };
   const seen = new Map<string, number>();
   clusters.forEach((c, k) => { for (const j of c) seen.set(j, (seen.get(j) ?? 0) + 1); void k; });
