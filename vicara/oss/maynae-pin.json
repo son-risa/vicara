@@ -61,7 +61,7 @@
   }
  ],
  "vendor": {
-  "commit": "19998d6425c79bf1bd824c813c8c97acaae05679",
+  "commit": "92dc3f65b94447b82d61f44efa27d2b23ffae65e",
   "from": [
    "dist/claude-code/hooks",
    "dist/claude-code/data",
@@ -118,7 +118,7 @@
    "agents/gatekeeper.md": "8f2a53fbf953554447726ef9625bf2cb9b3ca2ec1205d39024efec7cc566fbeb",
    "agents/peer.md": "50a4a145e22b291fb66886757dd9945f007378c981c696813af7be80e53dd078",
    "agents/replicator.md": "38beb017f83c711e20c78140f751c04eb78dcd3b6e75d0ae6f6896543661015d",
-   "skills/plain-writing/SKILL.md": "1abdd2cb1f5a06c217fd8f6fd92be46cd2cae6ffd45d42df88d903e09176b63d",
+   "skills/plain-writing/SKILL.md": "be6f0228c2894a15175aff605c4956d11be05672b20e4ee20241990a4d8a343f",
    "skills/report-manners/SKILL.md": "5173991bd2425c17ce3c1cb381a0be68ba24065a22fec4aa84e7dea1736d6c30",
    "skills/requirements-manners/SKILL.md": "b569b872478db9acab04450fa68af87836d8cc5b7dfefee5b2d80b52b51df40b",
    "skills/research-manners/SKILL.md": "4c5212efc7a203158d2e82bf3861fa913c57b20b58f115d65ed6ee5db9c70a1b",
