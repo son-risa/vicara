@@ -61,9 +61,6 @@
   }
  ],
  "vendor": {
-  "same_name": {
-   "test_usage_line.ts": "vicara の測る部分 packages/core/src/usage-line.ts がまだ残っている間だけ。maynae の写しへまとめる次の PR で、この試験ごと外す（2027-01-01）"
-  },
   "commit": "df89a8fba86ce44f06607d4cc6b5ced8c193f81a",
   "from": [
    "dist/claude-code/hooks",

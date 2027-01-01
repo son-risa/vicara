@@ -521,11 +521,11 @@
      "at_mark": [
       {
        "file": "packages/core/bin/usage-line.ts",
-       "find": "process.stdout.write(text + \"\\n\");"
+       "find": "await import(part.href);"
       }
      ],
      "at": [
-      "packages/core/bin/usage-line.ts:101"
+      "packages/core/bin/usage-line.ts:27"
      ]
     }
    ]

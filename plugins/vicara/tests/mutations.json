@@ -4797,186 +4797,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "const num = (v: unknown): number | null => (typeof v === \"number\" && Number.isFinite(v) ? v : null);",
-  "replace": "const num = (v: unknown): number | null => (v == null ? null : Number(v));",
-  "expect_red": "TS の試験 test_usage_line.ts: 2 つの枠を読み",
-  "promise": "PRM-201",
-  "why": "★ **形の違う値（文字列の % など）を数として読み、記録に偽の使用率が入る**（2026-10-25、使用率の status line）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "(w ? `${Math.round(w.pct)}%` : \"―\")",
-  "replace": "(w ? `${Math.floor(w.pct)}%` : \"―\")",
-  "expect_red": "TS の試験 test_usage_line.ts: 2 つの枠を読み",
-  "promise": "PRM-201",
-  "why": "★ **% を切り捨てて、画面の数が /usage の数と食い違う**（2026-10-25、使用率の status line）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "  if (none) return null;\n",
-  "replace": "",
-  "expect_red": "TS の試験 test_usage_line.ts: 台帳の行",
-  "promise": "PRM-201",
-  "why": "★ **どちらの枠も無い回（最初の応答の前など）も行を書き、空の行で帳簿が埋まる**（2026-10-25、使用率の status line）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "    if (last[sid] !== key) {",
-  "replace": "    if (true) {",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 1 行を出し",
-  "promise": "PRM-201",
-  "why": "★ **返事のたびに行を足し、1 分に何行も書いて帳簿がふくらむ**（2026-10-25、使用率の status line）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "} catch { /* never fail / 落ちない */ }",
-  "replace": "} catch (e) { throw e; }",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 決して落ちない",
-  "promise": "PRM-201",
-  "why": "★ **壊れた入力や書けない置き場で台本が落ち、画面の下の行が消える**（2026-10-25、使用率の status line）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "!u.five && !u.seven",
-  "replace": "!u.five || !u.seven",
-  "expect_red": "TS の試験 test_usage_line.ts: 台帳の行",
-  "promise": "PRM-201",
-  "why": "★ **片方の枠しか無い回（5 時間枠のリセットの直後など）に行を書かず、帳簿に穴があく**（2026-10-25、使用率の status line、査読の必ず直す点）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "pct === null || pct < 0 || pct > 100 ? null",
-  "replace": "pct === null ? null",
-  "expect_red": "TS の試験 test_usage_line.ts: 2 つの枠を読み",
-  "promise": "PRM-201",
-  "why": "★ **0〜100 の外の値を使用率として記録し、表示する**（2026-10-25、使用率の status line、査読の必ず直す点）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "${typeof session === \"string\" ? session : \"-\"}@",
-  "replace": "-@",
-  "expect_red": "TS の試験 test_usage_line.ts: 分の鍵",
-  "promise": "PRM-201",
-  "why": "★ **会話を区別せず、同じ分の別の会話の行を落とす**（2026-10-25、使用率の status line、査読の必ず直す点）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "if (v && typeof v === \"object\" && !Array.isArray(v)) last = v as Record<string, string>;",
-  "replace": "last = v as Record<string, string>;",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 1 分の帳簿が壊れていても",
-  "promise": "PRM-201",
-  "why": "★ **1 分の帳簿が null になると、黙って行を書くのを永久にやめる**（2026-10-25、使用率の status line、査読の必ず直す点）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "seven: pctText(u.seven) }, l)",
-  "replace": "seven: pctText(u.seven) }, \"ja\")",
-  "expect_red": "TS の試験 test_usage_line.ts: 言語:",
-  "promise": "PRM-201",
-  "why": "★ **言語の設定を見ず、英語の画面にも日本語の表示を出す**（2026-10-25、多言語化の段 1）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "(u.five ? msg(",
-  "replace": "(true ? msg(",
-  "expect_red": "TS の試験 test_usage_line.ts: 2 つの枠を読み",
-  "promise": "PRM-201",
-  "why": "★ **5 時間枠の無い契約（2026-10-31 からの確認済みの Ultra）にも「5時間 ―」を出し続ける**（2026-11-01、ハーネスの変化に合わせて表示を消す）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "    if (t <= hourAgo) {",
-  "replace": "    if (t < hourAgo) {",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額: 1 時間前以前の最新の行を基点に",
-  "promise": "PRM-212",
-  "why": "★ **ちょうど 1 時間前の行を基点に入れず、1 時間より長い分を数える**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "  const base = before ?? first;",
-  "replace": "  const base = first ?? before;",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額: 1 時間前以前の最新の行を基点に",
-  "promise": "PRM-212",
-  "why": "★ **この 1 時間の最初の行を基点にして、1 時間前からの額を少なく数え、超えたのに知らせない**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "  if (!base || costNow < base.c) return null;",
-  "replace": "  if (!base) return null;",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額: 1 時間前以前の最新の行を基点に",
-  "promise": "PRM-212",
-  "why": "★ **再開した会話が 0 から数え直したとき、負の額を出す**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "    if (o.session !== session || !Number.isFinite(t)",
-  "replace": "    if (!Number.isFinite(t)",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額: 1 時間前以前の最新の行を基点に",
-  "promise": "PRM-212",
-  "why": "★ **ほかの会話の行を基点にして、別の会話の額との差を出す**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "spend !== null && spend > limit ?",
-  "replace": "spend !== null && spend >= limit ?",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額の知らせ: 目安を超えたときだけ足す",
-  "promise": "PRM-212",
-  "why": "★ **ちょうど目安の額でも超えたと知らせる**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "Number.isFinite(v) && v > 0 ? v : 10",
-  "replace": "Number.isFinite(v) ? v : 10",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額の知らせ: 目安を超えたときだけ足す",
-  "promise": "PRM-212",
-  "why": "★ **0 や負の目安を受け入れ、使うたびに常に超えたと知らせる**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "    for (const d of [new Date(now.getTime() - 86400_000), now]) {",
-  "replace": "    for (const d of [now]) {",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: この会話がこの 1 時間に目安を超えたら行に添える",
-  "promise": "PRM-212",
-  "why": "★ **UTC の日付が変わった直後は昨日の行を読まず、1 時間前の基点を失う**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "    text += hourlyNote(",
-  "replace": "    text += \"\" && hourlyNote(",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: この会話がこの 1 時間に目安を超えたら行に添える",
-  "promise": "PRM-212",
-  "why": "★ **額を計算しても行に添えず、超えても知らせない**（2026-10-25、候補 4: 1 時間の額の知らせ）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": " || c === null || t > now.getTime()) continue;",
-  "replace": " || c === null) continue;",
-  "expect_red": "TS の試験 test_usage_line.ts: 1 時間の額: 1 時間前以前の最新の行を基点に",
-  "promise": "PRM-212",
-  "why": "★ **先の時刻の行（時計が戻った後）を基点にして、1 時間の額を多く出す**（2026-10-25、候補 4: 1 時間の額の知らせ。査読の指摘 1）",
-  "by": "skill"
- },
- {
   "file": "hooks/dispatch.mts",
   "find": "workerData: { gate: path, raw: RAW }",
   "replace": "workerData: { gate: path, raw: \"\" }",
@@ -11179,8 +10999,8 @@
  },
  {
   "file": "docs/requirements/data/rows.json",
-  "find": "\"find\": \"process.stdout.write(text + ",
-  "replace": "\"find\": \"process.stdout.write(no_such_text + ",
+  "find": "\"find\": \"await import(part.href)",
+  "replace": "\"find\": \"await import(no_such_part.href)",
   "expect_red": "TS の試験 test_requirements.ts: 入口の表: 在処の目印の字は、名指す file にちょうど 1 回在る",
   "promise": "PRM-1118",
   "why": "目印の字がコードから消えても、表は古い行を指したままになる（2026-12-29）",
@@ -13546,105 +13366,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "if (!last || cost <= last.c) return null;",
-  "replace": "if (!last) return null;",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない",
-  "promise": "PRM-1024",
-  "why": "止まっている会話が描き直す古い % で、最新の値が戻る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "if (!last || t >= last.t) last = { t, c };",
-  "replace": "if (!last || t < last.t) last = { t, c };",
-  "expect_red": "TS の試験 test_usage_line.ts: 最新の値: 前の行から費用が増えた会話の値だけを採る。止まっている会話・初めて見る会話・費用や 7 日枠の無い入力は採らない",
-  "promise": "PRM-1024",
-  "why": "いちばん古い行の費用と比べ、止まっている会話を動いたと読む",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "renameSync(tmp, join(dir, \"latest.json\"));",
-  "replace": "",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない",
-  "promise": "PRM-1024",
-  "why": "最新の値の file が置かれず、知らせが一度も出ない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "const projected = now - from.t < DAY_MS || end <= now",
-  "replace": "const projected = end <= now",
-  "expect_red": "TS の試験 test_usage_line.ts: ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない",
-  "promise": "PRM-1025",
-  "why": "始めの 1 日の大きな振れで、外れた知らせが出る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "Math.round(seven + (Math.max(0, seven - from.seven)",
-  "replace": "Math.round((Math.max(0, seven - from.seven)",
-  "expect_red": "TS の試験 test_usage_line.ts: ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない",
-  "promise": "PRM-1025",
-  "why": "使った分を足し忘れ、見込みが少なく出て知らせない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "if (same && before !== null && before - seven >= 5) from = { t: now, seven };",
-  "replace": "",
-  "expect_red": "TS の試験 test_usage_line.ts: ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る",
-  "promise": "PRM-1026",
-  "why": "無料リセットの後も枠の始めから数え、見込みが少なく出る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "const pf = same && p.from",
-  "replace": "const pf = p.from",
-  "expect_red": "TS の試験 test_usage_line.ts: ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る",
-  "promise": "PRM-1026",
-  "why": "前の枠の起点が次の枠に残る",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "Math.max(0, b - Math.max(a, doubleUntil))",
-  "replace": "0",
-  "expect_red": "TS の試験 test_usage_line.ts: ペース: 最大 2 倍の期間が終わった後の時間は、2 倍に数える（これから延ばす分も、過ぎた分も）",
-  "promise": "PRM-1027",
-  "why": "期間が終わった後の速い伸びを見込みに入れず、知らせが遅れる",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "if (on && !(k in suggest)) suggest[k] = cur.t;",
-  "replace": "if (on) suggest[k] = cur.t;",
-  "expect_red": "TS の試験 test_usage_line.ts: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す",
-  "promise": "PRM-1028",
-  "why": "立った時刻が毎回替わり、同じ理由で何度も勧める",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "const told = same && p.suggest_usage",
-  "replace": "const told = p.suggest_usage",
-  "expect_red": "TS の試験 test_usage_line.ts: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す",
-  "promise": "PRM-1028",
-  "why": "前の枠の理由が残り、次の週に一度も勧めない",
-  "by": "skill"
- },
- {
-  "file": "packages/core/src/usage-line.ts",
-  "find": "add(\"over80\", seven > 80);",
-  "replace": "",
-  "expect_red": "TS の試験 test_usage_line.ts: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す",
-  "promise": "PRM-1028",
-  "why": "80% を超えても勧めない",
-  "by": "skill"
- },
- {
   "file": "hooks/usage-plan.mts",
   "find": "if (!phone && !first) return null;",
   "replace": "",
@@ -13723,15 +13444,6 @@
   "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
   "promise": "PRM-1034",
   "why": "人が返事を読まない走行が、電話への知らせの 1 回を使ってしまう",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "const tmp = join(dir, `latest.json.${process.pid}.tmp`);",
-  "replace": "const tmp = join(dir, \"latest.json\");",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない",
-  "promise": "PRM-1024",
-  "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
   "by": "skill"
  },
  {
@@ -16009,24 +15721,6 @@
     "expect_red": "TS の試験 test_usage_report.ts: 使用量の報告: --table は今日か今週の 1% 以上の会話を 1 行ずつと「ほか」、--json は全部の会話。知らない旗は 2、使用率が無いか枠が終わっていれば 1",
     "promise": "PRM-1081",
     "why": "終わった枠の % を、いまの物として出す",
-    "by": "skill"
-  },
- {
-    "file": "packages/core/src/usage-line.ts",
-    "find": "[\\p{C}\\s]+",
-    "replace": "[\\s]+",
-    "expect_red": "TS の試験 test_usage_line.ts: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
-    "promise": "PRM-1083",
-    "why": "会話の名の制御文字が、名を出す画面を壊す",
-    "by": "skill"
-  },
- {
-    "file": "packages/core/src/usage-line.ts",
-    "find": ".slice(0, 40)",
-    "replace": "",
-    "expect_red": "TS の試験 test_usage_line.ts: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す",
-    "promise": "PRM-1083",
-    "why": "長い題が 1 行を埋める",
     "by": "skill"
   },
  {
@@ -18433,24 +18127,6 @@
   "by": "skill"
  },
  {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "if (!beforeReset(newest, prev)) {",
-  "replace": "if (true) {",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない",
-  "promise": "PRM-1186",
-  "why": "リセットの直後に古い高い % が戻り、知らせが繰り返される（2027-01-01）",
-  "by": "skill"
- },
- {
-  "file": "packages/core/bin/usage-line.ts",
-  "find": "if (maynaeDir) {",
-  "replace": "if (false) {",
-  "expect_red": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
-  "promise": "PRM-1187",
-  "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
-  "by": "skill"
- },
- {
   "file": "scripts/precheck.mts",
   "find": "off = n.off > 0;",
   "replace": "off = false;",
@@ -18466,6 +18142,60 @@
   "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
   "promise": "PRM-1188",
   "why": "台帳を読めず照らせなかった回を、緑と言う（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "process.env.MAYNAE_STATE_DIR ||= join(states, \"ratchet\");",
+  "replace": "process.env.MAYNAE_STATE_DIR ||= join(states, \"maynae\");",
+  "expect_red": "TS の試験 test_status_line.ts: 状態行の入口は maynae の測る部分で 1 行を出し、行と最新の値を vicara の置き場に残す",
+  "promise": "PRM-1189",
+  "why": "使用率の行が別の置き場へ移り、週の使用量を読む道具が空になる（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "process.argv[1] = fileURLToPath(part);",
+  "replace": "void fileURLToPath(part);",
+  "expect_red": "TS の試験 test_status_line.ts: 状態行の入口は maynae の測る部分で 1 行を出し、行と最新の値を vicara の置き場に残す",
+  "promise": "PRM-1189",
+  "why": "maynae の測る部分が走らず、画面に何も出ず、行も残らない（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "const copyTo = process.env.MAYNAE_STATE_DIR ? null : join(states, \"maynae\", \"usage\");",
+  "replace": "const copyTo = join(states, \"maynae\", \"usage\");",
+  "expect_red": "TS の試験 test_status_line.ts: 状態行の入口は、置き場の変数が在ればそこだけに残す",
+  "promise": "PRM-1189",
+  "why": "置き場を変えた環境でも、本物の置き場に値を書く（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "  process.stdout.write(\"usage ―\\n\");",
+  "replace": "  process.exitCode = 1;",
+  "expect_red": "TS の試験 test_status_line.ts: 状態行の入口は決して落ちない（測る部分が無い木・壊れた入力・書けない置き場でも 1 行を出して 0 で終わる）",
+  "promise": "PRM-1189",
+  "why": "測る部分が読めないと、画面の行が消えて失敗で終わる（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "} catch { /* no value yet",
+  "replace": "} finally { /* no value yet",
+  "expect_red": "TS の試験 test_status_line.ts: 状態行の入口は決して落ちない（測る部分が無い木・壊れた入力・書けない置き場でも 1 行を出して 0 で終わる）",
+  "promise": "PRM-1189",
+  "why": "写しを置けないだけで、失敗で終わる（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "if (copyTo) {",
+  "replace": "if (copyTo === \"\") {",
+  "expect_red": "TS の試験 test_status_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "promise": "PRM-1187",
+  "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-02）",
   "by": "skill"
  }
 ]

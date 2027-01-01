@@ -1251,27 +1251,6 @@
    ]
   },
   {
-   "id": "ST-061",
-   "name": "env:MAYNAE_USAGE_HOURLY_USD",
-   "default": "10",
-   "effect": {
-    "ja": "使用量の行で、時間あたりの目安の金額が変わる。",
-    "en": "Changes the hourly spend yardstick used by the usage line."
-   },
-   "ops": [
-    "A-025"
-   ],
-   "at_mark": [
-    {
-     "file": "packages/core/src/usage-line.ts",
-     "find": "const v = Number(env.MAYNAE_USAGE_HOURLY_USD);"
-    }
-   ],
-   "at": [
-    "packages/core/src/usage-line.ts:138"
-   ]
-  },
-  {
    "id": "ST-062",
    "name": "env:MAYNAE_USAGE_NOW",
    "default": "無し",
@@ -1287,12 +1266,12 @@
    ],
    "at_mark": [
     {
-     "file": "packages/core/bin/usage-line.ts",
+     "file": "plugins/vicara/scripts/usage_plan.mts",
      "find": "const now = process.env.MAYNAE_USAGE_NOW ?"
     }
    ],
    "at": [
-    "packages/core/bin/usage-line.ts:48"
+    "plugins/vicara/scripts/usage_plan.mts:94"
    ]
   },
   {

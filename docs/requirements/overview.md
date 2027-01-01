@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 898 active promises. 0 targets are not tied to a promise yet.
+56 parts, 890 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -490,9 +490,9 @@ Draw a fair sample of what each gate stopped, and show how much of it was right 
 Show how much of the usage limits is spent, keep it over time with the newest value and its pace, and warn when one conversation spends fast.
 
 - Design: D-22
-- Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
-- 20 promises, 33 tests, 84 targets
-- Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056, PRM-1081, PRM-1082, PRM-1083, PRM-1186, PRM-1187
+- Files the targets break: `packages/core/bin/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
+- 12 promises, 19 tests, 54 targets
+- Promises: PRM-850, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056, PRM-1081, PRM-1082, PRM-1187, PRM-1189
 
 ### Tools for writing skills (skill-tools)
 

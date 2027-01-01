@@ -4556,7 +4556,18 @@
  },
  "PRM-201": {
   "text": "status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す。どちらの枠も無ければ書かない。壊れた入力・書けない置き場でも 1 行を出して 0 で終わる",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-628 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-628）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-628 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -4797,7 +4808,18 @@
  },
  "PRM-212": {
   "text": "status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total_cost_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE_USAGE_HOURLY_USD、既定 10 ドル）を超えたときだけ、額と目安を行に添える。今日と昨日（UTC）の行を読み、ほかの会話・壊れた行・額が減った回は数えない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-629 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-629）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-629 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -19970,7 +19992,18 @@
  },
  "PRM-1024": {
   "text": "使用率の「いちばん新しい値」の file（usage/latest.json）を置き換えるのは、前の行から費用が増えた会話だけ。止まっている会話が描き直す古い % では戻らない。書くときは隣に書いてから名前を替える",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-630 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-630）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-630 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -19987,7 +20020,18 @@
  },
  "PRM-1025": {
   "text": "使用率の見込み（projected）は、今までのペースを 7 日枠のリセットの時刻まで延ばした %。起点から 1 日たつまでは出さない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-631 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-631）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-631 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -20004,7 +20048,18 @@
  },
  "PRM-1026": {
   "text": "使用率のペースの起点は枠の始め。同じ枠の中で 5 ポイント以上下がったら（無料リセット）、そこを起点に数え直す。次の枠では枠の始めに戻る",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-632 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-632）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-632 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -20021,7 +20076,18 @@
  },
  "PRM-1027": {
   "text": "「最大 2 倍使える」期間の終わり（usage/double-until）より後の時間は、使用率の見込みで 2 倍に数える",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-633 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-633）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-633 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -20038,7 +20104,18 @@
  },
  "PRM-1028": {
   "text": "/usage を見る理由（週の始め・足りなくなる見込み・80% 超え）を latest.json に、立った時刻で残す。同じ枠の同じ理由は 1 回だけで、次の枠で数え直す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-634 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-634）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-634 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -21092,7 +21169,18 @@
  },
  "PRM-1083": {
   "text": "使用率の台帳の行に、会話の名を 1 行・40 字までで残す。名が無くても行は残す",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-635 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-635）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-635 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -22933,7 +23021,18 @@
  },
  "PRM-1186": {
   "text": "使用率の「いちばん新しい値」の file は、無料リセットで下がってから 1 時間の間、残してある値より 5 ポイント以上高い値では置き換えない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "測る部分を maynae の 1 つだけにし、vicara の写しを消した。同じ約束は maynae の PRM-644 に在り、vicara の的と同じ壊し方を maynae の試験が赤にすることを 1 本ずつ確かめた。オーナーの許し（2026-12-30、置き換える機械の確かめが同じ物を赤にできるなら引退してよい）",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [],
+   "no_successor": "後継は別の repo の台帳に在る（maynae の PRM-644）"
+  },
+  "no_target": "引退した。同じ約束と的は maynae の PRM-644 に在る（2027-01-02）",
   "kind": "own",
   "source": "requirement",
   "module": "usage",
@@ -22963,7 +23062,7 @@
    "date": "2027-01-01",
    "subject": "vicara と maynae で既定の置き場が違い、変数の無い環境では使用率の知らせが一度も出なかった（#143 の査読。2027-01-01）"
   },
-  "check": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く"
+  "check": "TS の試験 test_status_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く"
  },
  "PRM-1188": {
   "text": "手元 CI の前の短い検査をまとめて走らせる道具は、走った試験の名を、的の狙う名・約束の check・試験の結びの一覧と照らし、ちょうど 1 本に当たらない名と、どの約束にも届かない試験を、直す file と一緒に名指して、赤で終わる。照らせなかったときも、そう言って赤で終わる",
@@ -22981,5 +23080,22 @@
    "subject": "#143 の確かめで、どの約束にも届かない試験 14 本が並んだのに、終了コードは緑だった"
   },
   "check": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1"
+ },
+ "PRM-1189": {
+  "text": "vicara の状態行の入口は、maynae の測る部分をそのまま走らせて 1 行を出し、使用率の行といちばん新しい値を vicara の状態の置き場（環境変数が在ればそこだけ）に残す。測る部分が無い木・壊れた入力・書けない置き場でも 1 行を出して 0 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "f41a22e",
+   "date": "2027-01-02",
+   "subject": "使用率を測る部分が vicara と maynae に 1 つずつ在り、直しを 2 回ずつ入れていた。maynae の 1 つにまとめた（2027-01-02）"
+  },
+  "check": "TS の試験 test_status_line.ts: 状態行の入口は maynae の測る部分で 1 行を出し、行と最新の値を vicara の置き場に残す"
  }
 }
