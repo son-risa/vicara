@@ -18287,5 +18287,23 @@
   "promise": "PRM-697",
   "why": "「決めずにお返ししますが、いちばん伝わりやすいのは…」と選んだ答えを、「決めずに」の字だけで見逃す（2027-01-02、査読の指摘）",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "[...new Set(spots.map((s) => s.f.file))]",
+  "replace": "spots.map((s) => s.f.file)",
+  "expect_red": "TS の試験 test_review_rounds.ts: 道具: 行の由来は file ごとに 1 回でまとめて引き、指摘ごとの場所は変わらない",
+  "promise": "PRM-1191",
+  "why": "**指摘ごとに git blame を呼ぶと、長い台帳で門の 5 秒の待ちを超え、査読の係が起こせない**（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "...lines.flatMap((n) => [\"-L\"",
+  "replace": "...lines.slice(0, 1).flatMap((n) => [\"-L\"",
+  "expect_red": "TS の試験 test_review_rounds.ts: 道具: 行の由来は file ごとに 1 回でまとめて引き、指摘ごとの場所は変わらない",
+  "promise": "PRM-1191",
+  "why": "**まとめて引くときに 1 行目しか渡さないと、残りの指摘の場所が消える**（2027-01-02）",
+  "by": "skill"
  }
 ]

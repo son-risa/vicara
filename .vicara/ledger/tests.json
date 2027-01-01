@@ -9798,5 +9798,9 @@
  "TST-2488": {
   "name": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる",
   "runner": "contract"
+ },
+ "TST-2489": {
+  "name": "TS の試験 test_review_rounds.ts: 道具: 行の由来は file ごとに 1 回でまとめて引き、指摘ごとの場所は変わらない",
+  "runner": "contract"
  }
 }

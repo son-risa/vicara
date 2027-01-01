@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync, rmSync, mkdirSync, appendFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync, mkdirSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -299,5 +299,28 @@ test("道具: 間に入った別の PR の行は base・前の巡の直しの un
     // user:token in the URL is dropped before it reaches gh's arguments ／ URL の user:token は gh の引数に載せる前に落とす
     g("remote", "add", "origin", "https://u:tok@github.com/son/x.git");
     assert.deepEqual(viaGh(h("ROUND off #7")), { mode: "off", target: "#7" });
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// The gate waits 5 s in all, and one git blame per finding took 1.7 s for 9 findings in a long ledger.
+// 門の待ちは全体で 5 秒。指摘ごとに git blame を呼ぶと、長い台帳の指摘 9 件で 1.7 秒かかった。
+test("道具: 行の由来は file ごとに 1 回でまとめて引き、指摘ごとの場所は変わらない", () => {
+  const d = mkdtempSync(join(tmpdir(), "ratchet-rb-"));
+  try {
+    const g = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8" }).trim();
+    execFileSync("git", ["init", "-q", "-b", "main", d]);
+    writeFileSync(join(d, "a.py"), "old = 1\nkeep = 2\n"); writeFileSync(join(d, "b.py"), "b = 0\n"); g("add", "-A"); g("commit", "-q", "-m", "base");
+    const base = g("rev-parse", "HEAD");
+    writeFileSync(join(d, "a.py"), "top = 0\nold = 1\nkeep = 2\nend = 3\n"); g("commit", "-qam", "this PR");
+    const sha = g("rev-parse", "HEAD");
+    const rd = join(d, ".rec"); mkdirSync(rd);
+    const at = (id: string, file: string, find: string | string[]) => ({ id, file, find, kind: "unpinned", evidence: "消しても赤くならない" });
+    writeFileSync(join(rd, "k.json"), JSON.stringify({ sha, key: "k", base, scope: { files: ["a.py"], inputs: "commit を書く人" },
+      findings: [at("f1", "a.py", "old = 1"), at("f2", "a.py", "top = 0"), at("f3", "a.py", ["keep = 2", "end = 3"]), at("f4", "b.py", "b = 0")] }));
+    const trace = join(d, "trace");
+    const out = spawnSync("node", [BIN, "--repo", d, "--base", "main", "--key", "k", "--json"],
+      { encoding: "utf8", env: { ...process.env, MAYNAE_REVIEW_DIR: rd, GIT_TRACE: trace } }).stdout;
+    assert.deepEqual(JSON.parse(out).findings.map((f: { place: string }) => f.place), ["base", "this_pr", "this_pr", "base"]);
+    assert.equal(readFileSync(trace, "utf8").split("\n").filter((l) => /built-in: git blame /.test(l)).length, 2);   // a.py, b.py
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

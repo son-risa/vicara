@@ -61,9 +61,16 @@ const showAt = (sha: string) => (file: string): string | null => {
   return shown.get(k)!;
 };
 const revs = (range: string): Set<string> => new Set((git("rev-list", range) ?? "").split("\n").filter(Boolean));
-const blame = (sha: string, file: string, line: number): string | null => {
-  const out = git("blame", "-l", "-s", "-L", `${line},${line}`, sha, "--", file);
-  return out ? out.trim().split(/\s+/)[0].replace(/^\^/, "") : null;
+// One git call per file for all its lines: one call per finding took 1.7 s for 9 findings in a ledger of 18,000 lines, and the gate
+// waits 5 s in all (2027-01-01, amate: three reviews stopped there).
+// 行の由来は file ごとに 1 回の git でまとめて引く。指摘ごとに引くと、1.8 万行の台帳の指摘 9 件で 1.7 秒かかった。門の待ちは全体で 5 秒
+// （2027-01-01、amate で 3 回止まった）。
+const blame = (sha: string, file: string, lines: number[]): Map<number, string> => {
+  const at = new Map<number, string>();
+  if (!lines.length) return at;
+  const out = git("blame", "--porcelain", ...lines.flatMap((n) => ["-L", `${n},${n}`]), sha, "--", file) ?? "";
+  for (const m of out.matchAll(/^([0-9a-f]{40,64}) \d+ (\d+)(?: \d+)?$/gm)) at.set(Number(m[2]), m[1]);
+  return at;
 };
 
 const TAIL = 4 * 1024 * 1024;
@@ -242,10 +249,14 @@ for (const fo of r.follows ?? []) {
 }
 const mb = r.base || (git("merge-base", base, r.sha) ?? "").trim();
 const pr = mb ? revs(`${mb}..${r.sha}`) : new Set<string>();
-const placed: Placed[] = (r.findings ?? []).map((f) => {
+const spots = (r.findings ?? []).map((f) => {
   const body = showAt(r.sha)(f.file) ?? "";
-  const places = finds(f).flatMap((t) => linesOf(body, t).slice(0, 1))
-    .map((n) => blame(r.sha, f.file, n)).filter((c): c is string => !!c)
+  return { f, lines: finds(f).flatMap((t) => linesOf(body, t).slice(0, 1)) };
+});
+const origin = new Map([...new Set(spots.map((s) => s.f.file))]
+  .map((file) => [file, blame(r.sha, file, spots.filter((s) => s.f.file === file).flatMap((s) => s.lines))]));
+const placed: Placed[] = spots.map(({ f, lines }) => {
+  const places = lines.map((n) => origin.get(f.file)!.get(n)).filter((c): c is string => !!c)
     .map((c) => placeOf(c, prior, pr));
   return { id: f.id, kind: f.kind, place: newest(places) };
 });

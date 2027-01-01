@@ -25460,5 +25460,29 @@
   "why": "「決めずにお返ししますが、いちばん伝わりやすいのは…」と選んだ答えを、「決めずに」の字だけで見逃す（2027-01-02、査読の指摘）",
   "by": "skill",
   "promise": "PRM-697"
+ },
+ {
+  "key": "a01007628842485c",
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "[...new Set(spots.map((s) => s.f.file))]",
+  "replace": "spots.map((s) => s.f.file)",
+  "expect_red": [
+   "TST-2489"
+  ],
+  "why": "**指摘ごとに git blame を呼ぶと、長い台帳で門の 5 秒の待ちを超え、査読の係が起こせない**（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1191"
+ },
+ {
+  "key": "a9bafe985fc4a5c4",
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "...lines.flatMap((n) => [\"-L\"",
+  "replace": "...lines.slice(0, 1).flatMap((n) => [\"-L\"",
+  "expect_red": [
+   "TST-2489"
+  ],
+  "why": "**まとめて引くときに 1 行目しか渡さないと、残りの指摘の場所が消える**（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1191"
  }
 ]
