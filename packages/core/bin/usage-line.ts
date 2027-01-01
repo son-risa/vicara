@@ -22,6 +22,8 @@
 //   <状態の置き場>/usage/latest.json に、この機械でいちばん新しい 7 日枠の値（t・seven・seven_resets・session と、ペース: projected・from・suggest_usage）も 1 つ置く。
 //   「最大 2 倍使える」期間が在れば、終わりの時刻（ISO）を <状態の置き場>/usage/double-until に置く。丸ごと
 //   置き換える（隣に書いてから名前を替える）。置き換えるのは前の行から費用が増えた会話だけ（止まっている会話は古い値を描き直す）。
+//   With no $MAYNAE_STATE_DIR, maynae's gate usage-note reads another folder (…/maynae/usage), so the same latest.json is put there too.
+//   $MAYNAE_STATE_DIR が無いと、maynae の門 usage-note は別の置き場（…/maynae/usage）を読むので、同じ latest.json をそこにも置く。
 //   $MAYNAE_USAGE_NOW (ISO time) fixes the clock, for tests only / $MAYNAE_USAGE_NOW（ISO の時刻）で時計を固定する（試験のため）。
 //   The state directory is $MAYNAE_STATE_DIR, else $XDG_STATE_HOME/ratchet, else ~/.local/state/ratchet (the same as the hooks).
 //   状態の置き場は $MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/ratchet、無ければ ~/.local/state/ratchet（フックと同じ）。
@@ -34,7 +36,9 @@ import { beforeReset } from "../../../plugins/vicara/vendor/maynae/usage/usage-l
 import { hourlyLimit, hourlyNote, hourlySpend, label, latest, minuteKey, row, usageOf, withPace } from "../src/usage-line.ts";
 
 const home = homedir();
-const dir = join(process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(home, ".local", "state"), "ratchet"), "usage");
+const states = process.env.XDG_STATE_HOME || join(home, ".local", "state");
+const dir = join(process.env.MAYNAE_STATE_DIR || join(states, "ratchet"), "usage");
+const maynaeDir = process.env.MAYNAE_STATE_DIR ? null : join(states, "maynae", "usage");
 
 let text = msg("usage.unknown");
 try {
@@ -65,8 +69,15 @@ try {
         let until = NaN;
         try { until = Date.parse(readFileSync(join(dir, "double-until"), "utf8").trim()); } catch { /* not in such a period / その期間でない */ }
         if (!beforeReset(newest, prev)) {
-          writeFileSync(tmp, JSON.stringify(withPace(newest, prev, Number.isFinite(until) ? until : null)) + "\n");
+          const body = JSON.stringify(withPace(newest, prev, Number.isFinite(until) ? until : null)) + "\n";
+          writeFileSync(tmp, body);
           renameSync(tmp, join(dir, "latest.json"));
+          if (maynaeDir) {
+            mkdirSync(maynaeDir, { recursive: true });
+            const copy = join(maynaeDir, `latest.json.${process.pid}.tmp`);
+            writeFileSync(copy, body);
+            renameSync(copy, join(maynaeDir, "latest.json"));
+          }
         }
       } catch { /* the next reply writes it / 次の返事で書く */ }
     }

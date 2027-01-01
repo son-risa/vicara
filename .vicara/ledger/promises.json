@@ -22935,5 +22935,22 @@
    "subject": "リセットの前に始まった返事が古い高い % を持ってきて、下がりを 2 回に数えた（2026 年 12 月に 2 回。2027-01-01）"
   },
   "check": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない"
+ },
+ "PRM-1187": {
+  "text": "状態の置き場の環境変数が無いとき、使用率の「いちばん新しい値」は、maynae の門 usage-note が読む置き場にも同じ物を置く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "2509bee",
+   "date": "2027-01-01",
+   "subject": "vicara と maynae で既定の置き場が違い、変数の無い環境では使用率の知らせが一度も出なかった（#143 の査読。2027-01-01）"
+  },
+  "check": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く"
  }
 }

@@ -440,7 +440,7 @@ test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **progress-judge 1**（2026-12-16、進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く。止めない。UserPromptSubmit）"
   + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）"
   + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）"
-  + "＋ **usage-plan 1**（2026-12-26、7 日枠がリセットの前に尽きる見込みを会話ごとに 1 回知らせる。止めない。UserPromptSubmit）"
+  + "＋ **usage-plan 1**（2026-12-26、無料リセットの案・電話への頼み・使用量の段を知らせる。使用率と見込みは maynae の usage-note。止めない。UserPromptSubmit）"
   + "＋ **shell-env 1**（2026-12-27、合わない * を字のまま渡す設定を Claude の Bash だけに効かせる。止めない。SessionStart）"
   + "＋ **peer-guard の SubagentStart 1**（2026-12-30、機械が見つけた記録を、門番が始まるときに渡す。止めない）"
   + "＋ **maynae の usage-note 2**（2027-01-01、7 日枠の使用率を会話に知らせる。止めない。UserPromptSubmit・PostToolUse）", () => {

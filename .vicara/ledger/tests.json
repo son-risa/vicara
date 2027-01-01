@@ -9754,5 +9754,9 @@
  "TST-2477": {
   "name": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない",
   "runner": "contract"
+ },
+ "TST-2478": {
+  "name": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "runner": "contract"
  }
 }

@@ -170,6 +170,24 @@ test("入口: 無料リセットの後 1 時間は、リセットの前の高い
   } finally { rmSync(st, { recursive: true, force: true }); }
 });
 
+test("入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く", () => {
+  const st = mkdtempSync(join(tmpdir(), "usage-line-"));
+  try {
+    const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_LANG: "ja", HOME: st, XDG_STATE_HOME: st, MAYNAE_GUARD_LOG: join(st, "guard.jsonl") };
+    delete env.MAYNAE_STATE_DIR;
+    const now = Date.now(), resets = Math.round(now / 1000 + 3 * 86400);
+    for (const [cost, ago] of [[1, 120_000], [2, 60_000]]) {
+      spawnSync(process.execPath, [BIN], {
+        input: JSON.stringify({ session_id: "T-state", cost: { total_cost_usd: cost }, rate_limits: { seven_day: { used_percentage: 70, resets_at: resets } } }),
+        encoding: "utf8", env: { ...env, MAYNAE_USAGE_NOW: new Date(now - ago).toISOString() } });
+    }
+    const entry = join(dirname(BIN), "..", "..", "..", "plugins", "vicara", "hooks", "dispatch.mts");
+    const r = spawnSync(process.execPath, [entry], {
+      input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: "T-state", cwd: st, prompt: "こんにちは" }), encoding: "utf8", env, cwd: st });
+    assert.match(r.stdout, /70%/u);
+  } finally { rmSync(st, { recursive: true, force: true }); }
+});
+
 const END = Date.parse("2027-01-09T00:00:00Z");
 const day = (n: number) => new Date(END - (7 - n) * 86400_000).toISOString();
 const v = (n: number, seven: number) => ({ t: day(n), seven, seven_resets: END / 1000, session: "S1" });

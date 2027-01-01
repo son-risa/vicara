@@ -25664,5 +25664,17 @@
   "why": "リセットの直後に古い高い % が戻り、知らせが繰り返される（2027-01-01）",
   "by": "skill",
   "promise": "PRM-1186"
+ },
+ {
+  "key": "1173eecf0c44d8f7",
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "if (maynaeDir) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2478"
+  ],
+  "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-1187"
  }
 ]

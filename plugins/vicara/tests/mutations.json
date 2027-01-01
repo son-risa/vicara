@@ -18440,5 +18440,14 @@
   "promise": "PRM-1186",
   "why": "リセットの直後に古い高い % が戻り、知らせが繰り返される（2027-01-01）",
   "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "if (maynaeDir) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "promise": "PRM-1187",
+  "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
+  "by": "skill"
  }
 ]
