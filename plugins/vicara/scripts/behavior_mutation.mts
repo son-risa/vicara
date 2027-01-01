@@ -8,7 +8,7 @@
 // 抜くと「そのまま」より合格の率がはっきり下がる段落を**効いている**とする（片側の Fisher の正確検定）。
 //
 // Usage / 使い方:
-//   node plugins/vicara/scripts/behavior_mutation.mts run <spec> [--n 10] [--jobs 8] [--model opus] [--only full,none,drop:3]
+//   node plugins/vicara/scripts/behavior_mutation.mts run <spec> [--n 10] [--jobs 8] [--model claude-opus-5-6] [--only full,none,drop:3]
 //   node plugins/vicara/scripts/behavior_mutation.mts night [--n 40] [--wide 10] [--jobs 2] [--max 300]   (from launchd, when free: stage by
 //                                    stage over all specs, see nextStage / launchd から: 空いていれば、段ごとに全部の spec を少しずつ。段は nextStage)
 //   node plugins/vicara/scripts/behavior_mutation.mts summary <spec>
@@ -107,6 +107,12 @@ export function systemText(spec: Spec, paras: string[], variant: string): string
   return body ? `${spec.preamble ?? ""}${body}` : "";
 }
 export const sysHash = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 16);
+
+/** The model the runs ask for when none is given: a full id, not the alias, whose answer changes from day to day (2026-12-31) /
+ *  指定が無いときに呼ぶモデル。答えるモデルが日によって替わる別名でなく、版まで名指しする（2026-12-31） */
+export const MODEL = "claude-opus-5-6";
+/** The rows of a model: called by this name, or answered by this id / そのモデルの行: この名で呼んだ行か、この版が答えた行 */
+export const rowsOf = (rows: Row[], model: string): Row[] => rows.filter((r) => r.model === model || r.modelId === model);
 
 /** The model id the newest row names, or "" when none does / いちばん新しい行が名乗るモデルの id。どの行も名乗らなければ "" */
 export function latestModelId(rows: Row[]): string {
@@ -398,7 +404,11 @@ function missing(spec: Spec, paras: string[], want: [string, Scene, number][], m
   //   the model id is asked for: they name no model /
   //   hash の無い行は要約では数えないが、全部を走り直すと約 11,000 回になるので、ここでは済みとして飛ばす。モデルの id を求めるときは飛ばさない（版を名乗らない）
   const old = modelId ? [] : rows.filter((r) => r.sys === undefined && spec.scenes.some((s) => s.id === r.scene));
-  const done = new Set([...currentRows(spec, paras, rows, modelId).rows, ...old].filter((r) => r.pass !== null).map((r) => r.key));
+  //   With the id known, a run is the same run whichever name called the model (the alias or the id): match on what was run, not on the name
+  //   in the key (2027-01-02: 17,959 rows of today's model were recorded under the alias) /
+  //   版が分かっていれば、どの名で呼んでも同じ回。鍵の中の名でなく、回した中身で照らす（2027-01-02: いまのモデルの 17,959 行は別名で残っている）
+  const done = new Set([...currentRows(spec, paras, rows, modelId).rows, ...old].filter((r) => r.pass !== null)
+    .map((r) => (modelId ? keyOf(spec.name, r.variant, r.scene, r.i, model) : r.key)));
   const todo: Job[] = [];
   for (let i = 0; i < Math.max(0, ...want.map((w) => w[2])); i++) for (const [v, s, n] of want)
     if (i < n && !done.has(keyOf(spec.name, v, s.id, i, model))) todo.push([v, s, i]);
@@ -719,7 +729,7 @@ export function runOpts(argv: string[]): { n: number; jobs: number; model: strin
   if (!/^[1-9][0-9]*$/u.test(o.n)) return `--n は正の整数で（${JSON.stringify(o.n)}）`;
   if (!/^[1-9][0-9]*$/u.test(o.jobs)) return `--jobs は正の整数で（${JSON.stringify(o.jobs)}）`;
   if (!/^(0|[1-9][0-9]*)$/u.test(o.max)) return `--max は 0（上限なし）か正の整数で（${JSON.stringify(o.max)}）`;
-  return { n: Number(o.n), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", "opus") };
+  return { n: Number(o.n), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", MODEL) };
 }
 
 /** Remove the files whose second line (the pid) is ours, or whose content is just our pid (the lock) / 中身の pid が自分の file だけ消す */
@@ -739,7 +749,7 @@ export function dropMarks(paths: string[], pid: number): number {
 export function nightOpts(argv: string[]): { n: number; wide: number; jobs: number; model: string; max: number } | string {
   const o = { n: arg(argv, "--n", "40"), wide: arg(argv, "--wide", "10"), jobs: arg(argv, "--jobs", "2"), max: arg(argv, "--max", "300") };
   for (const [k, v] of Object.entries(o)) if (!/^[1-9][0-9]*$/u.test(v)) return `--${k} は正の整数で（${JSON.stringify(v)}）`;
-  return { n: Number(o.n), wide: Number(o.wide), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", "opus") };
+  return { n: Number(o.n), wide: Number(o.wide), jobs: Number(o.jobs), max: Number(o.max), model: arg(argv, "--model", MODEL) };
 }
 
 export function arg(argv: string[], name: string, dflt: string): string {
@@ -756,7 +766,7 @@ async function main(argv: string[]): Promise<number> {
     for (const name of done) {
       const sp = await loadSpec(name);
       const ps = paragraphs(stripFrontmatter(readFileSync(join(ROOT, sp.source), "utf-8")));
-      for (const l of summary(sp, readRows(recordPath(name)).filter((r) => r.model === arg(argv, "--model", "opus")), ps)) console.log(l);
+      for (const l of summary(sp, rowsOf(readRows(recordPath(name)), arg(argv, "--model", MODEL)), ps)) console.log(l);
     }
     return 0;
   }
@@ -781,8 +791,8 @@ async function main(argv: string[]): Promise<number> {
     if (!modelId) { console.error(`${o.model} がいま何の版で答えるかを読めない（上限か誤り）→ 回さない`); return 1; }
     await run(spec, { ...o, modelId, only: only ? only.split(",") : undefined });
   }
-  const model = arg(argv, "--model", "opus");
-  const rows = readRows(recordPath(spec.name)).filter((r) => r.model === model);
+  const model = arg(argv, "--model", MODEL);
+  const rows = rowsOf(readRows(recordPath(spec.name)), model);
   for (const l of summary(spec, rows, paras)) console.log(l);
   return 0;
 }

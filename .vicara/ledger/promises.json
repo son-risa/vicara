@@ -23102,5 +23102,22 @@
    "subject": "使用率を測る部分が vicara と maynae に 1 つずつ在り、直しを 2 回ずつ入れていた。maynae の 1 つにまとめた（2027-01-02）"
   },
   "check": "TS の試験 test_status_line.ts: 状態行の入口は maynae の測る部分で 1 行を出し、行と最新の値を vicara の置き場に残す"
+ },
+ "PRM-1190": {
+  "text": "作法と体の変異試験は、モデルの指定が無ければ、別名でなく版まで名指しして呼ぶ。済みの回と成績は、呼んだ名でなく答えが名乗った版で照らし、別名で残した同じ版の回を回し直さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "behavior",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "b40b1fd",
+   "date": "2027-01-02",
+   "subject": "別名 opus は日によって答えるモデルが替わる。既定を版の名にすると、別名で残した 17,959 行が済みから外れた"
+  },
+  "check": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる"
  }
 }

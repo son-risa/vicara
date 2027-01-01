@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 890。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 891。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -968,8 +968,8 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 作法と体の文のどの段落がどの約束を守らせているかを、段落を抜いて約束の場面を回して見せる。結果は、いまの文と、いま答えるモデルの版で回した物だけを数える。
 
 - 設計: D-22
-- 的が壊す file: `.vicara/ledger/promises.json`, `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/blind-reader.mts`, `plugins/vicara/behavior/drafter.mts`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/git-manners.mts`, `plugins/vicara/behavior/peer.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/policy-manners.mts`, `plugins/vicara/behavior/replicator.mts`, `plugins/vicara/behavior/report-manners.mts`, `plugins/vicara/behavior/requirements-manners.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/behavior/review-checklist.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 339・試験 58・的 89
+- 的が壊す file: `.vicara/ledger/promises.json`, `plugins/vicara/agents/gatekeeper.md`, `plugins/vicara/behavior/blind-reader.mts`, `plugins/vicara/behavior/clusterer.mts`, `plugins/vicara/behavior/drafter.mts`, `plugins/vicara/behavior/estimation-manners.mts`, `plugins/vicara/behavior/gatekeeper.mts`, `plugins/vicara/behavior/git-manners.mts`, `plugins/vicara/behavior/peer.mts`, `plugins/vicara/behavior/plain-writing.mts`, `plugins/vicara/behavior/policy-manners.mts`, `plugins/vicara/behavior/replicator.mts`, `plugins/vicara/behavior/report-manners.mts`, `plugins/vicara/behavior/requirements-manners.mts`, `plugins/vicara/behavior/research-manners.mts`, `plugins/vicara/behavior/review-checklist.mts`, `plugins/vicara/scripts/behavior_mutation.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 340・試験 63・的 99
 
   - PRM-492: 作法と体の変異試験は、いまの本文と、いま答えるモデルの版（答えが名乗る id）で回した行だけを済みと数える
   - PRM-493: 作法と体の変異試験は、全文と本文なし → 約束の結びの行 → 全部の段落を少しずつ → まだ判じられない段落、の順に回す
@@ -1310,6 +1310,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
   - PRM-1176: 作業者は、自分で決めたことを聞かれたら、1 件ごとに、何を・なぜ・戻し方を 1 行で書く
   - PRM-1183: 約束の結びに判定の札を書いたら、成績と次に抜く行は、その札の外れだけで数える
   - PRM-1184: 約束の台帳の「差が出なかった」の印は、場面の結びの在る有効な約束だけに付き、測った日と、外す前に測り直してオーナーに伺うことを書く
+  - PRM-1190: 作法と体の変異試験は、モデルの指定が無ければ、別名でなく版まで名指しして呼ぶ
 
 ### 部品の週の表 (weekly-parts)
 
@@ -1357,7 +1358,7 @@ vicara だけの物の印が付いた file と、公開しない語を、公開�
 
 - 設計: D-22
 - 的が壊す file: `packages/core/bin/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
-- 約束 12・試験 19・的 54
+- 約束 12・試験 18・的 54
 
   - PRM-850: 使った量の記録に書く仮名は鍵付きで、アドレスを知っていても、鍵が無ければ突き合わせられない
   - PRM-1050: 段のための見込みは、起点から 18 時間たつまでは出さず、その後は今までのペースをリセットの時刻まで延ばした %

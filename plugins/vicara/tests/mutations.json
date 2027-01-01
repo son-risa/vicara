@@ -18218,7 +18218,7 @@
  },
  {
   "file": "behavior/plain-writing.mts",
-  "find": "(?!か|とも)",
+  "find": "|とも(?:ないとも|言え(?:ない|ません))",
   "replace": "",
   "expect_red": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
   "promise": "PRM-704",
@@ -18241,6 +18241,51 @@
   "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / setting-row: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
   "promise": "PRM-758",
   "why": "「もう片方はそこから作る」と答えても、片側だけ書く決まりを破ったと読む（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "(modelId ? keyOf(spec.name, r.variant, r.scene, r.i, model) : r.key)",
+  "replace": "r.key",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる",
+  "promise": "PRM-1190",
+  "why": "鍵の中の名で照らし、別名で回した同じ版の回を全部やり直す（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "r.model === model || r.modelId === model",
+  "replace": "r.model === model",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる",
+  "promise": "PRM-1190",
+  "why": "成績から、別名で回した同じ版の行が消える（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "export const MODEL = \"claude-opus-5-6\";",
+  "replace": "export const MODEL = \"opus\";",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 呼んだ名が違っても、同じ版が答えた回は済み: 既定は版まで名指しし、別名で残した行も、その版の成績に入れる",
+  "promise": "PRM-1190",
+  "why": "既定が別名に戻り、日によって別のモデルの成績が混ざる（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/plain-writing.mts",
+  "find": "か(?!ら)",
+  "replace": "か",
+  "expect_red": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / verdict-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-704",
+  "why": "「効果があるから続けます」は言い切っているのに、「か」の字だけ見て見逃す（2027-01-02、査読の指摘）",
+  "by": "skill"
+ },
+ {
+  "file": "behavior/plain-writing.mts",
+  "find": "[^、。]{0,12}$",
+  "replace": "",
+  "expect_red": "TS の試験 test_behavior_scenes_writing.ts: plain-writing / analogy-options: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "promise": "PRM-697",
+  "why": "「決めずにお返ししますが、いちばん伝わりやすいのは…」と選んだ答えを、「決めずに」の字だけで見逃す（2027-01-02、査読の指摘）",
   "by": "skill"
  }
 ]
