@@ -181,43 +181,39 @@
   "ja": "- `{{path}}`（赤くならない的 {{targets}} 本、版 `{{head}}`）",
   "en": "- `{{path}}` ({{targets}} targets that do not turn red, version `{{head}}`)"
  },
- "usage-note.pace": {
-  "ja": "**7 日枠の使用量が、いまのペースだとリセットの前に尽きる見込みです。**いま {{seven}}%、リセットまで {{days}} 日。このまま続くと {{projected}}% にあたります。次の返事に、この見込みを 1 行で添えてください。急がない重い仕事は、リセットの後へ回せるかを考えてください。",
-  "en": "**At the pace so far, the 7-day usage will run out before it resets.** Now {{seven}}%, {{days}} days to the reset; going on like this comes to {{projected}}%. Add one line about this to your next reply, and see whether heavy work that is not urgent can wait until after the reset."
+ "usage-plan.free_reset": {
+  "ja": "7 日枠の使用量は、いまのペースだとリセットの時に {{projected}}% にあたります（いま {{seven}}%、リセットまで {{days}} 日）。手元に無料リセットが {{free}} 回あります。次の返事に、95% になったら 1 回押す案を 1 行で添えてください。押すのは利用者です。",
+  "en": "At the pace so far, the 7-day usage comes to {{projected}}% by its reset (now {{seven}}%, {{days}} days to go). {{free}} free resets are in hand. Add one line to your next reply with the plan of pressing one at 95%. The user is the one to press it."
  },
- "usage-note.free_reset": {
-  "ja": "手元に無料リセットが {{free}} 回あります。95% になったら 1 回押す案も添えてください。押すのは利用者です。",
-  "en": "{{free}} free resets are in hand. Also offer the plan of pressing one at 95%. The user is the one to press it."
- },
- "usage-note.phone": {
+ "usage-plan.phone": {
   "ja": "見込みが 130% を越えたので、PushNotification の道具が使えるなら、利用者の電話へ 1 回だけ知らせてください（頼むのはこの会話だけです）。文の例: 「使用量 {{seven}}%。リセットまで {{days}} 日。いまのペースだと足りなくなります」",
   "en": "The estimate is over 130%, so if the PushNotification tool is available, notify the user's phone once (only this conversation is asked). For example: \"Usage {{seven}}%, {{days}} days to the reset. At this pace it will run out.\""
  },
- "usage-note.plan": {
+ "usage-plan.plan": {
   "ja": "**週の使用量の段は {{stage}} です。**いま {{seven}}%、リセットまで約 {{hours}} 時間（段を決めた時は {{then}}% で、見込み {{projected}}%）。この段で変えること:\n{{steps}}\n{{alloc}}どの段でも変えない物（割り当ての行に何と書いてあっても同じ）: 合流の前の査読・必須の検査・安全の門・オーナーへの返事・会話のモデル・圧縮の窓・本番の障害の対応。オーナーがこの会話で急ぐと言った仕事は、段に関係なく進めてください。\n何を変えるかを決めたら 1 行残してください: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"仕事の名前\"`。変える物が無ければ `{{tool}} none --session {{session}} --why \"理由（10 字以上）\"`。",
   "en": "**The week's usage is at stage {{stage}}.** Now {{seven}}%, about {{hours}} hours to the reset (when the stage was set: {{then}}%, heading for {{projected}}%). What changes at this stage:\n{{steps}}\n{{alloc}}Never changed at any stage, whatever an allocation line says: the review before a merge, required checks, safety gates, replies to the owner, the conversation's model, the compaction window, work on production failures. Work the owner called urgent in this conversation goes on whatever the stage.\nLeave one row once you decide what to change: `{{tool}} changed --session {{session}} --what deferred|fewer-agents|cheaper-model|reused-check --which \"the work\"`, or, with nothing to change, `{{tool}} none --session {{session}} --why \"the reason (10 characters or more)\"`."
  },
- "usage-note.plan_stage_1": {
+ "usage-plan.plan_stage_1": {
   "ja": "- 急がない重い仕事（作法と体の行を抜く試し・モデルの比べ・過去の記録の大きな読み直し）を始めない。読むだけの仕事は Sonnet の係へ。同じ版の確かめが在れば、その記録を使う",
   "en": "- Do not start heavy work that is not urgent (trials that cut lines from manners and bodies, comparing models, large re-reads of old records). Give read-only work to a Sonnet agent. Use the record when the same version was already checked"
  },
- "usage-note.plan_stage_2": {
+ "usage-plan.plan_stage_2": {
   "ja": "- 係は会話ごとに同時に 1 体まで。本線の段だけを進め、任意の直しは控えに書いて終える",
   "en": "- At most one agent at a time per conversation. Do only the main line; write optional fixes down and leave them"
  },
- "usage-note.plan_stage_3": {
+ "usage-plan.plan_stage_3": {
   "ja": "- 新しい仕事を始めない。いまの PR を区切りまで進める",
   "en": "- Start no new work. Take the current PR to a stopping point"
  },
- "usage-note.plan_share": {
+ "usage-plan.plan_share": {
   "ja": "割り当て {{name}}: 週の残りの {{share}}% まで（先にやる: {{first}}／止める: {{stop}}）",
   "en": "Allocation {{name}}: up to {{share}}% of what is left this week (first: {{first}} / stop: {{stop}})"
  },
- "usage-note.plan_over": {
+ "usage-plan.plan_over": {
   "ja": "**週の使用量の段 {{before}} は終わりました（いまは段 0）。**止めていた仕事を、ふだんの順で始めてかまいません。",
   "en": "**Stage {{before}} of the week's usage is over (now stage 0).** Work that was held back may start again in the usual order."
  },
- "usage-note.plan_ask": {
+ "usage-plan.plan_ask": {
   "ja": "週の使用量の段 {{stage}} を見せましたが、変えたことの行がまだありません。1 行残してください（頼むのはこの 1 回だけです）: `{{tool}} changed --session {{session}} --what … --which \"…\"`、変える物が無ければ `{{tool}} none --session {{session}} --why \"…\"`。",
   "en": "Stage {{stage}} of the week's usage was shown, but no row says what changed. Leave one (asked only this once): `{{tool}} changed --session {{session}} --what … --which \"…\"`, or `{{tool}} none --session {{session}} --why \"…\"`."
  },

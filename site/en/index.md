@@ -60,7 +60,8 @@ The gates live in `plugins/vicara/hooks/`. "Stops" means the tool call or the tu
 | `publish-guard` | The tree, commit messages, author addresses, and PR title and body, before a push or a PR to a public repository. | Stops on a word that must not go out, or when it runs out of time |
 | `run-guard` | Git commands that would move the measured plugin trees while a measurement runs. | Stops |
 | `shell-env` | The start of a conversation. | Makes zsh pass a `*` that matches no file as it is, only in Claude's own shell. Stops nothing |
-| `usage-note` | The pace of the 7-day usage, at each message. | Notes once per conversation when it would run out before the reset; past 130%, asks one conversation to notify your phone. Shows the stage of the week's usage and what to hold back |
+| `usage-note` | How much of the 7-day usage is spent, at each message and after each tool call. | Tells each conversation when it is first known, at 80% and 90%, and when it will run out before the reset. |
+| `usage-plan` | The pace of the 7-day usage, at each message. | Offers a free reset in hand when it would run out before the reset; past 130%, asks one conversation to notify your phone. Shows the stage of the week's usage and what to hold back |
 
 One more gate (`fixit-guard`) has been resting since 2026-12-03, because it would not have stopped anything from 2026-11-19 to 12-03. Its code and tests stay. See the [README](https://github.com/son-risa/vicara/blob/main/README.md) for what it watches.
 

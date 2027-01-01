@@ -169,7 +169,9 @@
     "transcript-guard.mts",
     "transcript-guard.py",
     "usage-note.mts",
-    "usage-note.py"
+    "usage-note.py",
+    "usage-plan.mts",
+    "usage-plan.py"
    ]
   },
   "capped": {
@@ -481,7 +483,8 @@
     "stall-watch",
     "token-advice",
     "transcript-guard",
-    "usage-note"
+    "usage-note",
+    "usage-plan"
    ]
   },
   "input": {
@@ -1064,6 +1067,8 @@
     "usage_pace_phone",
     "usage_plan",
     "usage_plan_ask",
+    "usage_told",
+    "usage_unknown",
     "user_allowed",
     "verdict",
     "vm_baseline",
@@ -1187,7 +1192,9 @@
     "transcript-guard.mts",
     "transcript-guard.py",
     "usage-note.mts",
-    "usage-note.py"
+    "usage-note.py",
+    "usage-plan.mts",
+    "usage-plan.py"
    ]
   },
   "second": {
@@ -1521,7 +1528,9 @@
     "transcript-guard.mts",
     "transcript-guard.py",
     "usage-note.mts",
-    "usage-note.py"
+    "usage-note.py",
+    "usage-plan.mts",
+    "usage-plan.py"
    ]
   },
   "would_stop": {

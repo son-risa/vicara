@@ -1,5 +1,5 @@
-// test_gate_usage-note.ts — usage-note.mts: says once per conversation that the 7-day usage will run out before its reset
-// test_gate_usage-note.ts —— usage-note.mts: 7 日枠がリセットの前に尽きる見込みを、会話ごとに 1 回知らせる
+// test_gate_usage-plan.ts — usage-plan.mts: when the 7-day usage will run out early, the free reset in hand and the notice to the phone; the stage
+// test_gate_usage-plan.ts —— usage-plan.mts: 7 日枠が早く尽きる見込みのときの、手元の無料リセットの案と電話への知らせ。使用量の段
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 for (const k of Object.keys(process.env)) if (k.startsWith("MAYNAE_") || k.startsWith("CLAUDE_") || k === "NODE_TEST_CONTEXT") delete process.env[k];
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
-const GATE = join(PLUGIN, "hooks", "usage-note.mts");
+const GATE = join(PLUGIN, "hooks", "usage-plan.mts");
 const NOW = "2026-12-29T00:00:00Z";
 const RESETS = Date.parse("2027-01-01T15:00:00Z") / 1000;   // 3.6 日後
 const latest = (projected: number | null, over: Record<string, unknown> = {}) =>
@@ -18,7 +18,7 @@ const latest = (projected: number | null, over: Record<string, unknown> = {}) =>
 
 /** 1 つの置き場で、門を子の process として何回か呼ぶ */
 function box(fn: (put: (v: unknown) => void, run: (session: string, o?: { event?: string; env?: Record<string, string>; now?: string }) => string, st: string) => void): void {
-  const st = mkdtempSync(join(tmpdir(), "usage-note-"));
+  const st = mkdtempSync(join(tmpdir(), "usage-plan-"));
   try {
     mkdirSync(join(st, "usage"));
     fn((v) => writeFileSync(join(st, "usage", "latest.json"), typeof v === "string" ? v : JSON.stringify(v)),
@@ -32,18 +32,23 @@ function box(fn: (put: (v: unknown) => void, run: (session: string, o?: { event?
       }, st);
   } finally { rmSync(st, { recursive: true, force: true }); }
 }
+const free = (st: string, v = "2 2027-03-09T07:59:00Z\n"): void => writeFileSync(join(st, "usage", "free-resets"), v);
 const rows = (st: string): Record<string, unknown>[] => existsSync(join(st, "guard.jsonl")) ? readFileSync(join(st, "guard.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
 
-test("usage-note: 見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせる", () => box((put, run, st) => {
+test("usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる", () => box((put, run, st) => {
   put(latest(118));
+  assert.equal(run("S1"), "");
+  assert.deepEqual(rows(st), []);
+  free(st);
   const a = run("S1");
   assert.ok(a.includes("60%") && a.includes("3.6 日") && a.includes("118%"), a);
   assert.ok(!a.includes("PushNotification"), a);
   assert.equal(run("S1"), "");
   assert.ok(run("S2").includes("118%"));
-  assert.deepEqual(rows(st).map((r) => [r.hook, r.decision, r.rule, r.session]), [["usage-note", "note", "usage_pace", "T-un-S1"], ["usage-note", "note", "usage_pace", "T-un-S2"]]);
+  assert.deepEqual(rows(st).map((r) => [r.hook, r.decision, r.rule, r.session]), [["usage-plan", "note", "usage_pace", "T-un-S1"], ["usage-plan", "note", "usage_pace", "T-un-S2"]]);
 }));
-test("usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る", () => box((put, run, st) => {
+test("usage-plan: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る", () => box((put, run, st) => {
+  free(st);
   assert.equal(run("S1"), "");
   for (const v of ["{broken", "null", latest(100), latest(null), latest(150, { seven_resets: Date.parse(NOW) / 1000 }), latest(150, { t: "2026-12-28T17:59:00Z" })]) {
     put(v);
@@ -51,7 +56,8 @@ test("usage-note: 見込みが 100% 以下・まだ出ていない・枠が終�
   }
   assert.deepEqual(rows(st), []);
 }));
-test("usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む", () => box((put, run, st) => {
+test("usage-plan: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む", () => box((put, run, st) => {
+  free(st);
   put(latest(131));
   assert.ok(run("S1").includes("PushNotification"));
   const b = run("S2");
@@ -67,7 +73,8 @@ test("usage-note: 見込みが 130% を越えたら、最初の 1 つの会話�
   assert.ok(run("S1").includes("PushNotification"));
   assert.deepEqual(rows(st).map((r) => r.rule), ["usage_pace_phone", "usage_pace", "usage_pace", "usage_pace_phone"]);
 }));
-test("usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる", () => box((put, run) => {
+test("usage-plan: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる", () => box((put, run, st) => {
+  free(st);
   put(latest(118));
   assert.ok(run("S1"));
   put(latest(118, { from: { t: "2026-12-27T00:00:00.000Z", seven: 2 } }));
@@ -76,20 +83,18 @@ test("usage-note: 無料リセットの後（起点が替わる）と次の枠�
   assert.ok(run("S1"));
   assert.equal(run("S1"), "");
 }));
-test("usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える", () => box((put, run, st) => {
-  const free = (v: string) => writeFileSync(join(st, "usage", "free-resets"), v);
+test("usage-plan: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える", () => box((put, run, st) => {
   put(latest(118));
   assert.ok(!run("none").includes("無料リセット"));
-  free("2 2027-03-09T07:59:00Z\n");
+  free(st);
   assert.ok(run("have").includes("無料リセットが 2 回"));
-  free("0"); assert.ok(!run("zero").includes("無料リセット"));
-  free("2 2026-12-01T00:00:00Z"); assert.ok(!run("expired").includes("無料リセット"));
-  free("2 2027-03-09T07:59:00Z");
+  free(st, "0"); assert.ok(!run("zero").includes("無料リセット"));
+  free(st, "2 2026-12-01T00:00:00Z"); assert.ok(!run("expired").includes("無料リセット"));
+  free(st);
   put(latest(118, { seven_resets: Date.parse(NOW) / 1000 + 86400 - 60 }));
-  const near = run("near");
-  assert.ok(near.includes("118%") && !near.includes("無料リセット"), near);
+  assert.equal(run("near"), "");
 }));
-test("usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない", () => box((put, run, st) => {
+test("usage-plan: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない", () => box((put, run, st) => {
   put(latest(150));
   assert.equal(run("S1", { event: "SessionStart" }), "");
   assert.equal(run("S1", { env: { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" } }), "");
@@ -107,7 +112,7 @@ const planBox = (fn: (plan: (v: unknown) => void, run: (s: string, o?: { event?:
 const changes = (st: string): Record<string, unknown>[] => readFileSync(join(st, "usage", "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const answer = (st: string, row: Record<string, unknown>) => writeFileSync(join(st, "usage", "changes.jsonl"), JSON.stringify(row) + "\n", { flag: "a" });
 
-test("usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る", () => planBox((plan, run, st, put) => {
+test("usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る", () => planBox((plan, run, st, put) => {
   put({ ...latest(100), seven: 64 });
   plan(planOf());
   const a = run("S1");
@@ -122,7 +127,7 @@ test("usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told 
   assert.ok(c.includes("段は 3 です") && c.includes("作法と体の行を抜く試し") && c.includes("同時に 1 体まで") && c.includes("新しい仕事を始めない"), c);
   assert.deepEqual(rows(st).map((r) => r.rule), ["usage_plan", "usage_plan"]);
 }));
-test("usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない", () => planBox((plan, run, st) => {
+test("usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない", () => planBox((plan, run, st) => {
   plan(planOf());
   run("S1"); run("S2");
   answer(st, { kind: "changed", session: "T-un-S2", plan: planOf().t });
@@ -132,7 +137,7 @@ test("usage-note: 段を見せた会話に changed も none も無ければ、�
   assert.equal(run("S2"), "");
   assert.deepEqual(rows(st).map((r) => r.rule), ["usage_plan", "usage_plan", "usage_plan_ask"]);
 }));
-test("usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない", () => planBox((plan, run, st, put) => {
+test("usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない", () => planBox((plan, run, st, put) => {
   const over = "段 2 は終わりました";
   const cases: [string, () => void, string | undefined][] = [
     ["段が 0 に戻った", () => plan(planOf({ stage: 0, before: 2, t: "2026-12-28T23:59:00.000Z" })), undefined],
@@ -153,7 +158,7 @@ test("usage-note: 段を見せた会話には、段が 0 に戻るか、plan の
   }
   assert.deepEqual([...new Set(changes(st).filter((r) => r.kind === "ended").map((r) => r.stage))], [0]);
 }));
-test("usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る", () => planBox((plan, run, st, put) => {
+test("usage-plan: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る", () => planBox((plan, run, st, put) => {
   for (const v of ["{broken", "null", planOf({ stage: 4 }), planOf({ t: "x" }), planOf({ resets: "x" })]) {
     plan(v);
     assert.equal(run("S1"), "", JSON.stringify(v));
@@ -163,6 +168,7 @@ test("usage-note: 読めない plan では黙る。見せてよい形でない�
   const a = run("S1");
   assert.ok(a.includes("段は 1 です") && !a.includes("この週は省く") && !a.includes("会話の名は"), a);
   plan("{broken");
+  free(st);
   put(latest(118));
   assert.ok(run("S9").includes("118%"));
 }));

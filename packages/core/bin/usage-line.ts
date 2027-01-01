@@ -29,6 +29,8 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { msg } from "../src/messages.ts";
+//   The value from before a free reset is told by maynae's own rule / 無料リセットの前の値の見分けは maynae の決まりを使う
+import { beforeReset } from "../../../plugins/vicara/vendor/maynae/usage/usage-line.ts";
 import { hourlyLimit, hourlyNote, hourlySpend, label, latest, minuteKey, row, usageOf, withPace } from "../src/usage-line.ts";
 
 const home = homedir();
@@ -62,8 +64,10 @@ try {
         try { prev = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8")); } catch { /* none yet, or broken / まだ無いか壊れている */ }
         let until = NaN;
         try { until = Date.parse(readFileSync(join(dir, "double-until"), "utf8").trim()); } catch { /* not in such a period / その期間でない */ }
-        writeFileSync(tmp, JSON.stringify(withPace(newest, prev, Number.isFinite(until) ? until : null)) + "\n");
-        renameSync(tmp, join(dir, "latest.json"));
+        if (!beforeReset(newest, prev)) {
+          writeFileSync(tmp, JSON.stringify(withPace(newest, prev, Number.isFinite(until) ? until : null)) + "\n");
+          renameSync(tmp, join(dir, "latest.json"));
+        }
       } catch { /* the next reply writes it / 次の返事で書く */ }
     }
     const lastPath = join(dir, "last-minute.json");

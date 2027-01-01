@@ -390,15 +390,15 @@
     "ja": "Claude の Bash だけで、合う file の無い * を字のまま渡し、命令の残りが動くようにする。利用者のシェルの設定には触らず、file 1 つですぐ切れるようにする。"
    }
   },
-  "usage-note": {
+  "usage-plan": {
    "group": "gates",
    "title": {
     "en": "News that usage will run short",
     "ja": "使用量が足りなくなる知らせ"
    },
    "req": {
-    "en": "When the 7-day usage is set to run out before its reset, tell each conversation once, and ask one of them to notify the user's phone when it is far over.",
-    "ja": "7 日枠がリセットの前に尽きる見込みのとき、会話ごとに 1 回知らせる。大きく越える見込みなら、1 つの会話に、利用者の電話への知らせも頼む。"
+    "en": "When the 7-day usage is set to run out before its reset, tell each conversation once about a free reset in hand, and ask one of them to notify the user's phone when it is far over. The percentage itself is told by maynae's gate.",
+    "ja": "7 日枠がリセットの前に尽きる見込みのとき、手元の無料リセットの案を会話ごとに 1 回知らせる。大きく越える見込みなら、1 つの会話に、利用者の電話への知らせも頼む。使用率そのものは maynae の門が知らせる。"
    }
   },
   "dispatch": {

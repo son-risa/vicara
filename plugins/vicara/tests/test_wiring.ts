@@ -440,17 +440,18 @@ test("**配線の本数が 62本**（移設時17 ＋ abspath 2 ＋ branch-guard 
   + "＋ **progress-judge 1**（2026-12-16、進み具合の問いを規則・分類器・Haiku の 3 段で見分け、progress-guard の差し込み口に書く。止めない。UserPromptSubmit）"
   + "＋ **abspath-guard 3 を名簿へ戻した**（2026-12-16、PreToolUse の判定・PostToolUse の溜める・Stop の判定。同じ日に recall・verify は削除）"
   + "－ **abspath-guard 3**（2026-12-25、門ごと削除。配布の検査 check_skill が同じ 2 つを見る）"
-  + "＋ **usage-note 1**（2026-12-26、7 日枠がリセットの前に尽きる見込みを会話ごとに 1 回知らせる。止めない。UserPromptSubmit）"
+  + "＋ **usage-plan 1**（2026-12-26、7 日枠がリセットの前に尽きる見込みを会話ごとに 1 回知らせる。止めない。UserPromptSubmit）"
   + "＋ **shell-env 1**（2026-12-27、合わない * を字のまま渡す設定を Claude の Bash だけに効かせる。止めない。SessionStart）"
-  + "＋ **peer-guard の SubagentStart 1**（2026-12-30、機械が見つけた記録を、門番が始まるときに渡す。止めない）", () => {
+  + "＋ **peer-guard の SubagentStart 1**（2026-12-30、機械が見つけた記録を、門番が始まるときに渡す。止めない）"
+  + "＋ **maynae の usage-note 2**（2027-01-01、7 日枠の使用率を会話に知らせる。止めない。UserPromptSubmit・PostToolUse）", () => {
   const n = Object.values(REG()).reduce((a, v) => a + v.length, 0);
-  assert.equal(n, 62, `いま ${n}本。**落ちた／増えた**`);
+  assert.equal(n, 64, `いま ${n}本。**落ちた／増えた**`);
 });
 
 // ---- **止めない JSON を出す門の組と、入口の束ね方**（門をまたぐ）----
 //   Only the decided pair prints a JSON that does not stop on a Bash call; the entry merges their hookSpecificOutput into one /
 //   Bash の呼び出しで止めない JSON を出す門は決めた組だけ。入口が hookSpecificOutput を 1 つに束ねる
-test("**止めない JSON を出す門は、決めた組だけ**（cut-note と lang-guard、合流の前だけ pr-guard。増えたら束ね方を見直す）", () => {
+test("**止めない JSON を出す門は、決めた組だけ**（cut-note と lang-guard、合流の前だけ pr-guard、道具の後だけ usage-note。増えたら束ね方を見直す）", () => {
   const reg = REG();
   const emit: Record<string, string[]> = {};
   for (const ev of ["PreToolUse", "PostToolUse"]) {
@@ -467,7 +468,7 @@ test("**止めない JSON を出す門は、決めた組だけ**（cut-note と 
   for (const k of Object.keys(emit)) emit[k].sort();
   const pair = ["../vendor/maynae/hooks/cut-note.mts", "../vendor/maynae/hooks/lang-guard.mts"];   // both are maynae's files since 2026-12-03 / 2026-12-03 から両方 maynae の file
   //   pr-guard adds one note before a merge whose approval it found (2026-12-24); the entry joins any number of notes / 許しを見つけた合流の前だけ 1 行を足す。入口は何本でも束ねる
-  assert.deepEqual(emit, { PreToolUse: [...pair, "../vendor/maynae/hooks/pr-guard.mts"], PostToolUse: pair }, `出す門: ${JSON.stringify(emit)}`);
+  assert.deepEqual(emit, { PreToolUse: [...pair, "../vendor/maynae/hooks/pr-guard.mts"], PostToolUse: [...pair, "../vendor/maynae/hooks/usage-note.mts"] }, `出す門: ${JSON.stringify(emit)}`);
 });
 test("**入口は、書き換え（cut-note）と知らせ（lang-guard）を 1 つの JSON に束ねる**（2 行で並べると実行系が読めない）", () => {
   const w = tmp("wr-merge-");

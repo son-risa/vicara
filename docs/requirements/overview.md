@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 896 active promises. 0 targets are not tied to a promise yet.
+56 parts, 897 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -337,14 +337,14 @@ In Claude's own shell only, pass a * that matches no file as it is, so the rest 
 - 3 promises, 7 tests, 10 targets
 - Promises: PRM-1070, PRM-1071, PRM-1072
 
-### News that usage will run short (usage-note)
+### News that usage will run short (usage-plan)
 
-When the 7-day usage is set to run out before its reset, tell each conversation once, and ask one of them to notify the user's phone when it is far over.
+When the 7-day usage is set to run out before its reset, tell each conversation once about a free reset in hand, and ask one of them to notify the user's phone when it is far over. The percentage itself is told by maynae's gate.
 
 - Design: D-06, D-22
-- Files the targets break: `plugins/vicara/hooks/usage-note.mts`
-- 10 promises, 10 tests, 25 targets
-- Promises: PRM-1029, PRM-1030, PRM-1031, PRM-1032, PRM-1033, PRM-1034, PRM-1057, PRM-1058, PRM-1059, PRM-1060
+- Files the targets break: `plugins/vicara/hooks/usage-plan.mts`
+- 10 promises, 19 tests, 26 targets
+- Promises: PRM-1030, PRM-1031, PRM-1032, PRM-1033, PRM-1034, PRM-1057, PRM-1058, PRM-1059, PRM-1060, PRM-1185
 
 ### One entrance for the gates (dispatch)
 
@@ -491,8 +491,8 @@ Show how much of the usage limits is spent, keep it over time with the newest va
 
 - Design: D-22
 - Files the targets break: `packages/core/bin/usage-line.ts`, `packages/core/src/usage-line.ts`, `plugins/vicara/hooks/lib/usage-stops.mts`, `plugins/vicara/scripts/import_usage.mts`, `plugins/vicara/scripts/usage_plan.mts`, `plugins/vicara/scripts/usage_report.mts`
-- 18 promises, 31 tests, 82 targets
-- Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056, PRM-1081, PRM-1082, PRM-1083
+- 19 promises, 32 tests, 83 targets
+- Promises: PRM-201, PRM-212, PRM-850, PRM-1024, PRM-1025, PRM-1026, PRM-1027, PRM-1028, PRM-1050, PRM-1051, PRM-1052, PRM-1053, PRM-1054, PRM-1055, PRM-1056, PRM-1081, PRM-1082, PRM-1083, PRM-1186
 
 ### Tools for writing skills (skill-tools)
 

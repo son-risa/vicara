@@ -79,7 +79,7 @@
   "system-drift": "別のシステムの約束と試験の結びの台帳を、そのシステムの repo の取り出しと照らす器（packages/core/src/system-drift.ts）。照合の項目は spec-qa の check-drift.sh から少しずつ移す（2026-12-05、rust-idp と合意）",
   "publish-guard": "門 publish-guard（公開の maynae へ出す前の点検。2026-12-07 から）",
   "idle-note": "門 idle-note（空いている時の点検の便の知らせ。2026-12-04 に peer-guard から切り出した）",
-  "usage-note": "門 usage-note（7 日枠がリセットの前に尽きる見込みの知らせ。2026-12-26）",
+  "usage-plan": "門 usage-plan（2027-01-01 に usage-note から改名。その前の約束の文では usage-note と書く。7 日枠がリセットの前に尽きる見込みの知らせ。2026-12-26）",
   "progress-judge": "門 progress-judge（進み具合の問いの 3 段の見分け。2026-12-16 から）",
   "requirements": "要件の覧と、要件がコードに付いてきているかの検査（packages/core/bin/requirements.ts。2026-12-24 から）",
   "weekly-parts": "門・作法・体の週の費用と、止めた後の動き・引退の候補の表",
@@ -20055,10 +20055,22 @@
  },
  "PRM-1029": {
   "text": "usage-note は、見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせ、行 usage_pace を書く。何も止めない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "使用率と「尽きる見込み」は、maynae の usage-note（0.38.36 の PRM-628 から）が、会話ごとに初めて分かったとき・80%・90%・見込みが 100% を越えたときに知らせる。vicara の門は、maynae に無い無料リセットの案と電話への頼みだけを言う（PRM-1185）",
+   "date": "2027-01-01",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-1185"
+   ]
+  },
+  "no_target": "引退した約束",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20069,14 +20081,14 @@
    "date": "2026-12-26",
    "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせる"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる"
  },
  "PRM-1030": {
   "text": "usage-note は、見込みが 100% 以下か、まだ出ていないか、枠が終わったか、値が 6 時間より古いか、file が無いか壊れているときは黙る",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20087,14 +20099,14 @@
    "date": "2026-12-26",
    "subject": "古い値や壊れた file で知らせると、外れた知らせになる"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る"
  },
  "PRM-1031": {
   "text": "usage-note は、見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせ（PushNotification）を頼み、行 usage_pace_phone を書く",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20105,14 +20117,14 @@
    "date": "2026-12-26",
    "subject": "並んで走る会話の全部が電話へ知らせると、同じ知らせが何通も届く"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む"
  },
  "PRM-1032": {
   "text": "usage-note は、無料リセットで起点が替わった後と次の枠では、同じ会話にもう 1 回知らせる",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20123,14 +20135,14 @@
    "date": "2026-12-26",
    "subject": "1 回知らせた印が次の週まで残ると、次に足りなくなるときに黙る"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる"
  },
  "PRM-1033": {
   "text": "usage-note は、期限の切れていない無料リセットが手元に在り（usage/free-resets）、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20141,14 +20153,14 @@
    "date": "2026-12-26",
    "subject": "リセットの直前に押すと、新しい枠を使える時間が短い（オーナーの指摘、2026-12-24）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える"
  },
  "PRM-1034": {
   "text": "usage-note は、利用者の発言のとき（UserPromptSubmit）だけ動き、claude -p の走行では何もせず、印も残さない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20159,7 +20171,7 @@
    "date": "2026-12-26",
    "subject": "電話への知らせを頼む 1 回を、人が返事を読まない走行が使ってしまうと、誰にも届かない"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない"
  },
  "PRM-1035": {
   "text": "PRM-490 の検査は、.github/workflows の yml と、スキルと係の本文（plugins/vicara と、取り込んだ maynae の skills の SKILL.md・agents の md）も見る。本文は、plugins/vicara/behavior の同じ名の file に番号の書いてある約束が 1 つも変わっていなければ赤（数え方は req-tools の要件 RD-54）",
@@ -20598,7 +20610,7 @@
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20609,14 +20621,14 @@
    "date": "2026-12-26",
    "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る"
  },
  "PRM-1058": {
   "text": "usage-note は、段を見せた会話が changed も none も残していなければ、次の発言で 1 回だけ頼む",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20627,14 +20639,14 @@
    "date": "2026-12-26",
    "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない"
  },
  "PRM-1059": {
   "text": "usage-note は、段を見せた会話に、段が 0 に戻るか plan の枠か起点が過ぎたとき、段が終わったことを 1 回知らせる。段を見せていない会話には何も言わない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20645,14 +20657,14 @@
    "date": "2026-12-26",
    "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない"
  },
  "PRM-1060": {
   "text": "usage-note は、読めない plan では黙り、道具が受け取らない形の割り当ては見せずに段だけを見せる",
   "state": "active",
   "kind": "own",
   "source": "requirement",
-  "module": "usage-note",
+  "module": "usage-plan",
   "spec": [
    "D-22",
    "D-06"
@@ -20663,7 +20675,7 @@
    "date": "2026-12-26",
    "subject": "7 日枠が足りなくなる見込みのとき、決めた段でペースを落とす。オーナーの許し 2026-12-26（使用量の案を、次の形で vicara に作る）"
   },
-  "check": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る"
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る"
  },
  "PRM-1061": {
   "text": "PR の絞りは、的の一覧が 1 MiB を超えても、前の版の一覧と比べて、足した・書き換えた的だけを新しいと数える",
@@ -22888,5 +22900,40 @@
    "subject": "差が出なかった 104 本を消さずに印を付ける（2027-01-01）"
   },
   "check": "TS の試験 test_behavior_mutation.ts: 差が出なかった印: 付くのは有効な約束だけで、場面の結びが在り、日付と、外す前に測り直して伺うことを書く"
+ },
+ "PRM-1185": {
+  "text": "usage-plan は、見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙り、案は会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みつきで知らせて、行 usage_pace を書く。何も止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-plan",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "2509bee",
+   "date": "2027-01-01",
+   "subject": "PRM-1029 の後継。使用率と見込みの知らせは maynae の usage-note へ移した（2027-01-01）"
+  },
+  "check": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる"
+ },
+ "PRM-1186": {
+  "text": "使用率の「いちばん新しい値」の file は、無料リセットで下がってから 1 時間の間、残してある値より 5 ポイント以上高い値では置き換えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "ratchet",
+   "commit": "2509bee",
+   "date": "2027-01-01",
+   "subject": "リセットの前に始まった返事が古い高い % を持ってきて、下がりを 2 回に数えた（2026 年 12 月に 2 回。2027-01-01）"
+  },
+  "check": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない"
  }
 }

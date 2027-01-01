@@ -1,9 +1,9 @@
 // usage-stops.mts — the work each stage of the week's usage stops, and the only shape of an allocation that is written or shown
 // usage-stops.mts —— 使用量の段ごとに止める仕事と、書いてよい・見せてよい割り当ての形
 //
-//   scripts/usage_plan.mts checks an allocation with it before writing plan.json, and the gate usage-note checks again before showing it: the
+//   scripts/usage_plan.mts checks an allocation with it before writing plan.json, and the gate usage-plan checks again before showing it: the
 //   text goes into every conversation, so a line in it must not be able to look like a rule of the table (review, 2026-12-26).
-//   scripts/usage_plan.mts が plan.json を書く前に、門 usage-note が見せる前に、同じ検査をする。割り当ての字は全部の会話に入るので、
+//   scripts/usage_plan.mts が plan.json を書く前に、門 usage-plan が見せる前に、同じ検査をする。割り当ての字は全部の会話に入るので、
 //   表の決まりに見える行を作れないようにする（2026-12-26 の査読）。
 //   Not bound: what a name in `first` says; it is shown as a quoted name / 縛れていないもの: `first` の名前の中身。かぎかっこの名前として見せる
 export type Alloc = Record<string, { share: number; first: string[]; stop: string[] }>;

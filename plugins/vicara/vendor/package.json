@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "maynae の写しの .ts を、型の検査と node が ES module と読むための 1 行 / lets the type check and node read the copied .ts files as ES modules"
+}
