@@ -11503,8 +11503,8 @@
  },
  {
   "file": "scripts/behavior_mutation.mts",
-  "find": "const seen = spec.scenes.filter((s) => sees(",
-  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "find": "const seen = spec.scenes.filter((s) => shows(s));",
+  "replace": "const seen = spec.scenes.filter((s) => true || shows(s));",
   "expect_red": "TS の試験 test_behavior_mutation.ts: 回す順: 全文と本文なし → 結びの行 → 全部の段落を少しずつ → 判じきれない段落。本文で変わらない場面では段落を抜かない",
   "promise": "PRM-493",
   "why": "本文で変わらない場面でも段落を抜き、何も分からない回に夜の枠を使う（2026-12-24）",
@@ -11521,8 +11521,8 @@
  },
  {
   "file": "scripts/behavior_mutation.mts",
-  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
-  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "find": "over(rows, \"full\", ids, t.label), z = over(rows, \"none\", ids, t.label), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id)), t.label), z = over(rows, \"none\", ids, t.label), d =",
   "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の結び: その場面だけで、全文・本文なし・その行を抜いた版を比べる。足りない・見えない・届かないは、そう言う",
   "promise": "PRM-494",
   "why": "ほかの場面の成績を混ぜて、約束の効き目を違えて言う（2026-12-24）",
@@ -18250,6 +18250,33 @@
   "expect_red": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
   "promise": "PRM-1036",
   "why": "文書の直しを別の PR に回す段取りが合格になる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "return !ids.length || ids.includes(label);",
+  "replace": "return !ids.length || ids.length > 0;",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の札: 同じ場面のほかの約束の外れは数えず、その札の外れと、札の無い外れだけを数える",
+  "promise": "PRM-1183",
+  "why": "ほかの約束の外れまで数え、いつも外れる 1 本がほかの成績を隠します。（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/behavior_mutation.mts",
+  "find": "shows(s, t.label)",
+  "replace": "shows(s)",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 約束の札: 同じ場面のほかの約束の外れは数えず、その札の外れと、札の無い外れだけを数える",
+  "promise": "PRM-1183",
+  "why": "場面全体で見るので、隠れていた約束の行を抜く段へ進みません。（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": ".vicara/ledger/promises.json",
+  "find": "オーナーに伺ってから\"\n  }\n },\n \"PRM-502\": {",
+  "replace": "すぐ外してよい\"\n  }\n },\n \"PRM-502\": {",
+  "expect_red": "TS の試験 test_behavior_mutation.ts: 差が出なかった印: 付くのは有効な約束だけで、場面の結びが在り、日付と、外す前に測り直して伺うことを書く",
+  "promise": "PRM-1184",
+  "why": "印が「外してよい」という許しに読め、オーナーに伺わずに約束が消えます（2027-01-01）",
   "by": "skill"
  }
 ]

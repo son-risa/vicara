@@ -16413,10 +16413,10 @@
   "promise": "PRM-492"
  },
  {
-  "key": "1fb3671f1e57b019",
+  "key": "576c8954eecd3701",
   "file": "plugins/vicara/scripts/behavior_mutation.mts",
-  "find": "const seen = spec.scenes.filter((s) => sees(",
-  "replace": "const seen = spec.scenes.filter((s) => true || sees(",
+  "find": "const seen = spec.scenes.filter((s) => shows(s));",
+  "replace": "const seen = spec.scenes.filter((s) => true || shows(s));",
   "expect_red": [
    "TST-2000"
   ],
@@ -16437,10 +16437,10 @@
   "promise": "PRM-493"
  },
  {
-  "key": "9549662aa2b6708b",
+  "key": "90692c66feafd696",
   "file": "plugins/vicara/scripts/behavior_mutation.mts",
-  "find": "over(rows, \"full\", ids), z = over(rows, \"none\", ids), d =",
-  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id))), z = over(rows, \"none\", ids), d =",
+  "find": "over(rows, \"full\", ids, t.label), z = over(rows, \"none\", ids, t.label), d =",
+  "replace": "over(rows, \"full\", new Set(spec.scenes.map((x) => x.id)), t.label), z = over(rows, \"none\", ids, t.label), d =",
   "expect_red": [
    "TST-2001"
   ],
@@ -25412,5 +25412,41 @@
   "why": "文書の直しを別の PR に回す段取りが合格になる（2027-01-01）",
   "by": "skill",
   "promise": "PRM-1036"
+ },
+ {
+  "key": "466e2a9f67378ab0",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "return !ids.length || ids.includes(label);",
+  "replace": "return !ids.length || ids.length > 0;",
+  "expect_red": [
+   "TST-2462"
+  ],
+  "why": "ほかの約束の外れまで数え、いつも外れる 1 本がほかの成績を隠します。（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-1183"
+ },
+ {
+  "key": "af4485261064885b",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "shows(s, t.label)",
+  "replace": "shows(s)",
+  "expect_red": [
+   "TST-2462"
+  ],
+  "why": "場面全体で見るので、隠れていた約束の行を抜く段へ進みません。（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-1183"
+ },
+ {
+  "key": "42b02bb0990802f7",
+  "file": ".vicara/ledger/promises.json",
+  "find": "オーナーに伺ってから\"\n  }\n },\n \"PRM-502\": {",
+  "replace": "すぐ外してよい\"\n  }\n },\n \"PRM-502\": {",
+  "expect_red": [
+   "TST-2463"
+  ],
+  "why": "印が「外してよい」という許しに読め、オーナーに伺わずに約束が消えます（2027-01-01）",
+  "by": "skill",
+  "promise": "PRM-1184"
  }
 ]

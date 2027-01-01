@@ -9690,5 +9690,13 @@
  "TST-2461": {
   "name": "TS の試験 test_behavior_scenes_research.ts: requirements-manners / change-status: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
   "runner": "contract"
+ },
+ "TST-2462": {
+  "name": "TS の試験 test_behavior_mutation.ts: 約束の札: 同じ場面のほかの約束の外れは数えず、その札の外れと、札の無い外れだけを数える",
+  "runner": "contract"
+ },
+ "TST-2463": {
+  "name": "TS の試験 test_behavior_mutation.ts: 差が出なかった印: 付くのは有効な約束だけで、場面の結びが在り、日付と、外す前に測り直して伺うことを書く",
+  "runner": "contract"
  }
 }
