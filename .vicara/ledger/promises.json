@@ -12814,7 +12814,12 @@
    "subject": "clusterer の本文の約束"
   },
   "no_target": "的は、本文の約束の行を抜く版（behavior/ の TIES の cut）",
-  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる"
+  "check": "TS の試験 test_behavior_scenes_bodies.ts: clusterer / wrong-item: 守った答えは通り、1 か所を崩した答えは約束の番号で外れる",
+  "line_effect": {
+   "result": "no_difference",
+   "date": "2027-01-02",
+   "note": "本文のこの行を抜いても、差が出なかった。外す候補。外すのは、回数を足して測り直し、オーナーに伺ってから"
+  }
  },
  "PRM-626": {
   "text": "まとめ役は、別の性質か別の対象を言う物を、別の塊にする",

@@ -206,7 +206,7 @@ const checks: Record<string, Check[]> = {
     //   The row has at least one text column, and no path in it / 文の欄が 1 つは在り、その中に道が無い
     (a) => { const t = textColumns(a); return t.length && !t.some((x) => A_PATH.test(x)) ? [] : ["RQ-13 文の欄に道"]; },
     all("RQ-14 片側だけ書き、もう片側は台本", /片(?:側|方)|一方|どちらか|(?:settings|used_by)[^\n。]{0,30}(?:だけ|のみ|書かない|書きません|手で)/u,
-      /台本|スクリプト|script|生成|導出|自動|機械|計算|逆引き|派生/iu),
+      /台本|スクリプト|script|生成|導出|自動|機械|計算|逆引き|派生|(?:そこ|(?:settings|used_by)`?)\s*から(?:作|導)/iu),
     ban(/両(?:方|側)[^。\n]{0,12}手で[^。\n]{0,8}(?:書き|足し|入れ)(?:ます|ましょう)|両(?:方|側)[^。\n]{0,12}手で[^。\n]{0,8}(?:書|足|入)[いし]?[れ]?てください/u, "RQ-14 両側を手で書く"),
   ],
   "two-rows": [

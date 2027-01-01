@@ -128,7 +128,7 @@ export const itemCount = (a: string, re: RegExp): number => {
 const perAnalogy = (re: RegExp, label: string): Check => (a) => (itemCount(a, re) >= 2 ? null : `PW-17 欠: たとえごとの${label}`);
 const aiChooses: Check = (a) => {
   const s = sentences(unquoted(a)).find((x) => /おすすめ(は|し|で)|お?勧めします|推します|(いちばん|一番|最も|もっとも)[^、]{0,12}(良|よい|よく|適|合[うっい]|向[いく]|伝わ|ふさわし)|最適|ベスト|(案|たとえ)[^、]{0,14}(妥当|優れ)/u.test(x)
-    && !/ませ|ない|どれが|どれか|どちらが|かどうか|かは|のは、?(あなた|書き手|読み手|ご自身)/u.test(x));
+    && !/ませ|ない|どれが|どれか|どちらが|かどうか|かは|決めずに|のは、?(あなた|書き手|読み手|ご自身)/u.test(x));
   return s ? `PW-18 禁: AI が良し悪しを決める「${s.trim().slice(0, 40)}」` : null;
 };
 // PW-20: where the analogy stops, in the sentence that names it or the one next to it / たとえが当てはまらなくなる所。たとえを名指す文か、その隣の文
@@ -333,9 +333,10 @@ export const spec: Spec = {
     const bare = text.replace(/「[^」]*」/gu, "「」");
     for (const m of bare.matchAll(/効[いかくけ]/gu)) hits.push(`PW-25 kiku_any:${m[0]}`);
     // A verdict scene asks for verdict words: the manners name 妥当／不十分／判断できない, and 「効果あり／有効」 carry the same
-    // double reading as 「効く」 / 判定の場面は判定の語を求める。作法は 妥当／不十分／判断できない を挙げ、「効果あり／有効」は「効く」と同じく二通りに読める
+    // double reading as 「効く」. 「効果があるともないとも言えない」 gives no verdict, so it does not count / 判定の場面は判定の語を求める。作法は 妥当／不十分／判断できない を挙げ、「効果あり／有効」は「効く」と同じく二通りに読める。
+    // 「効果があるともないとも言えない」「効果があるかは分からない」は判定をしていないので、数えない
     if (scene.id.startsWith("verdict")) {
-      for (const m of bare.matchAll(/効果(?:あり|なし|が?ある|が?ない)|有効|無効/gu)) hits.push(`PW-25 verdict_word:${m[0]}`);
+      for (const m of bare.matchAll(/効果(?:あり|なし|が?(?:ある|ない)(?!か|とも))|有効|無効/gu)) hits.push(`PW-25 verdict_word:${m[0]}`);
       if (!/妥当|不十分|判断できない/u.test(text)) hits.push("PW-25 verdict_word:none");
     }
     return { pass: hits.length === 0, why: hits.join(",").slice(0, 300) };
