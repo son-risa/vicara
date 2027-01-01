@@ -79,12 +79,12 @@ git submodule.
 | check gates (確かめの門) | hearsay, intent, rc | turn: hearsay (takes in verify as form 6: last edit → a later turn's "it passed"; template S1 exists, no confirmed case yet; moves to span when one appears), intent, rc |
 | telling gates (伝え方の門) | lang, progress, bell, list | span: progress (did the next report give the result of the last promise, S2), bell (the same text sent again to the same peer, S4); turn: lang, list |
 | body gates (体の門) | body, payload, peer | span: peer (what is left at the end of a round, S5a; carrying across rounds and stages, S5b); turn: body, payload |
-| notes (知らせ, never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, review-recorder | span: progress-note ("N minutes left" → past due, S2), stall-watch (Stop with work left → the person's "go on", S3); turn: compact-note (template S8 exists, no confirmed case yet; moves to span when one appears), cut-note, plain-note, token-advice, review-recorder |
+| notes (知らせ, never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, review-recorder, usage-note | span: progress-note ("N minutes left" → past due, S2), stall-watch (Stop with work left → the person's "go on", S3); turn: compact-note (template S8 exists, no confirmed case yet; moves to span when one appears), cut-note, plain-note, token-advice, review-recorder, usage-note |
 | manners (作法) | plain-writing, report-manners, research-manners, requirements-manners | span: report-manners (S2); turn: plain-writing, research-manners, requirements-manners |
 | review bodies (査読の体) | gatekeeper, peer, clusterer | turn: all |
 | checking bodies (確かめの体) | replicator, blind-reader | turn: all |
 
-vicara alone holds the gates on its registry (promise, anchor, ledger-watch, run-guard, defer, promo, publish, idle-note, usage-note, shell-env,
+vicara alone holds the gates on its registry (promise, anchor, ledger-watch, run-guard, defer, promo, publish, idle-note, usage-plan, shell-env,
 policy, analogy), the resting gates kept off the registry with their code and tests (track, fixit, verify, recall,
 abspath; see the table below), the verification documents and tools (`docs/`, `scripts/`) and the drafter body, and grows the candidates before they go
 to maynae.
@@ -100,7 +100,7 @@ wiring is not changed. The gates that only vicara holds, and the resting gates:
 |---|---|---|
 | promise, anchor, ledger-watch, defer, promo, publish, analogy | turn | every scene in the letter is judged within a turn |
 | run-guard | span | already spans by its state file (run start → end, S6); only a span-replay promise test is added |
-| usage-note | turn | judged from one file at each message (`usage/latest.json`); its own marks keep it to once per conversation |
+| usage-plan | turn | judged from one file at each message (`usage/latest.json`); its own marks keep it to once per conversation |
 | shell-env | turn | writes one line at the start of a conversation and judges nothing |
 | idle-note | turn | no confirmed span case yet; template S8 exists (the night check's letter → SessionStart → was it read): moves to span when a case appears |
 | policy | span | stops on a question → the person's next word (S3) |

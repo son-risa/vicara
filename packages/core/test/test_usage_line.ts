@@ -148,6 +148,46 @@ test("入口: 最新の値の file は、動いた会話が置き換え、止ま
   } finally { rmSync(st, { recursive: true, force: true }); }
 });
 
+test("入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない", () => {
+  const st = mkdtempSync(join(tmpdir(), "usage-line-"));
+  try {
+    const run = (cost: number, pct: number, now: string) => {
+      spawnSync(process.execPath, [BIN], {
+        input: JSON.stringify({ session_id: "S", cost: { total_cost_usd: cost }, rate_limits: { seven_day: { used_percentage: pct, resets_at: 1798210800 } } }),
+        encoding: "utf8", env: { ...process.env, MAYNAE_LANG: "ja", MAYNAE_STATE_DIR: st, MAYNAE_USAGE_NOW: now } });
+      try { return JSON.parse(readFileSync(join(st, "usage", "latest.json"), "utf8")); } catch { return null; }
+    };
+    run(1, 84, "2026-12-23T03:00:00Z");
+    assert.equal(run(2, 84, "2026-12-23T03:01:00Z").seven, 84);
+    const fell = run(3, 0, "2026-12-23T03:02:00Z");
+    assert.equal(fell.seven, 0);
+    //   リセットの前に始まった返事が、後で終わって古い 84% を持ってくる
+    const after = run(4, 84, "2026-12-23T03:04:00Z");
+    assert.deepEqual([after.seven, after.from.t], [0, fell.from.t]);
+    assert.equal(run(5, 2, "2026-12-23T03:10:00Z").seven, 2);
+    //   1 時間を過ぎた値は採る
+    assert.equal(run(6, 30, "2026-12-23T04:03:00Z").seven, 30);
+  } finally { rmSync(st, { recursive: true, force: true }); }
+});
+
+test("入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く", () => {
+  const st = mkdtempSync(join(tmpdir(), "usage-line-"));
+  try {
+    const env: NodeJS.ProcessEnv = { ...process.env, MAYNAE_LANG: "ja", HOME: st, XDG_STATE_HOME: st, MAYNAE_GUARD_LOG: join(st, "guard.jsonl") };
+    delete env.MAYNAE_STATE_DIR;
+    const now = Date.now(), resets = Math.round(now / 1000 + 3 * 86400);
+    for (const [cost, ago] of [[1, 120_000], [2, 60_000]]) {
+      spawnSync(process.execPath, [BIN], {
+        input: JSON.stringify({ session_id: "T-state", cost: { total_cost_usd: cost }, rate_limits: { seven_day: { used_percentage: 70, resets_at: resets } } }),
+        encoding: "utf8", env: { ...env, MAYNAE_USAGE_NOW: new Date(now - ago).toISOString() } });
+    }
+    const entry = join(dirname(BIN), "..", "..", "..", "plugins", "vicara", "hooks", "dispatch.mts");
+    const r = spawnSync(process.execPath, [entry], {
+      input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: "T-state", cwd: st, prompt: "こんにちは" }), encoding: "utf8", env, cwd: st });
+    assert.match(r.stdout, /70%/u);
+  } finally { rmSync(st, { recursive: true, force: true }); }
+});
+
 const END = Date.parse("2027-01-09T00:00:00Z");
 const day = (n: number) => new Date(END - (7 - n) * 86400_000).toISOString();
 const v = (n: number, seven: number) => ({ t: day(n), seven, seven_resets: END / 1000, session: "S1" });

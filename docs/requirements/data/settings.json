@@ -14,12 +14,12 @@
    ],
    "at_mark": [
     {
-     "file": "plugins/vicara/hooks/usage-note.mts",
+     "file": "plugins/vicara/hooks/usage-plan.mts",
      "find": "if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? \"\").startsWith(\"sdk\")) return;"
     }
    ],
    "at": [
-    "plugins/vicara/hooks/usage-note.mts:144"
+    "plugins/vicara/hooks/usage-plan.mts:141"
    ]
   },
   {
@@ -1292,7 +1292,7 @@
     }
    ],
    "at": [
-    "packages/core/bin/usage-line.ts:42"
+    "packages/core/bin/usage-line.ts:48"
    ]
   },
   {

@@ -149,7 +149,12 @@
    "shell_env_no_file",
    "shell_env_failed"
   ],
-  "usage-note/7 日枠が足りなくなる見込みを会話に知らせる": [
+  "usage-note/7 日枠の使用率を会話に知らせる": [
+   "usage_told",
+   "usage_unknown",
+   "note_failed"
+  ],
+  "usage-plan/7 日枠が足りなくなる見込みを会話に知らせる": [
    "usage_pace",
    "usage_pace_phone",
    "usage_plan",
@@ -1559,24 +1564,39 @@
     "条": "shell-env/合わない * を字のまま渡す設定を Claude の Bash に効かせる",
     "旧名": "shell_env_failed"
    },
-   "usage-note/usage_pace": {
+   "usage-note/usage_told": {
     "decision": "note",
-    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "条": "usage-note/7 日枠の使用率を会話に知らせる",
+    "旧名": "usage_told"
+   },
+   "usage-note/usage_unknown": {
+    "decision": "note",
+    "条": "usage-note/7 日枠の使用率を会話に知らせる",
+    "旧名": "usage_unknown"
+   },
+   "usage-note/note_failed": {
+    "decision": "crash",
+    "条": "usage-note/7 日枠の使用率を会話に知らせる",
+    "旧名": "note_failed"
+   },
+   "usage-plan/usage_pace": {
+    "decision": "note",
+    "条": "usage-plan/7 日枠が足りなくなる見込みを会話に知らせる",
     "旧名": "usage_pace"
    },
-   "usage-note/usage_pace_phone": {
+   "usage-plan/usage_pace_phone": {
     "decision": "note",
-    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "条": "usage-plan/7 日枠が足りなくなる見込みを会話に知らせる",
     "旧名": "usage_pace_phone"
    },
-   "usage-note/usage_plan": {
+   "usage-plan/usage_plan": {
     "decision": "note",
-    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "条": "usage-plan/7 日枠が足りなくなる見込みを会話に知らせる",
     "旧名": "usage_plan"
    },
-   "usage-note/usage_plan_ask": {
+   "usage-plan/usage_plan_ask": {
     "decision": "note",
-    "条": "usage-note/7 日枠が足りなくなる見込みを会話に知らせる",
+    "条": "usage-plan/7 日枠が足りなくなる見込みを会話に知らせる",
     "旧名": "usage_plan_ask"
    },
    "peer-guard/vm_baseline": {

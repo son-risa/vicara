@@ -525,7 +525,7 @@
       }
      ],
      "at": [
-      "packages/core/bin/usage-line.ts:86"
+      "packages/core/bin/usage-line.ts:101"
      ]
     }
    ]
@@ -2338,18 +2338,18 @@
    "children": [
     {
      "kind": "会話の行事（門）",
-     "name": "hook plugins/vicara/hooks/usage-note.mts",
+     "name": "hook plugins/vicara/hooks/usage-plan.mts",
      "route": {
-      "key": "hook plugins/vicara/hooks/usage-note.mts"
+      "key": "hook plugins/vicara/hooks/usage-plan.mts"
      },
      "at_mark": [
       {
-       "file": "plugins/vicara/hooks/usage-note.mts",
+       "file": "plugins/vicara/hooks/usage-plan.mts",
        "find": "if (notes.length) process.stdout.write("
       }
      ],
      "at": [
-      "plugins/vicara/hooks/usage-note.mts:155"
+      "plugins/vicara/hooks/usage-plan.mts:152"
      ]
     }
    ]
@@ -2804,7 +2804,7 @@
   },
   {
    "entry": "hook plugins/vicara/hooks/lib/usage-stops.mts",
-   "why": "usage_plan と usage-note が読む部品",
+   "why": "usage_plan と usage-plan が読む部品",
    "at_mark": [
     {
      "file": "plugins/vicara/hooks/lib/usage-stops.mts",

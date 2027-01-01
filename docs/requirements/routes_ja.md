@@ -113,7 +113,7 @@ vicara の働きを動かす入口の一覧。命令（`cli`）・台本（`sh`�
 | `hook plugins/vicara/hooks/publish-guard.mts` |
 | `hook plugins/vicara/hooks/run-guard.mts` |
 | `hook plugins/vicara/hooks/shell-env.mts` |
-| `hook plugins/vicara/hooks/usage-note.mts` |
+| `hook plugins/vicara/hooks/usage-plan.mts` |
 | `agent blind-reader` |
 | `agent clusterer` |
 | `agent drafter` |

@@ -113,7 +113,7 @@ Every way in that makes vicara do something: a command (`cli`), a script (`sh`),
 | `hook plugins/vicara/hooks/publish-guard.mts` |
 | `hook plugins/vicara/hooks/run-guard.mts` |
 | `hook plugins/vicara/hooks/shell-env.mts` |
-| `hook plugins/vicara/hooks/usage-note.mts` |
+| `hook plugins/vicara/hooks/usage-plan.mts` |
 | `agent blind-reader` |
 | `agent clusterer` |
 | `agent drafter` |

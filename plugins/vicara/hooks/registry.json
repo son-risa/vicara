@@ -175,6 +175,11 @@
       "matcher": "*",
       "script": "../vendor/maynae/hooks/lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "matcher": "*",
+      "script": "../vendor/maynae/hooks/usage-note.mts",
+      "role": "数える"
     }
   ],
   "Stop": [
@@ -250,7 +255,11 @@
       "role": "数える"
     },
     {
-      "script": "usage-note.mts",
+      "script": "../vendor/maynae/hooks/usage-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "usage-plan.mts",
       "role": "数える"
     }
   ],

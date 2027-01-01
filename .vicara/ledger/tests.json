@@ -9710,5 +9710,53 @@
  "TST-2466": {
   "name": "TS の試験 test_behavior_scenes_research.ts: 要件の作法: 作者の約束 2 つ（公開用のメール・push の前の確かめ）は、片方だけ破った答えをその約束だけの外れに数える",
   "runner": "contract"
+ },
+ "TST-2467": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる",
+  "runner": "contract"
+ },
+ "TST-2468": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
+  "runner": "contract"
+ },
+ "TST-2469": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
+  "runner": "contract"
+ },
+ "TST-2470": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる",
+  "runner": "contract"
+ },
+ "TST-2471": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
+  "runner": "contract"
+ },
+ "TST-2472": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
+  "runner": "contract"
+ },
+ "TST-2473": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "runner": "contract"
+ },
+ "TST-2474": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "runner": "contract"
+ },
+ "TST-2475": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "runner": "contract"
+ },
+ "TST-2476": {
+  "name": "TS の試験 test_gate_usage-plan.ts: usage-plan: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
+  "runner": "contract"
+ },
+ "TST-2477": {
+  "name": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない",
+  "runner": "contract"
+ },
+ "TST-2478": {
+  "name": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "runner": "contract"
  }
 }

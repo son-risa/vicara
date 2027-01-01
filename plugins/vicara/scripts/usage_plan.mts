@@ -16,8 +16,8 @@
 //       替わるので、その前に読む。
 //
 //   Exit codes / 終了値: 0 done／1 refused (the reason is printed / 理由を出す)／2 unknown command / 知らない命令
-//   The gate usage-note shows plan.json to each conversation and adds the `told` rows. The rows are in <state>/usage/changes.jsonl.
-//   門 usage-note が plan.json を各会話に見せ、`told` の行を足す。行の置き場は <状態の置き場>/usage/changes.jsonl。
+//   The gate usage-plan shows plan.json to each conversation and adds the `told` rows. The rows are in <state>/usage/changes.jsonl.
+//   門 usage-plan が plan.json を各会話に見せ、`told` の行を足す。行の置き場は <状態の置き場>/usage/changes.jsonl。
 //   Not bound: whether a conversation really did what its row says / 縛れていないもの: 会話が、行に書いたとおりに変えたか
 //   The lines and the work each stage stops were decided by the owner on 2026-12-26. Changing them needs the owner's word.
 //   段の線と、段ごとに止める仕事は、オーナーが 2026-12-26 に決めた。変えるにはオーナーの言葉が要る。

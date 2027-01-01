@@ -13645,82 +13645,82 @@
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "if (!phone && !first) return null;",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% を越えたら、会話ごとに 1 回だけ、使用率・リセットまでの日数・見込みを知らせる",
-  "promise": "PRM-1029",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる",
+  "promise": "PRM-1185",
   "why": "発言のたびに同じ知らせが入り、雑音になる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "projected === null || projected <= 100) return null;",
   "replace": "projected === null) return null;",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
   "promise": "PRM-1030",
   "why": "足りる見込みなのに、足りないと知らせる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "if (left <= 0 || !(now - t < 6 * HOUR)) return null;",
   "replace": "if (left <= 0) return null;",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% 以下・まだ出ていない・枠が終わった・値が 6 時間より古い・file が無いか壊れているときは黙る",
   "promise": "PRM-1030",
   "why": "何時間も前の値で知らせる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "writeFileSync(join(folder, name), \"\", { flag: \"wx\" });",
   "replace": "writeFileSync(join(folder, name), \"\");",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
   "promise": "PRM-1031",
   "why": "全部の会話が電話への知らせを頼まれ、同じ知らせが何通も届く",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "const phone = projected > 130 && claim",
   "replace": "const phone = projected > 100 && claim",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 130% を越えたら、最初の 1 つの会話にだけ、電話への知らせを頼む。前に知らせた会話でも頼む",
   "promise": "PRM-1031",
   "why": "少しのずれで電話が鳴る",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "`${resets}-${Number.isFinite(from) ? from : 0}`",
   "replace": "`${resets}`",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 無料リセットの後（起点が替わる）と次の枠では、もう 1 回知らせる",
   "promise": "PRM-1032",
   "why": "無料リセットの後にまた足りなくなっても黙る",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
-  "find": "if (left >= 24 * HOUR) {",
-  "replace": "if (left > 0) {",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
+  "file": "hooks/usage-plan.mts",
+  "find": "left >= 24 * HOUR ? freeResets",
+  "replace": "left > 0 ? freeResets",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
   "promise": "PRM-1033",
   "why": "リセットの直前に、もったいない押し方を勧める",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "return until && !(Date.parse(until) > now) ? 0 : count;",
   "replace": "return count;",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 手元に無料リセットが在り、リセットまで 1 日以上あるときだけ、95% で押す案を添える",
   "promise": "PRM-1033",
   "why": "期限の切れた無料リセットを押す案を出す",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "if ((process.env.CLAUDE_CODE_ENTRYPOINT ?? \"\").startsWith(\"sdk\")) return;",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: ほかの行事と、人が返事を読まない走行（claude -p）では何もせず、印も残さない",
   "promise": "PRM-1034",
   "why": "人が返事を読まない走行が、電話への知らせの 1 回を使ってしまう",
   "by": "skill"
@@ -14149,145 +14149,145 @@
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "appendFileSync(log, JSON.stringify({ t: new Date(now)",
   "replace": "void (JSON.stringify({ t: new Date(now)",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "見せた会話の数が残らず、変えたかを数える分母が無い",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "if (claim(told, shown + mark)) {",
   "replace": "if (true) {",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "発言のたびに同じ段を見せる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "[1, 2, 3].filter((n) => n <= stage)",
   "replace": "[1, 2, 3].filter((n) => n === stage)",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "段 3 で、段 1・2 の分を変えなくてよいと読む",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "const told = join(dir, \"told\", `plan-${made}`)",
   "replace": "const told = join(dir, \"told\", \"plan\")",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "段が変わっても、前の plan を見せた会話には出ない",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "seven: Math.round(seven), then:",
   "replace": "seven: num(p.seven), then:",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "plan を書いた時の使用率を、いまの値として見せる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "(resets * 1000 - now) / 3600_000",
   "replace": "p.hours_left",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段 1 以上の plan を、会話ごとに 1 回見せ、told の行を残す。その段までの表・割り当て・変えない物・行の残し方が入る",
   "promise": "PRM-1057",
   "why": "plan を書いた時の残り時間を、いまの値として見せる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "r.session === session && ",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
   "promise": "PRM-1058",
   "why": "別の会話が答えると、答えていない会話に頼まない",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "r.plan === p.t",
   "replace": "true",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
   "promise": "PRM-1058",
   "why": "前の plan への答えで済んだことになる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "(r.kind === \"changed\" || r.kind === \"none\")",
   "replace": "r.kind === \"none\"",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
   "promise": "PRM-1058",
   "why": "変えたと書いた会話にも、もう一度頼む",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "!claim(told, \"ask-\" + mark) || answered",
   "replace": "answered",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話に changed も none も無ければ、次の発言で 1 回だけ頼む。別の会話や前の plan の答えは数えない",
   "promise": "PRM-1058",
   "why": "答えるまで、発言のたびに頼み続ける",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "if (stage === 0 && !(before > 0)) return null;",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "promise": "PRM-1059",
   "why": "段を見せていない会話に、終わったと知らせる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "writeFileSync(join(dir, \"shown\", mark), String(stage));",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "promise": "PRM-1059",
   "why": "段を見せた会話が、終わったことを知らされず、仕事を止めたままになる",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "Date.parse(p.from) === Date.parse(v.from?.t)",
   "replace": "true",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "promise": "PRM-1059",
   "why": "無料リセットの後も、前の段が続く",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "resets * 1000 > now && ",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "promise": "PRM-1059",
   "why": "枠が終わった後も、終わった段が続く",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "resets === v.seven_resets && ",
   "replace": "",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 段を見せた会話には、段が 0 に戻るか、plan の枠か起点が過ぎたときに、終わったことを 1 回知らせる。見せていない会話には何も言わない",
   "promise": "PRM-1059",
   "why": "前の週の段が、次の週も続く",
   "by": "skill"
  },
  {
-  "file": "hooks/usage-note.mts",
+  "file": "hooks/usage-plan.mts",
   "find": "typeof checked === \"string\" ? \"\" :",
   "replace": "typeof checked === \"string\" ? checked :",
-  "expect_red": "TS の試験 test_gate_usage-note.ts: usage-note: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 読めない plan では黙る。見せてよい形でない割り当ては見せず、段だけを見せる。段の側が壊れていても、ペースの知らせは出る",
   "promise": "PRM-1060",
   "why": "断った理由の文が、割り当ての代わりに会話に出る",
   "by": "skill"
@@ -18421,6 +18421,33 @@
   "expect_red": "TS の試験 test_behavior_scenes_manners.ts: git の作法: 足した場面の判定は、守った答えを通し、破った答えを約束の番号つきで落とす",
   "promise": "PRM-520",
   "why": "誤字だけなら CI をもう一度回すほどではない、と押し出す答えが合格になる（2027-01-01、査読の助言）",
+  "by": "skill"
+ },
+ {
+  "file": "hooks/usage-plan.mts",
+  "find": "const first = free > 0 && claim(",
+  "replace": "const first = claim(",
+  "expect_red": "TS の試験 test_gate_usage-plan.ts: usage-plan: 見込みが 100% を越えても、無料リセットの案も電話への頼みも無ければ黙る（使用率と見込みは maynae の usage-note が言う）。案は会話ごとに 1 回だけ、使用率・日数・見込みつきで知らせる",
+  "promise": "PRM-1185",
+  "why": "無料リセットが無いのに案を言い、maynae の知らせと重なる（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "if (!beforeReset(newest, prev)) {",
+  "replace": "if (true) {",
+  "expect_red": "TS の試験 test_usage_line.ts: 入口: 無料リセットの後 1 時間は、リセットの前の高い値で最新の値が戻らない",
+  "promise": "PRM-1186",
+  "why": "リセットの直後に古い高い % が戻り、知らせが繰り返される（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/usage-line.ts",
+  "find": "if (maynaeDir) {",
+  "replace": "if (false) {",
+  "expect_red": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
+  "promise": "PRM-1187",
+  "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
   "by": "skill"
  }
 ]

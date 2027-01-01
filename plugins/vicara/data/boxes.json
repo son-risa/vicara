@@ -1020,7 +1020,7 @@
  "B57": {
   "kind": "門",
   "repo": "vicara",
-  "where": "plugins/vicara/hooks/usage-note.mts",
+  "where": "plugins/vicara/hooks/usage-plan.mts",
   "point": "UserPromptSubmit（人の発言の直後）",
   "how": "知らせる",
   "families": [
@@ -1796,6 +1796,40 @@
   "repo": "maynae",
   "where": "packages/core/hooks/peer-guard.mts",
   "point": "SubagentStart（体の始まり）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B103": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/usage-note.mts",
+  "point": "PostToolUse（道具を使った後）",
+  "how": "知らせる",
+  "families": [
+   "無し"
+  ],
+  "pattern": [
+   "無し"
+  ],
+  "target": ".vicara/ledger/mutations.json（maynae の台帳）",
+  "runs": "−",
+  "line": "−",
+  "state": "有効"
+ },
+ "B104": {
+  "kind": "門",
+  "repo": "maynae",
+  "where": "packages/core/hooks/usage-note.mts",
+  "point": "UserPromptSubmit（人の発言の直後）",
   "how": "知らせる",
   "families": [
    "無し"
