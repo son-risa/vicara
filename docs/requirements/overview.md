@@ -150,8 +150,8 @@ On GitHub every test file is run exactly once. Any failing stage fails the whole
 
 - Design: D-09, D-17, D-22, D-30
 - Files the targets break: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 43 promises, 67 tests, 113 targets
-- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1133, PRM-1134, PRM-1135, PRM-1171
+- 43 promises, 67 tests, 115 targets
+- Promises: PRM-32, PRM-34, PRM-255, PRM-259, PRM-260, PRM-364, PRM-398, PRM-401, PRM-464, PRM-671, PRM-672, PRM-673, PRM-674, PRM-679, PRM-790, PRM-791, PRM-834, PRM-837, PRM-838, PRM-840, PRM-841, PRM-842, PRM-843, PRM-844, PRM-845, PRM-846, PRM-907, PRM-908, PRM-909, PRM-910, PRM-911, PRM-966, PRM-967, PRM-970, PRM-1009, PRM-1013, PRM-1106, PRM-1129, PRM-1130, PRM-1134, PRM-1135, PRM-1171, PRM-1188
 
 ### Not disturbing a measurement (run-guard)
 

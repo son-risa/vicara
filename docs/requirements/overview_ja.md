@@ -378,7 +378,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-09, D-17, D-22, D-30
 - 的が壊す file: `.github/workflows/check-skills.yml`, `.github/workflows/pages.yml`, `plugins/vicara/scripts/check_platforms.mts`, `plugins/vicara/scripts/check_prs.mts`, `plugins/vicara/scripts/ci_local.mts`, `plugins/vicara/scripts/precheck.mts`, `ratchet.json`
-- 約束 43・試験 67・的 113
+- 約束 43・試験 67・的 115
 
   - PRM-32: CI: 通った変異試験の段でも、短い台本と事前確認の行を画面に写す
   - PRM-34: 手元の CI の段は、専用の一時の置き場を渡し、段が終わったら消す
@@ -419,10 +419,10 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-1106: check-skills.yml は、本線への push では変異を当てず、PR の回では必ず当てる
   - PRM-1129: 実行系の検査 check\_platforms.mts は、実行系の宣言（\`judgements\_expected\`）と、実際にできた判定が違えば、足りないときも余るときも落とす
   - PRM-1130: 製品の頁は main からだけ公開する
-  - PRM-1133: 手元 CI の前の短い検査をまとめて走らせる道具は、走った試験の名を、的の狙う名・約束の check・試験の結びの一覧と照らし、ちょうど 1 本に当たらない名と、どの約束にも届かない試験を、直す file と一緒に名指す
   - PRM-1134: 手元 CI の前の短い検査をまとめて走らせる道具は、赤になった試験の file と走らせなかった試験の file の名を台帳と照らさず、照らしていない数を言う
   - PRM-1135: 手元 CI の前の短い検査をまとめて走らせる道具は、req-tools を使う CI の段（追従と要件の表）を、CI の workflow に書いた命令と版で走らせ、1 つが赤でも次の段を走らせて、赤に数える
   - PRM-1171: 手元 CI は、変異試験の道具を取れなければ、段を 1 つも走らせず、理由を刷って終了値 1 で終わる
+  - PRM-1188: 手元 CI の前の短い検査をまとめて走らせる道具は、走った試験の名を、的の狙う名・約束の check・試験の結びの一覧と照らし、ちょうど 1 本に当たらない名と、どの約束にも届かない試験を、直す file と一緒に名指して、赤で終わる
 
 ### 測定をじゃましない番人 (run-guard)
 

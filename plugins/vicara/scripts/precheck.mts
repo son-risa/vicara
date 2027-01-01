@@ -20,16 +20,18 @@
 //   req-tools を使う CI の段も走らせる（2026-12-29 から）。命令と版は workflow の物。req-tools を取りに行くので網が要る。先に commit する: 追従の段は commit を見て、表の段はいまの file を
 //   見るので、直して commit していない表は、ここで緑、CI で赤になる。
 //
-// ## Names against the ledger, counted only / 名と台帳の照らし（数えるだけ）
+// ## Names against the ledger / 名と台帳の照らし
 //   The names the tests just printed are held against the targets, the promises and test_binds.json, by the functions of the contract run and
-//   ledger-fit. Those two speak about 20 minutes into the CI; here the names are already at hand. **It never turns the exit code red** while
-//   its count is being watched (from 2026-12-29).
+//   ledger-fit. Those two speak about 20 minutes into the CI; here the names are already at hand. A name that does
+//   not match turns the exit code red (from 2027-01-02: of 35 runs, 34 had none and the 15 of the other were all real), and so does a
+//   ledger that could not be read.
 //   いま走った試験が刷った名を、的・約束・test_binds.json と照らす。使う関数は束ね役と ledger-fit の物。その 2 つは CI の約 20 分後に言うが、
-//   名はここでもう手元に在る。数を見ている間（2026-12-29 から）は、**終了コードを赤にしない**。
+//   名はここでもう手元に在る。合わない名が在れば、終了コードは赤（2027-01-02 から。35 回のうち 34 回は 0 件、残る 1 回の 15 件は全部本物だった）。
+//   台帳を読めなかったときも赤。
 //
 // ## Use / 使い方
 //     node precheck.mts [--jobs N] [--max-sec N] [--list]
-//     exit 0 = all green / 1 = something is red / 2 = a bad argument
+//     exit 0 = all green / 1 = something is red, or a name does not match the ledger / 2 = a bad argument
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
@@ -119,9 +121,9 @@ const BY_OS = /TS の試験 test_wiring\.ts: (?:在らない旗: |\*\*陽性対�
 
 /** What the CI would say about names, from the output of the tests that just ran /
  *  いま走った試験の出力から、CI が名について言うことを先に言う */
-export async function nameLines(root: string, done: { name: string; good: boolean; out: string }[]): Promise<string[]> {
+export async function nameLines(root: string, done: { name: string; good: boolean; out: string }[]): Promise<{ off: number; lines: string[] }> {
   const bundle = join(root, "plugins", "vicara", "tests", "run_contract.mts"), fit = join(root, "packages", "core", "bin", "ledger-fit.ts");
-  if (!existsSync(bundle) || !existsSync(fit)) return ["名と台帳の照らしはしていない: この木には束ね役（run_contract.mts）か ledger-fit.ts が無い"];
+  if (!existsSync(bundle) || !existsSync(fit)) return { off: 0, lines: ["名と台帳の照らしはしていない: この木には束ね役（run_contract.mts）か ledger-fit.ts が無い"] };
   const c = await import(pathToFileURL(bundle).href) as typeof import("../tests/run_contract.mts");
   const f = await import(pathToFileURL(fit).href) as typeof import("../../../packages/core/bin/ledger-fit.ts");
   const json = (...p: string[]) => JSON.parse(readFileSync(join(root, ...p), "utf-8"));
@@ -154,8 +156,8 @@ export async function nameLines(root: string, done: { name: string; good: boolea
   const { held, errors } = f.readBinds(json(".vicara", "ledger", "test_binds.json"), promises, all, free);
   for (const t of free) if (!held.has(t) && !BY_OS.test(t)) bad.push(`どの約束にも届かない試験（約束か test_binds.json に 1 行）: ${t}`);
   if (!unread.size) for (const e of errors) if (!BY_OS.test(e)) bad.push(`test_binds.json: ${e}`);
-  return [`名と台帳の照らし（数えるだけで、赤に数えない）: 試験の名 ${names.length} 個・的の名 ${targets.length} 種、合わない物 ${bad.length} 件（OS で名が変わる試験は、約束への届きを見ていない）`
-    + (unread.size ? `（赤か走らせていない ${unread.size} 行の試験は照らしていない）` : ""), ...bad.map((b) => `    ${b}`)];
+  return { off: bad.length, lines: [`${bad.length ? "**✗** " : ""}名と台帳の照らし: 試験の名 ${names.length} 個・的の名 ${targets.length} 種、合わない物 ${bad.length} 件（OS で名が変わる試験は、約束への届きを見ていない）`
+    + (unread.size ? `（赤か走らせていない ${unread.size} 行の試験は照らしていない）` : ""), ...bad.map((b) => `    ${b}`)] };
 }
 
 /** The seconds per file of the last local CI, or none / 前の手元 CI の file ごとの秒。無ければ空 */
@@ -215,11 +217,12 @@ export async function main(argv: string[]): Promise<number> {
     const f = dumpFull(`precheck-${done.indexOf(d) + 1}-${d.name}`, d.out);
     if (f) console.log(`    全文: ${f}`);
   }
-  //   Counted only: whatever happens here, the exit code stays that of the runs / 数えるだけ。ここで何が起きても、終了コードは走った物で決まる
-  try { for (const l of await nameLines(ROOT, done)) console.log(l); }
-  catch (e) { console.log(`名と台帳の照らしはできなかった（赤に数えない）: ${e instanceof Error ? e.message : String(e)}`); }
+  //   A comparison that could not be made is not a green one / 照らせなかったことは、緑ではない
+  let off = true;
+  try { const n = await nameLines(ROOT, done); off = n.off > 0; for (const l of n.lines) console.log(l); }
+  catch (e) { console.log(`**✗** 名と台帳の照らしはできなかった: ${e instanceof Error ? e.message : String(e)}`); }
   console.log(`\n走らせていない物: ${p.skipped.join("、")}`);
-  return red.length ? 1 : 0;
+  return red.length || off ? 1 : 0;
 }
 
 if ((import.meta as { main?: boolean }).main) process.exitCode = await main(process.argv.slice(2));

@@ -126,7 +126,7 @@ function ledger(rows: unknown[], targets: string[], promises: unknown, binds: un
 const A = { files: ["tests/test_a.js"], umb: TABLE.find((r) => r.each)!.umb, each: "test_a.js" }, B = { files: ["tests/test_b.js"], umb: "**b の試験が通る**" },
   W = { files: ["tests/test_w.js"], umb: TABLE.filter((r) => r.each)[1].umb, each: "test_wiring.ts" };
 
-test("precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま", () => {
+test("precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1", () => {
   const h = "TS の試験 test_a.js: ";
   const files = { "stage.js": "", "tests/test_a.js": say("one", "two", "**bold**", "free", "tied"), "tests/test_b.js": "", "tests/test_w.js": say("在らない旗: x → 通す") };
   const good = ledger([A, B, W], [h + "one", h + "**bold**", "**b の試験が通る**", "**束ね役が自分で刷る検査**"],
@@ -137,12 +137,12 @@ test("precheck: 走った試験の名を的・約束・結びと照らし、合�
   assert.match(ok.out, /的の名 4 種、合わない物 0 件（OS で名が変わる試験は、約束への届きを見ていない）\n/u);
   const bad = go({ ...files, ...ledger([A, B], [h + "one", h + "bold", h + "t"],
     { "PRM-1": { state: "active", check: h + "gone" } }, { binds: { "PRM-1": [h + "nobody"] }, apart: {} }) }, STAGES, {});
-  assert.equal(bad.rc, 0, bad.out);
+  assert.equal(bad.rc, 1, bad.out);
   for (const w of [`mutations.json の expect_red: 0 本に当たる（1 本でない）: ${h}bold`, `mutations.json の expect_red: 2 本に当たる（1 本でない）: ${h}t`,
     `promises.json の PRM-1: 0 本に当たる（1 本でない）: ${h}gone`, `1 行）: ${h}free`, "test_binds.json: PRM-1: no such test ran"]) assert.ok(bad.out.includes(w), `${w} が無い: ${bad.out}`);
-  //   A ledger that cannot be read is said, and does not turn the runs red / 読めない台帳は、そう言うだけで赤にしない
+  //   A ledger that cannot be read is said, and is red / 読めない台帳は、そう言って赤にする
   const broken = go({ ...files, ...good, ".vicara/ledger/promises.json": "{" }, STAGES, {});
-  assert.equal(broken.rc, 0, broken.out);
+  assert.equal(broken.rc, 1, broken.out);
   assert.ok(broken.out.includes("照らしはできなかった"), broken.out);
   const none = go({ "stage.js": "" }, STAGES, {});
   assert.ok(none.rc === 0 && none.out.includes("照らしはしていない"), none.out);
