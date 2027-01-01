@@ -1221,6 +1221,9 @@
   "settled": {
    "kind": "D"
   },
+  "seven": {
+   "kind": "D"
+  },
   "sha": {
    "kind": "C"
   },
@@ -1316,6 +1319,9 @@
    "kind": "B"
   },
   "tokens": {
+   "kind": "D"
+  },
+  "told": {
    "kind": "D"
   },
   "tool": {

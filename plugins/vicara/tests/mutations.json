@@ -11665,8 +11665,8 @@
  },
  {
   "file": "scripts/precheck.mts",
-  "find": "return red.length ? 1 : 0;",
-  "replace": "return 0;",
+  "find": "return red.length || off ? 1 : 0;",
+  "replace": "return off ? 1 : 0;",
   "expect_red": "TS の試験 test_precheck.ts: precheck: 赤が 1 本出ても止まらず、段の赤も試験の赤も全部並べて rc 1",
   "promise": "PRM-671",
   "why": "赤が在るのに 0 で終わる（2026-12-24、案 C）",
@@ -17365,8 +17365,8 @@
     "file": "scripts/precheck.mts",
     "find": "if (n !== 1 && known(needle, bare))",
     "replace": "if (n > 1 && known(needle, bare))",
-    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
-    "promise": "PRM-1133",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+    "promise": "PRM-1188",
     "why": "どの試験にも当たらない的と約束を名指さない（2026-12-29）",
     "by": "skill"
   },
@@ -17374,8 +17374,8 @@
     "file": "scripts/precheck.mts",
     "find": "for (const t of free) if (!held.has(t) && ",
     "replace": "for (const t of [] as string[]) if (",
-    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
-    "promise": "PRM-1133",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+    "promise": "PRM-1188",
     "why": "どの約束にも届かない試験を名指さない（2026-12-29）",
     "by": "skill"
   },
@@ -17383,8 +17383,8 @@
     "file": "scripts/precheck.mts",
     "find": "if (!unread.size) for (const e of errors)",
     "replace": "if (false) for (const e of errors)",
-    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
-    "promise": "PRM-1133",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+    "promise": "PRM-1188",
     "why": "結びの一覧の、走った試験に無い名を名指さない（2026-12-29）",
     "by": "skill"
   },
@@ -17392,8 +17392,8 @@
     "file": "scripts/precheck.mts",
     "find": "(?:在らない旗: |",
     "replace": "(?:在らない印: |",
-    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
-    "promise": "PRM-1133",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+    "promise": "PRM-1188",
     "why": "Mac でだけ名の違う試験を、毎回、約束の無い試験と名指す（2026-12-29）",
     "by": "skill"
   },
@@ -17401,8 +17401,8 @@
     "file": "scripts/precheck.mts",
     "find": "const all = [...names, ...own]",
     "replace": "const all = [...names]",
-    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指す。数えるだけで rc は 0 のまま",
-    "promise": "PRM-1133",
+    "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+    "promise": "PRM-1188",
     "why": "束ね役が自分で刷る検査を狙う正しい的を、食い違いと名指す（2026-12-29）",
     "by": "skill"
   },
@@ -18448,6 +18448,24 @@
   "expect_red": "TS の試験 test_usage_line.ts: 入口: 置き場の変数が無くても、状態行の値が maynae の門 usage-note の知らせに届く",
   "promise": "PRM-1187",
   "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/precheck.mts",
+  "find": "off = n.off > 0;",
+  "replace": "off = false;",
+  "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+  "promise": "PRM-1188",
+  "why": "合わない名が在るのに、終了コードを緑のままにする（#143 で 14 本を見落としかけた形）（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "scripts/precheck.mts",
+  "find": "let off = true;",
+  "replace": "let off = false;",
+  "expect_red": "TS の試験 test_precheck.ts: precheck: 走った試験の名を的・約束・結びと照らし、合わない物を名指して rc 1。照らせなかったときも rc 1",
+  "promise": "PRM-1188",
+  "why": "台帳を読めず照らせなかった回を、緑と言う（2027-01-02）",
   "by": "skill"
  }
 ]

@@ -16629,10 +16629,10 @@
   "promise": "PRM-671"
  },
  {
-  "key": "6a2433472dc9be21",
+  "key": "ec75f7a9ca3e859c",
   "file": "plugins/vicara/scripts/precheck.mts",
-  "find": "return red.length ? 1 : 0;",
-  "replace": "return 0;",
+  "find": "return red.length || off ? 1 : 0;",
+  "replace": "return off ? 1 : 0;",
   "expect_red": [
    "TST-2007"
   ],
@@ -24226,64 +24226,64 @@
   "promise": "PRM-1132"
  },
  {
-  "key": "87870695ea96e152",
+  "key": "1b046f5d479112d0",
   "file": "plugins/vicara/scripts/precheck.mts",
   "find": "if (n !== 1 && known(needle, bare))",
   "replace": "if (n > 1 && known(needle, bare))",
   "expect_red": [
-   "TST-2405"
+   "TST-2479"
   ],
   "why": "どの試験にも当たらない的と約束を名指さない（2026-12-29）",
   "by": "skill",
-  "promise": "PRM-1133"
+  "promise": "PRM-1188"
  },
  {
-  "key": "12f2d4150ea09cd1",
+  "key": "3e56ea39c045d55a",
   "file": "plugins/vicara/scripts/precheck.mts",
   "find": "for (const t of free) if (!held.has(t) && ",
   "replace": "for (const t of [] as string[]) if (",
   "expect_red": [
-   "TST-2405"
+   "TST-2479"
   ],
   "why": "どの約束にも届かない試験を名指さない（2026-12-29）",
   "by": "skill",
-  "promise": "PRM-1133"
+  "promise": "PRM-1188"
  },
  {
-  "key": "5b8283b1836f6b7e",
+  "key": "ed246cc0d6575e22",
   "file": "plugins/vicara/scripts/precheck.mts",
   "find": "if (!unread.size) for (const e of errors)",
   "replace": "if (false) for (const e of errors)",
   "expect_red": [
-   "TST-2405"
+   "TST-2479"
   ],
   "why": "結びの一覧の、走った試験に無い名を名指さない（2026-12-29）",
   "by": "skill",
-  "promise": "PRM-1133"
+  "promise": "PRM-1188"
  },
  {
-  "key": "fa74a92285b30282",
+  "key": "f652a813bad9de8b",
   "file": "plugins/vicara/scripts/precheck.mts",
   "find": "(?:在らない旗: |",
   "replace": "(?:在らない印: |",
   "expect_red": [
-   "TST-2405"
+   "TST-2479"
   ],
   "why": "Mac でだけ名の違う試験を、毎回、約束の無い試験と名指す（2026-12-29）",
   "by": "skill",
-  "promise": "PRM-1133"
+  "promise": "PRM-1188"
  },
  {
-  "key": "65fe1448bdd1d37c",
+  "key": "00d4563ff61195c1",
   "file": "plugins/vicara/scripts/precheck.mts",
   "find": "const all = [...names, ...own]",
   "replace": "const all = [...names]",
   "expect_red": [
-   "TST-2405"
+   "TST-2479"
   ],
   "why": "束ね役が自分で刷る検査を狙う正しい的を、食い違いと名指す（2026-12-29）",
   "by": "skill",
-  "promise": "PRM-1133"
+  "promise": "PRM-1188"
  },
  {
   "key": "6b1a28900cd035d5",
@@ -25676,5 +25676,29 @@
   "why": "置き場の変数が無い環境で、使用率の知らせが一度も出ない（2027-01-01）",
   "by": "skill",
   "promise": "PRM-1187"
+ },
+ {
+  "key": "102d0490f15ee4d8",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "off = n.off > 0;",
+  "replace": "off = false;",
+  "expect_red": [
+   "TST-2479"
+  ],
+  "why": "合わない名が在るのに、終了コードを緑のままにする（#143 で 14 本を見落としかけた形）（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1188"
+ },
+ {
+  "key": "1efbd09424351798",
+  "file": "plugins/vicara/scripts/precheck.mts",
+  "find": "let off = true;",
+  "replace": "let off = false;",
+  "expect_red": [
+   "TST-2479"
+  ],
+  "why": "台帳を読めず照らせなかった回を、緑と言う（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1188"
  }
 ]

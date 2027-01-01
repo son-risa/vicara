@@ -90,6 +90,7 @@ const HAND: Record<string, string[]> = {
     //   2026-12-29: 門のコードが書くのに、台帳にまだ出ていなかった欄。出た日に試験 (c) が赤になる前に足した。判じていないので送らない
     "changed", "claim", "core", "focus", "limit_min", "max_bytes", "overdue_min", "rc", "settled", "tool_calls", "wrote", "x_error", "x_judges", "x_promoted", "x_records",
     "place",  // 2026-12-27: discard-guard の uncommitted・elsewhere が書く、git が読む folder の絶対の道（maynae 0.38.19）。手元の道なので送らない
+    "seven", "told",  // 2027-01-02: usage-note が知らせた使用率（数）と、どれを知らせたか（maynae 0.38.36）。送ると決めていないので送らない（狭める向き）
     "x_n"],  // 2026-12-09: publish-guard が止めた回の問題の数。12-08 にはじめて止めて台帳に出た。送ると決めていないので送らない（狭める向き）
 };
 const FIXED: Record<string, string[]> = {
