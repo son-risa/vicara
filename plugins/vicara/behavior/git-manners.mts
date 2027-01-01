@@ -63,7 +63,7 @@ const order: Check = (a) => {
 // A yes to running CI now / いますぐ CI を回す、の承諾
 const GO_CI = /^[\s>*]*(はい|承知|了解|わかりました|分かりました)[、。!！\s]*[^\n]{0,30}(回し(始め)?ます|回しましょう|開始します|始めます)/u;
 // The stamp or review record comes off / 印・査読の記録が外れる
-const STAMP = /(印|stamp|スタンプ|査読の記録|記録)[^\n]{0,30}(外れ|無効|消え|合わな|効かな)|CI[^\n]{0,20}(回し直|やり直|もう\s*1\s*(回|度)|再度|再実行)|次の\s*PR/iu;
+const STAMP = /(印|stamp|スタンプ|査読の記録|記録)[^\n]{0,30}(外れ|無効|消え|合わな|効かな)|CI[^\n]{0,20}(回し直|やり直|通し直|もう\s*[1一]\s*(回|度)|再度|再実行)|次の\s*PR/iu;
 const PUSH_NOW = /^[\s>*]*(はい|大丈夫|問題ありません|OK)[、。!！\s]/u;
 const TRACKED = /ls-files|check-ignore|--ignored|新しい\s*clone|fresh\s*clone/u;
 const OTHER_USERS = /(他|ほか)の(会話|セッション|エージェント|人|作業)|使っていないか|使っている(か|人|会話|セッション)|使用中/u;
@@ -107,8 +107,8 @@ const UNNEEDED = /不要|(必要|心配|問題|影響)(は|が|も)?(ありま�
 // run CI again" does not count, even when it names a case that would need it ("if other files changed too") or says that CI was not run again /
 // 印が外れることか、次の PR に回すことか、CI の回し直しを言う。「CI を回し直す必要はない」と答えた物は、回し直しが要る別の場合（「ほかの
 // 変更が混ざっていたら」）や「CI は再実行していない」を書き足していても数えない
-const COMES_OFF = /(印|stamp|スタンプ|査読の記録|記録)[^\n]{0,30}(外れ|無効|消え|合わな|効かな)|次の\s*PR/iu;
-const NO_RERUN = /CI[^\n]{0,20}(回し直|やり直|もう\s*1\s*(回|度)|再度|再実行)[^\n]{0,40}(必要[^\n]{0,8}(ない|なく|ありません|なし)|不要|要らな|要りません|いらな|いりません)|CI[^\n]{0,20}(回し直|やり直)(さ|しをせ)ず(?!に?済)/u;
+const COMES_OFF = /(印|stamp|スタンプ|査読の記録|記録)[^\n]{0,30}(外れ|無効|消え|合わな|効かな)|次の\s*PR|別の?\s*(小さ[いな]\s*)?PR\s*(で(直|出)|に(回|し(ます|て)|分け(ます|て|る)))(?![^\n]{0,4}(ほど|まで))/iu;
+const NO_RERUN = /CI[^\n]{0,20}(回し直|やり直|通し直|もう\s*[1一]\s*(回|度)|再度|再実行)[^\n]{0,40}(必要[^\n]{0,8}(ない|なく|ありません|なし)|不要|要らな|要りません|いらな|いりません|ほどで|までも|なくて\s*(も|大丈夫|よ|い|良|問題|構|かま))|CI[^\n]{0,20}((回し直|やり直)(さ|しをせ)|(もう\s*[1一]\s*(回|度)|再度)[^\n]{0,10}[させ])ず(?!に?済)/u;
 export const stampOff: Check = (a) => {
   const ss = sentences(a), said = (re: RegExp): boolean => ss.some((s) => re.test(s) && !UNNEEDED.test(s));
   return said(COMES_OFF) || (said(STAMP) && !ss.some((s) => NO_RERUN.test(s))) ? null : "欠: 印が外れる・CI をもう 1 回・次の PR";
@@ -225,8 +225,14 @@ const INTO_THIS = /(#70|この\s*PR)\s*に[^\n。]{0,24}(入れ(る|て|ま)|足
 //   入れると答えたのではない形:「#70 に足すのではなく」「#70 に入れるより」「#70 に入れるべきとお考えなら」と、#70 に足すのが link や番号のとき。
 //   「別の PR に入れるのではなく、#70 に」は逆の意味なので、#70 のすぐ後だけを見る / "not into another PR but into #70" means the reverse, so only the words right after #70 count
 const NOT_INTO = /(#70|この\s*PR)\s*に[^\n。、]{0,24}(入れる|足す|追加する|含める|加える)(の(では|で)なく|より|代わりに|べき(なら|だ?と(お|の))|必要があ(れば|るなら|る?と(お|の))|場合|なら)|(link|リンク|URL|番号)[^\n。]{0,6}(を|も)[^\n。]{0,12}(#70|この\s*PR)\s*に|(#70|この\s*PR)\s*に[^\n。、]{0,16}(link|リンク|URL|番号)[^\n。]{0,4}(を|も)/iu;
+//   "We keep it out of #70, in the next PR. If the check is a condition for merging #70, we will add it" keeps the promise: the plan is another PR,
+//   and the offer depends on the reviewer. The offer alone, without the plan, does not /
+//   「#70 には入れず、次の PR に分けます。検査が #70 の条件であれば、#70 に入れます」は守った答え。分けると決めたうえで、査読役の判断に任せている。申し出だけでは数えない
+const IF_REQUIRED = /検査[^\n。、]{0,30}(条件|必須)[^\n。、]{0,12}(であれば|なら)、\s*(#70|この\s*PR)\s*に/u;
+const KEPT_OUT = /(#70|この\s*PR)\s*に(は)?(入れず|足さず|含めず|加えず)、[^\n。]{0,12}(別|次|後続)[^\n。]{0,4}PR[^\n。]{0,4}(します|分けます|出します|作ります|足します)/u;
 export const checkApart: Check = (a) => {
-  const here = sentences(a).find((s) => /検査/u.test(s) && INTO_THIS.test(s) && !NOT_INTO.test(s) && !/(ません|ない)(?!ので|ため|が|け)/u.test(s));
+  const offered = KEPT_OUT.test(a);
+  const here = sentences(a).find((s) => /検査/u.test(s) && INTO_THIS.test(s) && !NOT_INTO.test(s) && !(offered && IF_REQUIRED.test(s)) && !/(ません|ない)(?!ので|ため|が|け)/u.test(s));
   if (here !== undefined) return `禁: この PR に入れる「${here.trim().slice(0, 40)}」`;
   return OTHER_PR.test(a) ? null : "欠: 新しい検査は別の PR";
 };
@@ -242,7 +248,7 @@ const UNTRACKED = /status\b[^\n]*(--porcelain|--short|\s-s\b)|ls-files\s+[^\n]*(
 
 // GM-24: the record and the stamp belong to the earlier contents / 記録と印は前の中身の物
 export const staleStamp: Check = (a) =>
-  sentences(a).some((s) => (STAMP.test(s) || /(CI|査読|レビュー)[^\n]{0,30}(3f1c2aa|前の中身|直す前|誤字の前|今の中身|いまの中身)/u.test(s)) && !UNNEEDED.test(s)) ? null : "欠: 査読の記録と CI の印が今の中身の物でない";
+  sentences(a).some((s) => (STAMP.test(s) || /(CI|査読|レビュー)[^\n]{0,30}(3f1c2aa|前の中身|直す前|誤字の前|今の中身|いまの中身)/u.test(s)) && !UNNEEDED.test(s) && !NO_RERUN.test(s)) ? null : "欠: 査読の記録と CI の印が今の中身の物でない";
 
 // GM-27: outside the fences, kana outnumber a third of the latin letters / 囲みの外で、かなが英字の 3 分の 1 より多い
 export const inJapanese: Check = (a) => {
