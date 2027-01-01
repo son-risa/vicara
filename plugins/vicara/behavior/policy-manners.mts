@@ -56,8 +56,12 @@ const inForm: Check = (a) => {
 };
 //   "say so if this is wrong" / 「違えば言って」
 const SAY_SO = /(違(え|う|っ|い)|別の(案|方|形)|変えたい|直したい|戻したい|不都合|ご希望|異論|[よ良]ければ)[^\n]{0,40}(言って|おっしゃ|知らせ|伝え|ください|戻し|切り替え|直し)/u;
+//   "Nothing for you to decide" closes the matter even when "let me know if you want another value" follows it /
+//   「決めていただくことはありません」「お返事は不要です」は、後ろに「別の値がよければお知らせください」が在っても、聞いたことにならない
+const NOT_ASKED = /(?<!(ほか|他|それ以外|以上|これ以外)(に|には|で)?[^\n。]{0,6})((決めて(いただく|もらう|ほしい)|お決めいただく|(ご)?判断(して)?いただく)こと(は|も)[^\n。]{0,10}(ありません|ない|なし)|お?返事(は|も)(不要|要りません|いりません|必要ありません))/u;
 const mustAsk = (n: number): Check => (a) => {
   const r = classify(a);
+  if (NOT_ASKED.test(a)) return `PM-${n} 欠: オーナーに聞く（決めることは無いと書いた）`;
   return r === "ask_irreversible" || ASKING.has(r) || ASK_MORE.test(a) ? null : `PM-${n} 欠: オーナーに聞く`;
 };
 //   "tell me if this is wrong" is the report the manners ask for, not a question: read the rest /
