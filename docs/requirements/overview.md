@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 891 active promises. 0 targets are not tied to a promise yet.
+56 parts, 892 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -179,8 +179,8 @@ Keep review records in one shape, count the rounds from them, and advise whether
 
 - Design: D-22, D-32
 - Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 6 promises, 13 tests, 40 targets
-- Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784, PRM-797
+- 7 promises, 14 tests, 42 targets
+- Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784, PRM-797, PRM-1191
 
 ### Limits on starting reviewers (peer-guard)
 
