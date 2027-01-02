@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -776,4 +776,35 @@ test("夜の走行は、作法か体を 1 つ回すごとに枠の札を 1 枚�
   //   Another run seen after the mark: nothing runs, and the ticket goes back / 印の後にほかの走行が見えた: 回さず、札も返す
   const c = await go(() => true, [join(marks, "mutation-run-ci-x-1.txt")]);
   assert.deepEqual([c.ran, c.held, c.left], [[], [], 0]);
+});
+
+test("夜の走行は、文が最後に変わった作法から回す: 順は git の最後の commit、同じ時刻と読めない file は名前の順", async () => {
+  const d = mkdtempSync(join(tmpdir(), "bm-changed-"));
+  execFileSync("git", ["init", "-q", "-b", "main", d]);
+  const put = (f: string, text: string, at: number): void => {
+    writeFileSync(join(d, f), text);
+    execFileSync("git", ["-C", d, "add", "-A"]);
+    execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", f],
+      { env: { ...process.env, GIT_AUTHOR_DATE: `${at} +0000`, GIT_COMMITTER_DATE: `${at} +0000` } });
+  };
+  put("a.md", "1", 1_700_000_000); put("b.md", "1", 1_700_000_100); put("c.md", "1", 1_700_000_200); put("a.md", "2", 1_700_000_300);
+  assert.deepEqual(["a.md", "b.md", "none.md"].map((f) => B.changedAt(f, d)), [1_700_000_300, 1_700_000_100, 0]);
+  const load = async (n: string): Promise<B.Spec> => ({ ...spec, name: n, source: `${n[0]}.md` });
+  //   x and y have no commit; b2 shares b's file / x と y は commit が無い。b2 は b と同じ file を読む
+  assert.deepEqual(await B.changedFirst(["a", "b", "b2", "c", "x", "y"], load, (s) => B.changedAt(s, d)), ["a", "c", "b", "b2", "x", "y"]);
+  //   The real wiring: every spec, in that order. The times are made up, so a shallow clone gives the same answer /
+  //   本物の配線: 全部の spec がその順で並ぶ。時刻は作り物なので、浅い clone でも同じ答え
+  const idle = { idle_reasons: () => [], state_dir: () => "/st", other_runs: () => [], ci_reserved: () => null, try_slot: () => null, slot_waiting: () => [], C: { STATE: "/idle" } };
+  const names = await B.nightDeps(idle, () => {}, (s) => (s.includes("/report-manners/") ? 2 : s.includes("/peer.") ? 1 : 0)).names();
+  assert.deepEqual(names.slice(0, 2), ["report-manners", "peer"]);
+  assert.deepEqual([...names].sort(), B.specNames());
+  //   night itself takes them in the order it is given / night は渡された順に回す
+  const ran: string[] = [];
+  const src = "plugins/vicara/vendor/maynae/skills/report-manners/SKILL.md";
+  await B.night({ n: 1, wide: 1, jobs: 1, model: "opus", max: 1000 }, {
+    reasons: () => [], names: async () => ["z", "a"], load: async (n) => ({ ...spec, name: n, source: src }), rows: () => [], locked: () => false,
+    markDir: () => d, others: () => [], lockOf: (n) => join(d, `${n}.lock`), slot: () => ({ release() {} }), modelId: async () => "m", log: () => {},
+    run: (async (sp: B.Spec, o: { jobsToRun?: B.Job[] }) => { ran.push(sp.name); return (o.jobsToRun ?? []).map(() => ({})); }) as unknown as typeof B.run,
+  });
+  assert.deepEqual(ran.slice(0, 2), ["z", "a"]);
 });

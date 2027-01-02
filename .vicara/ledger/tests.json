@@ -9802,5 +9802,9 @@
  "TST-2489": {
   "name": "TS の試験 test_review_rounds.ts: 道具: 行の由来は file ごとに 1 回でまとめて引き、指摘ごとの場所は変わらない",
   "runner": "contract"
+ },
+ "TST-2490": {
+  "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、文が最後に変わった作法から回す: 順は git の最後の commit、同じ時刻と読めない file は名前の順",
+  "runner": "contract"
  }
 }
