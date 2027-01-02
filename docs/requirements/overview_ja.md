@@ -6,7 +6,7 @@ vicara がしなければならないことを、部品ごとに並べます。�
 
 **約束**は、壊れてはいけない動き 1 つです。**試験**は、それが壊れると赤くなります。**的**は、試験が本当に赤くなるかを見るために、コードをわざと壊す場所です。
 
-部品 56・有効な約束 893。約束にまだ結んでいない的が 0 あります。
+部品 56・有効な約束 894。約束にまだ結んでいない的が 0 あります。
 
 部品を直す順は、要件 → 約束 → 赤くなる試験 → コード → この頁です。部品のコードを変えたのに約束が 1 つも変わらない PR は、CI が止めます。動きが同じなら、理由を commit 文に `No-Change: <file>: <理由>` と書きます。逆に、約束の文を変えたのに、その的が在る file が 1 つも変わらない PR も止めます。文だけの直しなら `No-Change: PRM-n code: <理由>` と書きます。
 
@@ -459,7 +459,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
 
 - 設計: D-22, D-32
 - 的が壊す file: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 約束 7・試験 14・的 42
+- 約束 9・試験 16・的 51
 
   - PRM-131: 査読の記録は、follows の最長の鎖で巡を数え、指摘の行を字面で指して git blame で場所（base・this\_pr・prior\_round）を出し、助言の表を上から当てて最初に合った行を採る
   - PRM-383: 査読の巡の道具は、4 巡目から、巡の鎖（巡を数えるのと同じ最長の鎖）で最後の巡まで 3 巡以上続けて指摘のあった file を、続いた巡の数・指摘のあった巡の数・指摘の数とともに出す
@@ -468,17 +468,18 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-784: 命令の書き方が打たれた回数を数える道具は、引用の組を読み違えうる命令に形が在るとき、黙って 0 回と言わず、引用の中の回に数えて、開く記録を名指す
   - PRM-797: 査読の輪の道具は、名指しの ROUND off を、記録の commit を作り直した枝（rebase・cherry-pick の後で、作者・時刻・件名が同じ commit の在る枝）でも効かせ、その commit の無い枝では効かせない
   - PRM-1191: 査読の輪の道具は、指摘の行の由来（git blame）を、指摘ごとでなく file ごとに 1 回でまとめて引く
+  - PRM-1194: 査読の輪の道具は、allow ROUND を、そのターンの頭の利用者自身の発言からだけ読み、後ろの文を理由として返す
+  - PRM-1195: 査読の輪の道具は、利用者自身がターンの頭の発言の行の頭に書いた ROUND off を、ROUND on まで、ターンをまたいで返す
 
 ### 査読役を起こす前の番人 (peer-guard)
 
-門番を起こす前に、過去の記録に答えが無いかを探す。次の巡を止める助言が出ているときは起動を止める。通すのは、オーナーが許したときか、起動の文に理由が書いてあるときだけにする。理由で通したときは、理由を記録に残してオーナーに知らせる。
+門番を起こす前に、過去の記録に答えが無いかを探す。前の巡の記録が「次の巡を続けない」と助言していても起動は止めず、助言を利用者と AI に知らせて記録に残す。前の巡の記録が無い・誤りがある・別の木の物であるとき、巡を数える道具が動かないときは起動を止める。
 
 - 設計: D-06, D-22, D-32
-- 的が壊す file: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 約束 14・試験 29・的 31
+- 的が壊す file: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 約束 13・試験 26・的 23
 
   - PRM-76: 点検の知らせを会話の始めに出す
-  - PRM-198: 利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す
   - PRM-389: 査読の巡の許しは、オーナーがターンの頭に続けて何通か送ったとき、前の通に書いた許しも読む
   - PRM-926: 門番の判定の行は、書き方が揺れても読み、散文は判定と読まない
   - PRM-928: 門番を測る事例は、課題文・申告・凍結した資料だけを持ち、望ましい判定を中に書かない
@@ -490,7 +491,7 @@ GitHub では、どの試験の file もちょうど 1 回走らせる。1 段�
   - PRM-937: 門番の起動の許しは期限（6 時間）の内だけ効き、短すぎる FOUND の札は札と読まない
   - PRM-957: peer-guard は、体の frontmatter の name で体を見分け、file の名と違っても審査の費用の線を当てる
   - PRM-1138: 門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を、門番が始まる…
-  - PRM-1181: 査読の巡の助言の止め（条11）を通す allow ROUND は、そのターンの頭の利用者自身の発言からだけ読み、後ろの文を理由として台帳に残す
+  - PRM-1193: peer-guard は、この repo の巡を数える道具が「続けてよい」でない助言を返しても、門番の起動を止めず、助言を利用者と AI に知らせて台帳に残す
 
 ### 査読の起動の記録 (review-recorder)
 

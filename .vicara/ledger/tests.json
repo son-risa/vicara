@@ -9806,5 +9806,17 @@
  "TST-2490": {
   "name": "TS の試験 test_behavior_mutation.ts: 夜の走行は、文が最後に変わった作法から回す: 順は git の最後の commit、同じ時刻と読めない file は名前の順",
   "runner": "contract"
+ },
+ "TST-2491": {
+  "name": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **allow ROUND は、ターンの頭の利用者自身の発言からだけ読み、後ろの文を理由に返す**（他のセッションや自動の知らせ・引用・書きかけでは返さない）",
+  "runner": "contract"
+ },
+ "TST-2492": {
+  "name": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "runner": "contract"
+ },
+ "TST-2493": {
+  "name": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: 本物の巡を数える道具の助言が「続けてよい」でなくても、門番の起動を止めずに助言を知らせ、台帳に残す**（記録が無い・誤り・別の木は、助言と混ざっても止める）",
+  "runner": "contract"
  }
 }

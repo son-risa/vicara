@@ -6069,16 +6069,16 @@
   "promise": "PRM-190"
  },
  {
-  "key": "86d20d24164fd898",
+  "key": "417580a439599ae7",
   "file": "packages/core/bin/review-rounds.ts",
   "find": "  const owner_allow = tp ? ownerAllow(turnUserText(tailLines(tp))) : null;",
   "replace": "  const owner_allow = tp ? ownerAllow(tailLines(tp).join(\"\\n\")) : null;",
   "expect_red": [
-   "TST-1813"
+   "TST-2491"
   ],
   "why": "★ **ターンの頭の利用者の発言に絞らないと、他のセッションの知らせや自動の知らせの中の allow ROUND で通る**（2026-10-22、オーナーさん: 巡の上限を切るのは利用者だけ）",
   "by": "skill",
-  "promise": "PRM-1181"
+  "promise": "PRM-1194"
  },
  {
   "key": "c09a51364d3cabe4",
@@ -6090,91 +6090,91 @@
   ],
   "why": "★ **理由を拾わないと、利用者が書いた許しの訳が台帳に残らない**（2026-10-22）",
   "by": "skill",
-  "promise": "PRM-1181"
+  "promise": "PRM-1194"
  },
  {
-  "key": "07aaaba2cd8373fd",
+  "key": "9a17e50a90503409",
   "file": "packages/core/src/review-rounds.ts",
   "find": "const OWNER_ALLOW = /(?<![`\\w])allow\\s+ROUND\\b(?!`)(?:[:：][ \\t]*|[ \\t]*)(?![ \\t<:：])(.*)/;",
   "replace": "const OWNER_ALLOW = /allow\\s+ROUND\\b[:：]?[ \\t]*(.*)/;",
   "expect_red": [
-   "TST-1814"
+   "TST-2491"
   ],
   "why": "★ **引用と書きかけを外さないと、門の文を引いて聞き返しただけで許しになる**（2026-10-22、査読の任意 1）",
   "by": "skill",
-  "promise": "PRM-1181"
+  "promise": "PRM-1194"
  },
  {
-  "key": "f99d72afb7362cfc",
+  "key": "4222458eeb484951",
   "file": "packages/core/src/review-rounds.ts",
   "find": "  for (const m of said.matchAll(/^[ \\t]*ROUND[ \\t]+(off|on)\\b(?:[ \\t]+([A-Za-z0-9._\\/#-]+))?(.*)$/gm)) {",
   "replace": "  for (const m of said.matchAll(/ROUND[ \\t]+(off|on)\\b(?:[ \\t]+([A-Za-z0-9._\\/#-]+))?(.*)$/gm)) {",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **行の頭に縛らないと、止めの文や便を引いただけで入り切りになる**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
-  "key": "4132a3838d7c31d1",
+  "key": "00eb2c56ef291c2c",
   "file": "packages/core/src/review-rounds.ts",
   "find": "    if (t === null || hits(t)) return modes[i].mode === \"off\" ? modes[i] : null;",
   "replace": "    if ((t === null || hits(t)) && modes[i].mode === \"off\") return modes[i];",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **後の ROUND on で止まらないと、戻したつもりの枝で飛ばし続ける**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
-  "key": "b454b8bfbb1b3e5f",
+  "key": "9cef34a157c30d45",
   "file": "packages/core/bin/review-rounds.ts",
   "find": "  if (!name || name.startsWith(\"-\")) return false;",
   "replace": "  return true;",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **対象の枝を見ないと、別の枝の ROUND off で全部の枝が飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
-  "key": "3283ea6fa7509715",
+  "key": "d69d8aa8b0e035fb",
   "file": "packages/core/bin/review-rounds.ts",
   "find": "    const said = lastUserText([line.toString(\"utf-8\")]);",
   "replace": "    const said = JSON.parse(line.toString(\"utf-8\"))?.message?.content ?? \"\";",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **1 行ずつ利用者の発言か確かめないと、他のセッションの知らせの ROUND off で飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
-  "key": "0d7a5be6dd842768",
+  "key": "02c087feb1d302c7",
   "file": "packages/core/bin/review-rounds.ts",
   "find": "    if (!PEER_MSG.test(said)) out.push(...ownerModes(said));",
   "replace": "    out.push(...ownerModes(said));",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **古い形の他のセッションの知らせを外さないと、過去の知らせ 1 本で後のターンまで全部の枝が飛ぶ**（2026-10-22、2 巡目の査読）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
-  "key": "a60b0702a5e5af28",
+  "key": "b52a32bdb9155b86",
   "file": "packages/core/src/review-rounds.ts",
   "find": "    if (m[1] === \"off\" && !OFF_TAIL.test(m[3])) continue;",
   "replace": "    if (false) continue;",
   "expect_red": [
-   "TST-1815"
+   "TST-2492"
   ],
   "why": "★ **off の後ろの語を見ないと、「ROUND off にはしないで」がすべての枝の off になる**（2026-10-22、2 巡目の査読）",
   "by": "skill",
-  "promise": "PRM-198"
+  "promise": "PRM-1195"
  },
  {
   "key": "a105752825461eae",
@@ -25508,5 +25508,17 @@
   "why": "**並べ替えを夜の配線につながないと、名前の順のまま**（2027-01-02）",
   "by": "skill",
   "promise": "PRM-1192"
+ },
+ {
+  "key": "b39b6f6c24324315",
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "sha: r.sha, round, advice, findings: placed,",
+  "replace": "sha: r.sha, round, advice: \"continue\", findings: placed,",
+  "expect_red": [
+   "TST-2493"
+  ],
+  "why": "道具がいつも「続けてよい」と返すと、助言が誰にも知らされず、記録にも残らない（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1193"
  }
 ]

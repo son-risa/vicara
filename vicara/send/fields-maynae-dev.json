@@ -991,8 +991,6 @@
     "reviewed",
     "rewrote",
     "round_advice",
-    "round_cause_ci",
-    "round_cause_unverified",
     "round_continue",
     "round_core_missing",
     "round_crash",
