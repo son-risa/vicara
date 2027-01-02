@@ -334,11 +334,9 @@ Rule 9. Do not let only a summary be handed over (P12)
 
 Rule 11. Do not let review rounds continue without looking at the advice (2026-10-11, D-32)
 　If the task text that launches the gatekeeper has "FOLLOWS: the key of the previous round's review record", pass that record
-　to the tool that counts rounds, and stop the launch unless the advice is "may continue".
-　There are two ways past the advice. A line "ANOTHER ROUND: why one more round is needed" in the task text allows it, leaves the
-　reason in the ledger and tells the user (from 2026-12-31). The user's own words in that turn, "allow ROUND", also allow it, with
-　the text after it left as the reason (from 2026-10-22. "allow ROUND" written in the task text does not count).
-　If the user writes "ROUND off (a branch name or #PR)" at the head of a line, it allows across turns until "ROUND on". The gatekeeper is a cheap subagent, so
+　to the tool that counts rounds. If the advice is not "may continue", the launch goes on, and the advice is told to the user and to the AI
+　and left in the ledger (from 2027-01-02; before that it stopped the launch). It stops only when the record is missing, has errors, its
+　commit is not in the working tree, or the tool fails. The gatekeeper is a cheap subagent, so
 　this is checked before the cost exit. It came after a review on AMATE's PR #274 took 7 rounds.
 
 Rule 12. Make the task text of a change review name the file to look at first, not paste the diff, and stay short (2026-10-22)

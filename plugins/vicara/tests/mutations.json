@@ -4557,8 +4557,8 @@
   "file": "packages/core/bin/review-rounds.ts",
   "find": "  const owner_allow = tp ? ownerAllow(turnUserText(tailLines(tp))) : null;",
   "replace": "  const owner_allow = tp ? ownerAllow(tailLines(tp).join(\"\\n\")) : null;",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す",
-  "promise": "PRM-1181",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **allow ROUND は、ターンの頭の利用者自身の発言からだけ読み、後ろの文を理由に返す**（他のセッションや自動の知らせ・引用・書きかけでは返さない）",
+  "promise": "PRM-1194",
   "why": "★ **ターンの頭の利用者の発言に絞らないと、他のセッションの知らせや自動の知らせの中の allow ROUND で通る**（2026-10-22、オーナーさん: 巡の上限を切るのは利用者だけ）",
   "by": "skill"
  },
@@ -4567,7 +4567,7 @@
   "find": "  const m = OWNER_ALLOW.exec(said);",
   "replace": "  const m = /\\ballow\\s+ROUND/.exec(said) ? [\"\", \"\"] : null;",
   "expect_red": "査読の輪の記録（TypeScript）: 巡は follows をたどり、指摘は行を字面で指し、助言の表は最初に合った行を採る",
-  "promise": "PRM-1181",
+  "promise": "PRM-1194",
   "why": "★ **理由を拾わないと、利用者が書いた許しの訳が台帳に残らない**（2026-10-22）",
   "by": "skill"
  },
@@ -4575,8 +4575,8 @@
   "file": "packages/core/src/review-rounds.ts",
   "find": "const OWNER_ALLOW = /(?<![`\\w])allow\\s+ROUND\\b(?!`)(?:[:：][ \\t]*|[ \\t]*)(?![ \\t<:：])(.*)/;",
   "replace": "const OWNER_ALLOW = /allow\\s+ROUND\\b[:：]?[ \\t]*(.*)/;",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す**（課題文の行・他のセッションや自動の知らせの語では通さない）",
-  "promise": "PRM-1181",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **allow ROUND は、ターンの頭の利用者自身の発言からだけ読み、後ろの文を理由に返す**（他のセッションや自動の知らせ・引用・書きかけでは返さない）",
+  "promise": "PRM-1194",
   "why": "★ **引用と書きかけを外さないと、門の文を引いて聞き返しただけで許しになる**（2026-10-22、査読の任意 1）",
   "by": "skill"
  },
@@ -4584,8 +4584,8 @@
   "file": "packages/core/src/review-rounds.ts",
   "find": "  for (const m of said.matchAll(/^[ \\t]*ROUND[ \\t]+(off|on)\\b(?:[ \\t]+([A-Za-z0-9._\\/#-]+))?(.*)$/gm)) {",
   "replace": "  for (const m of said.matchAll(/ROUND[ \\t]+(off|on)\\b(?:[ \\t]+([A-Za-z0-9._\\/#-]+))?(.*)$/gm)) {",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **行の頭に縛らないと、止めの文や便を引いただけで入り切りになる**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
@@ -4593,8 +4593,8 @@
   "file": "packages/core/src/review-rounds.ts",
   "find": "    if (t === null || hits(t)) return modes[i].mode === \"off\" ? modes[i] : null;",
   "replace": "    if ((t === null || hits(t)) && modes[i].mode === \"off\") return modes[i];",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **後の ROUND on で止まらないと、戻したつもりの枝で飛ばし続ける**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
@@ -4602,8 +4602,8 @@
   "file": "packages/core/bin/review-rounds.ts",
   "find": "  if (!name || name.startsWith(\"-\")) return false;",
   "replace": "  return true;",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **対象の枝を見ないと、別の枝の ROUND off で全部の枝が飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
@@ -4611,8 +4611,8 @@
   "file": "packages/core/bin/review-rounds.ts",
   "find": "    const said = lastUserText([line.toString(\"utf-8\")]);",
   "replace": "    const said = JSON.parse(line.toString(\"utf-8\"))?.message?.content ?? \"\";",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **1 行ずつ利用者の発言か確かめないと、他のセッションの知らせの ROUND off で飛ぶ**（2026-10-22、オーナーさん: 巡の上限の入り切りを条11 に）",
   "by": "skill"
  },
@@ -4620,8 +4620,8 @@
   "file": "packages/core/bin/review-rounds.ts",
   "find": "    if (!PEER_MSG.test(said)) out.push(...ownerModes(said));",
   "replace": "    out.push(...ownerModes(said));",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **古い形の他のセッションの知らせを外さないと、過去の知らせ 1 本で後のターンまで全部の枝が飛ぶ**（2026-10-22、2 巡目の査読）",
   "by": "skill"
  },
@@ -4629,8 +4629,8 @@
   "file": "packages/core/src/review-rounds.ts",
   "find": "    if (m[1] === \"off\" && !OFF_TAIL.test(m[3])) continue;",
   "replace": "    if (false) continue;",
-  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない",
-  "promise": "PRM-198",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**",
+  "promise": "PRM-1195",
   "why": "★ **off の後ろの語を見ないと、「ROUND off にはしないで」がすべての枝の off になる**（2026-10-22、2 巡目の査読）",
   "by": "skill"
  },
@@ -18322,6 +18322,15 @@
   "expect_red": "TS の試験 test_behavior_mutation.ts: 夜の走行は、文が最後に変わった作法から回す: 順は git の最後の commit、同じ時刻と読めない file は名前の順",
   "promise": "PRM-1192",
   "why": "**並べ替えを夜の配線につながないと、名前の順のまま**（2027-01-02）",
+  "by": "skill"
+ },
+ {
+  "file": "packages/core/bin/review-rounds.ts",
+  "find": "sha: r.sha, round, advice, findings: placed,",
+  "replace": "sha: r.sha, round, advice: \"continue\", findings: placed,",
+  "expect_red": "TS の試験 test_gate_peer_vicara.ts: peer-guard: **条11: 本物の巡を数える道具の助言が「続けてよい」でなくても、門番の起動を止めずに助言を知らせ、台帳に残す**（記録が無い・誤り・別の木は、助言と混ざっても止める）",
+  "promise": "PRM-1193",
+  "why": "道具がいつも「続けてよい」と返すと、助言が誰にも知らされず、記録にも残らない（2027-01-02）",
   "by": "skill"
  }
 ]

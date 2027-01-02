@@ -55,8 +55,8 @@
 ### K5 — 査読の深さと巡数
 
 - **turns** … PR の触る物の危なさで、当てる形の数と査読係の数を変える。何巡目から扱いを変えるかも決める
-- **value** … 門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件。4 巡目からは直す前に指摘の種類を数える。巡数に数の上限は無い。続けるかは前の巡の指摘への助言で決まり、門番を起こすときに門が止める。止めを抜けるのは、利用者が許したときか、起動の文に理由の行を書いたとき（理由は記録に残り、利用者に知らせる。2026-12-31 から）。CI の赤から始まった巡は別
-- **where** … `plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表（深さと係の数）と 3 節（巡数）。続けるかの助言は `packages/core/src/review-rounds.ts`、止める門は `plugins/vicara/vendor/maynae/hooks/peer-guard.mts` の条 11
+- **value** … 門の芯は全部の形・2〜3 件、ほかの code は形を絞って 1 件、文書だけは軽く 1 件。4 巡目からは直す前に指摘の種類を数える。巡数に数の上限は無い。続けるかどうかは前の巡の指摘から助言が出て、門番を起こすときに門が利用者と AI に知らせる。助言では止めない（2027-01-02 から）。前の巡の記録が無い・誤りがあるときは止める
+- **where** … `plugins/vicara/skills/review-checklist/SKILL.md` の 1 節の表（深さと係の数）と 3 節（巡数）。続けるかの助言は `packages/core/src/review-rounds.ts`、知らせる門は `plugins/vicara/vendor/maynae/hooks/peer-guard.mts` の条 11
 - **since** … 2026-10-22（係の数）
 
 ### K6 — 重い処理の同時の本数

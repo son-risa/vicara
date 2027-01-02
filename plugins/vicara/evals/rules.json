@@ -120,17 +120,12 @@
    "deny_task_too_long"
   ],
   "peer-guard/条11 査読の巡を、助言を見ずに続けさせない": [
-   "deny_round_advice",
+   "round_advice",
    "deny_round_problems",
    "deny_round_no_record",
    "deny_round_malformed",
    "deny_round_other_tree",
    "deny_round_crash",
-   "pass_allow_round",
-   "pass_round_reported",
-   "pass_round_off",
-   "pass_round_cause_ci",
-   "deny_round_cause_unverified",
    "pass_round_continue",
    "round_core_missing"
   ],
@@ -1289,35 +1284,10 @@
     "条": "payload-guard/渡すと役が消えるものを弾く",
     "旧名": "deny_payload"
    },
-   "peer-guard/allow_round": {
-    "decision": "pass",
-    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "pass_allow_round"
-   },
-   "peer-guard/round_reported": {
-    "decision": "pass",
-    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "pass_round_reported"
-   },
-   "peer-guard/round_off": {
-    "decision": "pass",
-    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "pass_round_off"
-   },
-   "peer-guard/round_cause_ci": {
-    "decision": "pass",
-    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "pass_round_cause_ci"
-   },
-   "peer-guard/round_cause_unverified": {
-    "decision": "deny",
-    "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "deny_round_cause_unverified"
-   },
    "peer-guard/round_advice": {
-    "decision": "deny",
+    "decision": "note",
     "条": "peer-guard/条11 査読の巡を、助言を見ずに続けさせない",
-    "旧名": "deny_round_advice"
+    "旧名": "round_advice"
    },
    "peer-guard/presearch_added": {
     "decision": "note",

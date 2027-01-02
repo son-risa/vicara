@@ -6,7 +6,7 @@ What vicara must do, part by part. The requirement of each part is written by a 
 
 A **promise** is one behaviour that must not break. A **test** turns red when it breaks. A **target** breaks the code on purpose, to see that the test really turns red.
 
-56 parts, 893 active promises. 0 targets are not tied to a promise yet.
+56 parts, 894 active promises. 0 targets are not tied to a promise yet.
 
 To change a part: its requirement, its promise, a test that turns red, the code, then this page. CI stops a pull request that changes a part's code and none of its promises; if the behaviour stays the same, say why in a commit message: `No-Change: <file>: <reason>`. It also stops one that rewords a promise and changes no file its targets are in; if only the words change, write `No-Change: PRM-n code: <reason>`.
 
@@ -179,17 +179,17 @@ Keep review records in one shape, count the rounds from them, and advise whether
 
 - Design: D-22, D-32
 - Files the targets break: `packages/core/bin/review-record.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/review-rounds.ts`, `plugins/vicara/scripts/typed_count.mts`
-- 7 promises, 14 tests, 42 targets
-- Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784, PRM-797, PRM-1191
+- 9 promises, 16 tests, 51 targets
+- Promises: PRM-131, PRM-383, PRM-675, PRM-676, PRM-784, PRM-797, PRM-1191, PRM-1194, PRM-1195
 
 ### Limits on starting reviewers (peer-guard)
 
-Before a gatekeeper starts, look in past records for an existing answer. When the advice is to stop another round, the start is stopped unless the owner allows it, or the request gives a written reason. A written reason is recorded and the owner is told.
+Before a gatekeeper starts, look in past records for an existing answer. When the record of the previous round advises against another one, the start is not stopped: the person and the AI are told the advice, and it is recorded. The start is stopped when that record is missing, has an error or belongs to another tree, or when the tool that counts the rounds fails.
 
 - Design: D-06, D-22, D-32
-- Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/review-rounds.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
-- 14 promises, 29 tests, 31 targets
-- Promises: PRM-76, PRM-198, PRM-389, PRM-926, PRM-928, PRM-929, PRM-931, PRM-932, PRM-933, PRM-936, PRM-937, PRM-957, PRM-1138, PRM-1181
+- Files the targets break: `packages/core/bin/gate-presearch.ts`, `packages/core/bin/review-rounds.ts`, `packages/core/src/gate-presearch.ts`, `packages/core/src/turn-head.ts`, `plugins/vicara/agents/blind-reader.md`, `plugins/vicara/hooks/idle-note.mts`, `plugins/vicara/scripts/mutation_idle.mts`
+- 13 promises, 26 tests, 23 targets
+- Promises: PRM-76, PRM-389, PRM-926, PRM-928, PRM-929, PRM-931, PRM-932, PRM-933, PRM-936, PRM-937, PRM-957, PRM-1138, PRM-1193
 
 ### Recording reviews (review-recorder)
 

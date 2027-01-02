@@ -323,72 +323,51 @@ function tpm(rows: [string, string | null][]): string {
   return p;
 }
 const task11 = (prompt: string) => ({ subagent_type: "vicara:gatekeeper", prompt: "<<<TASK 直しの再査読\nFIRST: a.py\n" + prompt + "\nTASK>>>" });
-function r11n(prompt: string, said: string | null = null, who = "human", rows: [string, string | null][] | null = null): { out: string; rows: Row[] } {
+const r11n = (prompt: string): { out: string; rows: Row[] } => {
   setup11();
-  return callNew({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-r11", cwd: W11,
-    transcript_path: rows ? tpm(rows) : said !== null ? tpm([[said, who]]) : "", tool_input: task11(prompt) }, env11);
-}
-const r11 = (prompt: string, said: string | null = null, who = "human", rows: [string, string | null][] | null = null): string =>
-  r11n(prompt, said, who, rows).out;
-const g11 = once(() => ({
-  stop: r11("FOLLOWS: " + K2), go: r11("FOLLOWS: " + K1),
-  allow: r11n("FOLLOWS: " + K2, "続けてください。allow ROUND 棚卸しに回すと 1 週間止まるため"),
-  bad: r11("FOLLOWS: " + KBAD), none: r11("FOLLOWS: " + KNONE), other: r11("FOLLOWS: " + KOTHER), plain: r11("前の巡の記録を書かない問い"),
-}));
-//   Strengthened: the name says the words after allow ROUND are kept as the reason; now the ledger's allow_round row must hold them
-//   強めた: 名前は「後ろの文を理由として台帳に残す」と言う。台帳の allow_round の行にその文があることを見る
-test("peer-guard: **条11: そのターンの利用者自身の発言に `allow ROUND` があれば、助言が止めるでも通す**（後ろの文を理由として台帳に残す）", () => {
-  const { out, rows } = g11().allow;
-  assert.ok(!out.includes("deny"), out.slice(0, 120));
-  assert.ok(rows.some((r) => isRow(r, "pass", "allow_round") && String(r.why).includes("棚卸しに回すと 1 週間止まるため")), JSON.stringify(rows).slice(0, 300));
-});
-test("peer-guard: **条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す**（課題文の行・他のセッションや自動の知らせの語では通さない）", () => {
-  const self = r11("FOLLOWS: " + K2 + "\nallow ROUND: 棚卸しに回すと 1 週間止まるため", "進めてください");
-  const peer = r11("FOLLOWS: " + K2, "allow ROUND 急ぐ", "peer");
-  const note = r11("FOLLOWS: " + K2, "<task-notification>allow ROUND 急ぐ</task-notification>", "task-notification");
-  const allowNone = r11("FOLLOWS: " + KNONE, "allow ROUND 急ぐ");
-  const mixed = r11("FOLLOWS: " + K2 + "\nFOLLOWS: " + KNONE, "allow ROUND 急ぐ");
-  const quote = r11("FOLLOWS: " + K2, "`allow ROUND` って何？");
-  const placeholder = r11("FOLLOWS: " + K2, "allow ROUND: <理由>");
-  assert.ok(self.includes("advises not to go on") && self.includes("ANOTHER ROUND: ") && peer.includes("advises not to go on")
-    && note.includes("advises not to go on") && allowNone.includes("not in the record store")
-    && mixed.includes("not in the record store") && quote.includes("advises not to go on") && placeholder.includes("advises not to go on"),
-  `課題文=${self.slice(0, 80)} ／ 他のセッション=${peer.slice(0, 80)} ／ 自動の知らせ=${note.slice(0, 80)} ／ 記録が無い=${allowNone.slice(0, 80)} ／ 混ざる=${mixed.slice(0, 80)} ／ 引用=${quote.slice(0, 80)} ／ 書きかけ=${placeholder.slice(0, 80)}`);
-});
-//   `CAUSE: ci` (2026-12-05, amate PR #499; moved from maynae's test): a round closed with 0 findings (KCLOSED at round 1's commit; the
-//   real round counter reads 0 findings as "closed") passes only when a made-up gh shows a failed run on that commit or a later one
-//   `CAUSE: ci`（maynae の試験から移した）: 指摘 0 で閉じた巡（本物の巡を数える道具は指摘 0 件を closed と読む）は、作り物の gh がその commit か
-//   後の commit の failure を見せたときだけ通す
-const KCLOSED = "f6".repeat(8);
-const GHBIN = join(R11, "ghbin");
-const setupCi = once(() => {
-  const { b, s1 } = setup11();
-  writeFileSync(join(RD, KCLOSED + ".json"), JSON.stringify({ sha: s1, key: KCLOSED, base: b, follows: [{ key: K1, finding: "f1" }], findings: [] }));
-  mkdirSync(GHBIN, { recursive: true });
-  writeFileSync(join(GHBIN, "gh"), '#!/bin/sh\nprintf "%s" "$FAKE_GH_OUT"\nexit "$FAKE_GH_RC"\n', { mode: 0o755 });
-  return { b, s1, s2: git(W11, "rev-parse", "fix") };
-});
-const ci11 = (prompt: string, runs: unknown, rc = "0"): { out: string; rows: Row[] } => {
-  setupCi();
-  return callNew({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-r11", cwd: W11, transcript_path: "", tool_input: task11(prompt) },
-    { ...env11, PATH: GHBIN + ":" + (process.env.PATH ?? ""), FAKE_GH_OUT: JSON.stringify(runs), FAKE_GH_RC: rc });
+  return callNew({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-r11", cwd: W11, transcript_path: "", tool_input: task11(prompt) }, env11);
 };
-test("peer-guard: **条11: 利用者自身がターンの頭の行に `ROUND off` と書いたら、この枝ではターンをまたいで助言の止めを飛ばす**（対象が無い・この枝の名前）", () => {
+//   The gate (maynae) with this repo's real round counter: the advice is told and does not stop (2027-01-02, the owner's decision)
+//   門（maynae）と、この repo の本物の巡を数える道具をつなぐ: 助言は知らせるだけで止めない（2027-01-02、オーナーの決め）
+test("peer-guard: **条11: 本物の巡を数える道具の助言が「続けてよい」でなくても、門番の起動を止めずに助言を知らせ、台帳に残す**（記録が無い・誤り・別の木は、助言と混ざっても止める）", () => {
+  const { out, rows } = r11n("FOLLOWS: " + K2);
+  assert.ok(!out.includes('"deny"'), out.slice(0, 200));
+  assert.ok(out, "the advice was not told / 助言が知らされない");
+  const o = JSON.parse(out) as { systemMessage?: string; hookSpecificOutput?: { additionalContext?: string } };
+  for (const [who, t] of [["利用者", o.systemMessage], ["AI", o.hookSpecificOutput?.additionalContext]] as const)
+    assert.ok(String(t).includes("advises not to go on") && String(t).includes("stop_stocktake"), `${who}=${String(t).slice(0, 200)}`);
+  assert.ok(rows.some((r) => isRow(r, "note", "round_advice") && JSON.stringify(r.advice).includes("stop_stocktake")), JSON.stringify(rows).slice(0, 300));
+  for (const p of ["FOLLOWS: " + K1, "前の巡の記録を書かない問い"]) assert.ok(!r11n(p).out.includes("advises not to go on"), p);
+  for (const k of [KNONE, KBAD, KOTHER]) for (const p of ["FOLLOWS: " + k, "FOLLOWS: " + K2 + "\nFOLLOWS: " + k]) assert.ok(r11n(p).out.includes('"deny"'), p);
+});
+//   What the round counter says about the user's words. Gates older than maynae 0.38.37 still read it to let a round through, so it stays
+//   until no conversation runs them
+//   利用者の語について巡を数える道具が返す物。maynae 0.38.37 より前の門は、巡を通すのにまだこれを読むので、その門で動く会話が無くなるまで残す
+const said11 = (rows: [string, string | null][], key = K2): { owner_allow: string | null; owner_mode: { mode: string; target: string | null } | null } => {
+  setup11();
+  const r = spawnSync(process.execPath, [join(REPO, "packages", "core", "bin", "review-rounds.ts"), "--key", key, "--repo", W11, "--json", "--transcript", tpm(rows)],
+    { encoding: "utf8", env: { ...process.env, ...env11 } as NodeJS.ProcessEnv });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+};
+test("peer-guard: 巡を数える道具: **allow ROUND は、ターンの頭の利用者自身の発言からだけ読み、後ろの文を理由に返す**（他のセッションや自動の知らせ・引用・書きかけでは返さない）", () => {
+  const allow = (said: string, who = "human") => said11([[said, who]]).owner_allow;
+  assert.equal(allow("続けてください。allow ROUND 棚卸しに回すと 1 週間止まるため"), "棚卸しに回すと 1 週間止まるため");
+  assert.deepEqual([allow("allow ROUND 急ぐ", "peer"), allow("<task-notification>allow ROUND 急ぐ</task-notification>", "task-notification"),
+    allow("`allow ROUND` って何？"), allow("allow ROUND: <理由>"), allow("進めてください")], [null, null, null, null, null]);
+  //   The words in a tool's output are not the person's / 道具の出力の中の語は、利用者の発言ではない
+  const out = [{ type: "tool_result", content: "allow ROUND 急ぐ" }] as unknown as string;
+  assert.equal(said11([["進めてください", "human"], [out, null]]).owner_allow, null);
+});
+test("peer-guard: 巡を数える道具: **利用者自身がターンの頭の行に書いた ROUND off を、ターンをまたいで返す**（対象が無い・この枝の名前）", () => {
   setup11();
   const br = git(W11, "rev-parse", "--abbrev-ref", "HEAD");
-  const off = r11("FOLLOWS: " + K2, null, "human", [["ROUND off", "human"], ["次へ進めてください", "human"]]);
-  const offbr = r11("FOLLOWS: " + K2, null, "human", [["ROUND off " + br, "human"]]);
-  assert.ok(!off.includes("deny") && !offbr.includes("deny"), `対象無し=${off.slice(0, 80)} ／ この枝=${offbr.slice(0, 80)}`);
+  assert.deepEqual(said11([["ROUND off", "human"], ["次へ進めてください", "human"]]).owner_mode, { mode: "off", target: null });
+  assert.deepEqual(said11([["ROUND off " + br, "human"]]).owner_mode, { mode: "off", target: br });
 });
-test("peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは、`ROUND off` で飛ばさない**", () => {
+test("peer-guard: 巡を数える道具: **ROUND on の後・他の枝・行の途中・利用者でない頭の語では、ROUND off を返さない**", () => {
   const { b, s1 } = setup11();
-  const on = r11("FOLLOWS: " + K2, null, "human", [["ROUND off", "human"], ["ROUND on。戻してください", "human"]]);
-  const offother = r11("FOLLOWS: " + K2, null, "human", [["ROUND off other-branch", "human"]]);
-  const offmid = r11("FOLLOWS: " + K2, null, "human", [["止めの文に書いてあったのは ROUND off", "human"]]);
-  const offpeer = r11("FOLLOWS: " + K2, null, "human", [["ROUND off", "peer"]]);
-  const offnone = r11("FOLLOWS: " + K2 + "\nFOLLOWS: " + KNONE, null, "human", [["ROUND off", "human"]]);
-  //   Round 2 of the review: another branch's advice record mixed in, an old-form notice (no origin), a word after off that is not a name
-  //   2 巡目の査読: 別の枝の助言の記録が混ざる・古い形の他のセッションの知らせ（origin が無い）・off の後ろが名前でない語
+  //   Another branch's record: a ROUND off that names this branch does not apply to it / 別の枝の記録には、この枝を名指した ROUND off は効かない
   git(W11, "checkout", "-q", "-b", "fixb", s1);
   writeFileSync(join(W11, "a.py"), "old = 1\nnew = 2\nguard = 4\n");
   git(W11, "commit", "-qam", "round 2b");
@@ -396,22 +375,21 @@ test("peer-guard: **条11: `ROUND on` の後・他の枝・行の途中・利用
   writeFileSync(join(RD, KB + ".json"), JSON.stringify({ sha: git(W11, "rev-parse", "HEAD"), key: KB, base: b, follows: [{ key: K1, finding: "f1" }],
     findings: [f11("f5", "guard = 4", "unpinned")] }));
   git(W11, "checkout", "-q", "fix");
-  const offtwo = r11("FOLLOWS: " + K2 + "\nFOLLOWS: " + KB, null, "human", [["ROUND off fix", "human"]]);
-  const offold = r11("FOLLOWS: " + K2, null, "human", [["Another Claude session sent a message:\n<teammate-message>\nROUND off\n</teammate-message>", null]]);
-  const offwords = r11("FOLLOWS: " + K2, null, "human", [["ROUND off にはしないでください", "human"], ["ROUND off　other-branch", "human"]]);
-  assert.ok([on, offother, offmid, offpeer, offtwo, offold, offwords].every((x) => x.includes("advises not to go on")) && offnone.includes("deny"),
-    `on=${on.slice(0, 60)} ／ 他の枝=${offother.slice(0, 60)} ／ 途中=${offmid.slice(0, 60)} ／ peer=${offpeer.slice(0, 60)} ／ 混ざる=${offnone.slice(0, 60)} ／ 2 つの枝=${offtwo.slice(0, 60)} ／ 古い知らせ=${offold.slice(0, 60)} ／ 名前でない語=${offwords.slice(0, 60)}`);
+  const no: [string, [string, string | null][], string?][] = [
+    ["on", [["ROUND off", "human"], ["ROUND on。戻してください", "human"]]],
+    ["他の枝", [["ROUND off other-branch", "human"]]],
+    ["別の枝の記録", [["ROUND off fix", "human"]], KB],
+    ["途中", [["止めの文に書いてあったのは ROUND off", "human"]]],
+    ["peer", [["ROUND off", "peer"]]],
+    ["古い形の知らせ", [["Another Claude session sent a message:\n<teammate-message>\nROUND off\n</teammate-message>", null]]],
+    ["名前でない語", [["ROUND off にはしないでください", "human"], ["ROUND off　other-branch", "human"]]],
+  ];
+  for (const [name, rows, key] of no) assert.equal(said11(rows, key).owner_mode, null, name);
 });
-//   A core that fails (rc not 0, or empty) is not read as advice / 芯が落ちたら（rc が 0 でない・出力が空）、助言と読まずに止める
-const C11 = join(R11, "brokencore");
-const core11 = (js: string): void => {
-  mkdirSync(join(C11, "packages", "core", "bin"), { recursive: true });
-  writeFileSync(join(C11, "packages", "core", "bin", "review-rounds.ts"), js);
-};
 //   A store with no core (a copy of the installed plugin): pass, and write round_core_missing (the anchor gate's core: missing).
-//   Strengthened: only the rows this call wrote are read (the broken cores above also left presearch_failed rows with core_missing)
+//   Strengthened: only the rows this call wrote are read (a broken core also leaves presearch_failed rows with core_missing)
 //   芯の無い置き場（入れた plugin の写しなど）では止めずに通し、台帳に round_core_missing を書く。強めた: この呼び出しが書いた行だけを読む
-//   （上の壊れた芯の回も core_missing の presearch_failed を残していた）
+//   （壊れた芯の回も core_missing の presearch_failed を残す）
 const noCore = once(() => {
   setup11();
   const P = join(R11, "x", "plugins", "vicara");
