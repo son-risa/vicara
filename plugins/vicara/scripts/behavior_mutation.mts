@@ -10,7 +10,7 @@
 // Usage / 使い方:
 //   node plugins/vicara/scripts/behavior_mutation.mts run <spec> [--n 10] [--jobs 8] [--model claude-opus-5-6] [--only full,none,drop:3]
 //   node plugins/vicara/scripts/behavior_mutation.mts night [--n 40] [--wide 10] [--jobs 2] [--max 300]   (from launchd, when free: stage by
-//                                    stage over all specs, see nextStage / launchd から: 空いていれば、段ごとに全部の spec を少しずつ。段は nextStage)
+//                                    stage over all specs, the last changed text first, see nextStage / launchd から: 空いていれば、段ごとに全部の spec を、文が最後に変わった物から。段は nextStage)
 //   node plugins/vicara/scripts/behavior_mutation.mts summary <spec>
 //   node plugins/vicara/scripts/behavior_mutation.mts variants <spec>      (lists the paragraphs; runs nothing / 段落を並べるだけ)
 // <spec> is a module in plugins/vicara/behavior/ (e.g. report-manners) / spec は plugins/vicara/behavior/ の部品。
@@ -585,9 +585,24 @@ export function specNames(dir = join(ROOT, "plugins", "vicara", "behavior")): st
   return readdirSync(dir).filter((f) => f.endsWith(".mts")).map((f) => f.slice(0, -4)).sort();
 }
 
+/** When the text at `source` last changed: its newest commit, in seconds; 0 when git cannot say / `source` の文が最後に変わった commit の時刻（秒）。git で読めなければ 0 */
+export function changedAt(source: string, root = ROOT): number {
+  const r = spawnSync("git", ["-C", root, "log", "-1", "--format=%ct", "--", source], { encoding: "utf-8", timeout: 20_000 });
+  return Number((r.stdout ?? "").trim()) || 0;
+}
+
+/** The specs whose text changed last come first; equal times keep the given order. 200 runs a night take weeks to go round, and a changed
+ *  text has no record yet (2027-01-02, owner) /
+ *  文が最後に変わった spec から。同じ時刻なら渡した順。1 晩 200 回では一巡に何週間もかかり、変えた文にはまだ記録が無い（2027-01-02、オーナーの決め） */
+export async function changedFirst(names: string[], load: (name: string) => Promise<Spec>, at: (source: string) => number = changedAt): Promise<string[]> {
+  const xs: { name: string; t: number }[] = [];
+  for (const name of names) xs.push({ name, t: at((await load(name)).source) });
+  return xs.sort((a, b) => b.t - a.t).map((x) => x.name);
+}
+
 export type NightDeps = {
   reasons: (mine?: string) => string[];          // why the machine is not free; empty means free. `mine`: our own mark, not counted / 空いていない理由。空なら空いている。mine は自分の印で、数えない
-  names: () => string[];
+  names: () => string[] | Promise<string[]>;     // in the order to run / 回す順
   load: (name: string) => Promise<Spec>;
   rows: (name: string) => Row[];
   locked: (name: string) => boolean;             // another run is appending to this record / 別の走行がこの記録に追記している
@@ -621,7 +636,8 @@ export async function night(opts: { n: number; wide: number; jobs: number; model
   if (!id) { d.log(`${opts.model} がいま何の版で答えるかを読めない（上限か誤り）→ 回さない`); return ran; }
   const held = new Set<string>();
   let left = opts.max;
-  for (let stage = 0; stage < STAGES.length; stage++) for (const name of d.names()) {
+  const names = await d.names();
+  for (let stage = 0; stage < STAGES.length; stage++) for (const name of names) {
     if (d.locked(name)) { held.add(name); continue; }
     const spec = await d.load(name);
     const paras = paragraphs(stripFrontmatter(readFileSync(join(ROOT, spec.source), "utf-8")));
@@ -702,7 +718,7 @@ const nightLog = (s: string): void => console.log(`${new Date().toISOString()} �
  *  点検自身の印で 7 回中 7 回見送っていた（12-20・12-21）。電源・人・昼の Claude・CI の予約・重い走行（手元 CI・手で打った run-mutation・
  *  ほかの night）では今までどおり見送る。枠が埋まっているときも見送る（2026-12-25）。点検の札だけでは見送らず、枠を待つ走行が在れば譲る。
  *  上限が 1 本の機械では、夜の札が在る間、点検は次の束で見送る（PRM-1167 のとおり） */
-export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog): NightDeps {
+export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog, at: (source: string) => number = changedAt): NightDeps {
   const heavy = (): string[] => idle.other_runs().filter((p) => !isIdleCheckMark(p, idle.C.STATE));
   return {
     reasons: (mine) => {
@@ -715,7 +731,7 @@ export function nightDeps(idle: IdleParts, log: (s: string) => void = nightLog):
       if (w.length) why.push(`枠を待っている走行が在るか、記憶の空きが足りない（${w.join("・")}）`);
       return why;
     },
-    names: () => specNames(), load: loadSpec, rows: (n) => readRows(recordPath(n)),
+    names: () => changedFirst(specNames(), loadSpec, at), load: loadSpec, rows: (n) => readRows(recordPath(n)),
     locked: (n) => runningPid(recordPath(n)) !== null, markDir: () => idle.state_dir(), others: heavy,
     lockOf: (n) => `${recordPath(n)}.lock`, modelId: probeModelId, run, log,
     slot: () => idle.try_slot("behavior_mutation night", "mutation_idle "),

@@ -25484,5 +25484,29 @@
   "why": "**まとめて引くときに 1 行目しか渡さないと、残りの指摘の場所が消える**（2027-01-02）",
   "by": "skill",
   "promise": "PRM-1191"
+ },
+ {
+  "key": "4c94b11c499ee026",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "xs.sort((a, b) => b.t - a.t)",
+  "replace": "xs.sort((a, b) => a.t - b.t)",
+  "expect_red": [
+   "TST-2490"
+  ],
+  "why": "**古い文から回すと、変えた文の番が最後になる**（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1192"
+ },
+ {
+  "key": "46cd190d9f905019",
+  "file": "plugins/vicara/scripts/behavior_mutation.mts",
+  "find": "names: () => changedFirst(specNames(), loadSpec, at)",
+  "replace": "names: () => specNames()",
+  "expect_red": [
+   "TST-2490"
+  ],
+  "why": "**並べ替えを夜の配線につながないと、名前の順のまま**（2027-01-02）",
+  "by": "skill",
+  "promise": "PRM-1192"
  }
 ]
